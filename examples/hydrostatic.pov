@@ -17,10 +17,6 @@
 
 //  $Id$
 
-// A real-world test case inspired from Stephane Del Pino's PhD Thesis,
-// paragraph 4.1.2. We solve for the hydrostatic pressure inside a
-// cavity.
-
 cylinder{
 	<-2,0,0>,<2,0,0>,1
 	pigment {color rgb <1,0,0>}

@@ -17,10 +17,6 @@
 
 //  $Id$
 
-// A real-world test case inspired from Stephane Del Pino's PhD Thesis,
-// paragraph 4.1.1. We solve for the temperature gradient between two
-// objects.
-
 box {
 	<-3,-3,-3>,<-2,-2,-2>
 	    pigment {

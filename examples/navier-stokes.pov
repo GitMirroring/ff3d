@@ -17,9 +17,6 @@
 
 //  $Id$
 
-// A real-world test case from Stephane Del Pino's PhD Thesis,
-// paragraph 4.2.2: Navier-Stokes.
-
 cylinder {
   <0.5,0.5,0>, <0.5,0.5,1>, 0.1
   pigment { color rgb <1,0,0> }

@@ -17,9 +17,6 @@
 
 //  $Id$
 
-// A real-world test case from Stephane Del Pino's PhD Thesis,
-// paragraph 4.1.3: the potential flow of a fluid.
-
 // inflow
 sphere {
   <0,1,1>,0.5

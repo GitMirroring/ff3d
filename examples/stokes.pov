@@ -17,9 +17,6 @@
 
 //  $Id$
 
-// A real-world test case from Stephane Del Pino's PhD Thesis,
-// paragraph 4.2.1: Stokes' equations.
-
 union{
     cylinder{<0.3,0.5,0.5>,<1,0.5,0.5>,0.1}
     cylinder{<0.3,0.5,0>,<0.3,0.5,1>,0.1}
