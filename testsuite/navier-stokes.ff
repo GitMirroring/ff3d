@@ -18,7 +18,8 @@
 //  $Id$
 
 // A real-world test case from Stephane Del Pino's PhD Thesis,
-// paragraph 4.2.2: Navier-Stokes.
+// paragraph 4.2.2: Navier-Stokes in a cavity with a moving wall and a
+// fixed cylinder.
 
 vector n = (50,10,10);
 vertex A = (0,0,0);
@@ -46,9 +47,12 @@ double eps = 0.001;
 double pp;
 double qq;
 
-double i = 0;
+double i = 1;
 
 do{
+
+    cout << "========== Navier-Stokes step " << i << "\n";
+
     solve(u) in Omega by M memory(matrix=none),method(type=eliminate),
     krylov(type=cg,precond=diagonal){
 
@@ -104,18 +108,16 @@ do{
     w0 = w + (dt*dz(q));
 
     i = i+1;
-    cout << "step " << i << " done\n";
 
-    save(medit,"navier-stokes-u-".i,u,M);
-    save(medit,"navier-stokes-v-".i,v,M);
-    save(medit,"navier-stokes-w-".i,w,M);
-    save(medit,"navier-stokes-p-".i,p0,M);
+} while(i <= 100);
 
-} while(i <= 400);
+// Final results.
 
-// Meshes for Medit.
-
-save(medit,"navier-stokes-u-".i,M);
-save(medit,"navier-stokes-v-".i,M);
-save(medit,"navier-stokes-w-".i,M);
-save(medit,"navier-stokes-p-".i,M);
+save(medit,"navier-stokes-u",M);
+save(medit,"navier-stokes-u",u,M);
+save(medit,"navier-stokes-v",M);
+save(medit,"navier-stokes-v",v,M);
+save(medit,"navier-stokes-w",M);
+save(medit,"navier-stokes-w",w,M);
+save(medit,"navier-stokes-p",M);
+save(medit,"navier-stokes-p",p0,M);

@@ -28,6 +28,9 @@ Run('','navier-stokes.ff');
 
 # Compares the resulting output with a reference
 
-VectorCheck('test.bb','navier-stockes-ref.bb',1e-6);
+VectorCheck('navier-stokes-u.bb','navier-stokes-u-ref.bb',1e-6);
+VectorCheck('navier-stokes-v.bb','navier-stokes-v-ref.bb',1e-6);
+VectorCheck('navier-stokes-w.bb','navier-stokes-w-ref.bb',1e-6);
+VectorCheck('navier-stokes-p.bb','navier-stokes-p-ref.bb',1e-6);
 
 Report();

@@ -248,9 +248,10 @@ sub DomainCheck{
 sub DomainMeshCheck{
 
     # $domainop = required domain operation
+    # $bc = value of Dirichlet boundary condition on outside mesh boundary
     # $signature = expected result
 
-    my ($domainop,$signature) = @_;
+    my ($domainop,$bc,$signature) = @_;
 
     # The list of useful povray objects, written to one povray file
     # and used as necessary in the following FF3D script.
@@ -287,10 +288,16 @@ EOF
     $script .= "u = 1 on <1,0,0>;\n" if $domainop =~ /<1,0,0>/;
     $script .= "u = 1 on <0,1,0>;\n" if $domainop =~ /<0,1,0>/;
     $script .= "u = 1 on <0,0,1>;\n" if $domainop =~ /<0,0,1>/;
-    $script .= << 'EOF';
-    u = 0 on M;
-}
-EOF
+
+    # The outside Dirichlet boundary condition value has to change
+    # depending on whether we compute the Laplacian on the inside or
+    # on the outside of the immersed object.
+
+    $script .= "u = $bc on M;\n}\n";
+
+    # Debugging output
+
+    $script .= "save(medit,\"test\",M);\nsave(medit,\"test\",u,M);\n";
 
     # Final trace output, aimed at testing point values scattered
     # around the domain.

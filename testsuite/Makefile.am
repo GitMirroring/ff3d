@@ -63,7 +63,7 @@ TESTS=\
 	meshed-domain-and.pl \
 	meshed-domain-or.pl \
 	mesh.pl \
-	femfunction.pl \
+	refined.pl \
 	laplacian-spike.pl \
 	laplacian-lens.pl \
 	temperature.pl \

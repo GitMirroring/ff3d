@@ -25,7 +25,7 @@
 
 require 'check.ph';
 
-DomainMeshCheck('!outside(<1,0,0>)', << 'EOF');
+DomainMeshCheck('!outside(<1,0,0>)',0, << 'EOF');
 -1,-1,-1:0
 -1,-1,0:0
 -1,-1,1:0

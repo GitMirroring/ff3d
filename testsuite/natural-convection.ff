@@ -20,7 +20,7 @@
 // A real-world test case from Stephane Del Pino's PhD Thesis,
 // paragraph 4.2.4: natural convection.
 
-vector n = (20,20,20);
+vector n = (10,10,10);
 vertex A = (0,0,0);
 vertex B = (1,1,1);
 
@@ -41,10 +41,11 @@ double dt = 1;
 double K = 0.1;
 double eps = 1E-3;
 
-function Ki = 1-one(<1,0,0>);
+double i;
+for (i = 1;i <= 10;i = i+1) {
 
-double i=0;
-for (i=0; i<10; i=i+1) {
+   cout << "========== Natural convection step " << i << "\n";
+
    solve(theta) in Omega by M method(type=penalty),
      krylov(precond=diagonal), memory(matrix=sparse), cg(epsilon=1E-10)
    {
@@ -65,19 +66,19 @@ for (i=0; i<10; i=i+1) {
      cg(epsilon=1E-5), memory(matrix=none)
    {	
       pde(u1)
-	(1-Ki)*u1-div(grad(u1))+dx(p)=0;
+	-div(grad(u1))+dx(p)=0;
 
       u1 = 0 on M;
       u1 = 0 on T; 
 
       pde(u2)
-	(1-Ki)*u2-div(grad(u2))+dy(p)=K*theta0;
+	u2-div(grad(u2))+dy(p)=K*theta0;
 
       u2 = 0 on M;
       u2 = 0 on T; 
 
       pde(u3)
-	(1-Ki)*u3-div(grad(u3))+dz(p)=0;
+	u3-div(grad(u3))+dz(p)=0;
 
       u3 = 0 on M;
       u3 = 0 on T;
@@ -85,17 +86,15 @@ for (i=0; i<10; i=i+1) {
       pde(p)
 	-div(eps*grad(p))+eps*p+dx(u1)+dy(u2)+dz(u3)=0;
    };
-
-   cout << "step " << i << " done\n";
-   save(medit,"natural-convection-u-".i, u1, M);
-   save(medit,"natural-convection-v-".i, u2, M);
-   save(medit,"natural-convection-w-".i, u3, M);
-   save(medit,"natural-convection-p-".i, p, M);
-   save(medit,"natural-convection-theta-".i, theta0, M);
 }
 
-save(medit,"natural-convection-u-".i,M);
-save(medit,"natural-convection-v-".i,M);
-save(medit,"natural-convection-w-".i,M);
-save(medit,"natural-convection-p-".i,M);
-save(medit,"natural-convection-theta-".i,M);
+save(medit,"natural-convection-u",M);
+save(medit,"natural-convection-u", u1, M);
+save(medit,"natural-convection-v",M);
+save(medit,"natural-convection-v", u2, M);
+save(medit,"natural-convection-w",M);
+save(medit,"natural-convection-w", u3, M);
+save(medit,"natural-convection-p",M);
+save(medit,"natural-convection-p", p, M);
+save(medit,"natural-convection-theta",M);
+save(medit,"natural-convection-theta", theta0, M);

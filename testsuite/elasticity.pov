@@ -20,8 +20,5 @@
 // A real-world test case from Stephane Del Pino's PhD Thesis,
 // paragraph 4.2.3: Linearized elasticity.
 
-// The Povray scene exactly fits the regular background mesh.
-box{
-    <0,-0.49,-0.49>,<49,0.49,0.49>
-    pigment{color rgb <1,0,0>}
-}
+// Just an empty scene, since the regular FF3D background mesh exactly
+// fits the simulated object (a rectangular bar).

@@ -28,11 +28,11 @@ Run('','natural-convection.ff');
 
 # Compares the resulting output with a reference
 
-VectorCheck('natural-convection-u-10.bb','natural-convection-u-ref.bb',1e-6);
-VectorCheck('natural-convection-v-10.bb','natural-convection-v-ref.bb',1e-6);
-VectorCheck('natural-convection-w-10.bb','natural-convection-w-ref.bb',1e-6);
-VectorCheck('natural-convection-p-10.bb','natural-convection-p-ref.bb',1e-6);
-VectorCheck('natural-convection-theta-10.bb',
+VectorCheck('natural-convection-u.bb','natural-convection-u-ref.bb',1e-6);
+VectorCheck('natural-convection-v.bb','natural-convection-v-ref.bb',1e-6);
+VectorCheck('natural-convection-w.bb','natural-convection-w-ref.bb',1e-6);
+VectorCheck('natural-convection-p.bb','natural-convection-p-ref.bb',1e-6);
+VectorCheck('natural-convection-theta.bb',
 	    'natural-convection-theta-ref.bb',1e-6);
 
 Report();

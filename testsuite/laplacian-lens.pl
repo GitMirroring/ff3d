@@ -54,7 +54,7 @@ vector b = (3,2,2);
 
 scene S = pov("test.pov");
 mesh M = structured(n,a,b);
-domain O = domain(S,inside(<1,0,0>) and inside(<0,1,0>));
+domain O = domain(S,outside(<1,0,0>) or outside(<0,1,0>));
 
 solve(u) in O by M{
 
