@@ -42,8 +42,8 @@
 #include <vtkPolyDataMapper.h>
 #include <vtkLODActor.h>
 
-GUI::GUI(int argc, char* argv[])
-  : QApplication(argc, argv)
+GUI::GUI(int argc, char* argv[], bool hasDisplay)
+  : QApplication(argc, argv, hasDisplay)
 {
 #warning Unplugged GUI
   return;

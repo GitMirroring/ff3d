@@ -84,7 +84,12 @@ int main (int argc, char *argv[])
   totalTime.start();
 
 #ifdef HAVE_GUI_LIBS
-  gui = new GUI(argc, argv);
+#ifdef Q_WS_X11
+    bool useGUI = getenv( "DISPLAY" ) != 0;
+#else
+    bool useGUI = TRUE;
+#endif
+  gui = new GUI(argc, argv, useGUI);
 #endif // HAVE_GUI_LIBS
 
 #ifdef HAVE_LIBOPTS
