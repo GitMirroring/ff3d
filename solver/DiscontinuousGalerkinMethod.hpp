@@ -20,19 +20,78 @@
 #ifndef DISCONTINUOUS_GALERKIN_METHOD_HPP
 #define DISCONTINUOUS_GALERKIN_METHOD_HPP
 
+#include <DegreeOfFreedomSet.hpp>
+#include <BaseMatrix.hpp>
+#include <BaseVector.hpp>
+
 #include <Method.hpp>
+
+#include <Problem.hpp>
+
+#include <Solution.hpp>
+
+#include <Mesh.hpp>
+
+/**
+ * @file  DiscontinuousGalerkinMethod.hpp 
+ * @author Jean-Baptiste Apoung K.
+ * @date   Sun Au  08 10:49:01 2004
+ * 
+ * @brief  This is the standard Discontinuous Galerkine method
+ * 
+ */
+
+
 
 class DiscontinuousGalerkinMethod
   : public Method
 {
+
+
+private:
+  ReferenceCounting<BaseMatrix> __A;
+  ReferenceCounting<BaseVector> __b;
+
+  ReferenceCounting<Mesh> __mesh;
+
+  ConstReferenceCounting<Problem> __problem;
+
+  const DegreeOfFreedomDGMSet& __degreeOfFreedomSet;
+
+  template <typename MeshType>
+  void __discretize();
+
 public:
   void Discretize (ConstReferenceCounting<Problem> problem);
-
+  
   void Compute (Solution& u);
 
-  DiscontinuousGalerkinMethod();
+  void Save(std::string & s,Solution& U);
 
-  ~DiscontinuousGalerkinMethod();
+  const Problem& problem() const
+  {
+    return *__problem;
+  }
+
+  Mesh& mesh()
+  {
+    return *__mesh;
+  }
+
+
+  DiscontinuousGalerkinMethod();
+ 
+  DiscontinuousGalerkinMethod(ReferenceCounting<Mesh> M,
+			       const DegreeOfFreedomDGMSet& dOfFreedom)
+    : __mesh(M),
+      __degreeOfFreedomSet(dOfFreedom)
+  {
+    ;
+  }
+
+ ~DiscontinuousGalerkinMethod();
+
+
 };
 
 #endif // DISCONTINUOUS_GALERKIN_METHOD_HPP
