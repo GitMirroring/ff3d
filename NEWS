@@ -1,9 +1,17 @@
 Bugs fixed in 1.0pre6:
 * fixed positive vectorial operators thanks to the report of Luigi
   Bardelli.
+* Surface generator seems to be more stable (see below).
 
 New in 1.0pre6:
-* 
+* Surface mesh generator now uses only tetrahedra mesh. It seems to be
+  more stable :-) but even slower :-( This comes from some
+  connectivity constructions that are performed only once.
+* As suggested by Lawrence R. Frank, a 'plot(u,M)' instruction was
+  added to allow plotting of solution using VTKDriver. This allows VTK
+  hackers to proceed their own visualization editing only the
+  'graphics/VTKDriver.cpp' file. The implemented code is sill just a
+  toy. 
 
 
 Bugs fixed in 1.0pre5:
