@@ -96,6 +96,9 @@
 #include <OstreamExpression.hpp>
 #include <OstreamExpressionList.hpp>
 
+#include <ErrorHandler.hpp>
+#include <Stringify.hpp>
+
   //! The set of instructions.
   extern std::vector<ReferenceCounting<Instruction> > iSet;
 %}
@@ -2194,15 +2197,16 @@ boolfunctionexp:
 %%
 
 int yyerror (const char * s)  /* Called by yyparse on error */ {
-  std::cerr << "\nline " << fflexer->lineno() << ':' << s
-	    << ": \"" <<  fflexer->YYText() << "\" unexpected\n";
-  std::exit(1);
+  throw ErrorHandler("PARSED FILE",fflexer->lineno(),
+		     stringify(s)+"'"+fflexer->YYText()+"' unexpected",
+		     ErrorHandler::normal);
   return 0;
 }
 
 int yyerror2 (const char * s)  /* Called by yyparse on error */ {
-  std::cerr << "\nline " << fflexer->lineno() << ':' << s << '\n';
-  std::exit(1);
+  throw ErrorHandler("PARSED FILE",fflexer->lineno(),
+		     stringify(s),
+		     ErrorHandler::normal);
   return 0;
 }
 
