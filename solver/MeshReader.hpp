@@ -52,8 +52,6 @@ private:
   std::stringstream __is;	/**< The input stream (without comments) */
   std::string __string;		/**< The file name if appropriate */
 
-  ReferenceCounting<Mesh> __mesh; /**< The read mesh */
-
   /**
    * List of vertices.
    * 
