@@ -1364,46 +1364,11 @@ __createCase1(int ncase,
     }
     break;
   } 
-  case 1: {
-    std::map<const Vertex*,const Vertex*>::const_iterator it=pointsInterior.begin();
-    const Vertex&  D=*((*it).second);
-    if(edgesCut[0]==1) {
-      const Vertex& B=__determinateNumber(vertexNum[0],pointsIntersection);
-      if(edgesCut[1]==1) {
-	const Vertex& C=__determinateNumber(vertexNum[1],pointsIntersection);
-	  if( D==B ) {
-	      __addTriangle(Triangle(A,C,D,K.reference()),cell,triangleListIntersectionNew);
-	  } else if(C==D){
-	      __addTriangle(Triangle(A,B,D,K.reference()),cell,triangleListIntersectionNew);
-	  } else {
-	      __addTriangle(Triangle(A,B,D,K.reference()),cell,triangleListIntersectionNew);
-	      __addTriangle(Triangle(A,D,C,K.reference()),cell,triangleListIntersectionNew);
-	  }
-      } else {
-	ffout(4)<<"-------- warning trou in 0\n"<<std::flush;
-	ffout(4)<<V0<<"\n";
-	ffout(4)<<V1<<"\n";
-	ffout(4)<<V2<<"\n";
-//#warning Reference not set.
-	__addTriangle(Triangle(A,B,D,K.reference()),cell,triangleListIntersectionNew);
-      }
-    } else {
-      if(edgesCut[1]==1) {
-	ffout(4)<<"-------- warning trou in\n"<<std::flush;
-	const Vertex& B=__determinateNumber(vertexNum[1],pointsIntersection);
-//#warning Reference not set.
-	__addTriangle(Triangle(A,B,D,K.reference()),cell,triangleListIntersectionNew);
-      } else {
-	ffout(4) <<"pbs 1\n"<<std::flush;
-      }
-    }
-    break;
-  }
   default: {
 #warning is it true? case where only one edge is cut?
     ffout(4) << numberPointsInterior<<" be careful 1\n"<<std::flush;
       //case 1 point inside and more than 1 point in the triangle
-   // __createByEdges(K, cell, triangleListIntersectionNew);
+     __createByEdges(K, cell, triangleListIntersectionNew);
   }
   }
 }
@@ -1492,14 +1457,14 @@ __createCase2(int ncase,
       } else {
 	 ffout(4) <<"pbs 20\n";
 //#warning Reference not set.
-	__addTriangle(Triangle(A,B,C,K.reference()),cell,triangleListIntersectionNew);
+	//__addTriangle(Triangle(A,B,C,K.reference()),cell,triangleListIntersectionNew);
       }
     } else {
       if(edgesCut[1]==1) {
 	 ffout(4) <<"pbs 210\n";
 	const Vertex& C=__determinateNumber(vertexNum[1],pointsIntersection);
 //#warning Reference not set.
-	__addTriangle(Triangle(A,B,C,K.reference()),cell,triangleListIntersectionNew);
+	//__addTriangle(Triangle(A,B,C,K.reference()),cell,triangleListIntersectionNew);
       } else {
 	ffout(4) <<"pbs 21\n"<<std::flush;
 	ffout(4)<<V0<<"\n";
@@ -1649,11 +1614,8 @@ __createLocalListIntersection(const size_t& objectNumber,
 	  const Vertex*& V1=pairTriangleToIntersectionPoints[pairTriangle][1];
 	  const Triangle T=(*(*jt0));
 	  real_t epsilon=1e-6;
-	  //if((V0==&(*(*jt0))(0) or V0==&(*(*jt0))(1) or V0==&(*(*jt0))(2))
-	    // and (V1==&(*(*jt0))(0) or V1==&(*(*jt0))(1) or V1==&(*(*jt0))(2))) {
-	  if(Norm((*V0)-(*V1)) <epsilon and (Norm((*V0)-T(0))<epsilon
-      or Norm((*V0)-T(1))<epsilon
-      or Norm((*V0)-T(2))<epsilon)){
+	  if((V0==&(*(*jt0))(0) or V0==&(*(*jt0))(1) or V0==&(*(*jt0))(2))
+	     and (V1==&(*(*jt0))(0) or V1==&(*(*jt0))(1) or V1==&(*(*jt0))(2))) {
 	    //ffout(4)<<"inter confondu avec arete\n";
 	    isDegenerate=1;
 	  }
@@ -1663,10 +1625,7 @@ __createLocalListIntersection(const size_t& objectNumber,
 	    const Vertex*& V=pairTriangleToIntersectionPoints[pairTriangle][b];
 	      const Triangle T=(*(*jt0));
 	      real_t epsilon=1e-6;
-	    if(/*!(V==&(*(*jt0))(0) or V==&(*(*jt0))(1) or V==&(*(*jt0))(2))*/
-		(Norm((*V)-T(0))<epsilon
-                or Norm((*V)-T(1))<epsilon
-                or Norm((*V)-T(2))<epsilon)
+	    if(!(V==&(*(*jt0))(0) or V==&(*(*jt0))(1) or V==&(*(*jt0))(2))
 		or b==0) { 
 	      if(vertexInTriangles.find(V)==vertexInTriangles.end()) {
 		TinyVector<2,const Triangle*> triangles;
@@ -1833,9 +1792,9 @@ __putRefByFront(const size_t numobject,
     const Triangle* T=&(surfmesh.cell(i));
     const Cell* cell=&((*T).mother());
     if(toTreatHexahedra.find(cell)!=toTreatHexahedra.end()
-      /* and ((*edgesRefVertex[numobject])[&(*T)(0)]!=0
-      or (*edgesRefVertex[numobject])[&(*T)(1)]!=0
-      or (*edgesRefVertex[numobject])[&(*T)(2)]!=0)*/) {
+       and ((*edgesRefVertex[numobject])[&(*T)(0)]==2
+      or (*edgesRefVertex[numobject])[&(*T)(1)]==2
+      or (*edgesRefVertex[numobject])[&(*T)(2)]==2)) {
       front.push_front(T);
       const Triangle*& TT=(*listOfTriangleMeshFront.find(T)).second;
       // on traite le triangle du front
@@ -1873,13 +1832,17 @@ __putRefByFront(const size_t numobject,
       size_t& refo0=(*edgesRefVertex[numobject])[&(*T)(0)];
       size_t& refo1=(*edgesRefVertex[numobject])[&(*T)(1)];
       size_t& refo2=(*edgesRefVertex[numobject])[&(*T)(2)];
-           
-      if((refo0+refo1+refo2!=0 and refo0+refo1+refo2!=6 and edgeo0+edgeo1+edgeo2==0)
+      
+      if(((refo0==2 or refo1==2 or refo2==2) and  refo0+refo1+refo2<6 and edgeo0+edgeo1+edgeo2==0)
+	/* or (refo0+refo1+refo2!=6 and edgeo0+edgeo1+edgeo2==0 and refo0+refo1+refo2>0)*/
 	 /*or (edgeo0[0]==1 and refo0+refo1!=2 and refo0+refo1+refo2!=0)
 	 or (edgeo1[0]==1 and refo0+refo2!=2 and refo0+refo1+refo2!=0)
 	 or (edgeo2[0]==1 and refo2+refo1!=2 and refo0+refo1+refo2!=0)*/) {
-	  ffout(4)<<"chouette on garde\n";
-	  erase=0;
+	  ffout(4)<<"chouette on garde "<<refo0+refo1+refo2<<"\n";
+	  refo0=2;
+	  refo1=2;
+	  refo2=2;
+	  erase=1;
       } else {
 	  erase=1;
       }
@@ -1907,28 +1870,52 @@ __putRefByFront(const size_t numobject,
 	    TinyVector<2,int> edge0=Kneigh.edgecut[0];
 	    TinyVector<2,int> edge1=Kneigh.edgecut[1];
 	    TinyVector<2,int> edge2=Kneigh.edgecut[2];
-	    if(ref0+ref1==2 and edge0==0) {
-	      test=1;
-	      ref0=2;
-	      ref1=2;
-	    } else if(edge0[0]==1 and ref0+ref1!=2 and ref0+ref1+ref2!=0){
-		//test=1;
-	    }
-	    if(ref0+ref2==2 and edge1==0) {
-	      test=1;
-	      ref0=2;
-	      ref2=2;
-	    } else if(edge1[0]==1 and ref0+ref2!=2 and ref0+ref1+ref2!=0){
-		//test=1;
-	    }
-	    if(ref2+ref1==2 and edge2==0) {
-	      test=1;
-	      ref2=2;
-	      ref1=2;
-	    } else if(edge2[0]==1 and ref2+ref1!=2 and ref0+ref1+ref2!=0){
-		//test=1;
-	    }
-	    
+	    size_t sum=edge0[0]+edge1[0]+edge2[0];
+	    if((ref0==2 or ref1==2 or ref2==2)  and
+	(ref0!=1 and ref1!=1 and ref2!=1) and sum==0) {
+		ffout(0)<<"ref 2 partout\n";
+		test=1;
+		ref0=2;
+		ref1=2;
+		ref2=2;
+	    } else {
+		if((ref1==2 or ref0==2) and edge0==1){
+		    //ffout(4)<<"ref 1 2 0 partout\n";
+		    //ffout(4)<<ref0<<" "<<ref1<<"\n";
+		    if(ref1+ref0!=3) {
+			test=1;
+		    }
+		    if(ref0==2) {
+			ref1=1;
+		    } else {
+			ref0=1;
+		    }
+		}
+		if((ref2==2 or ref0==2) and edge1==1){
+		    //ffout(0)<<"ref 1 2 1 partout\n";
+		    //ffout(4)<<ref0<<" "<<ref2<<"\n";
+		    if(ref2+ref0!=3) {
+			test=1;
+		    }
+		    if(ref0==2) {
+			ref2=1;
+		    } else {
+			ref0=1;
+		    }
+		}
+		if((ref2==2 or ref1==2) and edge2==1){
+		    //ffout(0)<<"ref 1 2 2 partout\n";
+		    //ffout(4)<<ref1<<" "<<ref2<<"\n";
+		    if(ref1+ref2!=3) {
+			test=1;
+		    }
+		    if(ref2==2) {
+			ref1=1;
+		    } else {
+			ref2=1;
+		    }
+		}
+	    }	    
 	    if(test==1/*ref0+ref1+ref2==6 *//*or edge0[0]+edge1[0]+edge2[0]==1*/) {
 	      front.push_front(triangle);
 	    }
@@ -1961,21 +1948,38 @@ __putEdgeRef(const Triangle*& Tmesh,
     size_t& ref0=(*edgesRefVertex[numobject])[&(*Tmesh)(0)];
     size_t& ref1=(*edgesRefVertex[numobject])[&(*Tmesh)(1)];
     size_t& ref2=(*edgesRefVertex[numobject])[&(*Tmesh)(2)];
-    if(!(ref0==2 and ref1==2 and ref2==2)) {
+    
+    if(ref0+ref1+ref2!=6) {
 	TinyVector<2,int> edge0=edgecut[0];
 	TinyVector<2,int> edge1=edgecut[1];
 	TinyVector<2,int> edge2=edgecut[2];
-	if(ref0+ref1==2 and edge0==0) {
+	size_t sum=edge0[0]+edge1[0]+edge2[0];
+	if((ref0==2 or ref1==2 or ref2==2)  and sum==0) {
 	    ref0=2;
 	    ref1=2;
-	}
-	if(ref0+ref2==2 and edge1==0) {
-	    ref0=2;
 	    ref2=2;
-	}
-	if(ref2+ref1==2 and edge2==0) {
-	    ref2=2;
-	    ref1=2;
+	} else {
+	    if((ref1==2 or ref0==2) and edge0==1){
+		if(ref0==2) {
+		    ref1=1;
+		} else {
+		    ref0=1;
+		}
+	    }
+	    if((ref2==2 or ref0==2) and edge1==1){
+		if(ref0==2) {
+		    ref2=1;
+		} else {
+		    ref0=1;
+		}
+	    }
+	    if((ref2==2 or ref1==2) and edge2==1){
+		if(ref2==2) {
+		    ref1=1;
+		} else {
+		    ref2=1;
+		}
+	    }
 	}
     }
  }
@@ -2256,16 +2260,17 @@ __createByEdges(const TriangleCut& K,const Cell* cell,
 
   const Vertex* Pend=K.pointsIntersection[place1][0];
   #warning size of Tiny
+  size_t b=0;
   TinyVector<30,const Vertex*> P;
   TinyVector<30,const Triangle*> T;
   P[0]=K.pointsIntersection[place0][0];
   if(vertexInTriangles.find(P[0])!=vertexInTriangles.end()) {
     T[0]=(*vertexInTriangles.find(P[0])).second[0];
   } else {
+    b=29;  
     ffout(4)<<"pbs 0 existe pas\n";
   }
 
-  size_t b=0;
   while(P[b]!=Pend and b<29) {
     if(triangleWithVertex.find(T[b])!=triangleWithVertex.end()) {
       TinyVector<2,const Vertex*> VV=(*triangleWithVertex.find(T[b])).second;
@@ -2477,11 +2482,13 @@ __createTrianglesIntersection(const size_t numobject,
 	    K.isInTriangle[k]=0;
 	}
 	}
-	if((*edgesRefVertex[numobject])[&K(0)]+ (*edgesRefVertex[numobject])[&K(1)]+ (*edgesRefVertex[numobject])[&K(2)]!=0 and
-    (*edgesRefVertex[numobject])[&K(0)]+ (*edgesRefVertex[numobject])[&K(1)]+ (*edgesRefVertex[numobject])[&K(2)]!=6
-    and  K.edgecut[0]+ K.edgecut[1]+ K.edgecut[2]==0) {
-
+	if( K.isInTriangle[0]+  K.isInTriangle[1]+  K.isInTriangle[2]!=0 and
+     K.isInTriangle[0]+  K.isInTriangle[1]+  K.isInTriangle[2]!=3
+     and  K.edgecut[0]+ K.edgecut[1]+ K.edgecut[2]==0) {
 	    ffout(4)<<"cas pbssssss\n";
+	    ffout(4)<<(*edgesRefVertex[numobject])[&K(0)]<<" "<<(*edgesRefVertex[numobject])[&K(1)]<<
+		" "<<(*edgesRefVertex[numobject])[&K(2)]<<" "<<K.edgecut<<"\n";
+
 	}
 	if(K.edgecut[0][0]+K.edgecut[1][0]+K.edgecut[2][0]>=6) {
 	    ffout(4)<<"on veut rien faire car triangle plat\n";
@@ -2497,8 +2504,8 @@ __createTrianglesIntersection(const size_t numobject,
        	case 0: {
 	  if(K.edgecut[0]+K.edgecut[1]+K.edgecut[2]==3 and vertexInTriangles.size()<3) {
 	    ffout(4)<<"tous les points d'inter ne sont pas dans la liste\n";
-	    __casePinterNotInList(K,*i, triangleListIntersectionNew);
-	    std::exit(1);
+	    //__casePinterNotInList(K,*i, triangleListIntersectionNew);
+	    //std::exit(1);
 	  } else if(K.edgecut[0]+K.edgecut[1]+K.edgecut[2]!=0) {
 	    if(vertexInTriangles.size()==3) {
 	      //there are 3 points intersection so we create a triangle
@@ -2509,7 +2516,7 @@ __createTrianglesIntersection(const size_t numobject,
 		//one edge cut but twice
 		ffout(4)<<"createNotIn\n";
 		//POUR STEPH : createNotIn peut generer des tr plats
-		//__createNotIn(K,*i, triangleListIntersectionNew);
+		__createNotIn(K,*i, triangleListIntersectionNew);
 	      } else {
 		if(vertexInTriangles.size()>3 and numberEdgesCut==2) {
 		  //two edge cut but twice
@@ -2604,7 +2611,7 @@ __createTrianglesIntersection(const size_t numobject,
 	       and K.pointsIntersection[1][0]!=K.pointsIntersection[2][0]
      	        and K.pointsIntersection[2][0]!=K.pointsIntersection[0][0]) {
      	         ffout(4)<<"---------------- 3 edge cut \n";
-     	         //__createByEdges(K,*i,triangleListIntersectionNew);
+     	         __createByEdges(K,*i,triangleListIntersectionNew);
 	    } else {
 		__createListTriangle(K,*i,triangleListIntersectionNew);
 	    }
@@ -3391,22 +3398,22 @@ generateSurfacicMesh(const Domain& omega,
   (*__internals).__constructionFinalMesh((*objectStack.top()),
 					 s_mesh);
 
-//  #warning _________________________________A ENLEVER_________
-//  Connectivity<Triangle> connect(s_mesh.numberOfCells());
-//  ConnectivityBuilder<SurfaceMeshOfTriangles> C(s_mesh,connect);
-//  size_t compt=0;
-//  for(size_t i=0 ; i<s_mesh.numberOfCells() ; ++i) {
-//      const Triangle& T=s_mesh.cell(i);
-//      TinyVector<3,const Triangle*> V=connect(s_mesh.cellNumber(T));
-//      for(size_t j=0 ; j<3 ; ++j) {
-//	  if(V[j]==0) {
-//	      //ffout(4)<<"attention un des voisins n'existe pas\n";
-//	      ++compt;
-//	  }
-//      }
-//  }
-//  ffout(4)<<"****************************il manque "<<compt<<" sommets\n";
-//  /////////////////////////////////////////////////////////////////////////////
+  #warning _________________________________A ENLEVER_________
+  Connectivity<Triangle> connect(s_mesh.numberOfCells());
+  ConnectivityBuilder<SurfaceMeshOfTriangles> C(s_mesh,connect);
+  size_t compt=0;
+  for(size_t i=0 ; i<s_mesh.numberOfCells() ; ++i) {
+      const Triangle& T=s_mesh.cell(i);
+      TinyVector<3,const Triangle*> V=connect(s_mesh.cellNumber(T));
+      for(size_t j=0 ; j<3 ; ++j) {
+	  if(V[j]==0) {
+	      //ffout(4)<<"attention un des voisins n'existe pas\n";
+	      ++compt;
+	  }
+      }
+  }
+  ffout(4)<<"****************************il manque "<<compt<<" sommets\n";
+  /////////////////////////////////////////////////////////////////////////////
 
   int n0=0, n1=0;
 
