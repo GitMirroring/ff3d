@@ -1,7 +1,8 @@
 # -*- Mode: makefile  -*-
 # $Id$
 
-noinst_HEADERS	= Cone.hpp Cube.hpp Cylinder.hpp Difference.hpp \
+noinst_HEADERS	= TransType.h \
+Cone.hpp Cube.hpp Cylinder.hpp Difference.hpp \
 InfiniteCone.hpp InfiniteCylinder.hpp Intersection.hpp Not.hpp \
 Object.hpp Plane.hpp Rotation.hpp Scale.hpp \
 Scene.hpp SceneBox.hpp Shape.hpp Sphere.hpp \
