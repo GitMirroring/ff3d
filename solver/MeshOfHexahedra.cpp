@@ -31,8 +31,9 @@ void MeshOfHexahedra::buildLocalizationTools()
     std::exit(1);
   }
 
-  __connectivity = new Connectivity<Hexahedron>(this->numberOfCells());
-  ConnectivityBuilder<MeshOfHexahedra> (*this, *__connectivity, __surfaceMesh);
+  ConnectivityBuilder<MeshOfHexahedra> builder(*this);
+  builder.generates(Connectivity<MeshOfHexahedra>::CellToCells);
+  builder.surfaceMesh(__surfaceMesh);
 
   if (__surfaceMesh != 0) {
     (*__surfaceMesh).setBackgroundMesh(this);
@@ -132,11 +133,9 @@ MeshOfHexahedra::const_iterator MeshOfHexahedra::find(const double& x,
     }
 
     if(!found) {
-      cellNumber = this->cellNumber(*h);
-
       for (size_t k=0; k<6; ++k) {
 	if (neighbours[k]) {
-	  h = (*__connectivity)(cellNumber)[k];
+	  h = __connectivity.cells(*h)[k];
 	  if (not(h.end())) {
 	    if (visited.find(h) == visited.end()) {
 	      if (toVisitSet.find(h) == toVisitSet.end()) {

@@ -455,6 +455,15 @@ MeshReader::MeshReader(std::istream& is,
       = new SurfaceMeshOfTriangles(__vertices,
 				   __triangles);
     __mesh = m;
+    ffout(3) << "- Number of Tetrahedra: " << (*__tetrahedra).size() << '\n';
+    return;
+  }
+
+  if (__triangles != 0) {
+    SurfaceMeshOfTriangles* m
+      = new SurfaceMeshOfTriangles(__vertices,
+				   __triangles);
+    __mesh = m;
     ffout(3) << "- Number of Triangles: " << (*__triangles).size() << '\n';
     return;
   }

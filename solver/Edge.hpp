@@ -135,7 +135,11 @@ public:
    */
   inline bool operator<(const Edge& e) const
   {
-    return (__verticesPair<e.__verticesPair);
+    if (__verticesPair.first == e.__verticesPair.first) {
+      return (__verticesPair.second < e.__verticesPair.second);
+    } else {
+      return (__verticesPair.first < e.__verticesPair.first);
+    }
   }
 
   /** 
@@ -219,15 +223,15 @@ public:
    * 
    * @param v1 the first vertex
    * @param v2 the second vertex
-   * @param ref a given reference
+   * @param reference a given reference
    *
    * @note if reference is not provided, it is set to 0
    * @note vertices are sorted to optimization purpose
    * @warning const_cast usage is not good for design
    */
   Edge(const Vertex& v1, const Vertex& v2,
-       const size_t& ref=0)
-    : __reference(ref)
+       const size_t& reference=0)
+    : __reference(reference)
   {
     Vertex* V1 = const_cast<Vertex*>((&v1<&v2) ? &v1 : &v2);
     Vertex* V2 = const_cast<Vertex*>((&v1>&v2) ? &v1 : &v2);
@@ -238,12 +242,12 @@ public:
    * Constructs an edge using a pair of vertices and a given reference
    * 
    * @param vp the pair of vertices
-   * @param ref the givene reference
+   * @param reference the givene reference
    */
-  Edge(const Edge::Pair& VP,
-       const size_t& ref=0)
-    : __verticesPair(VP),
-      __reference(ref)
+  Edge(const Edge::Pair& vp,
+       const size_t& reference=0)
+    : __verticesPair(vp),
+      __reference(reference)
   {
     ;
   }

@@ -36,8 +36,6 @@
 #include <MeshExpression.hpp>
 #include <Variable.hpp>
 
-#include <UnknownExpression.hpp>
-
 #include <Information.hpp>
 
 #include <VTKDriver.hpp>
@@ -373,19 +371,28 @@ void InstructionSaveField::execute()
   Information::instance().unsetMesh();
 }
 
-
 void InstructionPlot::execute()
 {
   (*__mesh).execute();
 
   Mesh& M = (*(*__mesh).mesh());
   VTKDriver d;
-  d.plotMesh(M);
+
+  if (__f == 0) {
+    d.plot(M);
+  } else {
+    (*__f).execute();
+    ReferenceCounting<UserFunction> u
+      = new UserFunctionLanguage((*__f).value());
+    d.plot(M, u);
+  }
 }
 
-InstructionPlot::InstructionPlot(ReferenceCounting<MeshExpression> m)
+InstructionPlot::InstructionPlot(ReferenceCounting<MeshExpression> m,
+				 ReferenceCounting<FunctionExpression> f)
   : Instruction(Instruction::plot),
-    __mesh(m)
+    __mesh(m), 
+    __f(f)
 {
   ;
 }

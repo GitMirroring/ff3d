@@ -53,16 +53,16 @@ class BoundaryConditionCommonFEMDiscretization
 {
 public:
   typedef
-  typename MeshType::ElementGeometry
-  ElementType;			/**< Geometry of the finite
+  typename MeshType::CellType
+  CellType;			/**< Geometry of the finite
 				     element */
 
   typedef
-  typename FiniteElementTraits<ElementType>::Type
+  typename FiniteElementTraits<CellType>::Type
   FiniteElement;		/**< The finite element type */
 
   typedef
-  typename FiniteElementTraits<ElementType>::Transformation
+  typename FiniteElementTraits<CellType>::Transformation
   ConformTransformation;	/**< Conform tranformation */
 
 protected:
@@ -173,7 +173,7 @@ protected:
   class __SetVariationalBoundaryConditionsAlphaUV
   {
   private:
-    const UserFunction& __alpha;
+    const UserFunction& __Alpha;
 
     const size_t __equationNumber;
 
@@ -188,11 +188,11 @@ protected:
     template <typename SurfaceMeshType>
     void eval(const SurfaceMeshType& surfaceMesh) const
     {
-      typedef typename SurfaceMeshType::ElementGeometry SurfaceElementGeometry;
-      typedef typename MeshType::ElementGeometry ElementGeometry;
+      typedef typename SurfaceMeshType::CellType SurfaceCellType;
+      typedef typename MeshType::CellType CellType;
 
       typedef
-	typename FiniteElementTraits<SurfaceElementGeometry>::Transformation
+	typename FiniteElementTraits<SurfaceCellType>::Transformation
 	SurfaceConformTransformation;
 
       const FiniteElement& finiteElement
@@ -200,15 +200,15 @@ protected:
 
       AutoPointer<ConformTransformation> pT;
 
-      const ElementGeometry* currentCell = 0;
+      const CellType* currentCell = 0;
 
       for (typename SurfaceMeshType::const_iterator icell(surfaceMesh);
 	   not(icell.end()); ++icell) {
-	const SurfaceElementGeometry& cell = *icell;
+	const SurfaceCellType& cell = *icell;
 	const SurfaceConformTransformation CT(cell);
 
-	const ElementGeometry& K
-	  = static_cast<const ElementGeometry&>(cell.mother());
+	const CellType& K
+	  = static_cast<const CellType&>(cell.mother());
 
 	if(currentCell != &K) {
 	  pT = new ConformTransformation(K);
@@ -224,7 +224,7 @@ protected:
 	  TinyVector<3> coordinates;
 	  T.invertT(q, coordinates);
 
-	  const real_t AlphaValue = __alpha(q);
+	  const real_t AlphaValue = __Alpha(q);
 
 	  typename FiniteElement::ElementaryVector W;
 	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++)
@@ -261,7 +261,7 @@ protected:
 					      const size_t unknownNumber,
 					      MatrixType& A,
 					      const BoundaryConditionCommonFEMDiscretization<MeshType>& bc)
-      : __alpha(alpha),
+      : __Alpha(alpha),
 	__equationNumber(equationNumber),
 	__unknownNumber(unknownNumber),
 	__A(A),
@@ -271,7 +271,7 @@ protected:
     }
 
     __SetVariationalBoundaryConditionsAlphaUV(const __SetVariationalBoundaryConditionsAlphaUV& S)
-      : __alpha(S.__alpha),
+      : __Alpha(S.__Alpha),
 	__equationNumber(S.__equationNumber),
 	__unknownNumber(S.__unknownNumber),
 	__A(S.__A),
@@ -300,16 +300,16 @@ protected:
     template <typename SurfaceMeshType>
     void eval(const SurfaceMeshType& surfMesh) const
     {
-      typedef FiniteElementTraits<typename SurfaceMeshType::ElementGeometry>
+      typedef FiniteElementTraits<typename SurfaceMeshType::CellType>
 	FEType;
 
       typedef typename FEType::Transformation ConformTransformation;
 
       for (typename SurfaceMeshType::const_iterator icell(surfMesh);
 	   not(icell.end()); ++icell) {
-	const typename SurfaceMeshType::ElementGeometry& cell = *icell;
+	const typename SurfaceMeshType::CellType& cell = *icell;
 
-	for (size_t i=0; i<SurfaceMeshType::ElementGeometry::NumberOfVertices; ++i) {
+	for (size_t i=0; i<SurfaceMeshType::CellType::NumberOfVertices; ++i) {
 	  const Vertex& V = cell(i);
 	  const size_t I = __bc.__degreeOfFreedomSet(__equationNumber,
 						     __bc.mesh().vertexNumber(V));
@@ -350,7 +350,7 @@ protected:
   class __GetDiagonalNaturalBoundaryConditions
   {
   private:
-    const UserFunction& __alpha;
+    const UserFunction& __Alpha;
 
     const size_t __equationNumber;
 
@@ -362,11 +362,11 @@ protected:
     template <typename SurfaceMeshType>
     void eval(const SurfaceMeshType& surfaceMesh) const
     {
-      typedef typename SurfaceMeshType::ElementGeometry SurfaceElementGeometry;
-      typedef typename MeshType::ElementGeometry ElementGeometry;
+      typedef typename SurfaceMeshType::CellType SurfaceCellType;
+      typedef typename MeshType::CellType CellType;
 
       typedef
-	typename FiniteElementTraits<SurfaceElementGeometry>::Transformation
+	typename FiniteElementTraits<SurfaceCellType>::Transformation
 	SurfaceConformTransformation;
 
       const FiniteElement& finiteElement
@@ -374,15 +374,15 @@ protected:
 
       AutoPointer<ConformTransformation> pT;
 
-      const ElementGeometry* currentCell = 0;
+      const CellType* currentCell = 0;
 
       for (typename SurfaceMeshType::const_iterator icell(surfaceMesh);
 	   not(icell.end()); ++icell) {
-	const SurfaceElementGeometry& cell = *icell;
+	const SurfaceCellType& cell = *icell;
 	const SurfaceConformTransformation CT(cell);
 
-	const ElementGeometry& K
-	  = static_cast<const ElementGeometry&>(cell.mother());
+	const CellType& K
+	  = static_cast<const CellType&>(cell.mother());
 
 	if(currentCell != &K) {
 	  pT = new ConformTransformation(K);
@@ -398,7 +398,7 @@ protected:
 	  TinyVector<3> coordinates;
 	  T.invertT(q, coordinates);
 
-	  const real_t AlphaValue = __alpha(q);
+	  const real_t AlphaValue = __Alpha(q);
 
 	  typename FiniteElement::ElementaryVector W;
 
@@ -423,7 +423,7 @@ protected:
 					   const size_t equationNumber,
 					   VectorType& z,
 					   const BoundaryConditionCommonFEMDiscretization& bc)
-      : __alpha(alpha),
+      : __Alpha(alpha),
 	__equationNumber(equationNumber),
 	__z(z),
 	__bc(bc)
@@ -432,7 +432,7 @@ protected:
     }
 
     __GetDiagonalNaturalBoundaryConditions(const __GetDiagonalNaturalBoundaryConditions& G)
-      : __alpha(G.__alpha),
+      : __Alpha(G.__Alpha),
 	__equationNumber(G.__equationNumber),
 	__z(G.__z),
 	__bc(G.__bc)
@@ -463,11 +463,11 @@ protected:
     template <typename SurfaceMeshType>
     void eval(const SurfaceMeshType& surfaceMesh) const
     {
-      typedef typename SurfaceMeshType::ElementGeometry SurfaceElementGeometry;
-      typedef typename MeshType::ElementGeometry ElementGeometry;
+      typedef typename SurfaceMeshType::CellType SurfaceCellType;
+      typedef typename MeshType::CellType CellType;
 
       typedef
-	typename FiniteElementTraits<SurfaceElementGeometry>::Transformation
+	typename FiniteElementTraits<SurfaceCellType>::Transformation
 	SurfaceConformTransformation;
 
       const FiniteElement& finiteElement
@@ -475,15 +475,15 @@ protected:
 
       AutoPointer<ConformTransformation> pT;
 
-      const ElementGeometry* currentCell = 0;
+      const CellType* currentCell = 0;
 
       for (typename SurfaceMeshType::const_iterator icell(surfaceMesh);
 	   not(icell.end()); ++icell) {
-	const SurfaceElementGeometry& cell = *icell;
+	const SurfaceCellType& cell = *icell;
 	const SurfaceConformTransformation CT(cell);
 
-	const ElementGeometry& K
-	  = static_cast<const ElementGeometry&>(cell.mother());
+	const CellType& K
+	  = static_cast<const CellType&>(cell.mother());
 
 	if (currentCell != &K) {
 	    pT = new ConformTransformation(K);
@@ -549,7 +549,7 @@ protected:
   class __VariationalBoundaryConditionsAlphaUVTimesX
   {
   private:
-    const UserFunction& __alpha;
+    const UserFunction& __Alpha;
 
     const size_t __equationNumber;
 
@@ -567,11 +567,11 @@ protected:
     template <typename SurfaceMeshType>
     void eval(SurfaceMeshType& surfaceMesh) const
     {
-      typedef typename SurfaceMeshType::ElementGeometry SurfaceElementGeometry;
-      typedef typename MeshType::ElementGeometry ElementGeometry;
+      typedef typename SurfaceMeshType::CellType SurfaceCellType;
+      typedef typename MeshType::CellType CellType;
 
       typedef
-	typename FiniteElementTraits<SurfaceElementGeometry>::Transformation
+	typename FiniteElementTraits<SurfaceCellType>::Transformation
 	SurfaceConformTransformation;
 
       const FiniteElement& finiteElement
@@ -579,15 +579,14 @@ protected:
 
       AutoPointer<ConformTransformation> pT;
 
-      const ElementGeometry* currentCell = 0;
+      const CellType* currentCell = 0;
 
       for (typename SurfaceMeshType::const_iterator icell(surfaceMesh);
 	   not(icell.end()); ++icell) {
-	const SurfaceElementGeometry& cell = *icell;
+	const SurfaceCellType& cell = *icell;
 	const SurfaceConformTransformation CT(cell);
 
-	const ElementGeometry& K
-	  = static_cast<const ElementGeometry&>(cell.mother());
+	const CellType& K = static_cast<const CellType&>(cell.mother());
 
 	if(currentCell != &K) {
 	  pT = new ConformTransformation(K);
@@ -604,7 +603,7 @@ protected:
 	  TinyVector<3> coordinates;
 	  T.invertT(q, coordinates);
 
-	  const real_t AlphaValue = __alpha(q);
+	  const real_t AlphaValue = __Alpha(q);
 
 	  typename FiniteElement::ElementaryVector W;
 	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++) 
@@ -642,7 +641,7 @@ protected:
 						 const VectorType& x,
 						 VectorType& z,
 						 const BoundaryConditionCommonFEMDiscretization<MeshType>& bc)
-      : __alpha(alpha),
+      : __Alpha(alpha),
 	__equationNumber(equationNumber),
 	__unknownNumber(unknownNumber),
 	__x(x),
@@ -653,7 +652,7 @@ protected:
     }
 
     __VariationalBoundaryConditionsAlphaUVTimesX(const __VariationalBoundaryConditionsAlphaUVTimesX& V)
-      : __alpha(V.__alpha),
+      : __Alpha(V.__Alpha),
 	__equationNumber(V.__equationNumber),
 	__unknownNumber(V.__unknownNumber),
 	__x(V.__x),

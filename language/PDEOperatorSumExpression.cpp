@@ -53,8 +53,18 @@ void PDEOperatorSumExpression::execute()
       break;
     }
     case (PDEOperatorExpression::vectorial): {
-      fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-      std::exit(1);
+      PDEVectorialOperatorExpression& theVectorialOperator
+	= dynamic_cast<PDEVectorialOperatorExpression&>(theOperator);
+      typedef
+	PDEVectorialOperatorExpression::PDEOperatorList::iterator
+	Iterator;
+
+      for (Iterator i = theVectorialOperator.pdeOperatorList().begin();
+	   i != theVectorialOperator.pdeOperatorList().end(); ++i) {
+	size_t n = uList.number((*i).first);
+	(*__vectorPDEOperator)[n].add((*i).second);
+      }
+      break;
     }
     default: {
       fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";

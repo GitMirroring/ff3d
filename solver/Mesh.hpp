@@ -21,11 +21,11 @@
 #define MESH_HPP
 
 #include <Vector.hpp>
-#include <vector>
 
 #include <ReferenceCounting.hpp>
 
 #include <VerticesSet.hpp>
+#include <EdgesSet.hpp>
 
 #include <Cell.hpp>
 #include <Edge.hpp>
@@ -47,10 +47,10 @@ public:
   } Type;
 
   // Family
-  enum {
+  typedef enum {
     volume,
     surface
-  };
+  } Family;
 
 private:
   //! Mesh extractors are friends
@@ -58,11 +58,11 @@ private:
 
   //! The type of the mesh
   const Type __type;
-
+  const Family __family;
 protected:
 
   template <typename MeshType,
-	    typename CellType = typename MeshType::ElementGeometry>
+	    typename CellType = typename MeshType::CellType>
   class T_iterator
   {
   private:
@@ -185,21 +185,27 @@ protected:
   //! Container for vertices.
   ReferenceCounting<VerticesSet> __verticesSet;
 
-  /*! Container for edges.
-    \remark using std::vector because it is extensible ...
-   */
-  std::vector<Edge> __edges;
+  //! Container for edges.
+  ReferenceCounting<EdgesSet> __edgesSet;
 
   //! Copies of meshes are almost forbidden
   Mesh(const Mesh& M)
     : __type(M.__type),
+      __family(M.__family),
       __verticesSet(M.__verticesSet),
-      __edges(M.__edges)
+      __edgesSet(M.__edgesSet)
   {
     ;
   }
 
 public:
+  //! Returns \p true if the point \a p is inside the mesh.
+  virtual bool inside(const real_t& x,
+		      const real_t& y,
+		      const real_t& z) const =0;
+
+  //! Returns \p true if the point \a p is inside the mesh.
+  virtual bool inside(const TinyVector<3>& p) const = 0;
 
   //! Writes the mesh to the OpenDX Mesh format
   virtual void plotOpenDX(std::ostream& fmesh,
@@ -211,16 +217,38 @@ public:
     return __type;
   }
 
-  //! Returns the number of the vertex V in the list
-  inline size_t vertexNumber(const Vertex& V) const
+  //! The family of the mesh.
+  const Mesh::Family& family() const
   {
-    return (*__verticesSet).number(V);
+    return __family;
   }
 
-  //! Returns the number of the Edge E in the list
-  inline size_t edgeNumber(const Edge& E) const
+  /** 
+   * Returns the number of the vertex v in the list
+   * 
+   * @param v a vertex
+   * 
+   * @return the vertex \a v number
+   * 
+   * @note polymorphism is not used for clarity reason
+   */
+  inline size_t vertexNumber(const Vertex& v) const
   {
-    return (&E - &__edges[0]);
+    return (*__verticesSet).number(v);
+  }
+
+  /** 
+   *  Returns the number of the Edge e in the list
+   * 
+   * @param e an Edge
+   * 
+   * @return the edge \a E number
+   * 
+   * @note polymorphism is not used for clarity reason
+   */
+  inline size_t edgeNumber(const Edge& e) const
+  {
+    return (*__edgesSet).number(e);
   }
 
   //! Read-only access to the number of vertices.
@@ -237,23 +265,62 @@ public:
 
   virtual const size_t& numberOfCells() const = 0;
 
-  //! Read-only access to the number of edges.
-  inline size_t nbEdges() const
+  /** 
+   * Sets the edges set a posteriori
+   * 
+   * @param e the edge set
+   * @remark it up to the user to manage the consistency between data
+   */
+  inline void setEdges(ReferenceCounting<EdgesSet> e)
   {
-    return __edges.size();
+    __edgesSet = e;
   }
 
+  //! Read-only access to the number of edges.
+  inline size_t numberOfEdges() const
+  {
+    return (*__edgesSet).numberOfEdges();
+  }
+
+  /** 
+   * Access to the vertices set of the mesh
+   * 
+   * @return __verticesSet
+   */
   inline ReferenceCounting<VerticesSet> verticesSet()
   {
     return __verticesSet;
   }
 
+  /** 
+   * Read only access to the vertices set of the mesh
+   * 
+   * @return __verticesSet
+   */
+  inline ConstReferenceCounting<VerticesSet> verticesSet() const
+  {
+    return __verticesSet;
+  }
 
+  /** 
+   * Read only access to the ith vertex of the mesh
+   * 
+   * @param i the number of the vertex to access
+   * 
+   * @return the ith vertex
+   */
   inline const Vertex& vertex(const size_t& i) const
   {
     return (*__verticesSet)[i];
   }
 
+  /** 
+   * Access to the ith vertex of the mesh
+   * 
+   * @param i the number of the vertex to access
+   * 
+   * @return the ith vertex
+   */
   inline Vertex& vertex(const size_t& i)
   {
     return (*__verticesSet)[i];
@@ -262,27 +329,35 @@ public:
   //! Read-only access to the Edge \a i.
   inline const Edge& edge(const size_t& i) const
   {
-    assert (i<__edges.size());
-    return __edges[i];
+    return (*__edgesSet)[i];
   }
 
   //! Access to the Edge \a i.
   inline Edge& edge(const size_t& i)
   {
-    assert (i<__edges.size());
-    return __edges[i];
+    return (*__edgesSet)[i];
   }
 
-  Mesh(const Mesh::Type& type, const size_t& nbV)
+  Mesh(const Mesh::Type& type,
+       const Mesh::Family& family,
+       const size_t& numberOfVertices,
+       const size_t& numberOfEdges)
     : __type(type),
-      __verticesSet(new VerticesSet(nbV))
+      __family(family),
+      __verticesSet(new VerticesSet(numberOfVertices)),
+      __edgesSet(new EdgesSet(numberOfEdges))
   {
     ;
   }
 
-  Mesh(const Mesh::Type& type, ReferenceCounting<VerticesSet> vertices)
+  Mesh(const Mesh::Type& type,
+       const Mesh::Family& family,
+       ReferenceCounting<VerticesSet> vertices,
+       ReferenceCounting<EdgesSet> edges)
     : __type(type),
-      __verticesSet(vertices)
+      __family(family),
+      __verticesSet(vertices),
+      __edgesSet(edges)
   {
     ;
   }

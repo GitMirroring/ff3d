@@ -24,7 +24,6 @@
 #include <UserFunction.hpp>
 /**
  * @file   VariationalOperatorMuGradUGradV.hpp
- * @class  VariationalMuGradUGradVOperator
  * @author Stephane Del Pino
  * @date   Thu May 30 22:14:40 2002
  * 

@@ -19,9 +19,7 @@
 
 //  $Id$
 
-// A real-world test case inspired from Stephane Del Pino's PhD Thesis,
-// paragraph 4.1.2. We solve for the hydrostatic pressure inside a
-// cavity.
+// We solve for the hydrostatic pressure inside a cavity.
 
 vector n = (20,20,20);
 vector a = (-3,-2,-2);

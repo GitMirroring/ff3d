@@ -219,7 +219,7 @@ private:
    * Common interface for writing references
    * 
    * @param references the set of computed references
-   * @param ojectName the type of refernces
+   * @param objectName the type of refernces
    */
   void __writeReferences(const std::set<size_t>& references,
 			 std::string objectName);

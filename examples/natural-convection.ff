@@ -1,3 +1,5 @@
+//  -*- c++ -*-
+
 //  This file is part of ff3d - http://www.freefem.org/ff3d
 //  Copyright (C) 2003  Laboratoire J.-L. Lions UPMC Paris
 
@@ -17,8 +19,7 @@
 
 //  $Id$
 
-// A real-world test case from Stephane Del Pino's PhD Thesis,
-// paragraph 4.2.4: natural convection.
+// natural convection of an incompressible fluid flow
 
 vector n = (11,11,11);
 vertex A = (0,0,0);
@@ -61,10 +62,14 @@ for (i = 1;i <= 10;i = i+1) {
    u3 = 0;
    p = 0;
 
+   //   Using the following none symetric formulation requires the
+   // use of bi-conjugate gradient algorithm.
+   //   One could also built a symetric matrix using the symetric
+   // variational formula
    solve(u1,u2,u3,p) in Omega by M
-     method(type=eliminate), krylov(precond=none,type=cg),
-     cg(epsilon=1E-5), memory(matrix=none)
-   {	
+     method(type=eliminate), krylov(precond=diagonal,type=bicg),
+     cg(epsilon=1E-5), memory(matrix=sparse)
+   {
       pde(u1)
 	-div(grad(u1))+dx(p)=0;
 

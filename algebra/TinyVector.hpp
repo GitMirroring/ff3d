@@ -271,6 +271,23 @@ public:
   }
 
   /** 
+   * Compares 2 vectors. true if they are not \b exactly the same
+   * 
+   * @param V the vector to compare with
+   * 
+   * @return true if vector do not match
+   */
+  inline bool operator!=(const TinyVector<N, T>& V) const
+  {
+    for (size_t i=0; i<N; i++) {
+      if (__x[i] != V.__x[i]) {
+	return true;
+      }
+    }
+    return false;
+  }
+
+  /** 
    * Compares two vectors
    * 
    * @param V the vector to compare with
@@ -284,23 +301,6 @@ public:
     for (size_t i=0; i<N; ++i) {
       if(__x[i] != V.__x[i]) {
 	return (__x[i] < V.__x[i]);
-      }
-    }
-    return false;
-  }
-
-  /** 
-   * Compares 2 vectors. true if they are not \b exactly the same
-   * 
-   * @param V the vector to compare with
-   * 
-   * @return true if vector do not match
-   */
-  inline bool operator!=(const TinyVector<N, T>& V) const
-  {
-    for (size_t i=0; i<N; i++) {
-      if (__x[i] != V.__x[i]) {
-	return true;
       }
     }
     return false;
@@ -347,7 +347,7 @@ public:
    * @param a the multiplicative constant
    * @param V the vector to multiply
    * 
-   * @return \$f a V \f$
+   * @return \f$ a V \f$
    */
   inline friend TinyVector<N, T> operator*(const T& a, const TinyVector<N, T>& V)
   {
@@ -584,7 +584,7 @@ public:
    * Returns the opposed TinyVector.
    * 
    * 
-   * @return \$f -X \f$
+   * @return \f$ -X \f$
    */
   inline TinyVector<3, T> operator-() const
   {
@@ -665,6 +665,18 @@ public:
   }
 
   /** 
+   * Compares 2 vectors. true if they are not \b exactly the same
+   * 
+   * @param V the vector to compare with
+   * 
+   * @return true if vector do not match
+   */
+  inline bool operator!=(const TinyVector<3, T>& V) const
+  {
+    return ((__x[0]!=V.__x[0])||(__x[1]!=V.__x[1])||(__x[2]!=V.__x[2]));
+  }
+
+  /** 
    * Compares two vectors
    * 
    * @param V the vector to compare with
@@ -681,18 +693,6 @@ public:
       }
     }
     return false;
-  }
-
-  /** 
-   * Compares 2 vectors. true if they are not \b exactly the same
-   * 
-   * @param V the vector to compare with
-   * 
-   * @return true if vector do not match
-   */
-  inline bool operator!=(const TinyVector<3, T>& V) const
-  {
-    return ((__x[0]!=V.__x[0])||(__x[1]!=V.__x[1])||(__x[2]!=V.__x[2]));
   }
 
   /** 
@@ -735,7 +735,7 @@ public:
    * @param a the multiplicative constant
    * @param V the vector to multiply
    * 
-   * @return \$f a V \f$
+   * @return \f$ a V \f$
    */
   inline friend TinyVector<3, T> operator*(const real_t& a,
 					   const TinyVector<3, T>& V)
@@ -839,9 +839,6 @@ protected:
   //! The value of the 
   T __x;
 public:
-
-  /*! 
-  */
 
   /** 
    * Cast operators to use TinyVector<1, T> as r_values. 

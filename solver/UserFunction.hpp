@@ -429,7 +429,7 @@ public:
 
   /*!
     Constructs a PowerUserFunction using 2 UserFunction
-    \par example: \f$ x^y \d$
+    \par example: \f$ x^y \f$
   */
   PowerUserFunction(const UserFunction* UF,
 		    const UserFunction* UG)

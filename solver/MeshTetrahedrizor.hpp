@@ -20,40 +20,90 @@
 #ifndef MESH_TETRAHEDRIZOR_HPP
 #define MESH_TETRAHEDRIZOR_HPP
 
-#include<MeshGenerator.hpp>
+#include <MeshGenerator.hpp>
+#include <Tetrahedron.hpp>
+
+/**
+ * @file   MeshTetrahedrizor.hpp
+ * @author Stephane Del Pino
+ * @date   Sat Sep  4 20:22:47 2004
+ * 
+ * @brief Transforms a given mesh in a tetrahedral mesh
+ * 
+ * 
+ */
 
 class MeshTetrahedrizor
   : public MeshGenerator
 {
-private:
-  ReferenceCounting<Mesh> __input; /**< given mesh */
+public:
+  typedef Vector<const Cell*> CellMapping;
+  
+protected:
+  ConstReferenceCounting<Mesh> __input; /**< given mesh */
 
   /** 
    * This template function builds the mesh for a given type of input
    * mesh
    * 
+   * @param builtLocalizationTools tells to build or not the localization tools
    */
   template <typename MeshType>
-  void __build();
+  void __build(const bool& builtLocalizationTools);
+
+  /** 
+   * Implements the motherCells() function.
+   * 
+   * @return the mother to cell mapping
+   */
+  template <typename MeshType>
+  ReferenceCounting<CellMapping>
+  __motherCells();
+
+private:
+  /** 
+   * Copy constructor is forbiden. There is no use to copy this kind
+   * of object
+   * 
+   * @param M a given MeshTetrahedrizor
+   * 
+   */
+  MeshTetrahedrizor(const MeshTetrahedrizor& M);
 
 public:
 
-  void run();
+  /** 
+   * Runs the tetrahedral mesh generation
+   * 
+   * @param builtLocalizationTools tells to build or not the localization tools
+   * 
+   */
+  virtual void run(const bool& builtLocalizationTools = true);
 
-  MeshTetrahedrizor(const MeshTetrahedrizor& M)
-    : MeshGenerator(M)
-  {
-    ;
-  }
+  /** 
+   * Computes and returns a cell mapping between the original mesh and
+   * the tetrahedrized one. More precisely, it associates to new cells
+   * the cell it comes from.
+   * 
+   * @return mapping of cells
+   */
+  ReferenceCounting<CellMapping>
+  motherCells();
 
-  MeshTetrahedrizor(ReferenceCounting<Mesh> inputMesh)
+  /** 
+   * Constructor
+   * 
+   * @param inputMesh the mesh to tetrahedrize
+   * 
+   */
+  MeshTetrahedrizor(ConstReferenceCounting<Mesh> inputMesh)
     : MeshGenerator(),
       __input(inputMesh)
   {
     ;
   }
 
-  ~MeshTetrahedrizor()
+  virtual ~MeshTetrahedrizor()
   {
     ;
   }

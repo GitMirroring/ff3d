@@ -21,14 +21,16 @@
 #define BOUNDARYPOVRAY_HPP
 
 #include <Boundary.hpp>
-/*!
-  \class Boundary
 
-  This describes boundaries.
-
-  \author Stéphane Del Pino
-*/
-
+/**
+ * @file   BoundaryPOVRay.hpp
+ * @author Stephane Del Pino
+ * @date   Fri Aug 27 23:49:48 2004
+ * 
+ * @brief  POVRay boundaries description
+ * 
+ * 
+ */
 class BoundaryPOVRay
   : public Boundary
 {

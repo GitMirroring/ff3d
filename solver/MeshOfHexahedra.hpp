@@ -17,8 +17,8 @@
 
 //  $Id$
 
-#ifndef MESHOFHEXAHEDRA_HPP
-#define MESHOFHEXAHEDRA_HPP
+#ifndef MESH_OF_HEXAHEDRA_HPP
+#define MESH_OF_HEXAHEDRA_HPP
 
 /**
  * @file   MeshOfHexahedra.hpp
@@ -27,7 +27,7 @@
  * 
  * @brief  Describes meshes composed of hexahedra
  * 
- * 
+ * @todo doxygen documentation not up to date
  */
 
 #include <Mesh.hpp>
@@ -46,7 +46,7 @@ class MeshOfHexahedra
   : public Mesh
 {
 public:
-  typedef Hexahedron ElementGeometry;
+  typedef Hexahedron CellType;
   typedef MeshOfHexahedra Transformed;
 
   typedef SurfaceMeshOfQuadrangles BorderMeshType;
@@ -60,13 +60,12 @@ private:
   ReferenceCounting<BorderMeshType>
   __surfaceMesh; /**< The various border lists*/
 
-  ReferenceCounting<Connectivity<Hexahedron> > __connectivity; /**< Connectivity */
+  Connectivity<MeshOfHexahedra> __connectivity; /**< Connectivity */
 
   ReferenceCounting<Octree<size_t> > __octree; /**< Octree refering to the cells */
 
   TinyVector<3,real_t> __a;	/**< bounding box lower  corner */
   TinyVector<3,real_t> __b;	/**< bounding box higher corner */
-
 
   /** 
    * Forbids copy contructor
@@ -74,13 +73,22 @@ private:
    * @param m another mesh
    * 
    */
-  MeshOfHexahedra(const MeshOfHexahedra& m)
-    : Mesh(Mesh::hexahedraMesh,0)
-  {
-    ;
-  }
+  MeshOfHexahedra(const MeshOfHexahedra& m);
 
 public:
+  //! Returns \p true if the point \a p is inside the mesh.
+  inline bool inside(const real_t& x, const real_t& y, const real_t& z) const
+  {
+    return not(this->find(x, y, z).end());
+
+  }
+
+  //! Returns \p true if the point \a p is inside the mesh.
+  inline bool inside(const TinyVector<3>& p) const
+  {
+    return this->inside(p[0], p[1], p[2]);
+  }
+
   inline bool hasSurfaceMesh() const
   {
     return (__surfaceMesh != 0);
@@ -121,7 +129,6 @@ public:
     return find(X[0], X[1], X[2]);
   }
 
-
   //! Writes the mesh to the OpenDX Mesh format
   void plotOpenDX(std::ostream& fmesh,
 		  const std::string& CR) const
@@ -130,34 +137,91 @@ public:
     std::exit(1);
   }
 
-  //! Access to the Cell \a i of the mesh.
-  inline Hexahedron& cell(const size_t i)
+  /** 
+   * Access to the Cell \a i of the mesh.
+   * 
+   * @param i an hexahedron number
+   * 
+   * @return the corresponding hexahedron 
+   */
+  inline Hexahedron& cell(const size_t& i)
   {
     return (*__cells)[i];
   }
 
-  //! Read-only access to the Cell \a i of the mesh.
-  inline const Hexahedron& cell(const size_t i) const
+  /** 
+   *  Read-only access to the Cell \a i of the mesh.
+   * 
+   * @param i an hexahedron number
+   * 
+   * @return the corresponding hexahedron
+   */
+  inline const Hexahedron& cell(const size_t& i) const
   {
     return (*__cells)[i];
   }
 
-  MeshOfHexahedra(const size_t numberOfVertices,
-		  const size_t numberOfCells)
+  /** 
+   * Read only access to the mesh connectivity
+   * 
+   * @return the connectivity
+   */
+  const Connectivity<MeshOfHexahedra>& connectivity() const
+  {
+    return __connectivity;
+  }
+
+  /** 
+   * Access to the mesh connectivity
+   * 
+   * @return the connectivity
+   */
+  Connectivity<MeshOfHexahedra>& connectivity()
+  {
+    return __connectivity;
+  }
+
+  /** 
+   * Hexahedra mesh constructor
+   * 
+   * @param numberOfVertices the number of vertices
+   * @param numberOfCells the number of cells
+   * @param numberOfEdges the number of edges
+   * 
+   */
+  MeshOfHexahedra(const size_t& numberOfVertices,
+		  const size_t& numberOfCells,
+		  const size_t& numberOfEdges = 0)
     : Mesh(Mesh::hexahedraMesh,
-	   numberOfVertices), 
-      __cells(new Vector<Hexahedron>(numberOfCells))
+	   Mesh::volume,
+ 	   numberOfVertices,
+	   numberOfEdges), 
+      __cells(new Vector<Hexahedron>(numberOfCells)),
+      __connectivity(*this)
   {
     ;
   }
 
+  /** 
+   * Hexahedra mesh constructor
+   * 
+   * @param vertices a set of vertices
+   * @param hexahedra the hexahedra
+   * @param surfmesh the surface mesh
+   * @param edges a set of edges
+   * 
+   */
   MeshOfHexahedra(ReferenceCounting<VerticesSet> vertices,
 		  ReferenceCounting<Vector<Hexahedron> > hexahedra,
-		  ReferenceCounting<BorderMeshType> surfmesh)
+		  ReferenceCounting<BorderMeshType> surfmesh,
+		  ReferenceCounting<EdgesSet> edges = new EdgesSet(0))
     : Mesh(Mesh::hexahedraMesh,
-	   vertices),
+	   Mesh::volume,
+	   vertices,
+	   edges),
       __cells(hexahedra),
-      __surfaceMesh(surfmesh)
+      __surfaceMesh(surfmesh),
+      __connectivity(*this)
   {
     this->buildLocalizationTools();
   }
@@ -165,23 +229,33 @@ public:
   /** 
    * With this constructor, border has to be built
    * 
-   * @param vertices 
-   * @param hexahedra 
+   * @param vertices a set of vertices
+   * @param hexahedra the hexahedra
+   * @param edges a set of edges
    * 
    */
   MeshOfHexahedra(ReferenceCounting<VerticesSet> vertices,
-		  ReferenceCounting<Vector<Hexahedron> > hexahedra)
+		  ReferenceCounting<Vector<Hexahedron> > hexahedra,
+		  ReferenceCounting<EdgesSet> edges = new EdgesSet(0))
     : Mesh(Mesh::hexahedraMesh,
-	   vertices),
-      __cells(hexahedra)
+	   Mesh::volume,
+	   vertices,
+	   edges),
+      __cells(hexahedra),
+      __connectivity(*this)
   {
     this->buildLocalizationTools();
   }
 
+  /** 
+   * Destructor
+   * 
+   * 
+   */
   ~MeshOfHexahedra()
   {
     ;
   }
 };
 
-#endif // MESHOFHEXAHEDRA_HPP
+#endif // MESH_OF_HEXAHEDRA_HPP

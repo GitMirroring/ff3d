@@ -3,6 +3,8 @@
 
 noinst_HEADERS	= VTKDriver.hpp 
 
+noinst_HEADERS	= VTKDriver.hpp 
+
 noinst_LIBRARIES = libffgraphics.a
 
 if LIBVTK

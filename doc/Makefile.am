@@ -49,7 +49,7 @@ freefem3dDoc.ps: freefem3dDoc.tex parameters.tex freefem3dDocBody.tex example1U.
 	(export TEXINPUTS=$(srcdir)/: && latex `basename $< .tex`)
 
 .tex.ps:
-	dvips `basename $< .tex`.dvi
+	dvips `basename $< .tex`.dvi -o `basename $< .tex`.ps
 
 parameters.tex:
 	(cd $(top_srcdir) && scripts/listOptions) > $(top_builddir)/doc/parameters.tex

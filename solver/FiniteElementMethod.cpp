@@ -63,7 +63,6 @@ void FiniteElementMethod::__discretize()
 				      dynamic_cast<MeshType&>(mesh()),
 				      *__A,*__b, __degreeOfFreedomSet);
 
-  //  mesh().CreateReferences(Omega);
   if (performAssembling) {
     (*FEM).assembleMatrix();
   } else {

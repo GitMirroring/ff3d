@@ -26,7 +26,6 @@
 
 /**
  * @file   VariationalOperatorFgradGgradV.hpp
- * @class  VariationalOperatorFgradGgradV
  * @author Stephane Del Pino
  * @date   Sun Jun  2 21:55:49 2002
  * 

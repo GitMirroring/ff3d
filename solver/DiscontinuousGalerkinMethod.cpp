@@ -351,7 +351,7 @@ Vector<real_t>& b=static_cast<Vector<real_t>& >(*__b);
 
 
 
-const Connectivity<Tetrahedron>& C = Tetras.connectivity();
+const Connectivity<MeshOfTetrahedra>& C = Tetras.connectivity();
 size_t variableNum=0;
 
 for (MeshOfTetrahedra::const_iterator cItor(Tetras); not(cItor.end());++cItor){
@@ -360,7 +360,7 @@ for (MeshOfTetrahedra::const_iterator cItor(Tetras); not(cItor.end());++cItor){
 const Tetrahedron& K=*cItor;
 
 size_t num=cItor.number();
-const Connectivity<Tetrahedron>::Type& Neighbours=C(num);
+const Connectivity<MeshOfTetrahedra>::CellToCellsType& Neighbours=C.cells(K);
 
 ConformTransformationP1Tetrahedron T(K);
 ConformTransformationP1TetrahedronJacobian J(T);

@@ -1,3 +1,5 @@
+// -*- c++ -*-
+
 //  This file is part of ff3d - http://www.freefem.org/ff3d
 //  Copyright (C) 2003  Laboratoire J.-L. Lions UPMC Paris
 
@@ -17,9 +19,13 @@
 
 //  $Id$
 
-// A real-world test case from Stephane Del Pino's PhD Thesis,
-// paragraph 4.2.2: Navier-Stokes in a cavity with a moving wall and a
-// fixed cylinder.
+// Navier-Stokes flow around a cylinder
+// Uses a projection scheme over the velocity divergence free space.
+
+// Fictitious domain method uses the poor elimination method to run
+// faster in this example.
+
+// Only 5 iterations are performed
 
 vector n = (50,10,10);
 vertex A = (0,0,0);
@@ -28,8 +34,9 @@ mesh M = structured(n,A,B);
 scene S = pov("navier-stokes.pov");
 domain Omega = domain(S,outside(<1,0,0>));
 
+mesh obstacle = surface(Omega,M);
+
 femfunction Ki(M) = 1 - one(<1,0,0>);
-femfunction Penalty(M) = 1e5 * one(<1,0,0>);
 
 // Computes the area of Omega
 double area = int(M)(Ki);
@@ -57,9 +64,9 @@ do{
     krylov(type=cg,precond=diagonal){
 
 	pde(u)
-	    (1/dt+Penalty)*u - div(mu*grad(u))
+	    (1/dt)*u - div(mu*grad(u))
 	    = ((1/dt)*convect(u0,v0,w0,dt,u0) - dx(p0));
-
+	u = 0 on obstacle;
 	u = uin on M xmin;
 	u = convect(u0,v0,w0,dt,u0) on M xmax;
     };
@@ -68,9 +75,9 @@ do{
     krylov(type=cg,precond= diagonal){
 	
 	pde(v)
-	    (1/dt+Penalty)*v - div(mu*grad(v))
+	    (1/dt)*v - div(mu*grad(v))
 	    = ((1/dt)*convect(u0,v0,w0,dt,v0) - dy(p0));
-
+	v = 0 on obstacle;
 	v = 0 on M xmin;
 	v = convect(u0,v0,w0,dt,v0) on M xmax;
 	v = 0 on M ymin;
@@ -81,9 +88,9 @@ do{
     krylov(type=cg,precond=diagonal){
 
 	pde(w)
-	    (1/dt+Penalty)*w - div(mu*grad(w))
+	    (1/dt)*w - div(mu*grad(w))
 	    = ((1/dt)*convect(u0,v0,w0,dt,w0) - dz(p0));
-
+	w = 0 on obstacle;
 	w = 0 on M xmin;
 	w = convect(u0,v0,w0,dt,w0) on M xmax;
 	w = 0 on M zmin;
@@ -109,7 +116,7 @@ do{
 
     i = i+1;
 
-} while(i <= 100);
+} while(i <= 5);
 
 // Final results.
 

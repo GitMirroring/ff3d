@@ -36,7 +36,6 @@ class Boundary;
 
 /**
  * @file   VariationalProblemExpression.hpp
- * @class  VariationalProblemExpression
  * @author Stephane Del Pino
  * @date   Wed May 29 17:32:59 2002
  * 
@@ -92,7 +91,7 @@ private:
   /** 
    * Converts linear expression to variationnal form
    * 
-   * @param bilinearList the linear expression
+   * @param linearList the linear expression
    * 
    */
   template <typename AlgebraicOperator>
@@ -101,7 +100,7 @@ private:
   /** 
    * Converts bilinear boundary expression to variationnal form
    * 
-   * @param linearList the bilinear expression
+   * @param bilinearList the bilinear expression
    * 
    */
   template <typename AlgebraicOperator>

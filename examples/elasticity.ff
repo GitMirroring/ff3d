@@ -1,3 +1,5 @@
+// -*- c++ -*-
+
 //  This file is part of ff3d - http://www.freefem.org/ff3d
 //  Copyright (C) 2003  Laboratoire J.-L. Lions UPMC Paris
 
@@ -17,25 +19,26 @@
 
 //  $Id$
 
-// A real-world test case from Stephane Del Pino's PhD Thesis,
-// paragraph 4.2.3: Linearized elasticity.
+// Linearized elasticity. A beam under it own weight
 
 vector n = (50,10,10);
 vector a = (0,-0.5,-0.5);
 vector b = (5, 0.5, 0.5);
 
 mesh M = structured(n,a,b);
-scene S = pov("elasticity.pov");
-domain Omega = domain(S);
 
 double L = 1000; // Lambda
 double Mu = 500;
 
-solve (u1,u2,u3) in Omega by M
-  krylov(precond=ichol)
+// No domain is needed here, we use standard FEM
+solve (u1,u2,u3) in M
+  krylov(precond=ichol) // elasticity has bad condition number
+			// using incomplete Choleski preconditionning
 {
-  test(v1,v2,v3)
+  // Use of variational formula is necessary to impose correct
+  // constrainst free boundary conditions.
 
+  test(v1,v2,v3)
    int(Mu*dx(u1)*dx(v1))+int(Mu*dx(u2)*dx(v2))+int(Mu*dx(u3)*dx(v3))
   +int(Mu*dy(u1)*dy(v1))+int(Mu*dy(u2)*dy(v2))+int(Mu*dy(u3)*dy(v3))
   +int(Mu*dz(u1)*dz(v1))+int(Mu*dz(u2)*dz(v2))+int(Mu*dz(u3)*dz(v3))
@@ -54,6 +57,8 @@ solve (u1,u2,u3) in Omega by M
   u2=0 on M xmin;
   u3=0 on M xmin;
 };
+
+// Saving results component by component
 
 save(medit,"elasticity-u1",M);
 save(medit,"elasticity-u1",u1,M);

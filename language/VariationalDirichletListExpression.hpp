@@ -26,7 +26,6 @@
 
 /**
  * @file   VariationalDirichletListExpression.hpp
- * @class  VariationalDirichletListExpression
  * @author Stephane Del Pino
  * @date   Mon Jun  3 08:47:43 2002
  * 

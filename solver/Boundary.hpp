@@ -20,15 +20,16 @@
 #ifndef BOUNDARY_HPP
 #define BOUNDARY_HPP
 
-/*!
-  \class Boundary
-
-  This describes boundaries.
-
-  \author Stéphane Del Pino
-*/
 #include <StreamCenter.hpp>
 
+/**
+ * @file   Boundary.hpp
+ * @author Stephane Del Pino
+ * @date   Fri Aug 27 23:50:24 2004
+ * 
+ * @brief  This describes boundaries.
+ * 
+ */
 class Boundary
 {
 public:

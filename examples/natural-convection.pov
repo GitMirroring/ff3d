@@ -21,6 +21,7 @@
 // paragraph 4.2.4: natural convection.
 
 // Povray scene: two cylinders assembled in a T shape.
+
 union {
   cylinder {<0.3,0.5,0.5>, <1,0.5,0.5>, 0.1 }
   cylinder {<0.3,0.5,0>,   <0.3,0.5,1>, 0.1 }

@@ -79,9 +79,9 @@ void FictitiousDomainMethod::Compute(Solution& U)
 }
 
 
-template <typename ElementGeometry>
+template <typename CellType>
 real_t FictitiousDomainMethod::
-__integrateCharacteristicFunction(const ElementGeometry& k, const Domain& d)
+__integrateCharacteristicFunction(const CellType& k, const Domain& d)
 {
   fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
   std::exit(1);
@@ -123,13 +123,13 @@ __computesDegreesOfFreedom(ConstReferenceCounting<Problem> givenProblem)
   correspondance = -1;
 
   for (size_t i=0; i<m.numberOfCells();++i) {
-    typename MeshType::ElementGeometry& k = m.cell(i);
+    typename MeshType::CellType& k = m.cell(i);
     k.setFictitious(false); // reset fictitious state!
 
     unsigned numberIn = 0;
 
     // Computation of the caracteristic function
-    for (unsigned j=0; j<MeshType::ElementGeometry::NumberOfVertices; ++j) {
+    for (unsigned j=0; j<MeshType::CellType::NumberOfVertices; ++j) {
       numberIn += (dofVertices(m.vertexNumber(k(j))))?1:0;
     }
 
@@ -139,7 +139,7 @@ __computesDegreesOfFreedom(ConstReferenceCounting<Problem> givenProblem)
       kiValues[i] = 0;
       break;
     }
-    case MeshType::ElementGeometry::NumberOfVertices: {
+    case MeshType::CellType::NumberOfVertices: {
       kiValues[i] = 1;
       break;
     }

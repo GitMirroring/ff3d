@@ -17,63 +17,116 @@
 
 //  $Id$
 
-#ifndef VERTICESSET_HPP
-#define VERTICESSET_HPP
+#ifndef VERTICES_SET_HPP
+#define VERTICES_SET_HPP
 
 #include <Vertex.hpp>
 #include <Vector.hpp>
+
+/**
+ * @file   VerticesSet.hpp
+ * @author Stephane Del Pino
+ * @date   Wed Jun  9 15:20:54 2004
+ * 
+ * @brief  Manages vertices set
+ * 
+ * This class main purpose is to provide a uniq interface to all
+ * vertices sets, particularly useful for meshes management.
+ */
 
 class VerticesSet
 {
 private:
     Vector<Vertex> __vertices;
 public:
-    //! Returns the number of the vertex V in the list
-  inline const size_t number(const Vertex& V) const
+  /** 
+   * Returns the number of the vertex V in the list
+   * 
+   * @param v a vertex
+   * 
+   * @return the vertex number
+   */
+  inline size_t number(const Vertex& v) const
   {
-    return __vertices.number(V);
+    return __vertices.number(v);
   }
 
-  //! Read-only access to the number of vertices.
+  /**
+   * Read-only access to the number of vertices.
+   * 
+   * @return the number of vertices of the set
+   */
   inline const size_t& numberOfVertices() const
   {
     return __vertices.size();
   }
 
-  //! Change the size of the vertices container.
-  inline void setNumberOfVertices(const size_t size)
+  /** 
+   * Change the size of the vertices container.
+   * 
+   * @param size the new size of the vertex set
+   *
+   * @note all data are lost!
+   */
+  inline void setNumberOfVertices(const size_t& size)
   {
-    return __vertices.resize(size);
+    __vertices.resize(size);
   }
 
+  /** 
+   * Access to a vertex according to its number
+   * 
+   * @param i the vertex number
+   * 
+   * @return the ith vertex
+   */
   inline const Vertex& operator[](const size_t& i) const
   {
-    assert (i<__vertices.size());
-    return __vertices[i];
+    return __vertices[i];/// bounds are checked by the Vector class
   }
 
+  /** 
+   * Read-only access to a vertex according to its number
+   * 
+   * @param i the vertex number
+   * 
+   * @return the ith vertex
+   */
   inline Vertex& operator[](const size_t& i)
   {
-    assert (i<__vertices.size());
-    return __vertices[i];
+    return __vertices[i];/// bounds are checked by the Vector class
   }
 
+  /** 
+   * Constructs a VerticesSet to a given size s
+   * 
+   * @param s the given size
+   */
   VerticesSet(const size_t& s)
     : __vertices(s)
   {
     ;
   }
 
+  /** 
+   * Copies a VerticesSet
+   * 
+   * @param v the given VerticesSet
+   */
   VerticesSet(const VerticesSet& v)
     : __vertices(v.__vertices)
   {
     ;
   }
 
+  /** 
+   * Destructs a VerticesSet
+   * 
+   */
   ~VerticesSet()
   {
     ;
   }
 };
 
-#endif // VERTICESSET_HPP
+#endif // VERTICES_SET_HPP

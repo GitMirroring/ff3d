@@ -27,26 +27,26 @@ class VariationalBorderOperatorAlphaUV
   : public VariationalBilinearBorderOperator
 {
 private:
-  ReferenceCounting<UserFunction> __alpha; /**< Mass term \f$\alpha\f$ */
+  ReferenceCounting<UserFunction> __Alpha; /**< Mass term \f$\alpha\f$ */
 
 public:
 
   /** 
    * Access to \f$\alpha\f$
    * 
-   * @return *__alpha
+   * @return *__Alpha
    */
   const UserFunction& alpha() const
   {
-    return *__alpha;
+    return *__Alpha;
   }
 
   /** 
-   * Constructor of the \f$ \int \alpha u v \$ term
+   * Constructor of the \f$ \int \alpha u v \f$ term
    * 
    * @param unknownNumber the number of the unknown
    * @param testFunctionNumber the number of the test function
-   * @param alpha \f$ \alpha \$
+   * @param alpha \f$ \alpha \f$
    * @param border the border where to compute the integral
    * 
    */
@@ -56,7 +56,7 @@ public:
 				   ReferenceCounting<Boundary> border)
     : VariationalBilinearBorderOperator(VariationalBilinearBorderOperator::alphaUV,
 					unknownNumber, testFunctionNumber, border),
-      __alpha(alpha)
+      __Alpha(alpha)
   {
     ;
   }
@@ -69,7 +69,7 @@ public:
    */
   VariationalBorderOperatorAlphaUV(const VariationalBorderOperatorAlphaUV& V)
     : VariationalBilinearBorderOperator(V),
-      __alpha(V.__alpha)
+      __Alpha(V.__Alpha)
   {
     ;
   }

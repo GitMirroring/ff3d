@@ -1,8 +1,60 @@
-Bugs fixed in 1.0pre5:
-*
+Bugs fixed in 1.0pre7:
 
-New in 1.0pre5:
-*
+New in 1.0pre7:
+
+
+Bugs fixed in 1.0pre6:
+* closed Bugs (see http://savannah.nongnu.org/bugs/?group=ff3d)
+  #8650: "natural convection example crashes".
+          This particular crash is fixed. This does not mean the
+          surface mesh generator is bug free...
+* fixed log function name thanks to the report of Matthieu Guillon.
+* fixed positive vectorial operators thanks to the report of Luigi
+  Bardelli.
+* Surface generator seems to be more stable (see below).
+* Fixed all examples. It was quite a mess: some none symetric linear
+  systems were "solved" using conjugate gradient, for instance :-(
+
+New in 1.0pre6:
+* Surface mesh generator now uses only tetrahedra mesh. It seems to be
+  more stable :-) but even slower :-( This comes from some
+  connectivity constructions that are performed only once.
+* As suggested by Lawrence R. Frank, a 'plot(u,M)' instruction was
+  added to allow plotting of solution using VTKDriver. This allows VTK
+  hackers to proceed their own visualization editing only the
+  'graphics/VTKDriver.cpp' file. The implemented code is sill just a
+  toy. 
+* Added a new tetrahedrization tool. This uses a domain and a
+  background mesh, an extracts the relevant cells, ie: the one that
+  carry degrees of freedom. This is intended to be used for
+  visualization only, but is very important in the fictitious domain
+  context, since visualizing the solution on the full mesh
+  (background) is very difficult: null values will be plotted for none
+  degrees of freedom vertices, so for instance, if the solution lives
+  between 100 and 101 the visualization scale will be [0-101]. You
+  will think that the solution is neer to a constant.
+  Using the new visualization mesh, the visualization will not be
+  perturbed by unrelevant 0 values. Here comes an example of use
+  (let us assume that "m" is a background mesh, "D" a domain, and
+  "u" the solution of some "solve (u) in D by M" statement):
+	mesh V = tetrahedrize(D,M); // <- new
+	save(medit,"u",u,V);
+	save(medit,"u",V);
+  and that's all! You can also use the new
+	plot(u,V);
+  instruction just to get a quick idea of the solution.
+
+
+Bugs fixed in 1.0pre5:
+* fixed Debian #258840 (g++-3.4 compilation) thanks to the report of
+  Andreas Jochens.
+* surface mesh referencing (thanks to Arun Viswanathan's report). This
+  bug was introduced in 1.0pre5.
+* reading of functions saved in Medit format
+* fixed documentation Postscript file generation (thanks to Karl
+  Hauschild remark)
+* fixed compilation on Alpha architecture, renaming __alpha variables
+  to __Alpha (Christophe Prud'homme report)
 
 ^L
 Bugs fixed in 1.0pre4:

@@ -25,43 +25,187 @@
  * @author Stephane Del Pino
  * @date   Thu Jan 16 18:32:19 2003
  * 
- * @brief  face connectivity of elements
+ * @brief  Stores all kind of mesh connectivities
  * 
  * 
  */
 
+#include <ReferenceCounting.hpp>
+
 #include <Vector.hpp>
+#include <Edge.hpp>
 #include <TinyVector.hpp>
 
-template<typename CellType>
+template<typename MeshType>
 class Connectivity
 {
 public:
-  typedef TinyVector<CellType::NumberOfNeighbours, const CellType*> Type;
+  typedef enum {
+    CellToCells = (1<< 0),
+    CellToFaces    = (1<< 1),
+    CellToEdges    = (1<< 2),
+    CellToVertices = (1<< 3),
+    FaceToCells    = (1<< 4),
+    FaceToEdges    = (1<< 5),
+    FaceToVertices = (1<< 6),
+    EdgeToCells    = (1<< 7),
+    EdgeToFaces    = (1<< 8),
+    EdgeToVertices = (1<< 9),
+    VertexToCell   = (1<<10),
+    VertexToFaces  = (1<<11),
+    VertexToEdges  = (1<<12)
+  } Type;
 
 private:
-  Vector<typename Connectivity<CellType>::Type> __connections;
+  const MeshType& __mesh;
 
 public:
+  typedef typename MeshType::CellType CellType;
 
-  const typename Connectivity<CellType>::Type& operator()(const size_t i) const
+  typedef TinyVector<CellType::NumberOfNeighbours,
+		     const CellType*> CellToCellsType;
+
+  typedef TinyVector<CellType::NumberOfEdges,
+		     const Edge*> CellToEdgesType;
+private:
+  ReferenceCounting<Vector<CellToCellsType> >
+  __cellToCells;
+
+
+  class Undefined {};
+  ReferenceCounting<Undefined> __cellToFaces;
+  ReferenceCounting<Vector<CellToEdgesType> >
+  __cellToEdges;
+  ReferenceCounting<Undefined> __cellToVertices;
+  ReferenceCounting<Undefined> __faceToCells;
+  ReferenceCounting<Undefined> __faceToEdges;
+  ReferenceCounting<Undefined> __faceToVertices;
+  ReferenceCounting<Undefined> __edgeToCells;
+  ReferenceCounting<Undefined> __edgeToFaces;
+  ReferenceCounting<Undefined> __edgeToVertices;
+  ReferenceCounting<Undefined> __vertexToCell;
+  ReferenceCounting<Undefined> __vertexToFaces;
+  ReferenceCounting<Undefined> __vertexToEdges;
+
+
+  /** 
+   * Copy constructor is forbidden
+   * 
+   * @param c 
+   */
+  Connectivity(const Connectivity& c);
+
+public:
+  void setCellToCells(ReferenceCounting<Vector<CellToCellsType> >& e)
   {
-    return __connections[i];
+    __cellToCells = e;
   }
 
-  typename Connectivity<CellType>::Type& operator()(const size_t i)
+  void setCellToEdges(ReferenceCounting<Vector<CellToEdgesType> >& e)
   {
-    return __connections[i];
+    __cellToEdges = e;
   }
 
-  Connectivity(const size_t numberOfCells)
-    : __connections(numberOfCells)
+  bool hasCellToCells() const
   {
-    ;
+    return __cellToCells != 0;
   }
 
-  Connectivity(const Connectivity& c)
-    : __connections(c)
+  bool hasCellToFaces() const
+  {
+    return __cellToFaces != 0;
+  }
+
+  bool hasCellToEdges() const
+  {
+    return __cellToEdges != 0;
+  }
+
+  bool hasCellToVertices() const
+  {
+    return __cellToVertices != 0;
+  }
+
+  bool hasFaceToCells() const
+  {
+    return __faceToCells != 0;
+  }
+
+  bool hasFaceToEdges() const
+  {
+    return __faceToEdges != 0;
+  }
+
+  bool hasFaceToVertices() const
+  {
+    return __faceToVertices != 0;
+  }
+
+  bool hasEdgeToCells() const
+  {
+    return __edgeToCells != 0;
+  }
+
+  bool hasEdgeToFaces() const
+  {
+    return __edgeToFaces != 0;
+  }
+
+  bool hasEdgeToVertices() const
+  {
+    return __edgeToVertices != 0;
+  }
+
+  bool hasVertexToCell() const
+  {
+    return __vertexToCell != 0;
+  }
+
+  bool hasVertexToFaces() const
+  {
+    return __vertexToFaces != 0;
+  }
+
+  bool hasVertexToEdges() const
+  {
+    return __vertexToEdges != 0;
+  }
+
+  const CellToCellsType& cells(const CellType& c) const
+  {
+    return (*__cellToCells)[__mesh.cellNumber(c)];
+  }
+
+  CellToCellsType& cells(const CellType& c)
+  {
+    return (*__cellToCells)[__mesh.cellNumber(c)];
+  }
+
+  const CellToEdgesType& edges(const CellType& c) const
+  {
+    return (*__cellToEdges)[__mesh.cellNumber(c)];
+  }
+
+  CellToEdgesType& edges(const CellType& c)
+  {
+    return (*__cellToEdges)[__mesh.cellNumber(c)];
+  }
+
+  Connectivity(const MeshType& mesh)
+    : __mesh(mesh),
+      __cellToCells(0),
+      __cellToFaces(0),
+      __cellToEdges(0),
+      __cellToVertices(0),
+      __faceToCells(0),
+      __faceToEdges(0),
+      __faceToVertices(0),
+      __edgeToCells(0),
+      __edgeToFaces(0),
+      __edgeToVertices(0),
+      __vertexToCell(0),
+      __vertexToFaces(0),
+      __vertexToEdges(0)
   {
     ;
   }

@@ -42,7 +42,7 @@ class Fourrier
 {
 private:
   //! The \f$\alpha\f$ coeficient
-  ReferenceCounting<UserFunction> __alpha;
+  ReferenceCounting<UserFunction> __Alpha;
 
   //! The function to impose as a Fourrier Boundary Condition
   ReferenceCounting<UserFunction> __g;
@@ -51,7 +51,7 @@ public:
 
   inline const UserFunction& alpha() const
   {
-    return *__alpha;
+    return *__Alpha;
   }
 
   inline const UserFunction& g() const
@@ -61,7 +61,7 @@ public:
 
   inline ReferenceCounting<UserFunction> alphaReference() const
   {
-    return __alpha;
+    return __Alpha;
   }
 
   inline ReferenceCounting<UserFunction> gReference() const
@@ -71,7 +71,7 @@ public:
 
   inline const real_t alpha(const TinyVector<3,real_t>& X) const
   {
-    return (*__alpha)(X);
+    return (*__Alpha)(X);
   }
 
   inline const real_t g(const TinyVector<3,real_t>& X) const
@@ -90,7 +90,7 @@ public:
 	   const size_t unknownNumber)
     : PDECondition(PDECondition::fourrier,
 		   unknownNumber),
-      __alpha(ualpha),
+      __Alpha(ualpha),
       __g(ug)
   {
     ;
@@ -99,7 +99,7 @@ public:
   //! Copy constructor.
   Fourrier(const Fourrier& F)
     : PDECondition(F),
-      __alpha(F.__alpha),
+      __Alpha(F.__Alpha),
       __g(F.__g)
   {
     ;

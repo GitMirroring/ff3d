@@ -1,7 +1,6 @@
 # -*- Mode: makefile  -*-
 # $Id$
 
-
 noinst_HEADERS	= AutoPointer.hpp DoubleParameter.hpp EnumParameter.hpp GetParameter.hpp \
 IdentifierSet.hpp IntegerParameter.hpp LabeledEnum.hpp Octree.hpp \
 Parameter.hpp ParameterCenter.hpp ParametrizableObject.hpp ReferenceCounting.hpp \

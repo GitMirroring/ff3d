@@ -23,6 +23,7 @@
 
 #include <MeshOfHexahedra.hpp>
 #include <MeshOfTetrahedra.hpp>
+#include <Structured3DMesh.hpp>
 
 #include <SurfaceMeshOfTriangles.hpp>
 #include <SurfaceMeshOfQuadrangles.hpp>
@@ -45,49 +46,114 @@
 #include <vtkDataSetToPolyDataFilter.h>
 #include <vtkDoubleArray.h>
 
+vtkDoubleArray* VTKDriver::__getValues(const Mesh& m,
+				       ReferenceCounting<UserFunction> pU)
+{
+  vtkDoubleArray* values = vtkDoubleArray::New();
+  values->Resize(m.numberOfVertices());
+
+  if (pU == 0) { // reference values are plotted
+    for (size_t i=0; i<m.numberOfVertices(); ++i) {
+      values->InsertNextValue(m.vertex(i).reference());
+    }
+  } else { // we plot the function values
+#warning COULD BE OPTIMIZED A LOT
+    // If plotting a fem function vertices values are recomputed even
+    // if values are know (ie: we plot the function on its definition
+    // mesh)...
+    // This is slower but always works...
+    UserFunction& u=*pU;
+    for (size_t i=0; i<m.numberOfVertices(); ++i) {
+      values->InsertNextValue(u(m.vertex(i)));
+    }
+  }
+  return values;
+}
+
 template <>
-void VTKDriver::__plotMesh(const MeshOfTetrahedra& m)
+struct VTKDriver::Traits<MeshOfTetrahedra>
 {
-  vtkPoints* vertices = vtkPoints::New();
+  typedef vtkUnstructuredGrid VTKMeshType;
+  typedef vtkTetra VTKCellType;
+};
 
+template <>
+struct VTKDriver::Traits<MeshOfHexahedra>
+{
+  typedef vtkUnstructuredGrid VTKMeshType;
+  typedef vtkHexahedron VTKCellType;
+};
+
+template <>
+struct VTKDriver::Traits<Structured3DMesh>
+{
+  typedef vtkUnstructuredGrid VTKMeshType;
+  typedef vtkHexahedron VTKCellType;
+};
+
+template <>
+struct VTKDriver::Traits<SurfaceMeshOfTriangles>
+{
+  typedef vtkUnstructuredGrid VTKMeshType;
+  typedef vtkTriangle VTKCellType;
+};
+
+template <>
+struct VTKDriver::Traits<SurfaceMeshOfQuadrangles>
+{
+  typedef vtkUnstructuredGrid VTKMeshType;
+  typedef vtkQuad VTKCellType;
+};
+
+template <typename MeshType>
+void VTKDriver::__plot(const MeshType& m,
+		       ReferenceCounting<UserFunction> u)
+{
+  // Defines needed types
+  typedef
+    typename VTKDriver::Traits<MeshType>::VTKMeshType
+    VTKMeshType;
+  typedef
+    typename VTKDriver::Traits<MeshType>::VTKCellType
+    VTKCellType;
+  typedef typename MeshType::CellType CellType;
+
+  vtkPoints* vertices = vtkPoints::New();
   vertices->SetNumberOfPoints(m.numberOfVertices());
 
+  // Creates vertices list
   for (size_t i=0; i<m.numberOfVertices(); ++i) {
     const Vertex& X = m.vertex(i);
     vertices->InsertPoint(i,X[0],X[1],X[2]);
   }
 
-  vtkTetra* tetrahedron = vtkTetra::New();
+  VTKCellType* cell = VTKCellType::New();
+  VTKMeshType* grid = VTKMeshType::New();
+  grid->Allocate(m.numberOfCells(),1);
 
-  vtkUnstructuredGrid* aTetrahedraGrid = vtkUnstructuredGrid::New();
-  aTetrahedraGrid->Allocate(m.numberOfCells(),1);
-
+  // Converts the mesh
   for (size_t i=0; i<m.numberOfCells(); ++i) {
-    const Tetrahedron& T = m.cell(i);
-    for (size_t j=0; j<4; ++j)
-      tetrahedron->GetPointIds()->SetId(j,m.vertexNumber(T(j)));
-
-    aTetrahedraGrid->InsertNextCell(tetrahedron->GetCellType(),
-				    tetrahedron->GetPointIds());
+    const CellType& K = m.cell(i);
+    for (size_t j=0; j<CellType::NumberOfVertices; ++j) {
+      cell->GetPointIds()->SetId(j,m.vertexNumber(K(j)));
+    }
+    grid->InsertNextCell(cell->GetCellType(),
+			 cell->GetPointIds());
   }
 
-  aTetrahedraGrid->SetPoints(vertices);
+  grid->SetPoints(vertices);
 
-  vtkDoubleArray* values = vtkDoubleArray::New();
-  values->Resize(m.numberOfVertices());
-  for (size_t i=0; i<m.numberOfVertices(); ++i) {
-    values->InsertNextValue(m.vertex(i)[0]);
-  }
+  vtkDoubleArray* values = this->__getValues(m, u);
 
-  aTetrahedraGrid->GetPointData()->SetScalars(values);
+  grid->GetPointData()->SetScalars(values);
 
   // We create an instance of vtkPolyDataMapper to map the polygonal data 
   // into graphics primitives. We connect the output of the cone souece 
   // to the input of this mapper 
 
   vtkDataSetMapper* mapper = vtkDataSetMapper::New();
-  mapper->SetInput(aTetrahedraGrid);
-
+  mapper->SetInput(grid);
+  mapper->SetScalarRange(values->GetRange());
 
   // create an actor to represent the cone. The actor coordinates rendering of
   // the graphics primitives for a mapper. We set this actor's mapper to be
@@ -123,300 +189,34 @@ void VTKDriver::__plotMesh(const MeshOfTetrahedra& m)
   // render the image
   renWin->Render();
   iren->Start();
-  //
-  // Free up any objects we created
-  //
-//   cone->Delete();
-//   coneMapper->Delete();
-//   coneActor->Delete();
-//   ren1->Delete();
+
+  values->Delete();
+  grid->Delete();
+  vertices->Delete();
 }
 
-template<>
-void VTKDriver::__plotMesh(const MeshOfHexahedra& m)
-{
-  vtkPoints* vertices = vtkPoints::New();
-
-  vertices->SetNumberOfPoints(m.numberOfVertices());
-
-  for (size_t i=0; i<m.numberOfVertices(); ++i) {
-    const Vertex& X = m.vertex(i);
-    vertices->InsertPoint(i,X[0],X[1],X[2]);
-  }
-
-  vtkHexahedron* hexahedron = vtkHexahedron::New();
-
-  vtkUnstructuredGrid* anHexahedraGrid = vtkUnstructuredGrid::New();
-  anHexahedraGrid->Allocate(m.numberOfCells(),1);
-
-  for (size_t i=0; i<m.numberOfCells(); ++i) {
-    const Hexahedron& H = m.cell(i);
-    for (size_t j=0; j<8; ++j)
-      hexahedron->GetPointIds()->SetId(j,m.vertexNumber(H(j)));
-
-    anHexahedraGrid->InsertNextCell(hexahedron->GetCellType(),
-				  hexahedron->GetPointIds());
-  }
-
-  anHexahedraGrid->SetPoints(vertices);
-
-  vtkDoubleArray* values = vtkDoubleArray::New();
-  values->Resize(m.numberOfVertices());
-  for (size_t i=0; i<m.numberOfVertices(); ++i) {
-    values->InsertNextValue(m.vertex(i)[0]);
-  }
-
-  anHexahedraGrid->GetPointData()->SetScalars(values);
-
-  // We create an instance of vtkPolyDataMapper to map the polygonal data 
-  // into graphics primitives. We connect the output of the cone souece 
-  // to the input of this mapper 
-
-  vtkDataSetMapper* mapper = vtkDataSetMapper::New();
-  mapper->SetInput(anHexahedraGrid);
-
-
-  // create an actor to represent the cone. The actor coordinates rendering of
-  // the graphics primitives for a mapper. We set this actor's mapper to be
-  // coneMapper which we created above.
-  //
-  vtkLODActor *anActor = vtkLODActor::New();
-  anActor->SetMapper( mapper );
-  anActor->SetNumberOfCloudPoints(1000);
-
-  // Create the Renderer and assign actors to it. A renderer is like a
-  // viewport. It is part or all of a window on the screen and it is
-  // responsible for drawing the actors it has.  We also set the background
-  // color here
-  //
-  vtkRenderer *ren1= vtkRenderer::New();
-  ren1->AddActor( anActor );
-  ren1->SetBackground( 0.1, 0.2, 0.4 );
-
-  //
-  // Finally we create the render window which will show up on the screen
-  // We put our renderer into the render window using AddRenderer. We also
-  // set the size to be 300 pixels by 300
-  //
-  vtkRenderWindow *renWin = vtkRenderWindow::New();
-  renWin->AddRenderer( ren1 );
-  renWin->SetSize( 300, 300 );
-
-  vtkRenderWindowInteractor* iren = vtkRenderWindowInteractor::New();
-  iren->SetRenderWindow(renWin);
-
-  // now we loop over 360 degreeees and render the cone each time
-  //
-  // render the image
-  renWin->Render();
-  iren->Start();
-  //
-  // Free up any objects we created
-  //
-//   cone->Delete();
-//   coneMapper->Delete();
-//   coneActor->Delete();
-//   ren1->Delete();
-}
-
-template<>
-void VTKDriver::__plotMesh(const SurfaceMeshOfTriangles& s)
-{
-  vtkPoints* vertices = vtkPoints::New();
-
-  vertices->SetNumberOfPoints(s.numberOfVertices());
-
-  for (size_t i=0; i<s.numberOfVertices(); ++i) {
-    const Vertex& X = s.vertex(i);
-    vertices->InsertPoint(i,X[0],X[1],X[2]);
-  }
-
-  vtkTriangle* triangle = vtkTriangle::New();
-
-  vtkUnstructuredGrid* aTriangleGrid = vtkUnstructuredGrid::New();
-  aTriangleGrid->Allocate(s.numberOfCells(),1);
-
-  for (size_t i=0; i<s.numberOfCells(); ++i) {
-    const Triangle& T = s.cell(i);
-    for (size_t j=0; j<3; ++j) {
-      triangle->GetPointIds()->SetId(j,s.vertexNumber(T(j)));
-    }
-
-    aTriangleGrid->InsertNextCell(triangle->GetCellType(),
-				  triangle->GetPointIds());
-  }
-
-  aTriangleGrid->SetPoints(vertices);
-
-  vtkDoubleArray* values = vtkDoubleArray::New();
-  values->Resize(s.numberOfCells());
-  for (size_t i=0; i<s.numberOfCells(); ++i) {
-    values->InsertNextValue(s.cell(i).reference()/4.);
-  }
-
-  aTriangleGrid->GetCellData()->SetScalars(values);
-
-  // We create an instance of vtkPolyDataMapper to map the polygonal data 
-  // into graphics primitives. We connect the output of the cone souece 
-  // to the input of this mapper 
-
-  vtkDataSetMapper* mapper = vtkDataSetMapper::New();
-  mapper->SetInput(aTriangleGrid);
-
-
-  // create an actor to represent the cone. The actor coordinates rendering of
-  // the graphics primitives for a mapper. We set this actor's mapper to be
-  // coneMapper which we created above.
-  //
-  vtkLODActor *anActor = vtkLODActor::New();
-  anActor->SetMapper( mapper );
-  anActor->SetNumberOfCloudPoints(10000);
-
-
-  // Create the Renderer and assign actors to it. A renderer is like a
-  // viewport. It is part or all of a window on the screen and it is
-  // responsible for drawing the actors it has.  We also set the background
-  // color here
-  //
-  vtkRenderer *ren1= vtkRenderer::New();
-  ren1->AddActor( anActor );
-  ren1->SetBackground( 0.1, 0.2, 0.4 );
-
-  //
-  // Finally we create the render window which will show up on the screen
-  // We put our renderer into the render window using AddRenderer. We also
-  // set the size to be 300 pixels by 300
-  //
-  vtkRenderWindow *renWin = vtkRenderWindow::New();
-  renWin->AddRenderer( ren1 );
-  renWin->SetSize( 300, 300 );
-
-  vtkRenderWindowInteractor* iren = vtkRenderWindowInteractor::New();
-  iren->SetRenderWindow(renWin);
-
-  // now we loop over 360 degreeees and render the cone each time
-  //
-  // render the image
-  renWin->Render();
-  iren->Start();
-  //
-  // Free up any objects we created
-  //
-//   cone->Delete();
-//   coneMapper->Delete();
-//   coneActor->Delete();
-//   ren1->Delete();
-//   renWin->Delete();
-}
-
-template<>
-void VTKDriver::__plotMesh(const SurfaceMeshOfQuadrangles& s)
-{
-  vtkPoints* vertices = vtkPoints::New();
-
-  vertices->SetNumberOfPoints(s.numberOfVertices());
-
-  for (size_t i=0; i<s.numberOfVertices(); ++i) {
-    const Vertex& X = s.vertex(i);
-    vertices->InsertPoint(i,X[0],X[1],X[2]);
-  }
-
-  vtkQuad* quad = vtkQuad::New();
-
-  vtkUnstructuredGrid* aQuadGrid = vtkUnstructuredGrid::New();
-  aQuadGrid->Allocate(s.numberOfCells(),1);
-
-  for (size_t i=0; i<s.numberOfCells(); ++i) {
-    const Quadrangle& Q = s.cell(i);
-    for (size_t j=0; j<4; ++j) {
-      quad->GetPointIds()->SetId(j,s.vertexNumber(Q(j)));
-    }
-
-    aQuadGrid->InsertNextCell(quad->GetCellType(),
-			      quad->GetPointIds());
-  }
-
-  aQuadGrid->SetPoints(vertices);
-
-  vtkDoubleArray* values = vtkDoubleArray::New();
-  values->Resize(s.numberOfCells());
-  for (size_t i=0; i<s.numberOfCells(); ++i) {
-    values->InsertNextValue(s.cell(i).reference()/6.);
-  }
-
-  aQuadGrid->GetCellData()->SetScalars(values);
-
-  // We create an instance of vtkPolyDataMapper to map the polygonal data 
-  // into graphics primitives. We connect the output of the cone souece 
-  // to the input of this mapper 
-
-  vtkDataSetMapper* mapper = vtkDataSetMapper::New();
-  mapper->SetInput(aQuadGrid);
-
-
-  // create an actor to represent the cone. The actor coordinates rendering of
-  // the graphics primitives for a mapper. We set this actor's mapper to be
-  // coneMapper which we created above.
-  //
-  vtkLODActor *anActor = vtkLODActor::New();
-  anActor->SetMapper( mapper );
-  anActor->SetNumberOfCloudPoints(10000);
-
-
-  // Create the Renderer and assign actors to it. A renderer is like a
-  // viewport. It is part or all of a window on the screen and it is
-  // responsible for drawing the actors it has.  We also set the background
-  // color here
-  //
-  vtkRenderer *ren1= vtkRenderer::New();
-  ren1->AddActor( anActor );
-  ren1->SetBackground( 0.1, 0.2, 0.4 );
-
-  //
-  // Finally we create the render window which will show up on the screen
-  // We put our renderer into the render window using AddRenderer. We also
-  // set the size to be 300 pixels by 300
-  //
-  vtkRenderWindow *renWin = vtkRenderWindow::New();
-  renWin->AddRenderer( ren1 );
-  renWin->SetSize( 300, 300 );
-
-  vtkRenderWindowInteractor* iren = vtkRenderWindowInteractor::New();
-  iren->SetRenderWindow(renWin);
-
-  // now we loop over 360 degreeees and render the cone each time
-  //
-  // render the image
-  renWin->Render();
-  iren->Start();
-  //
-  // Free up any objects we created
-  //
-//   cone->Delete();
-//   coneMapper->Delete();
-//   coneActor->Delete();
-//   ren1->Delete();
-//   renWin->Delete();
-}
-
-
-void VTKDriver::plotMesh(const Mesh& m)
+void VTKDriver::plot(const Mesh& m,
+		     ReferenceCounting<UserFunction> u)
 {
   switch (m.type()) {
   case Mesh::hexahedraMesh: {
-    this->__plotMesh(dynamic_cast<const MeshOfHexahedra&>(m));
+    this->__plot(dynamic_cast<const MeshOfHexahedra&>(m), u);
+    break;
+  }
+  case Mesh::cartesianHexahedraMesh: {
+    this->__plot(dynamic_cast<const Structured3DMesh&>(m), u);
     break;
   }
   case Mesh::tetrahedraMesh: {
-    this->__plotMesh(dynamic_cast<const MeshOfTetrahedra&>(m));
+    this->__plot(dynamic_cast<const MeshOfTetrahedra&>(m), u);
     break;
   }
   case Mesh::surfaceMeshTriangles: {
-    this->__plotMesh(dynamic_cast<const SurfaceMeshOfTriangles&>(m));
+    this->__plot(dynamic_cast<const SurfaceMeshOfTriangles&>(m), u);
     break;
   }
   case Mesh::surfaceMeshQuadrangles: {
-    this->__plotMesh(dynamic_cast<const SurfaceMeshOfQuadrangles&>(m));
+    this->__plot(dynamic_cast<const SurfaceMeshOfQuadrangles&>(m), u);
     break;
   }
   default: {

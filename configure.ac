@@ -1,5 +1,5 @@
 # Process this file with autoconf to produce a configure script.
-AC_INIT(freefem3d, 1.0pre45, stephane.delpino@math.jussieu.fr)
+AC_INIT(freefem3d, 1.0-dg, stephane.delpino@math.jussieu.fr)
 AC_COPYRIGHT(gpl)
 AC_CONFIG_SRCDIR([config.h.in])
 #AC_CONFIG_HEADER([config.h])
@@ -14,7 +14,7 @@ AC_PROG_LIBTOOL
 AC_CHECK_COMPILE_OPTS
 
 # Checks for programs.
-AC_PROG_CXX(g++-3.3 g++-3.2 g++-3.1 g++-3.0)
+AC_PROG_CXX(g++-3.4 g++-3.3 g++-3.2 g++-3.1 g++-3.0)
 AC_PROG_AWK
 AC_PROG_YACC
 AC_PROG_CC

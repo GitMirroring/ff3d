@@ -36,7 +36,7 @@
 
    where \f$ A \f$ is the matrix associated to the operator
    \f$ \nabla\cdot A\nabla \f$ and \f$ n \f$ the normal to 
-   \f$ \gamma \$f. So \f$ g \f$, the given data is the \b
+   \f$ \gamma \f$. So \f$ g \f$, the given data is the \b
    conormal derivative of \f$ u \f$.
 
    \author Stéphane Del Pino

@@ -28,7 +28,6 @@ class BoundaryConditionSet;
 
 /**
  * @file   Problem.hpp
- * @class  Problem
  * @author Stephane Del Pino
  * @date   Thu May 30 12:17:49 2002
  * 

@@ -55,7 +55,7 @@ public:
       if (diagonal[i] != 0)
 	P[i] = 1./diagonal[i];
       else
-	P[i] = 1.;
+      P[i] = 1.;
     }
   }
 
@@ -65,7 +65,7 @@ public:
   {
     assert ((P.size() == r.size())&&(P.size() == z.size()));
     for (size_t i=0; i<P.size(); ++i) {
-      z[i] = P[i]*r[i];
+    z[i] = P[i]*r[i];
     }
   }
 

@@ -33,7 +33,6 @@
 #include <BoundaryConditionSet.hpp>
 /**
  * @file   VariationalProblem.hpp
- * @class  VariationalProblem
  * @author Stephane Del Pino
  * @date   Fri May 31 00:48:36 2002
  * 
@@ -303,7 +302,7 @@ public:
   /** 
    * Constructor
    * 
-   * @param v Boundary condition sets
+   * @param bc Boundary condition sets
    */
   VariationalProblem(std::vector<ConstReferenceCounting<BoundaryConditionSet> > bc)
     : Problem(Problem::variationalProblem, 0),

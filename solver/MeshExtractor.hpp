@@ -83,7 +83,7 @@ public:
   MeshType*
   operator()(const std::set<size_t>& referencesSet) const
   {
-    typedef typename MeshType::ElementGeometry CellType;
+    typedef typename MeshType::CellType CellType;
 
     std::set<size_t> keptCells;
 

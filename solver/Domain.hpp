@@ -67,9 +67,9 @@ private:
 
 public:
   /** 
-   * Returns true if the considered domain is \f$\setR^3\f$
+   * Returns true if the considered domain is \f$\mathbf{R}^3\f$
    * 
-   * @return true if \f$\Omega=\setR^3\f$
+   * @return true if \f$\Omega=\mathbf{R}^3\f$
    */
   const bool& isR3() const
   {
