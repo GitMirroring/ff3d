@@ -61,39 +61,32 @@ extern "C" {
     pthread_cleanup_push(clean_function,f);
     f->run(); // Appel par virtual
     pthread_cleanup_pop(0);
-    delete f; // destruction de l'argument forcément dynamique
     pthread_exit(NULL);
+    return NULL;
   }
 }
-
-//! Thread Proxy class
-template<typename T>
-class ThreadFunction : public Runnable {
-protected:
-  T & _t;
-public:
-  ThreadFunction(T * const t) : _t(*t) { }
-  virtual ~ThreadFunction() { }
-  inline void run() { _t.run(); }
-  inline void clean() { _t.clean(); }
-};
 
 //! Main Thread class
 class Thread : public Runnable {
 protected:
   pthread_t thread;
 public:
-  Thread() { }
+  typedef size_t Id;
+public:
+  Thread() : thread(0) { }
+
   virtual ~Thread() { join(); }
 
-  void start() {
+  bool start() {
+    if (thread) return false;
 #ifndef NDEBUG
     const int ret = 
 #endif /* NDEBUG */
       pthread_create(&thread,NULL,
 		     thread_function,
-		     new ThreadFunction<Thread>(this));
+		     this);
     assert(ret == 0);
+    return true;
   }
 
   void cancel() const {
@@ -109,13 +102,18 @@ public:
     pthread_testcancel();
   }
 
-  inline void join() const {
-    void * ret;
-    pthread_join(thread,&ret);
+  inline bool join() {
+    if (thread) {
+      void * ret;
+      pthread_join(thread,&ret);
+      return false;
+    }
+    return true;
   }
 
-  inline unsigned getId() const {
-    return thread;
+  inline Id getId() const {
+    return static_cast<Id>(thread);
+    //return reinterpret_cast<Id>(thread);
   }
 };
 
