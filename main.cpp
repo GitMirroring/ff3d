@@ -78,6 +78,10 @@ static StaticCenter staticCenter;
 std::vector<ReferenceCounting<Instruction> > iSet;
 VariableList variableList;
 
+#ifdef Q_WS_X11
+#include <X11/Xlib.h>
+#endif // Q_WS_X11
+
 int main (int argc, char *argv[])
 {
   Timer totalTime;
@@ -85,11 +89,17 @@ int main (int argc, char *argv[])
 
 #ifdef HAVE_GUI_LIBS
 #ifdef Q_WS_X11
-    bool useGUI = getenv( "DISPLAY" ) != 0;
+  Display* display
+    = XOpenDisplay(getenv( "DISPLAY" ));
+  if (display == 0) {
+    gui = new GUI(argc, argv, false);
+  } else {
+    XCloseDisplay(display); // freeing 1 X11 socket...
+    gui = new GUI(argc, argv, true);
+  }
 #else
-    bool useGUI = TRUE;
+  gui = new GUI(argc, argv);
 #endif
-  gui = new GUI(argc, argv, useGUI);
 #endif // HAVE_GUI_LIBS
 
 #ifdef HAVE_LIBOPTS
