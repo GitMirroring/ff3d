@@ -74,5 +74,45 @@ public:
   void solve(BaseVector& u, const Problem& problem);
 };
 
+
+//  Ajout 2004-08-19 J.-B.
+
+//====================================================================
+
+
+class DGKrylovSolver
+{
+private:
+  const BaseMatrix& __A;
+  const BaseVector& __b;
+
+  KrylovSolverOptions::Type __type;
+
+  KrylovSolverOptions::PreconditionerType __pType;
+
+  ReferenceCounting<Structured3DMeshShape> __meshShape;
+
+  GetParameter<KrylovSolverOptions> __options;
+
+  template <int N>
+  void run();
+public:
+  DGKrylovSolver(const BaseMatrix& A,
+	       const BaseVector& b,
+	       ReferenceCounting<Structured3DMeshShape> meshShape = 0)
+    : __A(A),
+      __b(b),
+      __meshShape(meshShape)
+  {
+    __type = __options.value().type();
+    __pType = __options.value().precond();
+  }
+
+  void solve(BaseVector& u, const Problem& problem);
+};
+
+
+
+
 #endif // _KRYLOVSOLVER_HPP_
 
