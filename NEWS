@@ -1,3 +1,11 @@
+Bugs fixed in 1.0pre6:
+* fixed positive vectorial operators thanks to the report of Luigi
+  Bardelli.
+
+New in 1.0pre6:
+* 
+
+
 Bugs fixed in 1.0pre5:
 * fixed Debian #258840 (g++-3.4 compilation) thanks to the report of
   Andreas Jochens.
