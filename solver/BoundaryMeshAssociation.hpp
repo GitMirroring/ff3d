@@ -110,6 +110,51 @@ private:
     }
   }
 
+  /** 
+   * Stores boundaries and meshes from a given border operator
+   * and a given mesh
+   * 
+   * @param borderOperator the border operator
+   * @param M the given mesh
+   */
+  template <typename MeshType>
+  void __storesBoundariesAndMeshes(const VariationalBorderOperator& borderOperator,
+				   const MeshType& M)
+  {
+    if (__boundaryMesh.find(borderOperator.boundaryReference())
+	== __boundaryMesh.end()) {
+      switch(borderOperator.boundary().type()) {
+      case Boundary::povRay: {
+	__boundaryMesh[borderOperator.boundaryReference()] = 0;
+	__hasPOVReference = true;
+	break;
+      }
+      case Boundary::surfaceMesh: {
+	const BoundarySurfaceMesh& b
+	  = dynamic_cast<const BoundarySurfaceMesh&>(borderOperator.boundary());
+	const SurfaceMeshOfTriangles* t = b.surfaceMesh();
+	__boundaryMesh[borderOperator.boundaryReference()] = t;
+	break;
+      }
+      case Boundary::references: {
+	const BoundaryReferences& b
+	  = dynamic_cast<const BoundaryReferences&>(borderOperator.boundary());
+	  
+	MeshExtractor<typename MeshType::BorderMeshType>
+	  extractor(M.surfaceMesh());
+
+	__boundaryMesh[borderOperator.boundaryReference()]
+	  = extractor(b.references());
+	break;
+      }
+      default: {
+	fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
+	std::exit(1);
+      }
+      }
+    }
+  }
+
 public:
   typedef MapBoundaryToMesh::const_iterator const_iterator;
 
@@ -210,6 +255,16 @@ public:
       const VariationalProblem& V = static_cast<const VariationalProblem&>(P);
       for (size_t i=0; i<V.numberOfUnknown(); ++i) {
 	this->__storesBoundariesAndMeshes(P.boundaryConditionSet(i), M);
+      }
+      for (VariationalProblem::bilinearBorderOperatorConst_iterator i
+	     = V.beginBilinearBorderOperator();
+	   i != V.endBilinearBorderOperator(); ++i) {
+	this->__storesBoundariesAndMeshes(**i, M);
+      }
+      for (VariationalProblem::linearBorderOperatorConst_iterator i
+	     = V.beginLinearBorderOperator();
+	   i != V.endLinearBorderOperator(); ++i) {
+	this->__storesBoundariesAndMeshes(**i, M);
       }
       break;
     }

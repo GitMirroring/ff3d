@@ -251,8 +251,13 @@ __internalSetLinearBC(VariationalFormulaExpression::LinearOperatorList& linearLi
       ReferenceCounting<BoundaryExpression> boundary = I.border();
       assert(boundary != 0);
 
-      (*__variationalProblem).add(new VariationalBorderOperatorFV(testNumber, f, (*boundary).boundary()));
-
+      if ((*(*boundary).boundary()).type() == Boundary::list) {
+	this->__splitLinearBoundaryList(testNumber, f, (*boundary).boundary());
+      } else {
+	(*__variationalProblem).add(new VariationalBorderOperatorFV(testNumber,
+								    f,
+								    (*boundary).boundary()));
+      }
       break;
     }
     default: {
