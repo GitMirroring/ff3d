@@ -1000,9 +1000,9 @@ void FunctionExpressionRead::execute()
     std::exit(1);
   }
 
-  Structured3DMesh& M = dynamic_cast<Structured3DMesh&>(*(*__mesh).mesh());
+  const Mesh& M = (*(*__mesh).mesh());
 
-  size_t numberOfVertices =  M.numberOfVertices();
+  const size_t numberOfVertices =  M.numberOfVertices();
 
   ReferenceCounting<Vector<real_t> > v
     = new Vector<real_t>(numberOfVertices);
