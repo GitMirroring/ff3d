@@ -752,6 +752,31 @@ execute()
   }
 }
 
+FunctionExpressionMeshReferences::
+FunctionExpressionMeshReferences(ReferenceCounting<MeshExpression> mesh,
+				 ReferenceCounting<ReferencesSet> ref)
+  : FunctionExpression(meshReferences),
+    __mesh(mesh),
+    __referenceSet(ref)
+{
+  ;
+}
+
+FunctionExpressionMeshReferences::
+FunctionExpressionMeshReferences(const FunctionExpressionMeshReferences& f)
+  : FunctionExpression(f),
+    __mesh(f.__mesh),
+    __referenceSet(f.__referenceSet)
+{
+  ;
+}
+
+FunctionExpressionMeshReferences::
+~FunctionExpressionMeshReferences()
+{
+  ;
+}
+
 // DOMAIN
 
 std::ostream& FunctionExpressionDomainCharacteristic::put(std::ostream& os) const

@@ -289,7 +289,6 @@ int FFLexer::isVariable(const std::string& word)
     }
     case (Variable::mesh): {
       fflval.meshVariable = static_cast<MeshVariable*>(v);
-      const MeshExpression& M = (*(*fflval.meshVariable).expression());
       return MESHID;
     }
     case (Variable::scene): {

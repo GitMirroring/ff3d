@@ -827,26 +827,11 @@ public:
   void execute();
 
   FunctionExpressionMeshReferences(ReferenceCounting<MeshExpression> mesh,
-				   ReferenceCounting<ReferencesSet> ref)
-    : FunctionExpression(meshReferences),
-      __mesh(mesh),
-      __referenceSet(ref)
-  {
-    ;
-  }
+				   ReferenceCounting<ReferencesSet> ref);
 
-  FunctionExpressionMeshReferences(const FunctionExpressionMeshReferences& f)
-    : FunctionExpression(f),
-      __mesh(f.__mesh),
-      __referenceSet(f.__referenceSet)
-  {
-    ;
-  }
+  FunctionExpressionMeshReferences(const FunctionExpressionMeshReferences& f);
 
-  ~FunctionExpressionMeshReferences()
-  {
-    ;
-  }
+  ~FunctionExpressionMeshReferences();
 };
 
 class DomainExpression;
