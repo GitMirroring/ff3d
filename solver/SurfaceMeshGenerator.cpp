@@ -272,7 +272,7 @@ setBoundaryType(const Boundary& B,
 }
 
 
-TinyVector<3>
+TinyVector<3, real_t>
 SurfaceMeshGenerator::
 __splitEdge(const Edge& e,
 	    const Reference::Representation& ref,
@@ -337,6 +337,9 @@ generateSurfacicMesh(const Shape& S,
   //! list of cut edges and intersection vertex.
   std::map<Edge::Pair, Vertex*> verticesList;
 
+  //! list of cut edges and intersection vertex.
+  std::map<Edge::Pair, size_t> edgesRef;
+
   /**
    *  This contains the generate triangles
    *  They just point on verticesList elements
@@ -344,6 +347,7 @@ generateSurfacicMesh(const Shape& S,
   typedef std::list<TinyVector<3,Edge::Pair> > EdgePairList;
   typedef std::list<const Cell*> MotherCellList;
   EdgePairList triangleList;
+  EdgePairList localTriangleList;
   MotherCellList cellList;
 
   for (size_t i = 0; i<SMesh.nbEdges(); i++) {
@@ -352,8 +356,8 @@ generateSurfacicMesh(const Shape& S,
     if((e(0).Ref().insideDomain() xor e(1).Ref().insideDomain()) 
        and ((e(0).Ref().isSet(ref)) xor (e(1).Ref().isSet(ref))))
       {
-	e.Ref() = 1;
 	verticesList[e] = new Vertex(__splitEdge(e, ref, S));
+	edgesRef[e] = 1;
       }
   }
 
@@ -455,7 +459,12 @@ generateSurfacicMesh(const Shape& S,
 	      for (size_t i2=i1; i2<3; ++i2) {
 		*(currentAddedEdge) = Edge(currentCell(TverticesList[i1]),
 					   currentCell(TverticesList[i2+1]));
-
+		Edge& e = (*currentAddedEdge);
+		if (((e(0).Ref().isSet(ref)) xor (e(1).Ref().isSet(ref)))
+		    and (e(0).Ref().insideDomain() xor e(1).Ref().insideDomain())) {
+		  e.Ref() = 1;
+		  edgesRef[e] = 1;
+		}
 		currentAddedEdge++;
 	      }
 	    }
@@ -546,16 +555,14 @@ generateSurfacicMesh(const Shape& S,
 
 	    for(size_t ie=0; ie<6; ++ie) {
 	      const Edge& e = currentT->edge(ie);
-	      if (((e(0).Ref().isSet(ref)) xor (e(1).Ref().isSet(ref)))
-		  and (e(0).Ref().insideDomain() xor e(1).Ref().insideDomain())) {
+	      if (edgesRef.find(e) != edgesRef.end())
 		cutEdges.push_back(&e);
-	      }
 	    }
 
 	    switch (cutEdges.size()) {
 	    case 3: {
 	      //! Addes a triangle to the list.
-	      triangleList.push_front(TinyVector<3,Edge::Pair>());
+	      localTriangleList.push_front(TinyVector<3,Edge::Pair>());
 	      cellList.push_front(&currentCell);
 
 	      std::vector<TinyVector<3> > V(cutEdges.size());
@@ -571,13 +578,15 @@ generateSurfacicMesh(const Shape& S,
 		std::swap(cutEdges[1], cutEdges[2]);
 
 	      //! Sets the triangle vertices (actually just store the edge where it lives).
-	      EdgePairList::iterator currentTriangle = triangleList.begin();
+	      EdgePairList::iterator currentTriangle = localTriangleList.begin();
 	      for(size_t i=0; i<cutEdges.size(); ++i)
 		(*currentTriangle)[i] = (Edge::Pair)(*cutEdges[i]);
 
 	      //! Stores the Edges on which the vertex will be computed.
-	      for (size_t i=0; i<cutEdges.size(); ++i)
+	      for (size_t i=0; i<cutEdges.size(); ++i) {
 		verticesList[*cutEdges[i]] =  new Vertex(__splitEdge(*cutEdges[i], ref, S));
+		edgesRef[*cutEdges[i]] = 1;
+	      }
 	      break;
 	    }
 	    case 4: {
@@ -587,7 +596,7 @@ generateSurfacicMesh(const Shape& S,
 		cutEdgesMap[(Edge::Pair)*(cutEdges[ie])] = (cutEdges[ie]);
 
 	      //! Addes a triangle to the list.
-	      triangleList.push_front(TinyVector<3,Edge::Pair>());
+	      localTriangleList.push_front(TinyVector<3,Edge::Pair>());
 	      cellList.push_front(&currentCell);
 
 	      std::vector<TinyVector<3> > V(cutEdges.size());
@@ -604,7 +613,7 @@ generateSurfacicMesh(const Shape& S,
 	      bool swapEdge = ((V[0]^V[1])*V[2] > 0);
 
 	      //! Sets the triangle vertices (actually just store the edge where it lives).
-	      EdgePairList::iterator currentTriangle = triangleList.begin();
+	      EdgePairList::iterator currentTriangle = localTriangleList.begin();
 
 	      currentCutEdge = cutEdgesMap.begin();
 	      if (!swapEdge)
@@ -620,13 +629,14 @@ generateSurfacicMesh(const Shape& S,
 
 	      for (size_t i=0; i<4; ++i) {
 		verticesList[*cutEdges[i]] =  new Vertex(__splitEdge(*cutEdges[i], ref, S));
+		edgesRef[*cutEdges[i]] = 1;
 	      }
 
 	      //! Addes a triangle to the list.
-	      triangleList.push_front(TinyVector<3,Edge::Pair>());
+	      localTriangleList.push_front(TinyVector<3,Edge::Pair>());
 	      cellList.push_front(&currentCell);
 
-	      currentTriangle = triangleList.begin();
+	      currentTriangle = localTriangleList.begin();
 
 	      //! Sets the triangle vertices (actually just store the edge where it lives).
 	      currentCutEdge = cutEdgesMap.begin();
@@ -652,15 +662,20 @@ generateSurfacicMesh(const Shape& S,
 
 	  if(jobDone) {
 	    meshedHexahedra.insert(&currentCell);
+	    for (EdgePairList::iterator t = localTriangleList.begin();
+		 t != localTriangleList.end(); ++t) {
+	      triangleList.push_front(*t);
+	    }
 	  } else {
 	    hexaTetraAssociation[&currentCell]
 	      = std::pair<ReferenceCounting<std::vector<TetrahedronByEdges> >,
                           ReferenceCounting<std::vector<Edge> > >
 	      (pT,pAddedEdges);
 	  }
+
+	  localTriangleList.clear();
 	}
       }
-
 
 //   triangleList.clear();
 //   verticesList.clear();
@@ -699,11 +714,11 @@ generateSurfacicMesh(const Shape& S,
 // 	  std::swap(cutEdges[1], cutEdges[2]);
 
 // 	//! Addes a triangle to the list.
-// 	triangleList.push_front(TinyVector<3,Edge::Pair>());
+// 	localTriangleList.push_front(TinyVector<3,Edge::Pair>());
 // 	cellList.push_front(&currentCell);
 
 // 	//! Sets the triangle vertices (actually just store the edge where it lives).
-// 	EdgePairList::iterator currentTriangle = triangleList.begin();
+// 	EdgePairList::iterator currentTriangle = localTriangleList.begin();
 // 	for(size_t i=0; i<cutEdges.size(); ++i)
 // 	  (*currentTriangle)[i] = (Edge::Pair)(*cutEdges[i]);
 
@@ -719,7 +734,7 @@ generateSurfacicMesh(const Shape& S,
 // 	  cutEdgesMap[(Edge::Pair)*(cutEdges[ie])] = (cutEdges[ie]);
 
 // 	//! Addes a triangle to the list.
-// 	triangleList.push_front(TinyVector<3,Edge::Pair>());
+// 	localTriangleList.push_front(TinyVector<3,Edge::Pair>());
 // 	cellList.push_front(&currentCell);
 
 // 	std::vector<TinyVector<3> > V(cutEdges.size());
@@ -736,7 +751,7 @@ generateSurfacicMesh(const Shape& S,
 // 	bool swapEdge = ((V[0]^V[1])*V[2] > 0);
 
 // 	//! Sets the triangle vertices (actually just store the edge where it lives).
-// 	EdgePairList::iterator currentTriangle = triangleList.begin();
+// 	EdgePairList::iterator currentTriangle = localTriangleList.begin();
 
 // 	currentCutEdge = cutEdgesMap.begin();
 // 	if (!swapEdge)
@@ -755,10 +770,10 @@ generateSurfacicMesh(const Shape& S,
 // 	}
 
 // 	//! Addes a triangle to the list.
-// 	triangleList.push_front(TinyVector<3,Edge::Pair>());
+// 	localTriangleList.push_front(TinyVector<3,Edge::Pair>());
 // 	cellList.push_front(&currentCell);
 
-// 	currentTriangle = triangleList.begin();
+// 	currentTriangle = localTriangleList.begin();
 
 // 	//! Sets the triangle vertices (actually just store the edge where it lives).
 // 	currentCutEdge = cutEdgesMap.begin();
@@ -781,6 +796,31 @@ generateSurfacicMesh(const Shape& S,
 //       }
 //       }
 //     }
+
+
+//     for (EdgePairList::iterator t = localTriangleList.begin();
+// 	 t != localTriangleList.end(); ++t) {
+//       size_t nbInside = 0;
+//       for (size_t k =0; k<3; ++k) {
+// 	std::map<Edge::Pair, size_t>::iterator eRef
+// 	  = edgesRef.find((*t)[k]);
+// 	if ((*eRef).second == 1)
+// 	  nbInside ++;
+//       }
+//       if (nbInside == 3) {
+// 	ffout(3) << "yaduboulo\n";
+// 	triangleList.push_front(*t);
+//       } else {
+// 	ffout(3) << "cava " << nbInside  << '\n';
+//       }
+//     }
+
+//     for (EdgePairList::iterator t = localTriangleList.begin();
+// 	 t != localTriangleList.end(); ++t) {
+//       triangleList.push_front(*t);
+//     }
+
+//     localTriangleList.clear();
 //   }
 
 
@@ -816,6 +856,8 @@ generateSurfacicMesh(const Shape& S,
 
     s_mesh.cell(i) = Triangle(V0,V1,V2);
 #warning SHOULD USE BC NUMBER (ie OBJECT NUMBER IN SCENE INSTEAD)
+
+
     s_mesh.cell(i).reference() = 1;
     s_mesh.cell(i).setMother(*motherCell);
 
@@ -823,13 +865,9 @@ generateSurfacicMesh(const Shape& S,
     motherCell++;
   }
 
-//   for (std::set<const Cell*>::iterator i = toTreatHexahedra.begin();
-//        i != toTreatHexahedra.end(); ++i) {
-//     ffout(3) << (*i) << '\n';
-//   }
-
-//   plot2(s_mesh, toTreatHexahedra, SMesh);
+//    plot2(s_mesh, toTreatHexahedra, SMesh);
 }
+
 
 
 // #include <vtkPolyDataMapper.h>
@@ -995,3 +1033,4 @@ generateSurfacicMesh(const Shape& S,
 // //   coneActor->Delete();
 // //   ren1->Delete();
 // }
+
