@@ -35,12 +35,12 @@ private:
   /*! This function returns the token associated to the name "word" if it
     corresponds to a Keyword, else, it returns "-1".
    */
-  const int isKeyword (const std::string& word);
+  int isKeyword (const std::string& word);
 
 public:
 
   //! The lexer function.
-  const int yylex();
+  int yylex();
 
   //! Constructs a POVLexer for given std::istream and std::ostream.
   POVLexer(std::istream& In,

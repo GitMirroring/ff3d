@@ -47,7 +47,7 @@ class Lexer
 {
 private:
   //! The maximum autorized length for a "word".
-  const size_t WordMaxLenght;
+  size_t WordMaxLenght;
 
   struct eqstr
   {
@@ -101,7 +101,7 @@ public:
   }
 
   //! Interface with parser.
-  virtual const int yylex() = 0;
+  virtual int yylex() = 0;
 
   //! Read-only access to the current line number.
    const size_t& lineno() const

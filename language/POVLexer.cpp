@@ -81,7 +81,7 @@ POVLexer::POVLexer(std::istream& In,
 /*! This function returns the token associated to the name "word" if it
   corresponds to a Keyword, else, it returns "-1".
 */
-const int POVLexer::isKeyword(const std::string& word)
+int POVLexer::isKeyword(const std::string& word)
 {
   KeyWordList::iterator theKeyWord
     = __keyWordList.find(word.c_str());
@@ -99,7 +99,7 @@ const int POVLexer::isKeyword(const std::string& word)
 }
 
 //! The lexer function.
-const int POVLexer::yylex()
+int POVLexer::yylex()
 {
   char readChar = ' ';
   in.unsetf(std::ios::skipws);

@@ -331,7 +331,7 @@ const int FFLexer::isVariable(const std::string& word)
 }
 
 //! The lexer function.
-const int FFLexer::yylex()
+int FFLexer::yylex()
 {
   char readChar = ' ';
   in.unsetf(std::ios::skipws);

@@ -61,7 +61,7 @@ public:
   void changeVariable(ReferenceCounting<Variable> V);
 
   //! The lexer function.
-  const int yylex();
+  int yylex();
 
   enum Context {
     defaultContext,
