@@ -44,8 +44,15 @@ CLEANFILES=parse.ff.cc parse.ff.h parse.pov.cc parse.pov.h
 BUILT_SOURCES=parse.ff.cc parse.ff.h parse.ff.output \
 	  parse.pov.cc parse.pov.h parse.pov.output
 
-parse.ff.o:
-	$(CXX) $(DEFS) $(CPPFLAGS) @CXXPARSEFFFLAGS@ $(INCLUDES) -o parse.ff.o -c parse.ff.cc  
+# forced dependency
+parse.pov.o: parse.pov.cc
+
+# forced dependency and compilation flag.
+parse.ff.o: parse.ff.cc
+	source='parse.ff.cc' object='parse.ff.o' libtool=no \
+	depfile='.deps/parse.ff.Po' tmpdepfile='.deps/parse.ff.TPo' \
+	depmode=gcc3 /bin/sh ../depcomp \
+	$(CXX) $(DEFS) $(CPPFLAGS) @CXXPARSEFFFLAGS@ $(INCLUDES) -o parse.ff.o -c parse.ff.cc
 
 parse.ff.h, parse.ff.cc: parse.ff.yy parse.ff.hpp
 	bison -p ff -t -d -v parse.ff.yy && \
