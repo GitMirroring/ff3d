@@ -1,3 +1,281 @@
+2004-09-07 23:45  delpinux
+
+	* graphics/VTKDriver.cpp: Added automatic color range computation.
+
+2004-09-06 23:48  delpinux
+
+	* NEWS: Updated
+
+2004-09-06 23:48  delpinux
+
+	* language/: EmbededFunctions.cpp, EmbededFunctions.hpp: Fixed log
+	  function name thanks to the report of Matthieu Guillon.
+
+2004-09-05 19:22  delpinux
+
+	* NEWS: Closed bug #8650
+
+2004-09-05 19:04  delpinux
+
+	* NEWS: Added example of the tetrahedrize instruction.
+
+2004-09-05 18:49  delpinux
+
+	* language/MeshExpression.cpp, language/MeshExpression.hpp,
+	  language/parse.ff.yy, solver/Makefile.am,
+	  solver/MeshDomainTetrahedrizor.cpp,
+	  solver/MeshDomainTetrahedrizor.hpp, solver/MeshTetrahedrizor.hpp:
+	  Added new mesh tool. This allows improvement of the
+	  post-processing of fictitious domain computations. The idea is to
+	  build a tetrahedral mesh whose element does intersect a given
+	  domain. The provided mesh *must not* be used for computations
+	  only for post-processing. The syntaxe is the following:
+	  "mesh visuMesh = tetrahedrize(Omega,backgroundMesh);" The
+	  solution can then be saved using this mesh. (see NEWS file for an
+	  more complete example).
+
+2004-09-01 23:23  delpinux
+
+	* Doxyfile: Played with 'doxygen -u'. This just improved Doxyfile
+	  comments.
+
+2004-09-01 23:22  delpinux
+
+	* examples/: elasticity.ff, elasticity.pov, hydrostatic.ff,
+	  hydrostatic.pov, laplacian-lens.pov, laplacian-spike.pov,
+	  natural-convection.ff, natural-convection.pov, navier-stokes.ff,
+	  navier-stokes.pov, potential-fluid-flow.ff,
+	  potential-fluid-flow.pov, stokes.ff, stokes.pov, temperature.ff,
+	  temperature.pov, test.ff, test.pov: Fixed examples. Should now
+	  work correctly even if not optimized...
+
+2004-08-28 10:44  delpinux
+
+	* .cvsignore, algebra/.cvsignore, doc/.cvsignore,
+	  examples/.cvsignore, geometry/.cvsignore, graphics/.cvsignore,
+	  language/.cvsignore, solver/.cvsignore: Updated
+
+2004-08-28 10:39  delpinux
+
+	* language/: UnknownExpression.cpp, UnknownExpression.hpp,
+	  UnknownListExpression.hpp, Variable.cpp: removed the useless
+	  UnknownExpression.* files.
+
+2004-08-28 10:28  delpinux
+
+	* algebra/TinyMatrix.hpp, geometry/Scene.hpp,
+	  language/BoundaryExpression.hpp, language/EmbededFunctions.hpp,
+	  language/FFLexer.cpp, language/Instruction.cpp,
+	  language/Instruction.hpp, language/Makefile.am,
+	  language/UnknownExpression.cpp,
+	  language/VariationalDirichletListExpression.hpp,
+	  language/VariationalOperatorExpression.hpp,
+	  language/VariationalProblemExpression.hpp, language/parse.ff.yy,
+	  solver/Boundary.hpp, solver/BoundaryPOVRay.hpp,
+	  solver/BoundarySurfaceMesh.hpp, solver/Cell.hpp, solver/Edge.hpp,
+	  solver/EdgesSet.hpp, solver/FEMDiscretization.hpp,
+	  solver/MassOperator.hpp, solver/MeshOfHexahedra.hpp,
+	  solver/MeshOfTetrahedra.hpp, solver/MeshReader.hpp,
+	  solver/Neumann.hpp, solver/Problem.hpp, solver/Quadrangle.hpp,
+	  solver/SurfaceMeshOfTriangles.hpp, solver/Triangle.hpp,
+	  solver/VariationalBilinearBorderOperator.hpp,
+	  solver/VariationalBilinearOperator.hpp,
+	  solver/VariationalBorderOperatorAlphaUV.hpp,
+	  solver/VariationalLinearBorderOperator.hpp,
+	  solver/VariationalLinearOperator.hpp,
+	  solver/VariationalOperator.hpp, solver/VariationalOperatorFV.hpp,
+	  solver/VariationalOperatorFgradGgradV.hpp,
+	  solver/VariationalOperatorMuGradUGradV.hpp,
+	  solver/VariationalOperatorNuDxUV.hpp,
+	  solver/VariationalOperatorNuUdxV.hpp,
+	  solver/VariationalProblem.hpp, solver/Vertex.hpp,
+	  solver/VerticesSet.hpp: Set of doxygen fixes: no more doxygen
+	  warnings...
+
+2004-08-23 12:27  delpinux
+
+	* solver/: Makefile.am, SurfaceMeshGenerator.cpp: No more use of
+	  CellByEdges class familly.
+
+2004-08-23 12:26  delpinux
+
+	* solver/: CellByEdges.hpp, HexahedronByEdges.hpp,
+	  TetrahedronByEdges.hpp: Removed obsolete files
+
+2004-08-23 12:03  delpinux
+
+	* NEWS, configure.ac: preparing -pre6 updates.
+
+2004-08-23 12:02  delpinux
+
+	* solver/Makefile.am: Added EdgesSet.hpp
+
+2004-08-23 12:00  delpinux
+
+	* solver/SurfaceMeshGenerator.cpp, solver/SurfaceMeshGenerator.hpp,
+	  graphics/VTKDriver.cpp, language/FunctionExpression.cpp,
+	  language/MeshExpression.cpp, language/MeshExpression.hpp,
+	  language/RealExpression.cpp, solver/BaseFEMDiscretization.hpp,
+	  solver/BoundaryConditionCommonFEMDiscretization.hpp,
+	  solver/BoundaryConditionDiscretizationElimination.hpp,
+	  solver/BoundaryConditionDiscretizationPenalty.hpp,
+	  solver/Convection.hpp, solver/Edge.hpp, solver/EdgesSet.hpp,
+	  solver/FEMDiscretization.hpp, solver/FatBoundary.cpp,
+	  solver/FictitiousDomainMethod.cpp,
+	  solver/FictitiousDomainMethod.hpp,
+	  solver/FiniteElementMethod.cpp, solver/Hexahedron.hpp,
+	  solver/Mesh.hpp, solver/MeshExtractor.hpp,
+	  solver/MeshOfHexahedra.cpp, solver/MeshOfHexahedra.hpp,
+	  solver/MeshSimplifier.cpp, solver/MeshSimplifier.hpp,
+	  solver/MeshWriter.cpp, solver/Structured3DMesh.cpp,
+	  solver/Structured3DMesh.hpp, solver/Structured3DMeshShape.hpp,
+	  solver/SurfaceMesh.hpp: Renamed the typename ElementGeometry to
+	  CellType which is more appropriate.
+
+2004-08-23 11:59  delpinux
+
+	* solver/: Connectivity.hpp, ConnectivityBuilder.cpp,
+	  ConnectivityBuilder.hpp: Complete rewriting of this part. Many
+	  kind of connectivity are now stored by a Connectivity object.
+	  Connectivities are built by the ConnectivityBuilder, on demand
+	  using masked enumerated values. Up to now, only Cell to Cell and
+	  Cell to Face connectivities are implemented.
+
+2004-08-23 11:56  delpinux
+
+	* solver/: MeshTetrahedrizor.cpp, MeshTetrahedrizor.hpp: Two new
+	  functionnalities: - edge set is built - new cell to old cell
+	  correspondance. Built on demand by the motherCells() function.
+
+2004-08-23 11:48  delpinux
+
+	* solver/: SurfaceMeshOfQuadrangles.hpp,
+	  SurfaceMeshOfTriangles.hpp: Added a connectivity member.
+
+2004-08-23 11:47  delpinux
+
+	* solver/VerticesSet.hpp: Cleaned-up doxygen comments.
+
+2004-08-23 11:46  delpinux
+
+	* solver/: MeshOfTetrahedra.cpp, MeshOfTetrahedra.hpp: Changed
+	  connectivity construction policy: all localization tools may or
+	  not may be built.
+
+2004-08-23 11:44  delpinux
+
+	* algebra/Vector.hpp: Removed useless 'const' modifiers.
+
+2004-08-23 11:43  delpinux
+
+	* algebra/TinyVector.hpp: Added operator<. This simplifies coding.
+
+2004-08-23 11:42  delpinux
+
+	* doc/freefem3dDoc.tex: Commented out unused macros.
+
+2004-08-23 11:41  delpinux
+
+	* doc/freefem3dDocBody.tex: Added few words about domain.
+
+2004-08-23 11:38  delpinux
+
+	* geometry/Object.hpp: Added reference information when available.
+
+2004-08-17 00:19  delpinux
+
+	* language/parse.ff.yy: Fix: I implemented plot(M,u) instead of
+	  plot(u,M)...
+
+2004-08-16 22:57  delpinux
+
+	* graphics/VTKDriver.hpp, language/Instruction.cpp,
+	  language/Instruction.hpp, language/parse.ff.yy,
+	  graphics/VTKDriver.cpp: Added the syntax 'plot(u,M)'. This plots
+	  the function u using the mesh M as it was requested by Lawrence
+	  R. Frank.  The VTKDriver.cpp code has been cleaned-up, but this
+	  is still just a toy.
+
+2004-08-06 16:38  delpinux
+
+	* algebra/DiagPrecond.hpp: C++ fixed. Definition part of member
+	  functions did not where at the right place.
+
+2004-08-03 01:59  delpinux
+
+	* checkopt.def.in: Add Bug Traking System information.
+
+2004-07-26 00:18  delpinux
+
+	* solver/: Connectivity.hpp, ConnectivityBuilder.hpp,
+	  Convection.hpp, MeshOfHexahedra.cpp, MeshOfHexahedra.hpp,
+	  MeshOfTetrahedra.cpp, MeshOfTetrahedra.hpp,
+	  SurfaceMeshGenerator.cpp: Began connectivity rewritting: only
+	  element to element connectivity is still implemented. Others kind
+	  of connectivity should follow very soon.
+
+2004-07-21 23:52  delpinux
+
+	* doc/Makefile.am: Commited dvips bug (at last!).
+
+2004-07-20 23:30  delpinux
+
+	* NEWS, language/PDEOperatorSumExpression.cpp: fixed positive
+	  vectorial operators thanks to the report of Luigi Bardelli.
+
+2004-07-18 17:53  prudhomm
+
+	* solver/Makefile.am: fixed make dist and make distcheck. Now the
+	  archive is properly generated and ff3d can be compiled
+
+2004-07-18 17:52  prudhomm
+
+	* solver/MeshSimplifier.cpp: fixed missing typename
+
+2004-07-12 00:37  delpinux
+
+	* solver/BoundaryConditionCommonFEMDiscretization.hpp,
+	  solver/Fourrier.hpp, solver/MassOperator.hpp,
+	  solver/VariationalBorderOperatorAlphaUV.hpp,
+	  solver/VariationalOperatorAlphaDxUDxV.hpp,
+	  solver/VariationalOperatorAlphaUV.hpp, NEWS, xmalloc.c,
+	  language/BoundaryConditionExpression.cpp,
+	  language/BoundaryConditionExpression.hpp,
+	  language/PDEOperatorExpression.cpp,
+	  language/PDEOperatorExpression.hpp,
+	  language/VariationalOperatorExpression.hpp: Finally commited
+	  "alpha compilation patch" reported by Christophe Prud'homme
+	  (renamed all "__alpha" variables to "__Alpha"). Since this was
+	  announced for the -pre5 release, I changed the cvs tag to this
+	  version...
+
+2004-07-11 16:11  delpinux
+
+	* algebra/TinyMatrix.hpp, algebra/TinyVector.hpp,
+	  geometry/Cube.hpp, geometry/Cylinder.hpp,
+	  solver/MassOperator.hpp, solver/UserFunction.hpp,
+	  solver/VariationalOperatorFdxGV.hpp: Few doxygen fixes. A lot
+	  still remain.
+
+2004-07-11 15:19  delpinux
+
+	* Doxyfile: doxygen will now generate graphs using UML.
+
+2004-07-11 14:41  delpinux
+
+	* solver/Domain.hpp: Small fix for doxygen.
+
+2004-07-07 21:50  delpinux
+
+	* solver/: Method.hpp, MeshReader.cpp,
+	  DiscontinuousGalerkinMethod.hpp, DiscontinuousGalerkinMethod.cpp:
+	  With Jean-Baptiste. Wrote first skeleton for Discontinuous
+	  Galerkin Method implementation.
+
+2004-06-27 20:50  delpinux
+
+	* ChangeLog, NEWS: Preparing release 1.0pre5
+
 2004-06-27 20:14  delpinux
 
 	* geometry/: Object.hpp, ObjectTransformer.cpp: Fixed reference
