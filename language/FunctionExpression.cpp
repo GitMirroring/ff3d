@@ -45,6 +45,7 @@
 #include <Q1FiniteElement.hpp>
 
 #include <DomainExpression.hpp>
+#include <Convection.hpp>
 
 const ReferenceCounting<FunctionVariable>
 FunctionExpressionVariable::variable() const
@@ -485,67 +486,11 @@ real_t FunctionExpressionConvection::value(const real_t& x,
 					   const real_t& z) const
 {
   if (__isToEvaluate) {
-    fferr(2) << "Cannot evaluate the function no mesh has been found\n";
+    fferr(0) << "\nerror: cannot evaluate the convection function: no mesh has been found\n";
     std::exit(1);
     return 0;
   } else {
-    const FunctionExpression& u0 = (*__v0Function);
-    const FunctionExpression& u1 = (*__v1Function);
-    const FunctionExpression& u2 = (*__v2Function);
-
-    Structured3DMesh& mesh = dynamic_cast<Structured3DMesh&>(*(*__mesh).mesh());
-
-    real_t dt0 = __timeStepValue;
-
-    TinyVector<3> X0(x,y,z);
-    real_t& x0 = X0[0];
-    real_t& y0 = X0[1];
-    real_t& z0 = X0[2];
-
-    do {
-      const real_t UX = std::abs(u0.value(x0,y0,z0));
-      const real_t UY = std::abs(u1.value(x0,y0,z0));
-      const real_t UZ = std::abs(u2.value(x0,y0,z0));
-
-      real_t dt1 = dt0;
-
-      dt0 = (UX*dt0>mesh.shape().hx()) ? mesh.shape().hx()/UX : dt0;
-      dt0 = (UY*dt0>mesh.shape().hy()) ? mesh.shape().hy()/UY : dt0;
-      dt0 = (UZ*dt0>mesh.shape().hz()) ? mesh.shape().hz()/UZ : dt0;
-
-      dt1 -= dt0;
-
-      const real_t x1 = -u0.value(x0,y0,z0)*dt0;
-      const real_t y1 = -u1.value(x0,y0,z0)*dt0;
-      const real_t z1 = -u2.value(x0,y0,z0)*dt0;
-
-// 	Crank Nicolson (second order):
-// 	\par Take the velocity value at middle point.
-// 	X2 = X0 + X1;
-// 	X2 /= 2.;
-         
-// 	X1[0] = -u0(X2)*dt0;
-// 	X1[1] = -u1(X2)*dt0;
-// 	X1[2] = -u2(X2)*dt0;
-
-      dt0 = dt1;
-      x0 += x1;
-      y0 += y1;
-      z0 += z1;
-
-      if(!mesh.inside(X0)) {
-	// Going outside of the mesh.
-	// implements dirichlet boundary conditions.
-	x0 = (x0 > mesh.shape().a(0)) ? x0 : mesh.shape().a(0);
-	y0 = (y0 > mesh.shape().a(1)) ? y0 : mesh.shape().a(1);
-	z0 = (z0 > mesh.shape().a(2)) ? z0 : mesh.shape().a(2);
-	x0 = (x0 < mesh.shape().b(0)) ? x0 : mesh.shape().b(0);
-	y0 = (y0 < mesh.shape().b(1)) ? y0 : mesh.shape().b(1);
-	z0 = (z0 < mesh.shape().b(2)) ? z0 : mesh.shape().b(2);
-	break;
-      }
-    } while (dt0>0);
-    return (*__convectedFunction).value(x0,y0,z0);
+    return (*__convectionOperator)(x,y,z);
   }
 }
 
@@ -562,6 +507,41 @@ void FunctionExpressionConvection::execute()
     (*__timeStep).execute();
 
     __timeStepValue = (*__timeStep).realValue();
+
+    __v0UserFunction = new UserFunctionLanguage(__v0Function);
+    __v1UserFunction = new UserFunctionLanguage(__v1Function);
+    __v2UserFunction = new UserFunctionLanguage(__v2Function);
+    __convectedUserFunction = new UserFunctionLanguage(__convectedFunction);
+
+
+    const Mesh& M = *(*__mesh).mesh();
+
+    switch (M.type()) {
+    case Mesh::cartesianHexahedraMesh: {
+      __convectionOperator
+	= new Convection<Structured3DMesh>(*__convectedUserFunction,
+					   *__v0UserFunction,
+					   *__v1UserFunction,
+					   *__v2UserFunction,
+					   __timeStepValue,
+					   static_cast<const Structured3DMesh&>(M));
+      break;
+    }
+    case Mesh::tetrahedraMesh: {
+      __convectionOperator
+	= new Convection<MeshOfTetrahedra>(*__convectedUserFunction,
+					   *__v0UserFunction,
+					   *__v1UserFunction,
+					   *__v2UserFunction,
+					   __timeStepValue,
+					   static_cast<const MeshOfTetrahedra&>(M));
+      break;
+    }
+    default: {
+      fferr(0) << __FILE__ << ':' << __LINE__ << ": Convection is not implemented for this kind of mesh\n";
+      std::exit(1);
+    }
+    }
 
     __isToEvaluate = false;
   } else {
@@ -583,7 +563,8 @@ FunctionExpressionConvection(ReferenceCounting<FunctionExpression> v0,
     __v1Function(v1),
     __v2Function(v2),
     __timeStep(dt),
-    __convectedFunction(phi)
+    __convectedFunction(phi),
+    __convectionOperator(0)
 {
   ;
 }
@@ -599,7 +580,8 @@ FunctionExpressionConvection(const FunctionExpressionConvection& f)
     __v2Function(f.__v2Function),
     __timeStep(f.__timeStep),
     __convectedFunction(f.__convectedFunction),
-    __mesh(f.__mesh)
+    __mesh(f.__mesh),
+    __convectionOperator(f.__convectionOperator)
 {
   ;
 }

@@ -29,6 +29,7 @@
 #include <FileDescriptor.hpp>
 
 #include <EmbededFunctions.hpp>
+#include <UserFunction.hpp>
 
 class Scene;
 
@@ -627,8 +628,6 @@ public:
   }
 };
 
-
-
 class FunctionExpressionConvection
   : public FunctionExpression
 {
@@ -656,6 +655,15 @@ private:
 
   //! The obtained function
   ReferenceCounting<MeshExpression> __mesh;
+
+  //! The convection operator
+  ReferenceCounting<UserFunction> __convectionOperator;
+
+  //! converted functions
+  ReferenceCounting<UserFunction> __v0UserFunction;
+  ReferenceCounting<UserFunction> __v1UserFunction;
+  ReferenceCounting<UserFunction> __v2UserFunction;
+  ReferenceCounting<UserFunction> __convectedUserFunction;
 
   std::ostream& put(std::ostream& os) const
   {
