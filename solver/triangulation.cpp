@@ -1,3 +1,22 @@
+//  This file is part of ff3d - http://www.freefem.org/ff3d
+//  Copyright (C) 2001, 2002, 2003 Pascal Have
+
+//  This program is free software; you can redistribute it and/or modify
+//  it under the terms of the GNU General Public License as published by
+//  the Free Software Foundation; either version 2, or (at your option)
+//  any later version.
+
+//  This program is distributed in the hope that it will be useful,
+//  but WITHOUT ANY WARRANTY; without even the implied warranty of
+//  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+//  GNU General Public License for more details.
+
+//  You should have received a copy of the GNU General Public License
+//  along with this program; if not, write to the Free Software Foundation,
+//  Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.
+
+//  $Id$
+
 /* 
 T O  D O   T O  D O   T O  D O   T O  D O   T O  D O   T O  D O   T O  D O   T O  D O   T O  D O   
 Dès que Find_P_in_elt sera en quadtree virer tous les 'last_find' d'accélération relative
@@ -545,7 +564,7 @@ bool Triangulation::triangulize(Points & points,
     dx=(xmax-xmin)/10,
     dy=(ymax-ymin)/10;
 
-  setBox(xmin-dx,ymin-dy,xmax+dx,ymax+dy);
+  setBox(xmin-2.*dx,ymin-dy,xmax+2.*dx,ymax+dy);
 #ifdef STEP_DETAILS
   ffout(4) << "Box : (" << xmin-dx << " , " << ymin-dy << " ) , ( " << xmax+dx << " , " << ymax+dy << " )" << "\n";
 #endif /* STEP_DETAILS */

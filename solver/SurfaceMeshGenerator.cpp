@@ -1497,6 +1497,8 @@ __putRefByFront(const size_t numobject,
 		const SurfaceMeshOfTriangles& surfmesh,
 		const Connectivity<Triangle>& connect,
 		const std::set<const Cell*>& toTreatHexahedra) {
+  //pour etre sur qu'on traite bien tous les tr qu'il faut
+  std::map<const Triangle*,size_t> listTreat;
   //to put the reference by front
   std::list<const Triangle*> front;
   int frontSize = 0;
@@ -1516,10 +1518,11 @@ __putRefByFront(const size_t numobject,
 	    or (*edgesRefVertex[numobject])[&(*T)(1)]==2
 	    or (*edgesRefVertex[numobject])[&(*T)(2)]==2)) {
       front.push_front(T);
+      listTreat[T]=1;
       frontSize++;
       const Triangle*& TT=(*listOfTriangleMeshFront.find(T)).second;
       // on traite le triangle du front
-      Vertex A(-0.000141,0.129744,0.110641);
+      /*Vertex A(0.350000 ,0.068570, 0.368570);
       if(Norm(A-(*T)(0))<1e-6 or Norm(A-(*T)(1))<1e-6 or Norm(A-(*T)(2))<1e-6 ){
 	  ffout(4)<<"=============\n";
 	  ffout(4)<<(*T)(0)<<"\n";
@@ -1528,16 +1531,16 @@ __putRefByFront(const size_t numobject,
 	  ffout(4)<<(*edgesRefVertex[numobject])[&(*T)(0)]<<"\n";
 	  ffout(4)<<(*edgesRefVertex[numobject])[&(*T)(1)]<<"\n";
 	  ffout(4)<<(*edgesRefVertex[numobject])[&(*T)(2)]<<"\n";
-      }
+      }*/
       
       __putEdgeRef(T,TT,numobject,O1,O2);
-      if(Norm(A-(*T)(0))<1e-6 or Norm(A-(*T)(1))<1e-6 or Norm(A-(*T)(2))<1e-6 ){
+      /* if(Norm(A-(*T)(0))<1e-6 or Norm(A-(*T)(1))<1e-6 or Norm(A-(*T)(2))<1e-6 ){
 	  ffout(4)<<(*edgesRefVertex[numobject])[&(*T)(0)]<<"\n";
-	  ffout(4)<<(*edgesRefVertex[numobject])[&(*T)(1)]<<"\n";
-	  ffout(4)<<(*edgesRefVertex[numobject])[&(*T)(2)]<<"\n";
-	  ffout(4)<<"=============\n";
+          ffout(4)<<(*edgesRefVertex[numobject])[&(*T)(1)]<<"\n";
+          ffout(4)<<(*edgesRefVertex[numobject])[&(*T)(2)]<<"\n";
+          ffout(4)<<"=============\n";
 
-      }
+      }*/
     }
     ++i;
   }
@@ -1573,9 +1576,8 @@ __putRefByFront(const size_t numobject,
       size_t& refo0=(*edgesRefVertex[numobject])[&(*T)(0)];
       size_t& refo1=(*edgesRefVertex[numobject])[&(*T)(1)];
       size_t& refo2=(*edgesRefVertex[numobject])[&(*T)(2)];
-      
       if(((refo0==2 or refo1==2 or refo2==2) and  refo0+refo1+refo2<6 and edgeo0+edgeo1+edgeo2==0)
-	 /* or (refo0+refo1+refo2!=6 and edgeo0+edgeo1+edgeo2==0 and refo0+refo1+refo2>0)*/
+	  /*or (refo0+refo1+refo2!=6 and edgeo0+edgeo1+edgeo2==0 and refo0+refo1+refo2>0)*/
 	 /*or (edgeo0[0]==1 and refo0+refo1!=2 and refo0+refo1+refo2!=0)
 	   or (edgeo1[0]==1 and refo0+refo2!=2 and refo0+refo1+refo2!=0)
 	   or (edgeo2[0]==1 and refo2+refo1!=2 and refo0+refo1+refo2!=0)*/) {
@@ -1583,7 +1585,7 @@ __putRefByFront(const size_t numobject,
 	refo0=2;
 	refo1=2;
 	refo2=2;
-	erase=1;
+	//erase=1;
       } else {
 	erase=1;
       }
@@ -1603,7 +1605,6 @@ __putRefByFront(const size_t numobject,
 	  size_t& ref0=(*edgesRefVertex[numobject])[&(*triangle)(0)];
 	  size_t& ref1=(*edgesRefVertex[numobject])[&(*triangle)(1)];
 	  size_t& ref2=(*edgesRefVertex[numobject])[&(*triangle)(2)];
-	  
 	  if(ref0+ref1+ref2!=6) {
 	    //ffout(0)<<"le voisin n'est pas de ref 2\n";
 	    //ffout(0)<<"avt "<<ref0<<" "<<ref1<<" "<<ref2<<"\n";
@@ -1614,26 +1615,28 @@ __putRefByFront(const size_t numobject,
 	    size_t sum=edge0[0]+edge1[0]+edge2[0];
 	    if((ref0==2 or ref1==2 or ref2==2)  and
 	       (ref0!=1 and ref1!=1 and ref2!=1) and sum==0) {
-	      ffout(4)<<"ref 2 partout\n";
+	      //ffout(4)<<"ref 2 partout\n";
 	      test=1;
 	      ref0=2;
 	      ref1=2;
 	      ref2=2;
 	    }  else {
-	      if((ref1==2 or ref0==2) and edge0==0 and (ref1!=1 and ref0!=1)) {
+	      if((ref1==2 xor ref0==2) and edge0==0 and (ref1!=1 and ref0!=1)) {
 		  ref1=2;
 		  ref0=2;
+		  test=1;
 	      }
-	      if((ref2==2 or ref0==2) and edge1==0 and (ref2!=1 and ref0!=1)) {
+	      if((ref2==2 xor ref0==2) and edge1==0 and (ref2!=1 and ref0!=1)) {
 		    ref2=2;
 		    ref0=2;
+		    test=1;
 	      }
-	      if((ref1==2 or ref2==2) and edge2==0 and (ref1!=1 and ref2!=1)) {
+	      if((ref1==2 xor ref2==2) and edge2==0 and (ref1!=1 and ref2!=1)) {
 		    ref1=2;
 		    ref2=2;
+		    test=1;
 	      }
-	      if((ref1==2 or ref0==2) and edge0==1 and sum>1 and ref0+ref1!=4){
-
+	      if((ref1==2 xor ref0==2) and edge0==1 and sum>1 ){
 		//ffout(4)<<"ref 1 2 0 partout\n";
 		//ffout(4)<<ref0<<" "<<ref1<<"\n";
 		if(ref1+ref0!=3) {
@@ -1645,7 +1648,7 @@ __putRefByFront(const size_t numobject,
 		  ref0=1;
 		}
 	      }
-	      if((ref2==2 or ref0==2) and edge1==1){
+	      if((ref2==2 xor ref0==2) and edge1==1 and sum>1){
 		//ffout(0)<<"ref 1 2 1 partout\n";
 		//ffout(4)<<ref0<<" "<<ref2<<"\n";
 		if(ref2+ref0!=3) {
@@ -1657,7 +1660,7 @@ __putRefByFront(const size_t numobject,
 		  ref0=1;
 		}
 	      }
-	      if((ref2==2 or ref1==2) and edge2==1){
+	      if((ref2==2 xor ref1==2) and edge2==1 and sum>1){
 		//ffout(0)<<"ref 1 2 2 partout\n";
 		//ffout(4)<<ref1<<" "<<ref2<<"\n";
 		if(ref1+ref2!=3) {
@@ -1672,7 +1675,13 @@ __putRefByFront(const size_t numobject,
 	    }	    
 	    if(test==1/*ref0+ref1+ref2==6 *//*or edge0[0]+edge1[0]+edge2[0]==1*/) {
 	      front.push_front(triangle);
+	      listTreat[triangle]=1;
 	      frontSize++;
+	    } else if(listTreat.find(triangle)==listTreat.end()) {
+		//ffout(4)<<"pas encore traite\n";
+		front.push_front(triangle);
+		listTreat[triangle]=1;
+		frontSize++;
 	    }
 	    //ffout(0)<<ref0<<" "<<ref1<<" "<<ref2<<"\n";
 	  }
@@ -1716,23 +1725,21 @@ __putEdgeRef(const Triangle*& Tmesh,
       ref1=2;
       ref2=2;
     } else {
-      if((ref1==2 or ref0==2) and edge0==1){
+      if((ref1==2 xor ref0==2) and edge0==1 and sum>1){
 	if(ref0==2) {
 	  ref1=1;
 	} else {
 	  ref0=1;
 	}
       }
-      if((ref2==2 or ref0==2) and edge1==1 and sum>1 and ref0+ref2!=4){
-
+      if((ref2==2 xor ref0==2) and edge1==1 and sum>1 ){
 	if(ref0==2) {
 	  ref2=1;
 	} else {
 	  ref0=1;
 	}
       }
-      if((ref2==2 or ref1==2) and edge2==1 and sum>1 and ref2+ref1!=4){
-
+      if((ref2==2 xor ref1==2) and edge2==1 and sum>1 ){
 	if(ref2==2) {
 	  ref1=1;
 	} else {
@@ -1818,20 +1825,26 @@ __createCase(const TriangleCut& K ,
     break;
   }
   case 3: {
-      if(K.isInTriangle[0]==1) {
+      if(K.edgecut[0]==1) {
 	  place[0]=0;
-	  if(K.isInTriangle[1]==1) {
+	  in1=2;
+	  in=0;
+	  if(K.edgecut[1]==1) {
 	      place[1]=1;
 	      place[2]=2;
 	  } else {
 	      place[1]=2;
 	      place[2]=1;
 	  }
-      } else if(K.isInTriangle[1]==1) {
+      } else if(K.edgecut[1]==1) {
+	  in1=1;
+	  in=2;
 	  place[0]=1;
 	  place[1]=2;
 	  place[2]=0;
       } else {
+	  in1=0;
+	  in=1;
 	  place[0]=2;
 	  place[1]=1;
 	  place[2]=0;
@@ -1978,11 +1991,11 @@ __createList(const TriangleCut& K,
   size_t numberIn=K.isInTriangle[0]+K.isInTriangle[1]+K.isInTriangle[2];
   size_t stop=0,iInter=0,iCut=0;
   //initialisation
-  if(numberIn==3) {
-      points.push_back(&K(1));
-      points.push_back(&K(2));
-  }
-  if(numberIn==2 and stop==0) {
+  //if(numberIn==3) {
+  //    points.push_back(&K(1));
+  //    points.push_back(&K(2));
+  //}
+  if((numberIn==3 or numberIn==2) and stop==0) {
     points.push_back(&K(in1));
   }
   const Vertex* A=&K(in);
@@ -2024,8 +2037,9 @@ __createList(const TriangleCut& K,
       ffout(4)<<"P0 = "<<P[0]<<*P[0]<<"\n";
       ffout(4)<<"K(2) = "<<K(2)<<&K(2)<<"\n";
       ffout(4)<<"pbs 0 existe pas\n";
-      ffout(4)<<*K.pointsIntersection[0][0]<<"\n";
-      ffout(4)<<*K.pointsIntersection[1][0]<<"\n";
+      ffout(4)<<place<<"\n";
+      //ffout(4)<<*K.pointsIntersection[0][0]<<"\n";
+      //ffout(4)<<*K.pointsIntersection[1][0]<<"\n";
       ffout(4)<<K(0)<<"\n";
       ffout(4)<<K(1)<<"\n";
       ffout(4)<<K(2)<<"\n";
@@ -2306,7 +2320,7 @@ std::vector<Triangulation::CurveVertex> holes(0);
 std::vector<Triangulation::CurveVertex> curves(0);
     
     if(taille>3) {
-	ffout(4)<<"je triangule\n";
+	//ffout(4)<<"je triangule\n";
         ffout(4)<<"num = "<<++toto<<"\n";
 	//verifions que les points ne s'intersectent pas avant de lancer la triangulation
 	bool isOK=false;
@@ -2331,6 +2345,7 @@ std::vector<Triangulation::CurveVertex> curves(0);
 	    ffout(4)<<"isok est vraie-----------\n";
 	}
 	if(!isOK) {
+	    ffout(4)<<"je triangule\n";
 	    trgen.triangulize(pointstrian,
 		       envVertex,
 		       holes,
@@ -2359,6 +2374,9 @@ std::vector<Triangulation::CurveVertex> curves(0);
 	//ffout(4)<<L.size()<<" ecrit\n";
     } else if(taille==3) {
 	ffout(4)<<"je cree un triangle\n";
+	ffout(4)<<*points[0]<<"\n";
+	ffout(4)<<*points[1]<<"\n";
+	ffout(4)<<*points[2]<<"\n";
 	__addTriangle(Triangle(*points[0],
 			*points[1],
 			*points[2],
@@ -2405,38 +2423,17 @@ __createGeneral(const TriangleCut& K,const Cell* cell,
     }
 
        /////////////////////////////////////////////////////////////////////////////
-    Vertex A(-0.000141,0.129744,0.110641);
-    if(Norm(A-K(0))<1e-6 or Norm(A-K(1))<1e-6 or Norm(A-K(2))<1e-6 ){
-	ffout(4)<<"=============\n";
-	ffout(4)<<K(0)<<"\n";
-	ffout(4)<<K(1)<<"\n";
-	ffout(4)<<K(2)<<"\n";
-	ffout(4)<<K.isInTriangle<<"\n";
-	ffout(4)<<K.edgecut<<"\n";
-	ffout(4)<<place<<"\n";
-    }
+    //Vertex A(-0.000141,0.129744,0.110641);
+    //if(Norm(A-K(0))<1e-6 or Norm(A-K(1))<1e-6 or Norm(A-K(2))<1e-6 ){
+//	ffout(4)<<"=============\n";
+//	ffout(4)<<K(0)<<"\n";
+//	ffout(4)<<K(1)<<"\n";
+//	ffout(4)<<K(2)<<"\n";
+//	ffout(4)<<K.isInTriangle<<"\n";
+//	ffout(4)<<K.edgecut<<"\n";
+//	ffout(4)<<place<<"\n";
+//    }
     
-   /* if(K.edgecut[0][0]+K.edgecut[1][0]+K.edgecut[2][0]==3
-       and K.isInTriangle[0]+K.isInTriangle[1]+K.isInTriangle[2]==1 ) {
-      ffout(4)<<norm01<<" "<<norm02<<" "<<norm21<<"\n";
-      ffout(4)<<in<<"\n";
-      ffout(4)<<place[0]<<" "<<place[1]<<" "<<place[2]<<"\n";
-      ffout(4)<<K(0)<<"\n";
-      ffout(4)<<K(1)<<"\n";
-      ffout(4)<<K(2)<<"\n";
-      ffout(4)<<"points in "<<&K(in)<<"\n";
-      ffout(4)<<K.pointsIntersection[place[0]][0]<<"\n";
-      ffout(4)<<K.pointsIntersection[place[1]][0]<<"\n";
-      	ffout(4)<<K.pointsIntersection[place[2]][0]<<"\n";
-      ffout(4)<<"inter 0 "<<*K.pointsIntersection[place[0]][0]<<"\n";
-      ffout(4)<<"inter 1"<<*K.pointsIntersection[place[1]][0]<<"\n";
-      ffout(4)<<*K.pointsIntersection[place[2]][0]<<"\n";
-      ffout(4)<<"inter 0 1 "<<K.pointsIntersection[place[0]][1]<<"\n";
-      ffout(4)<<"inter 1 1"<<K.pointsIntersection[place[1]][1]<<"\n";
-      ffout(4)<<"inter 0 1 "<<*K.pointsIntersection[place[0]][1]<<"\n";
-      ffout(4)<<"inter 1 1"<<*K.pointsIntersection[place[1]][1]<<"\n";
-
-    }*/
     /////////////////////////////////////////////////////////////////////////////
     
     //add vertex to vertexInTriangles if need
@@ -2453,15 +2450,12 @@ __createGeneral(const TriangleCut& K,const Cell* cell,
 	for(std::map<const Vertex*,TinyVector<2,const Triangle*> >::iterator jt=vertexInTriangles.begin()
      ; jt!=vertexInTriangles.end() ; jt++) {
 	    PP.push_back((*jt).first);
+	    //ffout(4)<<*(*jt).first<<"\n";
 	}
-	if(K.isInTriangle[0]==1) {
-	    PP.push_back(&K(0));
-	}
-	if(K.isInTriangle[1]==1) {
-	    PP.push_back(&K(1));
-	}
-	if(K.isInTriangle[2]==1) {
-	    PP.push_back(&K(2));
+	for(size_t i=0 ; i<3 ; ++i) {
+	    if(K.isInTriangle[i]==1) {
+		PP.push_back(&K(i));
+	    }
 	}
 	assert(PP.size()==3);
 	real_t norm0=Norm(*PP[0]-*PP[1]);
@@ -2541,14 +2535,14 @@ __createGeneral(const TriangleCut& K,const Cell* cell,
 	}
 	pointslist2.push_back(points[0]);
 	//verif des listes
-	ffout(4)<<"taille de list1 = "<<pointslist1.size()<<"\n";
-	for(unsigned ie=0;ie<pointslist1.size();++ie) {
-	    ffout(4)<<*pointslist1[ie]<<"\n";
-	}
-	ffout(4)<<"taille de list2 = "<<pointslist2.size()<<"\n";
-	for(unsigned ie=0;ie<pointslist2.size();++ie) {
-	    ffout(4)<<*pointslist2[ie]<<"\n";
-	}
+	//ffout(4)<<"taille de list1 = "<<pointslist1.size()<<"\n";
+	//for(unsigned ie=0;ie<pointslist1.size();++ie) {
+	//    ffout(4)<<*pointslist1[ie]<<"\n";
+	//}
+	//ffout(4)<<"taille de list2 = "<<pointslist2.size()<<"\n";
+	//for(unsigned ie=0;ie<pointslist2.size();++ie) {
+	//    ffout(4)<<*pointslist2[ie]<<"\n";
+	//}
 	//on cree les 2 maillages
 	if(pointslist1.size()>=3) {
 	    std::vector<Vertex> pointslist1plan(pointslist1.size());
@@ -2609,10 +2603,24 @@ __createGeneral(const TriangleCut& K,const Cell* cell,
 		    }
 		}
 	    }
+	    //on  rajoute le 3e sommets
+	    size_t in2=0;
+	    if(in+in1==1) {
+		in2=2;
+	    } else if(in+in1==2) {
+		in2=1;
+	    }
+	    pointslist2.push_back(&K(in2));
+	    //on rajoute le point oppose a l'arete cut
 	    pointslist2.push_back(points[0]);
-	    pointslist2.push_back(points[1]);
-	    pointslist2.push_back(P[0]);
-
+	    pointslist1.push_back(points[0]);
+	    //on rajoute le premier point d'inter a la 2e liste
+	    if(!__verifExist(P[0],pointslist2)) {
+		pointslist2.push_back(P[0]);
+	    } else {
+		pointslist2.push_back(P[1]);
+	    }
+		
 	    //on cree les 2 maillages
 	    if(pointslist1.size()>=3) {
 		 std::vector<Vertex> pointslist1plan(pointslist1.size());
@@ -2762,6 +2770,10 @@ __createTrianglesIntersection(const size_t numobject,
 	  ffout(4)<<"cas pbssssss\n";
 	  ffout(4)<<(*edgesRefVertex[numobject])[&K(0)]<<" "<<(*edgesRefVertex[numobject])[&K(1)]<<
 	    " "<<(*edgesRefVertex[numobject])[&K(2)]<<" "<<K.edgecut<<"\n";
+	  ffout(4)<<K(0)<<"\n";
+	  ffout(4)<<K(1)<<"\n";
+	  ffout(4)<<K(2)<<"\n";
+	  
 	  // __addTriangle(Triangle(K(0),K(1),K(2),K.reference()),*i,triangleListIntersectionNew);
 
 	}
@@ -2826,6 +2838,7 @@ __createTrianglesIntersection(const size_t numobject,
 	    __addTriangle(*T,*i,triangleListIntersectionNew);
 	  } else {
 	      ffout(4)<<"------------ 3 in cas traite\n";
+	      ffout(4)<<K.edgecut[0]<<" "<<K.edgecut[1]<<" "<<K.edgecut[2]<<"\n";
 	      __createGeneral(K, *i, triangleListIntersectionNew);
 	  }
 	  break;
