@@ -25,6 +25,7 @@ CLEANFILES=moc_*
 
 noinst_HEADERS	= \
 	ContourWidget.hpp \
+	FFSyntaxHighlighter.hpp \
 	GUI.hpp \
 	QGLvtkWindow.hpp \
 	QRealSpinBox.hpp \
