@@ -103,7 +103,7 @@ void SceneExpressionPOVRay::execute()
   ffout(3) << "Scene is composed of " << (*pScene).nbObjects()
 	    << " objects:\n";
   for (size_t i=0; i<(*__scene).nbObjects(); i++)
-    ffout(4) << (*__scene).object(i).shape() << '\n';
+    ffout(4) << (*__scene).object(i) << '\n';
 
 
   Information::instance().setScene(__scene);

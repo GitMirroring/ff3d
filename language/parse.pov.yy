@@ -267,6 +267,7 @@ iftok: IFDEF '(' NAME ')'  {
                 {
 		  if (execute) {
 		    $<trans.number>$ = 0;
+		    $<trans.hasRef>$ = false;
 		    for (size_t i=0; i<4; ++i)
 		      $<trans.ref>$[i] = 0;
 		  }
@@ -296,6 +297,7 @@ iftok: IFDEF '(' NAME ')'  {
 			delete[] $<trans.vect>1[i];
 		    }
 
+		    $<trans.hasRef>$ = true;
 		    for (size_t i=0; i<4; ++i)
 		      $<trans.ref>$[i] = $<vect4>2[i];
 		  }
@@ -337,6 +339,7 @@ iftok: IFDEF '(' NAME ')'  {
 		      $<trans.vect>$[2][i] = savevect[2][i];
 		    }
 
+		    $<trans.hasRef>$ = $<trans.hasRef>1;
 		    for (size_t i=0; i<4; ++i)
 		      $<trans.ref>$[i] = $<trans.ref>1[i];
 
@@ -385,9 +388,12 @@ iftok: IFDEF '(' NAME ')'  {
 		      Sphere* s = new Sphere(c,r);
 		      (*s).parseTransform(transformations);
 
-		      Object O(s, TinyVector<3>($<trans.ref>6[0],
-						$<trans.ref>6[1],
-						$<trans.ref>6[2]));
+		      Object O(s);
+		      if ($<trans.hasRef>6) {
+			O.setReference(TinyVector<3>($<trans.ref>6[0],
+						     $<trans.ref>6[1],
+						     $<trans.ref>6[2]));
+		      }
 
 		      if (BoolOp) {
 			OpStack.top().push_back(O);
@@ -409,9 +415,12 @@ iftok: IFDEF '(' NAME ')'  {
 		      Torus* t = new Torus(r1,r2);
 		      (*t).parseTransform(transformations);
 
-		      Object O(t, TinyVector<3>($<trans.ref>6[0],
-						$<trans.ref>6[1],
-						$<trans.ref>6[2]));
+		      Object O(t);
+ 		      if ($<trans.hasRef>6) {
+			O.setReference(TinyVector<3>($<trans.ref>6[0],
+						     $<trans.ref>6[1],
+						     $<trans.ref>6[2]));
+		      }
 
 		      if (BoolOp) {
 			OpStack.top().push_back(O);
@@ -432,9 +441,12 @@ iftok: IFDEF '(' NAME ')'  {
 		      Cube* c = new Cube(a,b);
 		      (*c).parseTransform(transformations);
 
-		      Object O(c, TinyVector<3>($<trans.ref>6[0],
-						$<trans.ref>6[1],
-						$<trans.ref>6[2]));
+		      Object O(c);
+		      if ($<trans.hasRef>6) {
+			O.setReference(TinyVector<3>($<trans.ref>6[0],
+						     $<trans.ref>6[1],
+						     $<trans.ref>6[2]));
+		      }
 
 		      /* put the cube in the list */
 		      if (BoolOp) {
@@ -459,9 +471,12 @@ iftok: IFDEF '(' NAME ')'  {
 		      Cylinder* c = new Cylinder(a,b,radius);
 		      (*c).parseTransform(transformations);
 
-		      Object O(c, TinyVector<3>($<trans.ref>8[0],
-						$<trans.ref>8[1],
-						$<trans.ref>8[2]));
+		      Object O(c);
+		      if ($<trans.hasRef>8) {
+			O.setReference( TinyVector<3>($<trans.ref>8[0],
+						      $<trans.ref>8[1],
+						      $<trans.ref>8[2]));
+		      }
 
 		      /* put the cylinder in the list */
 		      if (BoolOp) {
@@ -485,9 +500,12 @@ iftok: IFDEF '(' NAME ')'  {
 		      Cone* c = new Cone(a,b,radius1, radius2);
 		      (*c).parseTransform(transformations);
 
-		      Object O(c, TinyVector<3>($<trans.ref>10[0],
-						$<trans.ref>10[1],
-						$<trans.ref>10[2]));
+		      Object O(c);
+		      if ($<trans.hasRef>10) {
+			O.setReference( TinyVector<3>($<trans.ref>10[0],
+						      $<trans.ref>10[1],
+						      $<trans.ref>10[2]));
+		      }
 
 		      /* put the cylinder in the list */
 		      if (BoolOp) {
@@ -510,9 +528,12 @@ iftok: IFDEF '(' NAME ')'  {
 		      Plane* p = new Plane(c,r);
 		      (*p).parseTransform(transformations);
 
-		      Object O(p, TinyVector<3>($<trans.ref>6[0],
-						$<trans.ref>6[1],
-						$<trans.ref>6[2]));
+		      Object O(p);
+		      if ($<trans.hasRef>6) {
+			O.setReference( TinyVector<3>($<trans.ref>6[0],
+						      $<trans.ref>6[1],
+						      $<trans.ref>6[2]));
+		      }
 
 		      if (BoolOp) {
 			OpStack.top().push_back(O);
@@ -543,9 +564,12 @@ iftok: IFDEF '(' NAME ')'  {
 		     parsetrans& transformations = $5;
 		     (*u).parseTransform(transformations);
 
-		     Object O(u, TinyVector<3>($<trans.ref>5[0],
-					       $<trans.ref>5[1],
-					       $<trans.ref>5[2]));
+		     Object O(u);
+		     if ($<trans.hasRef>5) {
+		       O.setReference(TinyVector<3>($<trans.ref>5[0],
+						    $<trans.ref>5[1],
+						    $<trans.ref>5[2]));
+		     }
 
 		     if (BoolOp) {
 		       OpStack.top().push_back(O);
@@ -577,9 +601,12 @@ iftok: IFDEF '(' NAME ')'  {
 		     parsetrans& transformations = $5;
 		     (*I).parseTransform(transformations);
 
-		     Object O(I, TinyVector<3>($<trans.ref>5[0],
-					       $<trans.ref>5[1],
-					       $<trans.ref>5[2]));
+		     Object O(I);
+		      if ($<trans.hasRef>5) {
+			O.setReference( TinyVector<3>($<trans.ref>5[0],
+						      $<trans.ref>5[1],
+						      $<trans.ref>5[2]));
+		      }
 
 		     if (BoolOp) {
 		       OpStack.top().push_back(O);
@@ -611,9 +638,12 @@ iftok: IFDEF '(' NAME ')'  {
 		     parsetrans& transformations = $5;
 		     (*d).parseTransform(transformations);
 
-		     Object O(d, TinyVector<3>($<trans.ref>5[0],
-					       $<trans.ref>5[1],
-					       $<trans.ref>5[2]));
+		     Object O(d);
+		     if ($<trans.hasRef>5) {
+		       O.setReference(TinyVector<3>($<trans.ref>5[0],
+						    $<trans.ref>5[1],
+						    $<trans.ref>5[2]));
+		     }
 
 		     if (BoolOp) {
 		       OpStack.top().push_back(O);
@@ -648,9 +678,12 @@ iftok: IFDEF '(' NAME ')'  {
 		     parsetrans& transformations = $5;
 		     (*u).parseTransform(transformations);
 
-		     Object O(u, TinyVector<3>($<trans.ref>5[0],
-					       $<trans.ref>5[1],
-					       $<trans.ref>5[2]));
+		     Object O(u);
+		     if ($<trans.hasRef>5) {
+		       O.setReference(TinyVector<3>($<trans.ref>5[0],
+						    $<trans.ref>5[1],
+						    $<trans.ref>5[2]));
+		     }
 
 		     if (BoolOp) {
 		       OpStack.top().push_back(O);

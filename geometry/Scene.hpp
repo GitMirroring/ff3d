@@ -90,13 +90,19 @@ public:
     return __objects.size();
   }
 
-  //! Access to the Object \a i.
+  /** 
+   * Stores the object o and checks its reference
+   * 
+   * @param o the object to add
+   */
   inline void add(Object& o)
   {
-    ReferenceMap::iterator i = __references.find(o.reference());
-    if (i == __references.end()) {
-      int size = __references.size();
-      __references[o.reference()] = size;
+    if (o.hasReference()) {
+      ReferenceMap::iterator i = __references.find(o.reference());
+      if (i == __references.end()) {
+	int size = __references.size();
+	__references[o.reference()] = size;
+      }
     }
 
     // finaly store the object

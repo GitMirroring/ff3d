@@ -32,7 +32,7 @@ ReferenceCounting<Object> InsideListExpressionAnd::objects(const Scene& S)
   (*intersection).push_back((*__node1).objects(S));
   (*intersection).push_back((*__node2).objects(S));
 
-  return new Object(intersection, TinyVector<3>( 0 ));
+  return new Object(intersection);
 }
 
 ReferenceCounting<Object> InsideListExpressionOr::objects(const Scene& S)
@@ -42,13 +42,13 @@ ReferenceCounting<Object> InsideListExpressionOr::objects(const Scene& S)
   (*merge).push_back((*__node1).objects(S));
   (*merge).push_back((*__node2).objects(S));
 
-  return new Object(merge, TinyVector<3>( 0 ));
+  return new Object(merge);
 }
 
 
 ReferenceCounting<Object> InsideListExpressionNot::objects(const Scene& S)
 {
-  return new Object(new Not((*__node).objects(S)), TinyVector<3>( 0 ));
+  return new Object(new Not((*__node).objects(S)));
 }
 
 ReferenceCounting<Object> InsideListExpressionLeaf::objects(const Scene& S)
@@ -59,9 +59,13 @@ ReferenceCounting<Object> InsideListExpressionLeaf::objects(const Scene& S)
 
   size_t numberOfLeafObjects = 0;
   for (size_t i = 0; i<S.nbObjects(); ++i) {
-    if (S.object(i).reference() == reference) {
-      (*merge).push_back(new Object(S.object(i)));
-      numberOfLeafObjects++;
+    if(S.object(i).hasReference()) {
+      if (S.object(i).reference() == reference) {
+	(*merge).push_back(new Object(S.object(i)));
+	numberOfLeafObjects++;
+      }
+    } else {
+      ffout(0) << "Object " << i << ':' << S.object(i) << "\nhas no reference\n\n";
     }
   }
 
@@ -77,10 +81,14 @@ ReferenceCounting<Object> InsideListExpressionLeaf::objects(const Scene& S)
     leaves = merge;
   }
 
+  Object* o;
   if ((*__leaf).inside()) {
-    return new Object(leaves, reference);
+    o = new Object(leaves);
   } else {
-    return new Object(new Not(new Object(leaves, TinyVector<3>( 0 ))), reference);
+    o = new Object(new Not(new Object(leaves)));
   }
+
+  o->setReference(reference);
+  return o;
 }
 
