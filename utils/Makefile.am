@@ -8,6 +8,7 @@ noinst_HEADERS = \
 	CommandLineParser.hpp \
 	DoubleParameter.hpp \
 	EnumParameter.hpp \
+	ErrorHandler.hpp \
 	GetParameter.hpp \
 	IdentifierSet.hpp \
 	IntegerParameter.hpp \
@@ -36,6 +37,7 @@ noinst_LIBRARIES = libffutils.a
 
 libffutils_a_SOURCES= \
 	CommandLineParser.cpp \
+	ErrorHandler.cpp \
 	ParameterCenter.cpp \
 	Parameter.cpp \
 	ParametersInitialization.cpp \
