@@ -17,13 +17,34 @@
 
 //  $Id$
 
+#ifndef STRINGIFY_HPP
+#define STRINGIFY_HPP
+
 #include <string>
 #include <sstream>
 
+/**
+ * @file   Stringify.hpp
+ * @author Pascal Have
+ * @date   Sun Nov 28 18:59:11 2004
+ * 
+ * @brief  converts writable objects to std::string
+ * 
+ */
+
+/** 
+ * stringify function
+ * 
+ * @param t an object that supports operator<<
+ * 
+ * @return a string
+ */
 template<typename T> 
 std::string stringify(const T & t)
 {
   std::ostringstream oss;
-  oss << t;
+  oss << t << std::ends;
   return oss.str();
 }
+
+#endif // STRINGIFY_HPP
