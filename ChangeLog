@@ -1,3 +1,153 @@
+2004-05-08 20:09  delpinux
+
+	* NEWS, README, configure.ac, doc/freefem3dDocBody.tex: Release
+	  1.0-pre4 notes.
+
+2004-05-08 19:51  delpinux
+
+	* scripts/listOptions: Replaced '#!/usr/bin/zsh' by the standard
+	  '#/bin/sh'.
+
+2004-05-06 13:59  prudhomm
+
+	* NEWS, configure.ac, doc/freefem3dDoc.tex: bumped up version to
+	  0.1pre5 released 0.1pre4 in debian 0.1.pre3 tarball was totally
+	  broken in Debian due to automake/tar
+
+2004-05-06 13:12  prudhomm
+
+	* Makefile.am, configure.ac, doc/Makefile.am, scripts/.cvsignore,
+	  scripts/Makefile.am: make ff3d distcheck clean!
+
+2004-05-02 19:34  delpinux
+
+	* solver/FEMDiscretization.hpp: Fixed few C++ standard violations
+	  thanks to g+-3.4.
+
+2004-05-01 18:39  delpinux
+
+	* doc/Makefile.am, scripts/listOptions: Added generation of
+	  'parameters.tex' needed by to built the documentation.
+
+2004-05-01 17:38  delpinux
+
+	* doc/freefem3dDocBody.tex: Lots of typos fixed thanks to Mourad
+	  Ismail suggestions.
+
+2004-04-30 15:20  dobj
+
+	* solver/MeshSimplifier.cpp: I fixed a bug
+
+2004-04-29 19:56  delpinux
+
+	* geometry/: InfiniteCone.cpp, InfiniteCylinder.cpp: This finally
+	  fixes the bug reported by Tobias Naehring.
+
+2004-04-29 18:04  dobj
+
+	* solver/: MeshSimplifier.cpp, MeshSimplifier.hpp: with P. Have the
+	  ff3d function "simplify" seems to work. It provides the
+	  capability to remove the degenerated elements from a mesh.
+	  Design and optimisation are in progress.
+
+2004-04-29 17:59  dobj
+
+	* solver/Edge.hpp: new non const method Edge::operator()
+
+2004-04-29 17:52  dobj
+
+	* solver/Triangle.hpp: new method Triangle::find which search a
+	  vertex in the triangle
+
+2004-04-25 22:03  delpinux
+
+	* solver/SurfaceMeshGenerator.cpp, geometry/Makefile.am,
+	  geometry/ObjectTransformer.cpp, geometry/ObjectTransformer.hpp:
+	  Now passes transformations related to boolean set operations to
+	  primitives. This should fix the bug reported by Tobias Nähring.
+
+2004-04-23 16:15  delpinux
+
+	* NEWS: Update.
+
+2004-04-23 16:15  delpinux
+
+	* README: Updated sources downloading.
+
+2004-04-23 16:11  delpinux
+
+	* examples/: elasticity.ff, natural-convection.ff: Fixed solver
+	  options. Elasticity requires a much better preconditionner than
+	  diagonal. I switched to incomplete Choleski.
+
+2004-04-22 18:52  delpinux
+
+	* acinclude.m4, doc/freefem3dDocBody.tex: Changed configure option
+	  --enable-opt to --enable-optimize which is more clear (this could
+	  be confusing with the usage of libopts).
+
+2004-04-22 17:30  delpinux
+
+	* solver/: MeshReader.cpp, MeshWriter.cpp: Cosmetic clean-up.
+
+2004-04-22 17:16  delpinux
+
+	* solver/VariationalBorderOperator.hpp,
+	  language/VariationalProblemExpression.cpp,
+	  solver/BoundaryMeshAssociation.hpp: Fixed mesh
+	  extraction/creation for boundary related to (bi)linear forms.
+
+2004-04-19 10:14  delpinux
+
+	* language/VariationalProblemExpression.cpp,
+	  language/VariationalProblemExpression.hpp,
+	  solver/BoundaryConditionCommonFEMDiscretization.hpp,
+	  solver/BoundaryMeshAssociation.hpp,
+	  solver/BoundaryReferences.hpp: Fixed multiple Dirichlet
+	  boundaries for variational formulae.
+
+2004-04-18 16:38  delpinux
+
+	* solver/: BaseFEMDiscretization.hpp, FEMDiscretization.hpp: Fixed
+	  Variationnal formula with standard FEM method
+
+2004-04-18 16:34  delpinux
+
+	* language/MultiLinearExpression.hpp,
+	  language/VariationalFormulaExpression.cpp,
+	  language/VariationalOperatorExpression.hpp,
+	  language/VariationalProblemExpression.cpp, solver/Makefile.am,
+	  solver/VariationalLinearOperator.hpp: Removed useless right hand
+	  side linear variationnal operator. It was just a test for Chimera
+	  method.
+
+2004-04-17 18:28  delpinux
+
+	* configure.ac: Added new version
+
+2004-04-17 17:44  delpinux
+
+	* NEWS: [no log message]
+
+2004-04-17 17:33  delpinux
+
+	* solver/: MeshReader.cpp, MeshReader.hpp: Made mesh reader more
+	  verbose (references are now shown while reading it).
+
+2004-04-17 17:30  delpinux
+
+	* language/FunctionExpression.cpp,
+	  solver/ConformTransformation.hpp: Plugged P1 function derivative
+	  evaluation.
+
+2004-04-16 19:14  prudhomm
+
+	* solver/Makefile.am: added BoundaryList.hpp to Makefile.am
+
+2004-04-16 18:27  delpinux
+
+	* ChangeLog: Last cvs2cl update before 1.0-pre3
+
 2004-04-16 18:25  delpinux
 
 	* language/BoundaryConditionListExpression.cpp,
