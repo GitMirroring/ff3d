@@ -37,13 +37,13 @@ public:
   typedef real_t PointNumType;
   typedef std::vector<Vertex *> CurveVertex;
  private:
-  Vertex corners[4];
+  Vertex __corners[4];
 protected:
   typedef std::vector<Vertex> Points;
   typedef std::list<ConnectedTriangle> Triangles;
-  Triangles triangles; //! tableau de triangles.  
+  Triangles __triangles; //! tableau de triangles.  
 
-  const Points * _points_;
+  const Points * __points;
 public:
   Triangulation() { }
   void setBox(const PointNumType xmin, const PointNumType ymin,
@@ -57,40 +57,40 @@ public:
 
   void export_mesh(std::ostream &o) const;
 
-  const Triangles & getTriangles() { return triangles; }
+  const Triangles & getTriangles() { return __triangles; }
 
 private:
-  bool scanNeigh(const TriangleIndex & start,
+  bool __scanNeigh(const TriangleIndex & start,
 		 const unsigned in,
 		 Vertex * newPoint,
 		 Vertex * &last);
-  void insertPoint(Vertex * newPoint, const TriangleIndex & curTriangle); 
+  void __insertPoint(Vertex * newPoint, const TriangleIndex & curTriangle); 
 
   //! Insère un  point dans la triangulation precedente à partir du triangle T
-  inline void findInsert(Vertex & newPoint) {
-      insertPoint(&newPoint,find_P_in_elt(newPoint));
+  inline void __findInsert(Vertex & newPoint) {
+      __insertPoint(&newPoint,__find_P_in_elt(newPoint));
   }
 
   //! Cherche le triangle associe a P
-  TriangleIndex find_P_in_elt(const Vertex &P); 
+  TriangleIndex __find_P_in_elt(const Vertex &P); 
    
   //! Test si un point est dans le cercle circonscrit au triangle
-  bool isInCircle(const Vertex &point, const Triangle &tri) const;
+  bool __isInCircle(const Vertex &point, const Triangle &tri) const;
 
   //! Retourne l'arrete opp au sommet k du triangle num_tri1.
-  void permutation(TriangleIndex num_tri1,const unsigned k);
+  void __permutation(TriangleIndex num_tri1,const unsigned k);
 
   //! Elimination complète du triangle num_tri.
-  void elimination_tri(TriangleIndex num_tri);
+  void __elimination_tri(TriangleIndex num_tri);
 
-  void resetTags();
+  void __resetTags();
 
-  bool checkAll() ;
+  bool __checkAll() ;
 
-  void deleteTriangle(const TriangleIndex & tri) {
-    for(Triangles::iterator i = triangles.begin(); i != triangles.end(); ++i) {
+  void __deleteTriangle(const TriangleIndex & tri) {
+    for(Triangles::iterator i = __triangles.begin(); i != __triangles.end(); ++i) {
       if (&*i == tri) {
-	triangles.erase(i);
+	__triangles.erase(i);
 	return;
       }
     }
@@ -98,16 +98,16 @@ private:
     exit(1);
   }
 
-  void newTriangle(const ConnectedTriangle & tri) {
-    triangles.push_back(tri);
+  void __newTriangle(const ConnectedTriangle & tri) {
+    __triangles.push_back(tri);
   }
 
-  bool colorize(const Points & points);
+  bool __colorize(const Points & points);
 
-  TriangleIndex findVertex(const Vertex * const p);
+  TriangleIndex __findVertex(const Vertex * const p);
 
   /*! Peut être mettre le bool en template => code optimisé car pas de cas particulier : traité à la compil */
-  bool checkLine(const CurveVertex &L, const bool closed);
+  bool __checkLine(const CurveVertex &L, const bool closed);
 };
 
 #endif /* TRIANGULATION_HPP */
