@@ -301,7 +301,7 @@ public:
     }
     case Problem::variationalProblem: {
       const VariationalProblem& variationalProblem
-	=  dynamic_cast<const VariationalProblem&>(problem());
+	=  dynamic_cast<const VariationalProblem&>(this->problem());
 
       for (VariationalProblem::linearOperatorConst_iterator i
 	     = variationalProblem.beginLinearOperator();
@@ -314,7 +314,7 @@ public:
 	  const UserFunction& F = fv.f();
 	  const size_t testFunctionNumber = fv.testFunctionNumber();
 
-	  for(typename MeshType::const_iterator icell(__mesh);
+	  for(typename MeshType::const_iterator icell(this->__mesh);
 	      not(icell.end()); ++icell) {
 	    const ElementGeometry& K = *icell;
 	    eVect = 0;
@@ -325,7 +325,7 @@ public:
 
 	    for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
 	      quadrature[l] = T.quadratureVertex(l);
-	      index[l] = __mesh.vertexNumber(K(l));
+	      index[l] = this->__mesh.vertexNumber(K(l));
 	    }
 
 	    ElementaryVectorType f;
@@ -350,13 +350,13 @@ public:
 	  const UserFunction& G = fv.g();
 	  const size_t testFunctionNumber = fv.testFunctionNumber();
 
-	  Vector<real_t> gValues (__mesh.numberOfVertices());
+	  Vector<real_t> gValues (this->__mesh.numberOfVertices());
 
-	  for (size_t i=0; i<__mesh.numberOfVertices(); ++i) {
-	    gValues[i] = G(__mesh.vertex(i));
+	  for (size_t i=0; i<this->__mesh.numberOfVertices(); ++i) {
+	    gValues[i] = G(this->__mesh.vertex(i));
 	  }
 
-	  typename MeshType::const_iterator icell0(__mesh);
+	  typename MeshType::const_iterator icell0(this->__mesh);
 	  ConformTransformation T0(*icell0);
 	  JacobianTransformation J(T0);
 
@@ -364,7 +364,7 @@ public:
 	  generatesElementaryMatrix(PDEOperator::firstorderop,
 				    J, edxUV, fv.number());
 
-	  for (typename MeshType::const_iterator icell(__mesh);
+	  for (typename MeshType::const_iterator icell(this->__mesh);
 	       not(icell.end()); ++icell) {
 	    const ElementGeometry& K = *icell;
 
@@ -380,7 +380,7 @@ public:
 
 	    for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
 	      quadrature[l] = T.quadratureVertex(l);
-	      index[l] = __mesh.vertexNumber(K(l));
+	      index[l] = this->__mesh.vertexNumber(K(l));
 	    }
 
 	    for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
