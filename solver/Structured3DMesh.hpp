@@ -51,7 +51,7 @@ class Structured3DMesh
   : public Mesh
 {
 public:
-  typedef CartesianHexahedron ElementGeometry;
+  typedef CartesianHexahedron CellType;
 
   /**
    *  If a transformation is applied the new mesh type will be
@@ -212,9 +212,6 @@ public:
     \warning not really used, should be removed.
    */
   void gnuplot(std::string filename);
-
-  //! Generates references associated to a Shape
-  void createReferences(const Shape& S);
 
   //! Returns \p true if the point \a p is inside the mesh.
   inline bool inside(const real_t& x, const real_t& y, const real_t& z) const

@@ -427,12 +427,12 @@ MeshExpressionTetrahedrize::
   ;
 }
 
-template <typename ElementGeometry,
+template <typename CellType,
 	  typename MeshType>
-ElementGeometry MeshExpressionTransform::
-__getElement(const MeshType& M,
-	     VerticesSet& V,
-	     size_t numberOfCell)
+CellType MeshExpressionTransform::
+__getCell(const MeshType& M,
+	  VerticesSet& V,
+	  size_t numberOfCell)
 {
   fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
   std::exit(1);
@@ -440,9 +440,9 @@ __getElement(const MeshType& M,
 
 template <>
 Hexahedron MeshExpressionTransform::
-__getElement<Hexahedron>(const Structured3DMesh& m,
-			 VerticesSet& V,
-			 size_t i)
+__getCell<Hexahedron>(const Structured3DMesh& m,
+		      VerticesSet& V,
+		      size_t i)
 {
   const CartesianHexahedron& H = m.cell(i);
   const size_t i0 = m.vertexNumber(H(0));
@@ -460,9 +460,9 @@ __getElement<Hexahedron>(const Structured3DMesh& m,
 
 template <>
 Tetrahedron MeshExpressionTransform::
-__getElement<Tetrahedron>(const MeshOfTetrahedra& m,
-			 VerticesSet& V,
-			 size_t i)
+__getCell<Tetrahedron>(const MeshOfTetrahedra& m,
+		       VerticesSet& V,
+		       size_t i)
 {
   const Tetrahedron& T = m.cell(i);
   const size_t i0 = m.vertexNumber(T(0));
@@ -482,7 +482,7 @@ void MeshExpressionTransform::__transform(const Mesh& M)
   const MeshType& m = static_cast<const MeshType&>(M);
 
   typedef typename MeshType::Transformed NewMeshType;
-  typedef typename NewMeshType::ElementGeometry ElementGeometry;
+  typedef typename NewMeshType::CellType CellType;
 
   ReferenceCounting<VerticesSet> v = new VerticesSet(m.numberOfVertices());
 
@@ -499,12 +499,12 @@ void MeshExpressionTransform::__transform(const Mesh& M)
     vertices[i].reference() = X.reference();
   }
 
-  ReferenceCounting<Vector<ElementGeometry> > elements
-    = new Vector<ElementGeometry>(m.numberOfCells());
+  ReferenceCounting<Vector<CellType> > elements
+    = new Vector<CellType>(m.numberOfCells());
 
 
   for (size_t i=0; i<m.numberOfCells(); ++i) {
-    (*elements)[i] = __getElement<ElementGeometry>(m, vertices, i);
+    (*elements)[i] = __getCell<CellType>(m, vertices, i);
   }
 
   __mesh = new NewMeshType(v, elements);

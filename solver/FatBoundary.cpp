@@ -49,7 +49,6 @@ void FatBoundary::Discretize (ConstReferenceCounting<Problem> Pb)
   FEMDiscretization<Structured3DMesh>
     FEM(problem(), mesh(), *__A, *__b, __degreeOfFreedomSet);
 
-  //  SMesh.CreateReferences(Omega);
   if (performAssembling) {
     FEM.assembleMatrix();
   } else {

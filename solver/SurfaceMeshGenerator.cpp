@@ -19,6 +19,9 @@
 
 #include <SurfaceMeshGenerator.hpp>
 
+#include <MeshOfTetrahedra.hpp>
+#include <MeshTetrahedrizor.hpp>
+
 #include <SurfaceMeshOfTriangles.hpp>
 #include <Structured3DMesh.hpp>
 
@@ -53,6 +56,117 @@
 #include <set>
 #include <iostream>
 #include <stack>
+
+
+#warning A RETIRER
+// // ---------------8<---------------------8<----------------------
+// #include <VTKDriver.hpp>
+
+// #include <vtkPointData.h>
+// #include <vtkCellData.h>
+// #include <vtkLODActor.h>
+// #include <vtkRenderer.h>
+// #include <vtkPolyDataMapper.h>
+// #include <vtkRenderWindow.h>
+// #include <vtkRenderWindowInteractor.h>
+// #include <vtkTriangle.h>
+// #include <vtkQuad.h>
+// #include <vtkHexahedron.h>
+// #include <vtkTetra.h>
+// #include <vtkUnstructuredGrid.h>
+// #include <vtkDataSetMapper.h>
+// #include <vtkDataSetToPolyDataFilter.h>
+// #include <vtkDoubleArray.h>
+// void DebugPlot(const std::set<const Cell*>& tetra)
+// {
+//   typedef const std::set<const Cell*> Tetra;
+//   typedef std::map<const Vertex*, size_t> VerticesSet;
+//   VerticesSet verticesSet;
+//   size_t nv = 0;
+//   for (Tetra::const_iterator i = tetra.begin();
+//        i != tetra.end(); ++i) {
+//     for (int n=0; n<4; ++n) {
+//       const Vertex* pV = &((**i)(n));
+//       if (verticesSet.find(pV) == verticesSet.end()) {
+// 	verticesSet[pV] = nv;
+// 	nv++;
+//       }
+//     }
+//   }
+
+//   vtkPoints* vertices = vtkPoints::New();
+//   vertices->SetNumberOfPoints(nv);
+
+//   // Creates vertices list
+//   for (VerticesSet::const_iterator i = verticesSet.begin();
+//        i != verticesSet.end(); ++i) {
+//     const Vertex& X = (*i->first);
+//     const size_t n = i->second;
+//     vertices->InsertPoint(n,X[0],X[1],X[2]);
+//   }
+
+//   vtkTetra* cell = vtkTetra::New();
+//   vtkUnstructuredGrid* grid = vtkUnstructuredGrid::New();
+//   grid->Allocate(tetra.size(), 1);
+
+//   for (Tetra::const_iterator i = tetra.begin();
+//        i != tetra.end(); ++i) {
+//     const Cell& K = **i;
+//     for (size_t j=0; j<4; ++j) {
+//       cell->GetPointIds()->SetId(j,verticesSet[& K(j)]);
+//     }
+//     grid->InsertNextCell(cell->GetCellType(),
+// 			 cell->GetPointIds());
+//   }
+//   grid->SetPoints(vertices);
+
+//   vtkDataSetMapper* mapper = vtkDataSetMapper::New();
+//   mapper->SetInput(grid);
+
+//   // create an actor to represent the cone. The actor coordinates rendering of
+//   // the graphics primitives for a mapper. We set this actor's mapper to be
+//   // coneMapper which we created above.
+//   //
+//   vtkLODActor *anActor = vtkLODActor::New();
+//   anActor->SetMapper( mapper );
+//   anActor->SetNumberOfCloudPoints(1000);
+
+//   // Create the Renderer and assign actors to it. A renderer is like a
+//   // viewport. It is part or all of a window on the screen and it is
+//   // responsible for drawing the actors it has.  We also set the background
+//   // color here
+//   //
+//   vtkRenderer *ren1= vtkRenderer::New();
+//   ren1->AddActor( anActor );
+//   ren1->SetBackground( 0.1, 0.2, 0.4 );
+
+//   //
+//   // Finally we create the render window which will show up on the screen
+//   // We put our renderer into the render window using AddRenderer. We also
+//   // set the size to be 300 pixels by 300
+//   //
+//   vtkRenderWindow *renWin = vtkRenderWindow::New();
+//   renWin->AddRenderer( ren1 );
+//   renWin->SetSize( 300, 300 );
+
+//   vtkRenderWindowInteractor* iren = vtkRenderWindowInteractor::New();
+//   iren->SetRenderWindow(renWin);
+
+//   // now we loop over 360 degreeees and render the cone each time
+//   //
+//   // render the image
+//   renWin->Render();
+//   iren->Start();
+
+//   grid->Delete();
+//   vertices->Delete();
+// }
+// // ---------------8<---------------------8<----------------------
+
+
+
+
+
 
 inline double SDet(const Vertex & V1, const Vertex & V2, const Vertex & V3) {
     return (V2[0]-V1[0]) * (V3[1]-V1[1]) -  (V2[1]-V1[1]) * (V3[0]-V1[0]);
@@ -181,7 +295,7 @@ private:
   };
 
   class TriangleCut;
-  class ObjectToTreat;
+  class MeshedObject;
   friend class SurfaceMeshGenerator;
 
   typedef std::list<TinyVector<3,Edge::Pair> > EdgePairList;      
@@ -199,7 +313,7 @@ private:
   //! list of cut edges and intersection vertex.
   typedef std::map<Edge::Pair, Vertex*> VerticesList;
 
-  typedef std::vector<ReferenceCounting<ObjectToTreat > > ListOfObjectToTreat;
+  typedef std::vector<ReferenceCounting<MeshedObject > > ListOfMeshedObject;
   
   typedef std::map<const Cell*, std::list<Triangle*> > MapCellTriangle;
  
@@ -225,14 +339,14 @@ private:
   TinyVector<3> __splitEdge(const Edge& e,
 			    const Shape& S);
 
-  void __dataStructureConvertion(ObjectToTreat& O,
+  void __dataStructureConvertion(MeshedObject& O,
 				 EdgePairList& triangleListes,
 				 VerticesList& verticesListes,
 				 MotherCellList& cellListObject);
 
-  void __constructionVerticesList(const ObjectToTreat& O0);
+  void __constructionVerticesList(const MeshedObject& O0);
 
-  void __constructionFinalMesh(const ObjectToTreat& O0,
+  void __constructionFinalMesh(const MeshedObject& O0,
 			       SurfaceMeshOfTriangles& s_mesh);
 
   void __createCutEdges(const Scene& scene,
@@ -240,8 +354,8 @@ private:
 			ObjectReferences& otherReferences,
 			const std::vector<TetrahedronByEdges>::iterator& currentT);
 
-  void __calculatePointsIntersection(const ObjectToTreat& O1,
-				     const ObjectToTreat& O2,
+  void __calculatePointsIntersection(const MeshedObject& O1,
+				     const MeshedObject& O2,
 				     const std::set<const Cell*>& toTreatHexahedra,
 				     PIntersection& listVertexIntersectionNew);
 
@@ -285,28 +399,27 @@ private:
 		     std::vector<Triangle>& triangleListIntersectionNew);
 
   void __createLocalListIntersection(const size_t& objectNumber,
-				     const ObjectToTreat& O2,
+				     const MeshedObject& O2,
 				     const Triangle*& currentTriangle,
 				     TriangleCut & K,
 				     const Cell* cell);
   
   TinyVector<3,TinyVector<2,int> > __determinateEdgeCut(const size_t& numobject,
-							const ObjectToTreat& O1,
-							const ObjectToTreat& O2,
+							const MeshedObject& O1,
+							const MeshedObject& O2,
 							const Triangle*& currentTriangle,
 							const Cell* cell);
 
   void __putEdgeRef(const Triangle*& Tmesh,
 		    const Triangle*& T,
 		    const size_t numobject,
-		    const ObjectToTreat& O1,
-		    const ObjectToTreat& O2);
+		    const MeshedObject& O1,
+		    const MeshedObject& O2);
 
   void __putRefByFront(const size_t numobject,
-		       const ObjectToTreat& O1,
-		       const ObjectToTreat& O2,
+		       const MeshedObject& O1,
+		       const MeshedObject& O2,
 		       const SurfaceMeshOfTriangles& surfmesh,
-		       const Connectivity<SurfaceMeshOfTriangles>& connect,
 		       const std::set<const Cell*>& toTreatHexahedra);
 
   void __createCase(const TriangleCut& K ,
@@ -381,8 +494,8 @@ private:
 
   template <typename booleanTest>
   void __createTrianglesIntersection(const size_t numobject,
-				     const ObjectToTreat& O1,
-				     const ObjectToTreat& O2,
+				     const MeshedObject& O1,
+				     const MeshedObject& O2,
 				     const std::set<const Cell*>& toTreatHexahedra,
 				     std::vector<Triangle>& triangleListIntersectionNew,
 				     PIntersection& listVertexIntersectionNew);
@@ -391,11 +504,9 @@ private:
 			       EdgePairList& localTriangleList,
 			       const Shape& S ,
 			       std::vector<const Edge*>& cutEdges,
-			       const Cell& currentCell,
-			       MotherCellList& cellList);
+			       const Cell& currentCell);
 
-  void __createSurface(Structured3DMesh& SMesh,
-		       const Shape& S,
+  void __createSurface(MeshedObject& O,
 		       EdgePairList& triangleListes,
 		       EdgePairList& localTriangleListesEdges,
 		       VerticesList& verticesListes,
@@ -404,23 +515,23 @@ private:
   bool __isDegenerate(const Triangle& T);
 
   template <typename booleanTest>
-  void __calculateIntersection(ObjectToTreat& O0,
-			       const ObjectToTreat& O1,
-			       const ObjectToTreat& O2,
+  void __calculateIntersection(MeshedObject& O0,
+			       const MeshedObject& O1,
+			       const MeshedObject& O2,
 			       const std::set<const Cell*>& toTreatHexahedra);
 
   template <typename booleanTest>
-  void __operationBoolean(ObjectToTreat& O0,
-			  const ObjectToTreat& O1,
-			  const ObjectToTreat& O2);
+  void __operationBoolean(MeshedObject& O0,
+			  const MeshedObject& O1,
+			  const MeshedObject& O2);
 
-  void __generateMesh(const Domain& omega, const Structured3DMesh& SMesh,
-		      const Object& object, const size_t& level,
-		      std::stack<ReferenceCounting<ObjectToTreat> >& objectStack);
+  void __generateMesh(const Domain& omega, const Object& object, const size_t& level,
+		      std::stack<ReferenceCounting<MeshedObject> >& objectStack);
+
+  void __setMotherCells(SurfaceMeshOfTriangles& surfmesh);
 
   ReferenceCounting<Vector<Triangle> >
-  __marchingTetrahedra(const Structured3DMesh& SMesh,
-		       ObjectToTreat& O);
+  __marchingTetrahedra(MeshedObject& O);
     
   /// @todo FUNCTION TO REMOVE
   static void __getIntersectionReferences(const Intersection& I,
@@ -428,14 +539,26 @@ private:
 
   void plotini(size_t nobjectToTreat);
 
+  ReferenceCounting<MeshTetrahedrizor::CellMapping>
+  __motherCells;	/**< Mother cells mapping */
+
+  ReferenceCounting<MeshOfTetrahedra>
+  __backgroundMesh;	/**< Tetrahedral working mesh */
+
+  const Mesh*
+  __lastBackgoundMesh;  /**< Last mesh that was used to generate surfacic meshes */
+
 public:
   Internals()
+    : __motherCells(0),
+      __backgroundMesh(0),
+      __lastBackgoundMesh(0)
   {
     ;
   }
 };
 
-class SurfaceMeshGenerator::Internals::ObjectToTreat
+class SurfaceMeshGenerator::Internals::MeshedObject
 {
 private:
   ReferenceCounting<Shape> __shape;
@@ -468,16 +591,15 @@ public :
     __shape = s;
   }
 
-  const ReferenceCounting<Shape>& shape() const
+  ReferenceCounting<Shape> shapeReference() const
   {
     assert(__shape != 0);
     return __shape;
   }
 
-  ReferenceCounting<Shape>& shape()
+  const Shape& shape() const
   {
-    assert(__shape != 0);
-    return __shape;
+    return *__shape;
   }
 
   bool inside(const Vertex& V) const
@@ -491,11 +613,12 @@ public :
 
 private:  
   // Copying objects is forbidden
-  const ObjectToTreat& operator=(const ObjectToTreat& O); 
-  ObjectToTreat(const ObjectToTreat& O);
+  const MeshedObject& operator=(const MeshedObject& O); 
+  MeshedObject(const MeshedObject& O);
 public:
   //constructor
-  ObjectToTreat()
+  MeshedObject()
+    : __shape(0)
   {
     ;
   }
@@ -504,7 +627,7 @@ public:
    * Destructor
    *
    */
-  ~ObjectToTreat()
+  ~MeshedObject()
   {
     ;
   }
@@ -594,9 +717,9 @@ __splitEdge(const Edge& e,
 
 template <typename booleanTest>
 void SurfaceMeshGenerator::Internals::
-__operationBoolean(ObjectToTreat& O0,
-		   const ObjectToTreat& O1,
-		   const ObjectToTreat& O2)
+__operationBoolean(MeshedObject& O0,
+		   const MeshedObject& O1,
+		   const MeshedObject& O2)
 {
   std::set<const Cell*> hexaList1;
   std::set<const Cell*> hexaList2;
@@ -621,9 +744,9 @@ __operationBoolean(ObjectToTreat& O0,
 
 template <typename booleanTest>
 void SurfaceMeshGenerator::Internals::
-__calculateIntersection(ObjectToTreat& O0,
-			const ObjectToTreat& O1,
-			const ObjectToTreat& O2,
+__calculateIntersection(MeshedObject& O0,
+			const MeshedObject& O1,
+			const MeshedObject& O2,
 			const std::set<const Cell*>& toTreatHexahedra)
 {
   PIntersection listVertexIntersectionNew;
@@ -684,7 +807,7 @@ __createCutEdges(const Scene& scene,
   }
 }
 
-void SurfaceMeshGenerator::Internals::__constructionVerticesList(const ObjectToTreat& O0) {
+void SurfaceMeshGenerator::Internals::__constructionVerticesList(const MeshedObject& O0) {
 
   const Vector<Triangle>& triangleList=(*O0.trianglelist);
 
@@ -702,7 +825,7 @@ void SurfaceMeshGenerator::Internals::__constructionVerticesList(const ObjectToT
   }
 }
 
-void SurfaceMeshGenerator::Internals::__constructionFinalMesh(const ObjectToTreat& O0,
+void SurfaceMeshGenerator::Internals::__constructionFinalMesh(const MeshedObject& O0,
 							      SurfaceMeshOfTriangles& s_mesh) {
 
   __constructionVerticesList(O0);
@@ -765,10 +888,11 @@ void SurfaceMeshGenerator::Internals::__constructionFinalMesh(const ObjectToTrea
   //listOfVertexMesh.clear();
 }
 
-void SurfaceMeshGenerator::Internals::__dataStructureConvertion(ObjectToTreat& O,
-								EdgePairList& triangleListes,
-								VerticesList& verticesListes,
-								MotherCellList& cellListObject)
+void SurfaceMeshGenerator::Internals::
+__dataStructureConvertion(MeshedObject& O,
+			  EdgePairList& triangleListes,
+			  VerticesList& verticesListes,
+			  MotherCellList& cellListObject)
 {
   //for (size_t numObj = 0; numObj<nb; ++numObj) {
   // Data structure convertion
@@ -818,8 +942,8 @@ void SurfaceMeshGenerator::Internals::__dataStructureConvertion(ObjectToTreat& O
 }
 
 void SurfaceMeshGenerator::Internals::
-__calculatePointsIntersection(const ObjectToTreat& O1,
-			      const ObjectToTreat& O2,
+__calculatePointsIntersection(const MeshedObject& O1,
+			      const MeshedObject& O2,
 			      const std::set<const Cell*>& toTreatHexahedra,
 			      PIntersection& listVertexIntersectionNew)
 {
@@ -1240,7 +1364,7 @@ __determinateCase(const int& ncase,
 
 void SurfaceMeshGenerator::Internals::
 __createLocalListIntersection(const size_t& objectNumber,
-			      const ObjectToTreat& O2,
+			      const MeshedObject& O2,
 			      const Triangle*& currentTriangle,
 			      TriangleCut & K,
 			      const Cell* cell)
@@ -1411,8 +1535,8 @@ __createLocalListIntersection(const size_t& objectNumber,
 
 TinyVector<3,TinyVector<2,int> > SurfaceMeshGenerator::Internals::
 __determinateEdgeCut(const size_t& numobject,
-		     const ObjectToTreat& O1,
-		     const ObjectToTreat& O2,
+		     const MeshedObject& O1,
+		     const MeshedObject& O2,
 		     const Triangle*& currentTriangle,
 		     const Cell* cell)
 {
@@ -1465,10 +1589,9 @@ __determinateEdgeCut(const size_t& numobject,
 
 void SurfaceMeshGenerator::Internals::
 __putRefByFront(const size_t numobject,
-		const ObjectToTreat& O1,
-		const ObjectToTreat& O2,
+		const MeshedObject& O1,
+		const MeshedObject& O2,
 		const SurfaceMeshOfTriangles& surfmesh,
-		const Connectivity<SurfaceMeshOfTriangles>& connect,
 		const std::set<const Cell*>& toTreatHexahedra) {
   //pour etre sur qu'on traite bien tous les tr qu'il faut
   std::map<const Triangle*,size_t> listTreat;
@@ -1508,6 +1631,10 @@ __putRefByFront(const size_t numobject,
   }
   //put reference by front
   size_t erase=0;
+
+  const Connectivity<SurfaceMeshOfTriangles>& connect
+    = surfmesh.connectivity();
+
   while(frontSize !=0 and iter<nbcell) {
     std::list<const Triangle*>::iterator er=front.begin() ;
     for(std::list<const Triangle*>::iterator jt0=front.begin() ;
@@ -1546,7 +1673,8 @@ __putRefByFront(const size_t numobject,
       } else {
 	erase=1;
       }
-      const TinyVector<3,const Triangle*>& V=connect.elements(*T);
+
+      const TinyVector<3,const Triangle*>& V=connect.cells(*T);
       
       for(size_t j=0 ; j<3 ; ++j) {
 	//check the neighbours exist
@@ -1659,8 +1787,8 @@ void SurfaceMeshGenerator::Internals::
 __putEdgeRef(const Triangle*& Tmesh,
 	     const Triangle*& T,
 	     const size_t numobject,
-	     const ObjectToTreat& O1,
-	     const ObjectToTreat& O2 )
+	     const MeshedObject& O1,
+	     const MeshedObject& O2 )
 {
   //put edgesRefVertex=2 if the vertex is in the domain
   //ffout(0)<<"j'initialise le front\n";
@@ -2647,8 +2775,8 @@ __createGeneral(const TriangleCut& K,const Cell* cell,
 template <typename booleanTest>
 void SurfaceMeshGenerator::Internals::
 __createTrianglesIntersection(const size_t numobject,
-			      const ObjectToTreat& O1,
-			      const ObjectToTreat& O2,
+			      const MeshedObject& O1,
+			      const MeshedObject& O2,
 			      const std::set<const Cell*>& toTreatHexahedra,
 			      std::vector<Triangle>& triangleListIntersectionNew,
 			      PIntersection& listVertexIntersectionNew)
@@ -2661,8 +2789,8 @@ __createTrianglesIntersection(const size_t numobject,
   // construction de listOfTriangleMeshFront
   __constructionFinalMesh(O1,surfmesh);
   
-  Connectivity<SurfaceMeshOfTriangles> connect(nbcell);
-  ConnectivityBuilder<SurfaceMeshOfTriangles> C(surfmesh,connect);
+  ConnectivityBuilder<SurfaceMeshOfTriangles> builder(surfmesh);
+  builder.generates(Connectivity<SurfaceMeshOfTriangles>::CellToCells);
   //ffout(4)<<"numero "<<numobject<<" "<<objectNumber<<"\n"<<std::flush;
   size_t objectNumber=0;
   if(numobject==0)
@@ -2691,8 +2819,8 @@ __createTrianglesIntersection(const size_t numobject,
       //ffout(4)<<"ici\n";
       Cell& C = const_cast<Cell&>(*(*icell));
       for (size_t i=0; i<C.numberOfVertices(); ++i) {
-	C(i).reference() = ((*O1.shape()).inside(C(i))?1:0)
-	  + ((*O2.shape()).inside(C(i))?1:0);
+	C(i).reference() = (O1.shape().inside(C(i))?1:0)
+	  + (O2.shape().inside(C(i))?1:0);
       }
 
       size_t ref;
@@ -2727,7 +2855,7 @@ __createTrianglesIntersection(const size_t numobject,
   }
 
   //put the reference of points
-  __putRefByFront(numobject,O1,O2,surfmesh,connect,toTreatHexahedra);
+  __putRefByFront(numobject,O1,O2,surfmesh,toTreatHexahedra);
   
   size_t nbinters=listVertexIntersectionNew.size();
   ffout(4)<<"size listVertexIntersectionNew "<<nbinters<<"\n"<<std::flush;
@@ -2868,8 +2996,7 @@ __createTriangleSurface(VerticesList& verticesListes,
 			EdgePairList& localTriangleList,
 			const Shape& S ,
 			std::vector<const Edge*>& cutEdges,
-			const Cell& currentCell,
-			MotherCellList& cellList)
+			const Cell& currentCell)
 {
   bool jobDone=true;
   switch (cutEdges.size()) {
@@ -2884,7 +3011,7 @@ __createTriangleSurface(VerticesList& verticesListes,
     
     //! Addes a triangle to the list.
     localTriangleList.push_front(TinyVector<3,Edge::Pair>());
-    cellList.push_front(&currentCell);
+//     cellList.push_front(&currentCell);
 
     std::vector<TinyVector<3> > V(cutEdges.size());
     for(size_t i=0; i<cutEdges.size(); ++i) {
@@ -2926,7 +3053,7 @@ __createTriangleSurface(VerticesList& verticesListes,
 
     //! Addes a triangle to the list.
     localTriangleList.push_front(TinyVector<3,Edge::Pair>());
-    cellList.push_front(&currentCell);
+//     cellList.push_front(&currentCell);
 
     std::vector<TinyVector<3> > V(cutEdges.size());
     std::map<Edge::Pair, const Edge*>::iterator currentCutEdge=cutEdgesMap.begin();
@@ -2961,7 +3088,7 @@ __createTriangleSurface(VerticesList& verticesListes,
 
     //! Addes a triangle to the list.
     localTriangleList.push_front(TinyVector<3,Edge::Pair>());
-    cellList.push_front(&currentCell);
+//     cellList.push_front(&currentCell);
 
     currentTriangle = localTriangleList.begin();
 
@@ -2991,258 +3118,87 @@ __createTriangleSurface(VerticesList& verticesListes,
 }
 
 void SurfaceMeshGenerator::Internals::
-__createSurface(Structured3DMesh& SMesh,
-		const Shape& S,
+__createSurface(MeshedObject& O,
 		EdgePairList& triangleListes,
 		EdgePairList& localTriangleListesEdges,
 		VerticesList& verticesListes,
 		MotherCellList& cellListObject)
 {
-  Vector<unsigned> references(SMesh.nbEdges());
+  MeshOfTetrahedra& tetrahedraMesh = (*__backgroundMesh);
+  const Shape& S = O.shape();
 
-  for (unsigned i=0; i<references.size(); ++i) {
-    Edge& e = SMesh.edge(i);
-    references[i] = e.reference();
-    e.reference() = 0;
+  // Sets vertices references
+  for (size_t i=0; i<tetrahedraMesh.numberOfVertices(); ++i) {
+    Vertex& V = tetrahedraMesh.vertex(i);
+    V.reference() = S.inside(V);
   }
 
-  EdgePairList localTriangleList;
-
-
-  for (size_t i = 0; i<SMesh.nbEdges(); i++) {
-    Edge& e = SMesh.edge(i);
+  for (size_t i = 0; i<tetrahedraMesh.numberOfEdges(); i++) {
+    Edge& e = tetrahedraMesh.edge(i);
 #warning THIS TEST IS NOT ENOUGH! THINK TO THE BORDER!
     if(e(0).reference() != e(1).reference()) {
       verticesListes[e] = new Vertex(__splitEdge(e, S));
       e.reference() = 1;
+    } else {
+      e.reference() = 0;
     }
   }
     
   if (verticesListes.size()==0) {
-    fferr(0) << "\nwarning : "
+    fferr(0) << "\nwarning :\n"
 	     << "meshing object " << S << " a problem occured ...\n"
 	     << "Check that:\n"
 	     << "- the object is not to small compare to the background mesh\n"
 	     << "- the object intersects the background mesh\n\n";
   }
 
-  for (size_t icell=0; icell<SMesh.shape().nx()-1; ++icell) {
-    for (size_t jcell=0; jcell<SMesh.shape().ny()-1; ++jcell) {
-      for (size_t kcell=0; kcell<SMesh.shape().nz()-1; ++kcell) {
-	bool intersected = false;
+#warning A garder ?
+  EdgePairList localTriangleList;
 
-	MotherCellList cellList;
+  for (MeshOfTetrahedra::iterator i(tetrahedraMesh);
+       not(i.end()); ++i) {
+    Tetrahedron& T = (*i);
+    size_t numberInside
+      = T(0).reference()
+      + T(1).reference()
+      + T(2).reference()
+      + T(3).reference();
 
-	const Cell& currentCell = SMesh.cell(icell, jcell, kcell);
-	    
-	const size_t nx
-	  = dynamic_cast<const Structured3DMesh&>(SMesh).shape().nx();
+    bool jobDone = true;
+    if ((numberInside)%4 != 0) {
+      std::vector<const Edge*> cutEdges;
+      const Connectivity<MeshOfTetrahedra>::CellToEdgesType&
+	tetrahedronEdge = tetrahedraMesh.connectivity().edges(T);
 
-	const size_t nx_1 = nx-1;
-
-	const size_t ny
-	  = dynamic_cast<const Structured3DMesh&>(SMesh).shape().ny();
-
-	const size_t ny_1 = ny-1;
-
-	const size_t nz
-	  = dynamic_cast<const Structured3DMesh&>(SMesh).shape().nz();
-
-	const size_t nz_1 = nz-1;
-
-	HexahedronByEdges H (SMesh.edge(icell*ny*nz + jcell*nz + kcell),
-			     SMesh.edge(icell*ny*nz + (jcell+1)*nz + kcell),
-			     SMesh.edge(icell*ny*nz + jcell*nz + kcell + 1),
-			     SMesh.edge(icell*ny*nz + (jcell+1)*nz + kcell+1),
-			     SMesh.edge(nx_1*ny*nz + icell*ny_1*nz + jcell*nz + kcell),
-			     SMesh.edge(nx_1*ny*nz + (icell+1)*ny_1*nz + jcell*nz + kcell),
-			     SMesh.edge(nx_1*ny*nz + icell*ny_1*nz + jcell*nz + kcell + 1),
-			     SMesh.edge(nx_1*ny*nz + (icell+1)*ny_1*nz + jcell*nz + kcell+1),
-			     SMesh.edge(nx_1*ny*nz + nx*ny_1*nz + icell*ny*nz_1 + jcell*nz_1 + kcell ),
-			     SMesh.edge(nx_1*ny*nz + nx*ny_1*nz + (icell+1)*ny*nz_1 + jcell*nz_1 + kcell ),
-			     SMesh.edge(nx_1*ny*nz + nx*ny_1*nz + icell*ny*nz_1 + (jcell+1)*nz_1 + kcell ),
-			     SMesh.edge(nx_1*ny*nz + nx*ny_1*nz + (icell+1)*ny*nz_1 + (jcell+1)*nz_1 + kcell ));
-
-
-	for (size_t l=0; l<H.numberOfEdges(); l++) {
-	  Edge& e = H.edge(l);
-	  if (verticesListes.find(e) != verticesListes.end()) {
-	    intersected = true;
-	    break;
-	  }
-	}
-
-	if (intersected) { // Means that the hexahedron intersects the object.
-	  int sens = (icell+jcell+kcell)%2;
-	  ReferenceCounting<std::vector<Edge> > pAddedEdges;
-	  pAddedEdges = new std::vector<Edge>(6);
-	  std::vector<Edge>& addedEdges = *pAddedEdges;
-
-	  std::vector<int> TverticesList(4);
-	  switch (sens) {
-	  case 0: {
-	    TverticesList[0] = 1;
-	    TverticesList[1] = 3;
-	    TverticesList[2] = 4;
-	    TverticesList[3] = 6;
-	    break;
-	  }
-	  case 1: {
-	    TverticesList[0] = 0;
-	    TverticesList[1] = 2;
-	    TverticesList[2] = 5;
-	    TverticesList[3] = 7;
-	  }
-	  }
-
-	  ReferenceCounting<std::vector<TetrahedronByEdges> > pT;
-	  pT = new std::vector<TetrahedronByEdges>(5);
-
-	  std::vector<TetrahedronByEdges>& T = *pT;
-
-	  { // Create tetrahedra edge
-	    std::vector<Edge>::iterator currentAddedEdge
-	      = addedEdges.begin();
-	    for (size_t i1=0; i1<3; ++i1) {
-	      for (size_t i2=i1; i2<3; ++i2) {
-		*(currentAddedEdge) = Edge(currentCell(TverticesList[i1]),
-					   currentCell(TverticesList[i2+1]));
-		Edge& e = (*currentAddedEdge);
-		if (e(0).reference() != e(1).reference()) {
-		  e.reference() = 1;
-		}
-		currentAddedEdge++;
-	      }
-	    }
-	  }
-
-	  switch(sens) {
-	  case 0: {
-	    T[0] = TetrahedronByEdges(addedEdges[0],
-				      addedEdges[1],
-				      addedEdges[2],
-				      addedEdges[3],
-				      addedEdges[4],
-				      addedEdges[5]);
-
-	    T[1] = TetrahedronByEdges(H.edge(0),
-				      H.edge(4),
-				      H.edge(8),
-				      addedEdges[0],
-				      addedEdges[1],
-				      addedEdges[3]);
-
-	    T[2] = TetrahedronByEdges(H.edge(1),
-				      H.edge(5),
-				      H.edge(11),
-				      addedEdges[0],
-				      addedEdges[2],
-				      addedEdges[4]);
-
-	    T[3] = TetrahedronByEdges(H.edge(2),
-				      H.edge(7),
-				      H.edge(9),
-				      addedEdges[1],
-				      addedEdges[2],
-				      addedEdges[5]);
-
-	    T[4] = TetrahedronByEdges(H.edge(3),
-				      H.edge(6),
-				      H.edge(10),
-				      addedEdges[3],
-				      addedEdges[4],
-				      addedEdges[5]);
-	    break;
-	  }
-	  case 1: {
-	    T[0] = TetrahedronByEdges(addedEdges[0],
-				      addedEdges[1],
-				      addedEdges[2],
-				      addedEdges[3],
-				      addedEdges[4],
-				      addedEdges[5]);
-
-	    T[1] = TetrahedronByEdges(H.edge(0),
-				      H.edge(5),
-				      H.edge(9),
-				      addedEdges[0],
-				      addedEdges[1],
-				      addedEdges[3]);
-
-	    T[2] = TetrahedronByEdges(H.edge(1),
-				      H.edge(4),
-				      H.edge(10),
-				      addedEdges[0],
-				      addedEdges[2],
-				      addedEdges[4]);
-
-	    T[3] = TetrahedronByEdges(H.edge(2),
-				      H.edge(6),
-				      H.edge(8),
-				      addedEdges[1],
-				      addedEdges[2],
-				      addedEdges[5]);
-
-	    T[4] = TetrahedronByEdges(H.edge(3),
-				      H.edge(7),
-				      H.edge(11),
-				      addedEdges[3],
-				      addedEdges[4],
-				      addedEdges[5]);
-	  }
-	  }
-
-	  bool jobDone = true;
-	  for (std::vector<TetrahedronByEdges>::iterator currentT = T.begin();
-	       currentT < T.end(); ++currentT) {
-	    std::vector<const Edge*> cutEdges;
-	    
-	    for(size_t ie=0; ie<6; ++ie) {
-	      const Edge& e = currentT->edge(ie);
-	      if (e.reference() == 1) {
-		cutEdges.push_back(&e);
-	      }
-	    }
-
-	    bool jobDone2=__createTriangleSurface(verticesListes,
-						  localTriangleList,
-						  S, cutEdges,
-						  currentCell,
-						  cellList);
-	    if(!(jobDone2)) {
-	      jobDone=jobDone2;
-	    }
-	  }
-	    
-	  if(jobDone) {
-	    SurfaceMeshGenerator::Internals::MotherCellList::iterator itcell
-	      =cellList.begin();
-	    for (SurfaceMeshGenerator::Internals::EdgePairList::iterator t
-		   = localTriangleList.begin();
-		 t != localTriangleList.end(); ++t) {
-	      triangleListes.push_front(*t);
-	      cellListObject.push_front(*itcell);
-	      ++itcell;
-	    }
-	  } else {
-	    ffout(4)<<"------jobDone false\n";
-	    SurfaceMeshGenerator::Internals::MotherCellList::iterator itcell
-	      =cellList.begin();
-	    for (EdgePairList::iterator t = localTriangleList.begin();
-		 t != localTriangleList.end(); ++t) {
-	      triangleListes.push_front(*t);
-	      cellListObject.push_front(*itcell);
-	      ++itcell;
-	    }
-	  }
-	  localTriangleList.clear();
+      for (unsigned l=0; l<Tetrahedron::NumberOfEdges; ++l) {
+	const Edge& e = *(tetrahedronEdge[l]);
+	if (e.reference() == 1) {
+	  cutEdges.push_back(&e);
 	}
       }
-    }
-  }
 
-  for (unsigned i=0; i<references.size(); ++i) {
-    SMesh.edge(i).reference() = references[i];
+      bool jobDone2=__createTriangleSurface(verticesListes,
+					    localTriangleList,
+					    S, cutEdges,
+					    T);
+
+      if(!(jobDone2)) {
+	jobDone=jobDone2;
+      }
+    }
+	    
+    if(jobDone) {
+      for (SurfaceMeshGenerator::Internals::EdgePairList::iterator t
+	     = localTriangleList.begin();
+	   t != localTriangleList.end(); ++t) {
+	triangleListes.push_front(*t);
+	cellListObject.push_front(&T);
+      }
+    } else {
+      ffout(4)<<"------jobDone false\n";
+      std::exit(1);
+    }
+    localTriangleList.clear();
   }
 }
 
@@ -3262,10 +3218,26 @@ void plotmedit(const size_t& nobject,
 void plothexa(size_t ncase,std::set<const Cell*>& cuttedHexahedra);
 
 void SurfaceMeshGenerator::Internals::
+__setMotherCells(SurfaceMeshOfTriangles& surfaceMesh)
+{
+  for (SurfaceMeshOfTriangles::iterator i(surfaceMesh);
+       not(i.end()); ++i) {
+    Triangle& triangle = *i;
+    const Tetrahedron& tetrahedron
+      = static_cast<const Tetrahedron&>(triangle.mother());
+
+    const size_t tetrahedronNumber
+      = (*__backgroundMesh).cellNumber(tetrahedron);
+
+    triangle.setMother((*__motherCells)[tetrahedronNumber]);
+  }
+}
+
+
+void SurfaceMeshGenerator::Internals::
 __generateMesh(const Domain& omega,
-	       const Structured3DMesh& SMesh,
 	       const Object& object, const size_t& level,
-	       std::stack<ReferenceCounting<ObjectToTreat> >& objectStack)
+	       std::stack<ReferenceCounting<MeshedObject> >& objectStack)
 {
   switch ((*object.shape()).type()) {
   case Shape::union_: {
@@ -3276,29 +3248,29 @@ __generateMesh(const Domain& omega,
     for (Union::const_iterator i = U.begin();
 	 i != U.end(); ++i,++j) {
       ReferenceCounting<Object> s = objectTransformer(*(*i));
-      __generateMesh(omega, SMesh, *s, level+1, objectStack);
+      __generateMesh(omega, *s, level+1, objectStack);
       if (j>0) {
 	// get first object of the intersection
-	ReferenceCounting<ObjectToTreat> O1 = objectStack.top();
+	ReferenceCounting<MeshedObject> O1 = objectStack.top();
 	objectStack.pop();
 
 	// get second object of the intersection
-	ReferenceCounting<ObjectToTreat> O2 = objectStack.top();
+	ReferenceCounting<MeshedObject> O2 = objectStack.top();
 	objectStack.pop();
 
-	ReferenceCounting<ObjectToTreat> O0 = new ObjectToTreat();
+	ReferenceCounting<MeshedObject> O0 = new MeshedObject();
 	__operationBoolean<UnionTest>(*O0,*O1, *O2);
 
 	// Set shape function
 	if (j == 1) { // create an union shape
 	  Union* u = new Union();
-	  u->push_back(new Object((*O1).shape()));
-	  u->push_back(new Object((*O2).shape()));
+	  u->push_back(new Object((*O1).shapeReference()));
+	  u->push_back(new Object((*O2).shapeReference()));
 	  (*O0).setShape(u);
 	} else { //use the union shape contained in O2
-	  Union& u = dynamic_cast<Union&>(*(*O2).shape());
-	  u.push_back(new Object((*O1).shape()));
-	  (*O0).setShape((*O2).shape());
+	  Union& u = dynamic_cast<Union&>(*(*O2).shapeReference());
+	  u.push_back(new Object((*O1).shapeReference()));
+	  (*O0).setShape((*O2).shapeReference());
 	}
 
 	objectStack.push(O0);
@@ -3314,28 +3286,28 @@ __generateMesh(const Domain& omega,
     for(Intersection::const_iterator i = I.begin();
 	i != I.end(); ++i,++j) {
       ReferenceCounting<Object> s = objectTransformer(*(*i));
-      __generateMesh(omega, SMesh, *s, level+1, objectStack);
+      __generateMesh(omega, *s, level+1, objectStack);
       if (j>0) {
 	// get first object of the intersection
-	ReferenceCounting<ObjectToTreat> O1 = objectStack.top();
+	ReferenceCounting<MeshedObject> O1 = objectStack.top();
 	objectStack.pop();
 
 	// get second object of the intersection
-	ReferenceCounting<ObjectToTreat> O2 = objectStack.top();
+	ReferenceCounting<MeshedObject> O2 = objectStack.top();
 	objectStack.pop();
 
-	ReferenceCounting<ObjectToTreat> O0 = new ObjectToTreat();
+	ReferenceCounting<MeshedObject> O0 = new MeshedObject();
 	__operationBoolean<IntersectionTest>(*O0,*O1, *O2);
 
 	if (j == 1) { // create an intersection shape
 	  Intersection* newI = new Intersection();
-	  newI->push_back(new Object((*O1).shape()));
-	  newI->push_back(new Object((*O2).shape()));
+	  newI->push_back(new Object((*O1).shapeReference()));
+	  newI->push_back(new Object((*O2).shapeReference()));
 	  (*O0).setShape(newI);
 	} else { //use the intersection shape contained in O2
-	  Intersection& newI = dynamic_cast<Intersection&>(*(*O2).shape());
-	  newI.push_back(new Object((*O1).shape()));
-	  (*O0).setShape((*O2).shape());
+	  Intersection& newI = dynamic_cast<Intersection&>(*(*O2).shapeReference());
+	  newI.push_back(new Object((*O1).shapeReference()));
+	  (*O0).setShape((*O2).shapeReference());
 	}
 	objectStack.push(O0);
       }
@@ -3361,18 +3333,16 @@ __generateMesh(const Domain& omega,
 
     I->push_back(new Object(new Not(new Object(U))));
     Object o(I);
-    __generateMesh(omega, SMesh, o,
-		   level+1, objectStack);
+    __generateMesh(omega,  o, level+1, objectStack);
     break;
   }
   case Shape::not_: {
     const Object& notObject = *(static_cast<const Not&>(*object.shape()).object());
 
-    __generateMesh(omega, SMesh, notObject,
-		   level+1, objectStack);
+    __generateMesh(omega, notObject, level+1, objectStack);
 
-    ObjectToTreat& o = (*objectStack.top());
-    ReferenceCounting<Shape> s = o.shape();
+    MeshedObject& o = (*objectStack.top());
+    ReferenceCounting<Shape> s = o.shapeReference();
     o.setShape(new Not(new Object(s)));
 
     break;
@@ -3385,8 +3355,7 @@ __generateMesh(const Domain& omega,
     }
 
     Object o(I);
-    __generateMesh(omega, SMesh, o,
-		   level+1, objectStack);
+    __generateMesh(omega, o, level+1, objectStack);
     break;
   }
   case Shape::cylinder: {
@@ -3397,8 +3366,7 @@ __generateMesh(const Domain& omega,
     I->push_back(new Object(new Plane(c, 1)));
 
     Object o(I);
-    __generateMesh(omega, SMesh, o,
-		   level+1, objectStack);
+    __generateMesh(omega, o, level+1, objectStack);
     break;
   }
   case Shape::cone: {
@@ -3409,21 +3377,20 @@ __generateMesh(const Domain& omega,
     I->push_back(new Object(new Plane(c, 1)));
 
     Object o(I);
-    __generateMesh(omega, SMesh, o,
-		   level+1, objectStack);
+    __generateMesh(omega, o, level+1, objectStack);
     break;
   }
   default: {
-    ReferenceCounting<ObjectToTreat> o = new ObjectToTreat();
+    ReferenceCounting<MeshedObject> o = new MeshedObject();
     (*o).setShape(object.shape());
-    __marchingTetrahedra(SMesh, *o);
+    __marchingTetrahedra(*o);
 
     objectStack.push(o);
     ffout(4) << "Marching cube sur " << objectStack.top() << '\n';
   }
   }
 
-  ObjectToTreat& o = (*objectStack.top());
+  MeshedObject& o = (*objectStack.top());
   if(object.hasReference()) {
     const size_t ref = omega.reference(object.reference());
     for (size_t i=0; i<(*o.trianglelist).size(); ++i) {
@@ -3435,21 +3402,15 @@ __generateMesh(const Domain& omega,
 
 ReferenceCounting<Vector<Triangle> >
 SurfaceMeshGenerator::Internals::
-__marchingTetrahedra(const Structured3DMesh& mesh,
-		     ObjectToTreat& O)
+__marchingTetrahedra(MeshedObject& O)
 {
-  ffout(3) << "Marching cube ..." << std::flush;
+  ffout(3) << "Marching tetrahedra..." << std::flush;
   EdgePairList triangleListes;
   EdgePairList localTriangleListesEdges;
   VerticesList verticesListes;
   MotherCellList cellListObject;
 
-#warning VERY BAD HACK!
-  Structured3DMesh& SMesh = const_cast<Structured3DMesh&>(mesh);
-
-  SMesh.createReferences(*(O.shape()));
-
-  __createSurface(SMesh, *(O.shape()), triangleListes, localTriangleListesEdges,
+  __createSurface(O, triangleListes, localTriangleListesEdges,
 		  verticesListes, cellListObject);
 
   __dataStructureConvertion(O, triangleListes, verticesListes, cellListObject);
@@ -3478,9 +3439,30 @@ generateSurfacicMesh(const Domain& omega,
   }
   }
 
-  const Structured3DMesh& SMesh = dynamic_cast<const Structured3DMesh&>(M);
+  Internals& internals = (*__internals);
 
-  typedef std::map<TinyVector<3>, Object*> ObjectReferences;
+  // Check if a new Tetrahedral mesh is to generate
+  if (&M != internals.__lastBackgoundMesh) {
+    // puts a mark
+    internals.__lastBackgoundMesh = &M; 
+    
+    // now computes the correct mesh
+    MeshTetrahedrizor tetrahedrizor(&M);
+
+    // the mesh is converted, but we do not need octree and connectivity
+    tetrahedrizor.run(false);
+
+    internals.__backgroundMesh
+      = & static_cast<MeshOfTetrahedra&>(*tetrahedrizor.mesh());
+
+    // Finally get the cell mapping: needed to impose boundary conditions.
+    internals.__motherCells
+      = tetrahedrizor.motherCells();
+
+    ConnectivityBuilder<MeshOfTetrahedra> builder(*internals.__backgroundMesh);
+    builder.generates(Connectivity<MeshOfTetrahedra>::CellToEdges);
+  }
+
 
   const Object& object = omega.object();
   const Scene& scene = omega.scene();
@@ -3491,10 +3473,10 @@ generateSurfacicMesh(const Domain& omega,
     (*__internals).edgesRefVertex[no] = new std::map<const Vertex*,size_t> ;
   }
 
-  std::stack<ReferenceCounting<SurfaceMeshGenerator::Internals::ObjectToTreat> > objectStack;
-  (*__internals).__generateMesh(omega, SMesh,object, 0, objectStack);
+  std::stack<ReferenceCounting<SurfaceMeshGenerator::Internals::MeshedObject> > objectStack;
+  (*__internals).__generateMesh(omega, object, 0, objectStack);
 
-  SurfaceMeshGenerator::Internals::ObjectToTreat& o = (*objectStack.top());
+  SurfaceMeshGenerator::Internals::MeshedObject& o = (*objectStack.top());
   std::set<int> refset;
   for (size_t i=0; i<(*o.trianglelist).size(); ++i) {
     const Triangle& t = (*o.trianglelist)[i];
@@ -3506,6 +3488,9 @@ generateSurfacicMesh(const Domain& omega,
   //construction of s_mesh
   (*__internals).__constructionFinalMesh((*objectStack.top()),
 					 s_mesh);
+
+  (*__internals).__setMotherCells(s_mesh);
+
   s_mesh.setBackgroundMesh(&M);
 
 /*#warning _________________________________A ENLEVER_________

@@ -288,10 +288,10 @@ private:
   void __transform(const Mesh& m);
 
   // Associates new cell to __inputMesh's one
-  template <typename ElementsGeometry, typename TypeOfMesh>
-  ElementsGeometry __getElement(const TypeOfMesh& M,
-				VerticesSet& V,
-				size_t numberOfCell);
+  template <typename CellType, typename TypeOfMesh>
+  CellType __getCell(const TypeOfMesh& M,
+		     VerticesSet& V,
+		     size_t numberOfCell);
 public:
 
   void execute();

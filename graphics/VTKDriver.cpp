@@ -116,7 +116,7 @@ void VTKDriver::__plot(const MeshType& m,
   typedef
     typename VTKDriver::Traits<MeshType>::VTKCellType
     VTKCellType;
-  typedef typename MeshType::ElementGeometry CellType;
+  typedef typename MeshType::CellType CellType;
 
   vtkPoints* vertices = vtkPoints::New();
   vertices->SetNumberOfPoints(m.numberOfVertices());

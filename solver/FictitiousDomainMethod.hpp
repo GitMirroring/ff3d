@@ -71,8 +71,8 @@ private:
   template <typename MeshType>
   void __computesDegreesOfFreedom(ConstReferenceCounting<Problem> givenProblem);
 
-  template <typename ElementGeometry>
-  real_t __integrateCharacteristicFunction(const ElementGeometry& e, const Domain& D);
+  template <typename CellType>
+  real_t __integrateCharacteristicFunction(const CellType& e, const Domain& D);
 
   /** 
    * Effectively discretizes the problem

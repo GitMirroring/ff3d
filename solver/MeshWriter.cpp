@@ -32,7 +32,7 @@
 template <typename MeshType>
 void MeshWriter::__saveElements(const MeshType& m)
 {
-  typedef typename MeshType::ElementGeometry CellType;
+  typedef typename MeshType::CellType CellType;
 
   __os << m.numberOfCells() << __cr;
 

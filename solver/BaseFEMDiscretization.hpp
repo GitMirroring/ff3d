@@ -62,10 +62,10 @@ protected:
   typedef GivenMeshType MeshType;
 
   /// The geometry of finite elements
-  typedef typename MeshType::ElementGeometry ElementGeometry;
+  typedef typename MeshType::CellType CellType;
 
   /// Finite element type
-  typedef typename FiniteElementTraits<ElementGeometry>::Type FiniteElement;
+  typedef typename FiniteElementTraits<CellType>::Type FiniteElement;
 
   /// Elementary matrices type
   typedef typename FiniteElement::ElementaryMatrix ElementaryMatrixType;
@@ -74,10 +74,14 @@ protected:
   typedef typename FiniteElement::ElementaryVector ElementaryVectorType;
 
   /// type of transformation from reference element
-  typedef typename FiniteElementTraits<ElementGeometry>::Transformation ConformTransformation;
+  typedef
+  typename FiniteElementTraits<CellType>::Transformation
+  ConformTransformation;
 
   /// Associated jacobian
-  typedef typename FiniteElementTraits<ElementGeometry>::JacobianTransformation JacobianTransformation;
+  typedef
+  typename FiniteElementTraits<CellType>::JacobianTransformation
+  JacobianTransformation;
 
   /// Mesh used to perform discretization
   MeshType& __mesh;

@@ -28,10 +28,10 @@ class MeshSimplifier
 {
 private:
 
-  template <typename ElementType>
+  template <typename CellType>
   struct EdgeDelete {
     Edge::Pair  edel;
-    ElementType* Tdel;
+    CellType* Tdel;
     bool exist;
   }; 
 
@@ -39,7 +39,7 @@ private:
   template <typename MeshType>
   void __proceed(const MeshType& m);
   
-  template <typename ElementType>
+  template <typename CellType>
   struct Internals;
     
 public:

@@ -122,7 +122,7 @@ real_t FunctionExpressionFEM::__evaluate(const real_t& x,
     return 0;
   }
 
-  typedef typename MeshType::ElementGeometry CellType;
+  typedef typename MeshType::CellType CellType;
   typedef typename FiniteElementTraits<CellType>::Transformation TransformationType;
   typedef typename FiniteElementTraits<CellType>::Type FEMType;
 
@@ -194,7 +194,7 @@ __dx(const double& x,
     return 0;
   }
 
-  typedef typename MeshType::ElementGeometry CellType;
+  typedef typename MeshType::CellType CellType;
   typedef typename FiniteElementTraits<CellType>::Transformation TransformationType;
   typedef typename FiniteElementTraits<CellType>::Type FEMType;
 
@@ -280,7 +280,7 @@ __dx<Structured3DMesh>(const double& x,
     return 0;
   }
 
-  typedef Structured3DMesh::ElementGeometry CellType;
+  typedef Structured3DMesh::CellType CellType;
   typedef FiniteElementTraits<CellType>::Transformation TransformationType;
   typedef FiniteElementTraits<CellType>::Type FEMType;
 

@@ -240,7 +240,7 @@ public:
 	  T.getBarycentricCoordinates(X0, lambda0);
 	}
 
-	t = connectivity.elements(*t)[outGoingFace];
+	t = connectivity.cells(*t)[outGoingFace];
 	if (t.end()) { dt0=0; } // takes the value on the border when going outside
       }
     } while (dt0>0);

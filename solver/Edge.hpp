@@ -135,7 +135,11 @@ public:
    */
   inline bool operator<(const Edge& e) const
   {
-    return (__verticesPair<e.__verticesPair);
+    if (__verticesPair.first == e.__verticesPair.first) {
+      return (__verticesPair.second < e.__verticesPair.second);
+    } else {
+      return (__verticesPair.first < e.__verticesPair.first);
+    }
   }
 
   /** 

@@ -53,16 +53,16 @@ class BoundaryConditionCommonFEMDiscretization
 {
 public:
   typedef
-  typename MeshType::ElementGeometry
-  ElementType;			/**< Geometry of the finite
+  typename MeshType::CellType
+  CellType;			/**< Geometry of the finite
 				     element */
 
   typedef
-  typename FiniteElementTraits<ElementType>::Type
+  typename FiniteElementTraits<CellType>::Type
   FiniteElement;		/**< The finite element type */
 
   typedef
-  typename FiniteElementTraits<ElementType>::Transformation
+  typename FiniteElementTraits<CellType>::Transformation
   ConformTransformation;	/**< Conform tranformation */
 
 protected:
@@ -188,11 +188,11 @@ protected:
     template <typename SurfaceMeshType>
     void eval(const SurfaceMeshType& surfaceMesh) const
     {
-      typedef typename SurfaceMeshType::ElementGeometry SurfaceElementGeometry;
-      typedef typename MeshType::ElementGeometry ElementGeometry;
+      typedef typename SurfaceMeshType::CellType SurfaceCellType;
+      typedef typename MeshType::CellType CellType;
 
       typedef
-	typename FiniteElementTraits<SurfaceElementGeometry>::Transformation
+	typename FiniteElementTraits<SurfaceCellType>::Transformation
 	SurfaceConformTransformation;
 
       const FiniteElement& finiteElement
@@ -200,15 +200,15 @@ protected:
 
       AutoPointer<ConformTransformation> pT;
 
-      const ElementGeometry* currentCell = 0;
+      const CellType* currentCell = 0;
 
       for (typename SurfaceMeshType::const_iterator icell(surfaceMesh);
 	   not(icell.end()); ++icell) {
-	const SurfaceElementGeometry& cell = *icell;
+	const SurfaceCellType& cell = *icell;
 	const SurfaceConformTransformation CT(cell);
 
-	const ElementGeometry& K
-	  = static_cast<const ElementGeometry&>(cell.mother());
+	const CellType& K
+	  = static_cast<const CellType&>(cell.mother());
 
 	if(currentCell != &K) {
 	  pT = new ConformTransformation(K);
@@ -300,16 +300,16 @@ protected:
     template <typename SurfaceMeshType>
     void eval(const SurfaceMeshType& surfMesh) const
     {
-      typedef FiniteElementTraits<typename SurfaceMeshType::ElementGeometry>
+      typedef FiniteElementTraits<typename SurfaceMeshType::CellType>
 	FEType;
 
       typedef typename FEType::Transformation ConformTransformation;
 
       for (typename SurfaceMeshType::const_iterator icell(surfMesh);
 	   not(icell.end()); ++icell) {
-	const typename SurfaceMeshType::ElementGeometry& cell = *icell;
+	const typename SurfaceMeshType::CellType& cell = *icell;
 
-	for (size_t i=0; i<SurfaceMeshType::ElementGeometry::NumberOfVertices; ++i) {
+	for (size_t i=0; i<SurfaceMeshType::CellType::NumberOfVertices; ++i) {
 	  const Vertex& V = cell(i);
 	  const size_t I = __bc.__degreeOfFreedomSet(__equationNumber,
 						     __bc.mesh().vertexNumber(V));
@@ -362,11 +362,11 @@ protected:
     template <typename SurfaceMeshType>
     void eval(const SurfaceMeshType& surfaceMesh) const
     {
-      typedef typename SurfaceMeshType::ElementGeometry SurfaceElementGeometry;
-      typedef typename MeshType::ElementGeometry ElementGeometry;
+      typedef typename SurfaceMeshType::CellType SurfaceCellType;
+      typedef typename MeshType::CellType CellType;
 
       typedef
-	typename FiniteElementTraits<SurfaceElementGeometry>::Transformation
+	typename FiniteElementTraits<SurfaceCellType>::Transformation
 	SurfaceConformTransformation;
 
       const FiniteElement& finiteElement
@@ -374,15 +374,15 @@ protected:
 
       AutoPointer<ConformTransformation> pT;
 
-      const ElementGeometry* currentCell = 0;
+      const CellType* currentCell = 0;
 
       for (typename SurfaceMeshType::const_iterator icell(surfaceMesh);
 	   not(icell.end()); ++icell) {
-	const SurfaceElementGeometry& cell = *icell;
+	const SurfaceCellType& cell = *icell;
 	const SurfaceConformTransformation CT(cell);
 
-	const ElementGeometry& K
-	  = static_cast<const ElementGeometry&>(cell.mother());
+	const CellType& K
+	  = static_cast<const CellType&>(cell.mother());
 
 	if(currentCell != &K) {
 	  pT = new ConformTransformation(K);
@@ -463,11 +463,11 @@ protected:
     template <typename SurfaceMeshType>
     void eval(const SurfaceMeshType& surfaceMesh) const
     {
-      typedef typename SurfaceMeshType::ElementGeometry SurfaceElementGeometry;
-      typedef typename MeshType::ElementGeometry ElementGeometry;
+      typedef typename SurfaceMeshType::CellType SurfaceCellType;
+      typedef typename MeshType::CellType CellType;
 
       typedef
-	typename FiniteElementTraits<SurfaceElementGeometry>::Transformation
+	typename FiniteElementTraits<SurfaceCellType>::Transformation
 	SurfaceConformTransformation;
 
       const FiniteElement& finiteElement
@@ -475,15 +475,15 @@ protected:
 
       AutoPointer<ConformTransformation> pT;
 
-      const ElementGeometry* currentCell = 0;
+      const CellType* currentCell = 0;
 
       for (typename SurfaceMeshType::const_iterator icell(surfaceMesh);
 	   not(icell.end()); ++icell) {
-	const SurfaceElementGeometry& cell = *icell;
+	const SurfaceCellType& cell = *icell;
 	const SurfaceConformTransformation CT(cell);
 
-	const ElementGeometry& K
-	  = static_cast<const ElementGeometry&>(cell.mother());
+	const CellType& K
+	  = static_cast<const CellType&>(cell.mother());
 
 	if (currentCell != &K) {
 	    pT = new ConformTransformation(K);
@@ -567,11 +567,11 @@ protected:
     template <typename SurfaceMeshType>
     void eval(SurfaceMeshType& surfaceMesh) const
     {
-      typedef typename SurfaceMeshType::ElementGeometry SurfaceElementGeometry;
-      typedef typename MeshType::ElementGeometry ElementGeometry;
+      typedef typename SurfaceMeshType::CellType SurfaceCellType;
+      typedef typename MeshType::CellType CellType;
 
       typedef
-	typename FiniteElementTraits<SurfaceElementGeometry>::Transformation
+	typename FiniteElementTraits<SurfaceCellType>::Transformation
 	SurfaceConformTransformation;
 
       const FiniteElement& finiteElement
@@ -579,15 +579,14 @@ protected:
 
       AutoPointer<ConformTransformation> pT;
 
-      const ElementGeometry* currentCell = 0;
+      const CellType* currentCell = 0;
 
       for (typename SurfaceMeshType::const_iterator icell(surfaceMesh);
 	   not(icell.end()); ++icell) {
-	const SurfaceElementGeometry& cell = *icell;
+	const SurfaceCellType& cell = *icell;
 	const SurfaceConformTransformation CT(cell);
 
-	const ElementGeometry& K
-	  = static_cast<const ElementGeometry&>(cell.mother());
+	const CellType& K = static_cast<const CellType&>(cell.mother());
 
 	if(currentCell != &K) {
 	  pT = new ConformTransformation(K);

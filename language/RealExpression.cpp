@@ -151,11 +151,11 @@ real_t RealExpressionIntegrate::__integrate(MeshType& M,
 					    FunctionExpression& f)
 {
   real_t integral=0;
-  typedef typename MeshType::ElementGeometry ElementType;
+  typedef typename MeshType::CellType CellType;
   for (typename MeshType::const_iterator iCell(M);
        not(iCell.end()); ++iCell) {
-    const ElementType& E = *iCell;
-    typename FiniteElementTraits<ElementType>::Transformation T(E);
+    const CellType& E = *iCell;
+    typename FiniteElementTraits<CellType>::Transformation T(E);
 
     for (size_t iq=0; iq<T.numberOfQuadratureVertices(); ++iq) {
       TinyVector<3> X = T.quadratureVertex(iq);
