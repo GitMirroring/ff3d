@@ -90,6 +90,13 @@ public:
     return __surfaceMeshes.size();
   }
 
+  inline SurfaceMeshOfQuadrangles&
+  surfaceMeshOfQuadrangles(const size_t i)
+  {
+    assert(i<__surfaceMeshes.size());
+    return (*__surfaceMeshes[i]);
+  }
+
   inline const SurfaceMeshOfQuadrangles&
   surfaceMeshOfQuadrangles(const size_t i) const
   {
