@@ -26,6 +26,7 @@
 #include <MeshOfTetrahedra.hpp>
 #include <Structured3DMesh.hpp>
 
+#include <SurfaceMeshOfQuadrangles.hpp>
 #include <SurfaceMeshOfTriangles.hpp>
 
 #include <Domain.hpp>
@@ -312,6 +313,22 @@ put(std::ostream& os) const
   return os;
 }
 
+template <typename ExtractedMeshType>
+void MeshExpressionExtract::__extract()
+{
+   MeshExtractor<ExtractedMeshType>
+     extractor(static_cast<const ExtractedMeshType&>(*(*__originalMesh).mesh()));
+
+   const int ref = static_cast<int>((*__referenceToExtract).realValue());
+   if (ref < 0) {
+     fferr(0) << "Element references have to be positives\n";
+     std::exit(1);
+   }
+   std::set<size_t> refSet;
+   refSet.insert(static_cast<size_t>(ref));
+   __mesh = extractor(refSet);
+}
+
 void
 MeshExpressionExtract::
 execute()
@@ -320,24 +337,25 @@ execute()
   (*__referenceToExtract).execute();
 
   switch ((*(*__originalMesh).mesh()).type()) {
-  case Mesh::cartesianHexahedraMesh: {
+//   case Mesh::cartesianHexahedraMesh: {
+//     this->__extract<Structured3DMesh>();
 //     break;
-  }
-  case Mesh::hexahedraMesh: {
+//   }
+//   case Mesh::hexahedraMesh: {
+//     this->__extract<MeshOfHexahedra>();
 //     break;
-  }
+//   }
   case Mesh::tetrahedraMesh: {
-//     break;
-  }
-  case Mesh::surfaceMeshTriangles: {
-
-//     MeshExtractor<SurfaceMeshOfTriangles>
-//       extractor(dynamic_cast<const SurfaceMeshOfTriangles&>(*(*__originalMesh).mesh()));
-//     __mesh = extractor(static_cast<int>((*__referenceToExtract).realValue()));
-//     break;
+    this->__extract<MeshOfTetrahedra>();
+    break;
   }
   case Mesh::surfaceMeshQuadrangles: {
-//     break;
+    this->__extract<SurfaceMeshOfQuadrangles>();
+    break;
+  }
+  case Mesh::surfaceMeshTriangles: {
+    this->__extract<SurfaceMeshOfTriangles>();
+    break;
   }
   default: {
     fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";

@@ -34,6 +34,38 @@
  * reference
  * 
  */
+
+template <typename MeshType>
+struct CopyBackgroundMesh
+{
+  static void copy(const MeshType& originalMesh,
+		   MeshType* m)
+  {
+    ;
+  }
+};
+
+template <>
+struct CopyBackgroundMesh<SurfaceMeshOfTriangles>
+{
+  static void copy(const SurfaceMeshOfTriangles& originalMesh,
+		   SurfaceMeshOfTriangles* m)
+  {
+    m->setBackgroundMesh(originalMesh.backgroundMesh());
+  }
+};
+
+template <>
+struct CopyBackgroundMesh<SurfaceMeshOfQuadrangles>
+{
+  static void copy(const SurfaceMeshOfQuadrangles& originalMesh,
+		   SurfaceMeshOfQuadrangles* m)
+  {
+    m->setBackgroundMesh(originalMesh.backgroundMesh());
+  }
+};
+
+
 template <typename MeshType>
 class MeshExtractor
 {
@@ -86,7 +118,9 @@ public:
     }
 
     MeshType* m = new MeshType(__originalMesh.__verticesSet, pCellList);
-    m->setBackgroundMesh(__originalMesh.backgroundMesh());
+
+    CopyBackgroundMesh<MeshType>::copy(__originalMesh, m);
+
     return m;
   }
 

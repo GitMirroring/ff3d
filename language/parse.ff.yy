@@ -1464,14 +1464,11 @@ boundaryexp:
     $$ = b;
     break;
   }
-  case MeshExpression::surface: {
+  default: {
     ReferenceCounting<MeshExpression> m
       = new MeshExpressionVariable($1);
     $$ = new BoundaryExpressionSurfaceMesh(m);
     break;
-  }
-  default: {
-    yyerror("Cannot use this kind of mesh as boundary condition");
   }
   }
 }
