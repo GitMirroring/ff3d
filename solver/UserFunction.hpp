@@ -33,6 +33,8 @@ class Mesh;
 
 class Structured3DMesh;
 
+class MeshOfTetrahedra;
+
 /*!
   \class UserFunction
   This class is the base class for \em user \em functions definition.
@@ -970,6 +972,75 @@ public:
 namespace UF {
   static ConstUserFunction zero(0);
 }
+
+
+/**
+ * @class  DGMUserFunction
+ * @author Jean-Baptiste Apoung
+ * @date   Sat Aug 21 02:35 2004
+ * 
+ * @brief get the value with respect to element .
+ * 
+ * 
+ */
+
+class DGMUserFunction
+  : public UserFunction
+{
+ private:
+  //! The Mesh on which lives the function.
+  ReferenceCounting<Mesh> __mesh;
+
+  //! The vector of vertices values.
+  Vector<real_t>__values;
+
+  //!nomber of vertex in the elementary cell
+  const size_t ElementVertexNumber ;
+ public:
+
+  //! Evaluates the DGMUserFunction at point \a X.
+  real_t operator()(const TinyVector<3>& V) const;
+
+  
+ //! Access to the value at the ith vertex of the k-eth element of the mesh \a M.
+  inline real_t& operator()(const size_t& k,const size_t& i)
+  {
+    return __values[k*ElementVertexNumber + i];
+  }
+
+  inline const real_t& operator()(const size_t& k,const size_t& i) const
+  {
+    return __values[k*ElementVertexNumber + i];
+  }
+
+
+  //! Affects a \a Vector to the FEMUserFunction.
+  void operator=(Vector<real_t>& u);
+
+  //! Read-only access to the mesh pointed by \a M.
+  const Mesh& mesh() const
+  {
+    return (*__mesh);
+  }
+
+  //! Constructs a DGMUserFunction using a pointer on a Mesh and a UserFunction
+  DGMUserFunction(ReferenceCounting<Mesh> pmesh, const UserFunction& F);
+
+  //! Constructs a DGMUserFunction using a pointer on a Mesh and a real_t
+  DGMUserFunction(ReferenceCounting<Mesh> pmesh, const real_t d);
+
+  /*!
+    Constructs a DGMUserFunction using a pointer on a Mesh and a Vector of data.
+    \warning Will have to change this for the vectorial case.
+  */
+  DGMUserFunction(ReferenceCounting<Mesh> pmesh, const Vector<real_t>& F);
+
+  //! Copy Constructor.
+  DGMUserFunction(const DGMUserFunction& F);
+
+  //! Destructor.
+  ~DGMUserFunction();
+};
 
 
 #endif // _USER_FUNCTION_
