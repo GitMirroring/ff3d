@@ -4,6 +4,8 @@ AC_COPYRIGHT(gpl)
 AC_CONFIG_SRCDIR([config.h.in])
 #AC_CONFIG_HEADER([config.h])
 
+AC_CONFIG_MACRO_DIR(m4)
+
 AM_INIT_AUTOMAKE
 dnl create a config.h file (Automake will add -DHAVE_CONFIG_H)
 AC_CONFIG_HEADERS([config.h])
