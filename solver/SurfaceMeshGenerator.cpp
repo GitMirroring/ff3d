@@ -114,7 +114,6 @@ private:
     {
       for (size_t i=0; i<C.numberOfVertices(); ++i) {
 	if(C(i).Ref()==2) {
-	  ffout(0) << "2 trouve\n";
 	  return false;
 	}
       }
