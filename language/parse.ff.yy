@@ -120,6 +120,7 @@
   MeshExpression* mesh;
   MeshExpressionSurface* surfacemesh;
   MeshExpressionStructured* structured3dmesh;
+  MeshExpressionPeriodic::MappedReferencesList* mapreference;
   SceneExpression* scene;
   DomainExpression* domain;
 
@@ -245,6 +246,7 @@
 
 %type <function> functionexp boolfunctionexp "function"
 %type <reference> refexp "reference expression"
+%type <mapreference> refmapexp "reference map expression"
 
 %type <function> fdexp "function or real"
 
@@ -797,7 +799,25 @@ meshexp:
 {
   $$ = new MeshExpressionSimplify($3);
 }
+| PERIODIC '(' meshexp ',' refmapexp ')'
+{
+  $$ = new MeshExpressionPeriodic($3,$5);
+}
 ;
+
+refmapexp:
+  realexp ':' realexp
+{
+  $$ = new MeshExpressionPeriodic::MappedReferencesList();
+  (*$$).push_back(std::make_pair($1,$3));
+}
+| refmapexp ',' realexp ':' realexp
+{
+  $$ = $1;
+  (*$$).push_back(std::make_pair($3,$5));
+}
+;
+
 
 structured3dmeshexp:
   STRUCTMESH '(' vector3exp ',' vector3exp ',' vector3exp ')'

@@ -211,7 +211,7 @@ MeshTetrahedrizor::motherCells()
   }
   default: {
     throw ErrorHandler(__FILE__,__LINE__,
-		       "unexpected mesh type",
+		       "not implemented: unexpected mesh type",
 		       ErrorHandler::unexpected);
     return 0;
   }
@@ -223,12 +223,12 @@ MeshTetrahedrizor::run(const bool& builtLocalizationTools)
 {
   switch ((*__input).type()) {
   case Mesh::cartesianHexahedraMesh: {
-    __build<Structured3DMesh>(builtLocalizationTools);
+    this->__build<Structured3DMesh>(builtLocalizationTools);
     break;
   }
   default: {
     throw ErrorHandler(__FILE__,__LINE__,
-		       "unexpected mesh type",
+		       "not implemented: unexpected mesh type",
 		       ErrorHandler::unexpected);
   }
   }

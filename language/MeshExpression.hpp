@@ -48,16 +48,17 @@ protected:
 
 public:
   enum TypeOfMesh {
+    extract,
+    periodic,
     read,
     simplify,
-    extract,
-    tetrahedrize,
-    tetrahedrizeDomain,
     structured,
     surface,
+    tetrahedrize,
+    tetrahedrizeDomain,
+    transform,
     undefined,
     unstructured,
-    transform,
     variable
   };
 
@@ -342,6 +343,36 @@ public:
   MeshExpressionTransform(const MeshExpressionTransform& m);
 
   ~MeshExpressionTransform();
+};
+
+class MeshExpressionPeriodic
+  : public MeshExpression
+{
+public:
+  typedef std::list<std::pair<ReferenceCounting<RealExpression>,
+			      ReferenceCounting<RealExpression> > >
+  MappedReferencesList;
+
+private:
+  std::ostream& put(std::ostream& os) const
+  {
+    os << "periodic mesh";
+    return os;
+  }
+
+  ReferenceCounting<MeshExpression> __inputMesh;
+
+  ReferenceCounting<MappedReferencesList> __mappedReferences;
+public:
+
+  void execute();
+
+  MeshExpressionPeriodic(ReferenceCounting<MeshExpression> m,
+			 ReferenceCounting<MappedReferencesList> references);
+
+  MeshExpressionPeriodic(const MeshExpressionPeriodic& m);
+
+  ~MeshExpressionPeriodic();
 };
 
 #endif // _MESH_EXPRESSION_HPP_

@@ -38,6 +38,7 @@
 
 #include <MeshDomainTetrahedrizor.hpp>
 #include <MeshTetrahedrizor.hpp>
+#include <MeshPeriodizer.hpp>
 #include <MeshSimplifier.hpp>
 
 #include <MeshReader.hpp>
@@ -628,6 +629,58 @@ MeshExpressionTransform(const MeshExpressionTransform& m)
 
 MeshExpressionTransform::
 ~MeshExpressionTransform()
+{
+  ;
+}
+
+
+
+void
+MeshExpressionPeriodic::execute()
+{
+  (*__inputMesh).execute();
+  MappedReferencesList& mappedReferences = (*__mappedReferences);
+  for (MappedReferencesList::iterator i = mappedReferences.begin();
+       i != mappedReferences.end(); ++i) {
+    (*(*i).first).execute();
+    (*(*i).second).execute();
+    const real_t first = (*(*i).first).realValue();
+    const real_t second= (*(*i).second).realValue();
+    if ((first != int(first)) or (second != int(second))) {
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "invalid periodic references ("
+			 +stringify(first)+"<->"+stringify(second)
+			 +") You must give integers value",
+			 ErrorHandler::normal);
+    }
+  }
+
+  MeshPeriodizer periodizer((*__inputMesh).mesh());
+  periodizer.run();
+  __mesh = periodizer.mesh();
+}
+
+MeshExpressionPeriodic::
+MeshExpressionPeriodic(ReferenceCounting<MeshExpression> m,
+		       ReferenceCounting<MappedReferencesList> l)
+  : MeshExpression(0,MeshExpression::periodic),
+    __inputMesh(m),
+    __mappedReferences(l)
+{
+  ;
+}
+
+MeshExpressionPeriodic::
+MeshExpressionPeriodic(const MeshExpressionPeriodic& m)
+  : MeshExpression(m),
+    __inputMesh(m.__inputMesh),
+    __mappedReferences(m.__mappedReferences)
+{
+  ;
+}
+
+MeshExpressionPeriodic::
+~MeshExpressionPeriodic()
 {
   ;
 }
