@@ -94,30 +94,30 @@ public:
     ffout(2) << "Assembling matrix\n";
     t.start();
   
-    switch ((__A).type()) {
+    switch ((this->__A).type()) {
     case BaseMatrix::doubleHashedMatrix: {
 
-      DoubleHashedMatrix& A = dynamic_cast<DoubleHashedMatrix&>(__A);
+      DoubleHashedMatrix& A = dynamic_cast<DoubleHashedMatrix&>(this->__A);
 
-      for(typename MeshType::const_iterator icell(__mesh);
+      for(typename MeshType::const_iterator icell(this->__mesh);
 	  not(icell.end()); ++icell) {
 	const ElementGeometry& K = *icell;
 
 	size_t indices[FiniteElement::numberOfDegreesOfFreedom];
 	for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
-	  indices[l] = __mesh.vertexNumber(K(l));
+	  indices[l] = this->__mesh.vertexNumber(K(l));
 	}
 
 	ConformTransformation T(K);
 	JacobianTransformation J(T);
-	generatesElementaryMatrix(__eSet,J);
+	generatesElementaryMatrix(this->__eSet,J);
 
 	TinyVector<3> massCenter;
 	T.value(FiniteElement::massCenter(), massCenter);
 
 	for(typename DiscretizedOperators<ElementaryMatrixType>
-	      ::iterator iOperator = __discretizedOperators.begin();
-	    iOperator != __discretizedOperators.end(); ++iOperator) {
+	      ::iterator iOperator = this->__discretizedOperators.begin();
+	    iOperator != this->__discretizedOperators.end(); ++iOperator) {
 	  const real_t coef = ((*iOperator).second)(massCenter);
 
 	  const ElementaryMatrixType& elementaryMatrix
@@ -137,7 +137,7 @@ public:
       break;
     }
     case BaseMatrix::unAssembled: {
-      UnAssembledMatrix& A = dynamic_cast<UnAssembledMatrix&>(__A);
+      UnAssembledMatrix& A = dynamic_cast<UnAssembledMatrix&>(this->__A);
       A.setDiscretization(this);
       break;
     }
@@ -165,27 +165,27 @@ public:
     Vector<real_t>& z = dynamic_cast<Vector<real_t>&>(Z);
     z=0;
 
-    for(typename MeshType::const_iterator icell(__mesh);
+    for(typename MeshType::const_iterator icell(this->__mesh);
 	not(icell.end()); ++icell) {
       const ElementGeometry& K = *icell;
 
       ConformTransformation T(K);
       JacobianTransformation J(T);
-      generatesElementaryMatrix(__eSet,J);
+      generatesElementaryMatrix(this->__eSet,J);
 
       size_t indices[FiniteElement::numberOfDegreesOfFreedom];
       for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
-	indices[l] = __mesh.vertexNumber(K(l));
+	indices[l] = this->__mesh.vertexNumber(K(l));
       }
 
       TinyVector<3> massCenter;
       T.value(FiniteElement::massCenter(), massCenter);
 
-      for (size_t i=0; i<problem().numberOfUnknown(); ++i) {
+      for (size_t i=0; i<this->problem().numberOfUnknown(); ++i) {
 
 	for(typename DiscretizedOperators<ElementaryMatrixType>
-	      ::iterator iOperator = __discretizedOperators.begin();
-	    iOperator != __discretizedOperators.end(); ++iOperator) {
+	      ::iterator iOperator = this->__discretizedOperators.begin();
+	    iOperator != this->__discretizedOperators.end(); ++iOperator) {
 	  const real_t coef = ((*iOperator).second)(massCenter);
 	  const ElementaryMatrixType& elementaryMatrix
 	    = (*(*iOperator).first);
@@ -214,27 +214,27 @@ public:
     Vector<real_t>& z = dynamic_cast<Vector<real_t>&>(Z);
     z=0;
 
-    for(typename MeshType::const_iterator icell(__mesh);
+    for(typename MeshType::const_iterator icell(this->__mesh);
 	not(icell.end()); ++icell) {
       const ElementGeometry& K = *icell;
 
       ConformTransformation T(K);
       JacobianTransformation J(T);
-      generatesElementaryMatrix(__eSet,J);
+      generatesElementaryMatrix(this->__eSet,J);
 
       size_t indices[FiniteElement::numberOfDegreesOfFreedom];
       for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
-	indices[l] = __mesh.vertexNumber(K(l));
+	indices[l] = this->__mesh.vertexNumber(K(l));
       }
 
       TinyVector<3> massCenter;
       T.value(FiniteElement::massCenter(), massCenter);
 
-      for (size_t i=0; i<problem().numberOfUnknown(); ++i) {
+      for (size_t i=0; i<this->problem().numberOfUnknown(); ++i) {
 
 	for(typename DiscretizedOperators<ElementaryMatrixType>
-	      ::iterator iOperator = __discretizedOperators.begin();
-	    iOperator != __discretizedOperators.end(); ++iOperator) {
+	      ::iterator iOperator = this->__discretizedOperators.begin();
+	    iOperator != this->__discretizedOperators.end(); ++iOperator) {
 	  const real_t coef = ((*iOperator).second)(massCenter);
 
 	  const ElementaryMatrixType& elementaryMatrix
@@ -242,7 +242,8 @@ public:
 
 	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++) {
 	    const size_t I // Index of Ith value
-	      = __degreeOfFreedomSet(((*iOperator).second).i(), indices[l]);
+	      = this->__degreeOfFreedomSet(((*iOperator).second).i(),
+					   indices[l]);
 	    z[I] += coef*elementaryMatrix(l,l);
 	  }
 	}
@@ -259,15 +260,15 @@ public:
     ffout(2) << "Assembling Second Member\n";
     //! The elementary vector
     ElementaryVectorType eVect;
-    Vector<real_t>& b = (static_cast<Vector<real_t>&>(__b));
+    Vector<real_t>& b = (static_cast<Vector<real_t>&>(this->__b));
     b = 0;
 
-    switch(problem().type()) {
+    switch(this->problem().type()) {
     case Problem::pdeProblem: {
       const PDESystem& pdeSystem
-	= static_cast<const PDESystem&>(problem());
+	= static_cast<const PDESystem&>(this->problem());
 
-      for(typename MeshType::const_iterator icell(__mesh);
+      for(typename MeshType::const_iterator icell(this->__mesh);
 	  not(icell.end()); ++icell) {
 	const ElementGeometry& K = *icell;
 	eVect = 0;
@@ -278,10 +279,10 @@ public:
 
 	for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
 	  quadrature[l] = T.quadratureVertex(l);
-	  index[l] = __mesh.vertexNumber(K(l));
+	  index[l] = this->__mesh.vertexNumber(K(l));
 	}
 
-	for (size_t i=0; i<problem().numberOfUnknown(); ++i) {
+	for (size_t i=0; i<this->problem().numberOfUnknown(); ++i) {
 	  ElementaryVectorType f;
 	  const UserFunction& F = pdeSystem.secondMember(i);
 

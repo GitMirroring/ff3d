@@ -23,8 +23,6 @@
 #include <BoundaryConditionDiscretization.hpp>
 
 #include <BoundaryConditionCommonFEMDiscretization.hpp>
-
-#include <FiniteElementTraits.hpp>
 #include <SurfaceMesh.hpp>
 
 #include <UnAssembledMatrix.hpp>

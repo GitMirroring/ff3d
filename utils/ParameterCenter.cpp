@@ -21,8 +21,6 @@
 
 #include <list>
 
-ParameterCenter* StaticBase<ParameterCenter>::__pInstance;
-
 ReferenceCounting<Parameter> ParameterCenter::getParameter(const char* address)
 {
   std::string a = address;

@@ -81,7 +81,7 @@ private:
       ;
     }
 
-    __SetSecondMemberDirichlet(__SetSecondMemberDirichlet& s)
+    __SetSecondMemberDirichlet(const __SetSecondMemberDirichlet& s)
       : __dirichlet(s.__dirichlet),
 	__equationNumber(s.__equationNumber),
 	__bc(s.__bc)
@@ -119,7 +119,7 @@ private:
 
 	BoundaryConditionDiscretizationElimination<MeshType>
 	  ::__meshWrapper(surfMesh,
-			  BoundaryConditionDiscretizationElimination<MeshType>
+			  typename BoundaryConditionDiscretizationElimination<MeshType>
 			  ::__SetSecondMemberDirichlet(D, i, bc));
       }
     }

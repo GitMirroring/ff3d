@@ -32,6 +32,20 @@ template<typename MeshType>
 class BoundaryConditionDiscretizationPenalty
   : public BoundaryConditionFDMDiscretization<MeshType>
 {
+public:
+  typedef
+  typename MeshType::ElementGeometry
+  ElementType;			/**< Geometry of the finite
+				     element */
+
+  typedef
+  typename FiniteElementTraits<ElementType>::Type
+  FiniteElement;		/**< The finite element type */
+
+  typedef
+  typename FiniteElementTraits<ElementType>::Transformation
+  ConformTransformation;	/**< Conform tranformation */
+
 private:
   const real_t __epsilon;
 public:
@@ -43,9 +57,9 @@ public:
     BoundaryConditionFDMDiscretization<MeshType>
       ::__StandardGetDiagonalVariationalBorderBilinearOperator(*this,
 							       z);
-    const BoundaryConditionSurfaceMeshAssociation& bcMeshAssociation = *__bcMeshAssociation;
+    const BoundaryConditionSurfaceMeshAssociation& bcMeshAssociation = *(this->__bcMeshAssociation);
 
-    for (size_t i=0; i<problem().numberOfUnknown(); ++i) {
+    for (size_t i=0; i<this->problem().numberOfUnknown(); ++i) {
       for (BoundaryConditionSurfaceMeshAssociation
 	     ::DirichletMeshAssociation
 	     ::const_iterator ibcMesh = bcMeshAssociation.bc(i).begin();
@@ -55,11 +69,12 @@ public:
 	const SurfaceMesh& surfMesh = *(*ibcMesh).second;
 
 	BoundaryConditionFDMDiscretization<MeshType>
-	  ::__meshWrapper(surfMesh,BoundaryConditionDiscretizationPenalty
-			  ::__GetDiagonalDirichletBoundaryConditions<Vector<real_t> >(D,
-										      i,
-										      z,
-										      *this));
+	  ::__meshWrapper(surfMesh,
+			  typename BoundaryConditionDiscretizationPenalty
+			  ::template __GetDiagonalDirichletBoundaryConditions<Vector<real_t> >(D,
+											       i,
+											       z,
+											       *this));
 
       }
     }
@@ -73,7 +88,7 @@ public:
     case BaseMatrix::doubleHashedMatrix: {
       DoubleHashedMatrix& A = dynamic_cast<DoubleHashedMatrix&>(*givenA);
 
-      const BoundaryConditionSurfaceMeshAssociation& bcMeshAssociation = *__bcMeshAssociation;
+      const BoundaryConditionSurfaceMeshAssociation& bcMeshAssociation = *(this->__bcMeshAssociation);
 
       // Variational Problem's Natural BC
       BoundaryConditionFDMDiscretization<MeshType>
@@ -81,7 +96,7 @@ public:
 						      A);
 
       // Now dealling with Dirichlet Boundary Conditions
-      for (size_t i=0; i<problem().numberOfUnknown(); ++i) {
+      for (size_t i=0; i<this->problem().numberOfUnknown(); ++i) {
 	for (BoundaryConditionSurfaceMeshAssociation
 	       ::DirichletMeshAssociation
 	       ::const_iterator ibcMesh = bcMeshAssociation.bc(i).begin();
@@ -122,10 +137,10 @@ public:
       __StandardVariationalBorderLinearOperator(*this,
 						b);
 
-    const BoundaryConditionSurfaceMeshAssociation& bcMeshAssociation = *__bcMeshAssociation;
+    const BoundaryConditionSurfaceMeshAssociation& bcMeshAssociation = *(this->__bcMeshAssociation);
 
     // Dirichlet on the mesh border ...
-    for (size_t i=0; i<problem().numberOfUnknown(); ++i) {
+    for (size_t i=0; i<this->problem().numberOfUnknown(); ++i) {
       for (BoundaryConditionSurfaceMeshAssociation
 	     ::DirichletMeshAssociation
 	     ::const_iterator ibcMesh = bcMeshAssociation.bc(i).begin();
@@ -149,9 +164,9 @@ public:
     BoundaryConditionFDMDiscretization<MeshType>::
       __StandardVariationalBorderBilinearOperatorTimesX(*this,
 							x, z);
-    const BoundaryConditionSurfaceMeshAssociation& bcMeshAssociation = *__bcMeshAssociation;
+    const BoundaryConditionSurfaceMeshAssociation& bcMeshAssociation = *(this->__bcMeshAssociation);
 
-    for (size_t i=0; i<problem().numberOfUnknown(); ++i) {
+    for (size_t i=0; i<this->problem().numberOfUnknown(); ++i) {
       for (BoundaryConditionSurfaceMeshAssociation
 	     ::DirichletMeshAssociation
 	     ::const_iterator ibcMesh = bcMeshAssociation.bc(i).begin();
@@ -162,10 +177,10 @@ public:
 
 	BoundaryConditionFDMDiscretization<MeshType>
 	  ::__meshWrapper(surfMesh,
-			  BoundaryConditionDiscretizationPenalty
-			  ::__TimesXDirichlet<Vector<real_t> >(D, i,
-							       x, z,
-							       *this));
+			  typename BoundaryConditionDiscretizationPenalty
+			  ::template __TimesXDirichlet<Vector<real_t> >(D, i,
+									x, z,
+									*this));
       }
     }
   }
@@ -189,7 +204,10 @@ public:
 private:
 
   template<typename MatrixType>
-  friend class __SetMatrixDirichletBoundaryConditions
+  friend class __SetMatrixDirichletBoundaryConditions;
+
+  template<typename MatrixType>
+  class __SetMatrixDirichletBoundaryConditions
   {
   private:
     const Dirichlet& __dirichlet;
@@ -281,7 +299,7 @@ private:
       ;
     }
 
-    __SetMatrixDirichletBoundaryConditions(__SetMatrixDirichletBoundaryConditions& S)
+    __SetMatrixDirichletBoundaryConditions(const __SetMatrixDirichletBoundaryConditions& S)
       : __dirichlet(S.__dirichlet),
 	__equationNumber(S.__equationNumber),
 	__epsilon(S.__epsilon),
@@ -298,7 +316,10 @@ private:
   };
 
   template <typename VectorType>
-  friend class __GetDiagonalDirichletBoundaryConditions
+  friend class __GetDiagonalDirichletBoundaryConditions;
+
+  template <typename VectorType>
+  class __GetDiagonalDirichletBoundaryConditions
   {
   private:
     const Dirichlet& __dirichlet;
@@ -395,7 +416,10 @@ private:
   };
 
   template <typename VectorType>
-  friend class __TimesXDirichlet
+  friend class __TimesXDirichlet;
+
+  template <typename VectorType>
+  class __TimesXDirichlet
   {
   private:
     const Dirichlet& __dirichlet;
@@ -489,7 +513,7 @@ private:
       ;
     }
 
-    __TimesXDirichlet(__TimesXDirichlet& T)
+    __TimesXDirichlet(const __TimesXDirichlet& T)
       : __dirichlet(T.__dirichlet),
 	__equationNumber(T.__equationNumber),
 	__x(T.__x),
@@ -506,7 +530,10 @@ private:
   };
 
   template <typename VectorType>
-  friend class __SetSecondMemberDirichlet
+  friend class __SetSecondMemberDirichlet;
+
+  template <typename VectorType>
+  class __SetSecondMemberDirichlet
   {
   private:
     const Dirichlet& __dirichlet;
@@ -589,7 +616,7 @@ private:
       ;
     }
 
-    __SetSecondMemberDirichlet(__SetSecondMemberDirichlet& S)
+    __SetSecondMemberDirichlet(const __SetSecondMemberDirichlet& S)
       : __dirichlet(S.__dirichlet),
 	__equationNumber(S.__equationNumber),
 	__b(S.__b),

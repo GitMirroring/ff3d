@@ -20,8 +20,6 @@
 #include <StreamCenter.hpp>
 #include <fstream>
 
-StreamCenter* StaticBase<StreamCenter>::__pInstance;
-
 //! Null stream.
 class StreamCenter__NullStream : public std::streambuf {};
 
