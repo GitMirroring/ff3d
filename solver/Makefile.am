@@ -121,6 +121,7 @@ noinst_HEADERS	= \
 	VariationalProblem.hpp \
 	VectorialPDEOperator.hpp \
 	Vertex.hpp \
+	VerticesCorrespondance.hpp \
 	VerticesSet.hpp \
 	connected_triangle.hpp \
 	triangulation.hpp \
