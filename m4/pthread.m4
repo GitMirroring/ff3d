@@ -6,10 +6,11 @@ AC_ARG_ENABLE(
   pthread,
   AC_HELP_STRING([--enable-pthread],[Enables use of Posix Thread]),
   [ ac_pthread=$enableval ],
-  [ ac_acpthread="auto"])
+  [ ac_pthread="yes"])
 AC_REQUIRE([AC_CANONICAL_HOST])
 AC_LANG_SAVE
 AC_LANG_C
+
 acx_pthread_ok=no
 
 # We used to check for pthread.h first, but this fails if pthread.h
@@ -198,13 +199,13 @@ AC_SUBST(PTHREAD_LIBS)
 AC_SUBST(PTHREAD_CFLAGS)
 AC_SUBST(PTHREAD_CC)
 
+AH_TEMPLATE(HAVE_PTHREAD,
+  [Define if you have POSIX threads libraries and header files.])
+
 # Finally, execute ACTION-IF-FOUND/ACTION-IF-NOT-FOUND:
-if test x"$acx_pthread_ok" = xyes -a x"$ac_pthread" = xyes; then
-   ifelse([$1],,AC_DEFINE(HAVE_PTHREAD,1,[Define if you have POSIX threads libraries and header files.]),[$1])
-   :
-else
-   acx_pthread_ok=no
-   $2
+if test x"$acx_pthread_ok" = xyes -a x"$ac_pthread" = xyes
+then
+   AC_DEFINE(HAVE_PTHREAD,1)
 fi
 AC_LANG_RESTORE
 ])dnl ACX_PTHREAD
