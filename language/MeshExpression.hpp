@@ -22,6 +22,7 @@
 
 #include <Expression.hpp>
 #include <Vector3Expression.hpp>
+#include <RealExpression.hpp>
 
 #include <cmath>
 #include <Variable.hpp>
@@ -204,13 +205,15 @@ class MeshExpressionExtract
 {
 private:
   ReferenceCounting<MeshExpression> __originalMesh;
+  ReferenceCounting<RealExpression> __referenceToExtract;
 
   std::ostream& put(std::ostream& os) const;
 
 public:
   void execute();
 
-  MeshExpressionExtract(ReferenceCounting<MeshExpression>);
+  MeshExpressionExtract(ReferenceCounting<MeshExpression>,
+			ReferenceCounting<RealExpression>);
 
   MeshExpressionExtract(const MeshExpressionExtract& e);
 

@@ -41,6 +41,7 @@
 #include <MeshExtractor.hpp>
 
 #include <SurfaceMeshGenerator.hpp>
+#include <RealExpression.hpp>
 
 ReferenceCounting<Mesh> MeshExpression::mesh() const
 {
@@ -305,8 +306,8 @@ std::ostream&
 MeshExpressionExtract::
 put(std::ostream& os) const
 {
-  os << "extract("
-     << (*__originalMesh) << ')';
+  os << "extract(" << (*__originalMesh) << ','
+     << (*__referenceToExtract) << ')';
   return os;
 }
 
@@ -315,6 +316,7 @@ MeshExpressionExtract::
 execute()
 {
   (*__originalMesh).execute();
+  (*__referenceToExtract).execute();
 
   switch ((*(*__originalMesh).mesh()).type()) {
   case Mesh::cartesianHexahedraMesh: {
@@ -329,7 +331,7 @@ execute()
   case Mesh::surfaceMeshTriangles: {
     MeshExtractor<SurfaceMeshOfTriangles>
       extractor(dynamic_cast<const SurfaceMeshOfTriangles&>(*(*__originalMesh).mesh()));
-    __mesh = extractor(1);
+    __mesh = extractor(static_cast<int>((*__referenceToExtract).realValue()));
     break;
   }
   case Mesh::surfaceMeshQuadrangles: {
@@ -343,9 +345,11 @@ execute()
 }
 
 MeshExpressionExtract::
-MeshExpressionExtract(ReferenceCounting<MeshExpression> me)
+MeshExpressionExtract(ReferenceCounting<MeshExpression> me,
+		      ReferenceCounting<RealExpression> re)
   : MeshExpression(0, MeshExpression::extract),
-    __originalMesh(me)
+    __originalMesh(me),
+    __referenceToExtract(re)
 {
   ;
 }
@@ -353,7 +357,8 @@ MeshExpressionExtract(ReferenceCounting<MeshExpression> me)
 MeshExpressionExtract::
 MeshExpressionExtract(const MeshExpressionExtract& e)
   : MeshExpression(e),
-    __originalMesh(e.__originalMesh)
+    __originalMesh(e.__originalMesh),
+    __referenceToExtract(e.__referenceToExtract)
 {
   ;
 }

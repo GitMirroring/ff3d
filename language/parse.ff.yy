@@ -734,9 +734,9 @@ meshexp:
 {
   $$ = new MeshExpressionTetrahedrize($3);
 }
-| EXTRACT '(' meshexp ')'
+| EXTRACT '(' meshexp ',' realexp ')'
 {
-  $$ = new MeshExpressionExtract($3);
+  $$ = new MeshExpressionExtract($3, $5);
 }
 | TRANSFORM '(' meshexp ',' fieldexp ')'
 {
