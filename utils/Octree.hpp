@@ -275,6 +275,7 @@ public:
   public:
     typedef std::pair <__SubTree*, int> LocalAddress;
 
+    friend class Octree<Content>;
     friend class __SubTree;
 
   private:
@@ -407,7 +408,8 @@ public:
     if(__node == 0) {
       return this->end();
     } else if((*__node).type() != __Node::subtree) {
-      return this->end();
+      i.__leaf = static_cast<__Leaf*>(__node);
+      return i;
     } else {
       return static_cast<__SubTree&>(*__node).fuzzySearch(X, __center, __size, i);
     }
