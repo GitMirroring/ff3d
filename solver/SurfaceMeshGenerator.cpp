@@ -306,7 +306,7 @@ private:
 		       const ObjectToTreat& O1,
 		       const ObjectToTreat& O2,
 		       const SurfaceMeshOfTriangles& surfmesh,
-		       const Connectivity<Triangle>& connect,
+		       const Connectivity<SurfaceMeshOfTriangles>& connect,
 		       const std::set<const Cell*>& toTreatHexahedra);
 
   void __createCase(const TriangleCut& K ,
@@ -1468,7 +1468,7 @@ __putRefByFront(const size_t numobject,
 		const ObjectToTreat& O1,
 		const ObjectToTreat& O2,
 		const SurfaceMeshOfTriangles& surfmesh,
-		const Connectivity<Triangle>& connect,
+		const Connectivity<SurfaceMeshOfTriangles>& connect,
 		const std::set<const Cell*>& toTreatHexahedra) {
   //pour etre sur qu'on traite bien tous les tr qu'il faut
   std::map<const Triangle*,size_t> listTreat;
@@ -1546,7 +1546,7 @@ __putRefByFront(const size_t numobject,
       } else {
 	erase=1;
       }
-      const TinyVector<3,const Triangle*>& V=connect(surfmesh.cellNumber(*T));
+      const TinyVector<3,const Triangle*>& V=connect.elements(*T);
       
       for(size_t j=0 ; j<3 ; ++j) {
 	//check the neighbours exist
@@ -2661,7 +2661,7 @@ __createTrianglesIntersection(const size_t numobject,
   // construction de listOfTriangleMeshFront
   __constructionFinalMesh(O1,surfmesh);
   
-  Connectivity<Triangle> connect(nbcell);
+  Connectivity<SurfaceMeshOfTriangles> connect(nbcell);
   ConnectivityBuilder<SurfaceMeshOfTriangles> C(surfmesh,connect);
   //ffout(4)<<"numero "<<numobject<<" "<<objectNumber<<"\n"<<std::flush;
   size_t objectNumber=0;

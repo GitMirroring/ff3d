@@ -200,7 +200,7 @@ public:
     if (t.end()) return 0; // we are outside the mesh
 
     TinyVector<3, real_t> X0 = X;
-    const Connectivity<Tetrahedron>& connectivity = __mesh.connectivity();
+    const Connectivity<MeshOfTetrahedra>& connectivity = __mesh.connectivity();
     real_t dt0 = __deltaT;
     do {
       TinyVector<3, real_t> X1;
@@ -240,7 +240,7 @@ public:
 	  T.getBarycentricCoordinates(X0, lambda0);
 	}
 
-	t = connectivity(t.number())[outGoingFace];
+	t = connectivity.elements(*t)[outGoingFace];
 	if (t.end()) { dt0=0; } // takes the value on the border when going outside
       }
     } while (dt0>0);

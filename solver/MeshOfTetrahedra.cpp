@@ -37,7 +37,7 @@ void MeshOfTetrahedra::buildLocalizationTools()
     std::exit(1);
   }
 
-  __connectivity = new Connectivity<Tetrahedron>(this->numberOfCells());
+  __connectivity = new Connectivity<MeshOfTetrahedra>(*this);
   ConnectivityBuilder<MeshOfTetrahedra> (*this, *__connectivity, __surfaceMesh);
   if (__surfaceMesh != 0) {
     (*__surfaceMesh).setBackgroundMesh(this);
@@ -98,7 +98,6 @@ MeshOfTetrahedra::find(const double& x,
     visited.insert(c);
 
     const Tetrahedron& t = *c;
-    size_t cellNumber = this->cellNumber(t);
 
     TinyVector<4, real_t> lambda;
 
@@ -109,7 +108,7 @@ MeshOfTetrahedra::find(const double& x,
 #warning Should use a relevent epsilon here ...
       if (lambda[i] < -1E-6) {
 	found = false;
-	const Tetrahedron* newT = (*__connectivity)(cellNumber)[i];
+	const Tetrahedron* newT = (*__connectivity).elements(t)[i];
 	if (newT != 0) {
 	  const_iterator t1(*this, this->cellNumber(*newT));
   

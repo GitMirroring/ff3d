@@ -60,7 +60,7 @@ private:
   ReferenceCounting<BorderMeshType>
   __surfaceMesh; /**< The various border lists*/
 
-  ReferenceCounting<Connectivity<Hexahedron> > __connectivity; /**< Connectivity */
+  ReferenceCounting<Connectivity<MeshOfHexahedra> > __connectivity; /**< Connectivity */
 
   ReferenceCounting<Octree<size_t> > __octree; /**< Octree refering to the cells */
 

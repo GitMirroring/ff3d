@@ -70,7 +70,7 @@ private:
 
 public:
   ConnectivityBuilder(const MeshType& m,
-		      Connectivity<Elements>& connectivity,
+		      Connectivity<MeshType>& connectivity,
 		      ReferenceCounting<typename MeshType::BorderMeshType> surfaceMesh = 0)
   {
     this->setFaces();
@@ -105,7 +105,7 @@ public:
 	typename FaceCorrespondance::mapped_type::iterator j
 	  = (*i).second.begin();
 	// Ensure that the face is 0
-	connectivity(m.cellNumber(*(*j).first))[(*j).second] = 0;
+	connectivity.elements(*(*j).first)[(*j).second] = 0;
 	break;
       }
       case 2: {
@@ -113,8 +113,8 @@ public:
 	typename FaceCorrespondance::mapped_type::iterator j2 = j1;
 	j2++;
 
-	connectivity(m.cellNumber(*(*j1).first))[(*j1).second] = (*j2).first;
-	connectivity(m.cellNumber(*(*j2).first))[(*j2).second] = (*j1).first;
+	connectivity.elements(*(*j1).first)[(*j1).second] = (*j2).first;
+	connectivity.elements(*(*j2).first)[(*j2).second] = (*j1).first;
 
 	break;
       }

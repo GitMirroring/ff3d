@@ -33,35 +33,42 @@
 #include <Vector.hpp>
 #include <TinyVector.hpp>
 
-template<typename CellType>
+template<typename MeshType>
 class Connectivity
 {
+private:
+  const MeshType& __mesh;
+
 public:
-  typedef TinyVector<CellType::NumberOfNeighbours, const CellType*> Type;
+  typedef typename MeshType::ElementGeometry CellType;
+  typedef TinyVector<CellType::NumberOfNeighbours,
+		     const CellType*> ElementConnectivityType;
 
 private:
-  Vector<typename Connectivity<CellType>::Type> __connections;
+  Vector<ElementConnectivityType> __elementToElementConnections;
 
 public:
 
-  const typename Connectivity<CellType>::Type& operator()(const size_t i) const
+  const ElementConnectivityType& elements(const CellType& c) const
   {
-    return __connections[i];
+    return __elementToElementConnections[__mesh.cellNumber(c)];
   }
 
-  typename Connectivity<CellType>::Type& operator()(const size_t i)
+  ElementConnectivityType& elements(const CellType& c)
   {
-    return __connections[i];
+    return __elementToElementConnections[__mesh.cellNumber(c)];
   }
 
-  Connectivity(const size_t numberOfCells)
-    : __connections(numberOfCells)
+  Connectivity(const MeshType& mesh)
+    : __mesh(mesh),
+      __elementToElementConnections(__mesh.numberOfCells())
   {
     ;
   }
 
   Connectivity(const Connectivity& c)
-    : __connections(c)
+    : __mesh(c.__mesh),
+      __elementToElementConnections(c)
   {
     ;
   }

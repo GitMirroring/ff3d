@@ -55,7 +55,7 @@ private:
 
   ReferenceCounting<Vector<Tetrahedron> > __cells; /**< Cells list */
 
-  ReferenceCounting<Connectivity<Tetrahedron> > __connectivity; /**< Connectivity */
+  ReferenceCounting<Connectivity<MeshOfTetrahedra> > __connectivity; /**< Connectivity */
 
   ReferenceCounting<Octree<size_t> > __octree; /**< Octree refering to the cells */
 
@@ -175,7 +175,7 @@ public:
    * 
    * @return the connectivity
    */
-  const Connectivity<Tetrahedron>& connectivity() const
+  const Connectivity<MeshOfTetrahedra>& connectivity() const
   {
     return *__connectivity;
   }
