@@ -38,6 +38,7 @@
 #include <Structured3DMesh.hpp>
 #include <MeshOfHexahedra.hpp>
 #include <FEMDiscretization.hpp>
+#include <DGMDiscretization.hpp>
 #include <FiniteElementTraits.hpp>
 #include <BoundaryConditionDiscretizationFEM.hpp>
 #include <map>
@@ -49,109 +50,49 @@
 #include <Timer.hpp>
 
 
-template <typename CellType>
-struct Cellface{
- 
-  size_t numberOfVertices;
+real_t f(const real_t x,const real_t y,const real_t z){return 1.;}
+real_t mu(const real_t x,const real_t y,const real_t z){return 1.;}
+real_t mass(const real_t x,const real_t y,const real_t z){return 1.;}
 
-  Cellface();
 
-  size_t size()const{return numberOfVertices;};
-  size_t operator()(const size_t& facenum,const size_t& vertexnum)const{
-
-    return face.at(facenum).at(vertexnum);
-  }
-
-  std::vector < std::vector<size_t> > face;
-};
-
-template <typename CellType>
-Cellface<CellType>::Cellface(){
-  face.resize(CellType::NumberOfFaces);
-  for(size_t i=0;i<CellType::NumberOfFaces;i++)
-    face[i].resize(CellType::BorderType::NumberOfVertices);
-  if(CellType::NumberOfFaces==4){
-    numberOfVertices=3;
-    face[0][0] = 1;
-    face[0][1] = 2;
-    face[0][2] = 3;
-    face[1][0] = 3;
-    face[1][1] = 2;
-    face[1][2] = 0;
-    face[2][0] = 0;
-    face[2][1] = 1;
-    face[2][2] = 3;
-    face[3][0] = 2;
-    face[3][1] = 1;
-    face[3][2] = 0;
-  
-  }else{
-    numberOfVertices=4;
-    face[0][0] = 4;
-    face[0][1] = 7;
-    face[0][2] = 3;
-    face[0][3] = 0;
- 
-    face[1][0] = 1;
-    face[1][1] = 2;
-    face[1][2] = 6;
-    face[1][3] = 5;
- 
-    face[2][0] = 4;
-    face[2][1] = 5;
-    face[2][2] = 1;
-    face[2][3] = 0;
- 
-    face[3][0] = 3;
-    face[3][1] = 2;
-    face[3][2] = 6;
-    face[3][3] = 7;
- 
-    face[4][0] = 0;
-    face[4][1] = 1;
-    face[4][2] = 2;
-    face[4][3] = 3;
- 
-    face[5][0] = 7;
-    face[5][1] = 6;
-    face[5][2] = 5;
-    face[5][3] = 4;
-  }
-
-}
 
 DiscontinuousGalerkinMethod::
 DiscontinuousGalerkinMethod()
   :__A(0),
    __b(0),
-   __problem(new PDESystem),
-   __degreeOfFreedomSet(DegreeOfFreedomDGMSet::Correspondance(1,8,5))
+   __problem(new PDESystem)
 {
-  std::ifstream fin("tetra.mesh");
-
+  char* meshfile;std::cin>>meshfile;
+  std::ifstream fin(meshfile);
+  std::string fout("laplacianOnTetramesh");
   MeshReader mr(fin);
-  __mesh=mr.mesh();
+  __mesh = mr.mesh();
+  if( mesh().type()==Mesh::cartesianHexahedraMesh ||mesh().type()==Mesh::hexahedraMesh){
+  TinyVector<3, real_t> a(0,0,0);
+  TinyVector<3, real_t> b(1,1,1);
+  Structured3DMeshShape S(10, 10, 10, a, b);
+  __mesh=new Structured3DMesh(S);
+  fout = std::string("laplacianOnHexamesh");
+  }
 
   DegreeOfFreedomDGMSet::Correspondance
     Cr(1,
        (*__mesh).numberOfVertices(),
        (*__mesh).numberOfCells()
        );
-
-
   Cr.setUniform((*__mesh).type()==Mesh::tetrahedraMesh?4:8);
+  
   DegreeOfFreedomDGMSet Do(Cr);
 
-
   DGPDESolution Sol(Do);
-  Discretize(0);
-  Compute(Sol);
+   this->Discretize(0);
+   this->Compute(Sol);
 
 
-  std::string lap("laplacian");
-  Save(lap,Sol); 
-
-
+   std::string lap(fout.c_str());
+   this->Save(lap,Sol); 
+  
+  
 }
 
 DiscontinuousGalerkinMethod::
@@ -159,6 +100,8 @@ DiscontinuousGalerkinMethod::
 {
   ;
 }
+
+//-------------------------------------------------------------------
 
 
 void
@@ -169,19 +112,19 @@ Discretize (ConstReferenceCounting<Problem> problem)
   switch(mesh().type()){
 
   case Mesh::tetrahedraMesh:{
-    __discretize<MeshOfTetrahedra>();
-    break;
+     this->__discretize<MeshOfTetrahedra>();
+        break;
   }
 
   case Mesh::hexahedraMesh:{
-     TinyVector<3, real_t> a(0,0,0);
-     TinyVector<3, real_t> b(1,1,1);
-     Structured3DMeshShape S(10, 10, 10, a, b);
-    __mesh=new Structured3DMesh(S);
-    __discretize<Structured3DMesh>();
+     this->__discretize<Structured3DMesh>();
     break;
   }
 
+  case Mesh::cartesianHexahedraMesh:{
+    this->__discretize<Structured3DMesh>();
+    break;
+  }
   default:{
     fferr(0) << "type: " << mesh().type() << '\n';
     fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
@@ -194,23 +137,33 @@ Discretize (ConstReferenceCounting<Problem> problem)
 
 }
 
+//-------------------------------------------------------------------
+
 
 void
 DiscontinuousGalerkinMethod::
 Compute (Solution& U)
 {
+
+  ParameterCenter::instance().set("bicg::epsilon", 1E-15);
+  ParameterCenter::instance().set("bicg::maxiter", 2000);
+
   DGPDESolution& u = static_cast<DGPDESolution&>(U);
+
 
   ffout(2) << "Solving the linear system\n";
 
   SparseMatrix& A=static_cast<SparseMatrix&>(*__A);
   Vector<real_t>& b=static_cast<Vector<real_t>& >(u.values());
   b=static_cast<Vector<real_t>& >(*__b);
-
+  
   DGKrylovSolver K(A, b);
   K.solve(b, problem());
-
 }
+
+//-------------------------------------------------------------------
+
+
 
 void 
 DiscontinuousGalerkinMethod::
@@ -218,15 +171,15 @@ Save(std::string & s,Solution& U)
 {
   switch(mesh().type()) {
   case Mesh::tetrahedraMesh: {
-    __save<MeshOfTetrahedra>(s,U);
+    this->__save<MeshOfTetrahedra>(s,U);
     break;
   }
   case Mesh::hexahedraMesh: {
-    __save<MeshOfHexahedra>(s,U);
+    this->__save<MeshOfHexahedra>(s,U);
     break;
   }
   case Mesh::cartesianHexahedraMesh: {
-    __save<Structured3DMesh>(s,U);
+    this->__save<Structured3DMesh>(s,U);
     break;
   }
   default:{
@@ -238,6 +191,9 @@ Save(std::string & s,Solution& U)
   }
   }
 }
+
+
+//-------------------------------------------------------------------
 
 
 template<typename MeshType>
@@ -282,15 +238,13 @@ __save(std::string & s,Solution& U)
   outelement<<(NumberOfDLinEachElement==4?
 	       "Tetrahedra " :"Hexahedra")<<"\n";
   outelement<<TH.numberOfCells()<<"\n";
-
-
-
+  
+  
+  
   DGPDESolution& u = static_cast<DGPDESolution&>(U);
-
+  
   Vector<real_t>& Sol=static_cast<Vector<real_t>& >(u.values());
-
-
-
+  
   size_t lab=0;
 
 
@@ -321,8 +275,7 @@ __save(std::string & s,Solution& U)
 
 
 }
-
-
+//-------------------------------------------------------------------
 
 
 template<typename MeshType>
@@ -330,18 +283,12 @@ void
 DiscontinuousGalerkinMethod::
 __discretize(){
 
-  typedef typename MeshType::CellType CellType;
-  typedef typename MeshType::CellType::BorderType BorderType;
-  typedef typename FiniteElementTraits<CellType>::Transformation CellTransformation;
-  typedef typename FiniteElementTraits<CellType>::JacobianTransformation CellJacobianTransformation;
-  typedef typename FiniteElementTraits<BorderType>::Transformation BorderTransformation;
-  typedef typename Connectivity<MeshType>::CellToCellsType CellToCellsConnectivity ;
-  typedef typename FiniteElementTraits<CellType>::Type DGFiniteElement;
 
-  ffout(0) << "Discretizing the PDE Problem ... \n"<<" \n";
-   
-  size_t NumberOfDLinEachElement=
-    MeshType::CellType::NumberOfVertices;
+DivMuGrad divmugrad(new  UserFunction(mu));
+MassOperator massop(new  UserFunction(mass));
+
+
+  ffout(0) << "Reserving the memory ... \n";
 
   const MeshType& TH=
     static_cast<const MeshType&>(*__mesh);
@@ -352,14 +299,16 @@ __discretize(){
        TH.numberOfCells()
        );
 
+const size_t NumberOfDLinEachElement=
+    MeshType::CellType::NumberOfVertices;
+
 
   Cr.setUniform(NumberOfDLinEachElement);
 
   DegreeOfFreedomDGMSet Do(Cr);
 
-
-  ffout(0) << "Reserving the memory ... \n";
-
+  const Connectivity<MeshType>& C = TH.connectivity();
+ 
   MemoryManager MM;
 
   bool performAssembling =MM.ReserveMatrix(__A,
@@ -372,182 +321,19 @@ __discretize(){
 		   Do.size());
 
 
-  DoubleHashedMatrix& A=static_cast<DoubleHashedMatrix&>(*__A);
-  Vector<real_t>& b=static_cast<Vector<real_t>& >(*__b);
+ ffout(0) << "Discretizing the PDE Problem ... \n"<<" \n";
 
-  const Connectivity<MeshType>& C = TH.connectivity();
-  size_t variableNum=0;
+ ReferenceCounting<DGMDiscretization<MeshType> > DGM
+    = new DGMDiscretization<MeshType>(problem(),
+				      dynamic_cast<MeshType&>(mesh()),
+				      *__A,*__b, Do,C);
 
+ (*DGM).getDivMuGrad(divmugrad);
+ (*DGM).getMassOperator(massop);
+ (*DGM).getRHS(f);
 
-  for(typename MeshType::const_iterator cItor(TH); not(cItor.end());++cItor)
-    {
-
-      const CellType & K=*cItor;
-
-      size_t num=cItor.number();
-
-      const CellToCellsConnectivity& Neighbours=C.cells(K);
-
-      CellTransformation T(K);
-      CellJacobianTransformation J(T);
-
-
-      size_t size=Do.numberOfDF(variableNum,num);
-
-      Vector<size_t> IndexI(size);
-
-      for(size_t i=0;i<size;i++) IndexI[i]=Do(variableNum,i,num);
-
-      DGFiniteElement DGFEM;
-
-
-      typename DGFiniteElement::ElementaryMatrix Mk=0;
-      typename DGFiniteElement::ElementaryVector Fk,f;
-
-
-      DGFEM.integrateDWjDWi(Mk,0,0,J);
-      DGFEM.integrateDWjDWi(Mk,1,1,J);
-      DGFEM.integrateDWjDWi(Mk,2,2,J);
- 
-
-      f=1;
-
-
-      DGFEM.integrateWj(Fk,J,f);
-
-      for(size_t i=0;i<size;i++){
-	for(size_t j=0;j<size;j++) A(IndexI[i],IndexI[j])+=Mk(i,j);
-
-	b[IndexI[i]]+=Fk[i];
-
-      }
-
-      /*
-	--------------------------------------------------------------
-	NEIGHBOURS CONTRIBUTION
-	--------------------------------------------------------------
-      */ 
-
-      real_t sigma=10000.;
-      real_t NIPG=-1.;
-
-
-      for (unsigned l = 0; l<MeshType::CellType::NumberOfNeighbours; ++l){
-
-
-
-	BorderType t;
-
-
-	Cellface<CellType> face;
-
-	if(t.type()==Cell::triangle3d){
-	  Triangle t0(K(face(l,0)),K(face(l,1)),K(face(l,2)));
-	  t=reinterpret_cast<BorderType&>(t0);
-	}
-	else if(t.type()==Cell::quadrangle3d){
-	  Quadrangle q0(K(face(l,0)),K(face(l,1)),K(face(l,2)),K(face(l,3)));
-	  t=reinterpret_cast<BorderType&>(q0);
-	}
-
-
-	BorderTransformation Tb(t);
-
-	TinyVector< 3 > nl=t.Normal(); 
-
-	Vector<size_t> IndexJ(size);
-
-	if(Neighbours[l]!=0){
-	  nl/=2.;
-	}
-
-
-	for (unsigned q = 0; q<Tb.numberOfQuadratureVertices(); ++q){
-
-	  real_t weight = Tb.quadratureWeight(q);   
-	  TinyVector< 3, real_t > v = Tb.quadratureVertex (q); 
-	  TinyVector< 3, real_t > Xhat;
-	  T.invertT (v,Xhat);
-
-	  for(size_t i=0;i<size;i++){
-
-	    real_t wi=DGFEM.W(i,Xhat);
-
-	    real_t dwidn=0;
-	    for(size_t ind=0;ind<3;ind++)
-	      dwidn +=
-		nl[ind]*(
-			 DGFEM.dxW(i,Xhat)*J.invJacobian(0,ind)
-			 +DGFEM.dyW(i,Xhat)*J.invJacobian(1,ind)
-			 +DGFEM.dzW(i,Xhat)*J.invJacobian(2,ind)
-			 );
-
-	    for(size_t j=0;j<size;j++){
-	      real_t wj=DGFEM.W(j,Xhat);
-	      real_t dwjdn=0;
-	      for(size_t ind=0;ind<3;ind++)
-		dwjdn +=
-		  nl[ind]*(
-			   DGFEM.dxW(j,Xhat)*J.invJacobian(0,ind)
-			   +DGFEM.dyW(j,Xhat)*J.invJacobian(1,ind)
-			   +DGFEM.dzW(j,Xhat)*J.invJacobian(2,ind)
-			   );
-
-	      A(IndexI[i],IndexI[j])+=
-		weight*(
-			-wi*dwjdn 
-			+NIPG*dwidn*wj 
-			+wi*wj*sigma/t.volume()
-
-			);
-	    }
-
-
-
-	    if(Neighbours[l]!=0){
-
-	      const CellType &Kext=*(Neighbours[l]);
-
-	      CellTransformation Text(Kext);
-	      CellJacobianTransformation Jext(Text);
-
-	      Vector<size_t> IndexJ(size);
-
-	      size_t numj=TH.cellNumber(Kext);
-
-#warning TODO TREAT VARING DEGREE OF FREEDOM SIZE
-
-	      for(size_t ji=0;ji<size;ji++)
-		IndexJ[ji]=Do(variableNum,ji,numj);
-
-	      TinyVector< 3, real_t > XXhat;
-	      Text.invertT (v,XXhat);
-
-	      for(size_t j=0;j<size;j++){
-		real_t wj=DGFEM.W(j,XXhat);
-		real_t dwjdn=0;
-		for(size_t ind=0;ind<3;ind++)
-		  dwjdn +=
-		    nl[ind]*(
-			     DGFEM.dxW(j,XXhat)*Jext.invJacobian(0,ind)
-			     +DGFEM.dyW(j,XXhat)*Jext.invJacobian(1,ind)
-			     +DGFEM.dzW(j,XXhat)*Jext.invJacobian(2,ind)
-			     );
-
-		A(IndexI[i],IndexJ[j])+=
-		  weight*(
-			  -wi*dwjdn 
-			  -NIPG*dwidn*wj 
-			  - wi*wj*sigma/t.volume()
-
-			  );
-	      }
-
-	    }
-	  }
-	}
-      }
-    }
+ (*DGM).assembleMatrix();
+ (*DGM).assembleSecondMember();
 
   SparseMatrix* aa = new SparseMatrix(static_cast<DoubleHashedMatrix&>(*__A));
   __A = aa;

@@ -229,7 +229,12 @@ void DGKrylovSolver::solve(BaseVector& u, const Problem& problem)
   Timer t;
   t.start();
 
-  KrylovSolverDim(u, __A, __b, problem, __meshShape, __type, __pType);
+//  KrylovSolverDim(u, __A, __b, problem, __meshShape, __type, __pType);
+
+  KrylovSolverDim(u, __A, __b, problem, __meshShape,
+		  KrylovSolverOptions::biConjugateGradient,
+		  KrylovSolverOptions::diagonal);
+
   // measure the time
   t.stop();
   ffout(2) << "Krylov solver:\n"  << t << '\n';

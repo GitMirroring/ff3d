@@ -54,7 +54,9 @@ private:
 
   ConstReferenceCounting<Problem> __problem;
 
-  const DegreeOfFreedomDGMSet& __degreeOfFreedomSet;
+// 
+
+//  ReferenceCounting<DegreeOfFreedomDGMSet> __degreeOfFreedomSet;
 
   template <typename MeshType>
   void __discretize();
@@ -70,7 +72,12 @@ public:
 
   void Save(std::string & s,Solution& U);
 
-
+  //  void SetDegreeOfFreedom(ReferenceCounting<DegreeOfFreedomDGMSet> dOfFreedom)
+  //   {
+  
+  // __degreeOfFreedomSet = dOfFreedom;
+  //   }
+  
   const Problem& problem() const
   {
     return *__problem;
@@ -84,10 +91,16 @@ public:
 
   DiscontinuousGalerkinMethod();
  
-  DiscontinuousGalerkinMethod(ReferenceCounting<Mesh> M,
-			       const DegreeOfFreedomDGMSet& dOfFreedom)
-    : __mesh(M),
-      __degreeOfFreedomSet(dOfFreedom)
+  // DiscontinuousGalerkinMethod(ReferenceCounting<Mesh> M,
+  // 			       const DegreeOfFreedomDGMSet& dOfFreedom)
+  //     : __mesh(M),
+  //       __degreeOfFreedomSet(dOfFreedom)
+  //   {
+  //     ;
+  //   }
+
+   DiscontinuousGalerkinMethod(ReferenceCounting<Mesh> M)
+    :__mesh(M)
   {
     ;
   }

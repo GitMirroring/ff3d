@@ -3,6 +3,7 @@
 
 noinst_HEADERS	= \
 	BaseFEMDiscretization.hpp \
+	BaseDGMDiscretization.hpp \
 	Boundary.hpp \
 	BoundaryList.hpp \
 	BoundaryCondition.hpp \
@@ -28,6 +29,7 @@ noinst_HEADERS	= \
 	Convection.hpp \
 	DegreeOfFreedomFDMSet.hpp \
 	DegreeOfFreedomSet.hpp \
+	DGMDiscretization.hpp \
 	Dirichlet.hpp \
 	DiscontinuousGalerkinMethod.hpp \
 	Discretization.hpp \
@@ -167,7 +169,7 @@ libffsolve_a_SOURCES = \
 	SurfaceMeshGenerator.cpp \
 	MatrixManagement.cpp \
 	KrylovSolver.cpp \
-	triangulation.cpp
+	triangulation.cpp    
 
 SUFFIXES = .cpp .hpp .c .h .f .F .o .moc
 
