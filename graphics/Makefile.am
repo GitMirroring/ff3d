@@ -1,10 +1,10 @@
 # -*- Mode: makefile  -*-
 # $Id$
 
-noinst_LIBRARIES = libffgraphics.a
-
 if BUILT_GUI
 AM_CXXFLAGS=@QT_CXXFLAGS@ @VTK_CXXFLAGS@
+
+noinst_LIBRARIES = libffgraphics.a
 
 GUISOURCES= \
 	EditorWindow.cpp \
@@ -20,8 +20,6 @@ GUISOURCES= \
 moc_%.cpp: %.hpp
 	$(MOC) $< -o $@
 
-endif
-
 CLEANFILES=moc_*
 
 noinst_HEADERS	= \
@@ -33,3 +31,5 @@ noinst_HEADERS	= \
 	VTKDriver.hpp
 
 libffgraphics_a_SOURCES=$(GUISOURCES)
+
+endif

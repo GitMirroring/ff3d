@@ -15,7 +15,7 @@ endif # LIBOPTS
 
 if BUILT_GUI
 AM_CXXFLAGS=@QT_CXXFLAGS@
-LIBGUILDADD=@VTK_LDADD@ @QT_LDADD@
+LIBGUILDADD=@VTK_LDADD@ @QT_LDADD@ graphics/libffgraphics.a
 endif # BUILT_GUI
 
 TRAPFPESOURCES= trapFPE.c
@@ -30,7 +30,6 @@ ff3d_LDADD =  \
 	language/libpovlanguage.a \
 	geometry/libffgeometry.a \
 	algebra/libffalgebra.a \
-	graphics/libffgraphics.a \
 	utils/libffutils.a \
 	$(LIBOPTSLDADD) $(LIBGUILDADD) \
 	@PTHREAD_CFLAGS@ @PTHREAD_LIBS@
