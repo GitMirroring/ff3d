@@ -129,6 +129,7 @@ GUI::GUI(int argc, char* argv[], bool hasDisplay)
     mw->statusBar()->message( "Ready", 2000 );
     this->setMainWidget( mw );
     this->exec();
+  } else {
+    fferr(0) << "Warning: Cannot open DISPLAY, falling back to text mode\n";
   }
-  fferr(0) << "Warning: Cannot open DISPLAY, falling back to text mode\n";
 }
