@@ -65,6 +65,13 @@ TESTS=\
 	mesh.pl \
 	femfunction.pl \
 	laplacian-spike.pl \
-	laplacian-lens.pl
+	laplacian-lens.pl \
+	temperature.pl \
+	hydrostatic.pl \
+	potential-fluid-flow.pl \
+	stokes.pl \
+	navier-stockes.pl \
+	elasticity.pl \
+	natural-convection.pl
 
 CLEANFILES=test.ff *.pov

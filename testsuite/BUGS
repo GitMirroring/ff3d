@@ -1,0 +1,18 @@
+List of known bugs
+------------------
+
+This file lists known problems with FreeFEM3D. Each of these problems
+is coded in a perl script of the same directory ("testsuite").
+Therefore, the simplest way to reproduce a bug is to run the
+corresponding script.
+
+When a bug is corrected (or disappears without notice ;-), its entry
+here can be corrected or simply removed.
+
+* 25/9/03: surface mesh generation special cases
+
+The script testsuite/mesh.pl generates several cases where a Povray
+object (in this case a box built from six planes) interacts with the
+regular background mesh (i.e. some planes from the object coincides
+with planes from the mesh). These cases are well known not to work on
+many occasions.

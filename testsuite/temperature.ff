@@ -1,0 +1,50 @@
+// -*- c++ -*-
+
+//  This file is part of ff3d - http://www.freefem.org/ff3d
+//  Copyright (C) 2003  Laboratoire J.-L. Lions UPMC Paris
+
+//  This program is free software; you can redistribute it and/or modify
+//  it under the terms of the GNU General Public License as published by
+//  the Free Software Foundation; either version 2, or (at your option)
+//  any later version.
+
+//  This program is distributed in the hope that it will be useful,
+//  but WITHOUT ANY WARRANTY; without even the implied warranty of
+//  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+//  GNU General Public License for more details.
+
+//  You should have received a copy of the GNU General Public License
+//  along with this program; if not, write to the Free Software Foundation,
+//  Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.  
+
+//  $Id$
+
+// A real-world test case inspired from Stephane Del Pino's PhD Thesis,
+// paragraph 4.1.1. We solve for the temperature gradient between two
+// objects.
+
+vector n = (20,20,20);
+vector a = (-5,-5,-5);
+vector b = (5,5,5);
+
+scene S = pov("temperature.pov");
+mesh M = structured(n,a,b);
+domain O = domain(S,outside(<1,0,0>) and outside(<0,1,0>));
+
+solve(u) in O by M
+memory(matrix=none),method(type=penalty){
+
+    pde(u)
+	-div(grad(u)) = 0;
+
+    // Realistic temperatures, in celsius, on the two boxes.
+    u = 10 on <1,0,0>;
+    u = 25 on <0,1,0>;
+
+    // Simple Neumann boundary condition on external domain boundaries.
+    dnu(u) = 0 on M;
+};
+
+save(opendx,"temperature.dx",u,M);
+save(medit,"temperature",M);
+save(medit,"temperature",u,M);

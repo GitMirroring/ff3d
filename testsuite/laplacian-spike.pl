@@ -33,7 +33,7 @@ union{
 		<-1,-1,-1>,<1,1,1>
 	}
 	sphere {
-		<-1,-1,-1>,1.42
+		<-1,-1,-1>,2
 	}
 	pigment {
 		color rgb <1,0,0>
@@ -59,6 +59,7 @@ solve(u) in O by M{
     u = 0 on M;
 };
 
+save(medit,"test",M);
 save(medit,"test",u,M);
 EOF
 

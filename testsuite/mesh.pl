@@ -128,10 +128,10 @@ EOF
 }
 
 print $errlist;
-print "*** $errors error(s) out of $nbcases cases\n";
+print "*** ".($nbcases - $errors)." success(es) out of $nbcases cases\n";
 
 print "*** Min(U(0,0,0)) = ",$umin,", Max(U(0,0,0)) = ",$umax,"\n";
-if(abs($umax - $umin) > 0.01){
+if(abs($umax - $umin) > 0.1){
     print"*** The value of U is suspicious\n";
     $errors++;
 }

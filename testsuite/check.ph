@@ -38,19 +38,41 @@ sub WriteFile{
 # Runs ff3d on the program given as parameter
 
 sub Run{
-    my ($program) = @_;
+    my ($program,$name) = @_;
 
-    # Writes the program into a file for ff3d to read.
-    open PROGRAM,"> test.ff";
-    print PROGRAM $program;
-    close PROGRAM;
+    # The program can be provided either as a full program text, or as
+    # a file name.
+    if(defined $name){
+	die "File $name not here" unless -f $name;
+    }
+    else{
+	# Writes the program into a file for ff3d to read.
+	$name = 'test.ff';
+	open PROGRAM,"> $name";
+	print PROGRAM $program;
+	close PROGRAM;
+    }
 
-    # Runs ff3d and stores its output into $output
-    $output = `../ff3d test.ff`;
+    # Where to find the executable
+    # Default value
+    $ff3d = 'ff3d';
+    # Inside the automake procedure
+    $ff3d = "$ENV{top_srcdir}/ff3d" if defined $ENV{top_srcdir};
+    # User-defined environment
+    $ff3d = $ENV{FF3DTEST} if defined $ENV{FF3DTEST};
+
+    die "$ff3d not found - please define FF3DTEST" unless -f $ff3d;
+
+    # Runs ff3d, displays its output but also stores it into $output.
+
+    print "*** check.pl: using \"$ff3d\"\n";
+    system "$ff3d $name | tee test.out";
     if($?){
 	print $output;
 	die "*** ff3d crashed";
     }
+    die "$$ff3d produced no output" unless -f 'test.out';
+    $output = `cat test.out`;
 }
 
 # Checks that one expected result (expressed as a regexp) is present
@@ -116,12 +138,7 @@ sub NumCheck{
 # Final report, after all checks have been done on one ff3d run.
 
 sub Report{
-    if($errors > 0){
-	print "*** Erroneous output:\n";
-	print $output;
-	print "*** $errors error(s)\n";
-	die;
-    }
+    die "*** $errors error(s)" if $errors > 0;
 }
 
 # Builds the given povray scene, read it in ff3d and checks wether the
