@@ -56,15 +56,15 @@ ConformTransformationQ1Hexahedra::invertT(const real_t& x,
 
     // Evaluation of the Jacobian 
     TinyMatrix<3,3,real_t> J;
-    __dx(Xhat,X);
+    dx(Xhat,X);
     for (size_t i=0; i<3; ++i)
       J(i,0) = X[i];
 
-    __dy(Xhat,X);
+    dy(Xhat,X);
     for (size_t i=0; i<3; ++i)
       J(i,1) = X[i];
 
-    __dz(Xhat,X);
+    dz(Xhat,X);
     for (size_t i=0; i<3; ++i)
       J(i,2) = X[i];
 

@@ -40,25 +40,27 @@ class ConformTransformationQ1Hexahedra
 private:
   const Hexahedron& __H;
 
-  TinyVector<3>& __a;
-  TinyVector<3>& __b;
-  TinyVector<3>& __c;
-  TinyVector<3>& __d;
-  TinyVector<3>& __e;
-  TinyVector<3>& __f;
-  TinyVector<3>& __g;
-  TinyVector<3>& __h;
+  TinyVector<3, real_t>& __a;
+  TinyVector<3, real_t>& __b;
+  TinyVector<3, real_t>& __c;
+  TinyVector<3, real_t>& __d;
+  TinyVector<3, real_t>& __e;
+  TinyVector<3, real_t>& __f;
+  TinyVector<3, real_t>& __g;
+  TinyVector<3, real_t>& __h;
 
-  TinyVector<8, TinyVector<3> > __vertices;
+  TinyVector<8, TinyVector<3, real_t> > __vertices;
 
-  inline void __dx(const TinyVector<3, real_t>& X,
-		   TinyVector<3>& __result) const
+public:
+
+  inline void dx(const TinyVector<3, real_t>& X,
+		 TinyVector<3, real_t>& __result) const
   {
-    __dx(X[0], X[1], X[2], __result);
+    dx(X[0], X[1], X[2], __result);
   }
 
-  void __dx(const real_t& x, const real_t& y, const real_t& z,
-	    TinyVector<3>& __result) const
+  inline void dx(const real_t& x, const real_t& y, const real_t& z,
+		 TinyVector<3, real_t>& __result) const
   {
     __result = __b;
     __result += y*__e;
@@ -66,14 +68,14 @@ private:
     __result += y*z*__h;
   }
 
-  inline void __dy(const TinyVector<3, real_t>& X,
-		   TinyVector<3>& __result) const
+  inline void dy(const TinyVector<3, real_t>& X,
+		 TinyVector<3, real_t>& __result) const
   {
-    __dy(X[0], X[1], X[2], __result);
+    dy(X[0], X[1], X[2], __result);
   }
 
-  void __dy(const real_t& x, const real_t& y, const real_t& z,
-	    TinyVector<3>& __result) const
+  inline void dy(const real_t& x, const real_t& y, const real_t& z,
+		 TinyVector<3, real_t>& __result) const
   {
     __result = __c;
     __result += x*__e;
@@ -81,14 +83,14 @@ private:
     __result += x*z*__h;
   }
 
-  inline void __dz(const TinyVector<3, real_t>& X,
-		   TinyVector<3>& __result) const
+  inline void dz(const TinyVector<3, real_t>& X,
+		 TinyVector<3, real_t>& __result) const
   {
-    __dz(X[0], X[1], X[2], __result);
+    dz(X[0], X[1], X[2], __result);
   }
 
-  void __dz(const real_t& x, const real_t& y, const real_t& z,
-	    TinyVector<3>& __result) const
+  inline void dz(const real_t& x, const real_t& y, const real_t& z,
+		 TinyVector<3, real_t>& __result) const
   {
     __result = __d;
     __result += x*__f;
@@ -96,15 +98,14 @@ private:
     __result += x*y*__h;
   }
 
-public:
-  inline void value(const TinyVector<3>& X,
-		    TinyVector<3>& __result) const
+  inline void value(const TinyVector<3, real_t>& X,
+		    TinyVector<3, real_t>& __result) const
   {
     value(X[0],X[1],X[2],__result);
   }
 
-  void value(const real_t& x, const real_t& y, const real_t& z,
-	     TinyVector<3>& __result) const
+  inline void value(const real_t& x, const real_t& y, const real_t& z,
+		    TinyVector<3, real_t>& __result) const
   {
     __result  = __a;
     __result += x*__b;
@@ -118,18 +119,18 @@ public:
 
   /*! Computes Xhat, the point which transformed is (x,y,z)
     returns false if no Xhat is found...
-   */
+  */
   bool invertT(const real_t& x, const real_t& y, const real_t& z,
-	       TinyVector<3>& Xhat) const;
+	       TinyVector<3, real_t>& Xhat) const;
 
   /*!  Computes the integrale of the function f on an element using
     the reference element
-   */
+  */
   const real_t integrate(const UserFunction& f) const;
 
   const size_t numberOfQuadratureVertices() const;
 
-  const TinyVector<3> quadratureVertex(const int i) const;
+  const TinyVector<3, real_t> quadratureVertex(const int i) const;
 
   const real_t quadratureWeight(const int i) const;
 
@@ -144,7 +145,7 @@ public:
       __g(__vertices[6]),
       __h(__vertices[7])
   {
-    TinyVector<8,TinyVector<3> > jCoefs;
+    TinyVector<8,TinyVector<3, real_t> > jCoefs;
 
     jCoefs[0]=H(0).Vector3();
     jCoefs[1]=H(1).Vector3() - jCoefs[0];
@@ -203,41 +204,41 @@ public:
   ConformTransformationQ1HexahedraJacobian(const ConformTransformationQ1Hexahedra& T)
     : __T(T)
   {
-    const TinyVector<8, TinyVector<3> >& IntegrationVertices
+    const TinyVector<8, TinyVector<3, real_t> >& IntegrationVertices
       = QuadratureFormulaQ1Hexahedra3D::instance().vertices();
 
     __jacobian = 0;
 
-    TinyVector<8, TinyVector<3> > dxPhi;
-    TinyVector<8, TinyVector<3> > dyPhi;
-    TinyVector<8, TinyVector<3> > dzPhi;
+    TinyVector<8, TinyVector<3, real_t> > dxPhi;
+    TinyVector<8, TinyVector<3, real_t> > dyPhi;
+    TinyVector<8, TinyVector<3, real_t> > dzPhi;
 
     for (size_t i=0; i<8; ++i) {
-      __T.__dx(IntegrationVertices[i][0],
-	       IntegrationVertices[i][1],
-	       IntegrationVertices[i][2],dxPhi[i]);
-      __T.__dy(IntegrationVertices[i][0],
-	       IntegrationVertices[i][1],
-	       IntegrationVertices[i][2],dyPhi[i]);
-      __T.__dz(IntegrationVertices[i][0],
-	       IntegrationVertices[i][1],
-	       IntegrationVertices[i][2],dzPhi[i]);
+      __T.dx(IntegrationVertices[i][0],
+	     IntegrationVertices[i][1],
+	     IntegrationVertices[i][2],dxPhi[i]);
+      __T.dy(IntegrationVertices[i][0],
+	     IntegrationVertices[i][1],
+	     IntegrationVertices[i][2],dyPhi[i]);
+      __T.dz(IntegrationVertices[i][0],
+	     IntegrationVertices[i][1],
+	     IntegrationVertices[i][2],dzPhi[i]);
       for (size_t j=0; j<3; ++j) {
         __jacobian(0,j) += dxPhi[i][j];
 	__jacobian(1,j) += dyPhi[i][j];
 	__jacobian(2,j) += dzPhi[i][j];
-     }
+      }
     }
 
     __jacobian *= 1/8.;
 
-    TinyVector<3, TinyVector<3> > I;
+    TinyVector<3, TinyVector<3, real_t> > I;
     for (size_t i=0; i<3; ++i) {
       for (size_t j=0; j<3; ++j)
 	I[i][j] = (i==j)?1:0;
     }
 
-    TinyVector<3,  TinyVector<3> > J;
+    TinyVector<3,  TinyVector<3, real_t> > J;
     __det = ::gaussPivot(__jacobian,I,J);
 
     for (size_t i=0; i<3; ++i) {
@@ -258,20 +259,62 @@ public:
 private:
   const CartesianHexahedron& __CH;
 
-  const TinyVector<3> __a;
-  const TinyVector<3> __h;
+  const TinyVector<3, real_t> __a;
+  const TinyVector<3, real_t> __h;
 
 public:
+  inline void dx(const TinyVector<3, real_t>& X,
+		 TinyVector<3, real_t>& __result) const
+  {
+    dx(X[0], X[1], X[2], __result);
+  }
+
+  inline void dx(const real_t& x, const real_t& y, const real_t& z,
+		 TinyVector<3, real_t>& __result) const
+  {
+    __result[0] = __h[0];
+    __result[1] = 0;
+    __result[2] = 0;
+  }
+
+  inline void dy(const TinyVector<3, real_t>& X,
+		 TinyVector<3, real_t>& __result) const
+  {
+    dy(X[0], X[1], X[2], __result);
+  }
+
+  inline void dy(const real_t& x, const real_t& y, const real_t& z,
+		 TinyVector<3, real_t>& __result) const
+  {
+    __result[0] = 0;
+    __result[1] = __h[1];
+    __result[2] = 0;
+  }
+
+  inline void dz(const TinyVector<3, real_t>& X,
+		 TinyVector<3, real_t>& __result) const
+  {
+    dz(X[0], X[1], X[2], __result);
+  }
+
+  inline void dz(const real_t& x, const real_t& y, const real_t& z,
+		 TinyVector<3, real_t>& __result) const
+  {
+    __result[0] = 0;
+    __result[1] = 0;
+    __result[2] = __h[2];
+  }
+
   //! computes the value at X (X is inside the reference element).
-  inline void value(const TinyVector<3>& X,
-		    TinyVector<3>& result) const
+  inline void value(const TinyVector<3, real_t>& X,
+		    TinyVector<3, real_t>& result) const
   {
     value(X[0],X[1],X[2],result);
   }
 
   //! computes the value at (x,y,z) ((x,y,z) is inside the reference element).
   inline void value(const real_t& x, const real_t& y, const real_t& z,
-		    TinyVector<3>& result) const
+		    TinyVector<3, real_t>& result) const
   {
     result  = __a;
     result[0] += __h[0]*x;
@@ -280,15 +323,15 @@ public:
   }
 
   //! Computes Xhat, the point which transformed is X
-  inline bool invertT(const TinyVector<3>& X,
-		      TinyVector<3>& Xhat) const
+  inline bool invertT(const TinyVector<3, real_t>& X,
+		      TinyVector<3, real_t>& Xhat) const
   {
     return invertT(X[0],X[1],X[2], Xhat);
   }
 
   //! Computes Xhat, the point which transformed is (x,y,z)
   inline bool invertT(const real_t& x, const real_t& y, const real_t& z,
-		      TinyVector<3>& Xhat) const
+		      TinyVector<3, real_t>& Xhat) const
   {
     Xhat[0] = (x-__a[0])/__h[0];
     Xhat[1] = (y-__a[1])/__h[1];
@@ -298,12 +341,12 @@ public:
 
   /*!  Computes the integrale of the function f on an element using
     the reference element
-   */
+  */
   const real_t integrate(const UserFunction& f) const;
 
   const size_t numberOfQuadratureVertices() const;
 
-  const TinyVector<3> quadratureVertex(const int i) const;
+  const TinyVector<3, real_t> quadratureVertex(const int i) const;
 
   const real_t quadratureWeight(const int i) const;
 
@@ -331,20 +374,20 @@ private:
 
   real_t __det;
 
-  void __dx(const real_t& x, const real_t& y, const real_t& z,
-	    TinyVector<3>& __result) const
+  void dx(const real_t& x, const real_t& y, const real_t& z,
+	  TinyVector<3, real_t>& __result) const
   {
     __result = __T.__h[0]*x;
   }
 
-  void __dy(const real_t& x, const real_t& y, const real_t& z,
-	    TinyVector<3>& __result) const
+  void dy(const real_t& x, const real_t& y, const real_t& z,
+	  TinyVector<3, real_t>& __result) const
   {
     __result = __T.__h[1]*y;
   }
 
-  void __dz(const real_t& x, const real_t& y, const real_t& z,
-	    TinyVector<3>& __result) const
+  void dz(const real_t& x, const real_t& y, const real_t& z,
+	  TinyVector<3, real_t>& __result) const
   {
     __result = __T.__h[2]*z;
   }
@@ -401,21 +444,21 @@ public:
 private:
   const Triangle& __T;
 
-  const TinyVector<3> __a;
-  const TinyVector<3> __b_a; // (b-a) vector
-  const TinyVector<3> __c_a; // (c-a) vector
+  const TinyVector<3, real_t> __a;
+  const TinyVector<3, real_t> __b_a; // (b-a) vector
+  const TinyVector<3, real_t> __c_a; // (c-a) vector
 
 public:
   //! computes the value at X (X is inside the reference element).
-  inline void value(const TinyVector<3>& X,
-		    TinyVector<3>& result) const
+  inline void value(const TinyVector<3, real_t>& X,
+		    TinyVector<3, real_t>& result) const
   {
     value(X[0],X[1],X[2],result);
   }
 
   //! computes the value at (x,y,z) ((x,y,z) is inside the reference element).
   inline void value(const real_t& x, const real_t& y, const real_t& z,
-		    TinyVector<3>& result) const
+		    TinyVector<3, real_t>& result) const
   {
     result  = __a;
     result += __b_a*x;
@@ -423,15 +466,15 @@ public:
   }
 
   //! Computes Xhat, the point which transformed is X
-  inline bool invertT(const TinyVector<3>& X,
-		      TinyVector<3>& Xhat) const
+  inline bool invertT(const TinyVector<3, real_t>& X,
+		      TinyVector<3, real_t>& Xhat) const
   {
     return invertT(X[0],X[1],X[2], Xhat);
   }
 
   //! Computes Xhat, the point which transformed is (x,y,z)
   inline bool invertT(const real_t& x, const real_t& y, const real_t& z,
-		      TinyVector<3>& Xhat) const
+		      TinyVector<3, real_t>& Xhat) const
   {
     // Use least square to solve the linear system
     fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
@@ -441,12 +484,12 @@ public:
 
   /*!  Computes the integrale of the function f on an element using
     the reference element
-   */
+  */
   const real_t integrate(const UserFunction& f) const;
 
   const size_t numberOfQuadratureVertices() const;
 
-  const TinyVector<3> quadratureVertex(const int i) const;
+  const TinyVector<3, real_t> quadratureVertex(const int i) const;
 
   const real_t quadratureWeight(const int i) const;
 
@@ -473,22 +516,22 @@ private:
 
   real_t __det;
 
-  void __dx(const real_t& x, const real_t& y, const real_t& z,
-	    TinyVector<3>& __result) const
+  void dx(const real_t& x, const real_t& y, const real_t& z,
+	  TinyVector<3, real_t>& __result) const
   {
-//     __result = __T.__h[0]*x;
+    //     __result = __T.__h[0]*x;
   }
 
-  void __dy(const real_t& x, const real_t& y, const real_t& z,
-	    TinyVector<3>& __result) const
+  void dy(const real_t& x, const real_t& y, const real_t& z,
+	  TinyVector<3, real_t>& __result) const
   {
-//     __result = __T.__h[1]*y;
+    //     __result = __T.__h[1]*y;
   }
 
-  void __dz(const real_t& x, const real_t& y, const real_t& z,
-	    TinyVector<3>& __result) const
+  void dz(const real_t& x, const real_t& y, const real_t& z,
+	  TinyVector<3, real_t>& __result) const
   {
-//     __result = __T.__h[2]*z;
+    //     __result = __T.__h[2]*z;
   }
 
 
@@ -521,10 +564,10 @@ public:
   {
     fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
     std::exit(1);
-//     for (size_t i=0; i<3; ++i)
-//       __invJacobian(i,i) = 1./(__T.__h[i]);
+    //     for (size_t i=0; i<3; ++i)
+    //       __invJacobian(i,i) = 1./(__T.__h[i]);
 
-//     __det = __T.__h[0] * __T.__h[1] * __T.__h[2];
+    //     __det = __T.__h[0] * __T.__h[1] * __T.__h[2];
 
   }
 
@@ -538,22 +581,22 @@ public:
 private:
   const Quadrangle& __Q;
 
-  const TinyVector<3> __a;
-  const TinyVector<3> __b_a;	// (b-a) vector
-  const TinyVector<3> __d_a;	// (d-a) vector
-  const TinyVector<3> __ca_b_d; // (c+a-b-d) vector
+  const TinyVector<3, real_t> __a;
+  const TinyVector<3, real_t> __b_a;	// (b-a) vector
+  const TinyVector<3, real_t> __d_a;	// (d-a) vector
+  const TinyVector<3, real_t> __ca_b_d; // (c+a-b-d) vector
 
 public:
   //! computes the value at X (X is inside the reference element).
-  inline void value(const TinyVector<3>& X,
-		    TinyVector<3>& result) const
+  inline void value(const TinyVector<3, real_t>& X,
+		    TinyVector<3, real_t>& result) const
   {
     value(X[0],X[1],X[2],result);
   }
 
   //! computes the value at (x,y,z) ((x,y,z) is inside the reference element).
   inline void value(const real_t& x, const real_t& y, const real_t& z,
-		    TinyVector<3>& result) const
+		    TinyVector<3, real_t>& result) const
   {
     result  = __a;
     result += __b_a*x;
@@ -562,15 +605,15 @@ public:
   }
 
   //! Computes Xhat, the point which transformed is X
-  inline bool invertT(const TinyVector<3>& X,
-		      TinyVector<3>& Xhat) const
+  inline bool invertT(const TinyVector<3, real_t>& X,
+		      TinyVector<3, real_t>& Xhat) const
   {
     return invertT(X[0],X[1],X[2], Xhat);
   }
 
   //! Computes Xhat, the point which transformed is (x,y,z)
   inline bool invertT(const real_t& x, const real_t& y, const real_t& z,
-		      TinyVector<3>& Xhat) const
+		      TinyVector<3, real_t>& Xhat) const
   {
     // Use least square to solve the linear system
     fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
@@ -580,12 +623,12 @@ public:
 
   /*!  Computes the integrale of the function f on an element using
     the reference element
-   */
+  */
   const real_t integrate(const UserFunction& f) const;
 
   const size_t numberOfQuadratureVertices() const;
 
-  const TinyVector<3> quadratureVertex(const int i) const;
+  const TinyVector<3, real_t> quadratureVertex(const int i) const;
 
   const real_t quadratureWeight(const int i) const;
 
@@ -613,22 +656,22 @@ private:
 
   real_t __det;
 
-  void __dx(const real_t& x, const real_t& y, const real_t& z,
-	    TinyVector<3>& __result) const
+  void dx(const real_t& x, const real_t& y, const real_t& z,
+	  TinyVector<3, real_t>& __result) const
   {
-//     __result = __T.__h[0]*x;
+    //     __result = __T.__h[0]*x;
   }
 
-  void __dy(const real_t& x, const real_t& y, const real_t& z,
-	    TinyVector<3>& __result) const
+  void dy(const real_t& x, const real_t& y, const real_t& z,
+	  TinyVector<3, real_t>& __result) const
   {
-//     __result = __T.__h[1]*y;
+    //     __result = __T.__h[1]*y;
   }
 
-  void __dz(const real_t& x, const real_t& y, const real_t& z,
-	    TinyVector<3>& __result) const
+  void dz(const real_t& x, const real_t& y, const real_t& z,
+	  TinyVector<3, real_t>& __result) const
   {
-//     __result = __T.__h[2]*z;
+    //     __result = __T.__h[2]*z;
   }
 
 
@@ -661,10 +704,10 @@ public:
   {
     fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
     std::exit(1);
-//     for (size_t i=0; i<3; ++i)
-//       __invJacobian(i,i) = 1./(__T.__h[i]);
+    //     for (size_t i=0; i<3; ++i)
+    //       __invJacobian(i,i) = 1./(__T.__h[i]);
 
-//     __det = __T.__h[0] * __T.__h[1] * __T.__h[2];
+    //     __det = __T.__h[0] * __T.__h[1] * __T.__h[2];
 
   }
 
