@@ -84,18 +84,18 @@ inline double Angle(const Vertex &V1, const Vertex &V2, const Vertex &V3) { // c
 
 void Triangulation::setBox(const PointNumType xmin, const PointNumType ymin,
 			   const PointNumType xmax, const PointNumType ymax) {
-  triangles.clear(); // pour des bases saines
-  corners[0] = Vertex(xmin,ymax,0);
-  corners[1] = Vertex(xmin,ymin,0);
-  corners[2] = Vertex(xmax,ymin,0);
-  corners[3] = Vertex(xmax,ymax,0);
-  triangles.push_back(ConnectedTriangle(&corners[0],&corners[2],&corners[3]));
-  triangles.push_back(ConnectedTriangle(&corners[0],&corners[1],&corners[2]));
-  triangles.front().neigh(2) = (&triangles.back());
-  triangles.back().neigh(1) = (&triangles.front());
+  __triangles.clear(); // pour des bases saines
+  __corners[0] = Vertex(xmin,ymax,0);
+  __corners[1] = Vertex(xmin,ymin,0);
+  __corners[2] = Vertex(xmax,ymin,0);
+  __corners[3] = Vertex(xmax,ymax,0);
+  __triangles.push_back(ConnectedTriangle(&__corners[0],&__corners[2],&__corners[3]));
+  __triangles.push_back(ConnectedTriangle(&__corners[0],&__corners[1],&__corners[2]));
+  __triangles.front().neigh(2) = (&__triangles.back());
+  __triangles.back().neigh(1) = (&__triangles.front());
 
 #ifdef STEP_WRITE
-  { assert(checkAll()); std::ofstream o("init.mesh"); export_mesh(o); }
+  { assert(__checkAll()); std::ofstream o("init.mesh"); export_mesh(o); }
 #endif /* STEP_WRITE */
 }
 
@@ -130,7 +130,7 @@ bool Triangulation::isInCircle(const Vertex & position, const Triangle & tri) co
 
 #else /* ALTERNATE_INCIRCLE */
 
-bool Triangulation::isInCircle(const Vertex & position, const Triangle & tri) const {
+bool Triangulation::__isInCircle(const Vertex & position, const Triangle & tri) const {
   const double eps = 1e-13;
   // On peut éviter quelques indirections par des variables locales
   /* 9 affectations : 3+3+3*3 (+) et 0+0+3*2 (*) */
@@ -154,7 +154,7 @@ bool Triangulation::isInCircle(const Vertex & position, const Triangle & tri) co
 
 #endif /* ALTERNATE_INCIRCLE */
 
-void Triangulation::permutation(TriangleIndex num_tri1, const unsigned k1) {
+void Triangulation::__permutation(TriangleIndex num_tri1, const unsigned k1) {
     // realise la permutation d'une arête commune a deux triangles.
     // TriangleIndex = pointeur du triangle.
     // k1 = numero du triangle voisin.
@@ -226,7 +226,7 @@ void Triangulation::permutation(TriangleIndex num_tri1, const unsigned k1) {
 }
 
 	
-void Triangulation::elimination_tri(TriangleIndex num_tri) {
+void Triangulation::__elimination_tri(TriangleIndex num_tri) {
   // elimination fu triangle pointe par neigh_index
   for(unsigned k=0;k<3;++k) {
     TriangleIndex neigh = num_tri->neigh(k);
@@ -240,17 +240,17 @@ void Triangulation::elimination_tri(TriangleIndex num_tri) {
     num_tri->neigh(k) = NULL;
   }
   //  num_tri->tag = -1;
-  deleteTriangle(num_tri);
+  __deleteTriangle(num_tri);
 }
 
 
 // recherche du triangle comportant l'element P
-TriangleIndex Triangulation::find_P_in_elt(const Vertex & P) {
+TriangleIndex Triangulation::__find_P_in_elt(const Vertex & P) {
 
 #ifdef DEBUG_FIND
   // Version non optimisée de debug (en cas de trous de maillages supposé convexe)
-  for(Triangles::iterator i = triangles.begin();true;++i) {
-    assert(i != triangles.end());
+  for(Triangles::iterator i = __triangles.begin();true;++i) {
+    assert(i != __triangles.end());
     const Vertex & P1 = (*i)(0);
     const Vertex & P2 = (*i)(1);
     const Vertex & P3 = (*i)(2);
@@ -268,9 +268,9 @@ TriangleIndex Triangulation::find_P_in_elt(const Vertex & P) {
 #else /* DEBUG_FIND */
 
 //   static TriangleIndex lastFind = NULL;
-//   if (lastFind == NULL) lastFind = &*triangles.begin();
+//   if (lastFind == NULL) lastFind = &*__triangles.begin();
   
-  for(TriangleIndex i = &*triangles.begin();;) {
+  for(TriangleIndex i = &*__triangles.begin();;) {
     assert(i != NULL);
 
     const Vertex & P2 = (*i)(1);
@@ -297,27 +297,27 @@ TriangleIndex Triangulation::find_P_in_elt(const Vertex & P) {
 }
 
 
-void Triangulation::insertPoint(Vertex * newPoint, const TriangleIndex & curTriangle) {
+void Triangulation::__insertPoint(Vertex * newPoint, const TriangleIndex & curTriangle) {
   // triangle forcant cette position; évite les problèmes dus à l'éffacement de triangles
-  newTriangle(ConnectedTriangle(&corners[0],&corners[0],&corners[0]));
-  const Triangles::iterator first = --triangles.end(); 
+  __newTriangle(ConnectedTriangle(&__corners[0],&__corners[0],&__corners[0]));
+  const Triangles::iterator first = --__triangles.end(); 
 
   Vertex * last = curTriangle->base()[1];
   for(unsigned i=0;i<3;++i) {
-    if (scanNeigh(curTriangle, i, newPoint, last) ) {
+    if (__scanNeigh(curTriangle, i, newPoint, last) ) {
       // au bord de la bulle
       TriangleIndex tmpNeigh = curTriangle->neigh(i);
-      newTriangle(ConnectedTriangle(last,curTriangle->base()[(i+2)%3],newPoint,NULL,NULL,tmpNeigh));
+      __newTriangle(ConnectedTriangle(last,curTriangle->base()[(i+2)%3],newPoint,NULL,NULL,tmpNeigh));
       if (tmpNeigh != NULL)
-	tmpNeigh->neigh(tmpNeigh->localizeNeigh(curTriangle)) = &triangles.back();
+	tmpNeigh->neigh(tmpNeigh->localizeNeigh(curTriangle)) = &__triangles.back();
       last = curTriangle->base()[(i+2)%3];
     }
   }
-  deleteTriangle(curTriangle);
+  __deleteTriangle(curTriangle);
 
   Triangles::iterator
     LTi = first,
-    LTf = triangles.end(),  
+    LTf = __triangles.end(),  
     LTaux;
   ++LTi;
 
@@ -332,51 +332,51 @@ void Triangulation::insertPoint(Vertex * newPoint, const TriangleIndex & curTria
     LTaux->neigh(1) = &*LTi;
     ++LTi; ++LTaux;
   }
-  triangles.erase(first); // plus utile 
+  __triangles.erase(first); // plus utile 
 }
 
-bool Triangulation::scanNeigh(const TriangleIndex & start,
-			      const unsigned in,
-			      Vertex * newPoint,
-			      Vertex * &last) {
+bool Triangulation::__scanNeigh(const TriangleIndex & start,
+				const unsigned in,
+				Vertex * newPoint,
+				Vertex * &last) {
   // Scan à partir du triangle Start par le voisin in, à la recherche de triangles voisins contenant dans
   // leur cercle circonscrit le point newPoint; si OK met à jour la liste L entre LP1 et LP2
   const TriangleIndex curNeigh = start->neigh(in);
 
-  if (curNeigh != NULL && isInCircle(*newPoint,*curNeigh)) {
+  if (curNeigh != NULL && __isInCircle(*newPoint,*curNeigh)) {
     const unsigned k = curNeigh->localizeNeigh(&*start); // sommet opposé au coté d'entrée
     
-    if (scanNeigh(curNeigh, (k+1)%3, newPoint, last) ) {
+    if (__scanNeigh(curNeigh, (k+1)%3, newPoint, last) ) {
       // au bord de la bulle
       TriangleIndex tmpNeigh = curNeigh->neigh((k+1)%3);
-      newTriangle(ConnectedTriangle(last,curNeigh->base()[k],newPoint,NULL,NULL,tmpNeigh));
+      __newTriangle(ConnectedTriangle(last,curNeigh->base()[k],newPoint,NULL,NULL,tmpNeigh));
       if (tmpNeigh != NULL)
-	tmpNeigh->neigh(tmpNeigh->localizeNeigh(curNeigh)) = &triangles.back();
+	tmpNeigh->neigh(tmpNeigh->localizeNeigh(curNeigh)) = &__triangles.back();
       last = curNeigh->base()[k];
     }
 
     // Idem que précédemment, mais pour pas de boucle, code dupliqué
-    if (scanNeigh(curNeigh, (k+2)%3, newPoint, last)) {
+    if (__scanNeigh(curNeigh, (k+2)%3, newPoint, last)) {
       // au bord de la bulle
       TriangleIndex tmpNeigh = curNeigh->neigh((k+2)%3);
-      newTriangle(ConnectedTriangle(last,curNeigh->base()[(k+1)%3],newPoint,NULL,NULL,tmpNeigh));
+      __newTriangle(ConnectedTriangle(last,curNeigh->base()[(k+1)%3],newPoint,NULL,NULL,tmpNeigh));
       if (tmpNeigh != NULL)
-	tmpNeigh->neigh(tmpNeigh->localizeNeigh(curNeigh)) = &triangles.back();
+	tmpNeigh->neigh(tmpNeigh->localizeNeigh(curNeigh)) = &__triangles.back();
       last = curNeigh->base()[(k+1)%3];
     }
-    deleteTriangle(curNeigh);
+    __deleteTriangle(curNeigh);
     return false;
   }
   return true;
 }
 
-void Triangulation::resetTags() {
-  for(Triangles::iterator i = triangles.begin(); i != triangles.end(); ++i)
+void Triangulation::__resetTags() {
+  for(Triangles::iterator i = __triangles.begin(); i != __triangles.end(); ++i)
     i->tag = 0;
 }
 
 
-bool Triangulation::checkLine(const CurveVertex &L, const bool closed) {
+bool Triangulation::__checkLine(const CurveVertex &L, const bool closed) {
     assert(L.size() > 1);
     assert(closed); // !closed not implemented
     assert(!closed || L.front() == L.back());
@@ -400,7 +400,7 @@ bool Triangulation::checkLine(const CurveVertex &L, const bool closed) {
     EdgeMapping edgeMapping;
     do {
 	edgeMapping.clear();
-	for(Triangles::iterator tr = triangles.begin();tr !=triangles.end(); ++tr) {
+	for(Triangles::iterator tr = __triangles.begin();tr !=__triangles.end(); ++tr) {
 	    for(unsigned j=0; j<3; ++j) {
 		PointIndex p1 = tr->base()[(j+1)%3];
 		PointIndex p2 = tr->base()[(j+2)%3];
@@ -454,7 +454,7 @@ EdgeMapping::iterator e = edgeMapping.begin();
 		if (checkInter(*P1,*P2,*Q1,*Q2)) {
 		    // say() << "Flip edge " << *P1 << " " << *P2 << "\n";
 		    done = true;
-		    permutation(tr0,tr0->localizeNeigh(tr1));
+		    __permutation(tr0,tr0->localizeNeigh(tr1));
 		}
 	    }
 	}
@@ -463,13 +463,13 @@ EdgeMapping::iterator e = edgeMapping.begin();
     return false;
 }
 
-bool Triangulation::colorize(const Points & points) {
+bool Triangulation::__colorize(const Points & points) {
   // les variables pour les différents parcours
   std::stack<TriangleIndex> Stack;
   
   // On parcours les triangles pour propager la couleur de l'extérieur : 1
   // Recherche de l'élément initial : ie un triangle de coin de la box englobante
-  Stack.push(find_P_in_elt(corners[0]));
+  Stack.push(__find_P_in_elt(__corners[0]));
 
   while(!Stack.empty()) {
     TriangleIndex itr = Stack.top(); Stack.pop();
@@ -488,8 +488,8 @@ bool Triangulation::colorize(const Points & points) {
     }
   }
 
-  Triangles::iterator llf = triangles.begin();
-  const Triangles::iterator lle = triangles.end();
+  Triangles::iterator llf = __triangles.begin();
+  const Triangles::iterator lle = __triangles.end();
   while(llf != lle && !((llf->tag & HUMask) && 
 			!(llf->tag & HMask) &&
 			(llf->neigh(0)->tag & HMask ||
@@ -528,8 +528,8 @@ bool Triangulation::colorize(const Points & points) {
   return true;
 }
 
-TriangleIndex Triangulation::findVertex(const Vertex * const p) {
-  for(Triangles::iterator i = triangles.begin(); i != triangles.end(); ++i) {
+TriangleIndex Triangulation::__findVertex(const Vertex * const p) {
+  for(Triangles::iterator i = __triangles.begin(); i != __triangles.end(); ++i) {
     for(unsigned j=0;j<3;++j)
       if (i->base()[j] == p)
 	return &*i;
@@ -544,7 +544,7 @@ bool Triangulation::triangulize(Points & points,
 				const std::vector<CurveVertex> & curves) {
 
     assert(points.size() > 0);
-  _points_ = &points;
+  __points = &points;
   const Vertex & firstPoint = points[0];
 
   PointNumType
@@ -573,19 +573,19 @@ bool Triangulation::triangulize(Points & points,
   //Timer timer(true);
 #endif /* STEP_DETAILS */
   for(unsigned i=0;i<points.size();++i) {
-    assert(checkAll());
-    findInsert(points[i]);
+    assert(__checkAll());
+    __findInsert(points[i]);
   }
 #ifdef STEP_DETAILS
-//  ffout(4) << "Insertion " << points.size() << " points [" << triangles.size() << " triangles] in " << timer.//stop() << "_s" << "\n";
+//  ffout(4) << "Insertion " << points.size() << " points [" << __triangles.size() << " triangles] in " << timer.//stop() << "_s" << "\n";
 #endif /* STEP_DETAILS */
 
 #ifdef STEP_WRITE
-  { assert(checkAll()); std::ofstream o("insert.mesh"); export_mesh(o); }
+  { assert(__checkAll()); std::ofstream o("insert.mesh"); export_mesh(o); }
 #endif /* STEP_WRITE */
 
   // Important car c'est les CheckLine qui marque les cotés frontières dans les triangles
-  resetTags();
+  __resetTags();
 
 #ifdef STEP_DETAILS
   ffout(4) << "Check Enveloppe" << "\n";
@@ -596,7 +596,7 @@ bool Triangulation::triangulize(Points & points,
       assert(checkAll()); std::ofstream o("passe.mesh"); export_mesh(o);
   }
 #else /* STEP_DETAILS */
-  while(checkLine(envVertex,true));
+  while(__checkLine(envVertex,true));
 #endif /* STEP_DETAILS */
 
 //#ifdef STEP_DETAILS
@@ -606,7 +606,7 @@ bool Triangulation::triangulize(Points & points,
 //      ffout(4) << "\tPasse " << ++i << "\n";
 //#else /* STEP_DETAILS */
   for(std::vector<CurveVertex>::const_iterator lf = holes.begin(); lf != holes.end(); ++lf)
-    while(checkLine(*lf,true));
+    while(__checkLine(*lf,true));
 //#endif /* STEP_DETAILS */
 
 #ifdef STEP_DETAILS
@@ -616,44 +616,44 @@ bool Triangulation::triangulize(Points & points,
       ffout(4) << "\tPasse " << ++i << "\n";
 #else /* STEP_DETAILS */
   for(std::vector<CurveVertex>::const_iterator lf = curves.begin(); lf != curves.end(); ++lf)
-    while(checkLine(*lf,false));
+    while(__checkLine(*lf,false));
 #endif /* STEP_DETAILS */
 
 #ifdef STEP_WRITE
-  { assert(checkAll()); std::ofstream o("check.mesh"); export_mesh(o); }
+  { assert(__checkAll()); std::ofstream o("check.mesh"); export_mesh(o); }
 #endif /* STEP_WRITE */
 
 #ifdef STEP_DETAILS
   ffout(4) << "Colorize"  << "\n";
 #endif /* STEP_DETAILS */
-  colorize(points);
+  __colorize(points);
 
 #ifdef STEP_WRITE
-  { assert(checkAll()); std::ofstream o("color.mesh"); export_mesh(o); }
+  { assert(__checkAll()); std::ofstream o("color.mesh"); export_mesh(o); }
 #endif /* STEP_WRITE */
 
   unsigned count_tri = 0;
-  const Triangles::iterator e = triangles.end();
-  for(Triangles::iterator ff,f = triangles.begin(); f != e;) {
+  const Triangles::iterator e = __triangles.end();
+  for(Triangles::iterator ff,f = __triangles.begin(); f != e;) {
     ff = f++;
     if ((ff->tag & HMask) != 2) {
-      elimination_tri(&*ff); 
+      __elimination_tri(&*ff); 
       ++count_tri;
     }
   }
 #ifdef STEP_DETAILS
-  ffout(4) << count_tri << " Triangles Deleted " << triangles.size() << " triangles left" << "\n";
+  ffout(4) << count_tri << " Triangles Deleted " << __triangles.size() << " triangles left" << "\n";
 #endif /* STEP_DETAILS */
 
 #ifdef STEP_WRITE
-  { assert(checkAll()); std::ofstream o("final.mesh"); export_mesh(o); }
+  { assert(__checkAll()); std::ofstream o("final.mesh"); export_mesh(o); }
 #endif /* STEP_WRITE */
 
   return true;
 }
 
 void Triangulation::export_mesh(std::ostream &o) const {
-  const Points & points = *_points_;
+  const Points & points = *__points;
 
   o << "MeshVersionFormatted 1\n"
     "Dimension\n"
@@ -663,7 +663,7 @@ void Triangulation::export_mesh(std::ostream &o) const {
     << "\n";
 
   for(unsigned i=0;i<4;++i)
-    o << corners[i][0] << " " << corners[i][1] << " 1\n";    
+    o << __corners[i][0] << " " << __corners[i][1] << " 1\n";    
   for(Points::const_iterator i = points.begin(); i != points.end(); ++i) {
     o << i->x() << " " << i->y() << " 1\n";
   }
@@ -671,24 +671,24 @@ void Triangulation::export_mesh(std::ostream &o) const {
   class BestRef {
   private:
   public:
-    const Vertex *points, *corners;
+    const Vertex *points, *__corners;
   public:
-//     BestRef(const Points * _points, const Point * _corners) 
+//     BestRef(const Points * _points, const Point * ___corners) 
 //       : points(_points), 
-// 	corners(_corners) { }
+// 	__corners(___corners) { }
     unsigned operator()(const Vertex & p) {
-      const unsigned n = &p-corners;
+      const unsigned n = &p-__corners;
       if (n < 4)
 	return n+1;
       else
 	return &p-points+5;
     }
-  } ref; // (firstPointer(points),firstPointer(corners));
+  } ref; // (firstPointer(points),firstPointer(__corners));
   ref.points = &points[0];
-  ref.corners = corners;
+  ref.__corners = __corners;
 
-  o << "Triangles\n\t" << triangles.size() << "\n";
-  for(Triangles::const_iterator i = triangles.begin(); i != triangles.end(); ++i) {
+  o << "Triangles\n\t" << __triangles.size() << "\n";
+  for(Triangles::const_iterator i = __triangles.begin(); i != __triangles.end(); ++i) {
     o << " " << ref((*i)(0))
       << " " << ref((*i)(1))
       << " " << ref((*i)(2)) << " " << (i->tag & HMask) << "\n";
@@ -696,11 +696,11 @@ void Triangulation::export_mesh(std::ostream &o) const {
 }
 
 
-bool Triangulation::checkAll() {
+bool Triangulation::__checkAll() {
   bool ok = true;
   
   unsigned jj = 0;
-  for(Triangles::iterator i = triangles.begin(); i != triangles.end(); ++i,++jj) {
+  for(Triangles::iterator i = __triangles.begin(); i != __triangles.end(); ++i,++jj) {
     // Check Orientation
     const double S = SDet((*i)(0),(*i)(1),(*i)(2));
     const bool check_point = 

@@ -30,13 +30,15 @@
 #include <FileDescriptor.hpp>
 #include <FieldExpression.hpp>
 
-/*!
-  \class MeshExpression
-
-  This class defines the base class of Mesh expressions.
-
-  \author Stephane Del Pino
+/**
+ * @file   MeshExpression.hpp
+ * @author Stephane Del Pino
+ * @date   Sat Sep  4 20:02:23 2004
+ * 
+ * @brief  Mesh expression management
+ * 
  */
+
 class Mesh;
 class MeshExpression
   : public Expression
@@ -50,6 +52,7 @@ public:
     simplify,
     extract,
     tetrahedrize,
+    tetrahedrizeDomain,
     structured,
     surface,
     undefined,
@@ -76,6 +79,8 @@ public:
 
   virtual ~MeshExpression();
 };
+
+class DomainExpression;
 
 /*!
   \class MeshExpressionStructured
@@ -228,7 +233,7 @@ class MeshExpressionTetrahedrize
 private:
   std::ostream& put(std::ostream& os) const
   {
-    os << "tetrahedriez mesh";
+    os << "tetrahedrize mesh";
     return os;
   }
 
@@ -243,6 +248,41 @@ public:
 
   ~MeshExpressionTetrahedrize();
 };
+
+/**
+ * @class  MeshExpressionTetrahedrizeDomain
+ * @author Stephane Del Pino
+ * @date   Sat Sep  4 20:00:57 2004
+ * 
+ * @brief performs a bad quality mesh generation of the domain to
+ * remove visualization artifacts. Not to be used for computation.
+ * 
+ */
+
+class MeshExpressionTetrahedrizeDomain
+  : public MeshExpression
+{
+private:
+  std::ostream& put(std::ostream& os) const
+  {
+    os << "tetrahedrize domain mesh";
+    return os;
+  }
+
+  ReferenceCounting<MeshExpression> __inputMesh;
+  ReferenceCounting<DomainExpression> __domain;
+
+public:
+  void execute();
+
+  MeshExpressionTetrahedrizeDomain(ReferenceCounting<MeshExpression> m,
+				   ReferenceCounting<DomainExpression> d);
+
+  MeshExpressionTetrahedrizeDomain(const MeshExpressionTetrahedrizeDomain& m);
+
+  ~MeshExpressionTetrahedrizeDomain();
+};
+
 
 class MeshExpressionUndefined
   : public MeshExpression
@@ -288,10 +328,10 @@ private:
   void __transform(const Mesh& m);
 
   // Associates new cell to __inputMesh's one
-  template <typename ElementsGeometry, typename TypeOfMesh>
-  ElementsGeometry __getElement(const TypeOfMesh& M,
-				VerticesSet& V,
-				size_t numberOfCell);
+  template <typename CellType, typename TypeOfMesh>
+  CellType __getCell(const TypeOfMesh& M,
+		     VerticesSet& V,
+		     size_t numberOfCell);
 public:
 
   void execute();

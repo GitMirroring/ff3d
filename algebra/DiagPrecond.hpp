@@ -47,11 +47,27 @@ private:
 public:
 
   //! Initializes the DiagPrecond.
-  void Init();
+  void Init()
+  {
+    Vector<real_t> diagonal(A.size());
+    A.getDiagonal(diagonal);
+    for (size_t i=0; i<A.size(); ++i) {
+      if (diagonal[i] != 0)
+	P[i] = 1./diagonal[i];
+      else
+      P[i] = 1.;
+    }
+  }
 
   //! Computes \f$ z = P^{-1} r \f$.
   void Computes(const Vector<real_t>& r ,
-		Vector<real_t>& z) const;
+		Vector<real_t>& z) const
+  {
+    assert ((P.size() == r.size())&&(P.size() == z.size()));
+    for (size_t i=0; i<P.size(); ++i) {
+    z[i] = P[i]*r[i];
+    }
+  }
 
   //! Copy constructor.
   DiagPrecond(const DiagPrecond& D)
@@ -78,29 +94,6 @@ public:
     ;
   }
 };
-
-//! Computes \f$ z = P^{-1} r \f$.
-void DiagPrecond::Computes(const Vector<real_t>& r ,
-			   Vector<real_t>& z) const
-{
-  assert ((P.size() == r.size())&&(P.size() == z.size()));
-  for (size_t i=0; i<P.size(); ++i) {
-    z[i] = P[i]*r[i];
-  }
-}
-
-//! Initializes the DiagPrecond.
-void DiagPrecond::Init()
-{
-  Vector<real_t> diagonal(A.size());
-  A.getDiagonal(diagonal);
-  for (size_t i=0; i<A.size(); ++i) {
-    if (diagonal[i] != 0)
-      P[i] = 1./diagonal[i];
-    else
-      P[i] = 1.;
-  }
-}
 
 #endif // _DIAGPRECOND_HPP_
 

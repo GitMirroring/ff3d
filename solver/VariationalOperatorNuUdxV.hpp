@@ -22,6 +22,7 @@
 
 #include <VariationalBilinearOperator.hpp>
 #include <UserFunction.hpp>
+
 /**
  * @file   VariationalOperatorNuUdxV.hpp
  * @author Stephane Del Pino
@@ -31,7 +32,6 @@
  * 
  * 
  */
-
 class VariationalNuUdxVOperator
   : public VariationalBilinearOperator
 {

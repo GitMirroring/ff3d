@@ -39,12 +39,15 @@ EXTRA_DIST=Makefile.dist ff3d.lsm.in ff3d.spec.in checkopt.def # ff3d.1  manpage
 #  following and add `chk' to the EXTRA_DIST list
 #TESTS=chk
 
+if LIBOPTS
 ff3d.1: checkopt.def
 	-autogen -T agman1.tpl --base-name=ff3d  checkopt.def
 
 ff3d.info: checkopt.def
 	-autogen -T aginfo.tpl --base-name=ff3d-opts  checkopt.def
 	-makeinfo --no-split --force  $(srcdir)/ff3d.texinfo
+endif
+
 
 info_TEXINFOS = ff3d.texinfo
 #ff3d_TEXINFOS = ff3d-opts.texi

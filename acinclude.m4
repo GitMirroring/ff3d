@@ -3,13 +3,43 @@ dnl	$Id$
 
 AC_DEFUN(AC_CHECK_LIBOPTS,
 [
+  AC_ARG_ENABLE(
+  libopts,
+  AC_HELP_STRING([--enable-libopts],[uses autogen as a command line parser]),
+  [ ac_libopts=$enableval ],
+  [ ac_libopts="auto"])
   AH_TEMPLATE(HAVE_LIBOPTS,
    [Defined to 1 if the autogen is used to parse command line options])
   AC_CHECK_LIB([opts], [optionRestore],have_libopts=true,have_libopts=false)
-  AM_CONDITIONAL(LIBOPTS,test x$have_libopts = xtrue)
+  AM_CONDITIONAL(LIBOPTS,test x$have_libopts = xtrue -a x$ac_libopts != xno)
+
   if test x$have_libopts = xtrue
   then
-    AC_DEFINE(HAVE_LIBOPTS)
+	case $ac_libopts in
+	("yes"|"auto")
+	    AC_DEFINE(HAVE_LIBOPTS)
+	    AC_MSG_RESULT(yes)
+	  ;;
+	"no")
+	    AC_MSG_RESULT(yes (but not activated as it was request))
+	  ;;
+	  *)
+	    AC_MSG_ERROR(acinclude error! Should not reach that case.)
+          ;;
+	esac
+  else
+	case $ac_libopts in
+	"yes")
+	    AC_MSG_RESULT(no)
+	    AC_MSG_ERROR(You requiered vtk which is not present on your system!)
+	  ;;
+	("auto"|"no")
+	    AC_MSG_RESULT(no)
+	  ;;
+	  *)
+	    AC_MSG_ERROR(acinclude error! Should not reach that case.)
+          ;;
+	esac
   fi
 ])
 

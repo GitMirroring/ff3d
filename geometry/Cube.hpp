@@ -80,7 +80,7 @@ public:
 };
 
 //! Returns true if the point \a p is inside the Cube.
-inline bool Cube::inShape(const TinyVector<3>& p) const
+inline bool Cube::inShape(const TinyVector<3, real_t>& p) const
 {
   return ((p[0] <= __higher.x()) and
 	  (p[1] <= __higher.y()) and

@@ -98,7 +98,7 @@ public:
 };
 
 //! Returns true if the point \a p is inside the Cylinder.
-inline bool Cylinder::inShape(const TinyVector<3>& v) const
+inline bool Cylinder::inShape(const TinyVector<3, real_t>& v) const
 {
   TinyVector<3, real_t> x = v-__center;
 

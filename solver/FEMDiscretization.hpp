@@ -64,10 +64,10 @@ private:
   typedef GivenMeshType MeshType;
 
   /// The geometry of finite elements
-  typedef typename MeshType::ElementGeometry ElementGeometry;
+  typedef typename MeshType::CellType CellType;
 
   /// The finite element
-  typedef typename FiniteElementTraits<ElementGeometry>::Type FiniteElement;
+  typedef typename FiniteElementTraits<CellType>::Type FiniteElement;
 
   /// Elementary matrices type
   typedef typename FiniteElement::ElementaryMatrix ElementaryMatrixType;
@@ -76,10 +76,10 @@ private:
   typedef typename FiniteElement::ElementaryVector ElementaryVectorType;
 
   /// type of transformation from reference element
-  typedef typename FiniteElementTraits<ElementGeometry>::Transformation ConformTransformation;
+  typedef typename FiniteElementTraits<CellType>::Transformation ConformTransformation;
 
   /// Associated jacobian
-  typedef typename FiniteElementTraits<ElementGeometry>::JacobianTransformation JacobianTransformation;
+  typedef typename FiniteElementTraits<CellType>::JacobianTransformation JacobianTransformation;
 
 public:
   /** 
@@ -101,7 +101,7 @@ public:
 
       for(typename MeshType::const_iterator icell(this->__mesh);
 	  not(icell.end()); ++icell) {
-	const ElementGeometry& K = *icell;
+	const CellType& K = *icell;
 
 	size_t indices[FiniteElement::numberOfDegreesOfFreedom];
 	for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
@@ -167,7 +167,7 @@ public:
 
     for(typename MeshType::const_iterator icell(this->__mesh);
 	not(icell.end()); ++icell) {
-      const ElementGeometry& K = *icell;
+      const CellType& K = *icell;
 
       ConformTransformation T(K);
       JacobianTransformation J(T);
@@ -216,7 +216,7 @@ public:
 
     for(typename MeshType::const_iterator icell(this->__mesh);
 	not(icell.end()); ++icell) {
-      const ElementGeometry& K = *icell;
+      const CellType& K = *icell;
 
       ConformTransformation T(K);
       JacobianTransformation J(T);
@@ -270,7 +270,7 @@ public:
 
       for(typename MeshType::const_iterator icell(this->__mesh);
 	  not(icell.end()); ++icell) {
-	const ElementGeometry& K = *icell;
+	const CellType& K = *icell;
 	eVect = 0;
 	ConformTransformation T(K);
 	JacobianTransformation J(T);
@@ -316,7 +316,7 @@ public:
 
 	  for(typename MeshType::const_iterator icell(this->__mesh);
 	      not(icell.end()); ++icell) {
-	    const ElementGeometry& K = *icell;
+	    const CellType& K = *icell;
 	    eVect = 0;
 	    ConformTransformation T(K);
 	    JacobianTransformation J(T);
@@ -366,7 +366,7 @@ public:
 
 	  for (typename MeshType::const_iterator icell(this->__mesh);
 	       not(icell.end()); ++icell) {
-	    const ElementGeometry& K = *icell;
+	    const CellType& K = *icell;
 
 	    TinyVector<FiniteElement::numberOfDegreesOfFreedom, int> index;
 	    TinyVector<FiniteElement::numberOfDegreesOfFreedom, TinyVector<3> > quadrature;
@@ -445,7 +445,7 @@ public:
 /**
  * This is specialisation in the particular case of Cartesian grids.
  * It is an important specialization since the elementary matrices are
- * computed \bf once for all!
+ * computed \b once for all!
  */
 template <>
 class FEMDiscretization<Structured3DMesh>
@@ -456,10 +456,10 @@ public:
   typedef Structured3DMesh MeshType;
 
   /// The geometry of finite elements
-  typedef MeshType::ElementGeometry ElementGeometry;
+  typedef MeshType::CellType CellType;
 
   /// The finite element
-  typedef FiniteElementTraits<ElementGeometry>::Type FiniteElement; /**< The finite element */
+  typedef FiniteElementTraits<CellType>::Type FiniteElement; /**< The finite element */
 
   /// Elementary matrices type
   typedef FiniteElement::ElementaryMatrix ElementaryMatrixType;
@@ -468,10 +468,10 @@ public:
   typedef FiniteElement::ElementaryVector ElementaryVectorType;
 
   /// type of transformation from reference element
-  typedef FiniteElementTraits<ElementGeometry>::Transformation ConformTransformation;
+  typedef FiniteElementTraits<CellType>::Transformation ConformTransformation;
 
   /// Associated jacobian
-  typedef FiniteElementTraits<ElementGeometry>::JacobianTransformation JacobianTransformation;
+  typedef FiniteElementTraits<CellType>::JacobianTransformation JacobianTransformation;
 
 public:
   /** 
@@ -498,7 +498,7 @@ public:
 
 	for(MeshType::const_iterator icell(__mesh);
 	    not(icell.end()); ++icell) {
-	  const ElementGeometry& K = *icell;
+	  const CellType& K = *icell;
 	  ConformTransformation T(K);
 	  TinyVector<3> massCenter;
 	  T.value(FiniteElement::massCenter(), massCenter);
@@ -566,7 +566,7 @@ public:
 
     for(MeshType::const_iterator icell(__mesh);
 	not(icell.end()); ++icell) {
-      const ElementGeometry& K = *icell;
+      const CellType& K = *icell;
       ConformTransformation T(K);
 
       size_t indices[FiniteElement::numberOfDegreesOfFreedom];
@@ -614,7 +614,7 @@ public:
 
     for(MeshType::const_iterator icell(__mesh);
 	not(icell.end()); ++icell) {
-      const ElementGeometry& K = *icell;
+      const CellType& K = *icell;
       ConformTransformation T(K);
 
       size_t indices[FiniteElement::numberOfDegreesOfFreedom];
@@ -662,7 +662,7 @@ public:
 
       for(MeshType::const_iterator icell(__mesh);
 	    not(icell.end()); ++icell) {
-	const ElementGeometry& K = *icell;
+	const CellType& K = *icell;
 	eVect = 0;
 	ConformTransformation T(K);
 	JacobianTransformation J(T);
@@ -709,7 +709,7 @@ public:
 
 	  for(MeshType::const_iterator icell(__mesh);
 	      not(icell.end()); ++icell) {
-	    const ElementGeometry& K = *icell;
+	    const CellType& K = *icell;
 	    eVect = 0;
 	    ConformTransformation T(K);
 	    JacobianTransformation J(T);
@@ -759,7 +759,7 @@ public:
 
 	  for(MeshType::const_iterator icell(__mesh);
 	      not(icell.end()); ++icell) {
-	    const ElementGeometry& K = *icell;
+	    const CellType& K = *icell;
 
 	    TinyVector<FiniteElement::numberOfDegreesOfFreedom, int> index;
 	    TinyVector<FiniteElement::numberOfDegreesOfFreedom, TinyVector<3> > quadrature;

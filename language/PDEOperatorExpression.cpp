@@ -90,9 +90,9 @@ void PDEScalarOperatorExpressionDivMuGrad::execute()
 
 void PDEScalarOperatorExpressionOrderZero::execute()
 {
-  (*__alpha).execute();
+  (*__Alpha).execute();
   ReferenceCounting<UserFunction> alpha
-    = new UserFunctionLanguage(__alpha);
+    = new UserFunctionLanguage(__Alpha);
   __pdeOperator = new MassOperator(alpha);
 }
 

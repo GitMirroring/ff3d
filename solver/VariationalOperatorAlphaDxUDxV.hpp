@@ -36,20 +36,20 @@ class VariationalAlphaDxUDxVOperator
   : public VariationalBilinearOperator
 {
 private:
-  ReferenceCounting<UserFunction> __alpha; /**< \f$\alpha\f$ */
+  ReferenceCounting<UserFunction> __Alpha; /**< \f$\alpha\f$ */
 
   const size_t __i;		/**< \f$ i \f$ in \f$\partial_{x_i}\f$ */
   const size_t __j;		/**< \f$ j \f$ in \f$\partial_{x_j}\f$ */
 public:
   /** 
-   * Access to *__alpha
+   * Access to *__Alpha
    * 
    * 
-   * @return *__alpha
+   * @return *__Alpha
    */
   const UserFunction& alpha() const
   {
-    return *__alpha;
+    return *__Alpha;
   }
 
   /** 
@@ -91,7 +91,7 @@ public:
 				 const size_t& j)
     : VariationalBilinearOperator(VariationalBilinearOperator::alphaDxUDxV,
 				  unknownNumber, testFunctionNumber),
-      __alpha(alpha),
+      __Alpha(alpha),
       __i(i),
       __j(j)
   {
@@ -109,7 +109,7 @@ public:
   operator * (ConstReferenceCounting<UserFunction> u) const
   {
     VariationalAlphaDxUDxVOperator* newOperator = new VariationalAlphaDxUDxVOperator(*this);
-    (*newOperator).__alpha = new MulUserFunction(__alpha, u);
+    (*newOperator).__Alpha = new MulUserFunction(__Alpha, u);
     return newOperator;
   }
 
@@ -121,7 +121,7 @@ public:
    */
   VariationalAlphaDxUDxVOperator(const VariationalAlphaDxUDxVOperator& V)
     : VariationalBilinearOperator(V),
-      __alpha(V.__alpha),
+      __Alpha(V.__Alpha),
       __i(V.__i),
       __j(V.__j)
   {

@@ -111,7 +111,7 @@ public:
       dt0 = dt1;
       X0 += X1;
 
-      if(!__mesh.inside(X0)) {
+      if(not(__mesh.inside(X0))) {
 	// Going outside of the mesh.
 	// implements dirichlet boundary conditions.
 	X0[0] = (X0[0]>__mesh.shape().a(0)) ? X0[0] : __mesh.shape().a(0);
@@ -154,7 +154,6 @@ public:
   {
     ;
   }
-
 
   ~Convection()
   {
@@ -200,7 +199,7 @@ public:
     if (t.end()) return 0; // we are outside the mesh
 
     TinyVector<3, real_t> X0 = X;
-    const Connectivity<Tetrahedron>& connectivity = __mesh.connectivity();
+    const Connectivity<MeshOfTetrahedra>& connectivity = __mesh.connectivity();
     real_t dt0 = __deltaT;
     do {
       TinyVector<3, real_t> X1;
@@ -240,7 +239,7 @@ public:
 	  T.getBarycentricCoordinates(X0, lambda0);
 	}
 
-	t = connectivity(t.number())[outGoingFace];
+	t = connectivity.cells(*t)[outGoingFace];
 	if (t.end()) { dt0=0; } // takes the value on the border when going outside
       }
     } while (dt0>0);

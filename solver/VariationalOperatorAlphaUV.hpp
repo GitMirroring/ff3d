@@ -27,18 +27,18 @@ class VariationalAlphaUVOperator
   : public VariationalBilinearOperator
 {
 private:
-  ReferenceCounting<UserFunction> __alpha; /**< Mass term \f$\alpha\f$ */
+  ReferenceCounting<UserFunction> __Alpha; /**< Mass term \f$\alpha\f$ */
 
 public:
 
   /** 
    * Access to \f$\alpha\f$
    * 
-   * @return *__alpha
+   * @return *__Alpha
    */
   const UserFunction& alpha() const
   {
-    return *__alpha;
+    return *__Alpha;
   }
 
   /** 
@@ -52,7 +52,7 @@ public:
   operator * (ConstReferenceCounting<UserFunction> u) const
   {
     VariationalAlphaUVOperator* newOperator = new VariationalAlphaUVOperator(*this);
-    (*newOperator).__alpha = new MulUserFunction(__alpha, u);
+    (*newOperator).__Alpha = new MulUserFunction(__Alpha, u);
     return newOperator;
   }
 
@@ -70,7 +70,7 @@ public:
 			     ReferenceCounting<UserFunction> alpha)
     : VariationalBilinearOperator(VariationalBilinearOperator::alphaUV,
 				  unknownNumber, testFunctionNumber),
-      __alpha(alpha)
+      __Alpha(alpha)
   {
     ;
   }
@@ -83,7 +83,7 @@ public:
    */
   VariationalAlphaUVOperator(const VariationalAlphaUVOperator& V)
     : VariationalBilinearOperator(V),
-      __alpha(V.__alpha)
+      __Alpha(V.__Alpha)
   {
     ;
   }

@@ -15,4 +15,6 @@ parse.pov.cc
 parse.pov.h
 parse.pov.output
 parse.pov.yy.output
+semantic.cache
 y.output
+ylwrap

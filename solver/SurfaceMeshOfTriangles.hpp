@@ -25,12 +25,13 @@
 
 #include <SurfaceMesh.hpp>
 
+#include <Connectivity.hpp>
+
 #include <sstream>
 #include <fstream>
 
 /**
  * @file   SurfaceMeshOfTriangles.hpp
- * @class  SurfaceMeshOfTriangles
  * @author Stephane Del Pino
  * @date   Sun Jun  9 14:31:05 2002
  * 
@@ -43,7 +44,7 @@ class SurfaceMeshOfTriangles
   : public SurfaceMesh
 {
 public:
-  typedef Triangle ElementGeometry;
+  typedef Triangle CellType;
 
   typedef struct {} BorderMeshType; /**< BorderMeshType is not defined  */
 
@@ -53,7 +54,44 @@ public:
 private:
   ReferenceCounting<Vector<Triangle> > __cells;	/**< The set of cells */
 
+  Connectivity<SurfaceMeshOfTriangles> __connectivity; /**< Connectivity */
+
 public:
+
+  /** 
+   * Read only access to the mesh connectivity
+   * 
+   * @return the connectivity
+   */
+  const Connectivity<SurfaceMeshOfTriangles>& connectivity() const
+  {
+    return __connectivity;
+  }
+
+  /** 
+   * Access to the mesh connectivity
+   * 
+   * @return the connectivity
+   */
+  Connectivity<SurfaceMeshOfTriangles>& connectivity()
+  {
+    return __connectivity;
+  }
+
+  //! Returns \p true if the point \a p is inside the mesh.
+  inline bool inside(const real_t& x, const real_t& y, const real_t& z) const
+  {
+    fferr(0) << "Trying to find 3d point on a surface mesh\n";
+    std::exit(1);
+    return true;
+  }
+
+  //! Returns \p true if the point \a p is inside the mesh.
+  inline bool inside(const TinyVector<3>& p) const
+  {
+    return this->inside(p[0], p[1], p[2]);
+  }  
+
   void computesFictitiousCells() const
   {
     this->__computesFictitiousCells<Triangle>(*__cells);
@@ -142,7 +180,8 @@ public:
 
   SurfaceMeshOfTriangles(const size_t theNumberOfCells)
     : SurfaceMesh(Mesh::surfaceMeshTriangles),
-      __cells(new Vector<Triangle>(theNumberOfCells))
+      __cells(new Vector<Triangle>(theNumberOfCells)),
+      __connectivity(*this)
   {
     ;
   }
@@ -151,7 +190,8 @@ public:
 			 ReferenceCounting<Vector<Triangle> > triangles)
     : SurfaceMesh(Mesh::surfaceMeshTriangles,
 		  vertices),
-      __cells(triangles)
+      __cells(triangles),
+      __connectivity(*this)
   {
     ;
   }
@@ -161,7 +201,8 @@ public:
    * 
    */
   SurfaceMeshOfTriangles()
-    : SurfaceMesh(Mesh::surfaceMeshTriangles)
+    : SurfaceMesh(Mesh::surfaceMeshTriangles),
+      __connectivity(*this)
   {
     ;
   }

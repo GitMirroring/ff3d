@@ -122,7 +122,7 @@ real_t FunctionExpressionFEM::__evaluate(const real_t& x,
     return 0;
   }
 
-  typedef typename MeshType::ElementGeometry CellType;
+  typedef typename MeshType::CellType CellType;
   typedef typename FiniteElementTraits<CellType>::Transformation TransformationType;
   typedef typename FiniteElementTraits<CellType>::Type FEMType;
 
@@ -194,7 +194,7 @@ __dx(const double& x,
     return 0;
   }
 
-  typedef typename MeshType::ElementGeometry CellType;
+  typedef typename MeshType::CellType CellType;
   typedef typename FiniteElementTraits<CellType>::Transformation TransformationType;
   typedef typename FiniteElementTraits<CellType>::Type FEMType;
 
@@ -280,7 +280,7 @@ __dx<Structured3DMesh>(const double& x,
     return 0;
   }
 
-  typedef Structured3DMesh::ElementGeometry CellType;
+  typedef Structured3DMesh::CellType CellType;
   typedef FiniteElementTraits<CellType>::Transformation TransformationType;
   typedef FiniteElementTraits<CellType>::Type FEMType;
 
@@ -916,7 +916,7 @@ std::ostream&
 FunctionExpressionMeshCharacteristic::
 put(std::ostream& os) const
 {
-  os << "one(" << *__mesh <<')';
+  os << "one(" << *__meshExpression <<')';
   return os;
 }
 
@@ -926,18 +926,18 @@ value(const real_t& x,
       const real_t& y,
       const real_t& z) const
 {
-  return (*__structMesh).inside(x,y,z);
+  return (*__mesh).inside(x,y,z);
 }
 
 void
 FunctionExpressionMeshCharacteristic::
 execute()
 {
-  (*__mesh).execute();
-  if ((*(*__mesh).mesh()).type() == Mesh::cartesianHexahedraMesh) {
-    __structMesh = & dynamic_cast<Structured3DMesh&>(*(*__mesh).mesh());
+  (*__meshExpression).execute();
+  if ((*(*__meshExpression).mesh()).family() == Mesh::volume) {
+    __mesh = &(*(*__meshExpression).mesh());
   } else {
-    fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
+    fferr(2) << "Cannot get characteristic function of none volume meshes\n";
     std::exit(1);
   }
 }
@@ -945,7 +945,7 @@ execute()
 FunctionExpressionMeshCharacteristic::
 FunctionExpressionMeshCharacteristic(ReferenceCounting<MeshExpression> ref)
   : FunctionExpression(FunctionExpression::meshCharacteristic),
-    __mesh(ref)
+    __meshExpression(ref)
 {
   ;
 }
@@ -953,8 +953,8 @@ FunctionExpressionMeshCharacteristic(ReferenceCounting<MeshExpression> ref)
 FunctionExpressionMeshCharacteristic::
 FunctionExpressionMeshCharacteristic(const FunctionExpressionMeshCharacteristic& re)
   : FunctionExpression(re),
-    __structMesh(re.__structMesh),
-    __mesh(re.__mesh)
+    __mesh(re.__mesh),
+    __meshExpression(re.__meshExpression)
 {
   ;
 }
@@ -1000,22 +1000,62 @@ void FunctionExpressionRead::execute()
     std::exit(1);
   }
 
-  Structured3DMesh& M = dynamic_cast<Structured3DMesh&>(*(*__mesh).mesh());
+  switch ((*__fileDescriptor).type()) {
+  case FileDescriptor::dataExplorer: {
+    const Mesh& M = (*(*__mesh).mesh());
 
-  size_t numberOfVertices =  M.numberOfVertices();
+    const size_t numberOfVertices =  M.numberOfVertices();
+    
+    ReferenceCounting<Vector<real_t> > v
+      = new Vector<real_t>(numberOfVertices);
 
-  ReferenceCounting<Vector<real_t> > v
-    = new Vector<real_t>(numberOfVertices);
-
-  for (size_t i=0; i<numberOfVertices; ++i) {
-    fin >> (*v)[i];
+    for (size_t i=0; i<numberOfVertices; ++i) {
+      fin >> (*v)[i];
+    }
+    if (fin.bad()) {
+      fferr(0) << "Cannot read all datas in file '" << filename << "'\n'";
+      std::exit(1);
+    }
+    __femFunction = new FunctionExpressionFEM(__mesh);
+    (*__femFunction).setValue(v);
+    break;
   }
-  if (fin.bad()) {
-    fferr(0) << "Cannot read all datas in file '" << filename << "'\n'";
+  case FileDescriptor::medit: {
+    size_t a, b, c, numberOfVertices;
+    fin >> a >> b >> numberOfVertices >> c;
+    const Mesh& M = (*(*__mesh).mesh());
+
+    if ((a!=3)or(b!=1)or(c!=2)) {
+      fferr(0) << "Unknown file descriptor while readinf file '"
+	       << filename << "'\n'";
+      std::exit(1);
+    }
+
+    if (numberOfVertices != M.numberOfVertices()) {
+      fferr(0) << "Number of vertices does not match mesh while reading '"
+	       << filename << "'\n'";
+      std::exit(1);
+    }
+
+    ReferenceCounting<Vector<real_t> > v
+      = new Vector<real_t>(numberOfVertices);
+
+    for (size_t i=0; i<numberOfVertices; ++i) {
+      fin >> (*v)[i];
+    }
+    if (fin.bad()) {
+      fferr(0) << "Cannot read all datas in file '" << filename << "'\n'";
+      std::exit(1);
+    }
+    __femFunction = new FunctionExpressionFEM(__mesh);
+    (*__femFunction).setValue(v);
+    break;
+  }
+  default: {
+    fferr(0) << "Reading this file type is not implemented '" << filename << "'\n'";
     std::exit(1);
   }
-  __femFunction = new FunctionExpressionFEM(__mesh);
-  (*__femFunction).setValue(v);
+  }
 }
 
 FunctionExpressionRead::

@@ -145,7 +145,7 @@ public:
   /** 
    * Access to the ith Vertex of the Cell.
    * 
-   * @param the local number of the vertex
+   * @param i the local number of the vertex
    * 
    * @return a reference to a the vertex
    */
@@ -158,7 +158,7 @@ public:
   /** 
    * Read-only access to the ith Vertex of the Cell.
    * 
-   * @param the local number of the vertex
+   * @param i the local number of the vertex
    * 
    * @return a const reference to a the vertex
    */

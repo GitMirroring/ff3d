@@ -157,7 +157,6 @@ public:
    * @param V1 second vertex
    * @param V2 third vertex
    * @param V3 fourth vertex
-   * @param a3Dcell a pointer to the 3D cell that contains this quadrangle as a face
    * @param reference the reference of this quadrangle (default is 0)
    *
    */
@@ -190,19 +189,18 @@ public:
   /** 
    * Copy Constructor
    * 
-   * @param sq 
+   * @param q the quadrangle to copy
    * 
    */
-  Quadrangle(const Quadrangle& sq)
-    : Cell(sq),
-      __3Dcell(sq.__3Dcell)
+  Quadrangle(const Quadrangle& q)
+    : Cell(q),
+      __3Dcell(q.__3Dcell)
   {
     ;
   }
 
   /** 
    * Destructor
-   * 
    * 
    */
   ~Quadrangle()

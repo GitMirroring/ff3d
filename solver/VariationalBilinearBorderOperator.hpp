@@ -24,7 +24,6 @@
 
 /**
  * @file   VariationalBilinearBorderOperator.hpp
- * @class  VariationalBilinearBorderOperator
  * @author Stephane Del Pino
  * @date   Thu May 30 18:25:38 2002
  * 

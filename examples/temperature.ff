@@ -19,8 +19,7 @@
 
 //  $Id$
 
-// A real-world test case inspired from Stephane Del Pino's PhD Thesis,
-// paragraph 4.1.1. We solve for the temperature gradient between two
+// We solve for the temperature gradient between two
 // objects.
 
 vector n = (20,20,20);

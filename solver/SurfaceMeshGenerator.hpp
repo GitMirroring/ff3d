@@ -36,6 +36,16 @@ class SurfaceMeshOfQuadrangles;
 #include <Shape.hpp>
 
 #include <set>
+/**
+ * @file   SurfaceMeshGenerator.hpp
+ * @author Stephane Del Pino
+ * @date   Mon May 17 19:08:28 2004
+ * 
+ * @brief  A surface mesh generator
+ * 
+ * This surface mesh generator builts Surface meshes based on a
+ * POV-Ray description using Marching Tetrahedra-like technics.
+ */
 
 class SurfaceMeshGenerator
 {

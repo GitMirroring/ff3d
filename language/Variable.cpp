@@ -27,7 +27,6 @@
 #include <MeshExpression.hpp>
 #include <SceneExpression.hpp>
 #include <DomainExpression.hpp>
-#include <UnknownExpression.hpp>
 
 const ReferenceCounting<RealExpression>
 RealVariable::expression() const

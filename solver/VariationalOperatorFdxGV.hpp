@@ -79,7 +79,7 @@ public:
    * @param testFunctionNumber the test function number
    * @param f the given \f$ f \f$ function
    * @param g the given \f$ g \f$ function
-   * @param i the index in \int f \partial_{x_i} g \f$
+   * @param i the index in \f$ \int f \partial_{x_i} g \f$
    * 
    */
   VariationalOperatorFdxGV(const size_t testFunctionNumber,

@@ -35,7 +35,7 @@
  * @author Stephane Del Pino
  * @date   Tue Dec 23 18:39:59 2003
  * 
- * @brief  managementof tetrahedra meshes
+ * @brief  management of tetrahedra meshes
  * 
  */
 
@@ -43,7 +43,7 @@ class MeshOfTetrahedra
   : public Mesh
 {
 public:
-  typedef Tetrahedron ElementGeometry;
+  typedef Tetrahedron CellType;
   typedef MeshOfTetrahedra Transformed;
 
   typedef SurfaceMeshOfTriangles BorderMeshType;
@@ -55,14 +55,15 @@ private:
 
   ReferenceCounting<Vector<Tetrahedron> > __cells; /**< Cells list */
 
-  ReferenceCounting<Connectivity<Tetrahedron> > __connectivity; /**< Connectivity */
-
   ReferenceCounting<Octree<size_t> > __octree; /**< Octree refering to the cells */
 
   TinyVector<3,real_t> __a;	/**< bounding box lower  corner */
   TinyVector<3,real_t> __b;	/**< bounding box higher corner */
 
   ReferenceCounting<BorderMeshType> __surfaceMesh; /**< The various border lists*/
+
+  Connectivity<MeshOfTetrahedra> __connectivity; /**< Connectivity */
+
   /** 
    * Forbids copy contructor
    * 
@@ -70,13 +71,22 @@ private:
    * 
    */
 
-  MeshOfTetrahedra(const MeshOfTetrahedra& m)
-    : Mesh(Mesh::tetrahedraMesh,0)
-  {
-    ;
-  }
+  MeshOfTetrahedra(const MeshOfTetrahedra& m);
 
 public:
+  //! Returns \p true if the point \a p is inside the mesh.
+  inline bool inside(const real_t& x, const real_t& y, const real_t& z) const
+  {
+    return not(this->find(x, y, z).end());
+
+  }
+
+  //! Returns \p true if the point \a p is inside the mesh.
+  inline bool inside(const TinyVector<3>& p) const
+  {
+    return this->inside(p[0], p[1], p[2]);
+  }
+
   inline bool hasSurfaceMesh() const
   {
     return (__surfaceMesh != 0);
@@ -162,16 +172,30 @@ public:
    * 
    * @return the connectivity
    */
-  const Connectivity<Tetrahedron>& connectivity() const
+  const Connectivity<MeshOfTetrahedra>& connectivity() const
   {
-    return *__connectivity;
+    return __connectivity;
   }
 
-  MeshOfTetrahedra(const size_t numberOfVertices,
-		   const size_t numberOfCells)
+  /** 
+   * Access to the mesh connectivity
+   * 
+   * @return the connectivity
+   */
+  Connectivity<MeshOfTetrahedra>& connectivity()
+  {
+    return __connectivity;
+  }
+
+  MeshOfTetrahedra(const size_t& numberOfVertices,
+		   const size_t& numberOfCells,
+		   const size_t& numberOfEdges = 0)
     : Mesh(Mesh::tetrahedraMesh,
-	   numberOfVertices), 
-      __cells(new Vector<Tetrahedron>(numberOfCells))
+	   Mesh::volume,
+	   numberOfVertices,
+	   numberOfEdges), 
+      __cells(new Vector<Tetrahedron>(numberOfCells)),
+      __connectivity(*this)
   {
     ;
   }
@@ -183,16 +207,25 @@ public:
    * @param vertices given vertices
    * @param tetrahedra given tetrahedra
    * @param triangles a surface mesh
+   * @param edges the set of edges
+   * @param builtLocalizations tells to built or not the localization tools (octree, element to element connectivity,...)
    */
   MeshOfTetrahedra(ReferenceCounting<VerticesSet> vertices,
 		   ReferenceCounting<Vector<Tetrahedron> > tetrahedra,
-		   ReferenceCounting<BorderMeshType> triangles = 0)
+		   ReferenceCounting<BorderMeshType> triangles = 0,
+		   ReferenceCounting<EdgesSet> edges = new EdgesSet(0),
+		   const bool builtLocalizations = true)
     : Mesh(Mesh::tetrahedraMesh,
-	   vertices),
+	   Mesh::volume,
+	   vertices,
+	   edges),
       __cells(tetrahedra),
-      __surfaceMesh(triangles)
+      __surfaceMesh(triangles),
+      __connectivity(*this)
   {
-    this->buildLocalizationTools();
+    if (builtLocalizations) {
+      this->buildLocalizationTools();
+    }
   }
 
   ~MeshOfTetrahedra()

@@ -20,14 +20,16 @@
 #ifndef BOUNDARYSURFACEMESH_HPP
 #define BOUNDARYSURFACEMESH_HPP
 
-/*!
-  \class Boundary
 
-  This describes boundaries defined by Surface Meshes.
-
-  \author Stéphane Del Pino
-*/
-
+/**
+ * @file   BoundarySurfaceMesh.hpp
+ * @author Stephane Del Pino
+ * @date   Fri Aug 27 23:49:25 2004
+ * 
+ * @brief  describes boundaries defined by Surface Meshes.
+ * 
+ * 
+ */
 #include <Boundary.hpp>
 #include <ReferenceCounting.hpp>
 

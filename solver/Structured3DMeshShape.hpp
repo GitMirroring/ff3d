@@ -18,8 +18,8 @@
 //  $Id$
 
 
-#ifndef _STUCTURED_3D_MESH_SHAPE_HPP_
-#define _STUCTURED_3D_MESH_SHAPE_HPP_
+#ifndef STUCTURED_3D_MESH_SHAPE_HPP
+#define STUCTURED_3D_MESH_SHAPE_HPP
 
 #include <TinyVector.hpp>
 #include <Array3DShape.hpp>
@@ -47,7 +47,7 @@ private:
   TinyVector<3> __dimensions;
 public:
 
-  inline const size_t operator()(const size_t i, const size_t j, const size_t k) const
+  inline size_t operator()(const size_t& i, const size_t& j, const size_t& k) const
   {
     return __shape(i,j,k);
   }
@@ -62,7 +62,7 @@ public:
     return __a;
   }
 
-  inline const real_t a(size_t i) const
+  inline const real_t& a(const size_t& i) const
   {
     return __a[i];
   }
@@ -72,31 +72,31 @@ public:
     return __b;
   }
 
-  inline const real_t b(size_t i) const
+  inline const real_t& b(const size_t& i) const
   {
     return __b[i];
   }
 
-  inline const real_t dimension(size_t i) const
+  inline const real_t& dimension(const size_t& i) const
   {
     return __dimensions[i];
   }
 
-  const real_t hx() const
+  const real_t& hx() const
   {
     return __stepSize[0];
   }
 
-  const real_t hy() const
+  const real_t& hy() const
   {
     return __stepSize[1];
   }
-  const real_t hz() const
+  const real_t& hz() const
   {
     return __stepSize[2];
   }
 
-  const bool operator==(const Structured3DMeshShape& s) const
+  bool operator==(const Structured3DMeshShape& s) const
   {
     return ((__shape==s.__shape)&&
 	    (__a==s.__a)&&
@@ -104,31 +104,39 @@ public:
   }
 
   //! Access to the first component of the shape.
-  inline const size_t nx() const
+  inline size_t nx() const
   {
     return __shape.nx();
   }
 
   //! Access to the second component of the shape.
-  inline const size_t ny() const
+  inline size_t ny() const
   {
     return __shape.ny();
   }
 
   //! Access to the third component of the shape.
-  inline const size_t nz() const
+  inline size_t nz() const
   {
     return __shape.nz();
   }
 
   //! Returns the product of shape components (ie: the number of elements when tensorized).
-  const size_t numberOfVertices() const
+  size_t numberOfVertices() const
   {
     return __shape.nx()*__shape.ny()*__shape.nz();
   }
 
+  //!  Computes the number of edges
+  size_t numberOfEdges() const
+  {
+    return ((__shape.nx()-1)*__shape.ny()*__shape.nz()
+	    +__shape.nx()*(__shape.ny()-1)*__shape.nz()
+	    +__shape.nx()*__shape.ny()*(__shape.nz()-1));
+  }
+
   //! Returns the product of shape components (ie: the number of elements when tensorized).
-  const size_t numberOfCells() const
+  size_t numberOfCells() const
   {
     return (__shape.nx()-1)*(__shape.ny()-1)*(__shape.nz()-1);
   }
@@ -154,7 +162,7 @@ public:
   }
 
   //! Constructs a Structured3DMeshShape.
-  Structured3DMeshShape(const size_t i, const size_t j, const size_t k,
+  Structured3DMeshShape(const size_t& i, const size_t& j, const size_t& k,
 			const TinyVector<3>& v0, const TinyVector<3>& v1)
     : __shape(i,j,k),
       __a( TinyVector<3>( (v0[0]<v1[0]) ? v0[0] : v1[0],
@@ -192,5 +200,4 @@ public:
   }
 };
 
-#endif // _STUCTURED_3D_MESH_SHAPE_HPP_
-
+#endif // STUCTURED_3D_MESH_SHAPE_HPP

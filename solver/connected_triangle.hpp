@@ -20,7 +20,7 @@
 #ifndef CONNECTED_TRIANGLE_HPP
 #define CONNECTED_TRIANGLE_HPP
 
-#include <assert.h>
+#include <cassert>
 #include <Triangle.hpp>
 
 class ConnectedTriangle; // prédéclaration
@@ -30,35 +30,35 @@ typedef ConnectedTriangle * TriangleIndex;
 
 class ConnectedTriangle : public Triangle {
 private:
-  TriangleIndex neighs[3];
+  TriangleIndex __neighs[3];
 
-  inline void initNeighs() {
-    neighs[0] = NULL;
-    neighs[1] = NULL;
-    neighs[2] = NULL;
+  inline void __initNeighs() {
+    __neighs[0] = NULL;
+    __neighs[1] = NULL;
+    __neighs[2] = NULL;
   }
 
 public:
   int tag;
-  ConnectedTriangle() { initNeighs(); tag=0; }
+  ConnectedTriangle() { __initNeighs(); tag=0; }
 
   ConnectedTriangle(const PointIndex & s1,const PointIndex & s2,const PointIndex & s3) : Triangle(*s1,*s2,*s3) { 
-    initNeighs(); 
+    __initNeighs(); 
     tag=0; 
   }
 
   ConnectedTriangle(const PointIndex & s1,const PointIndex & s2,const PointIndex & s3,
 		    const TriangleIndex & v1,const TriangleIndex & v2,const TriangleIndex & v3) : Triangle(*s1,*s2,*s3) {
-    neighs[0] = v1;
-    neighs[1] = v2;
-    neighs[2] = v3;
+    __neighs[0] = v1;
+    __neighs[1] = v2;
+    __neighs[2] = v3;
     tag = 0;
   }
 
   ConnectedTriangle(const ConnectedTriangle & t) : Triangle(t) {
-    neighs[0] = t.neighs[0];
-    neighs[1] = t.neighs[1];
-    neighs[2] = t.neighs[2];
+    __neighs[0] = t.__neighs[0];
+    __neighs[1] = t.__neighs[1];
+    __neighs[2] = t.__neighs[2];
     tag = t.tag;
   }
   
@@ -70,8 +70,8 @@ public:
       return __vertices;
   }
 
-  const TriangleIndex & neigh(const unsigned k) const { assert(k < 3); return neighs[k]; }
-  TriangleIndex & neigh(const unsigned k) { assert(k < 3); return neighs[k]; }
+  const TriangleIndex & neigh(const unsigned k) const { assert(k < 3); return __neighs[k]; }
+  TriangleIndex & neigh(const unsigned k) { assert(k < 3); return __neighs[k]; }
 
   //! Modification globale des sommets.
   void setVertices(const PointIndex &s1,const PointIndex &s2,const PointIndex &s3) {
@@ -81,7 +81,7 @@ public:
   
   //! Modification globale des voisins.
   void setNeighs(const TriangleIndex &v1,const TriangleIndex &v2,const TriangleIndex &v3) {
-    neighs[0]=v1; neighs[1]=v2; neighs[2]=v3;
+    __neighs[0]=v1; __neighs[1]=v2; __neighs[2]=v3;
   }
   
   //! determine le numero associe au sommet P
@@ -97,7 +97,7 @@ public:
   //! determine le numero associe au voisin N
   unsigned localizeNeigh(const ConnectedTriangle * const N) const {
     unsigned local = 0;
-    while(neighs[local] != N) {
+    while(__neighs[local] != N) {
       ++local; 
       assert(local < 3); 
     }

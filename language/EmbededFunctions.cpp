@@ -98,6 +98,12 @@ bool xor_(bool a, bool b)
 }
 
 template<>
+std::ostream& functionName<std::log>(std::ostream& os) {
+  os << "log";
+  return os;
+}
+
+template<>
 std::ostream& functionName<std::sin>(std::ostream& os) {
   os << "sin";
   return os;

@@ -169,10 +169,8 @@ There are two ways of downloading the sources.
 
 The first way consists in getting an archive file from the web site at
 \begin{quote}
-  \URL{http://www.freefem.org/ff3d/sources.html}.
+  \URL{http://www.freefem.org/ff3d/sources/}.
 \end{quote}
-Both \texttt{zip}-like and \texttt{tar.gz}-like archives are provided.
-Their contents are strictly the same!
 
 After you unpacked the downloaded archive, a new directory called {\ff},
 containing the sources will be created.
@@ -320,6 +318,11 @@ Note that most of ``\texttt{--enable-}'' option have an opposite
   \texttt{VTK} support. This option is automatically enabled if
   \texttt{VTK} is detected --- but can still be deactivated using the
   \texttt{--disable-vtk} option
+\item[\texttt{--enable-libopts}] compiles {\ff} using \texttt{autogen}
+  as a command line option parser. It is automatically activated if
+  the \texttt{libopts} library is found. Using
+  \texttt{--disable-libopts} will force {\ff} to be compiled without
+  command line parsing.
 \item[\texttt{--enable-exec}] permits the use of the \texttt{exec}
   instruction in {\ff} files. It is enabled by default. Since it
   allows execution of external programs within {\ff}, it is a
@@ -1257,7 +1260,57 @@ Line 4, the \emph{current} scene is set to \texttt{S1}! Line 5
 makes the function \texttt{f} be the \emph{indicator} function of
 the object \texttt{<1,0,0>} \emph{of scene \texttt{S1}}.
 
-\paragraph{domain:}
+\paragraph{domain:}\index{domain!definition|(} How to define a
+computational domain?
+
+The use of the \texttt{domain} keyword is always associated to
+Fictitious Domain-like resolutions!
+\begin{quote}
+  \textbf{\Red{Defining the \emph{computational domain} is one of the
+      most critical part of a {\ff} simulation. A clever definition of
+      the domain may simplify the syntax and make {\ff} run faster.\\
+      This part is very important and needs a very good understanding
+      in order to create your own simulations.}}
+\end{quote}
+Several \texttt{domain}s can be defined in a single {\ff}
+file. \texttt{Domain}s can be used to different purpose:
+\begin{itemize}
+\item they simplify the writing of the PDE. Only one domain $\Omega$ can be
+  associated to a \texttt{solve} statement. For instance solving
+  $-\Delta u = f$ with the domain $\Omega$ and a mesh $M$ will involve the
+  following variational formula (if we just suppose $u=0$ on the
+  border):
+  \begin{equation*}
+    \int_{\Omega\cap M}\nabla u\cdot\nabla v = \int_{\Omega\cap M} fv\qquad \forall v\in H^1_0(\Omega\cap M).
+  \end{equation*}
+\item The domain is also necessary to define {\pov} boundary conditions:
+  the only {\pov} borders that can be used must have been used to
+  define the domain.
+\item Finally a domain can be used to define characteristic functions
+  \begin{equation*}
+    \mathbf{1}_{\Omega}(x)=
+    \left\{
+      \begin{array}[l]{l}
+        1\mbox{ if } x\in\Omega,\\
+        0\mbox{ in the other case},
+      \end{array}
+    \right.
+  \end{equation*}
+  using the simple syntax \texttt{one(Omega)}. This can be useful for
+  instance to define different materials using a {\pov} geometry
+  description.
+\end{itemize}
+
+Here comes now the probably most important rule to learn: use the
+background mesh \textbf{as much as possible} to describe your
+geometry.
+\begin{enumerate}
+\item This means for instance that to solve external problems you do
+  not need to specify an outer box in the {\pov} file.
+\item This has also the advantage of improving the approximation at
+  those borders since the standard finite element method is used
+  there.
+\end{enumerate}
 The computational \emph{domain} is defined using a scene,
 \begin{code}
 domain <domain> [ = domain(<scene> , <booleanexp>) ]; 
@@ -1280,7 +1333,7 @@ and finally
   respectively be replaced by \texttt{!}, \texttt{\&\&} and
   \texttt{||}, as it is the case for every boolean operation.
 \end{remark}
-
+\index{domain!definition|)}
 \paragraph{mesh:}
 There are two kinds of meshes in {\ff}:
 volume and surface. The volume meshes are only \emph{cartesian

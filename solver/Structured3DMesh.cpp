@@ -23,7 +23,9 @@
 #include <fstream>
 #include <cmath>
 
-#include <Hexahedron.hpp>
+#include <ConnectivityBuilder.hpp>
+
+#include <CartesianHexahedron.hpp>
 #include <Structured3DMesh.hpp>
 #include <Scene.hpp>
 
@@ -42,10 +44,13 @@ void Structured3DMesh::plotOpenDX(std::ostream& fmsh, const std::string& CR) con
 */
 Structured3DMesh::Structured3DMesh(const Structured3DMeshShape& SMShape)
   : Mesh(Mesh::cartesianHexahedraMesh,
-	 SMShape.numberOfVertices()),
+	 Mesh::volume,
+	 SMShape.numberOfVertices(),
+	 SMShape.numberOfEdges()),
     __verticesShape(SMShape),
     __cellShape(__verticesShape.shape()-1),
-    __cells(SMShape.numberOfCells())
+    __cells(SMShape.numberOfCells()),
+    __connectivity(*this)
 {
   // w[ijk][01] variable respresent the coefficient needed to 
   // compute vertices position between a and b.
@@ -77,11 +82,12 @@ Structured3DMesh::Structured3DMesh(const Structured3DMeshShape& SMShape)
     }
   }
 
-  __edges.reserve(nx_1*ny*nz + nx*ny_1*nz + nx*ny*nz_1);
+  size_t cpt=0;
   for (size_t i=0; i<nx_1; i++) {
     for (size_t j=0; j<ny; j++) {
       for (size_t k=0; k<nz; k++) {
-	__edges.push_back(Edge(vertex(i,j,k), vertex(i+1,j,k)));
+	(*__edgesSet)[cpt] = Edge(vertex(i,j,k), vertex(i+1,j,k));
+	cpt++;
       }
     }
   }
@@ -89,7 +95,8 @@ Structured3DMesh::Structured3DMesh(const Structured3DMeshShape& SMShape)
   for (size_t i=0; i<nx; i++) {
     for (size_t j=0; j<ny_1; j++) {
       for (size_t k=0; k<nz; k++) {
-	__edges.push_back(Edge(vertex(i,j,k), vertex(i,j+1,k)));
+	(*__edgesSet)[cpt] = Edge(vertex(i,j,k), vertex(i,j+1,k));
+	cpt++;
       }
     }
   }
@@ -97,7 +104,8 @@ Structured3DMesh::Structured3DMesh(const Structured3DMeshShape& SMShape)
   for (size_t i=0; i<nx; i++) {
     for (size_t j=0; j<ny; j++) {
       for (size_t k=0; k<nz_1; k++) {
-	__edges.push_back(Edge(vertex(i,j,k), vertex(i,j,k+1)));
+	(*__edgesSet)[cpt] = Edge(vertex(i,j,k), vertex(i,j,k+1));
+	cpt++;
       }
     }
   }
@@ -229,16 +237,9 @@ Structured3DMesh::Structured3DMesh(const Structured3DMeshShape& SMShape)
   }
   __surfaceMesh = new SurfaceMeshOfQuadrangles(__verticesSet, pQuadrangles);
   (*__surfaceMesh).setBackgroundMesh(this);
-}
 
-//! Generates references associated to a POVRef ...
-void Structured3DMesh::createReferences(const Shape& S)
-{
-  for (size_t i=0; i<this->numberOfVertices(); ++i) {
-    Vertex& V = vertex(i);
-
-    V.reference() = S.inside(V);
-  }
+  ConnectivityBuilder<Structured3DMesh> builder(*this);
+  builder.generates(Connectivity<Structured3DMesh>::CellToCells);
 }
 
 //! Saves the mesh into \a filename using gnuplot format.

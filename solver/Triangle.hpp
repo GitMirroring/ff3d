@@ -181,8 +181,8 @@ public:
   Triangle(const Vertex& v0,
 	   const Vertex& v1,
 	   const Vertex& v2,
-	   const size_t& ref=0)
-    : Cell(NumberOfVertices, ref),
+	   const size_t& reference=0)
+    : Cell(NumberOfVertices, reference),
       __3Dcell(0)
   {
     __vertices[0] = (Vertex*)&v0;

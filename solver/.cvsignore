@@ -1,7 +1,8 @@
+*.la
+*.lo
 .deps
+.libs
 Makefile
 Makefile.in
+semantic.cache
 test.cpp
-.libs
-*.lo
-*.la

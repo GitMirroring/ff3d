@@ -732,8 +732,8 @@ class FunctionExpressionMeshCharacteristic
   : public FunctionExpression
 {
 private:
-  ReferenceCounting<Structured3DMesh> __structMesh;
-  ReferenceCounting<MeshExpression> __mesh;
+  ReferenceCounting<Mesh> __mesh;
+  ReferenceCounting<MeshExpression> __meshExpression;
 
   std::ostream& put(std::ostream& os) const;
 

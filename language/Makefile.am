@@ -2,7 +2,7 @@
 # $Id$
 
 # Disabling optimization in language for now
-CXXFLAGS=@CXXLANGUAGEFLAGS@
+AM_CXXFLAGS=@CXXLANGUAGEFLAGS@
 # AM_CXXFLAGS=-O1 
 
 noinst_HEADERS	= BooleanExpression.hpp BoundaryConditionExpression.hpp BoundaryConditionListExpression.hpp BoundaryExpression.hpp \
@@ -15,7 +15,7 @@ OstreamExpressionList.hpp PDEEquationExpression.hpp PDEOperatorExpression.hpp PD
 PDEProblemExpression.hpp PDESystemExpression.hpp POVLexer.hpp ProblemExpression.hpp \
 RealExpression.hpp SceneExpression.hpp SolutionExpression.hpp SolverExpression.hpp \
 SolverOptionsExpression.hpp StringExpression.hpp SubOptionExpression.hpp SubOptionListExpression.hpp \
-TestFunctionExpression.hpp UnknownExpression.hpp UnknownListExpression.hpp Variable.hpp \
+TestFunctionExpression.hpp UnknownListExpression.hpp Variable.hpp \
 VariableList.hpp VariationalDirichletListExpression.hpp VariationalFormulaExpression.hpp VariationalOperatorExpression.hpp \
 VariationalProblemExpression.hpp Vector3Expression.hpp parse.pov.hpp parse.ff.hpp
 

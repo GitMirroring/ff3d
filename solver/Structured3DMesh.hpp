@@ -33,6 +33,8 @@
 
 #include <SurfaceMeshOfQuadrangles.hpp>
 
+#include <Connectivity.hpp>
+
 #include <Index.hpp>
 
 #include <Structured3DMeshShape.hpp>
@@ -51,7 +53,7 @@ class Structured3DMesh
   : public Mesh
 {
 public:
-  typedef CartesianHexahedron ElementGeometry;
+  typedef CartesianHexahedron CellType;
 
   /**
    *  If a transformation is applied the new mesh type will be
@@ -75,17 +77,13 @@ private:
 
   ReferenceCounting<BorderMeshType> __surfaceMesh; /**< The various border lists*/
 
+  Connectivity<Structured3DMesh> __connectivity; /**< Connectivity */
+
   /*! Copy constructor must not be called, so it is private and generate an
     error if called. This is implemented so that the compiler does not
     generates one automagicaly.
    */
-  Structured3DMesh(const Structured3DMesh& M)
-  	: Mesh(M),
-	  __verticesShape(M.__verticesShape),
-	  __cellShape(M.__cellShape)
-  {  
-    ;
-  }
+  Structured3DMesh(const Structured3DMesh& M);
 
 public:
   inline bool hasSurfaceMesh() const
@@ -107,6 +105,11 @@ public:
   inline const size_t& numberOfCells() const
   {
     return __cells.size();
+  }
+
+  const size_t cellNumber(const CartesianHexahedron& h) const
+  {
+    return __cells.number(h);
   }
 
   typedef Mesh::T_iterator<Structured3DMesh, CartesianHexahedron> iterator;
@@ -155,6 +158,26 @@ public:
   inline CartesianHexahedron& cell(const size_t i)
   {
     return __cells[i];
+  }
+
+  /** 
+   * Read only access to the mesh connectivity
+   * 
+   * @return the connectivity
+   */
+  const Connectivity<Structured3DMesh>& connectivity() const
+  {
+    return __connectivity;
+  }
+
+  /** 
+   * Access to the mesh connectivity
+   * 
+   * @return the connectivity
+   */
+  Connectivity<Structured3DMesh>& connectivity()
+  {
+    return __connectivity;
   }
 
   //! Read-only access to the Cell \a i of the mesh.
@@ -213,9 +236,6 @@ public:
    */
   void gnuplot(std::string filename);
 
-  //! Generates references associated to a Shape
-  void createReferences(const Shape& S);
-
   //! Returns \p true if the point \a p is inside the mesh.
   inline bool inside(const real_t& x, const real_t& y, const real_t& z) const
   {
@@ -230,7 +250,7 @@ public:
   //! Returns \p true if the point \a p is inside the mesh.
   inline bool inside(const TinyVector<3>& p) const
   {
-    return (inside(p[0], p[1], p[2]));
+    return this->inside(p[0], p[1], p[2]);
   }
 
   /*! Constructs a Structured3DMesh using \a n0 along the X-axis, \a n1 along

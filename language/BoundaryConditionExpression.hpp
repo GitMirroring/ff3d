@@ -141,7 +141,7 @@ class BoundaryConditionExpressionFourrier
   : public BoundaryConditionExpression
 {
 private:
-  ReferenceCounting<FunctionExpression> __alpha;
+  ReferenceCounting<FunctionExpression> __Alpha;
   ReferenceCounting<FunctionExpression> __g;
 
   std::ostream& put(std::ostream& os) const;

@@ -17,8 +17,4 @@
 
 //  $Id$
 
-// A real-world test case from Stephane Del Pino's PhD Thesis,
-// paragraph 4.2.3: Linearized elasticity.
-
-// Just an empty scene, since the regular FF3D background mesh exactly
-// fits the simulated object (a rectangular bar).
+// This file is no more used. Temporarly kept for cvs repository

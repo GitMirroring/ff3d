@@ -23,7 +23,6 @@
 #include <VariationalBorderOperator.hpp>
 /**
  * @file   VariationalLinearBorderOperator.hpp
- * @class  VariationalLinearBorderOperator
  * @author Stephane Del Pino
  * @date   Sun Jun  2 22:04:06 2002
  * 

@@ -23,7 +23,6 @@
 #include <list>
 
 #include <Expression.hpp>
-#include <UnknownExpression.hpp>
 #include <Variable.hpp>
 
 #include <FunctionExpression.hpp>
