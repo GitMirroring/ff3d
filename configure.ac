@@ -27,6 +27,8 @@ AC_PROG_MAKE_SET
 AC_CHECK_LIBOPTS
 # Checks for Graphic interface tools
 AC_CHECK_GUI
+# Checks for Pthread presence
+ACX_PTHREAD
 
 # Checks for header files.
 AC_HEADER_DIRENT
