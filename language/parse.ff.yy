@@ -251,7 +251,7 @@
 
 %type <field> fieldexp "field"
 
-%type <boundary> boundaryexp "boundary"
+%type <boundary> singleBoundaryexp boundaryexp "boundary"
 
 %type <pdeEquation> pdeexp "PDE"
 
@@ -1470,6 +1470,25 @@ boundaryCondition: /* Dirichlet like boundary conditions */
 ;
 
 boundaryexp:
+  singleBoundaryexp
+{
+  $$ = $1;
+}
+| boundaryexp ',' singleBoundaryexp
+{
+  if ((*$1).boundaryType() != BoundaryExpression::list) {
+    BoundaryExpressionList* bl = new BoundaryExpressionList();
+    bl = new BoundaryExpressionList();
+    bl->add($1); bl->add($3);
+    $$ = bl;
+  } else {
+    dynamic_cast<BoundaryExpressionList&>(*$1).add($3);
+    $$ = $1;
+  }
+}
+;
+
+singleBoundaryexp:
   vector3exp 
 {
   $$ = new BoundaryExpressionPOVRay($1);

@@ -20,6 +20,8 @@
 #include <BoundaryConditionListExpression.hpp>
 #include <BoundaryConditionSet.hpp>
 
+#include <BoundaryList.hpp>
+
 BoundaryConditionListExpression::
 BoundaryConditionListExpression(const BoundaryConditionListExpression& e)
   : Expression(Expression::boundaryConditionList),
@@ -50,7 +52,21 @@ BoundaryConditionListExpression::boundaryConditionSet()
   return __boundaryConditionSet;
 }
 
+void
+BoundaryConditionListExpressionSet::
+__splitBoundaryList(BoundaryConditionSet& bcSet, PDECondition* pde, Boundary* b)
+{
+  BoundaryList& boundaryList = dynamic_cast<BoundaryList&>(*b);
 
+  for (BoundaryList::List::const_iterator i = boundaryList.list().begin();
+       i != boundaryList.list().end(); ++i) {
+    if ((**i).type() == Boundary::list) {
+      this->__splitBoundaryList(bcSet, pde, *i);
+    } else {
+      bcSet.addBoundaryCondition(new BoundaryCondition(pde, *i));
+    }
+  }
+}
 
 void BoundaryConditionListExpressionSet::execute()
 {
@@ -60,7 +76,15 @@ void BoundaryConditionListExpressionSet::execute()
   for (BoundaryConditionList::iterator i = __boundaryConditionList.begin();
        i != __boundaryConditionList.end(); ++i) {
     (*(*i)).execute();
-    bcSet.addBoundaryCondition((*(*i)).boundaryCondition());
+    BoundaryCondition& b = *(*(*i)).boundaryCondition();
+    if (b.boundary().type() == Boundary::list) {
+      Boundary* bc = b.boundaryReference();
+      PDECondition* pde = b.pdeConditionReference();
+
+      this->__splitBoundaryList(bcSet, pde, bc);
+    } else {
+      bcSet.addBoundaryCondition((*(*i)).boundaryCondition());
+    }
   }
 }
 

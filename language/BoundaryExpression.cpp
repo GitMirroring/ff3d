@@ -29,6 +29,7 @@
 #include <BoundaryPOVRay.hpp>
 #include <BoundarySurfaceMesh.hpp>
 #include <BoundaryReferences.hpp>
+#include <BoundaryList.hpp>
 
 ReferenceCounting<Boundary>
 BoundaryExpression::boundary()
@@ -139,19 +140,40 @@ void BoundaryExpressionReferences::execute()
     }
     b->add(static_cast<size_t>(value));
   }
-
   __boundary = b;
 }
 
-
 std::ostream& BoundaryExpressionReferences::put(std::ostream& os) const
 {
-  os << '(';
   for (BoundaryExpressionReferences::ReferencesSet::const_iterator i
 	 = __references.begin();
        i != __references.end(); ++i) {
     os << (**i) << ',';
   }
-  os << "\b)";
+  os << "\b ";
+  return os;
+}
+
+void
+BoundaryExpressionList::execute()
+{
+  BoundaryList* b = new BoundaryList();
+
+  for(List::iterator i = __boundaries.begin();
+      i != __boundaries.end(); ++i) {
+    (**i).execute();
+    b->add((**i).boundary());
+  }
+  __boundary = b;
+}
+
+std::ostream&
+BoundaryExpressionList::put(std::ostream& os) const
+{
+  for (List::const_iterator i = __boundaries.begin();
+       i != __boundaries.end(); ++i) {
+    os << (**i) << ',';
+  }
+  os << "\b ";
   return os;
 }

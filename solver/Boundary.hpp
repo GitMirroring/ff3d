@@ -36,7 +36,8 @@ public:
     povRay,
     structured3DMesh,
     surfaceMesh,
-    references
+    references,
+    list
   };
 private:
   //! The boundary type
