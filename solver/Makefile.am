@@ -30,7 +30,7 @@ VariationalBorderOperator.hpp VariationalBorderOperatorAlphaUV.hpp VariationalBo
 VariationalLinearOperator.hpp VariationalOperator.hpp VariationalOperatorAlphaDxUDxV.hpp VariationalOperatorAlphaUV.hpp \
 VariationalOperatorFV.hpp VariationalOperatorFdxGV.hpp VariationalOperatorMuGradUGradV.hpp \
 VariationalOperatorNuDxUV.hpp VariationalOperatorNuUdxV.hpp VariationalProblem.hpp VectorialPDEOperator.hpp \
-Vertex.hpp VerticesSet.hpp connected_triangle.hpp triangulation.hpp 
+Vertex.hpp VerticesSet.hpp connected_triangle.hpp triangulation.hpp WorkingMesh.hpp
 
 noinst_LIBRARIES = libffsolve.a
 
