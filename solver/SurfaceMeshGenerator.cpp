@@ -326,9 +326,9 @@ private:
 			  const ObjectToTreat& O1,
 			  ObjectToTreat& O2);
 
-  void __showObject(Structured3DMesh& SMesh,
-		    const Object& object, const size_t& level,
-		    std::stack<ReferenceCounting<ObjectToTreat> >& objectStack);
+  void __generateMesh(Structured3DMesh& SMesh,
+		      const Object& object, const size_t& level,
+		      std::stack<ReferenceCounting<ObjectToTreat> >& objectStack);
 
   ReferenceCounting<Vector<Triangle> >
   __marchingTetrahedra(Structured3DMesh& SMesh,
@@ -374,6 +374,12 @@ public :
   }
 
   const ReferenceCounting<Shape>& shape() const
+  {
+    assert(__shape != 0);
+    return __shape;
+  }
+
+  ReferenceCounting<Shape>& shape()
   {
     assert(__shape != 0);
     return __shape;
@@ -550,6 +556,8 @@ __operationBoolean(ObjectToTreat& O0,
   for (MapCellTriangle::const_iterator i=(*O2.hexalist).begin(); i!= (*O2.hexalist).end(); ++i) {
     hexaList2.insert((*i).first);
   }
+
+  toTreatHexahedra.clear();
 
   std::set_intersection (hexaList1.begin(), hexaList1.end(),
 			 hexaList2.begin(), hexaList2.end(),
@@ -2847,6 +2855,7 @@ generatesAllSufaceMeshes(const Problem& problem,
 
   const Scene& scene =Omega.scene();
 
+#warning SHOULD EXTRACT sub-meshes from here.
   for(POVRayReferences::iterator povRef = povRefList.begin();
       povRef!= povRefList.end(); ++povRef) {
     for (size_t i=0; i<scene.nbObjects(); ++i) {
@@ -2856,13 +2865,7 @@ generatesAllSufaceMeshes(const Problem& problem,
 	SurfaceMeshOfTriangles* surfMesh
 	  = new SurfaceMeshOfTriangles;
 
-	Reference::Representation ref;
-	ref.resize(scene.nbObjects());
-
-	ref[i] = true;
-
-	this->generateSurfacicMesh(O,
-				   Omega,
+	this->generateSurfacicMesh(Omega,
 				   *surfMesh,
 				   dynamic_cast<Structured3DMesh&>(M));
 
@@ -3017,12 +3020,10 @@ void plothexa(size_t ncase,std::set<const Cell*>& cuttedHexahedra);
 
 
 void SurfaceMeshGenerator::Internals::
-__showObject(Structured3DMesh& SMesh,
-	     const Object& object, const size_t& level,
-	     std::stack<ReferenceCounting<ObjectToTreat> >& objectStack)
+__generateMesh(Structured3DMesh& SMesh,
+	       const Object& object, const size_t& level,
+	       std::stack<ReferenceCounting<ObjectToTreat> >& objectStack)
 {
-  for (size_t i=0; i<level; ++i)
-    std::cout << "==";
   switch(object.shapeType()) {
   case Shape::union_: {
     const Union& U = static_cast<const Union&>(*(object.shape()));
@@ -3030,13 +3031,8 @@ __showObject(Structured3DMesh& SMesh,
     size_t j=0;
     for(Union::const_iterator i = U.begin();
 	i != U.end(); ++i,++j) {
-      __showObject(SMesh,(*(*i)), level+1, objectStack);
+      __generateMesh(SMesh,(*(*i)), level+1, objectStack);
       if (j>0) {
-	for (size_t l=0; l<level; ++l)
-	  std::cout << "==";
-
-	std::cerr << "Calcule l'union\n";
-
 	// get first object of the intersection
 	ReferenceCounting<ObjectToTreat> O1 = objectStack.top();
 	objectStack.pop();
@@ -3049,14 +3045,18 @@ __showObject(Structured3DMesh& SMesh,
 	__operationBoolean<UnionTest>(*O0,*O1, *O2);
 
 	// Set shape function
-	Union* u = new Union();
-	u->push_back(new Object((*O1).shape(), TinyVector<3,real_t>(0,0,0)));
-	u->push_back(new Object((*O2).shape(), TinyVector<3,real_t>(0,0,0)));
-	(*O0).setShape(u);
+	if (j == 1) { // create an union shape
+	  Union* u = new Union();
+	  u->push_back(new Object((*O1).shape(), TinyVector<3,real_t>(0,0,0)));
+	  u->push_back(new Object((*O2).shape(), TinyVector<3,real_t>(0,0,0)));
+	  (*O0).setShape(u);
+	} else { //use the union shape contained in O2
+	  Union& u = dynamic_cast<Union&>(*(*O2).shape());
+	  u.push_back(new Object((*O1).shape(), TinyVector<3,real_t>(0,0,0)));
+	  (*O0).setShape((*O2).shape());
+	}
 
 	objectStack.push(O0);
-
-	std::cerr << __LINE__ << " Push union object!\n";
       }
     }
     break;
@@ -3067,13 +3067,8 @@ __showObject(Structured3DMesh& SMesh,
     size_t j=0;
     for(Intersection::const_iterator i = I.begin();
 	i != I.end(); ++i,++j) {
-      __showObject(SMesh,(*(*i)), level+1, objectStack);
+      __generateMesh(SMesh,(*(*i)), level+1, objectStack);
       if (j>0) {
-	for (size_t l=0; l<level; ++l)
-	  std::cout << "==";
-
-	std::cerr << "Calcule l'intersection\n";
-
 	// get first object of the intersection
 	ReferenceCounting<ObjectToTreat> O1 = objectStack.top();
 	objectStack.pop();
@@ -3085,15 +3080,17 @@ __showObject(Structured3DMesh& SMesh,
 	ReferenceCounting<ObjectToTreat> O0 = new ObjectToTreat();
 	__operationBoolean<IntersectionTest>(*O0,*O1, *O2);
 
-	// Set shape function
-	Intersection* newI = new Intersection();
-	newI->push_back(new Object((*O1).shape(), TinyVector<3,real_t>(0,0,0)));
-	newI->push_back(new Object((*O2).shape(), TinyVector<3,real_t>(0,0,0)));
-	(*O0).setShape(newI);
-
+	if (j == 1) { // create an intersection shape
+	  Intersection* newI = new Intersection();
+	  newI->push_back(new Object((*O1).shape(), TinyVector<3,real_t>(0,0,0)));
+	  newI->push_back(new Object((*O2).shape(), TinyVector<3,real_t>(0,0,0)));
+	  (*O0).setShape(newI);
+	} else { //use the intersection shape contained in O2
+	  Intersection& newI = dynamic_cast<Intersection&>(*(*O2).shape());
+	  newI.push_back(new Object((*O1).shape(), TinyVector<3,real_t>(0,0,0)));
+	  (*O0).setShape((*O2).shape());
+	}
 	objectStack.push(O0);
-
-	std::cerr << __LINE__ << " Push union object!\n";
       }
     }
     break;
@@ -3107,12 +3104,12 @@ __showObject(Structured3DMesh& SMesh,
   }
   case Shape::not_: {
     const Object& notObject = *(static_cast<const Not&>(*object.shape()).object());
-    __showObject(SMesh, notObject,
-		 level+1, objectStack);
+    __generateMesh(SMesh, notObject,
+		   level+1, objectStack);
 
     ObjectToTreat& o = (*objectStack.top());
     ReferenceCounting<Shape> s = o.shape();
-#warning NE PAS APPELER 'new Object'
+#warning DO NOT CALL 'new Object'
     o.setShape(new Not(new Object(s, TinyVector<3,real_t>(0,0,0))));
 
     break;
@@ -3158,13 +3155,10 @@ __marchingTetrahedra(Structured3DMesh& SMesh,
   \warning Implementation could be improved and function size reduced.
 */
 void SurfaceMeshGenerator::
-generateSurfacicMesh(const Object& O,
-		     const Domain& Omega,
+generateSurfacicMesh(const Domain& Omega,
 		     SurfaceMeshOfTriangles& s_mesh,
 		     Structured3DMesh& SMesh)
 {
-  const Shape& S = *(O.shape());
-    
   typedef std::map<TinyVector<3>, Object*,
     SurfaceMeshGenerator::Internals::__ltv> ObjectReferences;
 
@@ -3178,7 +3172,7 @@ generateSurfacicMesh(const Object& O,
   }
 
   std::stack<ReferenceCounting<SurfaceMeshGenerator::Internals::ObjectToTreat> > objectStack;
-  (*__internals).__showObject(SMesh,object, 0, objectStack);
+  (*__internals).__generateMesh(SMesh,object, 0, objectStack);
 
   //construction of s_mesh
   (*__internals).__constructionFinalMesh((*objectStack.top()),
