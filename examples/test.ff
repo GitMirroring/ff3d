@@ -1,0 +1,21 @@
+vector n = (16,16,16);
+vector a = (-2,-2,-2);
+vector b = (3,2,2);
+
+scene S = pov("test.pov");
+mesh M = structured(n,a,b);
+domain O = domain(S,inside(<1,0,0>) and inside(<0,1,0>));
+
+solve(u) in O by M{
+
+    pde(u)
+	-div(grad(u)) = 0;
+    u = 1 on <1,0,0>;
+    dnu(u) = 0 on <0,1,0>;
+    u = 0 on M;
+};
+
+save(medit,"test",u,M);
+
+// Also saves mesh, just for debugging purposes
+save(medit,"test",M);
