@@ -42,17 +42,17 @@ private:
   /*! This function returns the token associated to the name "word" if it
     corresponds to a Keyword, else, it returns "-1".
    */
-  const int isKeyword (const std::string& word);
+  int isKeyword (const std::string& word);
 
   /*! This function returns the token associated to the name "word" if it
     corresponds to a variable, else, it returns "-1".
    */
-  const int isVariable(const std::string& word);
+  int isVariable(const std::string& word);
 
   /*! This function returns the token associated to the name "word" if it
     corresponds to an Option, else, it returns "-1".
    */
-  const int isOption (const std::string& word);
+  int isOption (const std::string& word);
 
   //! This contains the list of kewords used for options management
   IdentifierSet __optionsKeyWords;

@@ -102,7 +102,7 @@ public:
     return os;
   }
 
-  const TypeExpression operator()(const TypeExpression& a, const TypeExpression& b) const
+  const TypeExpression& operator()(const TypeExpression& a, const TypeExpression& b) const
   {
     return theBinaryOperator().apply(a,b);
   }
@@ -132,7 +132,7 @@ public:
     return os;
   }
 
-  const TypeExpression apply(const TypeExpression& a, const TypeExpression& b) const
+  const TypeExpression& apply(const TypeExpression& a, const TypeExpression& b) const
   {
     return  a+b;
   }
@@ -162,7 +162,7 @@ public:
     return os;
   }
 
-  const TypeExpression apply(const TypeExpression& a, const TypeExpression& b) const
+  const TypeExpression& apply(const TypeExpression& a, const TypeExpression& b) const
   {
     return  a-b;
   }
@@ -192,7 +192,7 @@ public:
     return os;
   }
 
-  const TypeExpression apply(const TypeExpression& a, const TypeExpression& b) const
+  const TypeExpression& apply(const TypeExpression& a, const TypeExpression& b) const
   {
     return  a*b;
   }
@@ -222,7 +222,7 @@ public:
     return os;
   }
 
-  const TypeExpression apply(const TypeExpression& a, const TypeExpression& b) const
+  const TypeExpression& apply(const TypeExpression& a, const TypeExpression& b) const
   {
     return  a/b;
   }
@@ -252,7 +252,7 @@ public:
     return os;
   }
 
-  const TypeExpression apply(const TypeExpression& a, const TypeExpression& b) const
+  const TypeExpression& apply(const TypeExpression& a, const TypeExpression& b) const
   {
     return std::pow(a,b);
   }
@@ -301,7 +301,7 @@ public:
     return os;
   }
 
-  const TypeExpression operator()(const TypeExpression& a) const
+  const TypeExpression& operator()(const TypeExpression& a) const
   {
     return theUnaryOperator().apply(a,b);
   }
@@ -332,7 +332,7 @@ public:
     return os;
   }
 
-  const TypeExpression apply(const TypeExpression& a) const
+  const TypeExpression& apply(const TypeExpression& a) const
   {
     return -a;
   }
@@ -394,7 +394,7 @@ public:
     return functionName<F>(os);
   }
 
-  const TypeExpression apply(const TypeExpression& a) const
+  const TypeExpression& apply(const TypeExpression& a) const
   {
     return F(a);
   }

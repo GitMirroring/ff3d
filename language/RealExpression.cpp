@@ -37,6 +37,8 @@
 #include <ConformTransformation.hpp>
 #include <FiniteElementTraits.hpp>
 
+#include <limits>
+
 ReferenceCounting<RealExpression> RealExpressionVariable::value()
 {
   return __expression;

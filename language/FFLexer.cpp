@@ -209,7 +209,7 @@ void FFLexer::switchToContext(const FFLexer::Context context)
 /*! This function returns the token associated to the name "word" if it
   corresponds to a Keyword, else, it returns "-1".
 */
-const int FFLexer::isKeyword(const std::string& word)
+int FFLexer::isKeyword(const std::string& word)
 {
   KeyWordList::iterator theKeyWord
     = __keyWordList.find(word.c_str());
@@ -237,7 +237,7 @@ const int FFLexer::isKeyword(const std::string& word)
 /*! This function returns the token associated to the name "word" if it
   corresponds to an Option, else, it returns "-1".
 */
-const int FFLexer::isOption(const std::string& word)
+int FFLexer::isOption(const std::string& word)
 {
   IdentifierSet::iterator theKeyWord
     = __optionsKeyWords.find(word.c_str());
@@ -251,7 +251,7 @@ const int FFLexer::isOption(const std::string& word)
   This function returns the token associated to the name "word" if it
   corresponds to a variable, else, it returns "-1".
 */
-const int FFLexer::isVariable(const std::string& word)
+int FFLexer::isVariable(const std::string& word)
 {
   ReferenceCounting<Variable> variable = variableList.find(word);
   if (variable == 0) {
@@ -263,12 +263,10 @@ const int FFLexer::isVariable(const std::string& word)
     case (Variable::real): {
       fflval.realVariable = static_cast<RealVariable*>(v);
       return VARREALID;
-      break;
     }
     case (Variable::vector3): {
       fflval.vector3Variable = static_cast<Vector3Variable*>(v);
       return VARVECTID;
-      break;
     }
     case (Variable::function): {
       fflval.functionVariable = static_cast<FunctionVariable*>(v);
@@ -277,7 +275,6 @@ const int FFLexer::isVariable(const std::string& word)
       } else {
 	return VARFNCTID;
       }
-      break;
     }
     case (Variable::mesh): {
       fflval.meshVariable = static_cast<MeshVariable*>(v);
@@ -308,17 +305,14 @@ const int FFLexer::isVariable(const std::string& word)
     case (Variable::scene): {
       fflval.sceneVariable = static_cast<SceneVariable*>(v);
       return VARSCENEID;
-      break;
     }
     case (Variable::domain): {
       fflval.domainVariable = static_cast<DomainVariable*>(v);
       return VARDOMAINID;
-      break;
     }
     case (Variable::testFuncion): {
       fflval.testFunction = static_cast<TestFunctionVariable*>(v);
       return VARTESTFUNCTIONID;
-      break;
     }
     default: {
       fferr(2) << '\n' << __FILE__ << ':' << __LINE__
@@ -542,7 +536,7 @@ int FFLexer::yylex()
 	      break;
 	    }
 	    case '\\': {
-	      char peekC = in.peek();
+	      int peekC = in.peek();
 	      switch (peekC) {
 	      case 'n': {
 		is << '\n';
