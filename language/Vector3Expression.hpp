@@ -22,7 +22,9 @@
 
 #include <Expression.hpp>
 #include <RealExpression.hpp>
+
 #include <cmath>
+#include <cassert>
 
 class Vector3Expression
   : public Expression
