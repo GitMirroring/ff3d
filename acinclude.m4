@@ -15,6 +15,13 @@ AC_DEFUN(AC_CHECK_LIBOPTS,
 
 AC_DEFUN(AC_CHECK_LIBVTK,
 [
+  AC_ARG_ENABLE(
+  vtk,
+  AC_HELP_STRING([--enable-vtk],[allow rendering using VTK library]),
+  [ ac_vtk=$enableval ],
+  [ ac_vtk="yes"])
+
+
   AH_TEMPLATE(HAVE_LIBVTK,
    [Defined to 1 if VTK sources (>= 4.0) are present on the system])
 
@@ -32,15 +39,27 @@ dnl look for vtk in standard pathes
     fi
   done
 
-  AM_CONDITIONAL(LIBVTK,test x$have_libvtk = xtrue)
+
+  AM_CONDITIONAL(LIBVTK,test x$have_libvtk = xtrue -a x$ac_vtk = xyes)
 
   if test x$have_libvtk = xtrue
   then
-    AC_DEFINE(HAVE_LIBVTK)
-    CPPFLAGS="$CPPFLAGS -I$vtkinclude"
-    AC_MSG_RESULT(yes)
+	if test x$ac_vtk = xyes
+	then
+	    AC_DEFINE(HAVE_LIBVTK)
+	    CPPFLAGS="$CPPFLAGS -I$vtkinclude"
+	    AC_MSG_RESULT(yes)
+	else
+	    AC_MSG_RESULT(yes (but not activated as it was request))
+	fi
   else
-    AC_MSG_RESULT(no)
+	if test x$ac_vtk = xyes
+	then
+	    AC_MSG_RESULT(no)
+	    AC_MSG_ERROR(You requiered vtk which is not present on your system!)
+	else
+	    AC_MSG_RESULT(no)
+	fi
   fi
 ])
 
