@@ -498,6 +498,11 @@ dnl Available from the GNU Autoconf Macro Archive at:
 dnl http://www.gnu.org/software/ac-archive/htmldoc/acx_pthread.html
 dnl
 AC_DEFUN([ACX_PTHREAD], [
+AC_ARG_ENABLE(
+  pthread,
+  AC_HELP_STRING([--enable-pthread],[Enables use of Posix Thread]),
+  [ ac_pthread=$enableval ],
+  [ ac_acpthread="auto"])
 AC_REQUIRE([AC_CANONICAL_HOST])
 AC_LANG_SAVE
 AC_LANG_C
@@ -679,17 +684,23 @@ else
         PTHREAD_CC="$CC"
 fi
 
+if test x"$ac_pthread" = xno; then
+   PTHREAD_LIBS=""
+   PTHREAD_CFLAGS=""
+   PTHREAD_CC=""   
+fi
+
 AC_SUBST(PTHREAD_LIBS)
 AC_SUBST(PTHREAD_CFLAGS)
 AC_SUBST(PTHREAD_CC)
 
 # Finally, execute ACTION-IF-FOUND/ACTION-IF-NOT-FOUND:
-if test x"$acx_pthread_ok" = xyes; then
-        ifelse([$1],,AC_DEFINE(HAVE_PTHREAD,1,[Define if you have POSIX threads libraries and header files.]),[$1])
-        :
+if test x"$acx_pthread_ok" = xyes -a x"$ac_pthread" = xyes; then
+   ifelse([$1],,AC_DEFINE(HAVE_PTHREAD,1,[Define if you have POSIX threads libraries and header files.]),[$1])
+   :
 else
-        acx_pthread_ok=no
-        $2
+   acx_pthread_ok=no
+   $2
 fi
 AC_LANG_RESTORE
 ])dnl ACX_PTHREAD
