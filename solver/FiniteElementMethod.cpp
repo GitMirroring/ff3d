@@ -126,8 +126,6 @@ void FiniteElementMethod::Discretize (ConstReferenceCounting<Problem> Pb)
     break;
   }
   default: {
-    fferr(0) << "type: " << mesh().type() << '\n';
-    fferr(0) << "alors:" << Mesh::tetrahedraMesh << '\n';
     fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
     fferr(0) << "this mesh type is not supported by standard FEM\n";
     std::exit(1);
