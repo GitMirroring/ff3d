@@ -28,26 +28,28 @@ EXTRA_DIST	= freefem3dDoc.tex  freefem3dDocBody.tex \
 		  example1U.pdf  scene1.pdf example1V.pdf \
 		  eclbkbox.sty    
 
-all: freefem3dDoc.pdf freefem3dDoc.ps
+all: freefem3dDoc.pdf freefem3dDoc.dvi freefem3dDoc.ps
+	make mostlyclean
 
 freefem3dDoc.pdf: freefem3dDoc.tex freefem3dDocBody.tex example1U.pdf  scene1.pdf example1V.pdf 
 freefem3dDoc.ps: freefem3dDoc.tex freefem3dDocBody.tex example1U.eps  scene1.eps example1V.eps 
 
 .tex.pdf:
-	make clean
-	pdflatex `basename $(srcdir)/$< .tex`
-	makeindex `basename $(srcdir)/$< .tex`
-	pdflatex `basename $(srcdir)/$< .tex`
-	pdflatex `basename $(srcdir)/$< .tex`
+	make mostlyclean
+	(TEXINPUTS=$(srcdir)/: && pdflatex `basename $< .tex`)
+	(TEXINPUTS=$(srcdir)/: && makeindex `basename $< .tex`)
+	(TEXINPUTS=$(srcdir)/: && pdflatex `basename $< .tex`)
+	(TEXINPUTS=$(srcdir)/: && pdflatex `basename $< .tex`)
 
 .tex.dvi:
-	make clean
-	latex `basename $(srcdir)/$< .tex`
-	makeindex `basename $(srcdir)/$< .tex`
-	latex `basename $(srcdir)/$< .tex`
-	latex `basename $(srcdir)/$< .tex`
+	make mostlyclean
+	(TEXINPUTS=$(srcdir)/: && latex `basename $< .tex`)
+	(TEXINPUTS=$(srcdir)/: && makeindex `basename $< .tex`)
+	(TEXINPUTS=$(srcdir)/: && latex `basename $< .tex`)
+	(TEXINPUTS=$(srcdir)/: && latex `basename $< .tex`)
 
 .tex.ps:
-	dvips `basename $(srcdir)/$< .tex`.dvi
+	dvips `basename $< .tex`.dvi
 
-CLEANFILES=freefem3dDoc.ind freefem3dDoc.ilg freefem3dDoc.toc freefem3dDoc.log freefem3dDoc.idx freefem3dDoc.aux
+MOSTLYCLEANFILES=freefem3dDoc.ind freefem3dDoc.ilg freefem3dDoc.toc freefem3dDoc.log freefem3dDoc.idx freefem3dDoc.aux freefem3dDoc.out
+CLEANFILES=freefem3dDoc.pdf freefem3dDoc.ps freefem3dDoc.dvi
