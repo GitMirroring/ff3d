@@ -45,6 +45,11 @@ private:
   std::ostream& put(std::ostream& s) const;
 
 public:
+  ReferenceCounting<Object> object() const
+  {
+    return __object;
+  }
+
   //! Constructs the Not for a given Object \a o.
   Not(ReferenceCounting<Object> s)
     : Shape(not_),
