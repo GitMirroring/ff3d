@@ -32,7 +32,8 @@ ff3d_LDADD =  \
 	algebra/libffalgebra.a \
 	graphics/libffgraphics.a \
 	utils/libffutils.a \
-	$(LIBOPTSLDADD) $(LIBGUILDADD)
+	$(LIBOPTSLDADD) $(LIBGUILDADD) \
+	@PTHREAD_CFLAGS@ @PTHREAD_LIBS@
 
 EXTRA_DIST=Makefile.dist ff3d.lsm.in ff3d.spec.in checkopt.def # ff3d.1  manpage.tpl
 
