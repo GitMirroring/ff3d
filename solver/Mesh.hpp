@@ -111,7 +111,7 @@ public:
     return (*__verticesSet).setNumberOfVertices(size);
   }
 
-  virtual inline const size_t& numberOfCells() const = 0;
+  virtual const size_t& numberOfCells() const = 0;
 
   //! Read-only access to the number of edges.
   inline const size_t nbEdges() const

@@ -48,9 +48,9 @@ public:
   virtual UnknownListExpression::const_iterator begin() const = 0;
   virtual UnknownListExpression::const_iterator end() const = 0;
 
-  virtual inline const size_t size() const = 0;
+  virtual const size_t size() const = 0;
 
-  virtual inline const size_t 
+  virtual const size_t 
   number(ReferenceCounting<FunctionVariable>) const = 0;
 
   UnknownListExpression()

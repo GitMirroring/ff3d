@@ -70,7 +70,7 @@ protected:
   std::vector<ReferenceCounting<Transform> > __trans;
 
   //! Returns true if TinyVector<3> v is IN the PRIMITIVE shape.
-  virtual inline const bool inShape(const TinyVector<3>& v) const = 0;
+  virtual const bool inShape(const TinyVector<3>& v) const = 0;
 
   /*! Return overloaded output.
     \todo remove this method and make operator << virtual.

@@ -133,15 +133,15 @@ public:
   // Virtual functions
 
   //! Returns to the area of the face.
-  virtual inline const real_t Area() const = 0;
+  virtual const real_t Area() const = 0;
 
   //! Returns the normal to the face.
-  virtual inline const TinyVector<3> Normal() const = 0;
+  virtual const TinyVector<3> Normal() const = 0;
 
   /*! Computes and returns the number of quadrature vertices that are inside
     \a Omega.
    */
-  virtual inline const size_t& SetQuadratureVertices(const Domain& Omega) = 0;
+  virtual const size_t& SetQuadratureVertices(const Domain& Omega) = 0;
 
   //! Virtual destructor
   virtual ~SurfElem()

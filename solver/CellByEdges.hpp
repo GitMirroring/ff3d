@@ -30,7 +30,7 @@ protected:
 
 public:
   //! Returns the number of edges used
-  virtual inline const size_t numberOfEdges() const = 0;
+  virtual const size_t numberOfEdges() const = 0;
 
   Edge& edge(const size_t& i)
   {
