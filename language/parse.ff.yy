@@ -1477,7 +1477,7 @@ boundaryexp:
 }
 | MESHID
 {
-  switch ((*$1->expression()).meshType()) {
+  switch ((*$1->expression()).typeOfMesh()) {
   case MeshExpression::structured: {
     BoundaryExpressionReferences* b = new BoundaryExpressionReferences(); 
     for (size_t i=0; i<6; ++i) {

@@ -28,6 +28,8 @@
 #include <TinyVector.hpp>
 #include <FileDescriptor.hpp>
 
+#include <EmbededFunctions.hpp>
+
 class Scene;
 
 #include <vector>
