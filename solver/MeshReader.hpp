@@ -226,6 +226,14 @@ private:
 			 std::string objectName);
 public:
 
+  class Error { 
+  private:
+    const std::string __message;
+  public:
+    Error(const std::string & message) : __message(message) { }
+    const std::string & message() const { return __message; }
+  };
+
   /** 
    * Access to the read mesh
    * 
@@ -243,8 +251,7 @@ public:
    * @param is the input stream
    * @param s  the string containing the filename
    */
-  MeshReader(FILE * ifh,
-	     std::string s = "");
+  MeshReader(const std::string & s);
 
   /** 
    * Destructor

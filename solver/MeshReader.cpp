@@ -26,7 +26,7 @@
 #include <MeshOfTetrahedra.hpp>
 
 #include <set>
-
+#include <sstream>
 
 void MeshReader::__skipComments() {
   char checkComment[2];
@@ -159,6 +159,7 @@ void MeshReader::__readElements()
     case Hexahedra: {
       __skipComments();
       size_t numberOfHexahedra = __getInteger();
+      __skipComments();
 
       __hexahedra = new Vector<Hexahedron>(numberOfHexahedra);
 
@@ -170,6 +171,7 @@ void MeshReader::__readElements()
     case Tetrahedra: {
       __skipComments();
       size_t numberOfTetrahedra = __getInteger();
+      __skipComments();
 
       __tetrahedra = new Vector<Tetrahedron>(numberOfTetrahedra);
 
@@ -181,6 +183,7 @@ void MeshReader::__readElements()
     case Triangles: {
       __skipComments();
       size_t numberOfTriangles = __getInteger();
+      __skipComments();
 
       __triangles = new Vector<Triangle>(numberOfTriangles);
 
@@ -192,6 +195,7 @@ void MeshReader::__readElements()
     case Quadrilaterals: {
       __skipComments();
       size_t numberOfQuadrilaterals = __getInteger();
+      __skipComments();
 
       __quadrilaterals = new Vector<Quadrangle>(numberOfQuadrilaterals);
 
@@ -204,6 +208,7 @@ void MeshReader::__readElements()
     case Corners: {
       __skipComments();
       size_t numberOfCorners = __getInteger();
+      __skipComments();
       for (size_t j=0; j<numberOfCorners; ++j) {
 	__getInteger();
       }
@@ -215,6 +220,7 @@ void MeshReader::__readElements()
     case Edges: {
       __skipComments();
       size_t numberOfEdges = __getInteger();
+      __skipComments();
       for (size_t j=0; j<numberOfEdges; ++j) {
 	__getInteger();
 	__getInteger();
@@ -228,6 +234,7 @@ void MeshReader::__readElements()
     case Ridges: {
       __skipComments();
       size_t numberOfRidges = __getInteger();
+      __skipComments();
       for (size_t j=0; j<numberOfRidges; ++j) {
 	__getInteger();
       }
@@ -369,12 +376,16 @@ void MeshReader::__readTriangles()
   this->__writeReferences(references, "Triangles");
 }
 
-MeshReader::MeshReader(FILE * ifh,
-		       std::string s)
+MeshReader::MeshReader(const std::string & s)
   : MeshGenerator(),
-    __ifh(ifh),
     __fileName(s)
 {
+  __ifh = fopen(__fileName.c_str(),"r");
+  if (__ifh == NULL) {
+    std::ostringstream oss;
+    oss << "cannot open file '" << __fileName << "'";
+    throw MeshReader::Error(oss.str()); 
+  }
 
   __keywordList["MeshVersionFormatted"]=MeshVersionFormatted;
   __keywordList["Dimension"]=MeshDimension;
@@ -428,6 +439,7 @@ MeshReader::MeshReader(FILE * ifh,
   }
   __skipComments();
   integer = __getInteger();  
+  __skipComments();
 
   ffout(3) << "- Number of vertices: " << integer << '\n';
 
@@ -436,6 +448,9 @@ MeshReader::MeshReader(FILE * ifh,
   this->__readVertices();
 
   this->__readElements();
+
+  // End of reading 
+  fclose(__ifh);
 
   if (__hexahedra != 0) {
     MeshOfHexahedra* m

@@ -45,8 +45,6 @@
 #include <SurfaceMeshGenerator.hpp>
 #include <RealExpression.hpp>
 
-#include <cstdio>
-
 ReferenceCounting<Mesh> MeshExpression::mesh() const
 {
   assert(__typeOfMesh != MeshExpression::undefined);
@@ -230,17 +228,15 @@ MeshExpressionRead::put(std::ostream& os) const
 void MeshExpressionRead::execute()
 {
   (*__filename).execute();
-  std::string filename = (*__filename).value();
+  const std::string filename = (*__filename).value();
 
-  FILE * ifh = fopen(filename.c_str(),"r");
-
-  if (ifh == NULL) {
-    fferr(0) << "error: cannot open file '" << filename << "'\n";
+  try {
+    MeshReader M(filename);
+    __mesh = M.mesh();
+  } catch (MeshReader::Error & e) {
+    fferr(0) << "error: " << e.message() << "\n";
     std::exit(1);
   }
-  MeshReader M(ifh, filename);
-
-  __mesh = M.mesh();
 }
 
 MeshExpressionRead::
