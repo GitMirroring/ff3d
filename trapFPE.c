@@ -26,7 +26,7 @@
  * 
  */
 
-#ifndef NDEBUG
+#if !defined(NDEBUG) && defined (__i386__)
 
 #define MY_FLAGS (FE_INVALID | FE_DIVBYZERO)
 // | FE_OVERFLOW | FE_UNDERFLOW)
@@ -58,4 +58,5 @@ static void __attribute__ ((constructor)) trapfpe ()
 #endif
 }
 
-#endif // NDEBUG
+#endif // not defined( NDEBUG) and defined (__i386__)
+
