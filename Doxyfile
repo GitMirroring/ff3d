@@ -3,7 +3,7 @@
 #---------------------------------------------------------------------------
 # General configuration options
 #---------------------------------------------------------------------------
-PROJECT_NAME           = FreeFEM3D (aka ff3d)
+PROJECT_NAME           = "FreeFEM3D (aka ff3d)"
 PROJECT_NUMBER         = 
 OUTPUT_DIRECTORY       = doc/
 OUTPUT_LANGUAGE        = English
