@@ -2195,14 +2195,14 @@ boolfunctionexp:
 int yyerror (const char * s)  /* Called by yyparse on error */ {
   throw ErrorHandler("PARSED FILE",fflexer->lineno(),
 		     stringify(s)+"'"+fflexer->YYText()+"' unexpected",
-		     ErrorHandler::normal);
+		     ErrorHandler::compilation);
   return 0;
 }
 
 int yyerror2 (const char * s)  /* Called by yyparse on error */ {
   throw ErrorHandler("PARSED FILE",fflexer->lineno(),
 		     stringify(s),
-		     ErrorHandler::normal);
+		     ErrorHandler::compilation);
   return 0;
 }
 

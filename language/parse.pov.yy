@@ -894,7 +894,7 @@ iftok: IFDEF '(' NAME ')'  {
 void yyerror(char * s) {
    throw ErrorHandler("PARSED FILE",povlexer->lineno(),
 		      stringify(s)+"'"+povlexer->YYText()+"' unexpected",
-		      ErrorHandler::normal);
+		      ErrorHandler::compilation);
 }
 void declarevar (char* name, char* val) {
   bool found = false;

@@ -32,6 +32,10 @@ void ErrorHandler::writeErrorMessage()
     fferr(0) << "error: " << __errorMessage << '\n';
     break;
   }
+  case compilation: {
+    fferr(0) << "\nline " << __lineNumber << ':' << __errorMessage << '\n';
+    break;
+  }
   case unexpected: {
     fferr(0) << '\n' << __filename << ':' << __lineNumber << ": " << __errorMessage << '\n';
     fferr(0) << "\nUNEXPECTED ERROR: this should not occure, please report it\n";

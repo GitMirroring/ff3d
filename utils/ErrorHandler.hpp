@@ -36,9 +36,10 @@ class ErrorHandler
 {
 public:
   enum Type {
-    asked,			/**< execution request by the user*/
-    normal,			/**< normal error due to a bad use of ff3d */
-    unexpected			/**< Unexpected execution error */
+    asked,     /**< execution request by the user*/
+    compilation, /**< syntax error in a language */
+    normal,    /**< normal error due to a bad use of ff3d */
+    unexpected /**< Unexpected execution error */
   };
 
 private:
