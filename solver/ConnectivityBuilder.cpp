@@ -57,10 +57,41 @@ void ConnectivityBuilder<MeshOfHexahedra>::__setFaces()
 
 void ConnectivityBuilder<MeshOfHexahedra>::__setEdges()
 {
-  fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-  std::exit(1);
-  //   __edge[0][0] = 0;
-  //   __edge[0][1] = 0;
+  __edge[ 0][0] = 0;
+  __edge[ 0][1] = 1;
+
+  __edge[ 1][0] = 2;
+  __edge[ 1][1] = 3;
+
+  __edge[ 2][0] = 6;
+  __edge[ 2][1] = 7;
+
+  __edge[ 3][0] = 4;
+  __edge[ 3][1] = 5;
+
+  __edge[ 4][0] = 0;
+  __edge[ 4][1] = 3;
+
+  __edge[ 5][0] = 1;
+  __edge[ 5][1] = 2;
+
+  __edge[ 6][0] = 5;
+  __edge[ 6][1] = 6;
+
+  __edge[ 7][0] = 4;
+  __edge[ 7][1] = 7;
+
+  __edge[ 8][0] = 0;
+  __edge[ 8][1] = 4;
+
+  __edge[ 9][0] = 1;
+  __edge[ 9][1] = 5;
+
+  __edge[10][0] = 2;
+  __edge[10][1] = 6;
+
+  __edge[11][0] = 3;
+  __edge[11][1] = 7;
 }
 
 void ConnectivityBuilder<MeshOfTetrahedra>::__setFaces()
