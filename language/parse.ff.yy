@@ -288,6 +288,8 @@
 %type <expression> ofluxexp
 %type <ostreamExpressionList> ofluxexplist
 
+%token HJ
+
 %token TRANSFORM SIMPLIFY EXTRACT
 
 %token XX "x"
@@ -626,7 +628,11 @@ declareSolve:
 ;
 
 otherinst:
-  ostreamexp ofluxexplist ';'
+HJ ';'
+{
+  $$ = new InstructionHamiltonJacobi;
+}
+| ostreamexp ofluxexplist ';'
 {
   $$ = new InstructionOutput($1,$2);
 }

@@ -42,6 +42,7 @@
 
 #include <VTKDriver.hpp>
 
+#include <HamiltonJacobiMethod.hpp>
 
 void InstructionExec::execute()
 {
@@ -426,3 +427,10 @@ InstructionUsingScene::~InstructionUsingScene()
   ;
 }
 
+
+void
+InstructionHamiltonJacobi::
+execute()
+{
+  HamiltonJacobiMethod d;
+}

@@ -54,7 +54,9 @@ public:
     exec,
     plot,
     save,
-    none
+    none,
+
+    hamiltonJacobi
   };
 
 private:
@@ -787,6 +789,26 @@ public:
 
   ~InstructionUsingScene();
 };
+
+class InstructionHamiltonJacobi
+  : public Instruction
+{
+public:
+#warning THIS CLASS IS TEMPORARY
+  void execute();
+
+  InstructionHamiltonJacobi()
+    : Instruction(Instruction::hamiltonJacobi)
+  {
+    ;
+  }
+
+  ~InstructionHamiltonJacobi()
+  {
+    ;
+  }
+};
+
 
 class InstructionExit
   : public Instruction

@@ -187,6 +187,9 @@ FFLexer::FFLexer(std::istream& In,
 
   __keyWordList["test"] = TESTS;
 
+
+  __keyWordList["hj"] = HJ;
+
   //! Get the list of keywords
   ParameterCenter::instance().get(__optionsKeyWords);
 }

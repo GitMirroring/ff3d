@@ -72,7 +72,8 @@ libffsolve_a_SOURCES	= FatBoundary.cpp \
 	SurfaceMeshGenerator.cpp \
 	MatrixManagement.cpp \
 	KrylovSolver.cpp \
-	triangulation.cpp
+	triangulation.cpp \
+	HamiltonJacobiMethod.cpp
 
 SUFFIXES = .cpp .hpp .c .h .f .F .o .moc
 
