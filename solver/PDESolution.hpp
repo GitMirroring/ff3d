@@ -74,5 +74,66 @@ public:
   }
 };
 
+
+/*!
+  \class DGPDESolution
+   The introduction of degree of freedom
+   related to DGM implies the modificaton
+   of the PDESolution class 
+   \author Jean_Baptiste Apoung K.
+*/
+
+
+class DGMUserFunction;
+class DGPDESolution 
+  : public Solution
+{
+private:
+  const DegreeOfFreedomDGMSet& __degreeOfFreedomSet;
+
+  BaseVector* pValue;
+
+  //! Not copy constructor ?
+  DGPDESolution(const DGPDESolution& pdeSolution)
+    : __degreeOfFreedomSet(pdeSolution.__degreeOfFreedomSet)
+  {
+    ;
+  }
+
+public:
+
+  void setUserFunction (const std::vector<ReferenceCounting<DGMUserFunction> >& U);
+
+  void getUserFunction (std::vector<ReferenceCounting<DGMUserFunction> >& U) const;
+
+  BaseVector& values()
+  {
+    return *pValue;
+  }
+
+  const BaseVector& values() const
+  {
+    return *pValue;
+  }
+
+  inline const size_t size() const
+  {
+    return __degreeOfFreedomSet.size();
+  }
+
+  DGPDESolution(const DegreeOfFreedomDGMSet& d);
+
+  ~DGPDESolution()
+  {
+    delete pValue;
+  }
+};
+
+
+
+
+
+
+
 #endif
 
