@@ -40,16 +40,16 @@ public:
   typedef TinyVector<CellType::NumberOfNeighbours, const CellType*> Type;
 
 private:
-  Vector<Connectivity<CellType>::Type> __connections;
+  Vector<typename Connectivity<CellType>::Type> __connections;
 
 public:
 
-  const Connectivity<CellType>::Type& operator()(const size_t i) const
+  const typename Connectivity<CellType>::Type& operator()(const size_t i) const
   {
     return __connections[i];
   }
 
-  Connectivity<CellType>::Type& operator()(const size_t i)
+  typename Connectivity<CellType>::Type& operator()(const size_t i)
   {
     return __connections[i];
   }

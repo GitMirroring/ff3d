@@ -128,10 +128,11 @@ private:
       return __Node::subtree;
     }
 
-    Octree<Content>::iterator& fuzzySearch(const TinyVector<3,real_t>& X,
-					   const TinyVector<3,real_t>& center,
-					   const real_t size,
-					   Octree<Content>::iterator& cell)
+    typename Octree<Content>::iterator&
+    fuzzySearch(const TinyVector<3,real_t>& X,
+		const TinyVector<3,real_t>& center,
+		const real_t size,
+		Octree<Content>::iterator& cell)
     {
       int num=0;
       TinyVector<3,int> I;
@@ -205,35 +206,6 @@ private:
 	  s->addLeaf(newCenter, newS, oldleaf);
 	}
       }
-    }
-
-    void browse(const TinyVector<3>& center,
-		const real_t size)
-    {
-      const real_t size2 = size/2.;
-
-      for (size_t i=0; i<8; ++i) {
-	if (__nodes[i] != 0) {
-	  TinyVector<3,int> I;
-	  I[0] = ((i&4)!=0);
-	  I[1] = ((i&2)!=0);
-	  I[2] =  (i&1);
-
-	  TinyVector<3,real_t> center2 = center;
-
-	  for (size_t k=0; k<3; ++k)
-	    center2[k]+=(2.*I[k]-1.)*size2;
-
-	  ::centers.push_back(center2);
-	  ::sizes.push_back(size2);
-
-	  if ((*__nodes[i]).type() == __Node::subtree ) {
-	    static_cast<__SubTree&>(*__nodes[i]).browse(center2,size2);
-	  } else { // it is a leaf!
-	    ;
-	  }
-	}
-      }      
     }
 
     iterator begin()
@@ -426,11 +398,6 @@ public:
     __size = std::max(__size,std::abs(a[1]-__center[1]));
     __size = std::max(__size,std::abs(a[2]-__center[2]));
 
-  }
-
-  void browse()
-  {
-    (dynamic_cast<__SubTree&>(*__node)).browse(__center,__size);
   }
 
   void add(const Content& c, const TinyVector<3,real_t>& position)

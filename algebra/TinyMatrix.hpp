@@ -655,7 +655,7 @@ public:
   inline friend TinyMatrix<N,N,T> operator * (const T& t,
 					      const TinyMatrix<N,N,T>& A)
   {
-    return (Mat*d);
+    return (A*t);
   }
 
   /** 

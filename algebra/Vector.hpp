@@ -77,7 +77,7 @@ public:
   void randomize(real_t max = 1.) {
     const real_t scale = max/RAND_MAX;
     for (size_t i=0; i<this->size(); ++i) {
-      element[i] = std::random() * scale;
+      element[i] = random() * scale;
     }
   }
 
@@ -272,7 +272,7 @@ public:
   */
   inline friend const real_t Norm(const Vector<T>& v)
   {
-    return std::sqrt(v*v);
+    return sqrt(v*v);
   }
 
 

@@ -303,7 +303,7 @@ public:
 
   const TypeExpression& operator()(const TypeExpression& a) const
   {
-    return theUnaryOperator().apply(a,b);
+    return theUnaryOperator().apply(a);
   }
 
   real_t operator()(const real_t a) const

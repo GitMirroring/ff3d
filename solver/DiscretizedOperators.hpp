@@ -106,22 +106,22 @@ public:
   typedef typename List::iterator iterator;
   typedef typename List::const_iterator const_iterator;
 
-  DiscretizedOperators::iterator begin()
+  typename DiscretizedOperators::iterator begin()
   {
     return __list.begin();
   }
 
-  const DiscretizedOperators::const_iterator begin() const
+  const typename DiscretizedOperators::const_iterator begin() const
   {
     return __list.begin();
   }
 
-  DiscretizedOperators::iterator end()
+  typename DiscretizedOperators::iterator end()
   {
     return __list.end();
   }
 
-  const DiscretizedOperators::const_iterator end() const
+  const typename DiscretizedOperators::const_iterator end() const
   {
     return __list.end();
   }

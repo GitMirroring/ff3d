@@ -466,7 +466,7 @@ public:
   }
 
   //! operator =
-  const ReferenceCounting& operator = (ReferencedClass& O)
+  const ReferenceCounting& operator = (ReferencedClass& ref)
   {
 #ifndef NDEBUG
     fflog(4) << __ref << ':' << number()
