@@ -177,7 +177,8 @@ public:
   /*! Assembles the matrix associated to the PDE operators of the PDE
     problem.
    */
-  void assembleMatrix() {
+  void assembleMatrix()
+  {
     Timer t;
 
     ffout(2) << "Assembling matrix\n";
@@ -244,8 +245,8 @@ public:
 
   /*! Applies directly the operator discretization to the vector X.
    */
-  void timesX(const BaseVector& X, BaseVector& Z) const {
-
+  void timesX(const BaseVector& X, BaseVector& Z) const
+  {
     const Vector<real_t>& x = dynamic_cast<const Vector<real_t>&>(X);
     Vector<real_t>& z = dynamic_cast<Vector<real_t>&>(Z);
     z=0;
@@ -343,10 +344,11 @@ public:
     Vector<real_t>& b = (static_cast<Vector<real_t>&>(__b));
     b = 0;
 
-    const PDESystem& pdeSystem = dynamic_cast<const PDESystem&>(problem());
-
     switch(problem().type()) {
     case Problem::pdeProblem: {
+      const PDESystem& pdeSystem
+	= static_cast<const PDESystem&>(problem());
+
       for(typename MeshType::const_iterator icell = __mesh.begin();
 	  icell != __mesh.end(); ++icell) {
 
@@ -549,7 +551,8 @@ public:
   /*! Assembles the matrix associated to the PDE operators of the PDE
     problem.
    */
-  void assembleMatrix() {
+  void assembleMatrix()
+  {
     Timer t;
 
     ffout(3) << "Assembling matrix\n";
@@ -617,7 +620,8 @@ public:
 
   /*! Applies directly the operator discretization to the vector X.
    */
-  void timesX(const BaseVector& X, BaseVector& Z) const{
+  void timesX(const BaseVector& X, BaseVector& Z) const
+  {
     const Vector<real_t>& x = dynamic_cast<const Vector<real_t>&>(X);
 
     Vector<real_t>& z = dynamic_cast<Vector<real_t>&>(Z);
@@ -716,7 +720,7 @@ public:
     switch (problem().type()) {
     case Problem::pdeProblem: {
       const PDESystem& pdeSystem
-	= dynamic_cast<const PDESystem&>(problem());
+	= static_cast<const PDESystem&>(problem());
 
       for(MeshType::const_iterator icell=__mesh.begin();
 	    icell != __mesh.end(); ++icell) {
