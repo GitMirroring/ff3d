@@ -111,7 +111,7 @@ public:
       dt0 = dt1;
       X0 += X1;
 
-      if(!__mesh.inside(X0)) {
+      if(not(__mesh.inside(X0))) {
 	// Going outside of the mesh.
 	// implements dirichlet boundary conditions.
 	X0[0] = (X0[0]>__mesh.shape().a(0)) ? X0[0] : __mesh.shape().a(0);

@@ -230,7 +230,7 @@ public:
   //! Returns \p true if the point \a p is inside the mesh.
   inline bool inside(const TinyVector<3>& p) const
   {
-    return (inside(p[0], p[1], p[2]));
+    return this->inside(p[0], p[1], p[2]);
   }
 
   /*! Constructs a Structured3DMesh using \a n0 along the X-axis, \a n1 along

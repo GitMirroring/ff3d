@@ -71,12 +71,25 @@ private:
    */
 
   MeshOfTetrahedra(const MeshOfTetrahedra& m)
-    : Mesh(Mesh::tetrahedraMesh,0)
+    : Mesh(Mesh::tetrahedraMesh, Mesh::volume, 0)
   {
     ;
   }
 
 public:
+  //! Returns \p true if the point \a p is inside the mesh.
+  inline bool inside(const real_t& x, const real_t& y, const real_t& z) const
+  {
+    return not(this->find(x, y, z).end());
+
+  }
+
+  //! Returns \p true if the point \a p is inside the mesh.
+  inline bool inside(const TinyVector<3>& p) const
+  {
+    return this->inside(p[0], p[1], p[2]);
+  }
+
   inline bool hasSurfaceMesh() const
   {
     return (__surfaceMesh != 0);
@@ -170,6 +183,7 @@ public:
   MeshOfTetrahedra(const size_t numberOfVertices,
 		   const size_t numberOfCells)
     : Mesh(Mesh::tetrahedraMesh,
+	   Mesh::volume,
 	   numberOfVertices), 
       __cells(new Vector<Tetrahedron>(numberOfCells))
   {
@@ -188,6 +202,7 @@ public:
 		   ReferenceCounting<Vector<Tetrahedron> > tetrahedra,
 		   ReferenceCounting<BorderMeshType> triangles = 0)
     : Mesh(Mesh::tetrahedraMesh,
+	   Mesh::volume,
 	   vertices),
       __cells(tetrahedra),
       __surfaceMesh(triangles)

@@ -47,10 +47,10 @@ public:
   } Type;
 
   // Family
-  enum {
+  typedef enum {
     volume,
     surface
-  };
+  } Family;
 
 private:
   //! Mesh extractors are friends
@@ -58,7 +58,7 @@ private:
 
   //! The type of the mesh
   const Type __type;
-
+  const Family __family;
 protected:
 
   template <typename MeshType,
@@ -193,6 +193,7 @@ protected:
   //! Copies of meshes are almost forbidden
   Mesh(const Mesh& M)
     : __type(M.__type),
+      __family(M.__family),
       __verticesSet(M.__verticesSet),
       __edges(M.__edges)
   {
@@ -200,6 +201,13 @@ protected:
   }
 
 public:
+  //! Returns \p true if the point \a p is inside the mesh.
+  virtual bool inside(const real_t& x,
+		      const real_t& y,
+		      const real_t& z) const =0;
+
+  //! Returns \p true if the point \a p is inside the mesh.
+  virtual bool inside(const TinyVector<3>& p) const = 0;
 
   //! Writes the mesh to the OpenDX Mesh format
   virtual void plotOpenDX(std::ostream& fmesh,
@@ -209,6 +217,12 @@ public:
   const Mesh::Type& type() const
   {
     return __type;
+  }
+
+  //! The family of the mesh.
+  const Mesh::Family& family() const
+  {
+    return __family;
   }
 
   //! Returns the number of the vertex V in the list
@@ -273,15 +287,21 @@ public:
     return __edges[i];
   }
 
-  Mesh(const Mesh::Type& type, const size_t& nbV)
+  Mesh(const Mesh::Type& type,
+       const Mesh::Family& family,
+       const size_t& nbV)
     : __type(type),
+      __family(family),
       __verticesSet(new VerticesSet(nbV))
   {
     ;
   }
 
-  Mesh(const Mesh::Type& type, ReferenceCounting<VerticesSet> vertices)
+  Mesh(const Mesh::Type& type,
+       const Mesh::Family& family,
+       ReferenceCounting<VerticesSet> vertices)
     : __type(type),
+      __family(family),
       __verticesSet(vertices)
   {
     ;

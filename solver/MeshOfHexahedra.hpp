@@ -75,12 +75,25 @@ private:
    * 
    */
   MeshOfHexahedra(const MeshOfHexahedra& m)
-    : Mesh(Mesh::hexahedraMesh,0)
+    : Mesh(Mesh::hexahedraMesh, Mesh::volume, 0)
   {
     ;
   }
 
 public:
+  //! Returns \p true if the point \a p is inside the mesh.
+  inline bool inside(const real_t& x, const real_t& y, const real_t& z) const
+  {
+    return not(this->find(x, y, z).end());
+
+  }
+
+  //! Returns \p true if the point \a p is inside the mesh.
+  inline bool inside(const TinyVector<3>& p) const
+  {
+    return this->inside(p[0], p[1], p[2]);
+  }
+
   inline bool hasSurfaceMesh() const
   {
     return (__surfaceMesh != 0);
@@ -145,7 +158,8 @@ public:
   MeshOfHexahedra(const size_t numberOfVertices,
 		  const size_t numberOfCells)
     : Mesh(Mesh::hexahedraMesh,
-	   numberOfVertices), 
+	   Mesh::volume,
+ 	   numberOfVertices), 
       __cells(new Vector<Hexahedron>(numberOfCells))
   {
     ;
@@ -155,6 +169,7 @@ public:
 		  ReferenceCounting<Vector<Hexahedron> > hexahedra,
 		  ReferenceCounting<BorderMeshType> surfmesh)
     : Mesh(Mesh::hexahedraMesh,
+	   Mesh::volume,
 	   vertices),
       __cells(hexahedra),
       __surfaceMesh(surfmesh)
@@ -172,6 +187,7 @@ public:
   MeshOfHexahedra(ReferenceCounting<VerticesSet> vertices,
 		  ReferenceCounting<Vector<Hexahedron> > hexahedra)
     : Mesh(Mesh::hexahedraMesh,
+	   Mesh::volume,
 	   vertices),
       __cells(hexahedra)
   {

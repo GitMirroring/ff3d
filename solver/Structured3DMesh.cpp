@@ -42,6 +42,7 @@ void Structured3DMesh::plotOpenDX(std::ostream& fmsh, const std::string& CR) con
 */
 Structured3DMesh::Structured3DMesh(const Structured3DMeshShape& SMShape)
   : Mesh(Mesh::cartesianHexahedraMesh,
+	 Mesh::volume,
 	 SMShape.numberOfVertices()),
     __verticesShape(SMShape),
     __cellShape(__verticesShape.shape()-1),

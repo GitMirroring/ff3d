@@ -40,6 +40,20 @@ private:
   ReferenceCounting<Vector<Quadrangle> > __cells;
 
 public:
+  //! Returns \p true if the point \a p is inside the mesh.
+  inline bool inside(const real_t& x, const real_t& y, const real_t& z) const
+  {
+    fferr(0) << "Trying to find 3d point on a surface mesh\n";
+    std::exit(1);
+    return true;
+  }
+
+  //! Returns \p true if the point \a p is inside the mesh.
+  inline bool inside(const TinyVector<3>& p) const
+  {
+    return this->inside(p[0], p[1], p[2]);
+  }  
+
   void computesFictitiousCells() const
   {
     this->__computesFictitiousCells<Quadrangle>(*__cells);
