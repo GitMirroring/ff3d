@@ -611,9 +611,11 @@ __calculateIntersection(ObjectToTreat& O0,
   PIntersection listVertexIntersectionNew;
   std::vector<Triangle> triangleListIntersectionNew;
 
+  // CALCUL DES INTERSECTIONS
   __calculatePointsIntersection(O1, O2, toTreatHexahedra, listVertexIntersectionNew);
 
   //create mesh intersection for the object 0 and 1
+  // GENERATION DES MAILLAGES
   __createTrianglesIntersection<booleanTest>(0, O1, O2, toTreatHexahedra,
 					     triangleListIntersectionNew, listVertexIntersectionNew);
   ffout(4)<<"nb triangles in intersection 0 "<<triangleListIntersectionNew.size()<<"\n"<<std::flush;
@@ -807,25 +809,25 @@ __calculatePointsIntersection(const ObjectToTreat& O1,
 			      PIntersection& listVertexIntersectionNew)
 {
     // calculate points intersection between object O1 and O2
-  MapCellTriangle hexaToTriangle0=*(O1.hexalist);
-  MapCellTriangle hexaToTriangle1=*(O2.hexalist);
+  const MapCellTriangle& hexaToTriangle0=*(O1.hexalist);
+  const MapCellTriangle& hexaToTriangle1=*(O2.hexalist);
     
-  for(std::set<const Cell*>::iterator i=toTreatHexahedra.begin();
+  for(std::set<const Cell*>::const_iterator i=toTreatHexahedra.begin();
       i!=toTreatHexahedra.end(); ++i) {
-    MapCellTriangle::iterator it0=hexaToTriangle0.find(*i);
-    MapCellTriangle::iterator it1=hexaToTriangle1.find(*i);
-    if(it0!=hexaToTriangle0.end() and it1!=hexaToTriangle1.end()) {
-      std::list<Triangle*> listTriangle0=(*it0).second;
-      std::list<Triangle*> listTriangle1=(*it1).second;
-      for(std::list<Triangle*>::iterator jt0=listTriangle0.begin() ;
-	  jt0!=listTriangle0.end() ; ++jt0) {
-	for(std::list<Triangle*>::iterator jt1=listTriangle1.begin() ;
-	    jt1!=listTriangle1.end() ; ++jt1) {
-	  __createPointIntersection(jt0,jt1,listVertexIntersectionNew);
-	}
+    MapCellTriangle::const_iterator it0=hexaToTriangle0.find(*i);
+    MapCellTriangle::const_iterator it1=hexaToTriangle1.find(*i);
+
+    assert(it0!=hexaToTriangle0.end() and it1!=hexaToTriangle1.end());
+
+    std::list<Triangle*> listTriangle0=(*it0).second;
+    std::list<Triangle*> listTriangle1=(*it1).second;
+
+    for(std::list<Triangle*>::iterator jt0=listTriangle0.begin() ;
+	jt0!=listTriangle0.end() ; ++jt0) {
+      for(std::list<Triangle*>::iterator jt1=listTriangle1.begin() ;
+	  jt1!=listTriangle1.end() ; ++jt1) {
+	__createPointIntersection(jt0,jt1,listVertexIntersectionNew);
       }
-    } else {
-      //ffout(4)<<"pas d'intersection dans l'hexa\n";
     }
   }
 }
@@ -1028,7 +1030,8 @@ __DeterminatePoint(const size_t& ncase,
  	    if(!(norm3>epsilon)) {
 	      //point confondus avec l'autre sommet
  	      Pinter.addPoint(Vo1);
- 	    } else
+ 	    } else {
+	      // CONSIDÈRE QU'IL PEUT Y AVOIR DEUX POINTS D'INTERSECTION SUR L'ARÊTE, MAIS PAS PLUS
 	      if(listVertexIntersectionNew.find(pV)==listVertexIntersectionNew.end()
 		 and listVertexIntersectionNew.find(pV2)==listVertexIntersectionNew.end()) {
 		listVertexIntersectionNew[pV][0]=new Vertex (P);
@@ -1058,6 +1061,7 @@ __DeterminatePoint(const size_t& ncase,
 		    }
 		}
 	      }
+	    }
 	  Pinter.cutTriangle1()[ncase]=Pinter.size();
 	}
       } else {
@@ -1128,6 +1132,9 @@ __CalculPoint(std::list<Triangle*>::iterator & currentTriangle,
 {
     // calculate points intersection between triangle "currentTriangle" and "currentTriangle1"
     // this points are in "Pinter"
+
+  // NECESSITE DE V012 et Vo012 ?
+
   TinyVector<3,const Vertex * > V012;
   const Triangle& T0=*(*currentTriangle1);
   V012[0] = &T0(0);
@@ -1185,20 +1192,14 @@ __createPointIntersection(std::list<Triangle*>::iterator currentTriangle1,
   pTriangle.second=(*currentTriangle);
 
   IntersectionPoints Pinter;
-    
+  // CALCUL DU POINT D'INTERSECTION
   __CalculPoint(currentTriangle, currentTriangle1, Pinter, listVertexIntersectionNew);
 
   const TinyVector<3,size_t >& pintercut=Pinter.cutTriangle1();
 
-  if(pintercut[0]+pintercut[1]+pintercut[2]!=0) {
-    //ffout(4)<<"le tr est cut\n";
-    assert(pairTriangleToIntersectionPoints.find(pTriangle)==pairTriangleToIntersectionPoints.end());
+  if(Pinter.size()!=0) {
+    //ffout(4)<<"rajout2 \n";
     pairTriangleToIntersectionPoints[pTriangle] = Pinter;
-  } else {
-    if(Pinter.size()!=0) {
-      //ffout(4)<<"rajout2 \n";
-      pairTriangleToIntersectionPoints[pTriangle] = Pinter;
-    }
   }
 
   if(pairTriangleToIntersectionPoints.find(pTriangle)!= pairTriangleToIntersectionPoints.end()) {
@@ -1211,6 +1212,8 @@ __createPointIntersection(std::list<Triangle*>::iterator currentTriangle1,
       const Vertex& Vo1 = To(1);
       const Vertex& Vo2 = To(2);
       const Vertex& P=*(pairTriangleToIntersectionPoints[pTriangle][i]);
+
+      // TESTE SI LE POINT EST SUR UNE DES ARETES EN TESTANT TROIS "EGALITÉ" TRIANGULAIRE
 	    
       real_t Vo01=Norm(Vo1-Vo0);
       real_t Vo12=Norm(Vo2-Vo1);
@@ -1578,9 +1581,9 @@ __createLocalListIntersection(const size_t& objectNumber,
   
   int numberPointsInterior=pointsInterior.size();
   const size_t& numobject=K.numobject;
-  MapCellTriangle hexaToTriangle1=*(O2.hexalist);
+  const MapCellTriangle& hexaToTriangle1=*(O2.hexalist);
 	
-  MapCellTriangle::iterator it1=hexaToTriangle1.find(cell);
+  MapCellTriangle::const_iterator it1=hexaToTriangle1.find(cell);
   if(it1!=hexaToTriangle1.end()) {
     std::list<Triangle*> listTriangle1=(*it1).second;
     for(std::list<Triangle*>::iterator jt0=listTriangle1.begin() ;
@@ -1731,9 +1734,9 @@ __determinateEdgeCut(const size_t& numobject,
   size_t objectNumber=0;
   if(numobject==0)
       objectNumber=1;
-  MapCellTriangle hexaToTriangle1=*(O2.hexalist);
+  const MapCellTriangle& hexaToTriangle1=*(O2.hexalist);
 
-  MapCellTriangle::iterator it1=hexaToTriangle1.find(cell);
+  MapCellTriangle::const_iterator it1=hexaToTriangle1.find(cell);
     
   if(it1!=hexaToTriangle1.end()) {
     std::list<Triangle*> listTriangle1=(*it1).second;
@@ -1748,13 +1751,14 @@ __determinateEdgeCut(const size_t& numobject,
 	pairTriangle.second=(currentTriangle);
 	pairTriangle.first=(*jt0);
       }
-      if(pairTriangleToIntersectionPoints.find(pairTriangle)!=
-	 pairTriangleToIntersectionPoints.end()) {
+      
+      std::map< PairTriangleNew , IntersectionPoints>::iterator i = pairTriangleToIntersectionPoints.find(pairTriangle);
+      if(i != pairTriangleToIntersectionPoints.end()) {
 	TinyVector<3,size_t> cutTriangle;
 	if(numobject<objectNumber) {
-	  cutTriangle=(pairTriangleToIntersectionPoints[pairTriangle]).cutTriangle1();
+	  cutTriangle=(*i).second.cutTriangle1();
 	} else {
-	  cutTriangle=(pairTriangleToIntersectionPoints[pairTriangle]).cutTriangle2();
+	  cutTriangle=(*i).second.cutTriangle2();
 	}
 
 	for (size_t n=0; n<3; ++n) {
@@ -1780,6 +1784,7 @@ __putRefByFront(const size_t numobject,
 		const std::set<const Cell*>& toTreatHexahedra) {
   //to put the reference by front
   std::list<const Triangle*> front;
+  int frontSize = 0;
 
   size_t objectNumber=0;
   if(numobject==0)
@@ -1796,6 +1801,7 @@ __putRefByFront(const size_t numobject,
       or (*edgesRefVertex[numobject])[&(*T)(1)]==2
       or (*edgesRefVertex[numobject])[&(*T)(2)]==2)) {
       front.push_front(T);
+      frontSize++;
       const Triangle*& TT=(*listOfTriangleMeshFront.find(T)).second;
       // on traite le triangle du front
       __putEdgeRef(T,TT,numobject,O1,O2);
@@ -1804,17 +1810,19 @@ __putRefByFront(const size_t numobject,
   }
   
   size_t iter=0;
-  ffout(0)<<"taille initial du front ="<<front.size()<<"\n";
+  ffout(4)<<"taille initial du front ="<< frontSize <<"\n";
   //if(front.size()==0)
-      ffout(0)<<"ref de surfmesh = "<<surfmesh.cell(0).reference()<<"\n";
+      ffout(4)<<"ref de surfmesh = "<<surfmesh.cell(0).reference()<<"\n";
   //put reference by front
   size_t erase=0;
-  while(front.size()!=0 and iter<nbcell) {
+  while(frontSize !=0 and iter<nbcell) {
     std::list<const Triangle*>::iterator er=front.begin() ;
     for(std::list<const Triangle*>::iterator jt0=front.begin() ;
 	jt0!=front.end() ; ++jt0) {
-      if(jt0!=front.begin() and erase==1)
+      if(jt0!=front.begin() and erase==1) {
 	er=front.erase(er);
+	frontSize--;
+      }
       er=jt0;
       erase=0;
       const Triangle* T=*jt0;
@@ -1846,7 +1854,7 @@ __putRefByFront(const size_t numobject,
       } else {
 	  erase=1;
       }
-      TinyVector<3,const Triangle*> V=connect(surfmesh.cellNumber(*T));
+      const TinyVector<3,const Triangle*>& V=connect(surfmesh.cellNumber(*T));
       
       for(size_t j=0 ; j<3 ; ++j) {
 	//check the neighbours exist
@@ -1873,7 +1881,7 @@ __putRefByFront(const size_t numobject,
 	    size_t sum=edge0[0]+edge1[0]+edge2[0];
 	    if((ref0==2 or ref1==2 or ref2==2)  and
 	(ref0!=1 and ref1!=1 and ref2!=1) and sum==0) {
-		ffout(0)<<"ref 2 partout\n";
+		ffout(4)<<"ref 2 partout\n";
 		test=1;
 		ref0=2;
 		ref1=2;
@@ -1918,14 +1926,17 @@ __putRefByFront(const size_t numobject,
 	    }	    
 	    if(test==1/*ref0+ref1+ref2==6 *//*or edge0[0]+edge1[0]+edge2[0]==1*/) {
 	      front.push_front(triangle);
+	      frontSize++;
 	    }
 	    //ffout(0)<<ref0<<" "<<ref1<<" "<<ref2<<"\n";
 	  }
 	}
       }
     }
-    if(erase==1 and front.size()==1)
+    if(erase==1 and frontSize==1) {
 	er=front.erase(er);
+	frontSize--;
+    }
     ++iter;
     ffout(0)<<"taille du front = "<<front.size()<<" "<<iter<<" "<<nbcell<<"\n";
   }
@@ -2377,17 +2388,17 @@ __createTrianglesIntersection(const size_t numobject,
 {
     //build mesh of object O1 (which is intersected with O2)
 
-    size_t nbcell=(*O1.trianglelist).size();
-    SurfaceMeshOfTriangles surfmesh(nbcell);
-    __constructionFinalMesh(O1,surfmesh);
-    Connectivity<Triangle> connect(nbcell);
-    ConnectivityBuilder<SurfaceMeshOfTriangles> C(surfmesh,connect);
+  size_t nbcell=(*O1.trianglelist).size();
+  SurfaceMeshOfTriangles surfmesh(nbcell);
+  __constructionFinalMesh(O1,surfmesh);
+  Connectivity<Triangle> connect(nbcell);
+  ConnectivityBuilder<SurfaceMeshOfTriangles> C(surfmesh,connect);
   //ffout(4)<<"numero "<<numobject<<" "<<objectNumber<<"\n"<<std::flush;
   size_t objectNumber=0;
   if(numobject==0)
     objectNumber=1;
  // (*edgesRefVertex[numobject]).clear();
-  MapCellTriangle hexaToTriangle0=*(O1.hexalist);
+  const MapCellTriangle& hexaToTriangle0=*(O1.hexalist);
 
   
   std::set<const Cell*> hexaList1;
@@ -2404,7 +2415,7 @@ __createTrianglesIntersection(const size_t numobject,
   ffout(4)<<"taille hexalistIn "<<hexaListIn.size()<<"\n";
   for (std::set<const Cell*>::iterator icell = hexaListIn.begin(); icell != hexaListIn.end(); ++icell) {
     
-    MapCellTriangle::iterator it0=hexaToTriangle0.find(*icell);
+    MapCellTriangle::const_iterator it0=hexaToTriangle0.find(*icell);
     
     if(it0!=hexaToTriangle0.end()) {
 	//ffout(4)<<"ici\n";
@@ -2444,15 +2455,17 @@ __createTrianglesIntersection(const size_t numobject,
     }
   }
 
+  ffout(0) << "putRefByFront\n";
   //put the reference of points
   __putRefByFront(numobject,O1,O2,surfmesh,connect,toTreatHexahedra);
+  ffout(0) << "putRefByFront Fait\n";
   
   size_t nbinters=listVertexIntersectionNew.size();
   ffout(4)<<"size listVertexIntersectionNew "<<nbinters<<"\n"<<std::flush;
   
   for(std::set<const Cell*>::iterator i=toTreatHexahedra.begin();
       i!=toTreatHexahedra.end() ; ++i) {
-    MapCellTriangle::iterator it0=hexaToTriangle0.find(*i);
+    MapCellTriangle::const_iterator it0=hexaToTriangle0.find(*i);
     
     if(it0!=hexaToTriangle0.end()) {
       std::list<Triangle*> listTriangle0=(*it0).second;
@@ -3346,6 +3359,7 @@ __marchingTetrahedra(Structured3DMesh& SMesh,
 		     ObjectToTreat& O,
 		     size_t nobject)
 {
+  ffout(3) << "Marching cube ..." << std::flush;
   EdgePairList triangleListes;
   EdgePairList localTriangleListesEdges;
   VerticesList verticesListes;
@@ -3358,6 +3372,7 @@ __marchingTetrahedra(Structured3DMesh& SMesh,
 		  verticesListes, edgesRef, cellListObject);
 
   __dataStructureConvertion(O, triangleListes, verticesListes, cellListObject);
+  ffout(3) << " done\n";
   return 0;
 }
 
