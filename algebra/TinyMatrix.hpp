@@ -20,8 +20,6 @@
 #ifndef TINY_MATRIX_HPP
 #define TINY_MATRIX_HPP
 
-#include <algorithm>
-
 #include <TinyVector.hpp>
 
 /**
@@ -739,8 +737,8 @@ public:
    */
   template <typename T2>
   friend T gaussPivot(const TinyMatrix<N,N,T>& A,
-			    const TinyVector<N,T2>& rightHandSide,
-			    TinyVector<N,T2>& X)
+		      const TinyVector<N,T2>& rightHandSide,
+		      TinyVector<N,T2>& X)
   {
     T t = 1.;
     TinyMatrix<N,N,T> M = A;
@@ -1056,8 +1054,7 @@ public:
   ~TinyMatrix()
   {
     ;
-  }
-  
+  }  
 };
 
 #endif // TINY_MATRIX_HPP
