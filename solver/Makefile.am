@@ -78,7 +78,6 @@ noinst_HEADERS	= \
 	PDESolver.hpp \
 	PDESystem.hpp \
 	POVRayReferences.hpp \
-	ParametersInitialization.hpp \
 	PenalizedFictitousDomain.hpp \
 	PenalizedFictitousDomainOptions.hpp \
 	Problem.hpp \
@@ -129,7 +128,6 @@ noinst_LIBRARIES = libffsolve.a
 libffsolve_a_SOURCES = \
 	FatBoundary.cpp \
 	Method.cpp \
-	ParametersInitialization.cpp \
 	PDESolution.cpp \
 	PDESolver.cpp \
 	FictitiousDomainMethod.cpp \

@@ -14,6 +14,7 @@ noinst_HEADERS = \
 	Octree.hpp \
 	Parameter.hpp \
 	ParameterCenter.hpp \
+	ParametersInitialization.hpp \
 	ParametrizableObject.hpp \
 	ReferenceCounting.hpp \
 	StaticBase.hpp \
@@ -33,6 +34,7 @@ libffutils_a_SOURCES= \
 	FFThread.cpp \
 	ParameterCenter.cpp \
 	Parameter.cpp \
+	ParametersInitialization.cpp \
 	ParametrizableObject.cpp \
 	ReferenceCounting.cpp \
 	StaticCenter.cpp \
