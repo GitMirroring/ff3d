@@ -261,7 +261,7 @@ public:
     for (size_t i=0; i<M; i++)
       for (size_t j=0; j<N; j++)
 	C.__x[i][j] = __x[i][j] + B.__x[i][j];
-    return B;
+    return C;
   }
 
   /** 
