@@ -325,11 +325,8 @@ void EditorWindow::run()
   std::stringstream text;
   text << e->text() << std::ends;
 
-  FFThread thread (text);
-  thread.launch();
-  ffout(0) << "starting!\n";
-  thread.end();
-  ffout(0) << "joined!\n";
+  FFThread* thread =new FFThread(text);
+  thread->launch();
 }
 
 void EditorWindow::pause()
