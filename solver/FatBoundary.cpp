@@ -47,7 +47,7 @@ void FatBoundary::Discretize (ConstReferenceCounting<Problem> Pb)
 
   ffout(2) << "Discretizing the PDE Problem ... ";
 
-  DegreeOfFreedomSet __degreeOfFreedomSet(0,0);
+  DegreeOfFreedomSet __degreeOfFreedomSet(0,0,0,0);
   FEMDiscretization<Structured3DMesh>
     FEM(problem(), mesh(), *__A, *__b, __degreeOfFreedomSet);
 

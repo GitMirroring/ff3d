@@ -26,8 +26,8 @@ noinst_HEADERS	= \
 	Connectivity.hpp \
 	ConnectivityBuilder.hpp \
 	Convection.hpp \
-	DegreeOfFreedomFDMSet.hpp \
 	DegreeOfFreedomSet.hpp \
+	DegreeOfFreedomSetBuilder.hpp \
 	Dirichlet.hpp \
 	Discretization.hpp \
 	DiscretizedOperators.hpp \
@@ -136,6 +136,7 @@ libffsolve_a_SOURCES = \
 	ConformTransformation.cpp \
 	ConnectivityBuilder.cpp \
 	Convection.cpp \
+	DegreeOfFreedomSetBuilder.cpp \
 	DiscretizedOperators.cpp \
 	Domain.cpp \
 	Edge.cpp \

@@ -117,10 +117,10 @@ __computesDegreesOfFreedom(ConstReferenceCounting<Problem> givenProblem)
 
   MeshType& m = static_cast<MeshType&>(*__mesh);
   size_t numberOfUsedVertices = 0;
-  ReferenceCounting<DegreeOfFreedomFDMSet::Correspondance> pCorrespondance
-    = new DegreeOfFreedomFDMSet::Correspondance(mesh().numberOfVertices());
+  ReferenceCounting<DegreeOfFreedomSet::Correspondance> pCorrespondance
+    = new DegreeOfFreedomSet::Correspondance(mesh().numberOfVertices());
 
-  DegreeOfFreedomFDMSet::Correspondance& correspondance = *pCorrespondance;
+  DegreeOfFreedomSet::Correspondance& correspondance = *pCorrespondance;
   correspondance = -1;
 
   for (size_t i=0; i<m.numberOfCells();++i) {
@@ -165,9 +165,12 @@ __computesDegreesOfFreedom(ConstReferenceCounting<Problem> givenProblem)
   __problem = (*givenProblem) * u;
   ffout(2) << "done\n";
 
-  __degreeOfFreedomSet = new DegreeOfFreedomFDMSet(__givenDegreeOfFreedomSet.numberOfVariables(),
-						   numberOfUsedVertices,
-						   pCorrespondance);
+  __degreeOfFreedomSet
+    = new DegreeOfFreedomSet(__givenDegreeOfFreedomSet.numberOfVariables(),
+			     numberOfUsedVertices,
+			     pCorrespondance,
+			     numberOfUsedVertices*__givenDegreeOfFreedomSet.numberOfVariables());
+
   ffout(0) << "Using "<< numberOfUsedVertices << " vertices over "
 	   << mesh().numberOfVertices() << " available!\n";
 }

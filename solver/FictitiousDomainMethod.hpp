@@ -31,7 +31,6 @@
 #include <Solution.hpp>
 
 #include <DegreeOfFreedomSet.hpp>
-#include <DegreeOfFreedomFDMSet.hpp>
 
 #include <Mesh.hpp>
 
@@ -58,7 +57,7 @@ protected:
   ConstReferenceCounting<Problem> __problem; /**< The problem to discretze */
 
   const DegreeOfFreedomSet& __givenDegreeOfFreedomSet; /**< The guessed degrees of freedom set */
-  ReferenceCounting<DegreeOfFreedomFDMSet> __degreeOfFreedomSet; /**< The "real" degrees of freedom set */
+  ReferenceCounting<DegreeOfFreedomSet> __degreeOfFreedomSet; /**< The "real" degrees of freedom set */
 
 private:
   /** 
