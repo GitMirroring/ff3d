@@ -72,6 +72,9 @@ int main (int argc, char *argv[])
 #endif // Q_WS_X11
 #endif // HAVE_GUI_LIBS
 
+#warning FORCED DEACTIVATED GUI
+  RunningOptions::instance().setDisplay(false);
+
   CommandLineParser arguments(argc, argv);
 
   StreamCenter::instance().setDebugLevel(arguments.verbosityLevel());
