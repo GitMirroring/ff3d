@@ -75,119 +75,123 @@ extern VariableList variableList;
 
 #include <ParameterCenter.hpp>
 
+void FFLexer::define(Lexer::KeyWordList& kw)
+{
+  kw["x"] = XX;
+  kw["y"] = YY;
+  kw["z"] = ZZ;
+  kw["double"] = DOUBLE;
+  kw["femfunction"] = FEMFUNCTION;
+  kw["function"] = FUNCTION;
+  kw["mesh"] = MESH;
+  kw["structured"] = STRUCTMESH;
+  kw["surface"] = SURFMESH;
+  kw["tetrahedrize"] = TETRAHEDRIZE;
+  kw["transform"] = TRANSFORM;
+  kw["simplify"] = SIMPLIFY;
+  kw["extract"] = EXTRACT;
+
+ // Those two keywords are equivalent!
+  kw["vector"] = VECTOR;
+  kw["vertex"] = VECTOR;
+
+  kw["scene"] = SCENE;
+  kw["domain"] = DOMAIN_;
+
+  // statements
+  kw["do"] = DO;
+  kw["while"] = WHILE;
+  kw["for"] = FOR;
+  kw["if"] = IF;
+  kw["else"] = ELSE;
+
+  kw["true"] = TRUE;
+  kw["false"] = FALSE;
+  kw["not"] = NOT;
+  kw["and"] = AND;
+  kw["or"] = OR;
+  kw["xor"] = XOR;
+
+  kw["solve"] = SOLVE;
+
+  kw["div"] = DIV;
+  kw["grad"] = GRAD;
+  kw["dnu"] = DNU;
+
+  kw["int"] = INT;
+  kw["max"] = MAXIMUM;
+  kw["int1d"] = INT1D;
+  kw["int2d"] = INT2D;
+  kw["int3d"] = INT3D;
+
+  kw["convect"] = CONVECT;
+
+  kw["pde"] = PDEQ;
+
+  kw["dx"] = DX;
+  kw["dy"] = DY;
+  kw["dz"] = DZ;
+
+  kw["in"] = IN;
+  kw["on"] = ON;
+  kw["by"] = BY;
+  kw["using"] = USING;
+
+  kw["exit"] = EXIT;
+
+  kw["inside"] = INSIDE;
+  kw["outside"] = OUTSIDE;
+
+  kw["cout"] = COUT;
+
+  kw["read"] = READ;
+  kw["save"] = SAVE;
+  kw["plot"] = PLOT;
+  kw["exec"] = EXEC;
+
+  kw["pov"] = POV;
+  kw["medit"]  = FILEFORMAT;
+  kw["opendx"] = FILEFORMAT;
+  kw["system"] = SYSTEM;
+
+  kw["abs"] = ABS;
+  kw["sin"] = SIN;
+  kw["cos"] = COS;
+  kw["tan"] = TAN;
+  kw["asin"] = ASIN;
+  kw["acos"] = ACOS;
+  kw["atan"] = ATAN;
+  kw["sqrt"] = SQRT;
+
+  kw["one"] = ONE;
+  kw["reference"] = REFERENCE;
+  kw["vertices"] = VERTICES;
+  kw["elements"] = ELEMENTS;
+
+  kw["exp"] = EXP;
+  kw["log"] = LOG;
+
+  kw["xmin"] = XMIN;
+  kw["xmax"] = XMAX;
+  kw["ymin"] = YMIN;
+  kw["ymax"] = YMAX;
+  kw["zmin"] = ZMIN;
+  kw["zmax"] = ZMAX;
+
+  kw["dos"]    = FILETYPE;
+  kw["unix"]   = FILETYPE;
+  kw["mac"]    = FILETYPE;
+  kw["binary"] = FILETYPE;
+
+  kw["test"] = TESTS;
+}
+
 //! Constructs a FFLexer for given std::istream and std::ostream.
 FFLexer::FFLexer(std::istream& In,
 		 std::ostream& Out)
   : Lexer(In,Out)
 {
-  __keyWordList["x"] = XX;
-  __keyWordList["y"] = YY;
-  __keyWordList["z"] = ZZ;
-  __keyWordList["double"] = DOUBLE;
-  __keyWordList["femfunction"] = FEMFUNCTION;
-  __keyWordList["function"] = FUNCTION;
-  __keyWordList["mesh"] = MESH;
-  __keyWordList["structured"] = STRUCTMESH;
-  __keyWordList["surface"] = SURFMESH;
-  __keyWordList["tetrahedrize"] = TETRAHEDRIZE;
-  __keyWordList["transform"] = TRANSFORM;
-  __keyWordList["simplify"] = SIMPLIFY;
-  __keyWordList["extract"] = EXTRACT;
-
- // Those two keywords are equivalent!
-  __keyWordList["vector"] = VECTOR;
-  __keyWordList["vertex"] = VECTOR;
-
-  __keyWordList["scene"] = SCENE;
-  __keyWordList["domain"] = DOMAIN_;
-
-  // statements
-  __keyWordList["do"] = DO;
-  __keyWordList["while"] = WHILE;
-  __keyWordList["for"] = FOR;
-  __keyWordList["if"] = IF;
-  __keyWordList["else"] = ELSE;
-
-  __keyWordList["true"] = TRUE;
-  __keyWordList["false"] = FALSE;
-  __keyWordList["not"] = NOT;
-  __keyWordList["and"] = AND;
-  __keyWordList["or"] = OR;
-  __keyWordList["xor"] = XOR;
-
-  __keyWordList["solve"] = SOLVE;
-
-  __keyWordList["div"] = DIV;
-  __keyWordList["grad"] = GRAD;
-  __keyWordList["dnu"] = DNU;
-
-  __keyWordList["int"] = INT;
-  __keyWordList["max"] = MAXIMUM;
-  __keyWordList["int1d"] = INT1D;
-  __keyWordList["int2d"] = INT2D;
-  __keyWordList["int3d"] = INT3D;
-
-  __keyWordList["convect"] = CONVECT;
-
-  __keyWordList["pde"] = PDEQ;
-
-  __keyWordList["dx"] = DX;
-  __keyWordList["dy"] = DY;
-  __keyWordList["dz"] = DZ;
-
-  __keyWordList["in"] = IN;
-  __keyWordList["on"] = ON;
-  __keyWordList["by"] = BY;
-  __keyWordList["using"] = USING;
-
-  __keyWordList["exit"] = EXIT;
-
-  __keyWordList["inside"] = INSIDE;
-  __keyWordList["outside"] = OUTSIDE;
-
-  __keyWordList["cout"] = COUT;
-
-  __keyWordList["read"] = READ;
-  __keyWordList["save"] = SAVE;
-  __keyWordList["plot"] = PLOT;
-  __keyWordList["exec"] = EXEC;
-
-  __keyWordList["pov"] = POV;
-  __keyWordList["medit"]  = FILEFORMAT;
-  __keyWordList["opendx"] = FILEFORMAT;
-  __keyWordList["system"] = SYSTEM;
-
-  __keyWordList["abs"] = ABS;
-  __keyWordList["sin"] = SIN;
-  __keyWordList["cos"] = COS;
-  __keyWordList["tan"] = TAN;
-  __keyWordList["asin"] = ASIN;
-  __keyWordList["acos"] = ACOS;
-  __keyWordList["atan"] = ATAN;
-  __keyWordList["sqrt"] = SQRT;
-
-  __keyWordList["one"] = ONE;
-  __keyWordList["reference"] = REFERENCE;
-  __keyWordList["vertices"] = VERTICES;
-  __keyWordList["elements"] = ELEMENTS;
-
-  __keyWordList["exp"] = EXP;
-  __keyWordList["log"] = LOG;
-
-  __keyWordList["xmin"] = XMIN;
-  __keyWordList["xmax"] = XMAX;
-  __keyWordList["ymin"] = YMIN;
-  __keyWordList["ymax"] = YMAX;
-  __keyWordList["zmin"] = ZMIN;
-  __keyWordList["zmax"] = ZMAX;
-
-  __keyWordList["dos"]    = FILETYPE;
-  __keyWordList["unix"]   = FILETYPE;
-  __keyWordList["mac"]    = FILETYPE;
-  __keyWordList["binary"] = FILETYPE;
-
-  __keyWordList["test"] = TESTS;
-
+  FFLexer::define(__keyWordList);
   //! Get the list of keywords
   ParameterCenter::instance().get(__optionsKeyWords);
 }

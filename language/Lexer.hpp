@@ -70,10 +70,13 @@ protected:
   //! The current "word".
   std::string yytext;
 
+public:
   /*! a list of known Keyword.
    */
   typedef std::map<const char*, int,
 		   Lexer::eqstr> KeyWordList;
+
+protected:
   KeyWordList __keyWordList;
 
   /*!  This contains the token associated to a type. This is used for

@@ -17,6 +17,7 @@
 
 //  $Id$
 
+#include <FFLexer.hpp>
 #include <EditorWindow.hpp>
 
 #include <qimage.h>
@@ -43,6 +44,67 @@
 #include "filesave.xpm"
 #include "fileopen.xpm"
 #include "fileprint.xpm"
+
+#include <qsyntaxhighlighter.h>
+#include <qregexp.h>
+#include <qstring.h>
+#include <qstringlist.h>
+
+class SyntaxHighlighter : public QSyntaxHighlighter
+{
+public:
+  SyntaxHighlighter(QTextEdit *textEdit)
+    : QSyntaxHighlighter(textEdit)
+  {
+    ;
+  }
+
+  virtual ~SyntaxHighlighter()
+  {
+    ;
+  }
+
+  int highlightParagraph(const QString& text,int endStateOfLastPara)
+  {
+    //first I fromat the given line to default so any remaining highlighting is removed (Qt does not do it by itself)
+    setFormat( 0 , text.length() , QColor(0,0,0));
+
+    //than I want for example to highlight all the instances of the "objects" key word in the given paragraph
+    //I want to find only whole words so in the QRegExp I use white-space regular expersion (\s) around "objects"  
+
+    QString keywordsRegExp("\\b(");
+    {
+      Lexer::KeyWordList keywordList;
+      FFLexer::define(keywordList);
+      const size_t numberOfKeyWords = keywordList.size();
+      int n = 0;
+      for (Lexer::KeyWordList::const_iterator i=keywordList.begin();
+	   i != keywordList.end(); ++i,++n) {
+	keywordsRegExp.append(i->first);
+	if (n<numberOfKeyWords-1) keywordsRegExp.append("|");
+      }
+      keywordsRegExp.append(")\\b"); 
+    }
+    // Highlights keywords
+    QRegExp keywords(keywordsRegExp);
+    int pos = 0;
+    while (( pos = text.find(keywords,pos) ) != -1 )    {
+      setFormat( pos , keywords.matchedLength() , QColor(0,0,255));
+      pos += keywords.matchedLength();
+    }
+
+    // Highlights c++ comments: //
+    pos = 0;    
+    QRegExp cppComment("//.*$");
+
+    while (( pos = text.find(cppComment,pos) ) != -1 )    {
+      setFormat( pos , cppComment.matchedLength() , QColor(255,0,0));
+      pos += cppComment.matchedLength();
+    }
+	    
+    return endStateOfLastPara;
+  }
+};
 
 EditorWindow::EditorWindow()
     : QMainWindow( 0, "example editor main window", WDestructiveClose )
@@ -148,6 +210,8 @@ EditorWindow::EditorWindow()
     // create and define the central widget
 
     e = new QTextEdit( this, "editor" );
+
+    SyntaxHighlighter *d_syntaxHighlighter = new SyntaxHighlighter(e);
     e->setFocus();
     e->setFont(QFont("Courier",10));
     setCentralWidget( e );
