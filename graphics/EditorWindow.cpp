@@ -77,7 +77,7 @@ public:
       Lexer::KeyWordList keywordList;
       FFLexer::define(keywordList);
       const size_t numberOfKeyWords = keywordList.size();
-      int n = 0;
+      size_t n = 0;
       for (Lexer::KeyWordList::const_iterator i=keywordList.begin();
 	   i != keywordList.end(); ++i,++n) {
 	keywordsRegExp.append(i->first);
@@ -93,12 +93,15 @@ public:
       pos += keywords.matchedLength();
     }
 
-    // Highlights c++ comments: //
+    // Highlights comments and strings
     pos = 0;    
-    QRegExp cppComment("//.*$");
-
+    QRegExp cppComment("(//.*$|/\\*.*\\*/|\".*\")");
     while (( pos = text.find(cppComment,pos) ) != -1 )    {
-      setFormat( pos , cppComment.matchedLength() , QColor(255,0,0));
+      if (text[pos]=='\"') {
+	setFormat( pos , cppComment.matchedLength() , QColor(0,255,0));
+      } else {
+	setFormat( pos , cppComment.matchedLength() , QColor(255,0,0));
+      }
       pos += cppComment.matchedLength();
     }
 	    
