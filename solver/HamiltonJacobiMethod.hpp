@@ -20,26 +20,104 @@
 #ifndef HAMILTON_JACOBI_METHOD_HPP
 #define HAMILTON_JACOBI_METHOD_HPP
 
+#include <DegreeOfFreedomSet.hpp>
+
 #include <Method.hpp>
 
 #include <Problem.hpp>
 
 #include <Solution.hpp>
 
-class HamiltonJacobiMethod
+#include <Mesh.hpp>
+
+
+/*
+class FiniteElementMethod
   : public Method
 {
+private:
+  ReferenceCounting<BaseMatrix> __A;
+  ReferenceCounting<BaseVector> __b;
+
+  ReferenceCounting<Mesh> __mesh;
+
+  ConstReferenceCounting<Problem> __problem;
+
+  const DegreeOfFreedomSet& __degreeOfFreedomSet;
+
+  template <typename MeshType>
+  void __discretize();
+
 public:
-  void Discretize (ConstReferenceCounting<Problem> problem)
+
+  void Discretize (ConstReferenceCounting<Problem> Pb);
+
+  void Compute ( Solution& u );
+
+  const Problem& problem() const
+  {
+    return *__problem;
+  }
+
+  Mesh& mesh()
+  {
+    return *__mesh;
+  }
+
+  FiniteElementMethod(ReferenceCounting<Mesh> M,
+		      const DegreeOfFreedomSet& dOfFreedom)
+    : __mesh(M),
+      __degreeOfFreedomSet(dOfFreedom)
   {
     ;
   }
+
+  ~FiniteElementMethod()
+  {
+    ;
+  }
+};
+*/
+class HamiltonJacobiMethod
+  : public Method
+{
+private:
+  ReferenceCounting<Mesh> __mesh;
+  
+  ConstReferenceCounting<Problem> __problem;
+  
+  // A voir + tard (avec le langage)
+  // const DegreeOfFreedomSet& __degreeOfFreedomSet;
+  ReferenceCounting<DegreeOfFreedomSet> __degreeOfFreedomSet;
+  // Une fois le langage
+  template <typename MeshType>
+  void __discretize();
+  
+public:
+  void Discretize (ConstReferenceCounting<Problem> problem);
 
   void Compute (Solution& u)
   {
     ;
   }
+  const Problem& problem() const
+  {
+    return *__problem;
+  }
 
+  Mesh& mesh()
+  {
+    return *__mesh;
+  }
+  /*
+  HamiltonJacobiMethod(ReferenceCounting<Mesh> M,
+		      const DegreeOfFreedomSet& dOfFreedom)
+    : __mesh(M),
+      __degreeOfFreedomSet(dOfFreedom)
+  {
+    ;
+  }
+  */
   HamiltonJacobiMethod();
 
   ~HamiltonJacobiMethod()

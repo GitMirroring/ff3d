@@ -41,7 +41,8 @@ class Problem
 public:
   enum Type {
     pdeProblem,
-    variationalProblem
+    variationalProblem,
+    pdeHjProblem
   };
   
 private:

@@ -18,10 +18,11 @@
 //  $Id$
 
 #include <Structured3DMesh.hpp>
-
+#include <MeshOfTetrahedra.hpp>
 #include <HamiltonJacobiMethod.hpp>
 
 #include <fstream>
+
 
 void H(const Structured3DMesh& x,const Vector <TinyVector<3, real_t> >& p,Vector<real_t> & Hxp)
 {
@@ -31,21 +32,84 @@ void H(const Structured3DMesh& x,const Vector <TinyVector<3, real_t> >& p,Vector
     }
 };
 
-HamiltonJacobiMethod::
-HamiltonJacobiMethod()
+template <>  
+void HamiltonJacobiMethod::__discretize<Structured3DMesh> ()
 {
-  ffout(0) << "running Hamilton Jacobi\n";
 
-  TinyVector<3, real_t> a(0,0,0);
-  TinyVector<3, real_t> b(1,1,1);
+};
 
-  const size_t nx = 30;
-  const size_t ny = 30;
-  const size_t nz = 30;
+template <>  
+void HamiltonJacobiMethod::__discretize<MeshOfHexahedra> ()
+{
+  
+};
 
-  Structured3DMeshShape shape(nx, ny, nz, a, b);
+template <>  
+void HamiltonJacobiMethod::__discretize<MeshOfTetrahedra> ()
+{
+  
+};
 
-  Structured3DMesh mesh(shape);
+
+
+/*
+template <typename MeshType>
+void HamiltonJacobiMethod::__discretize ()
+{
+
+};
+
+template <typename MeshType>
+void HamiltonJacobiMethod::__discretize ()
+{
+
+};
+*/
+
+void HamiltonJacobiMethod::Discretize (ConstReferenceCounting<Problem> Pb)
+{
+  __problem = Pb;
+
+
+  switch (mesh().type()) {
+  case Mesh::cartesianHexahedraMesh: {
+    this->__discretize<Structured3DMesh>();
+    break;
+  }
+  case Mesh::hexahedraMesh: {
+    this->__discretize<MeshOfHexahedra>();
+    break;
+  }
+  case Mesh::tetrahedraMesh: {
+    this->__discretize<MeshOfTetrahedra>();
+    break;
+  }
+  default: {
+    fferr(0) << "type: " << mesh().type() << '\n';
+    fferr(0) << "alors:" << Mesh::tetrahedraMesh << '\n';
+    fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
+    fferr(0) << "this mesh type is not supported by standard HJ\n";
+    std::exit(1);
+  }
+  }
+}
+
+
+
+template <typename MeshType>
+void compute(const MeshType& m, Vector<real_t>& u)
+{
+  fferr(0) << __FILE__ << ":" << __LINE__ << ": not implemented!\n";
+  std::exit(1);
+}
+
+template <>
+void compute(const Structured3DMesh& mesh,
+	     Vector<real_t>& u)
+{
+  const size_t& nx = mesh.shape().nx();
+  const size_t& ny = mesh.shape().ny();
+  const size_t& nz = mesh.shape().nz();
 
   const real_t& hx = mesh.shape().hx();
   const real_t& hy = mesh.shape().hy();
@@ -54,11 +118,10 @@ HamiltonJacobiMethod()
   const real_t& i2hx =1./hx/2;
   const real_t& i2hy =1./hy/2;
   const real_t& i2hz =1./hz/2;
-  
-  Vector<real_t> u(mesh.numberOfVertices());
+
   Vector<real_t> up(mesh.numberOfVertices());
   Vector<real_t> Hxp(mesh.numberOfVertices());
- 
+   
   //  TinyVector<3, Vector<real_t> > p(mesh.numberOfVertices());
   Vector< TinyVector<3,real_t> > p(mesh.numberOfVertices());
   TinyVector<3> alpha(mesh.numberOfVertices());
@@ -166,6 +229,26 @@ HamiltonJacobiMethod()
       
       u=up;
     }
+}
+
+HamiltonJacobiMethod::
+HamiltonJacobiMethod()
+{
+  ffout(0) << "running Hamilton Jacobi\n";
+
+  TinyVector<3, real_t> a(0,0,0);
+  TinyVector<3, real_t> b(1,1,1);
+
+  const size_t nx = 30;
+  const size_t ny = 30;
+  const size_t nz = 30;
+
+  Structured3DMeshShape shape(nx, ny, nz, a, b);
+  Structured3DMesh mesh(shape);
+
+  Vector<real_t> u(mesh.numberOfVertices());
+
+  compute(mesh, u);
 
   std::ofstream solVisu("SOL_3D_HJ.mtv");
   for (size_t i=0; i<mesh.numberOfVertices(); ++i) 
