@@ -133,16 +133,38 @@ public:
     std::exit(1);
   }
 
-  //! Access to the Cell \a i of the mesh.
-  inline Tetrahedron& cell(const size_t i)
+  /** 
+   * Access to the cell \a i of the mesh.
+   * 
+   * @param i the cell number
+   * 
+   * @return the \a i th tetrahedron
+   */
+  inline Tetrahedron& cell(const size_t& i)
   {
     return (*__cells)[i];
   }
 
-  //! Read-only access to the Cell \a i of the mesh.
-  inline const Tetrahedron& cell(const size_t i) const
+  /** 
+   * Read only access to the cell \a i of the mesh.
+   * 
+   * @param i the cell number
+   * 
+   * @return the \a i th tetrahedron
+   */
+  inline const Tetrahedron& cell(const size_t& i) const
   {
     return (*__cells)[i];
+  }
+
+  /** 
+   * Read only access to the mesh connectivity
+   * 
+   * @return the connectivity
+   */
+  const Connectivity<Tetrahedron>& connectivity() const
+  {
+    return *__connectivity;
   }
 
   MeshOfTetrahedra(const size_t numberOfVertices,

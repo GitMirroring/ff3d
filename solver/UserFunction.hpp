@@ -67,6 +67,14 @@ class UserFunction
     return *this;
   }
 
+  //! Ealuates the function at position (\a x0, \a x1, \a x2).
+  inline real_t operator()(const real_t& x0,
+			   const real_t& x1,
+			   const real_t& x2) const
+  {
+    return this->operator()(TinyVector<3, real_t>(x0, x1, x2));
+  }
+
   //! operator() : evaluate a UserFunction at position \a X.
   virtual real_t operator()(const TinyVector<3>& X) const
   {
