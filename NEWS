@@ -1,4 +1,8 @@
 Bugs fixed in 1.0pre6:
+* closed Bugs (see http://savannah.nongnu.org/bugs/?group=ff3d)
+  #8650: "natural convection example crashes".
+          This particular crash is fixed. This does not mean the
+          surface mesh generator is bug free...
 * fixed positive vectorial operators thanks to the report of Luigi
   Bardelli.
 * Surface generator seems to be more stable (see below).
