@@ -131,24 +131,27 @@ protected:
     T_iterator(MeshType& m,
 	       T_iterator::Position position = T_iterator::Begin)
       : __mesh(&m),
-	__iterator(& m.cell(0)),
 	__number(0)
     {
-      if (position == T_iterator<MeshType, CellType>::End) {
+      if ((m.numberOfCells() == 0)
+	  or (position == T_iterator<MeshType, CellType>::End)) {
 	__number = __mesh->numberOfCells();
-      }
-      if (__iterator->isFictitious()) {
-	++(*this);
+      } else {
+	__iterator = & m.cell(0);
+	if (__iterator->isFictitious()) {
+	  ++(*this);
+	}
       }
     }
 
     T_iterator(MeshType& m,
-	       size_t cellNumber)
+	       const size_t& cellNumber)
       : __mesh(&m),
-	__iterator(& m.cell(cellNumber)),
 	__number(cellNumber)
     {
-      ;
+      if (cellNumber < m.numberOfCells()) {
+	__iterator = & m.cell(cellNumber);
+      }
     }
 
     T_iterator(const T_iterator<MeshType, CellType>& i)
