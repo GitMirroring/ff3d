@@ -204,8 +204,7 @@
 /* Variables */
 %token <realVariable> VARREALID "real_t variable"
 %token <vector3Variable> VARVECTID "vector variable"
-%token <functionVariable> VARFNCTID "function variable"
-%token <functionVariable> VARFEMFNCTID "function variable"
+%token <functionVariable> VARFNCTID VARFEMFNCTID "function variable"
 %token <meshVariable> MESHID
 
 %token <sceneVariable> VARSCENEID "scene variable"
