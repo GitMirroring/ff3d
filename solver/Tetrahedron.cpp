@@ -36,4 +36,8 @@ Tetrahedron::Tetrahedron(Vertex& x0,
   TinyVector<3> C = x3 - x0;
 
   __volume = 1./6.*((A^B)*C);
+  if (__volume < 0) {
+    fferr(0) << "Tetrahedron volume is negative\n";
+    std::exit(1);
+  }
 }
