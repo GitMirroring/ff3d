@@ -21,15 +21,17 @@
 #ifndef _CELL_HPP_
 #define _CELL_HPP_
 
-class Domain;
 #include <Vertex.hpp>
-
-/*!
-  \class Cell
-  This class describes 3D Mesh Hexahedron cells.
-
-  \author Stéphane Del Pino.
-*/
+ 
+/**
+ * @file   Cell.hpp
+ * @author Stephane Del Pino
+ * @date   Sun Jun 15 19:49:43 2003
+ * 
+ * @brief  This class describes 3D Mesh cells.
+ * 
+ * 
+ */
 class Cell {
 public:
   enum Type {
@@ -56,6 +58,25 @@ public:
   inline const real_t volume() const
   {
     return __volume;
+  }
+
+  /** 
+   * Replaces
+   * 
+   * @param v0 
+   * @param v1 
+   */
+  inline void replace(Vertex* v0, Vertex* v1)
+  {
+    ffout(0) << *v0 << " -> " << *v1 << '\n';
+    for (size_t i = 0; i<numberOfVertices(); ++i) {
+      if (__vertices[i] == v0) {
+	__vertices[i] = v1;
+	return;
+      }
+      fferr(0) << __FILE__ << ':' << __LINE__ << ':' << *v1 << " was not found!\n";
+      //      std::exit(1);
+    }
   }
 
   //! Number of Vertices.
