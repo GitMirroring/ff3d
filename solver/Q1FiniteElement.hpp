@@ -67,7 +67,7 @@ public:
    * @param i the hat function number
    * @param x the evaluation point
    * 
-   * @return \f$ \partiat_x w_i(\mathbf{x}) \f$
+   * @return \f$ \partial_x w_i(\mathbf{x}) \f$
    */
   real_t dxW(const size_t& i, const TinyVector<3>& x) const;
 
@@ -77,7 +77,7 @@ public:
    * @param i the hat function number
    * @param x the evaluation point
    * 
-   * @return \f$ \partiat_y w_i(\mathbf{x}) \f$
+   * @return \f$ \partial_y w_i(\mathbf{x}) \f$
    */
   real_t dyW(const size_t& i, const TinyVector<3>& x) const;
 
@@ -87,7 +87,7 @@ public:
    * @param i the hat function number
    * @param x the evaluation point
    * 
-   * @return \f$ \partiat_z w_i(\mathbf{x}) \f$
+   * @return \f$ \partial_z w_i(\mathbf{x}) \f$
    */
   real_t dzW(const size_t& i, const TinyVector<3>& x) const;
 
