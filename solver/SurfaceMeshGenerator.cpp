@@ -1938,7 +1938,7 @@ __putRefByFront(const size_t numobject,
 	frontSize--;
     }
     ++iter;
-    ffout(0)<<"taille du front = "<<front.size()<<" "<<iter<<" "<<nbcell<<"\n";
+    ffout(4)<<"taille du front = "<<front.size()<<" "<<iter<<" "<<nbcell<<"\n";
   }
   
 }
@@ -2455,10 +2455,8 @@ __createTrianglesIntersection(const size_t numobject,
     }
   }
 
-  ffout(0) << "putRefByFront\n";
   //put the reference of points
   __putRefByFront(numobject,O1,O2,surfmesh,connect,toTreatHexahedra);
-  ffout(0) << "putRefByFront Fait\n";
   
   size_t nbinters=listVertexIntersectionNew.size();
   ffout(4)<<"size listVertexIntersectionNew "<<nbinters<<"\n"<<std::flush;
@@ -2867,7 +2865,7 @@ __createSurface(Structured3DMesh& SMesh,
 
 	for (size_t l=0; l<H.numberOfEdges(); l++) {
 	  Edge& e = H.edge(l);
-	  if (verticesListes.count(e) > 0) {
+	  if (verticesListes.find(e) != verticesListes.end()) {
 	    intersected = true;
 	    break;
 	  }
