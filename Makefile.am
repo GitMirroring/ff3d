@@ -60,5 +60,6 @@ SUBDIRS  = \
 	language \
 	solver \
 	utils \
+	examples \
 	doc
 
