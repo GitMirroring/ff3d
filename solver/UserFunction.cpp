@@ -117,8 +117,8 @@ real_t OneUserFunction::operator()(const TinyVector<3>& X) const
 }
 
 //! Constructor.
-OneMeshUserFunction::OneMeshUserFunction(ConstReferenceCounting<Structured3DMesh> Mesh)
-  : mesh(Mesh)
+OneMeshUserFunction::OneMeshUserFunction(ConstReferenceCounting<Structured3DMesh> givenMesh)
+  : __mesh(givenMesh)
 {
   ;
 }
@@ -129,13 +129,28 @@ OneMeshUserFunction::~OneMeshUserFunction()
   ;
 }
 
+real_t OneDomainUserFunction::operator()(const TinyVector<3>& x) const
+{
+  return (*__domain).inside(x);
+}
+
+OneDomainUserFunction::
+OneDomainUserFunction(ConstReferenceCounting<Domain> domain)
+  : __domain(domain)
+{
+  ;
+}
+
+OneDomainUserFunction::~OneDomainUserFunction()
+{
+  ;
+}
+
+
 //! Evalutes the characteristic function of the \a mesh at point \a X
 real_t OneMeshUserFunction::operator()(const TinyVector<3>& X) const
 {
-  if ((*mesh).inside(X))
-    return 1;
-  else
-    return 0;
+  return ((*__mesh).inside(X));
 }
 
 //! Constructs a FEMUserFunction using a pointer on a Structured3DMesh and a UserFunction

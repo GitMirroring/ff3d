@@ -851,17 +851,56 @@ class OneMeshUserFunction
 {
 private:
   //! The Structured3DMesh \a mesh.
-  ConstReferenceCounting<Structured3DMesh> mesh;
+  ConstReferenceCounting<Structured3DMesh> __mesh;
 public:
 
   //! Evalutes the characteristic function of the \a mesh at point \a X
   real_t operator()(const TinyVector<3>& X) const;
 
-  //! Constructs a OneMeshUserFunction using a \a Mesh.
-  OneMeshUserFunction(ConstReferenceCounting<Structured3DMesh> Mesh);
+  //! Constructs a OneMeshUserFunction using a \a mesh.
+  OneMeshUserFunction(ConstReferenceCounting<Structured3DMesh> mesh);
 
   //! Destructor.
   ~OneMeshUserFunction();
+};
+
+/**
+ * @class  OneDomainUserFunction
+ * @author Stephane Del Pino
+ * @date   Sun Sep 21 15:05:18 2003
+ * 
+ * @brief  return 1 if argument vertex is in the domain 0 if not.
+ * 
+ * 
+ */
+class Domain;
+class OneDomainUserFunction
+  : public UserFunction
+{
+private:
+  ConstReferenceCounting<Domain> __domain; /**< The domain */
+public:
+
+  /** 
+   * 
+   * Returns 1 if \a x is inside the domain, else 0.
+   * 
+   * @return 1 or 0
+   */
+  real_t operator()(const TinyVector<3>& x) const;
+
+  /** 
+   * Constructor
+   * 
+   * @param domain the given domain
+   * 
+   */
+  OneDomainUserFunction(ConstReferenceCounting<Domain> domain);
+
+  /** 
+   * Destructor
+   */
+  ~OneDomainUserFunction();
 };
 
 namespace UF {
