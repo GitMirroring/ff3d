@@ -150,6 +150,7 @@ FFLexer::FFLexer(std::istream& In,
   __keyWordList["read"] = READ;
   __keyWordList["save"] = SAVE;
   __keyWordList["plot"] = PLOT;
+  __keyWordList["exec"] = EXEC;
 
   __keyWordList["pov"] = POV;
   __keyWordList["medit"]  = FILEFORMAT;

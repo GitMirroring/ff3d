@@ -17,6 +17,9 @@
 
 //  $Id$
 
+#include <config.h>
+
+#include <cstdlib>
 #include <fstream>
 
 #include <Mesh.hpp>
@@ -38,6 +41,43 @@
 #include <Information.hpp>
 
 #include <VTKDriver.hpp>
+
+
+void InstructionExec::execute()
+{
+  (*__command).execute();
+  std::string command = (*__command).value();
+  ffout(2) << "executing: " << command << '\n';
+#ifdef ALLOW_EXEC
+  int result = system(command.c_str());
+  if (result == -1) {
+    fferr(0) << "could not execute: " << command << '\n';
+    std::exit(1);
+  }
+#else // ALLOW_EXEC
+  fferr(2) << "warning: this version was not compiled with 'exec' support.\n";
+#endif // ALLOW_EXEC
+}
+
+InstructionExec::InstructionExec(ReferenceCounting<StringExpression> command)
+  : Instruction(Instruction::exec),
+    __command(command)
+{
+  ;
+}
+
+InstructionExec::InstructionExec(const InstructionExec& I)
+  : Instruction(I),
+    __command(I.__command)
+{
+  ;
+}
+
+InstructionExec:: ~InstructionExec()
+{
+  ;
+}
+
 
 InstructionSave::
 InstructionSave(ReferenceCounting<FileDescriptor> descriptor,

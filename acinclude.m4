@@ -95,6 +95,24 @@ dnl Checking which definition to use for real_t.
     ;;
   esac
 
+dnl Enalbe or not system "exec" command
+  AH_TEMPLATE(ALLOW_EXEC,
+   [allow use of exec command])
+
+  AC_ARG_ENABLE(
+  exec,
+  AC_HELP_STRING([--enable-exec],[allows use of exec command (default=yes)]),
+  [
+   if test $enableval = "no";
+     then ac_use_exec_code="no"
+     else ac_use_exec_code="yes"
+   fi
+  ], [ac_use_exec_code="yes"])
+
+  if test $ac_use_exec_code = "yes"
+  then
+	AC_DEFINE(ALLOW_EXEC)
+  fi
 
 dnl Check debugging mode for compilation.
   AC_ARG_ENABLE(

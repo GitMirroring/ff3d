@@ -353,6 +353,7 @@
 
 %token SAVE "save"
 %token PLOT "plot"
+%token EXEC "exec"
 %token READ "read"
 %token TETRAHEDRIZE "tetrahedrize"
 
@@ -627,6 +628,10 @@ otherinst:
   ostreamexp ofluxexplist ';'
 {
   $$ = new InstructionOutput($1,$2);
+}
+| EXEC '(' stringexp ')' ';'
+{
+  $$ = new InstructionExec($3);
 }
 | PLOT '(' meshexp ')' ';'
 {

@@ -51,6 +51,7 @@ public:
 
     output,
     Using,
+    exec,
     plot,
     save,
     none
@@ -359,6 +360,32 @@ public:
   InstructionSave(const InstructionSave& I);
 
   ~InstructionSave();
+};
+
+/**
+ * @file   Instruction.hpp
+ * @author Stephane Del Pino
+ * @date   Mon Jan 26 17:40:26 2004
+ * 
+ * @brief  
+ * 
+ * 
+ */
+
+class InstructionExec
+  : public Instruction
+{
+protected:
+  ReferenceCounting<StringExpression> __command;
+  
+public:
+  void execute();
+
+  InstructionExec(ReferenceCounting<StringExpression> command);
+
+  InstructionExec(const InstructionExec& I);
+
+  ~InstructionExec();
 };
 
 /**
