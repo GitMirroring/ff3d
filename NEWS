@@ -6,3 +6,7 @@ New in 1.0.0pre2:
   #7461: "add 'inverse' keyword"
   #7482: "Sparse matrix initialization"
   #7545: "Not implemented output for boolean functions"
+  #8139: "parse.ff.yy failes to compile with -Ox x>=1"
+  #8140: "default compilation flags are not good"
+* fixed center of mass for reference tetrahedron: (0.5,0.5,0.5) was
+  used.

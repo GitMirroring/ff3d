@@ -387,7 +387,7 @@
 %left NEG NOT       /* Negation--unary minus          */
 %right '^' '(' ')'  /* Exponentiation and parenthesis */
 
-%expect 3
+%expect 8
 
 %%
 

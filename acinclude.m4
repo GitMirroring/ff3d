@@ -125,17 +125,39 @@ dnl Check debugging mode for compilation.
    fi
   ], [ac_use_debug_code="no"])
 
+  AC_ARG_ENABLE(
+  opt,
+  AC_HELP_STRING([--enable-opt],[creates optimized code (default=no)]),
+  [
+   if test $enableval = "no";
+     then ac_use_opt_code="no"
+     else ac_use_opt_code="yes"
+   fi
+  ], [ac_use_opt_code="no"])
+
+  if test $ac_use_debug_code = "yes" -a $ac_use_opt_code = "yes"
+  then
+    AC_MSG_ERROR(Cannot use --enable-debug and --enable-opt at the same time!)
+  fi
+
   if test $ac_use_debug_code = "yes"
   then
     CXXFLAGS="-g -Wall"
-    CXXPARSEFFFLAGS="-g -Wall"
     CFLAGS="-g -Wall"
+    CXXLANGUAGEFLAGS="-g -Wall"
   else
-    CPPFLAGS="$CPPFLAGS -DNDEBUG"
-    CXXFLAGS="-O2 -Wall -funroll-all-loops -fargument-noalias-global -fno-gcse"
-    CXXPARSEFFFLAGS="-Wall -funroll-all-loops -fargument-noalias-global -fno-gcse"
-    CFLAGS="-O2 -Wall -funroll-all-loops -fargument-noalias-global -fno-gcse"
+    if test $ac_use_opt_code = "yes"
+    then
+      CXXFLAGS="-DNDEBUG -O2 -funroll-all-loops -fargument-noalias-global -fno-gcse"
+      CFLAGS="-DNDEBUG -O2 -funroll-all-loops -fargument-noalias-global -fno-gcse"
+      CXXLANGUAGEFLAGS="-DNDEBUG -O1 -funroll-all-loops -fargument-noalias-global -fno-gcse"
+    else
+      CXXFLAGS="$CXXFLAGS -DNDEBUG"
+      CFLAGS="$CFLAGS -DNDEBUG"
+      CXXLANGUAGEFLAGS="-g -DNDEBUG"
+    fi
   fi
-  AC_SUBST(CXXPARSEFFFLAGS)
+
+  AC_SUBST(CXXLANGUAGEFLAGS)
 
 ])
