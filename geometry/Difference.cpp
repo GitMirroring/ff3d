@@ -24,37 +24,21 @@
 
 #include <Difference.hpp>
 
-//! Prints the Difference informations using the stream \a s.
-std::ostream& Difference::put(std::ostream& s) const
+//! Prints the Difference informations using the stream \a os.
+std::ostream& Difference::put(std::ostream& os) const
 {
-  s << "difference {\n";
-  for (size_t i = 0; i<__shape.size(); i++)
-    s << *__shape[i];
-  for (size_t i=0; i<nbTransform(); i++)
-    s << (*__trans[i]).povWrite() << '\n';
-  s << "}\n";
-  return s;
+  os << "difference {\n";
+  for (Difference::const_iterator i = __objects.begin();
+       i != __objects.end(); i++) {
+    os << *(*i);
+  }
+
+  for (size_t i=0; i<nbTransform(); i++) {
+    os << (*__trans[i]).povWrite() << '\n';
+  }
+  os << "}\n";
+
+  return os;
 }
 
-//! Default constructor.
-Difference::Difference()
-  : Shape(difference)
-{
-  ;
-}
-
-//! Constructs and Difference using an Object \a O.
-Difference::Difference(const Object& O)
-  : Shape(difference)
-{
-  __shape.push_back(O.shape());
-}
-
-//! Copy constructor.
-Difference::Difference(const Difference& U)
-  : Shape(U),
-    __shape(U.__shape)
-{
-  ;
-}
 

@@ -25,6 +25,8 @@
 #define DIFFERENCE_HPP
 
 #include <Object.hpp>
+#include <list>
+
 /*!  \class Difference
 
   This is the class which defines a Virtual Reality set operation: the
@@ -36,8 +38,15 @@ class Difference
   : public Shape
 {
 private:
+  typedef std::list<ReferenceCounting<Object> > ObjectList;
+
+public:
+  typedef std::list<ReferenceCounting<Object> >::iterator iterator;
+  typedef std::list<ReferenceCounting<Object> >::const_iterator const_iterator;
+
+private:
   //! The list of shapes contained in the difference.
-  std::vector<ReferenceCounting<Shape> > __shape;
+  ObjectList __objects;
 
   //! Returns \p true if the point \a p is inside the Difference.
   inline const bool inShape (const TinyVector<3>& p) const;
@@ -47,26 +56,44 @@ private:
 
 public:
 
-  //! Adds the shape \a O inside the Difference.
-  inline void AddObject(const Object& O);
-
-  //! Adds the Shape \a S inside the Difference.
-  inline void AddObject(ReferenceCounting<Shape> s);
-
-  //! Returns the Number of Objects contained in the Difference.
-  inline const size_t NbObjects() const
+  const const_iterator begin() const
   {
-    return __shape.size();
+    return __objects.begin();
   }
 
-  //! Default constructor.
-  Difference();
+  iterator begin()
+  {
+    return __objects.begin();
+  }
 
-  //! Constructs and Difference using an Object \a O.
-  Difference(const Object& O);
+
+  const const_iterator end() const
+  {
+    return __objects.end();
+  }
+
+  iterator end()
+  {
+    return __objects.end();
+  }
+
+  //! Adds the shape \a O inside the Difference.
+  inline void push_back(const ReferenceCounting<Object>& o);
+
+  //! Default constructor.
+  Difference()
+    : Shape(Shape::difference)
+  {
+    ;
+  }
 
   //! Copy constructor.
-  Difference(const Difference& U);
+  Difference(const Difference& D)
+    : Shape(D),
+      __objects(D.__objects)
+  {
+    ;
+  }
 
   //! Destructor.
   ~Difference()
@@ -77,31 +104,30 @@ public:
 };
 
 //! Adds the Object \a O inside the Difference.
-void Difference::AddObject(const Object& O)
+void Difference::push_back(const ReferenceCounting<Object>& o)
 {
-  __shape.push_back(O.shape());
-}
-
-//! Adds the Shape \a S inside the Difference.
-void Difference::AddObject(ReferenceCounting<Shape> S)
-{
-  __shape.push_back(S);
+  __objects.push_back(o);
 }
 
 //! Returns \p true if the point \a p is inside the Difference.
 inline const bool Difference::inShape (const TinyVector<3>& p) const
 {
-  bool inside = (*__shape[0]).inside(p);
+  assert(__objects.begin() != __objects.end());
 
-  if (inside) {
-    for (size_t i=1; i<NbObjects(); i++) {
-      if(((*__shape[i]).inside(p))) {
-	return false;
-      }
+  const_iterator i = __objects.begin();
+
+  if (not((*(*i)).inside(p))) {
+    return false;
+  }
+  ++i;
+
+  for (; i != __objects.end(); i++) {
+    if((*(*i)).inside(p)) {
+      return false;
     }
   }
 
-  return inside;
+  return true;
 }
 
 #endif // DIFFERENCE_HPP

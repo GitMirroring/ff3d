@@ -1,5 +1,4 @@
-%{
-   /* -*- c++ -*- */
+%{ /* -*- c++ -*- */
 
    /*
     *  This file is part of ff3d - http://www.freefem.org/ff3d
@@ -629,10 +628,11 @@ iftok: IFDEF '(' NAME ')'  {
 		   if ($<trans.ref>5[3] == 0) { // means the object is not transparent
 		     BoolOp = BoolOpStack.top(); // revert to previous context
 		     BoolOpStack.pop();
-		     Difference* d = new Difference(OpStack.top()[0]); // There will be at least
-		                                                       // One object in Union
-		     for (size_t i=1; i<OpStack.top().size(); i++)
-		       (*d).AddObject(OpStack.top()[i]);
+		     Difference* d = new Difference();
+	
+		     for (size_t i=0; i<OpStack.top().size(); i++) {
+		       (*d).push_back(new Object(OpStack.top()[i]));
+		     }
 		     OpStack.pop();
 
 		     parsetrans& transformations = $5;
