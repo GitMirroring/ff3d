@@ -20,67 +20,59 @@
 #ifndef ELIMINATED_FICTITIOUS_DOMAIN_HPP
 #define ELIMINATED_FICTITIOUS_DOMAIN_HPP
 
-#include <BaseMatrix.hpp>
-#include <BaseVector.hpp>
+#include <FictitiousDomainMethod.hpp>
 
 #include <EliminatedFictitiousDomainOptions.hpp>
 #include <GetParameter.hpp>
-
-#include <Solution.hpp>
-
-#include <Method.hpp>
-
-#include <Problem.hpp>
-#include <PDESystem.hpp>
-
-#include <Mesh.hpp>
-#include <Structured3DMesh.hpp>
-
-class DegreeOfFreedomSet;
  
+/**
+ * @file   EliminatedFictitiousDomain.hpp
+ * @author Stephane Del Pino
+ * @date   Mon Nov  3 18:45:13 2003
+ * 
+ * @brief Fictitious domain like method using elimination at coarse
+ * grid vertices to take into account Dirichlet conditions.
+ * 
+ */
 class EliminatedFictitiousDomain
-  : public Method
+  : public FictitiousDomainMethod
 {
 private:
-  ReferenceCounting<BaseMatrix> __A;
-  ReferenceCounting<BaseVector> __b;
-
-  ReferenceCounting<Mesh> __mesh;
-
-  ConstReferenceCounting<Problem> __problem;
-
-  const DegreeOfFreedomSet& __degreeOfFreedomSet;
-
+  /** 
+   * Discretize the boundary conditions using the specific MeshType.
+   * 
+   * @return boundary conditions discretization
+   */
   template <typename MeshType>
-  void __discretize();
+  ReferenceCounting<BoundaryConditionDiscretization> __discretizeBoundaryConditions();
+
+  /** 
+   * Discretize the boundary conditions using the specific MeshType.
+   * 
+   * @return boundary conditions discretization
+   */
+  ReferenceCounting<BoundaryConditionDiscretization> discretizeBoundaryConditions();
 
 public:
-  ReferenceCounting<BaseMatrix> A()
-  {
-    return __A;
-  }
-
-  void Discretize (ConstReferenceCounting<Problem> Pb);
-  void Compute (Solution& u);
-
-  const Problem& problem() const
-  {
-    return *__problem;
-  }
-
-  Mesh& mesh()
-  {
-    return (*__mesh);
-  }
-
+  /** 
+   * Constructs a EliminatedFictitiousDomain discretization using a
+   * given mesh and a given degree of freedom set
+   * 
+   * @param M a given mesh
+   * @param dof a given degree of freedom set
+   * 
+   */
   EliminatedFictitiousDomain(ReferenceCounting<Mesh> M,
 			     const DegreeOfFreedomSet& dof)
-    : __mesh(M),
-      __degreeOfFreedomSet(dof)
+    : FictitiousDomainMethod(M,dof)
   {
     ;
   }
 
+  /** 
+   * Destructor
+   * 
+   */
   ~EliminatedFictitiousDomain()
   {
     ;

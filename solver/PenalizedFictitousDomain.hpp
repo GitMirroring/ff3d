@@ -18,84 +18,71 @@
 //  $Id$
 
 
-#ifndef PENALIZEDFICTITOUSDOMAIN_HPP
-#define PENALIZEDFICTITOUSDOMAIN_HPP
+#ifndef PENALIZED_FICTITOUS_DOMAIN_HPP
+#define PENALIZED_FICTITOUS_DOMAIN_HPP
 
-#include <DegreeOfFreedomSet.hpp>
-
-#include <BaseMatrix.hpp>
-#include <BaseVector.hpp>
-
-#include <Method.hpp>
+#include <FictitiousDomainMethod.hpp>
 
 #include <PenalizedFictitousDomainOptions.hpp>
 #include <GetParameter.hpp>
 
-#include <Problem.hpp>
-#include <PDESystem.hpp>
-
-#include <Solution.hpp>
-
-#include <Mesh.hpp>
-
-/*!
-  \class PenalizedFictitousDomain
-
-  This implements the penality method for Dirichlet boundary conditions.
-
-  \todo comments.
-  \author Stéphane Del Pino
-*/
-
+/**
+ * @file   PenalizedFictitousDomain.hpp
+ * @author Stephane Del Pino
+ * @date   Mon Nov  3 18:41:41 2003
+ * 
+ * @brief Fictitious domain like method using penalty for Dirichlet
+ * discretization
+ * 
+ */
 class PenalizedFictitousDomain
-  : public Method
+  : public FictitiousDomainMethod
 {
 private:
-  ReferenceCounting<BaseMatrix> __A;
-  ReferenceCounting<BaseVector> __b;
+  GetParameter<PenalizedFictitousDomainOptions> __options; /**< options of the method */
 
-  ReferenceCounting<Mesh> __mesh;
+  real_t __epsilon;		/**< Penalty coefficient */
 
-  ConstReferenceCounting<Problem> __problem;
-
-  const DegreeOfFreedomSet& __degreeOfFreedomSet;
-
-  GetParameter<PenalizedFictitousDomainOptions> __options;
-
-  //! The penalty coefficient
-  real_t __epsilon;
-
+  /** 
+   * Discretize the boundary conditions using the specific MeshType.
+   * 
+   * @return boundary conditions discretization
+   */
   template <typename MeshType>
-  void __discretize();
+  ReferenceCounting<BoundaryConditionDiscretization> __discretizeBoundaryConditions();
+
+  /** 
+   * Discretize the boundary conditions
+   * 
+   * @return boundary conditions discretization
+   */
+  ReferenceCounting<BoundaryConditionDiscretization> discretizeBoundaryConditions();
 
 public:
-
-  void Discretize (ConstReferenceCounting<Problem> Pb);
-  void Compute ( Solution& u );
-
-  const Problem& problem() const
-  {
-    return *__problem;
-  }
-
-  Mesh& mesh()
-  {
-    return *__mesh;
-  }
-
+  /** 
+   * Constructs a PenalizedFictitousDomain discretization using a
+   * given mesh and a given degree of freedom set
+   * 
+   * @param M a given mesh
+   * @param dof a given degree of freedom set
+   * 
+   */
   PenalizedFictitousDomain(ReferenceCounting<Mesh> M,
-			   const DegreeOfFreedomSet& dOfFreedom)
-    : __mesh(M),
-      __degreeOfFreedomSet(dOfFreedom)
+			   const DegreeOfFreedomSet& dof)
+    : FictitiousDomainMethod(M, dof)
   {
     __epsilon = __options.value().epsilon();
   }
 
+  /**
+   * Destructor
+   * 
+   */
   ~PenalizedFictitousDomain()
   {
     ;
   }
 };
 
-#endif // PENALIZEDFICTITOUSDOMAIN_HPP
+#endif // PENALIZED_FICTITOUS_DOMAIN_HPP
 

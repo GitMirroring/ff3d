@@ -21,6 +21,7 @@
 #define BOUNDARY_CONDITION_DISCRETIZATION_ELIMINATION_HPP
 
 #include <BoundaryConditionFDMDiscretization.hpp>
+#include <UnAssembledMatrix.hpp>
 
 template<typename MeshType>
 class BoundaryConditionDiscretizationElimination

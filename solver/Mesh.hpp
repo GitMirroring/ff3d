@@ -64,6 +64,11 @@ protected:
       End
     } Position;
 
+    const size_t& number() const
+    {
+      return __number;
+    }
+
     inline CellType& operator*()
     {
       return *__iterator;

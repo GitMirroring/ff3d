@@ -31,12 +31,9 @@
 /*! Unary minus for UserFunctions
   \todo Make this function virtual.
 */
-const UserFunction UserFunction::operator- () const
+UserFunction UserFunction::operator- () const
 {
-  ConstReferenceCounting<UserFunction> zero
-    = UF::zero;
-  SubUserFunction sub(zero, this);
-  return sub;
+  return UnaryMinusUserFunction(this);
 }
 
 real_t UserFunctionLanguage::operator()(const TinyVector<3>& X) const
@@ -201,6 +198,75 @@ void FEMUserFunction::operator=(Vector<real_t>& u)
 }
 
 FEMUserFunction::~FEMUserFunction()
+{
+  ;
+}
+
+
+
+
+
+
+//! Constructs a FEM0UserFunction using a pointer on a Structured3DMesh and a UserFunction
+FEM0UserFunction::FEM0UserFunction(ReferenceCounting<Mesh> pmesh,
+				   const Vector<real_t>& F)
+  : __mesh(pmesh),
+    __values(F)
+{
+  assert((*__mesh).numberOfCells() == __values.size());
+}
+
+/*!
+  Constructs a FEM0UserFunction using a pointer on a Structured3DMesh and a Vector of data.
+  \warning Will have to change this for the vectorial case.
+*/
+FEM0UserFunction::FEM0UserFunction(ReferenceCounting<Mesh> pmesh, const UserFunction& F)
+  : __mesh(pmesh),
+    __values((*__mesh).numberOfVertices())
+{
+  std::cerr << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
+  std::exit(1);
+}
+
+//! Constructs a FEM0UserFunction using a pointer on a Structured3DMesh and a real_t
+FEM0UserFunction::FEM0UserFunction(ReferenceCounting<Mesh> pmesh, const real_t d)
+  : __mesh(pmesh),
+    __values((*__mesh).numberOfVertices())
+{
+  __values = d;
+}
+
+//! Evaluates the FEM0UserFunction at point \a X.
+real_t FEM0UserFunction::operator()(const TinyVector<3>& V) const
+{
+  switch((*__mesh).type()) {
+  case Mesh::cartesianHexahedraMesh: {
+    const Structured3DMesh& mesh = static_cast<const Structured3DMesh&>(*__mesh);
+    Structured3DMesh::const_iterator icell = mesh.find(V);
+    if (not(icell.end())) {
+      assert(icell.number() < __values.size());
+      return __values(icell.number());
+    } else {
+      return 0;
+    }
+    break;
+  }
+  default: {
+    std::cerr << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
+    std::exit(1);
+  }
+  }
+  return 0;
+}
+
+//! Affects a \a Vector of data to the FEM0UserFunction.
+void FEM0UserFunction::operator=(Vector<real_t>& u)
+{
+  assert(__values.size() == u.size());
+  __values = u;
+}
+
+FEM0UserFunction::~FEM0UserFunction()
 {
   ;
 }

@@ -32,7 +32,7 @@
 
 class DegreeOfFreedomSet
 {
-private:
+protected:
   const size_t __numberOfVariables;
 
   const size_t __numberOfVertices;
@@ -48,26 +48,33 @@ public:
     return __numberOfVertices;
   }
 
-  const size_t size() const
+  size_t size() const
   {
     return __numberOfVertices * __numberOfVariables;
   }
 
-  const size_t operator()(const size_t variableNumber,
-			  const size_t vertexNumber) const
+  virtual size_t operator()(const size_t& variableNumber,
+			    const size_t& vertexNumber) const
   {
     return (vertexNumber*__numberOfVariables+variableNumber);
   }
 
-  DegreeOfFreedomSet(const size_t numberOfVariables,
-		     const size_t numberOfVertices)
+  DegreeOfFreedomSet(const size_t& numberOfVariables,
+		     const size_t& numberOfVertices)
     : __numberOfVariables(numberOfVariables),
       __numberOfVertices(numberOfVertices)
   {
     ;
   }
 
-  ~DegreeOfFreedomSet()
+  DegreeOfFreedomSet(const DegreeOfFreedomSet& dofSet)
+    : __numberOfVariables(dofSet.__numberOfVariables),
+      __numberOfVertices(dofSet.__numberOfVertices)
+  {
+    ;
+  }
+
+  virtual ~DegreeOfFreedomSet()
   {
     ;
   }

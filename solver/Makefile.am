@@ -9,6 +9,7 @@ libffsolve_a_SOURCES	= FatBoundary.cpp \
 	ParametersInitialization.cpp \
 	PDESolution.cpp \
 	PDESolver.cpp \
+	FictitiousDomainMethod.cpp \
 	PenalizedFictitousDomain.cpp \
 	EliminatedFictitiousDomain.cpp \
 	FiniteElementMethod.cpp \

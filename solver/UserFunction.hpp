@@ -58,7 +58,7 @@ class UserFunction
   /*! Unary minus for UserFunctions
     \todo Make this function virtual.
    */
-  const UserFunction operator- () const;
+  UserFunction operator- () const;
 
   //! operator= : allow affectation of a UserFunction.
   const UserFunction& operator = (const UserFunction& F)
@@ -105,7 +105,7 @@ class UnaryMinusUserFunction
   : public UserFunction
 {
 private:
-  ReferenceCounting<UserFunction> __u;
+  ConstReferenceCounting<UserFunction> __u;
 
 public:
   real_t operator()(const TinyVector<3>& X) const
@@ -119,7 +119,7 @@ public:
     ;
   }
 
-  UnaryMinusUserFunction(ReferenceCounting<UserFunction> U)
+  UnaryMinusUserFunction(ConstReferenceCounting<UserFunction> U)
     : __u(U)
   {
     ;
@@ -808,6 +808,62 @@ class FEMUserFunction
   //! Destructor.
   ~FEMUserFunction();
 };
+
+class FEM0UserFunction
+  : public UserFunction
+{
+ private:
+  //! The Mesh on which lives the function.
+  ReferenceCounting<Mesh> __mesh;
+
+  //! The vector of cell values.
+  Vector<real_t>__values;
+
+ public:
+
+  //! Evaluates the FEM0UserFunction at point \a X.
+  real_t operator()(const TinyVector<3>& V) const;
+
+  //! Access to the value at the ith vertex of the mesh \a M.
+  inline real_t& operator[](const size_t& i)
+  {
+    return __values[i];
+  }
+
+  //! Read only Access to the value at the ith cell of the mesh \a M.
+  inline const real_t& operator[](const size_t& i) const
+  {
+    return __values[i];
+  }
+
+  //! Affects a \a Vector to the FEM0UserFunction.
+  void operator=(Vector<real_t>& u);
+
+  //! Read-only access to the mesh pointed by \a M.
+  const Mesh& mesh() const
+  {
+    return (*__mesh);
+  }
+
+  //! Constructs a FEM0UserFunction using a pointer on a Mesh and a UserFunction
+  FEM0UserFunction(ReferenceCounting<Mesh> pmesh, const UserFunction& F);
+
+  //! Constructs a FEMUserFunction using a pointer on a Mesh and a real_t
+  FEM0UserFunction(ReferenceCounting<Mesh> pmesh, const real_t d);
+
+  /*!
+    Constructs a FEMUserFunction using a pointer on a Mesh and a Vector of data.
+    \warning Will have to change this for the vectorial case.
+  */
+  FEM0UserFunction(ReferenceCounting<Mesh> pmesh, const Vector<real_t>& F);
+
+  //! Copy Constructor.
+  FEM0UserFunction(const FEM0UserFunction& F);
+
+  //! Destructor.
+  ~FEM0UserFunction();
+};
+
 
 class Scene;
 class Object;
