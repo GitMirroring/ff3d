@@ -205,6 +205,7 @@ void InstructionSaveFunction::execute()
       }
     }
     }
+    break;
   }
   default: {
     fferr(2) << __FILE__ << ':' << __LINE__ << ": Not Implemented\n";
