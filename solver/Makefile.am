@@ -1,7 +1,7 @@
 # -*- Mode: makefile  -*-
 # $Id$
 
-noinst_HEADERS	= BaseFEMDiscretization.hpp Boundary.hpp BoundaryCondition.hpp BoundaryConditionCommonFEMDiscretization.hpp \
+noinst_HEADERS	= BaseFEMDiscretization.hpp Boundary.hpp BoundaryList.hpp BoundaryCondition.hpp BoundaryConditionCommonFEMDiscretization.hpp \
 BoundaryConditionDiscretization.hpp BoundaryConditionDiscretizationElimination.hpp BoundaryConditionDiscretizationFEM.hpp BoundaryConditionDiscretizationPenalty.hpp \
 BoundaryConditionFDMDiscretization.hpp BoundaryConditionSet.hpp BoundaryConditionSurfaceMeshAssociation.hpp BoundaryMeshAssociation.hpp \
 BoundaryPOVRay.hpp BoundaryReferences.hpp BoundarySurfaceMesh.hpp CartesianHexahedron.hpp \
@@ -28,7 +28,7 @@ SurfaceMeshOfQuadrangles.hpp SurfaceMeshOfTriangles.hpp Tetrahedron.hpp Tetrahed
 Triangle.hpp UserFunction.hpp VariationalBilinearBorderOperator.hpp VariationalBilinearOperator.hpp \
 VariationalBorderOperator.hpp VariationalBorderOperatorAlphaUV.hpp VariationalBorderOperatorFV.hpp VariationalLinearBorderOperator.hpp \
 VariationalLinearOperator.hpp VariationalOperator.hpp VariationalOperatorAlphaDxUDxV.hpp VariationalOperatorAlphaUV.hpp \
-VariationalOperatorFV.hpp VariationalOperatorFdxGV.hpp VariationalOperatorFgradGgradV.hpp VariationalOperatorMuGradUGradV.hpp \
+VariationalOperatorFV.hpp VariationalOperatorFdxGV.hpp VariationalOperatorMuGradUGradV.hpp \
 VariationalOperatorNuDxUV.hpp VariationalOperatorNuUdxV.hpp VariationalProblem.hpp VectorialPDEOperator.hpp \
 Vertex.hpp VerticesSet.hpp connected_triangle.hpp triangulation.hpp 
 

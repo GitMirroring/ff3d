@@ -26,6 +26,7 @@
 #include <Variable.hpp>
 
 #include <set>
+#include <list>
 
 /*!
   \class BoundaryExpression
@@ -45,6 +46,7 @@ public:
     surfaceMesh,
     povray,
     references,
+    list,
     variable
   };
 
@@ -172,6 +174,51 @@ public:
   }
 
   ~BoundaryExpressionReferences()
+  {
+    ;
+  }
+};
+
+/*!
+  \class BoundaryExpressionReferences
+
+  This class defines the class of Referenced Boundary expressions.
+
+  \author Stephane Del Pino
+ */
+class BoundaryExpressionList
+  : public BoundaryExpression
+{
+public:
+  typedef std::list<ReferenceCounting<BoundaryExpression> > List;
+
+private:
+  List __boundaries;
+
+  std::ostream& put(std::ostream& os) const;
+
+public:
+  void execute();
+
+  void add(ReferenceCounting<BoundaryExpression> boundary)
+  {
+    __boundaries.push_back(boundary);
+  }
+
+  BoundaryExpressionList()
+    : BoundaryExpression(BoundaryExpression::list)
+  {
+    ;
+  }
+
+  BoundaryExpressionList(BoundaryExpressionList& l)
+    : BoundaryExpression(l),
+      __boundaries(l.__boundaries)
+  {
+    ;
+  }
+
+  ~BoundaryExpressionList()
   {
     ;
   }

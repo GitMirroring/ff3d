@@ -2,11 +2,32 @@ AutoGen Definitions options;
 
 prog_name     = ff3d;
 prog_title    = "a General PDE solver";
+
+detail = "FreeFEM3D (aka ff3d) is a 3D solver of partial differential
+equations(PDE).  It is a member of the familly of the freefem programs
+(see http://www.freefem.org).
+
+ff3d, as well as his cousins, is a PDE solver driven by a
+user-friendly language. It is to solve many kind of problems such as
+elastcity, fluids (Stokes and Navier-Stokes) and a lot more. The user
+has to enter the equation associated to the problem, giving either the
+PDE in strong formulation or weak(variational) formulation.
+
+ff3d does not use standard Finite Elements method but a Fictitious
+Domain approach. The geometry is described using Constructive Solid
+Geometry(CSG). This description is done using the POV-Ray language but
+others such as VRML could be added.
+
+The processing of the results is let to the user.  One can use various
+graphic tools: OpenDX being the most powerful free software on the
+market nowadays. The implementation of a VTK base visualization module
+is underway.
+
+The goal of ff3d is to provide a good teaching tool and a research
+toolbox (the code is written in C++ and its design is such that new
+methods can be easily implemented)."; 
+
 /*
-detail        = "This string is added to the usage output when the HELP
-option is selected. The contents of the file `ff3d.details' is added
-to the usage output when the MORE-HELP option is selected.";
-detail_file   = ff3d.details; 
 explain       = "additional information given whenever the usage routine is invoked.";
 homerc        = ".";
 */
@@ -17,10 +38,13 @@ argument      = "[filename]";
 
 homerc        = $HOME;
 
-owner         = "Stephane Del Pino";
-copyright     = 2002;
-
-copyright_gpl;
+copyright = {
+   owner = "Stephane Del Pino";
+   author= "Stephane Del Pino, Cecile Dobrzynski, Pascal Have, Olivier Pironneau, Christophe Prud'homme.";
+   date  = "2001-2004";
+   eaddr = "ff3d-dev@nongnu.org or freefem@ann.jussieu.fr";
+   type  = "GPL";
+};
 
 /* get the version number from configure.in */
 version       = `perl -ne '/AC_INIT\\(.*,\\s*(.*),.*\\)/&& print $1' @srcdir@/configure.ac`;
@@ -29,13 +53,16 @@ long_opts;
 flag = {
     name      = quiet;
     value     = q;
-    descrip   = "Suppress output and redirect it to logfile";
+    descrip   = "Suppress output";
+    doc       = "ff3d writes nothing at screen.";
 };
 
 flag = {
     name        = verbosity;
     value       = V;
     descrip     = "Set level of verbosity";
+    doc = "Changes ff3d level of verbosity. Bigger values will make
+ff3d give more and more informations.";
     default;
     arg-type    = number;
     arg-default = 3;
@@ -45,7 +72,9 @@ flag = {
 flag = {
     name      = parse_only;
     value     = p;
-    descrip   = "Do not proceed execution";
+    descrip   = "Only parse file syntaxe";
+    doc = "Use this option to check a ff3d file syntaxe. No
+computations will be performed.";
 };
 
 help-value="h";

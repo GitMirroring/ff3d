@@ -17,8 +17,8 @@
 
 //  $Id$
 
-#ifndef _BOUNDARYCONDITIONLIST_EXPRESSION_HPP_
-#define _BOUNDARYCONDITIONLIST_EXPRESSION_HPP_
+#ifndef BOUNDARYCONDITIONLIST_EXPRESSION_HPP
+#define BOUNDARYCONDITIONLIST_EXPRESSION_HPP
 
 #include <Expression.hpp>
 #include <list>
@@ -76,6 +76,7 @@ public:
 
   \author Stephane Del Pino
  */
+class PDECondition;
 class BoundaryConditionListExpressionSet
   : public BoundaryConditionListExpression
 {
@@ -90,6 +91,10 @@ private:
       os  << (*(*i)) << '\n';
     return os;
   }
+
+  void __splitBoundaryList(BoundaryConditionSet& bcSet,
+			   PDECondition* pde,
+			   Boundary* b);
 
 public:
   void execute();
@@ -106,5 +111,5 @@ public:
   ~BoundaryConditionListExpressionSet();
 };
 
-#endif // _BOUNDARYCONDITIONLIST_EXPRESSION_HPP_
+#endif // BOUNDARYCONDITIONLIST_EXPRESSION_HPP
 

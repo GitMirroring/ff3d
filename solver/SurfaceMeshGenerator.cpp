@@ -26,6 +26,7 @@
 
 #include <Union.hpp>
 #include <Intersection.hpp>
+#include <Difference.hpp>
 #include <Not.hpp>
 
 #include <Cube.hpp>
@@ -34,6 +35,7 @@
 #include <InfiniteCylinder.hpp>
 #include <Cone.hpp>
 #include <InfiniteCone.hpp>
+#include <ObjectTransformer.hpp>
 
 #include <Mesh.hpp>
 #include <ConnectivityBuilder.hpp>
@@ -42,8 +44,6 @@
 
 #include <HexahedronByEdges.hpp>
 #include <TetrahedronByEdges.hpp>
-
-#include <MeshExtractor.hpp>
 
 #include <TinyMatrix.hpp>
 
@@ -702,10 +702,6 @@ void SurfaceMeshGenerator::Internals::__constructionFinalMesh(const ObjectToTrea
   
   s_mesh.setNumberOfVertices(ntr);
   ffout(4)<<"nb tot vertices "<<s_mesh.numberOfVertices()<<"\n"<<std::flush;
-  if(s_mesh.numberOfVertices() == 0) {
-	ffout(3)<<"Warning your mesh doesn't exist : it has no vertices\n";
-      std::exit(1);
-  }
   //! copies vertices into the s_mesh.
   int i = 0;
   /* for(size_t v=0 ; v<ntr ; ++v) {
@@ -3012,13 +3008,11 @@ __createSurface(Structured3DMesh& SMesh,
   }
     
   if (verticesListes.size()==0) {
-
-    fferr(2) << __FILE__ << ':' << __LINE__ << ": "
+    fferr(0) << "\nwarning : "
 	     << "meshing object " << S << " a problem occured ...\n"
 	     << "Check that:\n"
 	     << "- the object is not to small compare to the background mesh\n"
 	     << "- the object intersects the background mesh\n\n";
-    std::exit(1);
   }
 
   for (size_t icell=0; icell<SMesh.shape().nx()-1; ++icell) {
@@ -3267,9 +3261,11 @@ __generateMesh(const Domain& omega,
     const Union& U = static_cast<const Union&>(*(object.shape()));
 
     size_t j=0;
+    ObjectTransformer objectTransformer(U.transformationsList());
     for (Union::const_iterator i = U.begin();
 	 i != U.end(); ++i,++j) {
-      __generateMesh(omega, SMesh,(*(*i)), level+1, objectStack);
+      ReferenceCounting<Object> s = objectTransformer(*(*i));
+      __generateMesh(omega, SMesh, *s, level+1, objectStack);
       if (j>0) {
 	// get first object of the intersection
 	ReferenceCounting<ObjectToTreat> O1 = objectStack.top();
@@ -3303,9 +3299,11 @@ __generateMesh(const Domain& omega,
     const Intersection& I = static_cast<const Intersection&>(*(object.shape()));
 
     size_t j=0;
+    ObjectTransformer objectTransformer(I.transformationsList());
     for(Intersection::const_iterator i = I.begin();
 	i != I.end(); ++i,++j) {
-      __generateMesh(omega, SMesh,(*(*i)), level+1, objectStack);
+      ReferenceCounting<Object> s = objectTransformer(*(*i));
+      __generateMesh(omega, SMesh, *s, level+1, objectStack);
       if (j>0) {
 	// get first object of the intersection
 	ReferenceCounting<ObjectToTreat> O1 = objectStack.top();
@@ -3334,12 +3332,31 @@ __generateMesh(const Domain& omega,
     break;
   }
   case Shape::difference: {
-    fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-    std::exit(1);
+    const Difference& D = static_cast<const Difference&>(*(object.shape()));
+
+    ObjectTransformer objectTransformer(D.transformationsList());
+    Intersection* I = new Intersection;
+
+    Difference::const_iterator i = D.begin();
+    ReferenceCounting<Object> s = objectTransformer(*(*i));
+    I->push_back(s);
+ 
+    Union* U = new Union;
+    ++i;
+    for(; i != D.end(); ++i) {
+      s = objectTransformer(*(*i));
+      U->push_back(s);
+    }
+
+    I->push_back(new Object(new Not(new Object(U))));
+    Object o(I);
+    __generateMesh(omega, SMesh, o,
+		   level+1, objectStack);
     break;
   }
   case Shape::not_: {
     const Object& notObject = *(static_cast<const Not&>(*object.shape()).object());
+
     __generateMesh(omega, SMesh, notObject,
 		   level+1, objectStack);
 

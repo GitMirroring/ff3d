@@ -45,6 +45,7 @@
 #include <Q1FiniteElement.hpp>
 
 #include <DomainExpression.hpp>
+#include <Convection.hpp>
 
 const ReferenceCounting<FunctionVariable>
 FunctionExpressionVariable::variable() const
@@ -350,6 +351,10 @@ real_t FunctionExpressionFEM::dx(const double& x,
     return __dx<MeshOfHexahedra>(x,y,z,d);
     break;
   } 
+  case Mesh::tetrahedraMesh: {
+    return __dx<MeshOfTetrahedra>(x,y,z,d);
+    break;
+  } 
   default: {
     fferr(0) << __FILE__ << ':' << __LINE__
 	     << ": not implemented\n";
@@ -485,67 +490,11 @@ real_t FunctionExpressionConvection::value(const real_t& x,
 					   const real_t& z) const
 {
   if (__isToEvaluate) {
-    fferr(2) << "Cannot evaluate the function no mesh has been found\n";
+    fferr(0) << "\nerror: cannot evaluate the convection function: no mesh has been found\n";
     std::exit(1);
     return 0;
   } else {
-    const FunctionExpression& u0 = (*__v0Function);
-    const FunctionExpression& u1 = (*__v1Function);
-    const FunctionExpression& u2 = (*__v2Function);
-
-    Structured3DMesh& mesh = dynamic_cast<Structured3DMesh&>(*(*__mesh).mesh());
-
-    real_t dt0 = __timeStepValue;
-
-    TinyVector<3> X0(x,y,z);
-    real_t& x0 = X0[0];
-    real_t& y0 = X0[1];
-    real_t& z0 = X0[2];
-
-    do {
-      const real_t UX = std::abs(u0.value(x0,y0,z0));
-      const real_t UY = std::abs(u1.value(x0,y0,z0));
-      const real_t UZ = std::abs(u2.value(x0,y0,z0));
-
-      real_t dt1 = dt0;
-
-      dt0 = (UX*dt0>mesh.shape().hx()) ? mesh.shape().hx()/UX : dt0;
-      dt0 = (UY*dt0>mesh.shape().hy()) ? mesh.shape().hy()/UY : dt0;
-      dt0 = (UZ*dt0>mesh.shape().hz()) ? mesh.shape().hz()/UZ : dt0;
-
-      dt1 -= dt0;
-
-      const real_t x1 = -u0.value(x0,y0,z0)*dt0;
-      const real_t y1 = -u1.value(x0,y0,z0)*dt0;
-      const real_t z1 = -u2.value(x0,y0,z0)*dt0;
-
-// 	Crank Nicolson (second order):
-// 	\par Take the velocity value at middle point.
-// 	X2 = X0 + X1;
-// 	X2 /= 2.;
-         
-// 	X1[0] = -u0(X2)*dt0;
-// 	X1[1] = -u1(X2)*dt0;
-// 	X1[2] = -u2(X2)*dt0;
-
-      dt0 = dt1;
-      x0 += x1;
-      y0 += y1;
-      z0 += z1;
-
-      if(!mesh.inside(X0)) {
-	// Going outside of the mesh.
-	// implements dirichlet boundary conditions.
-	x0 = (x0 > mesh.shape().a(0)) ? x0 : mesh.shape().a(0);
-	y0 = (y0 > mesh.shape().a(1)) ? y0 : mesh.shape().a(1);
-	z0 = (z0 > mesh.shape().a(2)) ? z0 : mesh.shape().a(2);
-	x0 = (x0 < mesh.shape().b(0)) ? x0 : mesh.shape().b(0);
-	y0 = (y0 < mesh.shape().b(1)) ? y0 : mesh.shape().b(1);
-	z0 = (z0 < mesh.shape().b(2)) ? z0 : mesh.shape().b(2);
-	break;
-      }
-    } while (dt0>0);
-    return (*__convectedFunction).value(x0,y0,z0);
+    return (*__convectionOperator)(x,y,z);
   }
 }
 
@@ -562,6 +511,41 @@ void FunctionExpressionConvection::execute()
     (*__timeStep).execute();
 
     __timeStepValue = (*__timeStep).realValue();
+
+    __v0UserFunction = new UserFunctionLanguage(__v0Function);
+    __v1UserFunction = new UserFunctionLanguage(__v1Function);
+    __v2UserFunction = new UserFunctionLanguage(__v2Function);
+    __convectedUserFunction = new UserFunctionLanguage(__convectedFunction);
+
+
+    const Mesh& M = *(*__mesh).mesh();
+
+    switch (M.type()) {
+    case Mesh::cartesianHexahedraMesh: {
+      __convectionOperator
+	= new Convection<Structured3DMesh>(*__convectedUserFunction,
+					   *__v0UserFunction,
+					   *__v1UserFunction,
+					   *__v2UserFunction,
+					   __timeStepValue,
+					   static_cast<const Structured3DMesh&>(M));
+      break;
+    }
+    case Mesh::tetrahedraMesh: {
+      __convectionOperator
+	= new Convection<MeshOfTetrahedra>(*__convectedUserFunction,
+					   *__v0UserFunction,
+					   *__v1UserFunction,
+					   *__v2UserFunction,
+					   __timeStepValue,
+					   static_cast<const MeshOfTetrahedra&>(M));
+      break;
+    }
+    default: {
+      fferr(0) << __FILE__ << ':' << __LINE__ << ": Convection is not implemented for this kind of mesh\n";
+      std::exit(1);
+    }
+    }
 
     __isToEvaluate = false;
   } else {
@@ -583,7 +567,8 @@ FunctionExpressionConvection(ReferenceCounting<FunctionExpression> v0,
     __v1Function(v1),
     __v2Function(v2),
     __timeStep(dt),
-    __convectedFunction(phi)
+    __convectedFunction(phi),
+    __convectionOperator(0)
 {
   ;
 }
@@ -599,7 +584,8 @@ FunctionExpressionConvection(const FunctionExpressionConvection& f)
     __v2Function(f.__v2Function),
     __timeStep(f.__timeStep),
     __convectedFunction(f.__convectedFunction),
-    __mesh(f.__mesh)
+    __mesh(f.__mesh),
+    __convectionOperator(f.__convectionOperator)
 {
   ;
 }
@@ -681,15 +667,42 @@ FunctionExpressionCharacteristic::
 
 // MeshReferences
 
-std::ostream& FunctionExpressionMeshReferences::
+FunctionExpressionMeshReferences::
+FunctionExpressionMeshReferences(ReferenceCounting<MeshExpression> mesh,
+				 ReferenceCounting<ReferencesSet> ref,
+				 FunctionExpression::FunctionType t)
+  : FunctionExpression(t),
+    __mesh(mesh),
+    __referenceSet(ref)
+{
+  ;
+}
+
+FunctionExpressionMeshReferences::
+FunctionExpressionMeshReferences(const FunctionExpressionMeshReferences& f)
+  : FunctionExpression(f),
+    __mesh(f.__mesh),
+    __referenceSet(f.__referenceSet)
+{
+  ;
+}
+
+FunctionExpressionMeshReferences::
+~FunctionExpressionMeshReferences()
+{
+  ;
+}
+
+
+std::ostream& FunctionExpressionMeshElementsReferences::
 put(std::ostream& os) const
 {
-  os << "reference(" << *__mesh << ',' << *__referenceSet << ')';
+  os << "reference(elements," << *__mesh << ',' << *__referenceSet << ')';
   return os;
 }
 
 template <typename MeshType> 
-real_t FunctionExpressionMeshReferences::
+real_t FunctionExpressionMeshElementsReferences::
 __evaluate(const real_t& x,
 	   const real_t& y,
 	   const real_t& z) const
@@ -711,7 +724,7 @@ __evaluate(const real_t& x,
   }
 }
 
-real_t FunctionExpressionMeshReferences::
+real_t FunctionExpressionMeshElementsReferences::
 value(const real_t& x,
       const real_t& y,
       const real_t& z) const
@@ -738,41 +751,114 @@ value(const real_t& x,
   }
 }
 
-void FunctionExpressionMeshReferences::
+void FunctionExpressionMeshElementsReferences::
 execute()
 {
   (*__mesh).execute();
   (*__referenceSet).execute();
 
   for (FunctionExpressionMeshReferences::ReferencesSet::FunctionReferences::
-	 iterator i = (*__referenceSet).__functionReferences.begin();
-       i != (*__referenceSet).__functionReferences.end(); ++i) {
+	 iterator i = (*__referenceSet).functionReferences().begin();
+       i != (*__referenceSet).functionReferences().end(); ++i) {
     size_t ref = static_cast<size_t>((*(*i).first).realValue());
     __functionReferences[ref] = (*i).second;
   }
 }
 
-FunctionExpressionMeshReferences::
-FunctionExpressionMeshReferences(ReferenceCounting<MeshExpression> mesh,
-				 ReferenceCounting<ReferencesSet> ref)
-  : FunctionExpression(meshReferences),
-    __mesh(mesh),
-    __referenceSet(ref)
+FunctionExpressionMeshElementsReferences::
+FunctionExpressionMeshElementsReferences(ReferenceCounting<MeshExpression> mesh,
+					 ReferenceCounting<ReferencesSet> ref)
+  : FunctionExpressionMeshReferences(mesh, ref, meshElementsReferences)
 {
   ;
 }
 
-FunctionExpressionMeshReferences::
-FunctionExpressionMeshReferences(const FunctionExpressionMeshReferences& f)
-  : FunctionExpression(f),
-    __mesh(f.__mesh),
-    __referenceSet(f.__referenceSet)
+FunctionExpressionMeshElementsReferences::
+FunctionExpressionMeshElementsReferences(const FunctionExpressionMeshElementsReferences& f)
+  : FunctionExpressionMeshReferences(f)
 {
   ;
 }
 
-FunctionExpressionMeshReferences::
-~FunctionExpressionMeshReferences()
+FunctionExpressionMeshElementsReferences::
+~FunctionExpressionMeshElementsReferences()
+{
+  ;
+}
+
+
+std::ostream&
+FunctionExpressionMeshVerticesReferences::
+put(std::ostream& os) const
+{
+  os << "reference(vertices," << *__mesh << ',' << *__referenceSet << ')';
+  return os;
+}
+
+ReferenceCounting<FunctionExpression>
+FunctionExpressionMeshVerticesReferences::value()
+{
+  return static_cast<FunctionExpression*>(__femFunction);
+}
+
+real_t FunctionExpressionMeshVerticesReferences::
+value(const real_t& x,
+      const real_t& y,
+      const real_t& z) const
+{
+  return (*__femFunction).value(x,y,z);
+}
+
+void FunctionExpressionMeshVerticesReferences::execute()
+{
+  (*__mesh).execute();
+  (*__referenceSet).execute();
+
+  for (FunctionExpressionMeshReferences::ReferencesSet::FunctionReferences::
+	 iterator i = (*__referenceSet).functionReferences().begin();
+       i != (*__referenceSet).functionReferences().end(); ++i) {
+    size_t ref = static_cast<size_t>((*(*i).first).realValue());
+    __functionReferences[ref] = (*i).second;
+  }
+
+  const Mesh& m = *(*__mesh).mesh();
+
+  Vector<real_t>* pValues = new Vector<real_t>(m.numberOfVertices());
+  Vector<real_t>& values = *pValues;
+  for (size_t i=0; i<values.size(); ++i) {
+    const Vertex& v = m.vertex(i);
+    std::map<size_t, ReferenceCounting<FunctionExpression> >::const_iterator
+      f = this->__functionReferences.find(v.reference());
+    if (f != this->__functionReferences.end()) { // reference was not found in list
+      values[i] = (*(*f).second).value(v[0], v[1], v[2]);
+    } else {
+      values[i] = 0;
+    }
+  }
+
+  __femFunction = new FunctionExpressionFEM(__mesh);
+  (*__femFunction).setValue(pValues);
+}
+
+FunctionExpressionMeshVerticesReferences::
+FunctionExpressionMeshVerticesReferences(ReferenceCounting<MeshExpression> mesh,
+					 ReferenceCounting<ReferencesSet> ref)
+  : FunctionExpressionMeshReferences(mesh, ref, meshVerticesReferences),
+    __femFunction(0)
+{
+  ;
+}
+
+FunctionExpressionMeshVerticesReferences::
+FunctionExpressionMeshVerticesReferences(const FunctionExpressionMeshVerticesReferences& f)
+  : FunctionExpressionMeshReferences(f),
+    __femFunction(f.__femFunction)
+{
+  ;
+}
+
+FunctionExpressionMeshVerticesReferences::
+~FunctionExpressionMeshVerticesReferences()
 {
   ;
 }

@@ -42,12 +42,11 @@ private:
 
   void put(std::ostream& os) const
   {
-    os << '(';
     for (ReferencesSet::const_iterator i = __references.begin();
 	 i != __references.end(); ++i) {
       os << *i << ',';
     }
-    os << "\b)";
+    os << "\b ";
   }
 
 public:

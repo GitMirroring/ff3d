@@ -84,7 +84,25 @@ public:
    * 
    * @return the ith vertex
    */
-  inline const Vertex& operator() (const size_t& i) const
+  inline  Vertex& operator() (const size_t& i) 
+  {
+    assert (i<2);
+    switch(i) {
+    case 0:
+      return *(__verticesPair.first);
+    case 1:
+      return *(__verticesPair.second);
+    }
+    return *(__verticesPair.first); // Never reached
+  }
+
+   /** 
+   * Access to the ith vertex of the edge
+   * 
+   * 
+   * @return the ith vertex
+   */
+  inline  const Vertex& operator() (const size_t& i) const
   {
     assert (i<2);
     switch(i) {

@@ -32,7 +32,6 @@
 template <typename MeshType>
 void MeshWriter::__saveElements(const MeshType& m)
 {
-//   const MeshType& m = dynamic_cast<const MeshType&>(*__mesh);
   typedef typename MeshType::ElementGeometry CellType;
 
   __os << m.numberOfCells() << __cr;

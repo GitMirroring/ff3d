@@ -45,11 +45,21 @@ public:
   /** 
    * read only access to the boundary
    * 
-   * @return __boundary
+   * @return *__boundary
    */
   const Boundary& boundary() const
   {
     return *__boundary;
+  }
+
+  /** 
+   * Access to the boundary reference
+   * 
+   * @return __boundary
+   */
+  ReferenceCounting<Boundary> boundaryReference() const
+  {
+    return __boundary;
   }
 
   /** 

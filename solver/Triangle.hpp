@@ -94,6 +94,22 @@ public:
   }
 
   /** 
+   *  Find the vertex in the triangle
+   * 
+   * 
+   * @return bool
+   */
+  inline bool find(const Vertex * P) {
+    for(size_t i=0 ; i<NumberOfVertices ; ++i) {
+      if(__vertices[i]==P) {
+	return true;
+      }
+    }
+    return false;
+  }
+
+  
+  /** 
    *  Returns the normal to the face.
    * 
    * 

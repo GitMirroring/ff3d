@@ -15,11 +15,11 @@ Copyright: GPL
 Group: Application/Misc
 
 # optional items
-#Vendor: Stephane Del Pino
+Vendor: Stephane Del Pino
 #Distribution:
 #Icon:
 #URL:
-#Packager: Stephane Del Pino delpino@gnou.ann.jussieu.fr
+Packager: Stephane Del Pino delpino@gnou.ann.jussieu.fr
 
 # source + patches
 Source: %{name}-%{version}.tar.gz

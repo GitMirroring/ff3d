@@ -115,7 +115,7 @@ protected:
     operator=(CellType* iterator)
     {
       __iterator = iterator;
-      __number = __mesh->cellNumber(*__iterator);
+      __number = static_cast<size_t>(__iterator-&(__mesh->cell(0)));
 
       return *this;
     }
@@ -212,13 +212,13 @@ public:
   }
 
   //! Returns the number of the vertex V in the list
-  inline const size_t vertexNumber(const Vertex& V) const
+  inline size_t vertexNumber(const Vertex& V) const
   {
     return (*__verticesSet).number(V);
   }
 
   //! Returns the number of the Edge E in the list
-  inline const size_t edgeNumber(const Edge& E) const
+  inline size_t edgeNumber(const Edge& E) const
   {
     return (&E - &__edges[0]);
   }
@@ -230,7 +230,7 @@ public:
   }
 
   //! Change the size of the vertices container.
-  inline void setNumberOfVertices(const size_t size)
+  inline void setNumberOfVertices(const size_t& size)
   {
     return (*__verticesSet).setNumberOfVertices(size);
   }
@@ -238,7 +238,7 @@ public:
   virtual const size_t& numberOfCells() const = 0;
 
   //! Read-only access to the number of edges.
-  inline const size_t nbEdges() const
+  inline size_t nbEdges() const
   {
     return __edges.size();
   }
@@ -260,27 +260,27 @@ public:
   }
 
   //! Read-only access to the Edge \a i.
-  inline const Edge& edge(const size_t i) const
+  inline const Edge& edge(const size_t& i) const
   {
     assert (i<__edges.size());
     return __edges[i];
   }
 
   //! Access to the Edge \a i.
-  inline Edge& edge(const size_t i)
+  inline Edge& edge(const size_t& i)
   {
     assert (i<__edges.size());
     return __edges[i];
   }
 
-  Mesh(const Mesh::Type type, const size_t nbV)
+  Mesh(const Mesh::Type& type, const size_t& nbV)
     : __type(type),
       __verticesSet(new VerticesSet(nbV))
   {
     ;
   }
 
-  Mesh(const Mesh::Type type, ReferenceCounting<VerticesSet> vertices)
+  Mesh(const Mesh::Type& type, ReferenceCounting<VerticesSet> vertices)
     : __type(type),
       __verticesSet(vertices)
   {

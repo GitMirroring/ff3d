@@ -11,6 +11,7 @@ InfiniteCone::operator=(const InfiniteCone& i)
   __radius1 = i.__radius1;
   __radius2 = i.__radius2;
 
+  this->setTransformationsList(i.transformationsList());
   return *this;
 }
 
@@ -24,7 +25,7 @@ InfiniteCone(const Cone& c)
     __radius1(c.__radius1),
     __radius2(c.__radius2)
 {
-  ;
+  this->setTransformationsList(c.transformationsList());
 }
 
 InfiniteCone::

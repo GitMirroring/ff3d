@@ -1,5 +1,6 @@
 \chapter{\Red{Generalities}}
 
+\index{method}
 {\ff} (aka \texttt{ff3d}) stands for ``\emph{FREE Finite Element
   Method in 3~Dimensions''}.
 
@@ -8,7 +9,7 @@ partial differential equations.  As the name indicates it is free,
 (subject to the GPL guidelines), it uses FEM (the finite element
 method) and it is for three dimensional problems.
 
-You will need to know some mathematics to use {\ff}, because you are
+Some mathematical knowledge is needed to use {\ff}, since you are
 required to input the partial differential equations which describe
 your problem.
 
@@ -30,7 +31,7 @@ There are 3 steps to solve a PDE
 %
 The input of the geometry for a tri-dimensional problem is a
 formidable task; the entire CAD industry is busy with it. Realizing
-this {\ff} relies on another program to define the geometry: \pov.
+this, {\ff} relies on another program to define the geometry: \pov.
 
 {\pov} is an image synthesis software which is also free and also runs on a
 number of operating systems. You will need to learn to use {\pov} to use {\ff}.
@@ -46,7 +47,7 @@ Xfree86) and \texttt{cygwin}.
 
 \section{\Blue{Configurations}}
 
-This software requires 64 Megabytes of RAM at least and runs on the
+This software requires at least 64 Megabytes of RAM and runs on the
 following machines:
 
 \begin{itemize}
@@ -55,8 +56,9 @@ following machines:
 \item and GNU/Linux (and others Unix systems)
 \end{itemize}
 
-Note that \emph{compilation} of the program requires nearly 500
-Megabytes of memory.
+Note that \emph{compilation} of {\ff} may require nearly 500 Megabytes
+of memory when using the full optimization mode (see below). The
+standard optimized mode (\texttt{-O2}) needs nearly 150~Mb.
 
 \section{\Blue{Contacts}}
 
@@ -71,30 +73,30 @@ those features being hosted by the Savannah project.
 
 \begin{itemize}
 \item Project Director:
-  \\ Olivier Pironneau \URL{<mailto:Olivier.Pironneau@math.jussieu.fr>},
+  \\ Olivier Pironneau \URL{mailto:Olivier.Pironneau@math.jussieu.fr},
 \item Main author:
-  \\ St\'ephane Del~Pino \URL{<mailto:Stephane.DelPino@math.jussieu.fr>},
+  \\ St\'ephane Del~Pino \URL{mailto:Stephane.DelPino@math.jussieu.fr},
 \item Mesh improvements:
-  \\ C\'ecile Dobrzynski \URL{<mailto:dobrzynski@ann.jussieu.fr>},
+  \\ C\'ecile Dobrzynski \URL{mailto:dobrzynski@ann.jussieu.fr},
 \item Contributor:
-  \\ Pascal Hav\'e \URL{<mailto:Pascal.Have@math.jussieu.fr>},
+  \\ Pascal Hav\'e \URL{mailto:Pascal.Have@math.jussieu.fr},
 \item Contributor and Debian Packager:
-  \\ Christophe Prud'homme \URL{<mailto:prudhomm@debian.org>}.
+  \\ Christophe Prud'homme \URL{mailto:prudhomm@debian.org}.
 \end{itemize}
 
 \subsection{Project pages}
 
-Being a member of the \texttt{FreeFEM} softwares family {\ff} was
-developed at the \emph{Laboratoire Jacques-Louis Lions} of the University
-of Paris~VI. \texttt{FreeFEM3D} is hosted at the \texttt{FreeFEM} head
-quarter: \URL{http://www.freefem.org}. The link that can be used to
-access directly to the project page is
+Being a member of the \texttt{FreeFEM} softwares family, {\ff} was
+developed at the \emph{Laboratoire Jacques-Louis Lions} of the
+University of Paris~VI. \texttt{FreeFEM3D} is hosted at the
+\texttt{FreeFEM} head quarter: \URL{http://www.freefem.org}. The link
+that can be used to access directly to the project page is
 \URL{http://www.freefem.org/ff3d}.
 
-Since {\ff} is a \emph{free} software it is developed transparently:
+Since {\ff} is a \emph{free} software, it is developed transparently:
 every one can access its source code using \texttt{cvs}. We have
-chosen to use Savannah as a project development tool. Savannah provides to
-hosted free softwares:
+chosen to use Savannah as a project development tool. Savannah
+provides to hosted free softwares:
 \begin{itemize}
 \item code source archiving using \texttt{cvs},
 \item mailing lists management,
@@ -118,7 +120,8 @@ Four mailing-lists are hosted by Savannah:
 \item \texttt{ff3d-announce}: a read-only low traffic list, used to
   announce {\ff}'s related ev\-ents...
 \end{itemize}
-It is recommended to subscribe to \texttt{ff3d-users} and \texttt{ff3d-announce}.
+It is recommended to subscribe at least to \texttt{ff3d-users} and
+\texttt{ff3d-announce}.
 
 
 \subsubsection{The Bug Tracking System}
@@ -146,7 +149,7 @@ are optionally:
   \URL{http://www.opendx.org}).
 \item An alternative visualization software is \texttt{medit}. It is
   free to download and to use. It was written by P.~\textsc{Frey} and
-  can be get at:
+  can be got at:
   \begin{quotation}
     \URL{http://www-rocq1.inria.fr/gamma/medit/medit.html}.
 \end{quotation}
@@ -178,7 +181,7 @@ containing the sources will be created.
 
 This second way is probably the best if you want to recompile your own
 version. \texttt{Cvs} allows you to keep your source code version up
-to date, it means that after any bug-fix version you just download
+to date, it means that after any bug-fix version you man just download
 automatically the modifications. It also provides the possibility to
 retrieve old versions of the code just specifying a date. Moreover it
 is possible to download the development version of the code.
@@ -187,11 +190,11 @@ In what follows, we will only describe the Unix-like procedure, users
 of \texttt{WinCVS} should adapt easily it.
 
 Before giving minimalist hints that will help you to download the
-\texttt{cvs} source tree, we have to insist on some special Savannah's
-configuration. To improve security Savannah's hackers have chosen to
-allow only \texttt{SSHv2} access to their servers. You have to ensure
-that your \texttt{CVS\_RSH} variable is set to \texttt{ssh}. Using a
-Bourn-like shell (\texttt{sh}, \texttt{ksh}, \texttt{bash},
+\texttt{cvs} source tree, we have to point out on some special
+Savannah's configuration. To improve security, Savannah's hackers have
+chosen to allow only \texttt{SSHv2} access to their servers. You have
+to ensure that your \texttt{CVS\_RSH} variable is set to \texttt{ssh}.
+With a Bourn-like shell (\texttt{sh}, \texttt{ksh}, \texttt{bash},
 \texttt{zsh}\ldots) use the instruction:
 \begin{verbatim}
 export CVS_RSH=ssh
@@ -294,8 +297,8 @@ the command
 \begin{verbatim}
 autoreconf -i
 \end{verbatim}
-This can produce warnings saying that some files are replaced, it is
-normal. You can now call the \texttt{configure} script.
+This can produce warnings saying that some files are replaced, this is
+not an error. You can now call the \texttt{configure} script.
 
 
 \paragraph{The \texttt{configure}} script uses the standard
@@ -307,9 +310,12 @@ at the shell prompt. We will now discuss the {\ff} special options.
 Note that most of ``\texttt{--enable-}'' option have an opposite
 ``\texttt{--disable-}'' option.
 \begin{description}
-\item[\texttt{--enable-debug}] is used to build a debugging
-  version which runs slower but provide. Optimized versions are
-  generated if this option is omitted.
+\item[\texttt{--enable-debug}] is used to build a debugging version.
+  An optimized (\texttt{-O2}) version is generated if this option is
+  omitted.
+\item[\texttt{--enable-optimize}] generates an \emph{even more}
+  optimized version (using none standard g++ options). This option
+  conflicts with the \texttt{--enable-debug} option.
 \item[\texttt{--enable-vtk}] allows the generation of the code with
   \texttt{VTK} support. This option is automatically enabled if
   \texttt{VTK} is detected --- but can still be deactivated using the
@@ -345,8 +351,8 @@ Binary files for common architectures and systems can be downloaded at
 
 If you are the happy owner of a Debian GNU/Linux\footnote{At the time
   of writing these lines the \texttt{freefem3d} package is only
-  available in the \texttt{unstable} release.} system, you can install
-it by the simple command:
+  available in the \texttt{Sarge} release.} system, you can install it
+by the simple command:
 \begin{verbatim}
 apt-get install freefem3d
 \end{verbatim}
@@ -382,9 +388,9 @@ It is distributed under the GNU GPL guidelines as said here:
   Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA
   02111-1307, USA.
 \end{quotation}
-The exact terms of this licence can alternatively be consult online at
-GNU project official web site:
-\URL{http://www.gnu.org/copyleft/gpl.html}.
+See the \texttt{COPYING} file in ff3d's root directory, the exact
+terms of this licence can also be consult online at GNU project
+official web site: \URL{http://www.gnu.org/copyleft/gpl.html}.
 
 \chapter{\Red{An overview of {\ff}.}}
 
@@ -411,13 +417,13 @@ Consider the following coupled problem: find $(u,v)$ such that
 \begin{bequation*}
    \begin{array}[l]{l}
    \mbox{ where }f = -6 + \sin(\pi x)\sin(\pi y)\sin(\pi z),\\
-   \mbox{ and }g = (3\pi^2+1)f + x(x-1) + y(y-1) + z(z-1).
+   \mbox{ and }g = (3\pi^2+1)(\sin(\pi x)\sin(\pi y)\sin(\pi z)) + x(x-1) + y(y-1) + z(z-1).
 \end{array}
 \end{bequation*}
 %
 which has an analytical solution:
 \begin{bequation*}
-\left(u,v) = (x(x-1) + y(y-1) + z(z-1),~\sin(\pi x)\sin(\pi y)\sin(\pi 
+(u,v) = \left(x(x-1) + y(y-1) + z(z-1),~\sin(\pi x)\sin(\pi y)\sin(\pi 
 z)\right)
 \end{bequation*}
 whatever the domain $\mathcal{O}$ and its boundary $\partial\mathcal{O}$ are.
@@ -453,7 +459,7 @@ Lets go through the example:
 Those four lines define \texttt{n}, \texttt{a} and \texttt{b} as $\setR^3$
 elements and the \emph{double precision number} \texttt{pi} as $\pi$.
 These will be used later to define a box from the two points a and b
-meshed by an $(n_x,n_y,n_z)$ uniform finite difference grid.
+meshed by an $(n_x,n_y,n_z)$ uniform Cartesian grid.
 \CodeFichierLignes{example1.txt}{5}{6} The \emph{scene} \texttt{Sc} is
 defined using the {\pov} description contained in the file
 \texttt{ex\-am\-ple1.pov}. Since no path was given here, the file must
@@ -613,10 +619,11 @@ Running the above program produces the following output:
 Results are shown on figure~\ref{fig:uv}.
 \begin{figure}[ht]
    \begin{center}
-     \includegraphics[angle=-90,width=0.45\hsize]{example1U.epsf}
-     \includegraphics[angle=-90,width=0.45\hsize]{example1V.epsf}
+     \includegraphics[angle=-90,width=0.45\hsize]{example1U}
+     \includegraphics[angle=-90,width=0.45\hsize]{example1V}
      \caption{$u$ and $v$ iso-values on the cutting plane passing by
-       $(\frac{1}{2},\frac{1}{2},\frac{1}{2})$ parallel to $(Ox,Oy)$.}
+       $\left(\frac{1}{2},\frac{1}{2},\frac{1}{2}\right)$ parallel to
+       $(Ox,Oy)$.}
      \label{fig:uv}
    \end{center}
 \end{figure}
@@ -628,9 +635,9 @@ Results are shown on figure~\ref{fig:uv}.
 \label{sec:fem}
 
 The Finite Element Method (FEM) is a Galerkin method applied to the
-variational formulation of the problem. In the case of~(\ref{eq:1}) for
-instance the variational formulation consists in finding $u,v\in H^1(\Omega)$
-satisfying the boundary conditions ($u_{|_\Gamma}=u_\Gamma$, 
+variational formulation of the problem. In the case of~(\ref{eq:1})
+for instance, the variational formulation consists in finding $u,v\in
+H^1(\Omega)$ satisfying the boundary conditions ($u_{|_\Gamma}=u_\Gamma$,
 $v_{|_\Gamma}=v_\Gamma$) and
 %
 \begin{bequation}
@@ -640,9 +647,9 @@ v\cdot\nabla\hat{v}\right) - \int_\Omega\left(f\hat{u} +
 g\hat{v}\right)=0
 ~~\forall \hat{u}, \hat{v} \in H^1_0(\Omega),
 \end{bequation}
-where $H^1_0$ is the subspace of $H^1$ of functions which are zero on the
-boundaries and $H^1$ is the space of square integrable functions with square
-integrable derivatives.
+where $H^1_0$ is the subspace of $H^1$ of functions which vanishes on
+the boundaries and $H^1$ is the space of square integrable functions
+with square integrable derivatives.
 
 
 The Galerkin method consists in approximating the problem by replacing
@@ -799,10 +806,10 @@ There are others approaches to EFDM
 \label{sec:solvpb-w-ff3d}
 
 \section{\Blue{Geometry definition.}}
-A PDE problem is defined by a set of PDEs and a computation domain. As it is
-described in section~\ref{sec:redfem-efdm} FEM uses a tetraedrisation of the
-domain. To build the tetraedrization of the domain is a complex task that we
-avoid here by using EFDM.
+A PDE problem is defined by a set of PDEs and a computation domain. As
+it is described in section~\ref{sec:redfem-efdm}, FEM uses a
+tetraedrisation of the domain. To build the tetraedrization of the
+domain is a complex task that we avoid here by using EFDM.
 
 
 EFDM will require to define functions which take different values inside and
@@ -859,7 +866,7 @@ not be identified by {\ff}, and so are used only for graphics.
 
 \begin{figure}[ht]
    \begin{center}
-     \includegraphics[angle=-90,width=0.30\hsize]{scene1.epsf}
+     \includegraphics[angle=-90,width=0.30\hsize]{scene1}
      \caption{A green sphere and a blue cube. The
      transparent box is for graphic use only (to see the computational 
 domain used)
@@ -890,7 +897,7 @@ such as:
 \end{code}
 where \texttt{a}, \texttt{b} and \texttt{c} are three \emph{double}. The
 colors in {\pov} being given by values of red, green and blue. So, if one
-wishes to visualize the scene before computation he muse choose \texttt{a},
+wishes to visualize the scene before computation he must choose \texttt{a},
 \texttt{b} and \texttt{c} in $[0,1]$; if not, values are not bounded\ldots
 
 \subsection{{\pov} language basics.}
@@ -965,7 +972,7 @@ union {
 }
 \end{code}
 defines the union of two boxes. The second is translated by a vector
-$(1,-1,1)$. The obtain object has the reference $(1,0,1)$. The union
+$(1,-1,1)$. The obtained object has the reference $(1,0,1)$. The union
 can be operated on $n$ objects.
 \begin{remark}
   One can substitute the keyword \texttt{merge} to \texttt{union}.
@@ -1058,7 +1065,7 @@ double a = 3.14159;
 The \emph{algebra} on $\setR$ has been implemented, and classical function are
 built in the language, so one can write
 \begin{codenumber}
-double pi = 4*acos(1);
+double pi = 4*atan(1);
 double b;
 b = sqrt(1+pi^2*(2+sqrt(2)));
 \end{codenumber}
@@ -1131,12 +1138,12 @@ functions and not their approximations.
 
 
 There are 3 special functions/keywords: \texttt{x},
-\texttt{y}, \texttt{z} which are $\setR^3\mapsto\setR$ functions which refer to
+\texttt{y}, \texttt{z} which are $\setR^3\to\setR$ functions which refer to
 the coordinate system:
 \begin{bequation}
-   (x,y,z)\to x,\quad
-   (x,y,z)\to y,\quad
-   (x,y,z)\to z.
+   (x,y,z)\longmapsto x,\quad
+   (x,y,z)\longmapsto y,\quad
+   (x,y,z)\longmapsto z.
 \end{bequation}
 One can now easily define polynomial functions:
 \begin{code}
@@ -1147,7 +1154,7 @@ with the obvious meaning $p(x,y,z) = 2x+y+xy+z^3$.
 
 The built-in \texttt{function}s in {\ff} are listed in
 table~\ref{tab:built-in-functions}. For example, one could redefine
-the $(x,y,z)\to tan(x)$ function using the name tag \texttt{tan\_x} by:
+the $(x,y,z)\longmapsto tan(x)$ function using the name tag \texttt{tan\_x} by:
 \begin{code}
 function tan_x = sin(x)/cos(x);
 \end{code}
@@ -1196,7 +1203,7 @@ femfunction f(M) = sin(x);
 \end{code}
 where \texttt{M} is a previously defined mesh
 (see~\ref{sec:blueb-instr}).  After the instruction, \texttt{f}
-contains a finite element approximation of $(x_1,x_2,x_3)\to\sin(x_1)$. \texttt{f} is in
+contains a finite element approximation of $(x_1,x_2,x_3)\longmapsto\sin(x_1)$. \texttt{f} is in
 fact defined by the interpolation at mesh
 vertices: $\mathtt{f}(X)=\sin(X_1)$ if $X$ is a vertex of \texttt{M}.
 
@@ -1342,20 +1349,20 @@ it is a set of \texttt{unknown} of the form:
 \begin{code}
 u,v,w
 \end{code}
-Those \texttt{unknown}s can already have been defined has \texttt{function}s!
-If it is the case, there value will be the first guess for iterative
-methods, otherwise it will be 0. An instruction like
+Those \texttt{unknown}s can already have been defined as
+\texttt{function}s!  If it is the case, this \texttt{function} will be
+the first guess for iterative methods, otherwise it will be 0. An
+instruction like
 
 \begin{code}
 in <domain> by <mesh>
 \end{code}
-gives informations to the solver ass to which
+gives informations to the solver has to know which
 \texttt{<domain>} and which \texttt{<mesh>} use.
 
 \begin{remark}
-  If the \texttt{unknown} list contains $n$ elements, there
-  \emph{must} be $n$ \texttt{pde} statements (one per
-  \texttt{unknown})
+  If the \texttt{unknown} list contains $n$ elements, $n$ \texttt{pde}
+  statements have to be defined (one per \texttt{unknown})
 \end{remark}
 
 \begin{remark}
@@ -1370,12 +1377,13 @@ gives informations to the solver ass to which
 \end{remark}
 
 
-\subparagraph{Solver options}
-The \texttt{<solver options>} is used to pass arguments to the solver such 
-as the
-type of algorithm to solve the linear system (conjugate gradient,
-bi-conjugate gradient) and associated parameters (type of
-preconditioner, maximum number of iterations, value of $\epsilon$),
+\subparagraph{Solver options} The \texttt{<solver options>} is used to
+pass arguments to the solver such as the type of algorithm to solve
+the linear system (conjugate gradient, bi-conjugate gradient) and
+associated parameters (type of preconditioner, maximum number of
+iterations, value of $\epsilon$\footnote{An condition is often used by
+  iterative methods to stop the process. Solving linear system this
+  condition is often of the form $|Au_n-b|<\epsilon|Au_0-b|$.}),
 discretization method,\ldots
 
 Below is a list of solver options\footnote{the list is extracted from the code
@@ -1391,11 +1399,11 @@ The syntax of options is
 
 Here comes the complete list of options.
 
-%% \breakbox
-%%   \begin{description}
-%%     \input{parameters.tex}
-%%   \end{description}
-%% \endbreakbox
+ \breakbox
+   \begin{description}
+     \input{parameters.tex}
+   \end{description}
+ \endbreakbox
 
 {\ff} treats the options the following way: the parser reads the
 option set and builds a tree associated to it. Then when \texttt{solve}
@@ -1433,7 +1441,7 @@ options are not modified and that default linear system solver is
    gradient} will never start and will have no opportunity to read its
 options.
 
-To have those options used one has to specify the use of
+To have those options used, one has to specify the use of
 \texttt{bicg}:
 
 \begin{code}
@@ -1502,19 +1510,17 @@ it stands for solving:
    \right.
 \end{bequation*}
 
-The first remark is that {\ff} and the mathematical syntax are
-quite close, but that the condition $\frac{\partial u}{\partial n} = 0
-\mbox{ on }\partial\Omega\setminus\partial M$
-is \emph{implicit} (uniqueness of the solution assumes that
-$\mbox{mes}(\partial\Omega\cap\partial M)>0$) in {\ff} because the user has 
-forgot to
-specify what boundary condition to apply on that boundary.
-For more details on boundary conditions see
-section~\ref{sec:pde-system-syntax}, and ~\ref{sec:bound-cond-synt}.
+{\ff} and the mathematical syntax are quite close, but that the
+condition $\frac{\partial u}{\partial n} = 0 \mbox{ on }\partial\Omega\setminus\partial M$ is \emph{implicit}
+in {\ff} because the user has forgotten to specify what boundary
+condition to apply on that boundary. For more details on boundary
+conditions see section~\ref{sec:pde-system-syntax}, and
+~\ref{sec:bound-cond-synt}. Uniqueness of the solution assumes that
+the measure of $\partial\Omega\cap\partial M$ is positive.
 \\\\
-Now look a second example which focuses on the a
-system description and the \emph{underlying variational problem}
-as suggested in remark~\ref{rem:pde-dec-difficulties}.
+Now look a second example which focuses on the a system description
+and the \emph{underlying variational problem} as suggested in
+remark~\ref{rem:pde-dec-difficulties}.
 
 Lets solve the following problem
 \begin{bequation}
@@ -1623,11 +1629,10 @@ operators interpretation.
 \subparagraph{Variational problem description.}
 
 Entering a problem with a variational formula is quite different from
-giving its PDE system. First there is \emph{only} one variational formula
-(even in the case of systems)
-and second only the Dirichlet conditions are given outside that formula, 
-since the Neuman and
-Robin conditions are included in the variational formula.
+giving its PDE system. First, there is \emph{only} one variational
+formula (even in the case of systems) and second, only the Dirichlet
+conditions are given outside that formula, since the Neuman and Robin
+conditions are included in the variational formula.
 
 For example to solve the problem: find $u$ in
 $H^1(\Omega)$ such that
@@ -1688,12 +1693,12 @@ This example shows what is a ``{\ff} variational
 formula''. Basically, it is an equation made of linear and bilinear
 terms. A linear form is
 \begin{bequation*}
-   w\mapsto l(w)
+   w\longmapsto l(w)
 \end{bequation*}
 where $w$ \emph{must} be a \emph{test function}. A
 bilinear form is
 \begin{bequation*}
-   (u,w)\mapsto a(u,w)
+   (u,w)\longmapsto a(u,w)
 \end{bequation*}
 where $w$ \emph{must} be a \emph{test function} too and $u$
 \emph{must} be an \emph{unknown}. \emph{All others combination are
@@ -1701,7 +1706,7 @@ where $w$ \emph{must} be a \emph{test function} too and $u$
 
 So the general form of a ``{\ff} variational formula'' is
 \begin{bequation*}
-   \sum_i\sum_j a_{ij}(u_i,w_j)=\sum_j l_j(w_j).
+   \sum_j\sum_i a_{ij}(u_i,w_j)=\sum_j l_j(w_j).
 \end{bequation*}
 Where $(a_{ij})$ is a family of \emph{bilinear forms}, $(l_j)$ is a
 family of \emph{linear forms}, $(u_i)$ is a family of \emph{unknowns}
@@ -1756,7 +1761,7 @@ $-\int\mu\partial_yu\partial_xv$\\
        discretize the partial differential operator, note that in the
        case of second order operators a Green formula is used.
        \textbf{This means that border term are to be supplied by user
-         on need}, thru boundary conditions.}
+         on need}, through boundary conditions.}
      \label{tab:built-in-operators}
    \end{center}
 \end{table}
@@ -1851,9 +1856,9 @@ $\mathcal{A}$ is such that
    \mathcal{A}(u,w)=\sum_ig^i\mathcal{D}^i_u(u)\mathcal{D}^i_w(w),
 \end{bequation*}
 with $\mathcal{D}^i_u$ and $\mathcal{D}^i_w$ being two partial
-differential operators of order 0 or 1; and $u$, $w$ two functions.
-To be a ``{\ff} bilinear form'', it is required for $u$ to be an
-\emph{unknown} and for $w$ to be a \emph{test function}.
+differential operators of order $0$ or $1$; and $u$, $w$ two
+functions.  To be a ``{\ff} bilinear form'', it is required for $u$ to
+be an \emph{unknown} and for $w$ to be a \emph{test function}.
 
 The possible choices for operators $\mathcal{D}_u$ and $\mathcal{D}_w$
 are given at table~\ref{tab:built-in-var-operator}.
@@ -1865,7 +1870,7 @@ are given at table~\ref{tab:built-in-var-operator}.
         {\ff} operator &mathematical meaning\\
         \hline
         \hline
-       \texttt{v} & $v$ (order 0 operator)\\
+       \texttt{v} & $v$ (order $0$ operator)\\
        \hline
        \texttt{dx(v)}&$\partial_xv$\\
        \texttt{dy(v)}&$\partial_yv$\\
@@ -1879,8 +1884,6 @@ are given at table~\ref{tab:built-in-var-operator}.
      \label{tab:built-in-var-operator}
    \end{center}
 \end{table}
-
-OP->SD et div?????????????????
 
 Note that using variational formula, one can discretize $\int\partial_{x_i}uv$
 or $\int u\partial_{x_i}v$ while only $\int\partial_{x_i}uv$ is used in 
@@ -1905,7 +1908,7 @@ can be of the following forms:
    \right.
 \end{bequation*}
 
-Lets write some examples combining linear and bilinear forms.
+Let us write some examples combining linear and bilinear forms.
 \begin{code}
    int(<1,0,0>)(2*u*alpha*v)+int(grad(v)*grad(u))-int(v)=0;
 \end{code}
@@ -1923,7 +1926,7 @@ The convection operator
 \begin{bequation}
    \partial_t\varphi+u_i\cdot\partial_{x_i}\varphi,
 \end{bequation}
-can be implemented by using a discrete method of characteristics. To call 
+can be implemented by using a discrete method of characteristics\cite{??}. To call 
 this operator one
 uses
 \begin{code}
@@ -2128,7 +2131,6 @@ Since the geometry is very simple here one has to create an empty
 The PDE is specified by
 \CodeFichierLignes{example2.txt}{9}{15}
 The last line is used to save the data in the file \texttt{"u.dat"}.
-
 
 % Local Variables:
 % TeX-master: "freefem3dDoc"

@@ -169,6 +169,8 @@ FFLexer::FFLexer(std::istream& In,
 
   __keyWordList["one"] = ONE;
   __keyWordList["reference"] = REFERENCE;
+  __keyWordList["vertices"] = VERTICES;
+  __keyWordList["elements"] = ELEMENTS;
 
   __keyWordList["exp"] = EXP;
   __keyWordList["log"] = LOG;

@@ -45,7 +45,7 @@ protected:
   ReferenceCounting<Mesh> __mesh;
 
 public:
-  enum MeshType {
+  enum TypeOfMesh {
     read,
     simplify,
     extract,
@@ -59,20 +59,20 @@ public:
   };
 
 private:
-  MeshExpression::MeshType __meshType;
+  MeshExpression::TypeOfMesh __typeOfMesh;
 
 public:
   ReferenceCounting<Mesh> mesh() const;
 
-  const MeshExpression::MeshType& meshType() const
+  const MeshExpression::TypeOfMesh& typeOfMesh() const
   {
-    return __meshType;
+    return __typeOfMesh;
   }
 
   MeshExpression(const MeshExpression& e);
 
   MeshExpression(ReferenceCounting<Mesh> m,
-		 const MeshExpression::MeshType& t);
+		 const MeshExpression::TypeOfMesh& t);
 
   virtual ~MeshExpression();
 };

@@ -230,16 +230,6 @@ __getBandLForms3D(MultiLinearExpressionSum::iterator begin,
       linearMinus.push_back(new VariationalFVExpression(f,v));
       break;
     }
-    case MultiLinearExpression::gradFgradV: {
-      ReferenceCounting<FunctionExpression> g
-	= (*(*j)).getFunctionExpression();
-
-      ReferenceCounting<TestFunctionVariable> v
-	= (*(*j)).getTestFunction();
-
-      linearMinus.push_back(new VariationalFgradGgradVExpression(f,g,v));
-      break;
-    }
     case MultiLinearExpression::dxFV: {
       ReferenceCounting<FunctionExpression> g
 	= (*(*j)).getFunctionExpression();

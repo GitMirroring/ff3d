@@ -17,13 +17,13 @@
 
 //  $Id$
 
+#ifndef _INFORMATION_HPP_
+#define _INFORMATION_HPP_
+
 #include <ReferenceCounting.hpp>
 class MeshExpression;
 class Scene;
 class UnknownListExpression;
-
-#ifndef _INFORMATION_HPP_
-#define _INFORMATION_HPP_
 
 #include <stack>
 #include <StaticBase.hpp>
@@ -37,6 +37,7 @@ class Information
   : public StaticBase<Information>
 {
 private:
+  typedef StaticBase<Information> Mother;
   //! if not NULL contains the mesh which is used in the instruction
   std::stack<ReferenceCounting<MeshExpression> > __mesh;
 

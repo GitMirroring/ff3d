@@ -61,6 +61,11 @@ public:
     return *__pdeCondition;
   }
 
+  //! Access to the boundary Reference.
+  ReferenceCounting<PDECondition> pdeConditionReference() const
+  {
+    return __pdeCondition;
+  }
 
   //! Writes the boundary condition.
   friend std::ostream& operator << (std::ostream& os,

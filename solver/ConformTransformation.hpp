@@ -469,6 +469,42 @@ private:
   TinyMatrix<3,3, real_t> __A_1;
 
 public:
+  inline void dx(const TinyVector<3, real_t>& X,
+		 TinyVector<3, real_t>& __result) const
+  {
+    dx(X[0], X[1], X[2], __result);
+  }
+
+  inline void dx(const real_t& x, const real_t& y, const real_t& z,
+		 TinyVector<3, real_t>& __result) const
+  {
+    for (size_t i=0; i<3; ++i) __result[i] = __A(i,0);
+  }
+
+  inline void dy(const TinyVector<3, real_t>& X,
+		 TinyVector<3, real_t>& __result) const
+  {
+    dy(X[0], X[1], X[2], __result);
+  }
+
+  inline void dy(const real_t& x, const real_t& y, const real_t& z,
+		 TinyVector<3, real_t>& __result) const
+  {
+    for (size_t i=0; i<3; ++i) __result[i] = __A(i,1);
+  }
+
+  inline void dz(const TinyVector<3, real_t>& X,
+		 TinyVector<3, real_t>& __result) const
+  {
+    dz(X[0], X[1], X[2], __result);
+  }
+
+  inline void dz(const real_t& x, const real_t& y, const real_t& z,
+		 TinyVector<3, real_t>& __result) const
+  {
+    for (size_t i=0; i<3; ++i) __result[i] = __A(i,2);
+  }
+
   //! computes the value at X (X is inside the reference element).
   inline void value(const TinyVector<3, real_t>& X,
 		    TinyVector<3, real_t>& result) const
@@ -481,8 +517,7 @@ public:
   inline void value(const real_t& x, const real_t& y, const real_t& z,
 		    TinyVector<3, real_t>& result) const
   {
-    TinyVector<3,real_t> X;
-    X[0] = x; X[1] = y; X[2] = z;
+    TinyVector<3,real_t> X(x,y,z);
     value(X, result);
   }
 
@@ -498,8 +533,7 @@ public:
   inline bool invertT(const real_t& x, const real_t& y, const real_t& z,
 		      TinyVector<3, real_t>& Xhat) const
   {
-    TinyVector<3,real_t> X;
-    X[0] = x; X[1] = y; X[2] = z;
+    TinyVector<3,real_t> X(x,y,z);
     return invertT(X, Xhat);
   }
 

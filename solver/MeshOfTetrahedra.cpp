@@ -28,6 +28,7 @@
 #include <ConformTransformation.hpp>
 
 #include <MeshOfTetrahedra.hpp>
+#include <P1FiniteElement.hpp>
 
 void MeshOfTetrahedra::buildLocalizationTools()
 {
@@ -57,14 +58,11 @@ void MeshOfTetrahedra::buildLocalizationTools()
   ffout(3) << "- Building the octree\n";
   __octree = new Octree<size_t>(__a,__b);
 
-  fferr(0) << __FILE__ << ':' << __LINE__ << ": ### Use mass center here! ###\n";
-  const TinyVector<3,real_t> center(0.25,0.25,0.25);
-
   for (size_t i = 0; i < this->numberOfCells(); ++i) {
     ConformTransformationP1Tetrahedron T(this->cell(i));
 
     TinyVector<3,real_t> X;
-    T.value(center, X);
+    T.value(P1FiniteElement::massCenter(), X);
 
     (*__octree).add(i,X);
   }
@@ -91,12 +89,6 @@ MeshOfTetrahedra::find(const double& x,
   toVisitStack.push(t0);
   const_iterator c (*this);
 
-  TinyVector<4, real_t> X2;
-  X2[0] = x;
-  X2[1] = y;
-  X2[2] = z;
-  X2[3] = 1;
-
   do {
     // treating next cell
     c = toVisitStack.top();
@@ -108,19 +100,9 @@ MeshOfTetrahedra::find(const double& x,
     const Tetrahedron& t = *c;
     size_t cellNumber = this->cellNumber(t);
 
-    TinyMatrix<4, 4, real_t> M = 0;
-    for (size_t i=0; i<4; ++i) {
-      const Vertex& V = t(i);
-      for (size_t j=0; j<3; ++j) {
-	M(j, i) = V[j];
-      }
-    }
+    TinyVector<4, real_t> lambda;
 
-    for (size_t i=0; i<4; ++i) {
-      M(3,i) = 1;
-    }
-
-    TinyVector<4, real_t> lambda = X2/M;
+    t.getBarycentricCoordinates(X, lambda);
 
     found = true;
     for (size_t i=0; i<4; ++i) {

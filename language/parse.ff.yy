@@ -204,8 +204,7 @@
 /* Variables */
 %token <realVariable> VARREALID "real_t variable"
 %token <vector3Variable> VARVECTID "vector variable"
-%token <functionVariable> VARFNCTID "function variable"
-%token <functionVariable> VARFEMFNCTID "function variable"
+%token <functionVariable> VARFNCTID VARFEMFNCTID "function variable"
 %token <meshVariable> MESHID
 
 %token <sceneVariable> VARSCENEID "scene variable"
@@ -252,7 +251,7 @@
 
 %type <field> fieldexp "field"
 
-%type <boundary> boundaryexp "boundary"
+%type <boundary> singleBoundaryexp boundaryexp "boundary"
 
 %type <pdeEquation> pdeexp "PDE"
 
@@ -350,6 +349,8 @@
 
 %token ONE "one"
 %token REFERENCE "reference"
+%token VERTICES "vertices"
+%token ELEMENTS "elements"
 
 %token <fileType> FILETYPE "file type"
 %token <formatType> FILEFORMAT "file format"
@@ -389,7 +390,7 @@
 %left NEG NOT       /* Negation--unary minus          */
 %right '^' '(' ')'  /* Exponentiation and parenthesis */
 
-%expect 3
+%expect 8
 
 %%
 
@@ -615,6 +616,10 @@ affectation:
 | VARDOMAINID '=' domainexp
 {
   $$ = new InstructionAffectation<DomainExpression, DomainVariable>($1,$3);
+}
+| VARSCENEID '=' sceneexp
+{
+  $$ = new InstructionAffectation<SceneExpression, SceneVariable>($1,$3);
 }
 ;
 
@@ -1471,6 +1476,25 @@ boundaryCondition: /* Dirichlet like boundary conditions */
 ;
 
 boundaryexp:
+  singleBoundaryexp
+{
+  $$ = $1;
+}
+| boundaryexp ',' singleBoundaryexp
+{
+  if ((*$1).boundaryType() != BoundaryExpression::list) {
+    BoundaryExpressionList* bl = new BoundaryExpressionList();
+    bl = new BoundaryExpressionList();
+    bl->add($1); bl->add($3);
+    $$ = bl;
+  } else {
+    dynamic_cast<BoundaryExpressionList&>(*$1).add($3);
+    $$ = $1;
+  }
+}
+;
+
+singleBoundaryexp:
   vector3exp 
 {
   $$ = new BoundaryExpressionPOVRay($1);
@@ -1483,7 +1507,7 @@ boundaryexp:
 }
 | MESHID
 {
-  switch ((*$1->expression()).meshType()) {
+  switch ((*$1->expression()).typeOfMesh()) {
   case MeshExpression::structured: {
     BoundaryExpressionReferences* b = new BoundaryExpressionReferences(); 
     for (size_t i=0; i<6; ++i) {
@@ -1666,9 +1690,13 @@ functionexp:
 {
   $$ = $3;
 }
-| REFERENCE '(' meshexp ',' refexp ')'
+| REFERENCE '(' ELEMENTS ',' meshexp ',' refexp ')'
 {
-  $$ = new FunctionExpressionMeshReferences($3, $5);
+  $$ = new FunctionExpressionMeshElementsReferences($5, $7);
+}
+| REFERENCE '(' VERTICES ','  meshexp ',' refexp ')'
+{
+  $$ = new FunctionExpressionMeshVerticesReferences($5, $7);
 }
 | '(' functionexp ')'
 {

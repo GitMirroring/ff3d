@@ -17,8 +17,6 @@
 
 //  $Id$
 
-
-
 #ifndef _SCENEBOX_HPP_
 #define _SCENEBOX_HPP_
 
@@ -44,10 +42,10 @@ private:
   bool initialized;
 
   //! The first corner of the box.
-  TinyVector<3> a;
+  TinyVector<3, real_t> a;
 
   //! The second corner of the box.
-  TinyVector<3> b;
+  TinyVector<3, real_t> b;
 
 public:
   //! Read-only access to \a a.
@@ -88,7 +86,7 @@ public:
   }
 
   //! Copy constructor.
-  SceneBox(SceneBox& SB)
+  SceneBox(const SceneBox& SB)
     : initialized(SB.initialized),
       a(SB.a),
       b(SB.b)
