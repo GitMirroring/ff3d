@@ -30,6 +30,7 @@
 #include <qmenubar.h>
 #include <qpopupmenu.h>
 #include <qtabwidget.h>
+#include <qfiledialog.h>
 
 #include <QGLvtkWindow.hpp>
 
@@ -41,6 +42,8 @@
 GUI::GUI(int argc, char* argv[])
   : QApplication(argc, argv)
 {
+#warning Unplugged GUI
+  return;
   QWidget* mainWidget = new QWidget(0,0);
 
   QBoxLayout * mainWindow = new QVBoxLayout(mainWidget,5,2,"mainWindow");
@@ -49,12 +52,19 @@ GUI::GUI(int argc, char* argv[])
   menuBar->setSeparator( QMenuBar::InWindowsStyle );
   QPopupMenu* popup;
   popup = new QPopupMenu(mainWidget);
-  popup->insertItem( "&Continue", this, SLOT(quit()) );
+  popup->insertItem( "&Open", this, SLOT(quit()) );
+  popup->insertItem( "&Save", this, SLOT(quit()) );
+  popup->insertItem( "&Quit", this, SLOT(quit()) );
   menuBar->insertItem( "&File", popup );
 
   QTabWidget* tabWidget = new QTabWidget(mainWidget,"tabwidget");
 
   mainWindow->addWidget(tabWidget);
+
+  QTextEdit* qTextEdit =  new QTextEdit(mainWidget,0);
+  qTextEdit->setFont(QFont("Courier",8));
+  
+  tabWidget->addTab(qTextEdit,"Editor");
 
   QGrid* box = new QGrid(2,mainWidget,"grid",0);
   box->layout()->setSpacing( 6 );
@@ -75,7 +85,10 @@ GUI::GUI(int argc, char* argv[])
 
 
   vtkRenderer *ren1= vtkRenderer::New();
+  ren1->SetBackground( 0.1, 0.2, 0.4 );
+
   vtkAxes* axes = vtkAxes::New();
+  axes->SymmetricOn();
   vtkPolyDataMapper* axesMapper = vtkPolyDataMapper::New();
   axesMapper->SetInput(axes->GetOutput());
   vtkLODActor *actor = vtkLODActor::New();
@@ -87,14 +100,15 @@ GUI::GUI(int argc, char* argv[])
 
   tabWidget->addTab(box,"Graphics");
 
-
-  QTextEdit* qTextEdit =  new QTextEdit(mainWidget,0);
-  qTextEdit->setFont(QFont("Courier",8));
-  
-  tabWidget->addTab(qTextEdit,"Editor");
-
   mainWidget->setGeometry( 0, 0, 640, 480 );
   mainWidget->show();
+
+  QString s = QFileDialog::getOpenFileName(
+                    "",
+                    "FreeFEM3D (*.ff)",
+                    mainWidget,
+                    "open file dialog",
+                    "Choose a file" );
 
   this->setMainWidget( mainWidget );
   this->exec();
