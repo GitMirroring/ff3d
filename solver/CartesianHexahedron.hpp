@@ -44,7 +44,7 @@ public:
     NumberOfEdges      = 12	/**< number of edges */
   };
 
-  typedef Quadrangle FacesType;
+  typedef Quadrangle BorderType;
 
   virtual Cell::Type type() const
   {

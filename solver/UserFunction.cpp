@@ -285,8 +285,9 @@ FEM0UserFunction::~FEM0UserFunction()
 //! Constructs a DGMUserFunction using a pointer on a Structured3DMesh and a UserFunction
 DGMUserFunction::DGMUserFunction(ReferenceCounting<Mesh> pmesh,
 				 const Vector<real_t>& F)
-  : __mesh(pmesh),ElementVertexNumber((*__mesh).type()==Mesh::tetrahedraMesh?4:8),
-    __values(ElementVertexNumber * (*__mesh).numberOfCells())
+  : __mesh(pmesh),
+    __values(ElementVertexNumber * (*__mesh).numberOfCells()),
+    ElementVertexNumber((*__mesh).type()==Mesh::tetrahedraMesh?4:8)
 {
  
   assert(__values.size()==F.size());
@@ -300,8 +301,9 @@ DGMUserFunction::DGMUserFunction(ReferenceCounting<Mesh> pmesh,
   \warning Will have to change this for the vectorial case.
 */
 DGMUserFunction::DGMUserFunction(ReferenceCounting<Mesh> pmesh, const UserFunction& F)
-  : __mesh(pmesh),ElementVertexNumber((*__mesh).type()==Mesh::tetrahedraMesh?4:8),
-    __values(ElementVertexNumber * (*__mesh).numberOfCells())
+  : __mesh(pmesh),
+    __values(ElementVertexNumber * (*__mesh).numberOfCells()),
+    ElementVertexNumber((*__mesh).type()==Mesh::tetrahedraMesh?4:8)
 {
  
   switch((*__mesh).type()){ 
@@ -353,8 +355,9 @@ const MeshOfHexahedra& Hexas = static_cast<const MeshOfHexahedra&>(*__mesh);
 
 //! Constructs a DGMUserFunction using a pointer on a Structured3DMesh and a real_t
 DGMUserFunction::DGMUserFunction(ReferenceCounting<Mesh> pmesh, const real_t d)
-  : __mesh(pmesh),ElementVertexNumber((*__mesh).type()==Mesh::tetrahedraMesh?4:8),
-    __values(ElementVertexNumber*(*__mesh).numberOfCells())
+  : __mesh(pmesh),
+    __values(ElementVertexNumber*(*__mesh).numberOfCells()),
+    ElementVertexNumber((*__mesh).type()==Mesh::tetrahedraMesh?4:8)
 {
   __values = d;
 }

@@ -41,8 +41,6 @@
  * 
  */
 
-
-
 class DiscontinuousGalerkinMethod
   : public Method
 {
@@ -60,14 +58,18 @@ private:
 
   template <typename MeshType>
   void __discretize();
+
   template <typename MeshType>
-  void __save(std::string & s,Solution& U);
+  void __save(std::string & s,
+	      Solution& U);
+
 public:
   void Discretize (ConstReferenceCounting<Problem> problem);
   
   void Compute (Solution& u);
 
   void Save(std::string & s,Solution& U);
+
 
   const Problem& problem() const
   {
@@ -89,6 +91,7 @@ public:
   {
     ;
   }
+
 
  ~DiscontinuousGalerkinMethod();
 
