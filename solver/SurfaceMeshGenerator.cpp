@@ -60,33 +60,77 @@ private:
   class IntersectionPoints
   //class SurfaceMeshGenerator::Internals::IntersectionPoints
   {
-  public :
-    TinyVector<2,size_t> numpair;
-    std::vector<const  Vertex* > listofPoints;
-    TinyVector< 3,size_t > cutTriangle1;
-    TinyVector< 3,size_t > cutTriangle2;
+  private:
+    std::vector<const Vertex* > __listOfPoints;
+    TinyVector<3, size_t> __cutTriangle1;
+    TinyVector<3, size_t> __cutTriangle2;
 
-    inline const size_t size() const {
-      return listofPoints.size();
+  public:
+
+    TinyVector<3, size_t>& cutTriangle1()
+    {
+      return __cutTriangle1;
     }
 
-    void addPoint(const Vertex*&  V) {
-      listofPoints.push_back( V );
+    std::vector<const Vertex*>& listOfPoints()
+    {
+      return __listOfPoints;
     }
-  
+
+    TinyVector<3, size_t>& cutTriangle2()
+    {
+      return __cutTriangle2;
+    }  
+
+    const TinyVector<3, size_t>& cutTriangle1() const
+    {
+      return __cutTriangle1;
+    }
+
+    const TinyVector<3, size_t>& cutTriangle2() const
+    {
+      return __cutTriangle2;
+    }
+
+    inline size_t size() const
+    {
+      return __listOfPoints.size();
+    }
+
+    const Vertex*& operator[](const size_t& i)
+    {
+      assert(i<__listOfPoints.size());
+      return __listOfPoints[i];
+    }
+
+    void addPoint(const Vertex*&  V)
+    {
+      __listOfPoints.push_back( V );
+    }
+    const IntersectionPoints& operator=(const IntersectionPoints& P)
+    {
+      __listOfPoints=P.__listOfPoints;
+      __cutTriangle1=P.__cutTriangle1;
+      __cutTriangle2=P.__cutTriangle2;
+      return *this;
+    }
 
     //constructor
-    IntersectionPoints() {
-      numpair=0;
-      cutTriangle1=0;
-      cutTriangle2=0;
+    IntersectionPoints()
+      : __cutTriangle1(0),
+	__cutTriangle2(0)
+    {
+      ;
     }
 
-    IntersectionPoints(const IntersectionPoints& P) {
-      numpair=P.numpair;
-      listofPoints=P.listofPoints;
-      cutTriangle1=P.cutTriangle1;
-      cutTriangle2=P.cutTriangle2;
+
+    IntersectionPoints(const IntersectionPoints& P)
+      : __listOfPoints(P.__listOfPoints),
+	__cutTriangle1(P.__cutTriangle1),
+	__cutTriangle2(P.__cutTriangle2)
+
+    {
+      ;
     }
 
     //! Destructor.
@@ -121,27 +165,11 @@ private:
     }
   };
 
-
   class TriangleCut;
   class ObjectToTreat;
   friend class SurfaceMeshGenerator;
 
-  struct __ltv
-  {
-    bool operator()(const TinyVector<3,real_t>& s1, const TinyVector<3,real_t>& s2) const
-    {
-      if (s1[0]<s2[0])
-	return true;
-      if (s1[1]<s2[1])
-	return true;
-      if (s1[2]<s2[2])
-	return true;
-      return false;
-    }
-  };
-
-  typedef std::map<TinyVector<3,real_t>,
-		   std::vector<SurfaceMesh*>, __ltv> VRRefMesh;
+  typedef std::map<TinyVector<3,real_t>, std::vector<SurfaceMesh*> > VRRefMesh;
 
   typedef std::list<TinyVector<3,Edge::Pair> > EdgePairList;      
   typedef std::list<const Cell*> MotherCellList;
@@ -150,45 +178,35 @@ private:
 		   std::pair<ReferenceCounting<std::vector<TetrahedronByEdges> >,
 			     ReferenceCounting<std::vector<Edge> > > > HexaTetraAssociation;
 
-  typedef std::map<TinyVector<3>, Object*, SurfaceMeshGenerator::Internals::__ltv> ObjectReferences;
+  typedef std::map<TinyVector<3>, Object*> ObjectReferences;
 
   //! list of cut edges and intersection vertex.
   typedef std::map<Edge::Pair, size_t> EdgesRef;
 
-  //! This list is used to provide an orientation to the Surfacic Elements.
-  std::list<TinyVector<3> > InsideVertexList;
-
   //! list of cut edges and intersection vertex.
   typedef std::map<Edge::Pair, Vertex*> VerticesList;
 
-  HexaTetraAssociation hexaTetraAssociation;
-  std::set<const Cell*> toTreatHexahedra;
-
   typedef std::vector<ReferenceCounting<ObjectToTreat > > ListOfObjectToTreat;
-
-  ListOfObjectToTreat listOfObjectToTreat;
-  ListOfObjectToTreat listOfObjectToTreat2;
-  std::map<const Vertex*,const Vertex*>   listOfVertexMesh;
   
   typedef std::map<const Cell*, std::list<Triangle*> > MapCellTriangle;
  
   typedef std::pair<const Triangle*,const Triangle*> PairTriangleNew;
   //std::vector<Vertex*> listVertexIntersectionNew;
+
   typedef std::map<std::pair<const Vertex*,const Vertex*> ,
 		   TinyVector<2,const Vertex* > > PIntersection;
-  PIntersection listVertexIntersectionNew;
 
   typedef std::map< PairTriangleNew , IntersectionPoints> PairTriangleToIntersectionPoints;
+
+  std::map<const Vertex*, const Vertex*>   listOfVertexMesh;
+
   PairTriangleToIntersectionPoints pairTriangleToIntersectionPoints;
 
   std::vector<ReferenceCounting< std::map<const Vertex*,size_t> > > edgesRefVertex;
 
-  std::vector<Triangle> triangleListIntersectionNew;
 
   std::map<const Vertex*,TinyVector<2,const Triangle*> > vertexInTriangles;
   std::map<const Triangle*,TinyVector<2,const Vertex*> > triangleWithVertex;
-
-  MotherCellList cellList;
 
   TinyVector<3> __splitEdge(const Edge& e,
 			    const Shape& S);
@@ -209,7 +227,9 @@ private:
 			const std::vector<TetrahedronByEdges>::iterator& currentT);
 
   void __calculatePointsIntersection(const ObjectToTreat& O1,
-				     const ObjectToTreat& O2);
+				     const ObjectToTreat& O2,
+				     const std::set<const Cell*>& toTreatHexahedra,
+				     PIntersection& listVertexIntersectionNew);
 
   void __setBoundaryType(const Boundary& B,
 			 POVRayReferences& vrRefList,
@@ -232,17 +252,17 @@ private:
 			  const Vertex* & Vo0,
 			  const Vertex* & Vo1,
 			  TinyVector<3, const Vertex* > & V,
-			  IntersectionPoints& Pinter);
-  void __CalculPoint(const size_t& objectNumber,
-		     const size_t& numobject,
-		     std::list<Triangle*>::iterator & currentTriangle,
-		     std::list<Triangle*>::iterator & currentTriangle1,
-		     IntersectionPoints & Pinter);
+			  IntersectionPoints& Pinter,
+			  PIntersection& listVertexIntersectionNew);
 
-  void __createPointIntersection(const size_t& numobject,
-				 const size_t& objectNumber,
-				 std::list<Triangle*>::iterator currentTriangle1,
-				 std::list<Triangle*>::iterator currentTriangle);
+  void __CalculPoint(std::list<Triangle*>::iterator & currentTriangle,
+		     std::list<Triangle*>::iterator & currentTriangle1,
+		     IntersectionPoints & Pinter,
+		     PIntersection& listVertexIntersectionNew);
+
+  void __createPointIntersection(std::list<Triangle*>::iterator currentTriangle1,
+				 std::list<Triangle*>::iterator currentTriangle2,
+				 PIntersection& listVertexIntersectionNew);
   
   const Vertex& __determinateNumber(const int& p,
 				    const TinyVector<3,TinyVector<2,const Vertex*> >& pointsint);
@@ -254,15 +274,18 @@ private:
   void __addTriangle(const Vertex& V0,
 		     const Vertex& V1,
 		     const Vertex& V2,
-		     const Cell* cell);
+		     const Cell* cell,
+		     std::vector<Triangle>& triangleListIntersectionNew);
 
   void __createCase1(int ncase,
 		     const TriangleCut& K,
-		     const Cell* cell);
+		     const Cell* cell,
+		     std::vector<Triangle>& triangleListIntersectionNew);
 
   void __createCase2(int ncase,
 		     const TriangleCut& K,
-		     const Cell* cell);
+		     const Cell* cell,
+		     std::vector<Triangle>& triangleListIntersectionNew);
 
   void __createLocalListIntersection(const size_t& objectNumber,
 				     const ObjectToTreat& O2,
@@ -281,25 +304,33 @@ private:
 				     TriangleCut& K);
 
   void __createListTriangle(const TriangleCut& K,
-			    const Cell* cell);
+			    const Cell* cell,
+			    std::vector<Triangle>& triangleListIntersectionNew);
 
-  void __createByEdges(const TriangleCut& K,const Cell* cell) ;
+  void __createByEdges(const TriangleCut& K,const Cell* cell,
+		       std::vector<Triangle>& triangleListIntersectionNew);
 
-  void  __createNotIn(const TriangleCut& K,const Cell* cell);
+  void  __createNotIn(const TriangleCut& K,const Cell* cell,
+		      std::vector<Triangle>& triangleListIntersectionNew);
 
-  void  __createNotIn2(const TriangleCut& K,const Cell* cell);
+  void  __createNotIn2(const TriangleCut& K,const Cell* cell,
+		       std::vector<Triangle>& triangleListIntersectionNew);
 
   template <typename booleanTest>
   void __createTrianglesIntersection(const size_t numobject,
 				     const ObjectToTreat& O1,
-				     const ObjectToTreat& O2);
+				     const ObjectToTreat& O2,
+				     const std::set<const Cell*>& toTreatHexahedra,
+				     std::vector<Triangle>& triangleListIntersectionNew,
+				     PIntersection& listVertexIntersectionNew);
 
   bool __createTriangleSurface(VerticesList& verticesListes,
 			       EdgePairList& localTriangleList,
 			       EdgesRef& edgesRef,
 			       const Shape& S ,
 			       std::vector<const Edge*>& cutEdges,
-			       const Cell& currentCell);
+			       const Cell& currentCell,
+			       MotherCellList& cellList);
 
   void __createSurface(Structured3DMesh& SMesh,
 		       const Shape& S,
@@ -311,19 +342,20 @@ private:
 
   bool __isDegenerate(const Triangle& T);
 
-  void __casePinterNotInList(const TriangleCut& K,const Cell* cell);
+  void __casePinterNotInList(const TriangleCut& K,const Cell* cell, std::vector<Triangle>& triangleListIntersectionNew);
 
   TinyVector<3,const Vertex*> __determinatePinterNotInList(const TriangleCut& K, TinyVector<3,size_t>);
 
   template <typename booleanTest>
   void __calculateIntersection(ObjectToTreat& O0,
 			       const ObjectToTreat& O1,
-			       const ObjectToTreat& O2);
+			       const ObjectToTreat& O2,
+			       const std::set<const Cell*>& toTreatHexahedra);
 
   template <typename booleanTest>
   void __operationBoolean(ObjectToTreat& O0,
 			  const ObjectToTreat& O1,
-			  ObjectToTreat& O2);
+			  const ObjectToTreat& O2);
 
   void __generateMesh(Structured3DMesh& SMesh,
 		      const Object& object, const size_t& level,
@@ -339,7 +371,7 @@ private:
     
   /// @todo FUNCTION TO REMOVE
   static void __getIntersectionReferences(const Intersection& I,
-					  std::map<TinyVector<3>, Object*, Internals::__ltv>& otherReferences);
+					  std::map<TinyVector<3>, Object*>& otherReferences);
   void plotini(size_t nobjectToTreat);
 
 public:
@@ -350,7 +382,6 @@ public:
 };
 
 class SurfaceMeshGenerator::Internals::ObjectToTreat
-//   : public Object
 {
 private:
   ReferenceCounting<Shape> __shape;
@@ -544,7 +575,7 @@ template <typename booleanTest>
 void SurfaceMeshGenerator::Internals::
 __operationBoolean(ObjectToTreat& O0,
 		   const ObjectToTreat& O1,
-		   ObjectToTreat& O2)
+		   const ObjectToTreat& O2)
 {
   std::set<const Cell*> hexaList1;
   std::set<const Cell*> hexaList2;
@@ -556,7 +587,7 @@ __operationBoolean(ObjectToTreat& O0,
     hexaList2.insert((*i).first);
   }
 
-  toTreatHexahedra.clear();
+  std::set<const Cell*> toTreatHexahedra;
 
   std::set_intersection (hexaList1.begin(), hexaList1.end(),
 			 hexaList2.begin(), hexaList2.end(),
@@ -564,22 +595,30 @@ __operationBoolean(ObjectToTreat& O0,
 
   ffout(0)<<"nb hexa to treat "<<toTreatHexahedra.size()<<"\n";
   
-  __calculateIntersection<booleanTest>(O0,O1,O2);
+  __calculateIntersection<booleanTest>(O0,O1,O2, toTreatHexahedra);
 }
 
 template <typename booleanTest>
 void SurfaceMeshGenerator::Internals::
 __calculateIntersection(ObjectToTreat& O0,
 			const ObjectToTreat& O1,
-			const ObjectToTreat& O2)
+			const ObjectToTreat& O2,
+			const std::set<const Cell*>& toTreatHexahedra)
 {
-  __calculatePointsIntersection(O1,O2);
+  PIntersection listVertexIntersectionNew;
+  std::vector<Triangle> triangleListIntersectionNew;
+
+  __calculatePointsIntersection(O1, O2, toTreatHexahedra, listVertexIntersectionNew);
 
   //create mesh intersection for the object 0 and 1
-  __createTrianglesIntersection<booleanTest>(0,O1,O2);
+  __createTrianglesIntersection<booleanTest>(0, O1, O2, toTreatHexahedra,
+					     triangleListIntersectionNew, listVertexIntersectionNew);
   ffout(0)<<"nb triangles in intersection 0 "<<triangleListIntersectionNew.size()<<"\n"<<std::flush;
-  __createTrianglesIntersection<booleanTest>(1,O2,O1);
+  __createTrianglesIntersection<booleanTest>(1, O2, O1, toTreatHexahedra,
+					     triangleListIntersectionNew, listVertexIntersectionNew);
   ffout(0)<<"nb triangles in intersection 1 "<<triangleListIntersectionNew.size()<<"\n"<<std::flush;
+
+  pairTriangleToIntersectionPoints.clear();
   
   //triangle from intersection of objects 0-1 in O0
   size_t sizeinter=triangleListIntersectionNew.size();
@@ -591,6 +630,7 @@ __calculateIntersection(ObjectToTreat& O0,
     (*O0.hexalist)[&(*O0.trianglelist)[size].mother()].push_back(&(*O0.trianglelist)[size]);
   }
   triangleListIntersectionNew.clear();
+  listVertexIntersectionNew.clear();
 }
 
 void SurfaceMeshGenerator::Internals::
@@ -624,29 +664,19 @@ __createCutEdges(const Scene& scene,
 void SurfaceMeshGenerator::Internals::__constructionVerticesList(const ObjectToTreat& O0) {
 
   const Vector<Triangle>& triangleList=(*O0.trianglelist);
-  //if (nobjectToTreat==0){
+
   for(size_t size=0 ; size< triangleList.size() ; ++size) {
     const Triangle& T=triangleList[size];
     if (listOfVertexMesh.find(&T(0))==listOfVertexMesh.end()) {
-      listOfVertexMesh[&T(0)]=(&T(0));
+      listOfVertexMesh[&T(0)] = &T(0);
     }
     if (listOfVertexMesh.find(&T(1))==listOfVertexMesh.end()) {
-      listOfVertexMesh[&T(1)]=(&T(1));
+      listOfVertexMesh[&T(1)] = &T(1);
     }
     if (listOfVertexMesh.find(&T(2))==listOfVertexMesh.end()) {
-      listOfVertexMesh[&T(2)]=(&T(2));
+      listOfVertexMesh[&T(2)] = &T(2);
     }
   }
-  //}
-  /* Vector<const Vertex*> listVertexFinal(listOfVertexMesh.size());
-     Vector<Vertex> listVertexFinal2(listOfVertexMesh.size());
-     size_t number=0;
-     for(std::map<const Vertex*,const Vertex*>::iterator it=listOfVertexMesh.begin() ;
-     it!=listOfVertexMesh.end() ; it++) {
-     listVertexFinal[number]=(*it).second;
-     listVertexFinal2[number]=*((*it).second);
-     ++number;
-     }*/
 }
 
 void SurfaceMeshGenerator::Internals::__constructionFinalMesh(const ObjectToTreat& O0,
@@ -656,7 +686,6 @@ void SurfaceMeshGenerator::Internals::__constructionFinalMesh(const ObjectToTrea
 
   size_t ntr=0;
   
-  //ntr+=listVertexFinal.size();
   ntr+=listOfVertexMesh.size();
   
   s_mesh.setNumberOfVertices(ntr);
@@ -669,14 +698,19 @@ void SurfaceMeshGenerator::Internals::__constructionFinalMesh(const ObjectToTrea
      listVertexFinal[v] = &s_mesh.vertex(i);
      i++;
      }*/
-  for(std::map<const Vertex*,const Vertex*>::iterator it=listOfVertexMesh.begin() ;
+
+  std::set<const Vertex*> newVertices;
+  std::set<const Vertex*> oldVertices;
+
+  for(std::map<const Vertex*, const Vertex*>::iterator it=listOfVertexMesh.begin() ;
       it!=listOfVertexMesh.end() ; it++) {
     s_mesh.vertex(i) = *((*it).second);
-    delete (*it).second;
-    (*it).second = &s_mesh.vertex(i);
+
+    delete ((*it).second);
+    ((*it).second) = &s_mesh.vertex(i);
     i++;
   }
-  
+
   const Vector<Triangle>& triangleList=(*O0.trianglelist);
   i = 0;
   size_t ncell=0;
@@ -688,43 +722,20 @@ void SurfaceMeshGenerator::Internals::__constructionFinalMesh(const ObjectToTrea
   s_mesh.setNumberOfCells(ncell);
   ffout(0)<<"nb tot cells "<<s_mesh.numberOfCells()<<" \n"<<std::flush;
   
-  /*   SurfaceMeshGenerator::Internals::MotherCellList::iterator motherCell
-       = cellList.begin();
-       
-       for(size_t size=0 ; size< (*(*itcell)).size() ; ++size) {
-       const Triangle& T=(*(*itcell))[size];
-       Vertex P=T(0);
-       size_t n0=listVertexFinal2.number(P);
-       size_t n1=listVertexFinal2.number(T(1));
-       size_t n2=listVertexFinal2.number(T(2));
-       const Vertex& V0=*listVertexFinal[n0];
-       const Vertex& V1=*listVertexFinal[n1];
-       const Vertex& V2=*listVertexFinal[n2];
-       s_mesh.cell(i) = Triangle(V0,V1,V2);
-       #warning SHOULD USE BC NUMBER (ie OBJECT NUMBER IN SCENE INSTEAD)
-       s_mesh.cell(i).reference() = 1;
-       s_mesh.cell(i).setMother(&T.mother());
-       i++;
-       motherCell++;
-       }	*/
-  //  if(nobjectToTreat==0){
-  
-  //SurfaceMeshGenerator::Internals::MotherCellList::iterator motherCell
-    //= cellList.begin();
   for(size_t size=0 ; size< triangleList.size() ; ++size) {
     const Triangle& T=triangleList[size];
-    std::map<const Vertex*,const Vertex*>::iterator
+    std::map<const Vertex*, const Vertex*>::iterator
       it0=listOfVertexMesh.find(&T(0));
     const Vertex& V0=*((*it0).second);
-    std::map<const Vertex*,const Vertex*>::iterator
+    std::map<const Vertex*, const Vertex*>::iterator
       it1=listOfVertexMesh.find(&T(1));
     const Vertex& V1=*((*it1).second);
-    std::map<const Vertex*,const Vertex*>::iterator
+    std::map<const Vertex*, const Vertex*>::iterator
       it2=listOfVertexMesh.find(&T(2));
     const Vertex& V2=*((*it2).second);
-    s_mesh.cell(i) = Triangle(V0,V1,V2);
+    s_mesh.cell(i) = Triangle(V0,V1,V2, T.reference());
 #warning SHOULD USE BC NUMBER (ie OBJECT NUMBER IN SCENE INSTEAD)
-    s_mesh.cell(i).reference() = 1;
+    //    s_mesh.cell(i).reference() = 1;
     s_mesh.cell(i).setMother(&T.mother());
     i++;
   }
@@ -785,8 +796,11 @@ void SurfaceMeshGenerator::Internals::__dataStructureConvertion(ObjectToTreat& O
 
 void SurfaceMeshGenerator::Internals::
 __calculatePointsIntersection(const ObjectToTreat& O1,
-			      const ObjectToTreat& O2)
+			      const ObjectToTreat& O2,
+			      const std::set<const Cell*>& toTreatHexahedra,
+			      PIntersection& listVertexIntersectionNew)
 {
+    // calculate points intersection between object O1 and O2
   MapCellTriangle hexaToTriangle0=*(O1.hexalist);
   MapCellTriangle hexaToTriangle1=*(O2.hexalist);
     
@@ -801,7 +815,7 @@ __calculatePointsIntersection(const ObjectToTreat& O1,
 	  jt0!=listTriangle0.end() ; ++jt0) {
 	for(std::list<Triangle*>::iterator jt1=listTriangle1.begin() ;
 	    jt1!=listTriangle1.end() ; ++jt1) {
-	  __createPointIntersection(0,1,jt0,jt1);
+	  __createPointIntersection(jt0,jt1,listVertexIntersectionNew);
 	}
       }
     } else {
@@ -837,7 +851,10 @@ SurfaceMeshGenerator::Internals::__determinatePinterNotInList(const TriangleCut&
 }
 
 void SurfaceMeshGenerator::Internals::__casePinterNotInList(const TriangleCut& K,
-							    const Cell* cell){
+							    const Cell* cell,
+							    std::vector<Triangle>& triangleListIntersectionNew)
+{
+    //build triangles if K is outside but the 3 egdes are cut 
   TinyVector<3,const Vertex*> triangle;
   TinyVector<3,size_t> ncase;
   if(K.pointsIntersection[0][0]==K.pointsIntersection[0][1]) {
@@ -864,62 +881,8 @@ void SurfaceMeshGenerator::Internals::__casePinterNotInList(const TriangleCut& K
       }
     }
   }
-  __addTriangle(*triangle[0],*triangle[1],*triangle[2],cell);
+  __addTriangle(*triangle[0],*triangle[1],*triangle[2],cell, triangleListIntersectionNew);
 }
-
-// void SurfaceMeshGenerator::Internals::plotini(size_t nobjectToTreat) {
-//   std::ofstream sortie2("ini.mesh");
-//   sortie2<<"MeshVersionFormatted 1"<<" \n";
-//   sortie2<<" \n";
-//   sortie2<<"Dimension"<<" \n";
-//   sortie2<<"3"<<" \n";
-//   sortie2<<" \n";
-//   sortie2<<"Vertices"<<" \n";
-//   size_t nn=0,compt=0;
-//   TinyVector<10,size_t> num;
-//   for(size_t numObj=0 ; numObj<nobjectToTreat ; ++numObj) {
-//     nn+=triangleListes.size();
-//     if(compt<10) {
-//       num[compt]=nn;
-//     }
-//     ++compt;
-//   }
-//   sortie2<<3*nn<<"\n";
-
-//   for(size_t numObj=0 ; numObj<nobjectToTreat ; ++numObj) {
-//     for (SurfaceMeshGenerator::Internals::EdgePairList::iterator
-// 	   i = triangleListes.begin();
-// 	 i != triangleListes.end(); ++i) {
-//       SurfaceMeshGenerator::Internals::VerticesList& V = verticesListes;
-//       const Vertex& V0=* V[(*i)[0]];
-//       const Vertex& V1=* V[(*i)[1]];
-//       const Vertex& V2=* V[(*i)[2]];
-//       sortie2<<V0.Vector3()[0]<<" "<<V0.Vector3()[1]<<" "<<V0.Vector3()[2]<<" 0 \n";
-//       sortie2<<V1.Vector3()[0]<<" "<<V1.Vector3()[1]<<" "<<V1.Vector3()[2]<<" 0 \n";
-//       sortie2<<V2.Vector3()[0]<<" "<<V2.Vector3()[1]<<" "<<V2.Vector3()[2]<<" 0 \n";
-//     }
-//   }
-//   sortie2<<" \n";
-//   sortie2<<"Triangles"<<"\n";
-//   sortie2<<nn<<"\n";
-
-//   for(size_t nj=0;nj<nn;++nj) {
-//     sortie2<<3*nj+1<<" "<<3*nj+2<<" "<<3*nj+3;
-//     if(nj<num[0])
-//       sortie2<<" 2 \n";
-//     else if(nj<num[1])
-//       sortie2<<" 3 \n";
-//     else if(nj<num[2])
-//       sortie2<<" 4 \n";
-//     else if(nj<num[3])
-//       sortie2<<" 5 \n";
-//     else if(nj<num[4])
-//       sortie2<<" 6 \n";
-//     else 
-//       sortie2<<" 7 \n";
-//   }
-//   sortie2<<"End"<<" \n";
-// }
 
 size_t SurfaceMeshGenerator::Internals::
 __IsInTriangle(const TinyVector<2,size_t> & num,const TinyVector<3,TinyVector<3> > & triangleVector )
@@ -1004,7 +967,12 @@ __DeterminatePoint(const size_t& ncase,
 		   const Vertex* & Vo0,
 		   const Vertex* & Vo1,
 		   TinyVector<3,const Vertex* > & V,
-		   IntersectionPoints& Pinter) {
+		   IntersectionPoints& Pinter,
+		   PIntersection& listVertexIntersectionNew)
+{
+    //calculate intersection between edge Vo0Vo1 and triangle V
+    // if ncase<3 the edge is in the first object else the edge is in the second object
+    // P = point intersection
   std::pair<const Vertex*,const Vertex*> pV(Vo0,Vo1);
   std::pair<const Vertex*,const Vertex*> pV2(Vo1,Vo0);
 
@@ -1045,12 +1013,12 @@ __DeterminatePoint(const size_t& ncase,
       if(ncase<3) {
 	__InTriangle(P,V,num);
 	if(num==3) {
-	  if(!(norm2>epsilon)) {
-	    Pinter.addPoint(Vo0);
-	  } else
-	    if(!(norm3>epsilon)) {
-	      Pinter.addPoint(Vo1);
-	    } else
+// 	  if(!(norm2>epsilon)) {
+// 	    Pinter.addPoint(Vo0);
+// 	  } else
+// 	    if(!(norm3>epsilon)) {
+// 	      Pinter.addPoint(Vo1);
+// 	    } else
 	      if(listVertexIntersectionNew.find(pV)==listVertexIntersectionNew.end()
 		 and listVertexIntersectionNew.find(pV2)==listVertexIntersectionNew.end()) {
 		listVertexIntersectionNew[pV][0]=new Vertex (P);
@@ -1062,20 +1030,17 @@ __DeterminatePoint(const size_t& ncase,
 			  -P)<1e-6) {
 		    Pinter.addPoint((*listVertexIntersectionNew.find(pV)).second[0]);
 		  } else
-		    if(Norm((*(*listVertexIntersectionNew.find(pV)).second[1])
-			    -P)<1e-6) {
+		    if(Norm((*(*listVertexIntersectionNew.find(pV)).second[1]) - P) < 1e-6) {
 		      Pinter.addPoint((*listVertexIntersectionNew.find(pV)).second[1]);
 		    } else {
 		      listVertexIntersectionNew[pV][1]=new Vertex (P);
 		      Pinter.addPoint(listVertexIntersectionNew[pV][1]);
 		    }
 		} else {
-		  if(Norm((*(*listVertexIntersectionNew.find(pV2)).second[0])
-			  -P)<1e-6) {
+		  if(Norm((*(*listVertexIntersectionNew.find(pV2)).second[0]) - P) < 1e-6) {
 		    Pinter.addPoint((*listVertexIntersectionNew.find(pV2)).second[0]);
 		  } else
-		    if(Norm((*(*listVertexIntersectionNew.find(pV2)).second[1])
-			    -P)<1e-6) {
+		    if(Norm((*(*listVertexIntersectionNew.find(pV2)).second[1]) - P) < 1e-6) {
 		      Pinter.addPoint((*listVertexIntersectionNew.find(pV2)).second[1]);
 		    } else {
 		      listVertexIntersectionNew[pV2][1]=new Vertex (P);
@@ -1083,7 +1048,7 @@ __DeterminatePoint(const size_t& ncase,
 		    }
 		}
 	      }
-	  Pinter.cutTriangle1[ncase]=Pinter.size();
+	  Pinter.cutTriangle1()[ncase]=Pinter.size();
 	}
       } else {
 	if(inV01 > epsilon and inV02 > epsilon and inV12 > epsilon ) {
@@ -1093,12 +1058,13 @@ __DeterminatePoint(const size_t& ncase,
 	    //ffout(0)<<P[0]<<" "<<P[1]<<" "<<P[2]<<" \n";
 	    //listVertexIntersectionNew.push_back(new Vertex (P));
 	    PIntersection PIn;
-	    if(!(norm2>epsilon)) {
-	      Pinter.addPoint(Vo0);
-	    } else {
-	      if(!(norm3>epsilon)) {
-		Pinter.addPoint(Vo1);
-	      } else {
+// 	    if(!(norm2>epsilon)) {
+// 	      Pinter.addPoint(Vo0);
+// 	    } else {
+// 	      if(!(norm3>epsilon)) {
+// 		Pinter.addPoint(Vo1);
+// 	      } else 
+		{
 		if(listVertexIntersectionNew.find(pV)==listVertexIntersectionNew.end()
 		   and listVertexIntersectionNew.find(pV2)==listVertexIntersectionNew.end()) {
 		  listVertexIntersectionNew[pV][0]=new Vertex (P);
@@ -1134,7 +1100,7 @@ __DeterminatePoint(const size_t& ncase,
 		  }
 		}
 	      }
-	    }
+	      //	    }
 	    // Pinter.addPoint(listVertexIntersectionNew[listVertexIntersectionNew.size()-1]);
 	  }
 	}
@@ -1144,13 +1110,13 @@ __DeterminatePoint(const size_t& ncase,
 }
 
 void SurfaceMeshGenerator::Internals::
-__CalculPoint(const size_t& objectNumber,const size_t& numobject,
-	      std::list<Triangle*>::iterator & currentTriangle,
+__CalculPoint(std::list<Triangle*>::iterator & currentTriangle,
 	      std::list<Triangle*>::iterator & currentTriangle1,
-	      IntersectionPoints& Pinter)
+	      IntersectionPoints& Pinter,
+	      PIntersection& listVertexIntersectionNew)
 {
-  size_t num1=objectNumber,num0=numobject;
-
+    // calculate points intersection between triangle "currentTriangle" and "currentTriangle1"
+    // this points are in "Pinter"
   TinyVector<3,const Vertex * > V012;
   const Triangle& T0=*(*currentTriangle1);
   V012[0] = &T0(0);
@@ -1161,17 +1127,14 @@ __CalculPoint(const size_t& objectNumber,const size_t& numobject,
   Vo012[0] = &To0(0);
   Vo012[1] = &To0(1);
   Vo012[2] = &To0(2);
-  //for each edge of the triangle V0V1V2
-  Pinter.numpair[0]=num0;
-  Pinter.numpair[1]=num1;
 
-  __DeterminatePoint(0,(V012[0]),(V012[1]),Vo012,Pinter);
-  __DeterminatePoint(1,(V012[0]),(V012[2]),Vo012,Pinter);
-  __DeterminatePoint(2,(V012[1]),(V012[2]),Vo012,Pinter);
+  __DeterminatePoint(0,(V012[0]),(V012[1]),Vo012,Pinter, listVertexIntersectionNew);
+  __DeterminatePoint(1,(V012[0]),(V012[2]),Vo012,Pinter, listVertexIntersectionNew);
+  __DeterminatePoint(2,(V012[1]),(V012[2]),Vo012,Pinter, listVertexIntersectionNew);
   
-  __DeterminatePoint(3,(Vo012[0]),(Vo012[1]),V012,Pinter);
-  __DeterminatePoint(3,(Vo012[0]),(Vo012[2]),V012,Pinter);
-  __DeterminatePoint(3,(Vo012[1]),(Vo012[2]),V012,Pinter);
+  __DeterminatePoint(3,(Vo012[0]),(Vo012[1]),V012,Pinter, listVertexIntersectionNew);
+  __DeterminatePoint(3,(Vo012[0]),(Vo012[2]),V012,Pinter, listVertexIntersectionNew);
+  __DeterminatePoint(3,(Vo012[1]),(Vo012[2]),V012,Pinter, listVertexIntersectionNew);
 }
 
 void SurfaceMeshGenerator::Internals::
@@ -1179,7 +1142,7 @@ __inout(const size_t& numobject,
 	const int & edgeCut,
 	const Vertex*& V0,
 	const Vertex*& V1)
-{
+{// if the edge is not cut , put ref=2 for the 2 vertex
   size_t& refVertex0=(*edgesRefVertex[numobject])[V0];
   size_t& refVertex1=(*edgesRefVertex[numobject])[V1];
 
@@ -1199,9 +1162,9 @@ __inout(const size_t& numobject,
 }
 
 void SurfaceMeshGenerator::Internals::
-__createPointIntersection(const size_t& numobject,const size_t& objectNumber,
-			  std::list<Triangle*>::iterator currentTriangle1,
-			  std::list<Triangle*>::iterator currentTriangle)
+__createPointIntersection(std::list<Triangle*>::iterator currentTriangle1,
+			  std::list<Triangle*>::iterator currentTriangle,
+			  PIntersection& listVertexIntersectionNew)
 {    
   //ffout(0)<< "createpointintersection "<<numobject<<" "<<objectNumber<<"\n";
   //ffout(0)<<"*************************\n";
@@ -1212,26 +1175,23 @@ __createPointIntersection(const size_t& numobject,const size_t& objectNumber,
 
   IntersectionPoints Pinter;
     
-  __CalculPoint(objectNumber,numobject,currentTriangle,currentTriangle1,Pinter);
+  __CalculPoint(currentTriangle, currentTriangle1, Pinter, listVertexIntersectionNew);
 
-  const TinyVector<3,size_t >& pintercut=Pinter.cutTriangle1;
+  const TinyVector<3,size_t >& pintercut=Pinter.cutTriangle1();
 
   if(pintercut[0]+pintercut[1]+pintercut[2]!=0) {
     //ffout(0)<<"le tr est cut\n";
-    if(pairTriangleToIntersectionPoints.find(pTriangle)==pairTriangleToIntersectionPoints.end()) {
-      //ffout(0) << "rajout de pTriangle\n";
-      pairTriangleToIntersectionPoints[pTriangle] = Pinter;
-    }
+    assert(pairTriangleToIntersectionPoints.find(pTriangle)==pairTriangleToIntersectionPoints.end());
+    pairTriangleToIntersectionPoints[pTriangle] = Pinter;
   } else {
-    if(Pinter.size()!=0 and numobject<objectNumber) {
+    if(Pinter.size()!=0) {
       //ffout(0)<<"rajout2 \n";
       pairTriangleToIntersectionPoints[pTriangle] = Pinter;
     }
   }
 
-  if(pairTriangleToIntersectionPoints.find(pTriangle)!= pairTriangleToIntersectionPoints.end()
-     and numobject<objectNumber) {
-    TinyVector<3,size_t >& cutTr2= pairTriangleToIntersectionPoints[pTriangle].cutTriangle2;
+  if(pairTriangleToIntersectionPoints.find(pTriangle)!= pairTriangleToIntersectionPoints.end()) {
+    TinyVector<3,size_t >& cutTr2= pairTriangleToIntersectionPoints[pTriangle].cutTriangle2();
 
     for(size_t i=0 ; i<Pinter.size() ; ++i) {
       real_t epsilon=1e-10;
@@ -1239,7 +1199,7 @@ __createPointIntersection(const size_t& numobject,const size_t& objectNumber,
       const Vertex& Vo0 = To(0);
       const Vertex& Vo1 = To(1);
       const Vertex& Vo2 = To(2);
-      const Vertex& P=*(pairTriangleToIntersectionPoints[pTriangle].listofPoints[i]);
+      const Vertex& P=*(pairTriangleToIntersectionPoints[pTriangle][i]);
 	    
       real_t Vo01=Norm(Vo1-Vo0);
       real_t Vo12=Norm(Vo2-Vo1);
@@ -1266,7 +1226,7 @@ __createPointIntersection(const size_t& numobject,const size_t& objectNumber,
 const Vertex& SurfaceMeshGenerator::Internals::
 __determinateNumber(const int& place,
 		    const TinyVector<3,TinyVector<2,const Vertex*> >& pointsint)
-{
+{//return the point intersection 
   if(place<=2) {
     return *pointsint[place][0];
   } else {
@@ -1278,11 +1238,18 @@ void SurfaceMeshGenerator::Internals::
 __addTriangle(const Vertex& V0,
 	      const Vertex& V1,
 	      const Vertex& V2,
-	      const Cell* cell)
+	      const Cell* cell,
+	      std::vector<Triangle>& triangleListIntersectionNew)
 {
   Triangle T(V0,V1,V2);
   T.setMother(cell);
   if(!__isDegenerate(T)) {
+    triangleListIntersectionNew.push_back(T);
+    T.reference() = 40;
+  } else {
+    fferr(0) << "\t\tTriangle dégénéré :"
+	     << &V0 << ':' << &V1 << ':' << &V2 << '\n';
+    T.reference() = 2;
     triangleListIntersectionNew.push_back(T);
   }
 }
@@ -1293,6 +1260,7 @@ __determinateCase(const int& ncase,
 		  TinyVector<3,int>& edgesCut,
 		  TinyVector<3,int>& vertexNum)
 {
+    //determinate which point is inside
   const TinyVector<3,TinyVector<2,int> >& edgesCut2=K.edgecut;
   switch(ncase) {    
   case 0: {
@@ -1328,8 +1296,11 @@ __determinateCase(const int& ncase,
 void SurfaceMeshGenerator::Internals::
 __createCase1(int ncase,
 	      const TriangleCut& K,
-	      const Cell* cell)
+	      const Cell* cell,
+	      std::vector<Triangle>& triangleListIntersectionNew)
 {
+    //case 1 points is inside
+    //ncase=number of the point which is inside
   const Vertex& V0=K(0);
   const Vertex& V1=K(1);
   const Vertex& V2=K(2);
@@ -1350,7 +1321,7 @@ __createCase1(int ncase,
       const Vertex& B=__determinateNumber(vertexNum[0],pointsIntersection);
       if(edgesCut[1]==1) {
 	const Vertex& C=__determinateNumber(vertexNum[1],pointsIntersection);
-	__addTriangle(A,B,C,cell);
+	__addTriangle(A,B,C,cell,triangleListIntersectionNew);
       } else {
 	ffout(0) <<"pbs 10\n"<<std::flush;
 	ffout(0)<<V0<<"\n";
@@ -1378,20 +1349,20 @@ __createCase1(int ncase,
       const Vertex& B=__determinateNumber(vertexNum[0],pointsIntersection);
       if(edgesCut[1]==1) {
 	const Vertex& C=__determinateNumber(vertexNum[1],pointsIntersection);
-	__addTriangle(A,B,D,cell);
-	__addTriangle(A,D,C,cell);
+	__addTriangle(A,B,D,cell,triangleListIntersectionNew);
+	__addTriangle(A,D,C,cell,triangleListIntersectionNew);
       } else {
 	ffout(0)<<"-------- warning trou in 0\n"<<std::flush;
 	ffout(0)<<V0<<"\n";
 	ffout(0)<<V1<<"\n";
 	ffout(0)<<V2<<"\n";
-	__addTriangle(A,B,D,cell);
+	__addTriangle(A,B,D,cell,triangleListIntersectionNew);
       }
     } else {
       if(edgesCut[1]==1) {
 	ffout(0)<<"-------- warning trou in\n"<<std::flush;
 	const Vertex& B=__determinateNumber(vertexNum[1],pointsIntersection);
-	__addTriangle(A,B,D,cell);
+	__addTriangle(A,B,D,cell,triangleListIntersectionNew);
       } else {
 	ffout(0) <<"pbs 1\n"<<std::flush;
       }
@@ -1399,14 +1370,10 @@ __createCase1(int ncase,
     break;
   }
   default: {
-#warning is it true?
-    //a faire si plus d' 1 point d'intersection pas dans le triangle
+#warning is it true? case where only one edge is cut?
     ffout(0) << numberPointsInterior<<" be careful 1\n"<<std::flush;
-    //POUR STEPH :  peut generer des tr plats
-     // ffout(0)<<V0<<"\n";
-     // ffout(0)<<V1<<"\n";
-     // ffout(0)<<V2<<"\n";
-    __createByEdges(K,cell);
+      //case 1 point inside and more than 1 point in the triangle
+    __createByEdges(K, cell, triangleListIntersectionNew);
   }
   }
 }
@@ -1414,8 +1381,10 @@ __createCase1(int ncase,
 void SurfaceMeshGenerator::Internals::
 __createCase2(int ncase,
 	      const TriangleCut& K,
-	      const Cell* cell)
+	      const Cell* cell,
+	      std::vector<Triangle>& triangleListIntersectionNew)
 {
+    // case 2 points inside
   TinyVector<2,int> edgesCut;
   TinyVector<2,int> vertexNum;
   const Vertex& V0=K(0);
@@ -1464,17 +1433,17 @@ __createCase2(int ncase,
       const Vertex& C=__determinateNumber(vertexNum[0],pointsIntersection);
       if(edgesCut[1]==1) {
 	const Vertex& D=__determinateNumber(vertexNum[1],pointsIntersection);
-	__addTriangle(A,B,C,cell);
-	__addTriangle(C,B,D,cell);
+	__addTriangle(A,B,C,cell,triangleListIntersectionNew);
+	__addTriangle(C,B,D,cell,triangleListIntersectionNew);
       } else {
 	// ffout(0) <<"pbs 20\n";
-	__addTriangle(A,B,C,cell);
+	__addTriangle(A,B,C,cell,triangleListIntersectionNew);
       }
     } else {
       if(edgesCut[1]==1) {
 	// ffout(0) <<"pbs 210\n";
 	const Vertex& C=__determinateNumber(vertexNum[1],pointsIntersection);
-	__addTriangle(A,B,C,cell);
+	__addTriangle(A,B,C,cell,triangleListIntersectionNew);
       } else {
 	ffout(0) <<"pbs 21\n"<<std::flush;
 	ffout(0)<<V0<<"\n";
@@ -1492,20 +1461,20 @@ __createCase2(int ncase,
       const Vertex& C=__determinateNumber(vertexNum[0],pointsIntersection);
       if(edgesCut[1]==1) {
 	const Vertex& D=__determinateNumber(vertexNum[1],pointsIntersection);
-	__addTriangle(A,C,E,cell);
-	__addTriangle(A,E,B,cell);
-	__addTriangle(B,E,D,cell);
+	__addTriangle(A,C,E,cell,triangleListIntersectionNew);
+	__addTriangle(A,E,B,cell,triangleListIntersectionNew);
+	__addTriangle(B,E,D,cell,triangleListIntersectionNew);
       } else {
-	__addTriangle(A,B,E,cell);
-	__addTriangle(C,E,B,cell);
+	__addTriangle(A,B,E,cell,triangleListIntersectionNew);
+	__addTriangle(C,E,B,cell,triangleListIntersectionNew);
       }
     } else {
       if(edgesCut[1]==1) {
 	const Vertex& D=__determinateNumber(vertexNum[1],pointsIntersection);
-	__addTriangle(D,E,B,cell);
-	__addTriangle(A,B,E,cell);
+	__addTriangle(D,E,B,cell,triangleListIntersectionNew);
+	__addTriangle(A,B,E,cell,triangleListIntersectionNew);
       } else {
-	__addTriangle(A,B,E,cell);
+	__addTriangle(A,B,E,cell,triangleListIntersectionNew);
       }
     }
     break;
@@ -1530,7 +1499,7 @@ __createCase2(int ncase,
 
     if(edgesCut[0]==1) {
       const Vertex& C=__determinateNumber(vertexNum[0],pointsIntersection);
-      __addTriangle(A,B,C,cell);
+      __addTriangle(A,B,C,cell,triangleListIntersectionNew);
       P[0]=&C;
       if(edgesCut[1]==1) {
 	const Vertex& D=__determinateNumber(vertexNum[1],pointsIntersection);
@@ -1548,14 +1517,14 @@ __createCase2(int ncase,
 	      Ptemp[i-1]=P[i];
 	    }
 	  }
-	  __addTriangle(B,*P[0],*P[num],cell);
+	  __addTriangle(B,*P[0],*P[num],cell,triangleListIntersectionNew);
 	  Ptemp[0]=P[num];
 	  P=Ptemp;
 	  --size;
 	  // ffout(0)<<"size = "<<size<<"\n";
 	}
-	__addTriangle(B,*P[0],*P[1],cell);
-	__addTriangle(B,*P[1],D,cell);
+	__addTriangle(B,*P[0],*P[1],cell,triangleListIntersectionNew);
+	__addTriangle(B,*P[1],D,cell,triangleListIntersectionNew);
 	//__addTriangle(A,B,D,cell);
       } else {
 	ffout(0)<<"une seule arete cut pbs\n";
@@ -1574,6 +1543,9 @@ __createLocalListIntersection(const size_t& objectNumber,
 			      TriangleCut & K,
 			      const Cell* cell)
 {
+    //build the vectors K.pointsIntersection, K.pointsin with points intersection include in K
+    //put K.edgecut[i]=1 if the edge i is cut
+    //build vertexInTriangles, triangleWithVertex (for build mesh by front)
   TinyVector<3,TinyVector<2,int> >& edgesCut=K.edgecut;
   TinyVector<3,TinyVector<2,const Vertex*> > & pointsIntersection=K.pointsIntersection;
   std::map<const Vertex* ,const Vertex*>& pointsInterior=K.pointsin;
@@ -1601,9 +1573,9 @@ __createLocalListIntersection(const size_t& objectNumber,
       if(pairTriangleToIntersectionPoints.find(pairTriangle)!=pairTriangleToIntersectionPoints.end()) {
 	TinyVector<3,size_t > cutTriangle;
 	if(numobject<objectNumber) {
-	  cutTriangle=(pairTriangleToIntersectionPoints[pairTriangle]).cutTriangle1;
+	  cutTriangle=(pairTriangleToIntersectionPoints[pairTriangle]).cutTriangle1();
 	} else {
-	  cutTriangle=(pairTriangleToIntersectionPoints[pairTriangle]).cutTriangle2;
+	  cutTriangle=(pairTriangleToIntersectionPoints[pairTriangle]).cutTriangle2();
 	}
 	//detection tr plat
 	size_t isDegenerate=0;
@@ -1612,8 +1584,8 @@ __createLocalListIntersection(const size_t& objectNumber,
 	  isDegenerate=1;
 	}
 	if(pairTriangleToIntersectionPoints[pairTriangle].size()==2 and isDegenerate==0) {
-	  const Vertex*& V0=pairTriangleToIntersectionPoints[pairTriangle].listofPoints[0];
-	  const Vertex*& V1=pairTriangleToIntersectionPoints[pairTriangle].listofPoints[1];
+	  const Vertex*& V0=pairTriangleToIntersectionPoints[pairTriangle][0];
+	  const Vertex*& V1=pairTriangleToIntersectionPoints[pairTriangle][1];
 	  if((V0==&(*(*jt0))(0) or V0==&(*(*jt0))(1) or V0==&(*(*jt0))(2))
 	     and (V1==&(*(*jt0))(0) or V1==&(*(*jt0))(1) or V1==&(*(*jt0))(2))) {
 	    //ffout(0)<<"inter confondu avec arete\n";
@@ -1622,7 +1594,7 @@ __createLocalListIntersection(const size_t& objectNumber,
 	}
 	if(pairTriangleToIntersectionPoints[pairTriangle].size()>=2 and isDegenerate==0) {
 	  for(size_t b=0; b<pairTriangleToIntersectionPoints[pairTriangle].size() ; ++b) {
-	    const Vertex*& V=pairTriangleToIntersectionPoints[pairTriangle].listofPoints[b];
+	    const Vertex*& V=pairTriangleToIntersectionPoints[pairTriangle][b];
 	    if(!(V==&(*(*jt0))(0) or V==&(*(*jt0))(1) or V==&(*(*jt0))(2)) or b==0) { 
 	      if(vertexInTriangles.find(V)==vertexInTriangles.end()) {
 		TinyVector<2,const Triangle*> triangles;
@@ -1650,11 +1622,11 @@ __createLocalListIntersection(const size_t& objectNumber,
 	    if(edgesCut[n][0]==0) {
 	      edgesCut[n][0]=1;
 	      pointsIntersection[n][0]=
-		(pairTriangleToIntersectionPoints[pairTriangle].listofPoints[cutTriangle[n]-1]);
+		(pairTriangleToIntersectionPoints[pairTriangle][cutTriangle[n]-1]);
 	    } else {
 	      edgesCut[n][1]=1;
 	      pointsIntersection[n][1]=
-		(pairTriangleToIntersectionPoints[pairTriangle].listofPoints[cutTriangle[n]-1]);
+		(pairTriangleToIntersectionPoints[pairTriangle][cutTriangle[n]-1]);
 	    }
 	  }
 	}
@@ -1671,8 +1643,8 @@ __createLocalListIntersection(const size_t& objectNumber,
 	  case 0: {
 	    r=0;
 	    for(size_t i=1 ; i<pairTriangleToIntersectionPoints[pairTriangle].size() ;++i)
-	      pointsInterior[(pairTriangleToIntersectionPoints[pairTriangle].listofPoints[i])]=
-		(pairTriangleToIntersectionPoints[pairTriangle].listofPoints[i]);
+	      pointsInterior[(pairTriangleToIntersectionPoints[pairTriangle][i])]=
+		(pairTriangleToIntersectionPoints[pairTriangle][i]);
 	    break;
 	  }
 	  case 2:
@@ -1697,10 +1669,10 @@ __createLocalListIntersection(const size_t& objectNumber,
 	    ffout(0) << cutTriangle[0] << " " << cutTriangle[1] << " " << cutTriangle[2] << "\n";
 	  }
 	  }
-	  if(pointsInterior.find(pairTriangleToIntersectionPoints[pairTriangle].listofPoints[r])
+	  if(pointsInterior.find(pairTriangleToIntersectionPoints[pairTriangle][r])
 	     ==pointsInterior.end()) {
-	    pointsInterior[(pairTriangleToIntersectionPoints[pairTriangle].listofPoints[r])]
-	      =(pairTriangleToIntersectionPoints[pairTriangle].listofPoints[r]);
+	    pointsInterior[(pairTriangleToIntersectionPoints[pairTriangle][r])]
+	      =(pairTriangleToIntersectionPoints[pairTriangle][r]);
 	  }
 	}
       } else {
@@ -1715,8 +1687,9 @@ __determinateEdgeCut(const size_t& numobject,
 		     const ObjectToTreat& O1,
 		     const ObjectToTreat& O2,
 		     const Triangle*& currentTriangle,
-		     const Cell* cell){
-    
+		     const Cell* cell)
+{
+  // put edgecut=1 if the edge is cut  
   TinyVector<3,TinyVector<2,int> > edgesCut;
   edgesCut=0;
   size_t objectNumber=0;
@@ -1746,9 +1719,9 @@ __determinateEdgeCut(const size_t& numobject,
 
 	TinyVector<3,size_t> cutTriangle;
 	if(numobject<objectNumber) {
-	  cutTriangle=(pairTriangleToIntersectionPoints[pairTriangle]).cutTriangle1;
+	  cutTriangle=(pairTriangleToIntersectionPoints[pairTriangle]).cutTriangle1();
 	} else {
-	  cutTriangle=(pairTriangleToIntersectionPoints[pairTriangle]).cutTriangle2;
+	  cutTriangle=(pairTriangleToIntersectionPoints[pairTriangle]).cutTriangle2();
 	}
 
 	for (size_t n=0; n<3; ++n) {
@@ -1770,6 +1743,7 @@ __putEdgeRef(const size_t& ncase,
 	     const Triangle& currentTriangle,
 	     TriangleCut& K)
 {
+    //put edgesRefVertex=2 if the vertex is in the domain
   const TinyVector<3,TinyVector<2,int> >&  cutTriangle=K.edgecut;
   TinyVector<3,size_t>& isIn=K.isInTriangle;
   size_t numobject=K.numobject;
@@ -1815,8 +1789,10 @@ __putEdgeRef(const size_t& ncase,
 
 void SurfaceMeshGenerator::Internals::
 __createListTriangle(const TriangleCut& K,
-		     const Cell* cell)
+		     const Cell* cell,
+		     std::vector<Triangle>& triangleListIntersectionNew)
 {
+    //create triangles "include" in the triangle K
   const TinyVector<3,TinyVector<2,int> >&  edgesCut=K.edgecut;
   const TinyVector<3,size_t>& isIn=K.isInTriangle;
   const Vertex& V0=K(0);
@@ -1824,28 +1800,28 @@ __createListTriangle(const TriangleCut& K,
   const Vertex& V2=K(2);
    
   if(((edgesCut[0][0]+edgesCut[1][0]+edgesCut[2][0]==0 and isIn[0]+isIn[1]+isIn[2]==3) /*or isIn[0]+isIn[1]+isIn[2]==3*/)) {
-    __addTriangle(V0,V1,V2,cell);
+    __addTriangle(V0,V1,V2,cell,triangleListIntersectionNew);
   } else {
     if(isIn[0]+isIn[1]+isIn[2]==1) {
       if(isIn[0]==1) {
-	__createCase1(0,K,cell);
+	__createCase1(0,K,cell,triangleListIntersectionNew);
       }
       if(isIn[1]==1) {
-	__createCase1(1,K,cell);
+	__createCase1(1,K,cell,triangleListIntersectionNew);
       }
       if(isIn[2]==1) {
-	__createCase1(2,K,cell);
+	__createCase1(2,K,cell,triangleListIntersectionNew);
       }
     } else {
       if(isIn[0]+isIn[1]+isIn[2]==2) {
 	if(isIn[0]+isIn[1]==2) {
-	  __createCase2(0,K,cell);
+	  __createCase2(0,K,cell,triangleListIntersectionNew);
 	}
 	if(isIn[0]+isIn[2]==2) {
-	  __createCase2(1,K,cell);
+	  __createCase2(1,K,cell,triangleListIntersectionNew);
 	}
 	if(isIn[1]+isIn[2]==2) {
-	  __createCase2(2,K,cell);
+	  __createCase2(2,K,cell,triangleListIntersectionNew);
 	}
       }
     }
@@ -1853,8 +1829,11 @@ __createListTriangle(const TriangleCut& K,
 }
 
 void SurfaceMeshGenerator::Internals::
-__createNotIn(const TriangleCut& K,const Cell* cell)
+__createNotIn(const TriangleCut& K,const Cell* cell,
+	      std::vector<Triangle>& triangleListIntersectionNew)
 {
+    //create triangles if only one edge is cut
+    // more than 3 points intersection?
   size_t place0=0;
   if(K.edgecut[1][0]==1 and K.edgecut[1][1]==1) {
     place0=1;
@@ -1863,6 +1842,7 @@ __createNotIn(const TriangleCut& K,const Cell* cell)
   }
 
   const Vertex* Pend=K.pointsIntersection[place0][1];
+  #warning size TinyVector
   TinyVector<10,const Vertex*> P;
   TinyVector<10,const Triangle*> T;
   P[0]=K.pointsIntersection[place0][0];
@@ -1880,11 +1860,11 @@ __createNotIn(const TriangleCut& K,const Cell* cell)
       TinyVector<2,const Vertex*> VV=(*triangleWithVertex.find(T[b])).second;
       if(VV[0]==P[b]) {
 	if(Pend!=VV[1])
-	  __addTriangle(*Pend,*P[b],*VV[1],cell);
+	  __addTriangle(*Pend,*P[b],*VV[1],cell,triangleListIntersectionNew);
 	P[b+1]=VV[1];
       } else {
 	if(Pend!=VV[0])
-	  __addTriangle(*Pend,*P[b],*VV[0],cell);
+	  __addTriangle(*Pend,*P[b],*VV[0],cell,triangleListIntersectionNew);
 	P[b+1]=VV[0];
       }
     } else {
@@ -1909,8 +1889,10 @@ __createNotIn(const TriangleCut& K,const Cell* cell)
 }
 
 void SurfaceMeshGenerator::Internals::
-__createNotIn2(const TriangleCut& K,const Cell* cell)
-{
+__createNotIn2(const TriangleCut& K,const Cell* cell,
+	       std::vector<Triangle>& triangleListIntersectionNew)
+{// create triangles if 2 edges is cut
+    // and more than 3 points intersection?
   size_t place0=0;
   if(K.edgecut[1][0]==1 and K.edgecut[1][1]==1) {
     place0=1;
@@ -1937,7 +1919,7 @@ __createNotIn2(const TriangleCut& K,const Cell* cell)
       TinyVector<2,const Vertex*> VV=(*triangleWithVertex.find(T[b])).second;
       if(VV[0]==P[b]) {
 	if(Pend!=VV[1]) {
-	  __addTriangle(*Pend,*P[b],*VV[1],cell);
+	  __addTriangle(*Pend,*P[b],*VV[1],cell,triangleListIntersectionNew);
 	  //  ffout(0)<<"1 "<<*Pend<<"\n";
 	  //  ffout(0)<<*P[b]<<"\n";
 	  //  ffout(0)<<*VV[1]<<"\n";
@@ -1945,7 +1927,7 @@ __createNotIn2(const TriangleCut& K,const Cell* cell)
 	P[b+1]=VV[1];
       } else {
 	if(Pend!=VV[0]) {
-	  __addTriangle(*Pend,*P[b],*VV[0],cell);
+	  __addTriangle(*Pend,*P[b],*VV[0],cell,triangleListIntersectionNew);
 	  //ffout(0)<<"2 "<<*Pend<<"\n";
 	  //ffout(0)<<*P[b]<<"\n";
 	  //ffout(0)<<*VV[0]<<"\n";
@@ -1982,7 +1964,7 @@ __createNotIn2(const TriangleCut& K,const Cell* cell)
 	if(K.edgecut[0][0]==1 and K.edgecut[0][1]==1) {
 	  //ffout(0)<<"here2\n";
 	  if(P[b+1]==K.pointsIntersection[0][1]) {
-	    __addTriangle(*Pend,*P[b+1],*K.pointsIntersection[0][0],cell);
+	    __addTriangle(*Pend,*P[b+1],*K.pointsIntersection[0][0],cell,triangleListIntersectionNew);
 	    P[b+1]=K.pointsIntersection[0][0];			
 	    if(vertexInTriangles.find(P[b+1])!=vertexInTriangles.end()) {
 	      T2[0]=(*vertexInTriangles.find(P[b+1])).second[0];
@@ -1991,7 +1973,7 @@ __createNotIn2(const TriangleCut& K,const Cell* cell)
 	    T[b+1]=T2[0];
 	  } else
 	    if(P[b+1]==K.pointsIntersection[0][0]){
-	      __addTriangle(*Pend,*P[b+1],*K.pointsIntersection[0][1],cell);
+	      __addTriangle(*Pend,*P[b+1],*K.pointsIntersection[0][1],cell,triangleListIntersectionNew);
 	      P[b+1]=K.pointsIntersection[0][1];
 	      if(vertexInTriangles.find(P[b+1])!=vertexInTriangles.end()) {
 		T2[0]=(*vertexInTriangles.find(P[b+1])).second[0];
@@ -2011,7 +1993,7 @@ __createNotIn2(const TriangleCut& K,const Cell* cell)
 	  if(K.edgecut[2][0]==1 and K.edgecut[2][1]==1) {
 	    //ffout(0)<<"here3\n";
 	    if(P[b+1]==K.pointsIntersection[2][1]) {
-	      __addTriangle(*Pend,*P[b+1],*K.pointsIntersection[2][0],cell);
+	      __addTriangle(*Pend,*P[b+1],*K.pointsIntersection[2][0],cell,triangleListIntersectionNew);
 	      P[b+1]=K.pointsIntersection[2][0];
 	      if(vertexInTriangles.find(P[b+1])!=vertexInTriangles.end()) {
 		T2[0]=(*vertexInTriangles.find(P[b+1])).second[0];
@@ -2020,7 +2002,7 @@ __createNotIn2(const TriangleCut& K,const Cell* cell)
 	      T[b+1]=T2[0];
 	    } else {
 	      if(P[b+1]==K.pointsIntersection[2][0]){
-	      __addTriangle(*Pend,*P[b+1],*K.pointsIntersection[2][1],cell);
+	      __addTriangle(*Pend,*P[b+1],*K.pointsIntersection[2][1],cell,triangleListIntersectionNew);
 	      P[b+1]=K.pointsIntersection[2][1];
 	      if(vertexInTriangles.find(P[b+1])!=vertexInTriangles.end()) {
 		T2[0]=(*vertexInTriangles.find(P[b+1])).second[0];
@@ -2044,8 +2026,11 @@ __createNotIn2(const TriangleCut& K,const Cell* cell)
 }
 
 void SurfaceMeshGenerator::Internals::
-__createByEdges(const TriangleCut& K,const Cell* cell)
+__createByEdges(const TriangleCut& K,const Cell* cell,
+		std::vector<Triangle>& triangleListIntersectionNew)
 {
+    //createtriangles if one point is in Triangle
+    // and two edges are cuts
   size_t in0=0,place0=0,place1=1,place2=2;
 
   if(K.isInTriangle[1]==1) {
@@ -2062,6 +2047,7 @@ __createByEdges(const TriangleCut& K,const Cell* cell)
   }
 
   const Vertex* Pend=K.pointsIntersection[place1][0];
+  #warning size of Tiny
   TinyVector<10,const Vertex*> P;
   TinyVector<10,const Triangle*> T;
   P[0]=K.pointsIntersection[place0][0];
@@ -2080,11 +2066,11 @@ __createByEdges(const TriangleCut& K,const Cell* cell)
 	  ffout(0)<<"egal\n";
 	  if(K.pointsIntersection[place2][0]==P[b]) {
 	    P[b+1]=K.pointsIntersection[place2][1];
-	    __addTriangle(K(in0),*P[b],*P[b+1],cell);
+	    __addTriangle(K(in0),*P[b],*P[b+1],cell,triangleListIntersectionNew);
 	  } else {
 	    if(K.pointsIntersection[place2][1]==P[b]){
 	      P[b+1]=K.pointsIntersection[place2][0];
-	      __addTriangle(K(in0),*P[b],*P[b+1],cell);
+	      __addTriangle(K(in0),*P[b],*P[b+1],cell,triangleListIntersectionNew);
 	    } else {
 	      ffout(0)<<"pbs pbs\n";
 	      ffout(0)<<*P[b]<<"\n";
@@ -2092,11 +2078,11 @@ __createByEdges(const TriangleCut& K,const Cell* cell)
 	    }
 	  }
 	} else {
-	  __addTriangle(K(in0),*P[b],*VV[1],cell);
+	  __addTriangle(K(in0),*P[b],*VV[1],cell,triangleListIntersectionNew);
 	  P[b+1]=VV[1];
 	}
       } else {
-	__addTriangle(K(in0),*P[b],*VV[0],cell);
+	__addTriangle(K(in0),*P[b],*VV[0],cell,triangleListIntersectionNew);
 	P[b+1]=VV[0];
       }
     } else {
@@ -2117,14 +2103,14 @@ __createByEdges(const TriangleCut& K,const Cell* cell)
       if(P[b+1]!=Pend) {
 	if(K.pointsIntersection[place2][0]==P[b+1]) {
 	  const Vertex* A=K.pointsIntersection[place2][1];
-	  __addTriangle(K(in0),*P[b+1],*A,cell);
+	  __addTriangle(K(in0),*P[b+1],*A,cell,triangleListIntersectionNew);
 	  if(vertexInTriangles.find(A)!=vertexInTriangles.end()) {
 	    T[b+1]=(*vertexInTriangles.find(A)).second[0];
 	    P[b+1]=A;
 	  }
 	} else {
 	  const Vertex* A=K.pointsIntersection[place2][0];
-	  __addTriangle(K(in0),*P[b+1],*A,cell);
+	  __addTriangle(K(in0),*P[b+1],*A,cell,triangleListIntersectionNew);
 	  if(vertexInTriangles.find(A)!=vertexInTriangles.end()) {
 	    T[b+1]=(*vertexInTriangles.find(A)).second[0];
 	    P[b+1]=A;
@@ -2147,8 +2133,13 @@ template <typename booleanTest>
 void SurfaceMeshGenerator::Internals::
 __createTrianglesIntersection(const size_t numobject,
 			      const ObjectToTreat& O1,
-			      const ObjectToTreat& O2)
+			      const ObjectToTreat& O2,
+			      const std::set<const Cell*>& toTreatHexahedra,
+			      std::vector<Triangle>& triangleListIntersectionNew,
+			      PIntersection& listVertexIntersectionNew)
 {
+    //build mesh of object O1 (which is intersected with O2)
+    
   //ffout(0)<<"numero "<<numobject<<" "<<objectNumber<<"\n"<<std::flush;
   size_t objectNumber=0;
   if(numobject==0)
@@ -2196,7 +2187,7 @@ __createTrianglesIntersection(const size_t numobject,
 	if((*edgesRefVertex[numobject])[&T(0)]==2
 	   and (*edgesRefVertex[numobject])[&T(1)]==2
 	   and (*edgesRefVertex[numobject])[&T(2)]==2) {
-	  __addTriangle(T(0),T(1),T(2),&T.mother());
+	  __addTriangle(T(0),T(1),T(2),&T.mother(),triangleListIntersectionNew);
 	}
       }
     }
@@ -2224,15 +2215,12 @@ __createTrianglesIntersection(const size_t numobject,
 
 	    K.edgecut =__determinateEdgeCut(numobject,O1,O2,T,*i);
 
-	    // CECILE: Je commente cette affectation qui ne sert à rien (selon moi)
-	    //  K.isInTriangle =
 	    __putEdgeRef(0,(*T),K);
 	  }
 	}
       }
   }
 
-  size_t err=0,err2=0;
   for(std::set<const Cell*>::iterator i=toTreatHexahedra.begin();
       i!=toTreatHexahedra.end() ; ++i) {
     MapCellTriangle::iterator it0=hexaToTriangle0.find(*i);
@@ -2251,51 +2239,25 @@ __createTrianglesIntersection(const size_t numobject,
 
 	__createLocalListIntersection(objectNumber,O2,T,K,*i);
 
-	// CECILE: Je commente cette affectation qui ne sert à rien (selon moi)
-	//  K.isInTriangle =
 	__putEdgeRef(1,*T,K);
 
-	if(K.isInTriangle[0]+K.isInTriangle[1]+K.isInTriangle[2]==0 ) {
-	  ++err;
-	}
-	if(K.edgecut[0]+K.edgecut[1]+K.edgecut[2]==0 ) {
-	  ++err2;
-	}
-	/*size_t test=0;
-	TinyVector<3> A(0.0483333, 0.232544, -0.0263158);
-	  TinyVector<3> B(-0.0263158, 0.319152, -0.187573);
-	  TinyVector<3> C(0.0315867, 0.179403, -0.0627097);
-	  real_t ee=1e-5;
-	  if((Norm(V0-A)<=ee or Norm(V1-A)<=ee or Norm(V2-A)<=ee)
-	  and (Norm(V0-B)<=ee or Norm(V1-B)<=ee or Norm(V2-B)<=ee)
-	  and (Norm(V0-C)<=ee or Norm(V1-C)<=ee or Norm(V2-C)<=ee)) {
-	  ffout(0)<<"*****************\n";
-	  ffout(0)<<V0<<"\n";
-	  ffout(0)<<V1<<"\n";
-	  ffout(0)<<V2<<"\n";
-	  ffout(0)<<K.edgecut<<"\n";
-	  ffout(0)<<K.isInTriangle<<"\n";
-	  ffout(0)<<vertexInTriangles.size()<<"\n";
-	  for(std::map<const Vertex*,TinyVector<2,const Triangle*> >::iterator
-	  it=vertexInTriangles.begin() ; it!=vertexInTriangles.end() ; ++it) {
-	      ffout(0)<<*(*it).first<<"\n";
-	  }
-	  test=1;
-	  }*/
+	// K.isInTriangle[i] vaut 1 si le point est a garder pour construire le maillage 0 sinon.
+	// K.edgecut[i] vaut 1 si l'arete est coupee
 	if(K.isInTriangle[0]+K.isInTriangle[1]+K.isInTriangle[2]==0
 	   and K.edgecut[0]+K.edgecut[1]+K.edgecut[2]==3 and vertexInTriangles.size()<3) {
+	    // K is outside but the 3 edges are cut "and there are less than 3 points in K"
+
+	  // On ne peut normalement pas se trouver ICI.
 	  ffout(0)<<"tous les points d'inter ne sont pas dans la liste\n";
-	  //ffout(0)<<V0<<"\n";
-	  //ffout(0)<<V1<<"\n";
-	  //ffout(0)<<V2<<"\n";
-	  //ffout(0)<<K.edgecut<<"\n";
-	  //ffout(0)<<K.isInTriangle<<"\n";
-	  __casePinterNotInList(K,*i);
+	  __casePinterNotInList(K,*i, triangleListIntersectionNew);
+	  std::exit(1);
 	}
 
 	if(K.isInTriangle[0]+K.isInTriangle[1]+K.isInTriangle[2]==0
 	   and K.edgecut[0]+K.edgecut[1]+K.edgecut[2]!=0) {
+	    //K is outside 
 	  if(vertexInTriangles.size()==3) {
+	      //there are 3 points intersection
 	    TinyVector<3,const Vertex*> V;
 	    size_t num=0;
 	    for(std::map<const Vertex*,TinyVector<2,const Triangle*> >::iterator
@@ -2303,11 +2265,8 @@ __createTrianglesIntersection(const size_t numobject,
 	      V[num]=(*it).first;
 	    }
 	    if(V[0]!=V[1] and V[1]!=V[2] and V[2]!=V[0]) {
-	      __addTriangle(*V[0],*V[1],*V[2],*i);
+	      __addTriangle(*V[0],*V[1],*V[2],*i,triangleListIntersectionNew);
 	      ffout(0)<<"on comble le trou\n"<<std::flush;
-	      //ffout(0)<<V0<<"\n";
-	      //ffout(0)<<V1<<"\n";
-	      //ffout(0)<<V2<<"\n";
 	    } else {
 	      ffout(0)<<"----- deux inter =\n";
 	      ffout(0)<<V[0]<<"\n";
@@ -2320,13 +2279,13 @@ __createTrianglesIntersection(const size_t numobject,
 	      //one edge cut but twice
 	      ffout(0)<<"createNotIn\n";
 	      //POUR STEPH : createNotIn peut generer des tr plats
-	      __createNotIn(K,*i);
+	      __createNotIn(K,*i, triangleListIntersectionNew);
 	    } else {
 	      if(vertexInTriangles.size()>3 and
 		 K.edgecut[0][0]+K.edgecut[1][0]+K.edgecut[2][0]==2) {
 	      //two edge cut but twice
 	      ffout(0)<<"createNotIn2\n";
-	      __createNotIn2(K,*i);
+	      __createNotIn2(K,*i, triangleListIntersectionNew);
 	      } else {
 		if(K.edgecut[0]!=0) {
 		  if(K.pointsIntersection[0][0]==&V0
@@ -2351,12 +2310,12 @@ __createTrianglesIntersection(const size_t numobject,
 		      if(vertexInTriangles.size()>3 and
 			 K.edgecut[0][0]+K.edgecut[1][0]+K.edgecut[2][0]==2){
 			ffout(0)<<"hhhhhhhh\n";
-			__createNotIn2(K,*i);
+			__createNotIn2(K,*i,triangleListIntersectionNew);
 		      } else {
 			if(vertexInTriangles.size()>3 and
 			   K.edgecut[0][0]+K.edgecut[1][0]+K.edgecut[2][0]==1) {
 			  ffout(0)<<"case\n";
-			  __createNotIn(K,*i);
+			  __createNotIn(K,*i,triangleListIntersectionNew);
 			}
 		      }
 		    } else {
@@ -2408,20 +2367,16 @@ __createTrianglesIntersection(const size_t numobject,
 	     and K.pointsIntersection[1][0]!=K.pointsIntersection[2][0]
 	     and K.pointsIntersection[2][0]!=K.pointsIntersection[0][0]) {
 	    ffout(0)<<"---------------- 3 edge cut \n";
-	    //ffout(0)<<V0<<"\n";
-	    //ffout(0)<<V1<<"\n";
-	    //ffout(0)<<V2<<"\n";
-	    //ffout(0)<<"createByEdges\n";
-	    __createByEdges(K,*i);
+	    __createByEdges(K,*i,triangleListIntersectionNew);
 	  } else {
-	    __createListTriangle(K,*i);
+	    __createListTriangle(K,*i,triangleListIntersectionNew);
 	  }
 	} else {
 	  if(nbinters!=0) {
-	    __createListTriangle(K,*i);
+	    __createListTriangle(K,*i,triangleListIntersectionNew);
 	  } else {
 	    //ffout(0)<<"j ajoute le tr car pas d'intersection dans les 2 listes\n";
-	    __addTriangle(V0,V1,V2,*i);
+	    __addTriangle(V0,V1,V2,*i,triangleListIntersectionNew);
 	  }
 	}
       }
@@ -2437,7 +2392,8 @@ __createTriangleSurface(VerticesList& verticesListes,
 			EdgesRef& edgesRef,
 			const Shape& S ,
 			std::vector<const Edge*>& cutEdges,
-			const Cell& currentCell)
+			const Cell& currentCell,
+			MotherCellList& cellList)
 {
   bool jobDone=true;
   switch (cutEdges.size()) {
@@ -2590,10 +2546,12 @@ __createSurface(Structured3DMesh& SMesh,
     std::exit(1);
   }
 
-  for (size_t icell=0; icell<SMesh.shape().nx()-1; ++icell)
-    for (size_t jcell=0; jcell<SMesh.shape().ny()-1; ++jcell)
+  for (size_t icell=0; icell<SMesh.shape().nx()-1; ++icell) {
+    for (size_t jcell=0; jcell<SMesh.shape().ny()-1; ++jcell) {
       for (size_t kcell=0; kcell<SMesh.shape().nz()-1; ++kcell) {
 	bool intersected = false;
+
+	MotherCellList cellList;
 
 	const Cell& currentCell = SMesh.cell(icell, jcell, kcell);
 	    
@@ -2771,7 +2729,8 @@ __createSurface(Structured3DMesh& SMesh,
 						  localTriangleList,
 						  edgesRef,
 						  S, cutEdges,
-						  currentCell);
+						  currentCell,
+						  cellList);
 	    if(!(jobDone2)) {
 		jobDone=jobDone2;
 	    }
@@ -2787,16 +2746,8 @@ __createSurface(Structured3DMesh& SMesh,
 	      cellListObject.push_front(*itcell);
 	      ++itcell;
 	    }
-	    hexaTetraAssociation[&currentCell]
-	      = std::pair<ReferenceCounting<std::vector<TetrahedronByEdges> >,
-	      ReferenceCounting<std::vector<Edge> > >
-	      (pT,pAddedEdges);
 	  } else {
 	      ffout(0)<<"------jobDone false\n";
-	    hexaTetraAssociation[&currentCell]
-	      = std::pair<ReferenceCounting<std::vector<TetrahedronByEdges> >,
-	      ReferenceCounting<std::vector<Edge> > >
-	      (pT,pAddedEdges);
 	    SurfaceMeshGenerator::Internals::MotherCellList::iterator itcell
 	      =cellList.begin();
 	    for (EdgePairList::iterator t = localTriangleList.begin();
@@ -2807,9 +2758,10 @@ __createSurface(Structured3DMesh& SMesh,
 	    }
 	  }
 	  localTriangleList.clear();
-	  cellList.clear();
 	}
       }
+    }
+  }
 }
 
 void
@@ -3116,8 +3068,7 @@ __generateMesh(Structured3DMesh& SMesh,
   default: {
     ReferenceCounting<ObjectToTreat> o = new ObjectToTreat();
     (*o).setShape(object.shape());
-    __marchingTetrahedra(SMesh, *o,
-			 0);
+    __marchingTetrahedra(SMesh, *o, 0);
 
     objectStack.push(o);
     std::cout << "Marching cube sur " << objectStack.top() << '\n';
@@ -3129,8 +3080,6 @@ ReferenceCounting<Vector<Triangle> >
 SurfaceMeshGenerator::Internals::
 __marchingTetrahedra(Structured3DMesh& SMesh,
 		     ObjectToTreat& O,
-		     // 		       const Shape& S,
-		     // 		       const Reference::Representation& ref,
 		     size_t nobject)
 {
   EdgePairList triangleListes;
@@ -3158,8 +3107,7 @@ generateSurfacicMesh(const Domain& Omega,
 		     SurfaceMeshOfTriangles& s_mesh,
 		     Structured3DMesh& SMesh)
 {
-  typedef std::map<TinyVector<3>, Object*,
-    SurfaceMeshGenerator::Internals::__ltv> ObjectReferences;
+  typedef std::map<TinyVector<3>, Object*> ObjectReferences;
 
   const Object& object = Omega.object();
   const Scene& scene = Omega.scene();
@@ -3178,9 +3126,10 @@ generateSurfacicMesh(const Domain& Omega,
 					 s_mesh);
 
   int n0=0, n1=0;
-  //  plot2(s_mesh, (*__internals).toTreatHexahedra, SMesh);
-  plotmedit(scene.nbObjects(),s_mesh, (*__internals).toTreatHexahedra,n0,n1);
 
+#warning REMOVE THIS CALL
+  std::set<const Cell*> toTreatHexahedra;
+  plotmedit(scene.nbObjects(), s_mesh, toTreatHexahedra, n0, n1);
 }
 
 SurfaceMeshGenerator::SurfaceMeshGenerator()
@@ -3260,13 +3209,6 @@ void plotmedit(const size_t& nobject,
     sortie<<s_mesh.vertex(i)[0]<<" "<<s_mesh.vertex(i)[1]<<" "<<s_mesh.vertex(i)[2]<<" 0"<<" \n";
   }
 
-  /*  for (size_t i=0; i<s_mesh.numberOfCells(); ++i)
-      {
-      const Triangle& T = s_mesh.cell(i);
-      sortie<<T(0)[0]<<" "<<T(0)[1]<<" "<<T(0)[2]<<" 0"<<" \n";
-      sortie<<T(1)[0]<<" "<<T(1)[1]<<" "<<T(1)[2]<<" 0"<<" \n";
-      sortie<<T(2)[0]<<" "<<T(2)[1]<<" "<<T(2)[2]<<" 0"<<" \n";
-      }*/
   sortie<<" \n";
   sortie<<"Triangles"<<"\n";
   sortie<<s_mesh.numberOfCells()<<"\n";
@@ -3277,12 +3219,13 @@ void plotmedit(const size_t& nobject,
     sortie<<s_mesh.vertexNumber(T(0))+8*toTreatHexahedra.size()+1<<" "<<s_mesh.vertexNumber(T(1))+8*toTreatHexahedra.size()+1<<" "<<s_mesh.vertexNumber(T(2))+8*toTreatHexahedra.size()+1;
     
     // sortie<<3*i+1+8*toTreatHexahedra.size()<<" "<<3*i+2+8*toTreatHexahedra.size()<<" //"<<3*i+3+8*toTreatHexahedra.size();//<<" "<<1<<"\n";
-    if(i<n0)
-      sortie<<" 1"<<"\n";
-    else if(i<n1)
-      sortie<<" 2"<<"\n";
-    else
-      sortie<<" 4"<<"\n";
+//     if(i<n0)
+//       sortie<<" 1"<<"\n";
+//     else if(i<n1)
+//       sortie<<" 2"<<"\n";
+//     else
+//       sortie<<" 4"<<"\n";
+    sortie << " " << T.reference() << '\n';
   }
   ffout(0)<<"fin ecriture triangles\n";
   sortie<<" \n";
@@ -3294,166 +3237,3 @@ void plotmedit(const size_t& nobject,
   sortie<<"End"<<" \n";
   ffout(0)<<"fin ecriture intersection.mesh\n";
 }
-
-
-// #include <vtkPolyDataMapper.h>
-// #include <vtkRenderWindow.h>
-// #include <vtkRenderWindowInteractor.h>
-// #include <vtkTriangle.h>
-// #include <vtkHexahedron.h>
-// #include <vtkTetra.h>
-// #include <vtkUnstructuredGrid.h>
-// #include <vtkDataSetMapper.h>
-// #include <vtkDataSetToPolyDataFilter.h>
-// #include <vtkDoubleArray.h>
-
-// void plot2(const SurfaceMeshOfTriangles& s,
-// 	   std::set<const Cell*>& hlist,
-// 	   Structured3DMesh& m)
-// {
-//   vtkRenderer *ren1= vtkRenderer::New();
-
-//   vtkActor *anActor1 = vtkActor::New();
-//   vtkActor *anActor2 = vtkActor::New();
-
-//   {
-//     vtkPoints* vertices = vtkPoints::New();
-
-//     vertices->SetNumberOfPoints(m.numberOfVertices());
-
-//     for (size_t i=0; i<m.numberOfVertices(); ++i) {
-//       const Vertex& X = m.vertex(i);
-//       vertices->InsertPoint(i,X[0],X[1],X[2]);
-//     }
-
-//     vtkHexahedron* hexahedron = vtkHexahedron::New();
-
-//     vtkUnstructuredGrid* anHexahedraGrid = vtkUnstructuredGrid::New();
-//     anHexahedraGrid->Allocate(m.numberOfCells(),1);
-
-//     for (std::set<const Cell*>::iterator i = hlist.begin();
-// 	 i != hlist.end(); ++i) {
-//       const CartesianHexahedron& H = static_cast<const CartesianHexahedron&>(*(*i));
-//       for (size_t j=0; j<8; ++j)
-// 	hexahedron->GetPointIds()->SetId(j,m.vertexNumber(H(j)));
-
-//       anHexahedraGrid->InsertNextCell(hexahedron->GetCellType(),
-// 				      hexahedron->GetPointIds());
-//     }
-
-//     anHexahedraGrid->SetPoints(vertices);
-
-//     vtkDoubleArray* values = vtkDoubleArray::New();
-//     values->Resize(m.numberOfVertices());
-//     for (size_t i=0; i<m.numberOfVertices(); ++i) {
-//       values->InsertNextValue(1);
-//     }
-
-//     anHexahedraGrid->GetPointData()->SetScalars(values);
-
-//     // We create an instance of vtkPolyDataMapper to map the polygonal data 
-//     // into graphics primitives. We connect the output of the cone souece 
-//     // to the input of this mapper 
-
-//     vtkDataSetMapper* mapper = vtkDataSetMapper::New();
-//     mapper->SetInput(anHexahedraGrid);
-
-//     // create an actor to represent the cone. The actor coordinates rendering of
-//     // the graphics primitives for a mapper. We set this actor's mapper to be
-//     // coneMapper which we created above.
-//     //
-
-//     vtkProperty* prop = vtkProperty::New();
-//     prop->SetRepresentationToWireframe();
-
-//     anActor1->SetMapper( mapper );
-//     anActor1->SetProperty(prop);
-
-//   }
-
-
-//   {
-//     vtkPoints* vertices = vtkPoints::New();
-
-//     vertices->SetNumberOfPoints(s.numberOfVertices());
-
-//     for (size_t i=0; i<s.numberOfVertices(); ++i) {
-//       const Vertex& X = s.vertex(i);
-//       vertices->InsertPoint(i,X[0],X[1],X[2]);
-//     }
-
-//     vtkTriangle* triangle = vtkTriangle::New();
-
-//     vtkUnstructuredGrid* aTriangleGrid = vtkUnstructuredGrid::New();
-//     aTriangleGrid->Allocate(s.numberOfCells(),1);
-
-//     for (size_t i=0; i<s.numberOfCells(); ++i) {
-//       const Triangle& T = s.cell(i);
-//       triangle->GetPointIds()->SetId(0,s.vertexNumber(T(0)));
-//       triangle->GetPointIds()->SetId(1,s.vertexNumber(T(1)));
-//       triangle->GetPointIds()->SetId(2,s.vertexNumber(T(2)));
-
-//       aTriangleGrid->InsertNextCell(triangle->GetCellType(),
-// 				    triangle->GetPointIds());
-//     }
-
-//     aTriangleGrid->SetPoints(vertices);
-
-//     vtkDoubleArray* values = vtkDoubleArray::New();
-//     values->Resize(s.numberOfVertices());
-//     for (size_t i=0; i<s.numberOfVertices(); ++i) {
-//       values->InsertNextValue(0);
-//     }
-
-//     aTriangleGrid->GetPointData()->SetScalars(values);
-
-//     // We create an instance of vtkPolyDataMapper to map the polygonal data 
-//     // into graphics primitives. We connect the output of the cone souece 
-//     // to the input of this mapper 
-
-//     vtkDataSetMapper* mapper = vtkDataSetMapper::New();
-//     mapper->SetInput(aTriangleGrid);
-
-
-//     // create an actor to represent the cone. The actor coordinates rendering of
-//     // the graphics primitives for a mapper. We set this actor's mapper to be
-//     // coneMapper which we created above.
-//     //
-//     anActor2->SetMapper( mapper );
-
-//   }
-
-//   // Create the Renderer and assign actors to it. A renderer is like a
-//   // viewport. It is part or all of a window on the screen and it is
-//   // responsible for drawing the actors it has.  We also set the background
-//   // color here
-//   //
-//   //  ren1->AddActor( anActor1 );
-//   ren1->AddActor( anActor2 );
-//   ren1->SetBackground( 0.1, 0.2, 0.4 );
-
-//   //
-//   // Finally we create the render window which will show up on the screen
-//   // We put our renderer into the render window using AddRenderer. We also
-//   // set the size to be 300 pixels by 300
-//   //
-//   vtkRenderWindow *renWin = vtkRenderWindow::New();
-//   renWin->AddRenderer( ren1 );
-//   renWin->SetSize( 300, 300 );
-
-//   vtkRenderWindowInteractor* iren = vtkRenderWindowInteractor::New();
-//   iren->SetRenderWindow(renWin);
-
-//   // now we loop over 360 degreeees and render the cone each time
-//   //
-//   // render the image
-//   renWin->Render();
-//   iren->Start();
-//   //
-//   // Free up any objects we created
-//   //
-//   //   cone->Delete();
-//   //   coneMapper->Delete();
-//   //   coneActor->Delete();
-//   //   ren1->Delete();
-// }
