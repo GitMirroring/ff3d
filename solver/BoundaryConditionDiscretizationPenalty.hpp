@@ -204,9 +204,6 @@ public:
 private:
 
   template<typename MatrixType>
-  friend class __SetMatrixDirichletBoundaryConditions;
-
-  template<typename MatrixType>
   class __SetMatrixDirichletBoundaryConditions
   {
   private:
@@ -316,9 +313,6 @@ private:
   };
 
   template <typename VectorType>
-  friend class __GetDiagonalDirichletBoundaryConditions;
-
-  template <typename VectorType>
   class __GetDiagonalDirichletBoundaryConditions
   {
   private:
@@ -414,9 +408,6 @@ private:
       ;
     }
   };
-
-  template <typename VectorType>
-  friend class __TimesXDirichlet;
 
   template <typename VectorType>
   class __TimesXDirichlet
@@ -528,9 +519,6 @@ private:
       ;
     }
   };
-
-  template <typename VectorType>
-  friend class __SetSecondMemberDirichlet;
 
   template <typename VectorType>
   class __SetSecondMemberDirichlet

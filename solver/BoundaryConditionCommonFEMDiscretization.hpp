@@ -170,9 +170,6 @@ public:
   //! Here comes the template structures
 protected:
   template <typename MatrixType>
-  friend class __SetVariationalBoundaryConditionsAlphaUV;
-  
-  template <typename MatrixType>
   class __SetVariationalBoundaryConditionsAlphaUV
   {
   private:
@@ -349,9 +346,6 @@ protected:
     }
   };
 
-//   template <typename VectorType>
-//   friend class __GetDiagonalNaturalBoundaryConditions;
-
   template <typename VectorType>
   class __GetDiagonalNaturalBoundaryConditions
   {
@@ -453,9 +447,6 @@ protected:
   };
 
   template <typename VectorType>
-  friend class __SetVariationalBoundaryConditionsFV;
-
-  template <typename VectorType>
   class __SetVariationalBoundaryConditionsFV
   {
   private:
@@ -553,9 +544,6 @@ protected:
       ;
     }
   };
-
-  template <typename VectorType>
-  friend class __VariationalBoundaryConditionsAlphaUVTimesX;
 
   template <typename VectorType>
   class __VariationalBoundaryConditionsAlphaUVTimesX
