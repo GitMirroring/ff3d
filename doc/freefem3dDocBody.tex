@@ -39,7 +39,7 @@ Finally 3D graphics to display the solution of PDEs is also a
 formidable problem and so {\ff} produces output files which can be
 visualized with {\medit} (a simple package written by Pascal
 \textsc{Frey}) and {\dx} (data explorer), IBM's display software.
-While {\medit} runs in Windows, Mac OS and Unix (so long as
+While {\medit} runs in MS-Windows, MacOS and Unix (so long as
 \texttt{OpenGL} is installed), {\dx} is really a unix package and so
 to run it in windows one needs to install an X11 package (such as
 Xfree86) and \texttt{cygwin}.
@@ -51,7 +51,7 @@ following machines:
 
 \begin{itemize}
 \item Macintosh with MacOS X 10.1 or later;
-\item PC compatible with Windows (any version using \texttt{cygwin});
+\item PC compatible with MS-Windows (any version using \texttt{cygwin});
 \item and GNU/Linux (and others Unix systems)
 \end{itemize}
 
@@ -85,7 +85,7 @@ those features being hosted by the Savannah project.
 \subsection{Project pages}
 
 Being a member of the \texttt{FreeFEM} softwares family {\ff} was
-developed at \emph{Laboratoire Jacques-Louis Lions} of the University
+developed at the \emph{Laboratoire Jacques-Louis Lions} of the University
 of Paris~VI. \texttt{FreeFEM3D} is hosted at the \texttt{FreeFEM} head
 quarter: \URL{http://www.freefem.org}. The link that can be used to
 access directly to the project page is
@@ -93,8 +93,8 @@ access directly to the project page is
 
 Since {\ff} is a \emph{free} software it is developed transparently:
 every one can access its source code using \texttt{cvs}. We have
-chosen to use Savannah as a project development tool: it provides to
-\emph{free softwares}:
+chosen to use Savannah as a project development tool. Savannah provides to
+hosted free softwares:
 \begin{itemize}
 \item code source archiving using \texttt{cvs},
 \item mailing lists management,
@@ -102,8 +102,9 @@ chosen to use Savannah as a project development tool: it provides to
 \item and a lot more\ldots
 \end{itemize}
 {\ff}'s Savannah page is
-\URL{http://savannah.nongnu.org/projects/ff3d/}. All relevant
-information to use Savannah and {\ff} may be found there.
+\URL{http://savannah.nongnu.org/projects/ff3d}, any
+relevant information to use Savannah and {\ff}  conjointly will be
+found there.
 
 \subsubsection{Mailing-lists}
 Four mailing-lists are hosted by Savannah:
@@ -115,7 +116,7 @@ Four mailing-lists are hosted by Savannah:
 \item \texttt{ff3d-cvs}: a read-only list that logs \texttt{cvs}
   messages to inform developers of what changes in the sources, and
 \item \texttt{ff3d-announce}: a read-only low traffic list, used to
-  announce {\ff}'s related events...
+  announce {\ff}'s related ev\-ents...
 \end{itemize}
 It is recommended to subscribe to \texttt{ff3d-users} and \texttt{ff3d-announce}.
 
@@ -208,8 +209,8 @@ documentation may be a useful help: check its web site at
 Let us now recall the basic \texttt{cvs} commands that will allow you
 to maintain your own \texttt{cvs}-tree synchronized.
 
-Checking-out the code is required only once. You will have to do it
-to get your first copy of the sources. Executing
+Checking-out the code is required only once. You will have to do it to
+get your first copy of the sources. Executing the instruction line:
 \begin{verbatim}
 cvs -d :ext:anoncvs@savannah.gnu.org:/cvsroot/ff3d co ff3d
 \end{verbatim}
@@ -226,7 +227,113 @@ See \URL{http://savannah.nongnu.org/cvs/?group=ff3d} for more details.
 \label{sec:building-code}
 
 {\ff} needs several tools to be built. Some of them are optional,
-others are just essential.
+others are just essential. Note that the code compilation requires
+lots of memory when building an optimized version.
+
+All of the following softwares are common Unix packages. They should
+also be found on MacOS X and are provided by \texttt{cygwin} when
+building for MS-Windows.
+
+\subsubsection{Optional packages}
+
+Up to now, only two packages are optional: \texttt{Autogen} an \texttt{VTK}.
+
+
+\paragraph{\texttt{Autogen}} is a tool designed for generating
+programs. It is used in {\ff} to generate a fancy line parser as well
+as Unix \texttt{man} and \texttt{info} pages. If you do not use it for
+compilation, {\ff} will not accept any options, the only argument will
+be the {\ff} command file. \texttt{Autogen} is part of the GNU project
+and can be downloaded from its web site.
+
+\paragraph{\texttt{VTK}} stands for ``the Visualization Toolkit'', it
+is an opensource C++ library developed by \texttt{KitWare} that
+provides high level facilities to perform scientific graphics in 2D or
+3D. Its presence in {\ff} is still experimental and undocumented. To
+get this library, connect to \URL{http://www.vtk.org}.
+
+
+\subsubsection{Required packages}
+
+Only few packages are required to compile {\ff}. They are essentially
+compilers or building tools.
+
+\paragraph{\texttt{Bison}} is the GNU implementation of \texttt{yacc}
+which stands for \emph{yet another compiler compiler}. This software
+is dedicated to the construction of languages parsers. Since {\ff}
+uses two languages (one for the problem description, the other for the
+geometry) it uses such a tool to generate their compilers.  Being a
+part of the GNU project, \texttt{bison} can be downloaded from
+\URL{http://www.gnu.org}.
+
+
+\paragraph{\texttt{Automake}/\texttt{Autoconf}} are used to
+generate the \texttt{Makefile}s. They are in charge of the package
+configuration and build dependencies. Each of the packages of this
+family have to be installed and particularly \texttt{libtool}.
+
+\paragraph{An ANSI C++ compiler} is also required. {\ff} use some
+bleeding edge C++ constructions that need good compiler. Recent GNU
+GCC compilers offer very good ANSI C++ implementation. {\ff} has been
+developed using those tools. We recommend the use of \texttt{g++}
+version 3.2 to build the sources.
+
+\paragraph{\texttt{make}} is obviously needed to build {\ff}. The GNU version,
+sometimes called \texttt{gmake} is recommended as well.
+
+
+\subsubsection{Building instructions}
+
+{\ff} uses a \texttt{configure} script to detect your configuration
+and generate \texttt{Makefile}s. If you downloaded an archive, this
+script should be found in the \texttt{ff3d} directory. If it misses or
+if you used \texttt{cvs} to get the code, you have to generate
+it. This is very simple. Enter the \texttt{ff3d} directory --- all the
+following commands will be performed from this particular place. Now, type
+the command
+\begin{verbatim}
+autoreconf -i
+\end{verbatim}
+This can produce warnings saying that some files are replaced, it is
+normal. You can now call the \texttt{configure} script.
+
+
+\paragraph{The \texttt{configure}} script uses the standard
+\texttt{configure} options. To get a complete list of type
+\begin{verbatim}
+./configure --help
+\end{verbatim}
+at the shell prompt. We will now discuss the {\ff} special
+options. Note that most of \texttt{--enable-} option as an opposite
+\texttt{--disable-} option.
+\begin{description}
+\item[\texttt{--enable-debug}] is used to build a debugging
+  version which runs slower but provide. Optimized versions are
+  generated if this option is omitted.
+\item[\texttt{--enable-vtk}] allows the generation of the code with
+  \texttt{VTK} support. This option is automatically enabled if
+  \texttt{VTK} is detected --- but can still be deactivated using the
+  \texttt{--disable-vtk} option
+\item[\texttt{--enable-exec}] permits the use of the \texttt{exec}
+  instruction in {\ff} files. It is enabled by default. Since it
+  allows execution of external programs within {\ff}, it is a
+  potentially dangerous for security. This is why it can be
+  deactivated.
+\item[\texttt{--enable-real\_t}] is used to change the type of
+  variable to store reals. Default value is \texttt{double}, this can
+  be changed to \texttt{float} using
+  \texttt{--enable-real\_t=float}. Others types should be added in the
+  future.
+\end{description}
+
+The execution of the \texttt{configure} script, creates the
+\texttt{Makefile}s. Typing
+\begin{verbatim}
+make
+\end{verbatim}
+will generate the executable called \texttt{ff3d} or
+\texttt{ff3d.exe}, for the MS-Windows version, after a few\footnote{or
+  a bit more \texttt{;-)}} compilation time.
 
 \subsection{Getting pre-complied binaries}
 \label{sec:getting-binaries}
@@ -236,6 +343,13 @@ Binary files for common architectures and systems can be downloaded at
   \URL{http://www.freefem.org/ff3d/binaries.html}.
 \end{quote}
 
+If you are the happy owner of a Debian GNU/Linux\footnote{At the time
+  of writing these lines the \texttt{freefem3d} package is only
+  available in the \texttt{unstable} release.} system, you can install
+it by the simple command:
+\begin{verbatim}
+apt-get install freefem3d
+\end{verbatim}
 
 \section{\Blue{Legal conditions}}
 \subsection{Warning}
@@ -274,10 +388,11 @@ GNU project official web site:
 
 \chapter{\Red{An overview of {\ff}.}}
 
-In this section we will focus on a fairly complex example so that
-the user will learn the existence of the main possibilities of
-{\ff}. In the next sections we will use simpler examples while
-focusing on different features.
+In this chapter we will focus on a fairly complex example so that the
+user will learn the existence of the main possibilities of {\ff}. In
+the next chapters we will use simpler examples while focusing on
+different features. Finally in the last chapter more complex examples
+will be proposed.
 
 \section{\Blue{The Problem}}
 

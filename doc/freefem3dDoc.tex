@@ -1,4 +1,4 @@
-\documentclass[12pt,a4paper, twoside, draft]{book}
+\documentclass[11pt,a4paper, twoside, draft]{book}
 \usepackage{graphicx}
 %\usepackage[pdftex,colorlinks]{hyperref}
 \usepackage{color}
@@ -8,6 +8,7 @@
 \usepackage{mathenv}
 \usepackage{fancyvrb}
 \usepackage{eclbkbox}
+\usepackage[osfeqnnum]{mathpazo}
 % pour eviter les probleme dans les url ne marche pas
 \catcode`\:=12%
 
@@ -27,7 +28,7 @@
 \def\hin{\hbox{ in }}
 \def\hon{\hbox{ on }}
 \def\uu#1{\underline{\underline{#1}}}
-\def\ff{\texttt{FreeFEM3D}}
+\def\ff{\texttt{Free\-FEM\-3D}}
 \def\pov{\texttt{POV-Ray}}
 \def\medit{\texttt{Medit}}
 \def\dx{\texttt{OpenDx}}
@@ -63,13 +64,14 @@ C{\kern-.0em\lower+.4ex\hbox{$^{\text{\sl\sffamily ++}}$}}}}
 \textsc{Pironneau}} \\
   \Blue{\bf http://www.freefem.org}}
 
-\date{Version 0.1-$\mathbf{\alpha}$}
+\date{Version 1.0-pre2 (\today)}
 
 \begin{document}
 %------------
+\pagenumbering{roman}
 \maketitle \tableofcontents
 \newpage
-
+\pagenumbering{arabic}
 \input{freefem3dDocBody.tex}
 
 \end{document}
