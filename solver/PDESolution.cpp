@@ -45,3 +45,45 @@ PDESolution::PDESolution(const DegreeOfFreedomSet& d)
   pValue = new Vector<real_t>(__degreeOfFreedomSet.size());
 }
 
+
+
+
+
+/*!
+
+              Part for DG
+
+*/
+
+
+
+void DGPDESolution::
+setUserFunction (const std::vector<ReferenceCounting<DGMUserFunction> >& U)
+{
+  Vector<real_t>& v = static_cast<Vector<real_t>& >(*pValue);
+  for (size_t i=0; i<__degreeOfFreedomSet.numberOfVariables(); ++i)
+    for(size_t k=0; k<__degreeOfFreedomSet.numberOfCells(); ++k)
+    for(size_t j=0; j<__degreeOfFreedomSet.numberOfDF(i,k); j++)
+ {
+      v[__degreeOfFreedomSet(i,j,k)]=(*U[i])(k,j);
+    }
+}
+
+
+void DGPDESolution::
+getUserFunction (std::vector<ReferenceCounting<DGMUserFunction> >& U) const
+{
+  Vector<real_t>& v = static_cast<Vector<real_t>& >(*pValue);
+  for (size_t i=0; i<__degreeOfFreedomSet.numberOfVariables(); ++i)
+  for(size_t k=0; k<__degreeOfFreedomSet.numberOfCells(); ++k)
+    for(size_t j=0; j<__degreeOfFreedomSet.numberOfDF(i,k); j++)  
+
+      (*U[i])(k,j) =  v[__degreeOfFreedomSet(i,j,k)];
+}
+
+DGPDESolution::DGPDESolution(const DegreeOfFreedomDGMSet& d)
+  : __degreeOfFreedomSet(d)
+{
+  pValue = new Vector<real_t>(__degreeOfFreedomSet.size());
+}
+
