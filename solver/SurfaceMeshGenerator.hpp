@@ -47,13 +47,11 @@ private:
 
 public:
 
-  void SurfaceMeshGenerator::
-  generatesAllSufaceMeshes(const Problem& problem,
-			   BoundaryConditionSurfaceMeshAssociation& bcMeshAssociation,
-			   Mesh& M);
+  void generatesAllSufaceMeshes(const Problem& problem,
+				BoundaryConditionSurfaceMeshAssociation& bcMeshAssociation,
+				Mesh& M);
 
-  void generateSurfacicMesh(const Object& O,
-			    const Domain& Omega,
+  void generateSurfacicMesh(const Domain& Omega,
 			    SurfaceMeshOfTriangles& s_mesh,
 			    Structured3DMesh& Mesh);
 
