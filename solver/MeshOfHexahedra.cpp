@@ -82,7 +82,9 @@ MeshOfHexahedra::iterator MeshOfHexahedra::find(const double& x,
   toVisitSet.insert(h0);
   toVisitStack.push(h0);
   Hexahedron* h;
+  size_t numberOfCell = 1;
   do {
+    fferr(0) << "Visiting cell n°" << numberOfCell++ << '\n';
     // treating next cell
     h = toVisitStack.top();
 
@@ -91,12 +93,26 @@ MeshOfHexahedra::iterator MeshOfHexahedra::find(const double& x,
     visited.insert(h);
 
     const Hexahedron& H = *h;
+    
+    TinyVector<3> Hmin=H(0);
+    TinyVector<3> Hmax=H(0);
+
+    for (size_t k=1; k<H.numberOfVertices(); ++k) {
+      for (size_t l=0; l<3; ++l) {
+	Hmin[l] = std::min(Hmin[l], H(k)[l]);
+	Hmax[l] = std::max(Hmax[l], H(k)[l]);
+      }
+    }
+
+    fferr(0) << "Cell is:\n";
+    fferr(0) << '\t' << Hmin << '-' << Hmax << '\n';
+
     ConformTransformationQ1Hexahedra T(H);
 
     TinyVector<3, real_t> Xhat;
     TinyVector<6,bool> neighbours = false;
     found = false;
-    if (T.invertT(x,y,z, Xhat)) {
+    if (not(T.invertT(x,y,z, Xhat))) {
       const double epsilon=1E-5;
       bool inside = true;
       for (size_t k=0; k<3; ++k) {
@@ -106,6 +122,8 @@ MeshOfHexahedra::iterator MeshOfHexahedra::find(const double& x,
 	inside &= not(neighbours[2*k] or neighbours[2*k+1]);
       }
       found = inside;
+    } else {
+      found = true;
     }
 
     if(!found) {
@@ -127,6 +145,7 @@ MeshOfHexahedra::iterator MeshOfHexahedra::find(const double& x,
   } while (not(found) and not(toVisitStack.empty()));
 
   if (not(found)) {
+    fferr(0) << "#### Really did not found ####\n";
     h = 0;
   }
 

@@ -49,36 +49,49 @@ ConformTransformationQ1Hexahedra::invertT(const real_t& x,
 
   do {
     niter++;
+
+    //! Computing F(Xhat) - (x,y,z).
     value(Xhat,f);
+    fferr(0) << "\n\nIteration N°:" << niter << '\n';
+    fferr(0) << "Seeking (" << x << ',' << y << ',' << z << ")\n";
+    fferr(0) << "F(Xhat) = "  << f << '\n';
     f[0] -= x;
     f[1] -= y;
     f[2] -= z;
-    fferr(0) << "f[" << niter << "] = " << f << '\n';
 
     // Evaluation of the Jacobian 
     TinyMatrix<3,3,real_t> J;
     dx(Xhat,X);
     for (size_t i=0; i<3; ++i)
-      J(i,0) = X[i];
+      J(0,i) = X[i];
 
     dy(Xhat,X);
     for (size_t i=0; i<3; ++i)
-      J(i,1) = X[i];
+      J(1,i) = X[i];
 
     dz(Xhat,X);
     for (size_t i=0; i<3; ++i)
-      J(i,2) = X[i];
+      J(2,i) = X[i];
+
+    fferr(0) << "f = " << f << '\n';
+    fferr(0) << "Xhat = " << Xhat << '\n';
+    fferr(0) << "Jacobian:\n";
+    fferr(0) << J << '\n';
 
     delta = f/J;
+    fferr(0) << "delta= " << delta << '\n';
 
     Xhat -= delta;
+    fferr(0) << "\t=> new Xhat = " << Xhat << '\n';
     
-    if ((niter>maxiter)or(Norm(delta)>2)) {
-      fferr(0) << "false: " <<  Xhat << '\n';
+    if ((niter>maxiter)or(Norm(f)>10)) {
+      value(Xhat,X);
+      fferr(0) << "false: " <<  Xhat << " -> " << X << '\n';
       return false;
     }
-  } while(Norm(delta)>1E-5);
-  fferr(3) << "found " << Xhat << '\n';
+  } while(Norm(f)>1E-2);
+  value(Xhat,X);
+  fferr(0) << "#### FOUND " << Xhat << " -> " << X << '\n';
   return true;
 }
 
@@ -104,9 +117,11 @@ ConformTransformationQ1Hexahedra::quadratureVertex(const int i) const
 
   const TinyVector<3>& qVertex = IntegrationVertices[i];
 
-  fferr(3) << "looking for " << qVertex << '\n';
-
   ConformTransformationQ1Hexahedra::value(qVertex,X);
+
+  fferr(0) << "\n\n###############################\n";
+  fferr(0) << "LOOKING FOR " << qVertex << " -> " << X << '\n';
+
   return X;
 }
 
