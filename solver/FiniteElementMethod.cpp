@@ -42,6 +42,8 @@
 
 #include <Timer.hpp>
 
+#include <ErrorHandler.hpp>
+
 template <typename MeshType>
 void FiniteElementMethod::__discretize()
 {
@@ -126,9 +128,8 @@ void FiniteElementMethod::Discretize (ConstReferenceCounting<Problem> Pb)
     break;
   }
   default: {
-    fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-    fferr(0) << "this mesh type is not supported by standard FEM\n";
-    std::exit(1);
+    throw ErrorHandler(__FILE__, __LINE__,
+		       "Not usable mesh type");
   }
   }
 }
