@@ -909,6 +909,10 @@ void FunctionExpressionRead::execute()
   const std::string& filename = (*__fileName).value();
 
   std::ifstream fin(filename.c_str());
+  if (not(fin)) {
+    fferr(0) << "error: cannot open file '" << filename << "'\n";
+    std::exit(1);
+  }
 
   Structured3DMesh& M = dynamic_cast<Structured3DMesh&>(*(*__mesh).mesh());
 
@@ -921,7 +925,8 @@ void FunctionExpressionRead::execute()
     fin >> (*v)[i];
   }
   if (fin.bad()) {
-    fferr(2) << "Cannot read all datas in file " << filename <<'\n';
+    fferr(0) << "Cannot read all datas in file '" << filename << "'\n'";
+    std::exit(1);
   }
   __femFunction = new FunctionExpressionFEM(__mesh);
   (*__femFunction).setValue(v);

@@ -230,8 +230,8 @@ void MeshExpressionRead::execute()
   std::string filename = (*__filename).value();
 
   std::ifstream is(filename.c_str());
-  if (is.bad()) {
-    fferr(0) << "\ncannot open file \"" << filename << '\"';
+  if (not(is)) {
+    fferr(0) << "error: cannot open file '" << filename << "'\n";
     std::exit(1);
   }
   MeshReader M(is, filename);

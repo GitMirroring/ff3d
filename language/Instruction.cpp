@@ -105,7 +105,7 @@ void InstructionSaveMesh::execute()
     msh += ".dx";
     std::ofstream fmsh(msh.c_str());
     if (not(fmsh)) {
-      fferr(0) << "Cannot open file '" << msh << "'\n";
+      fferr(0) << "error: cannot open file '" << msh << "'\n";
       std::exit(1);
     }
 
@@ -120,7 +120,7 @@ void InstructionSaveMesh::execute()
     
     std::ofstream fmsh(msh.c_str());
     if (not(fmsh)) {
-      fferr(0) << "Cannot open file '" << msh << "'\n";
+      fferr(0) << "error: cannot open file '" << msh << "'\n";
       std::exit(1);
     }
 
@@ -178,7 +178,7 @@ void InstructionSaveFunction::execute()
   case (FileDescriptor::dataExplorer): {
     std::ofstream fout((*__fileName).value());
     if (fout.bad()) {
-      fferr(0) << "Cannot open file " << (*__fileName).value() << '\n';
+      fferr(0) << "error: cannot open file '" << (*__fileName).value() << "'\n";
       std::exit(1);
     }
 
@@ -194,7 +194,7 @@ void InstructionSaveFunction::execute()
     sol += ".bb";
     std::ofstream fsol(sol.c_str());
     if (not(fsol)) {
-      fferr(0) << "Cannot open file '" << sol << "'\n";
+      fferr(0) << "error: cannot open file '" << sol << "'\n";
       std::exit(1);
     }
 
@@ -308,7 +308,7 @@ void InstructionSaveField::execute()
     sol += ".bb";
     std::ofstream fsol(sol.c_str());
     if (not(fsol)) {
-      fferr(0) << "Cannot open file '" << sol << "'\n";
+      fferr(0) << "error: cannot open file '" << sol << "'\n";
       std::exit(1);
     }
 

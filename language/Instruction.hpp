@@ -45,6 +45,8 @@ public:
 
     declaration,
     affectation,
+    increment,
+    decrement,
     evaluation,
 
     output,
@@ -600,6 +602,72 @@ public:
   }
 
   ~InstructionAffectation()
+  {
+    ;
+  }
+};
+
+class InstructionRealExpressionIncrement
+  : public Instruction
+{
+private:
+  ReferenceCounting<RealVariable> __variable;
+
+public:
+  void execute()
+  {
+    real_t r = (*(*__variable).expression()).realValue();
+    (*__variable) = new RealExpressionValue(r+1);
+  }
+
+  InstructionRealExpressionIncrement(ReferenceCounting<RealVariable> v)
+    : Instruction(Instruction::increment),
+      __variable(v)
+  {
+    ;
+  }
+
+  InstructionRealExpressionIncrement(const InstructionRealExpressionIncrement& I)
+    : Instruction(I),
+      __variable(I.__variable)
+  {
+    ;
+  }
+
+  ~InstructionRealExpressionIncrement()
+  {
+    ;
+  }
+};
+
+class InstructionRealExpressionDecrement
+  : public Instruction
+{
+private:
+  ReferenceCounting<RealVariable> __variable;
+
+public:
+  void execute()
+  {
+    real_t r = (*(*__variable).expression()).realValue();
+    (*__variable) = new RealExpressionValue(r-1);
+  }
+
+  InstructionRealExpressionDecrement(ReferenceCounting<RealVariable> v)
+    : Instruction(Instruction::decrement),
+      __variable(v)
+  {
+    ;
+  }
+
+  InstructionRealExpressionDecrement(const InstructionRealExpressionDecrement& I)
+    : Instruction(I),
+      __variable(I.__variable)
+  {
+    ;
+  }
+
+  ~InstructionRealExpressionDecrement()
   {
     ;
   }

@@ -576,6 +576,22 @@ affectation:
 {
   $$ = new InstructionAffectation<RealExpression, RealVariable>($1,$3);
 }
+| VARREALID INCR
+{
+  $$ = new InstructionRealExpressionIncrement($1);
+}
+| INCR VARREALID
+{
+  $$ = new InstructionRealExpressionIncrement($2);
+}
+| VARREALID DECR
+{
+  $$ = new InstructionRealExpressionDecrement($1);
+}
+| DECR VARREALID
+{
+  $$ = new InstructionRealExpressionDecrement($2);
+}
 | VARVECTID '=' vector3exp
 {
   $$ = new InstructionAffectation<Vector3Expression, Vector3Variable>($1,$3);
@@ -1933,6 +1949,22 @@ realexp:
 | '-' realexp  %prec NEG
 {
   $$ = new RealExpressionUnaryOperator<unaryMinus>($2);
+}
+| INCR VARREALID
+{
+  $$ = new RealExpressionPreIncrement(new RealExpressionVariable($2));
+}
+| VARREALID INCR
+{
+  $$ = new RealExpressionPostIncrement(new RealExpressionVariable($1));
+}
+| DECR VARREALID
+{
+  $$ = new RealExpressionPreDecrement(new RealExpressionVariable($2));
+}
+| VARREALID DECR
+{
+  $$ = new RealExpressionPostDecrement(new RealExpressionVariable($1));
 }
 | ABS  '(' realexp ')'
 {

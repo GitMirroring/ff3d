@@ -143,6 +143,11 @@ private:
   ReferenceCounting<RealExpression> __expression;
 
 public:
+  friend class RealExpressionPreIncrement;
+  friend class RealExpressionPostIncrement;
+  friend class RealExpressionPreDecrement;
+  friend class RealExpressionPostDecrement;
+
   ReferenceCounting<RealExpression> value();
 
   void execute();
@@ -229,6 +234,157 @@ public:
   ~RealExpressionMax();
 };
 
+class RealExpressionPreIncrement
+  : public RealExpression
+{
+private:
+  ReferenceCounting<RealExpressionVariable> __variable;
+
+public:
+  ReferenceCounting<RealExpression> value()
+  {
+    return this;
+  }
+
+  void execute()
+  {
+    (*__variable).execute();
+    __realValue = (*__variable).realValue()+1;
+    (*(*__variable).__realVariable) = new RealExpressionValue(__realValue);
+  }
+
+  RealExpressionPreIncrement(ReferenceCounting<RealExpressionVariable> v)
+    : __variable(v)
+  {
+    ;
+  }
+
+  RealExpressionPreIncrement(const RealExpressionPreIncrement& r)
+    : RealExpression(r),
+      __variable(r.__variable)
+  {
+    ;
+  }
+
+  ~RealExpressionPreIncrement()
+  {
+    ;
+  }
+};
+
+class RealExpressionPostIncrement
+  : public RealExpression
+{
+private:
+  ReferenceCounting<RealExpressionVariable> __variable;
+
+public:
+  ReferenceCounting<RealExpression> value()
+  {
+    return this;
+  }
+
+  void execute()
+  {
+    (*__variable).execute();
+    __realValue = (*__variable).realValue();
+    (*(*__variable).__realVariable) = new RealExpressionValue(__realValue+1);
+  }
+
+  RealExpressionPostIncrement(ReferenceCounting<RealExpressionVariable> v)
+    : __variable(v)
+  {
+    ;
+  }
+
+  RealExpressionPostIncrement(const RealExpressionPostIncrement& r)
+    : RealExpression(r),
+      __variable(r.__variable)
+  {
+    ;
+  }
+
+  ~RealExpressionPostIncrement()
+  {
+    ;
+  }
+};
+
+class RealExpressionPreDecrement
+  : public RealExpression
+{
+private:
+  ReferenceCounting<RealExpressionVariable> __variable;
+
+public:
+  ReferenceCounting<RealExpression> value()
+  {
+    return this;
+  }
+
+  void execute()
+  {
+    (*__variable).execute();
+    __realValue = (*__variable).realValue()-1;
+    (*(*__variable).__realVariable) = new RealExpressionValue(__realValue);
+  }
+
+  RealExpressionPreDecrement(ReferenceCounting<RealExpressionVariable> v)
+    : __variable(v)
+  {
+    ;
+  }
+
+  RealExpressionPreDecrement(const RealExpressionPreDecrement& r)
+    : RealExpression(r),
+      __variable(r.__variable)
+  {
+    ;
+  }
+
+  ~RealExpressionPreDecrement()
+  {
+    ;
+  }
+};
+
+class RealExpressionPostDecrement
+  : public RealExpression
+{
+private:
+  ReferenceCounting<RealExpressionVariable> __variable;
+
+public:
+  ReferenceCounting<RealExpression> value()
+  {
+    return this;
+  }
+
+  void execute()
+  {
+    (*__variable).execute();
+    __realValue = (*__variable).realValue();
+    (*(*__variable).__realVariable) = new RealExpressionValue(__realValue-1);
+  }
+
+  RealExpressionPostDecrement(ReferenceCounting<RealExpressionVariable> v)
+    : __variable(v)
+  {
+    ;
+  }
+
+  RealExpressionPostDecrement(const RealExpressionPostDecrement& r)
+    : RealExpression(r),
+      __variable(r.__variable)
+  {
+    ;
+  }
+
+  ~RealExpressionPostDecrement()
+  {
+    ;
+  }
+};
 
 template <real_t (*F)(const real_t x)>
 class RealExpressionUnaryOperator

@@ -32,7 +32,9 @@ StreamCenter::StreamCenter()
     __out(&std::cout),
     __err(&std::cerr)
 {
-  ;
+  if (not(*__log)) {
+    fferr(0) << "warning: cannot open 'ff3d.log'\n" ;
+  }
 }
 
 
