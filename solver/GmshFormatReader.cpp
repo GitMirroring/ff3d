@@ -89,8 +89,12 @@ void
 GmshFormatReader::__proceedData()
 {
   TinyVector<15,int> elementNumber = 0;
+  std::vector<std::set<size_t> > elementReferences(15);
+
   for (size_t i=0; i<__elementType.size(); ++i) {
-    elementNumber[__elementType[i]]++;
+    const int elementType = __elementType[i];
+    elementNumber[elementType]++;
+    elementReferences[elementType].insert(__references[i]);
   }
 
   for (size_t i=0; i<elementNumber.size(); ++i) {
@@ -101,6 +105,14 @@ GmshFormatReader::__proceedData()
       if (not(__supportedPrimitives[i])) {
 	ffout(3) << " [IGNORED]";
       } else {
+	ffout(3) << " references: ";
+	for(std::set<size_t>::const_iterator iref
+	      = elementReferences[i].begin();
+	    iref != elementReferences[i].end(); ++iref) {
+	  if (iref != elementReferences[i].begin()) ffout(3) << ',';
+	  ffout(3) << *iref;
+	}
+
 	switch (i) {
 	  // Supported entities
 	case 1: { // triangles
