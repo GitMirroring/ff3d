@@ -628,6 +628,9 @@ declareSolve:
 
 otherinst:
 DG ';'
+{
+  $$ = new InstructionDiscontinuousGalerkin;
+}
 | ostreamexp ofluxexplist ';'
 {
   $$ = new InstructionOutput($1,$2);

@@ -42,6 +42,7 @@
 
 #include <VTKDriver.hpp>
 
+#include <DiscontinuousGalerkinMethod.hpp>
 
 void InstructionExec::execute()
 {
@@ -426,3 +427,9 @@ InstructionUsingScene::~InstructionUsingScene()
   ;
 }
 
+void
+InstructionDiscontinuousGalerkin::
+execute()
+{
+  DiscontinuousGalerkinMethod d;
+}

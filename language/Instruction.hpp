@@ -54,7 +54,9 @@ public:
     exec,
     plot,
     save,
-    none
+    none,
+
+    discontinuousGalerkin
   };
 
 private:
@@ -771,7 +773,6 @@ public:
   }
 };
 
-
 class InstructionUsingScene
   : public Instruction
 {
@@ -786,6 +787,25 @@ public:
   InstructionUsingScene(const InstructionUsingScene& I);
 
   ~InstructionUsingScene();
+};
+
+class InstructionDiscontinuousGalerkin
+  : public Instruction
+{
+public:
+#warning THIS CLASS IS TEMPORARY
+  void execute();
+
+  InstructionDiscontinuousGalerkin()
+    : Instruction(Instruction::discontinuousGalerkin)
+  {
+    ;
+  }
+
+  ~InstructionDiscontinuousGalerkin()
+  {
+    ;
+  }
 };
 
 class InstructionExit

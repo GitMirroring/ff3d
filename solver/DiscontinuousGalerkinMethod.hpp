@@ -46,6 +46,6 @@ public:
   {
     ;
   }
-}
+};
 
 #endif // DISCONTINUOUS_GALERKIN_METHOD_HPP
