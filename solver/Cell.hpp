@@ -53,18 +53,26 @@ protected:
   //! Pointers on vertices of the cell
   Vertex** __vertices;
 
+  //! indicates if the cell is to be taken into accounts for computations
+  bool __isFictitious;
+
 public:
-  //! Returns the value of the volume. (read only)
-  inline const real_t volume() const
+
+  /** 
+   * Read-only access to the volume of the cell
+   * 
+   * @return the volume
+   */
+  inline const real_t& volume() const
   {
     return __volume;
   }
 
   /** 
-   * Replaces
+   * Replaces a vertex by another
    * 
-   * @param v0 
-   * @param v1 
+   * @param v0 the vertex to replace
+   * @param v1 the new vertex
    */
   inline void replace(Vertex* v0, Vertex* v1)
   {
@@ -79,38 +87,93 @@ public:
     std::exit(1);
   }
 
-  //! Number of Vertices.
-  virtual const size_t numberOfVertices() const = 0;
+  /** 
+   * Read-only access to the fictitious state of the cell
+   * 
+   * @return true if the cell is fictitious
+   */
+  const bool& isFictitious() const
+  {
+    return __isFictitious;
+  }
 
-  //! Number of Vertices.
-  virtual const Cell::Type type() const = 0;
+  /** 
+   * Access to the fictitious state of the cell
+   * 
+   * @return the fictitious state
+   */
+  bool& isFictitious()
+  {
+    return __isFictitious;
+  }
 
-  //! Read-only access to the reference of the Cell.
+  /** 
+   * Read-only ccess to the number of vertices
+   * 
+   * @return the number of vertices
+   */
+  virtual size_t numberOfVertices() const = 0;
+
+  /** 
+   * Access to the type of the cell
+   * 
+   * @return the cell type
+   */
+  virtual Cell::Type type() const = 0;
+
+  /** 
+   * Read-only access to the reference of the Cell.
+   * 
+   * @return a const reference to the reference
+   */
   inline const size_t& reference() const
   {
     return __reference;
   }
 
-  //! Access to the reference of the Cell.
+  /** 
+   *  Access to the reference of the Cell.
+   * 
+   * @return a reference to the reference
+   */
   inline size_t& reference()
   {
     return __reference;
   }
 
-  //! Access to the ith Vertex of the Cell.
+  /** 
+   * Access to the ith Vertex of the Cell.
+   * 
+   * @param the local number of the vertex
+   * 
+   * @return a reference to a the vertex
+   */
   inline Vertex& operator () (const size_t& i)
   {
     assert (i<numberOfVertices());
     return *__vertices[i];
   }
 
-  //! Read-only access to the ith Vertex of the Cell.
+  /** 
+   * Read-only access to the ith Vertex of the Cell.
+   * 
+   * @param the local number of the vertex
+   * 
+   * @return a const reference to a the vertex
+   */
   inline const Vertex& operator () (const size_t& i) const
   {
     assert (i<numberOfVertices());
     return *(__vertices[i]);
   }
 
+  /** 
+   * Sets the cell to a given one
+   * 
+   * @param C the given cell
+   * 
+   * @return the modified cell
+   */
   const Cell& operator=(const Cell& C)
   {
     __reference = C.__reference;
@@ -122,35 +185,55 @@ public:
     return *this;
   }
 
-  //! Default Constructor
-  Cell(const size_t& nbV)
+  /** 
+   * Constructs a cell with a given number of vertices
+   * 
+   * @param numberOfVertices the number of vertices
+   */
+  Cell(const size_t& numberOfVertices)
     : __reference(0),
-      __volume(0)
+      __volume(0),
+      __isFictitious(false)
   {
-    assert(nbV > 0);
-    __vertices = new Vertex*[nbV];
+    assert(numberOfVertices > 0);
+    __vertices = new Vertex*[numberOfVertices];
   }
 
-  //! Default Constructor
-  Cell(const size_t& nbV, const size_t& reference)
+  /** 
+   * Constructs a cell with a given number of vertices and a given
+   * reference
+   * 
+   * @param numberOfVertices the number of vertices
+   * @param reference the given reference
+   */
+  Cell(const size_t& numberOfVertices, const size_t& reference)
     : __reference(reference),
-      __volume(0)
+      __volume(0),
+      __isFictitious(false)
   {
-    assert(nbV > 0);
-    __vertices = new Vertex*[nbV];
+    assert(numberOfVertices > 0);
+    __vertices = new Vertex*[numberOfVertices];
   }
 
-  //! Copy constructor.
+  /** 
+   * Copies a given cell
+   * 
+   * @param C the given cell
+   */
   Cell(const Cell& C)
     : __reference(C.__reference),
-      __volume(C.__volume)
+      __volume(C.__volume),
+      __isFictitious(C.__isFictitious)
   {
     __vertices = new Vertex*[C.numberOfVertices()];
     for (size_t i=0; i<C.numberOfVertices(); ++i)
       __vertices[i] = C.__vertices[i];
   }
 
-  //! Destructor.
+  /** 
+   * The destructor
+   * 
+   */
   virtual ~Cell()
   {
     delete [] __vertices;
