@@ -64,7 +64,7 @@ public:
   }
 
   //! Finds the number of an element of the vector.
-  inline const size_t number(T const& e) const
+  inline size_t number(T const& e) const
   {
     assert ((&e >= element)&&(static_cast<size_t>(&e-element) < s));
     return (&e-element);
@@ -166,7 +166,7 @@ public:
     \c operator* overloading. Returns \a t * \a this.
     \warning a temporary is created!
    */
-  inline const Vector<T> operator*(const T& t) const
+  inline Vector<T> operator*(const T& t) const
   {
     Vector<T> prod(*this);
     TermToTermProduct<T> tttp;
@@ -180,7 +180,7 @@ public:
     \c operator* overloading (friend version). Returns \a t * \a this.
     \warning a temporary is created!
    */
-  friend const Vector<T> operator*(const T& t, const Vector<T>& V)
+  friend Vector<T> operator*(const T& t, const Vector<T>& V)
   {
     Vector<T> sum(V.s);
     TermToTermProduct<T> tttp;
@@ -204,7 +204,7 @@ public:
     \c operator+ overloading. Computes sum with \a V.
     \warning a temporary is created!
   */
-  inline const Vector<T> operator+(const Vector<T>& V) const
+  inline Vector<T> operator+(const Vector<T>& V) const
   {
     assert(s==V.s);
     Vector<T> W(s);
@@ -217,7 +217,7 @@ public:
     \c operator- overloading. Computes difference with \a V.
     \warning a temporary is created!
   */
-  inline const Vector<T> operator-(const Vector<T>& V) const
+  inline Vector<T> operator-(const Vector<T>& V) const
   {
     assert(s==V.s);
     Vector<T> W(s);
@@ -255,7 +255,7 @@ public:
   }
  
   //! \c operator* overloading. Scalar product.
-  inline const real_t operator*(const Vector<T>& V) const
+  inline real_t operator*(const Vector<T>& V) const
   {
     assert(s==V.s);
     real_t t = 0;
@@ -270,7 +270,7 @@ public:
     \warning only works if the template type \a T allows scalar product.
     \todo Name might be change?
   */
-  inline friend const real_t Norm(const Vector<T>& v)
+  inline friend real_t Norm(const Vector<T>& v)
   {
     return sqrt(v*v);
   }
