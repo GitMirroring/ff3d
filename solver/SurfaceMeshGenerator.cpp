@@ -3190,6 +3190,7 @@ generateSurfacicMesh(const Object& O,
   size_t nb=nobjectToTreat;
   if(nb==0) {
     nb=1;
+      
     ReferenceCounting<SurfaceMeshGenerator::Internals::ObjectToTreat > pObject
       = new SurfaceMeshGenerator::Internals::ObjectToTreat(scene.object(0));
     (*__internals).listOfObjectToTreat.push_back(pObject);
@@ -3254,6 +3255,8 @@ generateSurfacicMesh(const Object& O,
   }
   //end intersection mesh
 
+  if(num==0)
+      num=1;
   SurfaceMeshGenerator::Internals::ObjectToTreat& O0=(*(*__internals).listOfObjectToTreat2[num-1]);
   //construction of list vertices
   (*__internals).__constructionVerticesList(O0);
