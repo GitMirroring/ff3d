@@ -174,7 +174,7 @@ void SolverExpressionSolveFDM::execute()
 
   sd.run();
 
-  ffout(2) << "solveur finished\n";
+  ffout(2) << "solver finished\n";
 
   u.getUserFunction(UL);
 
@@ -324,7 +324,7 @@ void SolverExpressionSolveFEM::execute()
 
   sd.run();
 
-  ffout(2) << "solveur finished\n";
+  ffout(2) << "solver finished\n";
 
   u.getUserFunction(UL);
 

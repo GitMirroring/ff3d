@@ -27,7 +27,7 @@ vector n = (20,20,20);
 vector a = (-3,-2,-2);
 vector b = (3,2,2);
 
-scene S = pov("test.pov");
+scene S = pov("hydrostatic.pov");
 mesh M = structured(n,a,b);
 domain O = domain(S,outside(<1,0,0>));
 

@@ -28,9 +28,13 @@ Run('','potential-fluid-flow.ff');
 
 # Compares the resulting output with a reference
 
-# alh - 22/9/03 - potential-fluid-flow-ref.bb does not exist yet
-# because the above program only gives u = zero as a result!
-
-VectorCheck('potential-fluid-flow-phi.bb','potential-fluid-flow-ref.bb',1e-6);
+VectorCheck('potential-fluid-flow-u.bb',
+	    'potential-fluid-flow-u-ref.bb',1e-6);
+VectorCheck('potential-fluid-flow-v.bb',
+	    'potential-fluid-flow-v-ref.bb',1e-6);
+VectorCheck('potential-fluid-flow-w.bb',
+	    'potential-fluid-flow-w-ref.bb',1e-6);
+VectorCheck('potential-fluid-flow-phi.bb',
+	    'potential-fluid-flow-phi-ref.bb',1e-6);
 
 Report();

@@ -55,9 +55,7 @@ sub Run{
 
     # Where to find the executable
     # Default value
-    $ff3d = 'ff3d';
-    # Inside the automake procedure
-    $ff3d = "$ENV{top_srcdir}/ff3d" if defined $ENV{top_srcdir};
+    $ff3d = '../ff3d';
     # User-defined environment
     $ff3d = $ENV{FF3DTEST} if defined $ENV{FF3DTEST};
 
@@ -138,7 +136,14 @@ sub NumCheck{
 # Final report, after all checks have been done on one ff3d run.
 
 sub Report{
-    die "*** $errors error(s)" if $errors > 0;
+    open STATS,">> STATS";
+    my $now = localtime;
+    print STATS "$errors error(s)";
+    close STATS;
+
+    if($errors > 0){
+	die "*** $errors error(s)";
+    }
 }
 
 # Builds the given povray scene, read it in ff3d and checks wether the
@@ -368,5 +373,14 @@ sub VectorCheck{
     my @vec2 = ReadMEdit($file2);
     BoundCheck($file1 ." / ".$file2." = ",L2Diff(\@vec1,\@vec2),0,$prec);
 }
+
+# Immediatly puts a trace of the current script name in the STATS
+# file, in case this script will crash (with "die") before its natural
+# end, without producing any readable output in STATS.
+
+open STATS,">> STATS";
+my $now = localtime;
+print STATS "\n",$now," ",$0," : ";
+close STATS;
 
 1;

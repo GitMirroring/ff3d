@@ -28,3 +28,5 @@ require 'check.ph';
 
 # Checks for ff3d's presence
 die "ff3d executable not found" unless -x "../ff3d";
+
+Report();

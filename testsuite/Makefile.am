@@ -70,7 +70,7 @@ TESTS=\
 	hydrostatic.pl \
 	potential-fluid-flow.pl \
 	stokes.pl \
-	navier-stockes.pl \
+	navier-stokes.pl \
 	elasticity.pl \
 	natural-convection.pl
 

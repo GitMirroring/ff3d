@@ -22,8 +22,6 @@
 // cavity.
 
 cylinder{
-    <-2,0,0>,<2,0,0>,1
-	pigment {
-	    color rgb <1,0,0>
-	    }
+	<-2,0,0>,<2,0,0>,1
+	pigment {color rgb <1,0,0>}
 }

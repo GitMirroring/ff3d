@@ -2650,7 +2650,7 @@ __createSurface(Structured3DMesh& SMesh,
 	     << "meshing object " << S << " a problem occured ...\n"
 	     << "Check that:\n"
 	     << "- the object is not to small compare to the background mesh\n"
-	     << "- the object intersectes the background mesh\n\n";
+	     << "- the object intersects the background mesh\n\n";
     std::exit(1);
   }
 
@@ -2700,7 +2700,7 @@ __createSurface(Structured3DMesh& SMesh,
 	  }
 	}
 
-	if (intersected) { // Means that the hexahedron intersectes the object.
+	if (intersected) { // Means that the hexahedron intersects the object.
 	  int sens = (icell+jcell+kcell)%2;
 	  ReferenceCounting<std::vector<Edge> > pAddedEdges;
 	  pAddedEdges = new std::vector<Edge>(6);

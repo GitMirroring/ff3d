@@ -26,7 +26,10 @@ require 'check.ph';
 
 Run('','stokes.ff');
 
-# Compares the resulting output with a reference
-VectorCheck('test.bb','stokes.bb',1e-6);
+# Compares the resulting output with a reference.
+VectorCheck('stokes-u.bb','stokes-u-ref.bb',1e-6);
+VectorCheck('stokes-v.bb','stokes-v-ref.bb',1e-6);
+VectorCheck('stokes-w.bb','stokes-w-ref.bb',1e-6);
+VectorCheck('stokes-p.bb','stokes-p-ref.bb',1e-6);
 
 Report();

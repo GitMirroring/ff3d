@@ -68,7 +68,7 @@ for($x = $Nmin;$x <= $Nmax;$x+=$Ninc){
 		. << 'EOF';
 mesh M = structured(n,a,b);
 scene S = pov("test.pov");
-domain O = domain(S,outside(<1,0,0>));
+domain O = domain(S,inside(<1,0,0>));
 
 solve(u) in O by M{
 
