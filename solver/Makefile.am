@@ -28,7 +28,7 @@ SurfaceMeshOfQuadrangles.hpp SurfaceMeshOfTriangles.hpp Tetrahedron.hpp Tetrahed
 Triangle.hpp UserFunction.hpp VariationalBilinearBorderOperator.hpp VariationalBilinearOperator.hpp \
 VariationalBorderOperator.hpp VariationalBorderOperatorAlphaUV.hpp VariationalBorderOperatorFV.hpp VariationalLinearBorderOperator.hpp \
 VariationalLinearOperator.hpp VariationalOperator.hpp VariationalOperatorAlphaDxUDxV.hpp VariationalOperatorAlphaUV.hpp \
-VariationalOperatorFV.hpp VariationalOperatorFdxGV.hpp VariationalOperatorFgradGgradV.hpp VariationalOperatorMuGradUGradV.hpp \
+VariationalOperatorFV.hpp VariationalOperatorFdxGV.hpp VariationalOperatorMuGradUGradV.hpp \
 VariationalOperatorNuDxUV.hpp VariationalOperatorNuUdxV.hpp VariationalProblem.hpp VectorialPDEOperator.hpp \
 Vertex.hpp VerticesSet.hpp connected_triangle.hpp triangulation.hpp 
 
