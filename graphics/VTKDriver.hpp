@@ -71,8 +71,7 @@ public:
   void plot(const Mesh& mesh,
 	    ReferenceCounting<UserFunction> u = 0)
   {
-    fferr(0)
-      << "Warning: cannot call this function, your version does not support VTK!\n";
+    fferr(0) << "Warning: cannot call 'plot' function, GUI was not compiled!\n";
   }
 #endif // HAVE_LIBVTK
 
