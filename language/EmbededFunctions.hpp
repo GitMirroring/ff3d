@@ -353,6 +353,9 @@ std::ostream& functionName(std::ostream& os)
 }
 
 template<>
+std::ostream& functionName<std::log>(std::ostream& os);
+
+template<>
 std::ostream& functionName<std::sin>(std::ostream& os);
 
 template<>
