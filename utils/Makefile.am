@@ -6,7 +6,7 @@ noinst_HEADERS	= AutoPointer.hpp DoubleParameter.hpp EnumParameter.hpp GetParame
 IdentifierSet.hpp IntegerParameter.hpp LabeledEnum.hpp Octree.hpp \
 Parameter.hpp ParameterCenter.hpp ParametrizableObject.hpp ReferenceCounting.hpp \
 StaticBase.hpp StaticCenter.hpp StreamCenter.hpp StringEquality.hpp \
-StringParameter.hpp Thread.hpp Timer.hpp Types.hpp \
+StringParameter.hpp Thread.hpp Timer.hpp Types.hpp Stringify.hpp \
 ZoneCopy.hpp 
 
 noinst_LIBRARIES = libffutils.a

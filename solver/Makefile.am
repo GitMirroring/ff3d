@@ -62,6 +62,7 @@ noinst_HEADERS	= \
 	MeshOfHexahedra.hpp \
 	MeshOfTetrahedra.hpp \
 	MeshReader.hpp \
+	MeshFormatReader.hpp \
 	MeshSimplifier.hpp \
 	MeshTetrahedrizor.hpp \
 	MeshWriter.hpp \
@@ -160,6 +161,7 @@ libffsolve_a_SOURCES = \
 	MeshDomainTetrahedrizor.cpp \
 	MeshWriter.cpp \
 	MeshReader.cpp \
+	MeshFormatReader.cpp \
 	MeshSimplifier.cpp \
 	MeshTetrahedrizor.cpp \
 	SurfaceMeshGenerator.cpp \

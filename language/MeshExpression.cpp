@@ -40,6 +40,7 @@
 #include <MeshTetrahedrizor.hpp>
 #include <MeshSimplifier.hpp>
 #include <MeshReader.hpp>
+#include <MeshFormatReader.hpp>
 #include <MeshExtractor.hpp>
 
 #include <SurfaceMeshGenerator.hpp>
@@ -221,7 +222,7 @@ MeshExpressionVariable::~MeshExpressionVariable()
 std::ostream&
 MeshExpressionRead::put(std::ostream& os) const
 {
-  os << "read(medit," << (*__filename).value() << ')';
+  os << "read(" << (*__fileDescriptor).toString() << ',' << (*__filename).value() << ')';
   return os;
 }
 
@@ -231,8 +232,18 @@ void MeshExpressionRead::execute()
   const std::string filename = (*__filename).value();
 
   try {
-    MeshReader M(filename);
-    __mesh = M.mesh();
+    ReferenceCounting<MeshReader> M;
+    // pas encore de support pour les modes binaire/ascii
+    
+    switch ((*__fileDescriptor).format()) {
+    case FileDescriptor::medit:
+      M = new MeshFormatReader(filename);
+      break;
+    default:
+      throw MeshReader::Error("no support for reading '"+(*__fileDescriptor).toString()+"' format");
+      break;
+    }
+    __mesh = (*M).mesh();
   } catch (MeshReader::Error & e) {
     fferr(0) << "error: " << e.message() << "\n";
     std::exit(1);

@@ -21,190 +21,27 @@
 #define MESHREADER_HPP
 
 #include <MeshGenerator.hpp>
-#include <istream>
 #include <string>
-#include <sstream>
 
 #include <ReferenceCounting.hpp>
-
-#include <VerticesSet.hpp>
-
-#include <Vector.hpp>
-#include <Vertex.hpp>
-
-#include <Hexahedron.hpp>
-#include <Tetrahedron.hpp>
-#include <Triangle.hpp>
-
-#include <set>
 
 #include <cstdio>
 
 /**
  * @file   MeshReader.hpp
- * @author Stéphane Del Pino
- * @date   Sun Dec 15 17:45:02 2002
+ * @author Pascal Havé
+ * @date   Sun Nov 28 15 17:32:00 2004
  * 
- * @brief  Reads mesh from file in the 'mesh' format
+ * @brief  Main class for all *FormatReader
  * 
  */
 
 class MeshReader
   : public MeshGenerator
 {
-private:
-  struct VertexError {};
-
+protected:
   FILE * __ifh;                 /**< File handle of open file */
   std::string __fileName;	/**< The file name if appropriate */
-
-  /**
-   * List of vertices.
-   * 
-   */
-  ReferenceCounting<VerticesSet> __vertices;
-
-  /**
-   * List of hexahedra.
-   * 
-   */
-  ReferenceCounting<Vector<Hexahedron> > __hexahedra;
-
-  /**
-   * List of quadrilaterals
-   * 
-   */
-  ReferenceCounting<Vector<Quadrangle> > __quadrilaterals;
-
-  /**
-   * List of tetrahedra.
-   * 
-   */
-  ReferenceCounting<Vector<Tetrahedron> > __tetrahedra;
-
-  /**
-   * List of triangles.
-   * 
-   */
-  ReferenceCounting<Vector<Triangle> > __triangles;
-
-  /**
-   * List of allowed keyword in mesh file
-   * 
-   */
-  enum KeywordType {
-    EndOfFile,
-    Unknown,
-    MeshVersionFormatted,
-    MeshDimension,
-    Vertices,
-    Triangles,
-    Quadrilaterals,
-    Tetrahedra,
-    Hexahedra,
-    Normals,
-    Tangents,
-    Corners,
-    Edges,
-    Ridges
-  };
-
-  /**
-   * List of known keywords
-   * 
-   */
-  typedef std::map<std::string, int> KeywordList;
-
-  KeywordList __keywordList;	/**< The keyword list */
-
-  /**
-   * Type for keyword
-   * 
-   */
-  typedef std::pair<std::string, int> Keyword;
-
-  /** 
-   * Skips next comments if exists
-   * 
-   */
-  void __skipComments();
-
-  /** 
-   * Reads the next keyword and returns its token
-   * 
-   * @return KeywordToken
-   */
-  MeshReader::Keyword __nextKeyword();
-
-  /** 
-   * Checks if a number is a valid vertex number
-   * 
-   * @param i a vertex number
-   */
-  inline void __checkVertex(const size_t& i);
-
-  /** 
-   * Gets a vertex number
-   * 
-   * @return next integer
-   */
-  inline size_t __getVertexNumber();
-
-  /** 
-   * Tries to read next integer (unsigned)
-   * 
-   * @return next integer
-   */
-  inline size_t __getInteger();
-
-  /** 
-   * Tries to read next real
-   * 
-   * @return next real
-   */
-  inline real_t __getReal();
-
-  /** 
-   * get list of vertices
-   * 
-   */
-  void __getVertices();
-
-  /**
-   * Read list of vertices
-   * 
-   */
-  void __readVertices();
-
-  /**
-   * Read list of hexahedra
-   * 
-   */
-  void __readHexahedra();
-
-  /**
-   * Read list of quadrilaterals
-   * 
-   */
-  void __readQuadrilaterals();
-
-  /**
-   * Read list of tetrahedra
-   * 
-   */
-  void __readTetrahedra();
-
-  /**
-   * Read list of triangles
-   * 
-   */
-  void __readTriangles();
-
-  /**
-   * Read list of vertices
-   * 
-   */
-  void __readElements();
 
   /** 
    * Copy constructor is forbidden
@@ -216,14 +53,6 @@ private:
     ;
   }
 
-  /** 
-   * Common interface for writing references
-   * 
-   * @param references the set of computed references
-   * @param objectName the type of refernces
-   */
-  void __writeReferences(const std::set<size_t>& references,
-			 std::string objectName);
 public:
 
   class Error { 
@@ -248,8 +77,7 @@ public:
   /** 
    * Constructor
    * 
-   * @param is the input stream
-   * @param s  the string containing the filename
+   * @param s the filename
    */
   MeshReader(const std::string & s);
 
@@ -257,10 +85,7 @@ public:
    * Destructor
    * 
    */
-  ~MeshReader()
-  {
-    ;
-  }
+  ~MeshReader();
 };
 
 #endif // MESHREADER_HPP

@@ -150,6 +150,7 @@ void FFLexer::define(Lexer::KeyWordList& kw)
   kw["exec"] = EXEC;
 
   kw["pov"] = POV;
+  kw["msh"]  = FILEFORMAT;
   kw["medit"]  = FILEFORMAT;
   kw["opendx"] = FILEFORMAT;
   kw["system"] = SYSTEM;
@@ -234,6 +235,11 @@ int FFLexer::isKeyword(const std::string& word)
     }
     case FILEFORMAT: {
       fflval.formatType = FileDescriptor::formatType(word.c_str());
+#warning "'medit' will be depreciated and may be replaced by 'mesh'"
+//       if (fflval.formatType == FileDescriptor::medit) {
+// 	fflval.formatType = FileDescriptor::mesh;
+// 	fferr(0) << "'medit' keyword is deprecated; use 'mesh' instead\n";
+//       }
       break;
     }
     default:{
