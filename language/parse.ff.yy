@@ -234,7 +234,7 @@
 %type <scene> sceneexp "scene"
 %type <domain> domainexp "domain"
 %type <insideExpression> inoutexp 
-%type <insideListExpression> inoutlistexp domaindefexp
+%type <insideListExpression> domaindefexp
 %type <unknown> unknownexp "unknown"
 %type <unknownList> unknownlistexp declareSolve "unknown list"
 
@@ -808,9 +808,9 @@ sceneexp:
 ;
 
 domainexp:
-  DOMAIN_ '(' sceneexp domaindefexp ')'
+  DOMAIN_ '(' sceneexp ',' domaindefexp ')'
 {
-  $$ = new DomainExpressionSet($3, $4);
+  $$ = new DomainExpressionSet($3, $5);
 }
 | VARDOMAINID
 {
@@ -819,33 +819,23 @@ domainexp:
 ;
 
 domaindefexp:
-{
-  $$ = 0;
-}
-| ',' inoutlistexp
-{
-  $$ = $2;
-}
-;
-
-inoutlistexp:
   inoutexp
 {
   $$ = new InsideListExpressionLeaf($1);
 }
-| '(' inoutlistexp ')'
+| '(' domaindefexp ')'
 {
   $$ = $2;
 }
-| NOT inoutlistexp %prec NEG
+| NOT domaindefexp %prec NEG
 {
   $$ = new InsideListExpressionNot($2);
 }
-| inoutlistexp AND inoutlistexp
+| domaindefexp AND domaindefexp
 {
   $$ = new InsideListExpressionAnd($1,$3);
 }
-| inoutlistexp OR inoutlistexp
+| domaindefexp OR domaindefexp
 {
   $$ = new InsideListExpressionOr($1,$3);
 }
