@@ -158,7 +158,7 @@ private:
     ffout(4) << "done\n";
   }
 
-  void __elementToCellsContruction()
+  void __cellToCellsContruction()
   {
     this->__faceToCellConstruction();
     ffout(3) << "- Storing Cell to Cells connectivity\n";
@@ -169,7 +169,7 @@ private:
 
     ReferenceCounting<Vector<CellToCellsType> > pCellToCells
       = new Vector<CellToCellsType>(__mesh.numberOfCells());
-    Vector<CellToCellsType>& elementToCells = *pCellToCells;
+    Vector<CellToCellsType>& cellToCells = *pCellToCells;
 
     for (typename FaceToCellMapping::iterator i
 	   = __faceToCells.begin();
@@ -182,7 +182,7 @@ private:
 	typename FaceToCellMapping::mapped_type::iterator j
 	  = (*i).second.begin();
 	// Ensure that the face is 0
-	elementToCells(__mesh.cellNumber(*(*j).first))[(*j).second] = 0;
+	cellToCells(__mesh.cellNumber(*(*j).first))[(*j).second] = 0;
 	break;
       }
       case 2: {
@@ -190,8 +190,8 @@ private:
 	typename FaceToCellMapping::mapped_type::iterator j2 = j1;
 	j2++;
 
-	elementToCells(__mesh.cellNumber(*(*j1).first))[(*j1).second] = (*j2).first;
-	elementToCells(__mesh.cellNumber(*(*j2).first))[(*j2).second] = (*j1).first;
+	cellToCells(__mesh.cellNumber(*(*j1).first))[(*j1).second] = (*j2).first;
+	cellToCells(__mesh.cellNumber(*(*j2).first))[(*j2).second] = (*j1).first;
 
 	break;
       }
@@ -208,7 +208,7 @@ private:
     __mesh.connectivity().setCellToCells(pCellToCells);
   }
 
-  void __elementToEdgesConstruction()
+  void __cellToEdgesConstruction()
   {
     typedef TinyVector<2, size_t> EdgeVerticesList;
     typedef std::pair<const CellType*, size_t> CellEdge;
@@ -243,7 +243,7 @@ private:
 
     ReferenceCounting<Vector<CellToEdgesType> >
       pCellToEdges = new Vector<CellToEdgesType>(__mesh.numberOfCells());
-    Vector<CellToEdgesType>& elementToEdges = *pCellToEdges;
+    Vector<CellToEdgesType>& cellToEdges = *pCellToEdges;
 
     for (size_t i=0; i<__mesh.numberOfEdges(); ++i) {
       const Edge& edge = __mesh.edge(i);
@@ -272,9 +272,9 @@ private:
       for (typename EdgeToCellMapping::mapped_type::iterator
 	     j = (*ie).second.begin();
 	   j != (*ie).second.end(); ++j) {
-	const CellType& element = *(*j).first;
+	const CellType& cell = *(*j).first;
 	const size_t edgeNumber = (*j).second;
-	elementToEdges(__mesh.cellNumber(element))[edgeNumber] = &edge;
+	cellToEdges(__mesh.cellNumber(cell))[edgeNumber] = &edge;
       }
     }
     __mesh.connectivity().setCellToEdges(pCellToEdges);
@@ -287,14 +287,14 @@ public:
     this->__getOptions(buildType);
 
     if (__buildCellToCells) {
-      this->__elementToCellsContruction();
+      this->__cellToCellsContruction();
     }
     if (__buildCellToFaces) {
       fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
       std::exit(1);
     }
     if (__buildCellToEdges) {
-      this->__elementToEdgesConstruction();
+      this->__cellToEdgesConstruction();
     }
     if (__buildCellToVertices) {
       fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
