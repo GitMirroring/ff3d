@@ -216,7 +216,6 @@ MeshReader::MeshReader(std::istream& is,
 
   if (__hexahedra != 0) {
     MeshOfHexahedra* m = new MeshOfHexahedra(__vertices, __hexahedra);
-    m->buildLocalizationTools();
     __mesh = m;
   }
 }
