@@ -1,4 +1,4 @@
-#!/usr/bin/zsh
+#!/bin/sh
 # get options categories
 # 
 # Warning: This script should only be launched automatically
