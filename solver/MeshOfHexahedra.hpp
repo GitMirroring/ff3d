@@ -31,7 +31,11 @@
  */
 
 #include <Mesh.hpp>
+
+#include <SurfaceMeshOfQuadrangles.hpp>
+
 #include <Hexahedron.hpp>
+
 #include <Connectivity.hpp>
 #include <Octree.hpp>
 
@@ -43,9 +47,15 @@ class MeshOfHexahedra
 {
 public:
   typedef Hexahedron ElementsGeometry;
+  typedef MeshOfHexahedra Transformed;
+
+  typedef SurfaceMeshOfQuadrangles BorderMeshes;
 
 private:
   ReferenceCounting<Vector<Hexahedron> > __cells; /**< Cells list */
+
+  std::vector<ReferenceCounting<BorderMeshes> >
+  __surfaceMeshes; /**< The various border lists*/
 
   ReferenceCounting<Connectivity<Hexahedron> > __connectivity; /**< Connectivity */
 
@@ -144,14 +154,31 @@ public:
   }
 
   MeshOfHexahedra(ReferenceCounting<VerticesSet> vertices,
+		  ReferenceCounting<Vector<Hexahedron> > hexahedra,
+		  std::vector<ReferenceCounting<BorderMeshes> > surfmeshes)
+    : Mesh(Mesh::hexahedraMesh,
+	   vertices),
+      __cells(hexahedra),
+      __surfaceMeshes(surfmeshes)
+  {
+    this->buildLocalizationTools();
+  }
+
+  /** 
+   * With this constructor, border has to be built
+   * 
+   * @param vertices 
+   * @param hexahedra 
+   * 
+   */
+  MeshOfHexahedra(ReferenceCounting<VerticesSet> vertices,
 		  ReferenceCounting<Vector<Hexahedron> > hexahedra)
     : Mesh(Mesh::hexahedraMesh,
 	   vertices),
       __cells(hexahedra)
   {
-    ;
+    this->buildLocalizationTools();
   }
-
 
   ~MeshOfHexahedra()
   {

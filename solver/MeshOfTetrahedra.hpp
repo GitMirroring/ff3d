@@ -35,7 +35,9 @@ class MeshOfTetrahedra
 {
 public:
   typedef Tetrahedron ElementsGeometry;
+  typedef MeshOfTetrahedra Transformed;
 
+  typedef SurfaceMeshOfTriangles BorderMeshes;
 private:
 
   ReferenceCounting<Vector<Tetrahedron> > __cells; /**< Cells list */
@@ -47,7 +49,7 @@ private:
   TinyVector<3,real_t> __a;	/**< bounding box lower  corner */
   TinyVector<3,real_t> __b;	/**< bounding box higher corner */
 
-  std::vector<ReferenceCounting<SurfaceMeshOfTriangles> >
+  std::vector<ReferenceCounting<BorderMeshes> >
   __surfaceMeshes; /**< The various border lists*/
 
   /** 
@@ -148,13 +150,29 @@ public:
 
   MeshOfTetrahedra(ReferenceCounting<VerticesSet> vertices,
 		   ReferenceCounting<Vector<Tetrahedron> > tetrahedra,
-		   std::vector<ReferenceCounting<SurfaceMeshOfTriangles> > triangles)
+		   std::vector<ReferenceCounting<BorderMeshes> > triangles)
     : Mesh(Mesh::tetrahedraMesh,
 	   vertices),
       __cells(tetrahedra),
       __surfaceMeshes(triangles)
   {
-    ;
+    this->buildLocalizationTools();
+  }
+
+  /** 
+   * With this constructor border has to be built
+   * 
+   * @param vertices 
+   * @param tetrahedra 
+   * 
+   */
+  MeshOfTetrahedra(ReferenceCounting<VerticesSet> vertices,
+		   ReferenceCounting<Vector<Tetrahedron> > tetrahedra)
+    : Mesh(Mesh::tetrahedraMesh,
+	   vertices),
+      __cells(tetrahedra)
+  {
+    this->buildLocalizationTools();
   }
 
 

@@ -39,6 +39,8 @@
 
 #include <Structured3DVector.hpp>
 
+class MeshOfHexahedra;
+
 /*!
   \class Structured3DMesh
   This class describes Structured 3d Mesh.
@@ -50,6 +52,12 @@ class Structured3DMesh
 {
 public:
   typedef CartesianHexahedron ElementsGeometry;
+
+  /**
+   *  If a transformation is applied the new mesh type will be
+   *  MeshOfHexahedra
+   */
+  typedef MeshOfHexahedra Transformed;
 
 private:
   //! The shape of the vertices' set
