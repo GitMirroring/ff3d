@@ -703,7 +703,7 @@ public:
    */
   friend T det(const TinyMatrix<N,N,T>& A)
   {
-    T t = 1.;
+    T d = 1.;
     TinyMatrix<N,N,T> B = A;
 
     for (size_t k=0; k<N-1; k++) {
