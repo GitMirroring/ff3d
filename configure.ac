@@ -1,12 +1,12 @@
 # Process this file with autoconf to produce a configure script.
-AC_INIT(freefem3d, 1.0pre7, stephane.delpino@math.jussieu.fr)
+AC_INIT([freefem3d],[1.0pre7],[stephane.delpino@math.jussieu.fr])
 AC_COPYRIGHT(gpl)
 AC_CONFIG_SRCDIR([config.h.in])
 #AC_CONFIG_HEADER([config.h])
 
 AM_INIT_AUTOMAKE
 dnl create a config.h file (Automake will add -DHAVE_CONFIG_H)
-AM_CONFIG_HEADER(config.h)
+AC_CONFIG_HEADERS([config.h])
 
 AC_PROG_LIBTOOL
 
@@ -25,8 +25,8 @@ AC_PROG_MAKE_SET
 
 # Checks for autogen options mecanism.
 AC_CHECK_LIBOPTS
-# Checks for VTK
-AC_CHECK_LIBVTK
+# Checks for Graphic interface tools
+AC_CHECK_GUI
 
 # Checks for header files.
 AC_FUNC_ALLOCA

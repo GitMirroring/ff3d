@@ -13,8 +13,8 @@ checkopt.c checkopt.h: checkopt.def
 	autogen -DLEVEL=section -L/usr/share/autogen checkopt.def
 endif
 
-if LIBVTK
-LIBVTKLDADD=-lvtkRendering -lvtkGraphics -lvtkImaging -lvtkCommon
+if BUILT_GUI
+LIBGUILDADD=@VTK_LDADD@ @QT_LDADD@
 endif
 
 TRAPFPESOURCES= trapFPE.c
@@ -31,7 +31,7 @@ ff3d_LDADD =  \
 	algebra/libffalgebra.a \
 	utils/libffutils.a \
 	graphics/libffgraphics.a \
-	$(LIBOPTSLDADD) $(LIBVTKLDADD)
+	$(LIBOPTSLDADD) $(LIBGUILDADD)
 
 EXTRA_DIST=Makefile.dist ff3d.lsm.in ff3d.spec.in checkopt.def # ff3d.1  manpage.tpl
 
