@@ -104,6 +104,10 @@ void InstructionSaveMesh::execute()
     std::string msh = (*__fileName).value();
     msh += ".dx";
     std::ofstream fmsh(msh.c_str());
+    if (not(fmsh)) {
+      fferr(0) << "Cannot open file '" << msh << "'\n";
+      std::exit(1);
+    }
 
     mesh.plotOpenDX(fmsh,CR);
     break;
@@ -115,6 +119,10 @@ void InstructionSaveMesh::execute()
     msh += ".mesh";
     
     std::ofstream fmsh(msh.c_str());
+    if (not(fmsh)) {
+      fferr(0) << "Cannot open file '" << msh << "'\n";
+      std::exit(1);
+    }
 
     MeshWriter w(fmsh,(*__mesh).mesh(),CR);
 
@@ -170,7 +178,7 @@ void InstructionSaveFunction::execute()
   case (FileDescriptor::dataExplorer): {
     std::ofstream fout((*__fileName).value());
     if (fout.bad()) {
-      fferr(2) << "Cannot open file " << (*__fileName).value() << '\n';
+      fferr(0) << "Cannot open file " << (*__fileName).value() << '\n';
       std::exit(1);
     }
 
@@ -185,6 +193,11 @@ void InstructionSaveFunction::execute()
     std::string sol = (*__fileName).value();
     sol += ".bb";
     std::ofstream fsol(sol.c_str());
+    if (not(fsol)) {
+      fferr(0) << "Cannot open file '" << sol << "'\n";
+      std::exit(1);
+    }
+
     fsol << "3 1 " << mesh.numberOfVertices() << " 2" << CR;
     ReferenceCounting<FunctionExpression> __f;
 
@@ -294,6 +307,11 @@ void InstructionSaveField::execute()
     std::string sol = (*__fileName).value();
     sol += ".bb";
     std::ofstream fsol(sol.c_str());
+    if (not(fsol)) {
+      fferr(0) << "Cannot open file '" << sol << "'\n";
+      std::exit(1);
+    }
+
     fsol << "3 3 " << mesh.numberOfVertices() << " 2" << CR;
 
     for (size_t i=0; i<mesh.numberOfVertices(); ++i) {
