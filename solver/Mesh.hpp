@@ -129,14 +129,16 @@ protected:
 
     inline T_iterator<MeshType, CellType> operator++()
     {
-      do {
-	++__iterator;
+      for(;;) {
 	++__number;
-	if (not(__iterator->isFictitious())) {
-	  return *this;
+	if (this->end()) {
+	  break;
 	}
-      } while (not(this->end()));
-
+	++__iterator;
+	if (not(__iterator->isFictitious())) {
+	  break;
+	}
+      }
       return *this;
     }
 
