@@ -20,7 +20,11 @@
 #ifndef THREAD_STATIC_BASE_HPP
 #define THREAD_STATIC_BASE_HPP
 
+#include <config.h>
+
+#ifdef HAVE_PTHREAD
 #include <pthread.h>
+
 #include <map>
 #include <cassert>
 
@@ -96,5 +100,36 @@ public:
 
 template <typename EmbeddingClass> std::map<pthread_t, EmbeddingClass*>
 ThreadStaticBase<EmbeddingClass>::__pInstances;
+
+#else  // HAVE_PTHREAD
+
+#include <StaticBase.hpp>
+
+// ThreadStaticBase is the same that StaticBase when no thread version is built
+
+template <typename T> 
+struct ThreadStaticBase
+  : public StaticBase<T>
+{
+  /** 
+   * Constructor
+   * 
+   */
+  ThreadStaticBase()
+  {
+    ;
+  }
+
+  /** 
+   * Destructor
+   * 
+   */
+  ~ThreadStaticBase()
+  {
+    ;
+  }  
+};
+
+#endif // HAVE_PTHREAD
 
 #endif // THREAD_STATIC_BASE_HPP
