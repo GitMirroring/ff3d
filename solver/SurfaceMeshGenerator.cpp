@@ -271,9 +271,7 @@ private:
 			 TinyVector<3,int>& tt,
 			 TinyVector<3,int>& pp);
 
-  void __addTriangle(const Vertex& V0,
-		     const Vertex& V1,
-		     const Vertex& V2,
+  void __addTriangle(const Triangle& T,
 		     const Cell* cell,
 		     std::vector<Triangle>& triangleListIntersectionNew);
 
@@ -868,7 +866,9 @@ void SurfaceMeshGenerator::Internals::__casePinterNotInList(const TriangleCut& K
       }
     }
   }
-  __addTriangle(*triangle[0],*triangle[1],*triangle[2],cell, triangleListIntersectionNew);
+#warning Reference not set.
+  Triangle T(*triangle[0], *triangle[1], *triangle[2]);
+  __addTriangle(T, cell, triangleListIntersectionNew);
 }
 
 size_t SurfaceMeshGenerator::Internals::
@@ -1222,21 +1222,17 @@ __determinateNumber(const int& place,
 }
 
 void SurfaceMeshGenerator::Internals::
-__addTriangle(const Vertex& V0,
-	      const Vertex& V1,
-	      const Vertex& V2,
+__addTriangle(const Triangle& t,
 	      const Cell* cell,
 	      std::vector<Triangle>& triangleListIntersectionNew)
 {
-  Triangle T(V0,V1,V2);
+  Triangle T(t);
   T.setMother(cell);
   if(!__isDegenerate(T)) {
     triangleListIntersectionNew.push_back(T);
-    T.reference() = 40;
   } else {
     fferr(4) << "\t\tTriangle dégénéré :"
-	     << &V0 << ':' << &V1 << ':' << &V2 << '\n';
-    T.reference() = 2;
+	     << &T(0) << ':' << &T(1) << ':' << &T(2) << '\n';
     triangleListIntersectionNew.push_back(T);
   }
 }
@@ -1308,7 +1304,8 @@ __createCase1(int ncase,
       const Vertex& B=__determinateNumber(vertexNum[0],pointsIntersection);
       if(edgesCut[1]==1) {
 	const Vertex& C=__determinateNumber(vertexNum[1],pointsIntersection);
-	__addTriangle(A,B,C,cell,triangleListIntersectionNew);
+#warning Reference not set.
+	__addTriangle(Triangle(A,B,C),cell,triangleListIntersectionNew);
       } else {
 	ffout(4) <<"pbs 10\n"<<std::flush;
 	ffout(4)<<V0<<"\n";
@@ -1336,20 +1333,23 @@ __createCase1(int ncase,
       const Vertex& B=__determinateNumber(vertexNum[0],pointsIntersection);
       if(edgesCut[1]==1) {
 	const Vertex& C=__determinateNumber(vertexNum[1],pointsIntersection);
-	__addTriangle(A,B,D,cell,triangleListIntersectionNew);
-	__addTriangle(A,D,C,cell,triangleListIntersectionNew);
+#warning Reference not set.
+	__addTriangle(Triangle(A,B,D),cell,triangleListIntersectionNew);
+	__addTriangle(Triangle(A,D,C),cell,triangleListIntersectionNew);
       } else {
 	ffout(4)<<"-------- warning trou in 0\n"<<std::flush;
 	ffout(4)<<V0<<"\n";
 	ffout(4)<<V1<<"\n";
 	ffout(4)<<V2<<"\n";
-	__addTriangle(A,B,D,cell,triangleListIntersectionNew);
+#warning Reference not set.
+	__addTriangle(Triangle(A,B,D),cell,triangleListIntersectionNew);
       }
     } else {
       if(edgesCut[1]==1) {
 	ffout(4)<<"-------- warning trou in\n"<<std::flush;
 	const Vertex& B=__determinateNumber(vertexNum[1],pointsIntersection);
-	__addTriangle(A,B,D,cell,triangleListIntersectionNew);
+#warning Reference not set.
+	__addTriangle(Triangle(A,B,D),cell,triangleListIntersectionNew);
       } else {
 	ffout(4) <<"pbs 1\n"<<std::flush;
       }
@@ -1420,17 +1420,20 @@ __createCase2(int ncase,
       const Vertex& C=__determinateNumber(vertexNum[0],pointsIntersection);
       if(edgesCut[1]==1) {
 	const Vertex& D=__determinateNumber(vertexNum[1],pointsIntersection);
-	__addTriangle(A,B,C,cell,triangleListIntersectionNew);
-	__addTriangle(C,B,D,cell,triangleListIntersectionNew);
+#warning Reference not set.
+	__addTriangle(Triangle(A,B,C),cell,triangleListIntersectionNew);
+	__addTriangle(Triangle(C,B,D),cell,triangleListIntersectionNew);
       } else {
 	// ffout(4) <<"pbs 20\n";
-	__addTriangle(A,B,C,cell,triangleListIntersectionNew);
+#warning Reference not set.
+	__addTriangle(Triangle(A,B,C),cell,triangleListIntersectionNew);
       }
     } else {
       if(edgesCut[1]==1) {
 	// ffout(4) <<"pbs 210\n";
 	const Vertex& C=__determinateNumber(vertexNum[1],pointsIntersection);
-	__addTriangle(A,B,C,cell,triangleListIntersectionNew);
+#warning Reference not set.
+	__addTriangle(Triangle(A,B,C),cell,triangleListIntersectionNew);
       } else {
 	ffout(4) <<"pbs 21\n"<<std::flush;
 	ffout(4)<<V0<<"\n";
@@ -1448,20 +1451,22 @@ __createCase2(int ncase,
       const Vertex& C=__determinateNumber(vertexNum[0],pointsIntersection);
       if(edgesCut[1]==1) {
 	const Vertex& D=__determinateNumber(vertexNum[1],pointsIntersection);
-	__addTriangle(A,C,E,cell,triangleListIntersectionNew);
-	__addTriangle(A,E,B,cell,triangleListIntersectionNew);
-	__addTriangle(B,E,D,cell,triangleListIntersectionNew);
+#warning Reference not set.
+	__addTriangle(Triangle(A,C,E),cell,triangleListIntersectionNew);
+	__addTriangle(Triangle(A,E,B),cell,triangleListIntersectionNew);
+	__addTriangle(Triangle(B,E,D),cell,triangleListIntersectionNew);
       } else {
-	__addTriangle(A,B,E,cell,triangleListIntersectionNew);
-	__addTriangle(C,E,B,cell,triangleListIntersectionNew);
+	__addTriangle(Triangle(A,B,E),cell,triangleListIntersectionNew);
+	__addTriangle(Triangle(C,E,B),cell,triangleListIntersectionNew);
       }
     } else {
       if(edgesCut[1]==1) {
 	const Vertex& D=__determinateNumber(vertexNum[1],pointsIntersection);
-	__addTriangle(D,E,B,cell,triangleListIntersectionNew);
-	__addTriangle(A,B,E,cell,triangleListIntersectionNew);
+#warning Reference not set.
+	__addTriangle(Triangle(D,E,B),cell,triangleListIntersectionNew);
+	__addTriangle(Triangle(A,B,E),cell,triangleListIntersectionNew);
       } else {
-	__addTriangle(A,B,E,cell,triangleListIntersectionNew);
+	__addTriangle(Triangle(A,B,E),cell,triangleListIntersectionNew);
       }
     }
     break;
@@ -1486,7 +1491,7 @@ __createCase2(int ncase,
 
     if(edgesCut[0]==1) {
       const Vertex& C=__determinateNumber(vertexNum[0],pointsIntersection);
-      __addTriangle(A,B,C,cell,triangleListIntersectionNew);
+      __addTriangle(Triangle(A,B,C),cell,triangleListIntersectionNew);
       P[0]=&C;
       if(edgesCut[1]==1) {
 	const Vertex& D=__determinateNumber(vertexNum[1],pointsIntersection);
@@ -1504,14 +1509,16 @@ __createCase2(int ncase,
 	      Ptemp[i-1]=P[i];
 	    }
 	  }
-	  __addTriangle(B,*P[0],*P[num],cell,triangleListIntersectionNew);
+#warning Reference not set.
+	  __addTriangle(Triangle(B,*P[0],*P[num]),cell,triangleListIntersectionNew);
 	  Ptemp[0]=P[num];
 	  P=Ptemp;
 	  --size;
 	  // ffout(4)<<"size = "<<size<<"\n";
 	}
-	__addTriangle(B,*P[0],*P[1],cell,triangleListIntersectionNew);
-	__addTriangle(B,*P[1],D,cell,triangleListIntersectionNew);
+#warning Reference not set.
+	__addTriangle(Triangle(B,*P[0],*P[1]),cell,triangleListIntersectionNew);
+	__addTriangle(Triangle(B,*P[1],D),cell,triangleListIntersectionNew);
 	//__addTriangle(A,B,D,cell);
       } else {
 	ffout(4)<<"une seule arete cut pbs\n";
@@ -1787,7 +1794,8 @@ __createListTriangle(const TriangleCut& K,
   const Vertex& V2=K(2);
    
   if(((edgesCut[0][0]+edgesCut[1][0]+edgesCut[2][0]==0 and isIn[0]+isIn[1]+isIn[2]==3) /*or isIn[0]+isIn[1]+isIn[2]==3*/)) {
-    __addTriangle(V0,V1,V2,cell,triangleListIntersectionNew);
+#warning Reference not set.
+    __addTriangle(Triangle(V0,V1,V2),cell,triangleListIntersectionNew);
   } else {
     if(isIn[0]+isIn[1]+isIn[2]==1) {
       if(isIn[0]==1) {
@@ -1846,12 +1854,16 @@ __createNotIn(const TriangleCut& K,const Cell* cell,
     if(triangleWithVertex.find(T[b])!=triangleWithVertex.end()) {
       TinyVector<2,const Vertex*> VV=(*triangleWithVertex.find(T[b])).second;
       if(VV[0]==P[b]) {
-	if(Pend!=VV[1])
-	  __addTriangle(*Pend,*P[b],*VV[1],cell,triangleListIntersectionNew);
+	if(Pend!=VV[1]) {
+#warning Reference not set.
+	  __addTriangle(Triangle(*Pend,*P[b],*VV[1]),cell,triangleListIntersectionNew);
+	}
 	P[b+1]=VV[1];
       } else {
-	if(Pend!=VV[0])
-	  __addTriangle(*Pend,*P[b],*VV[0],cell,triangleListIntersectionNew);
+	if(Pend!=VV[0]) {
+#warning Reference not set.
+	  __addTriangle(Triangle(*Pend,*P[b],*VV[0]),cell,triangleListIntersectionNew);
+	}
 	P[b+1]=VV[0];
       }
     } else {
@@ -1906,7 +1918,8 @@ __createNotIn2(const TriangleCut& K,const Cell* cell,
       TinyVector<2,const Vertex*> VV=(*triangleWithVertex.find(T[b])).second;
       if(VV[0]==P[b]) {
 	if(Pend!=VV[1]) {
-	  __addTriangle(*Pend,*P[b],*VV[1],cell,triangleListIntersectionNew);
+#warning Reference not set.
+	  __addTriangle(Triangle(*Pend,*P[b],*VV[1]),cell,triangleListIntersectionNew);
 	  //  ffout(4)<<"1 "<<*Pend<<"\n";
 	  //  ffout(4)<<*P[b]<<"\n";
 	  //  ffout(4)<<*VV[1]<<"\n";
@@ -1914,7 +1927,8 @@ __createNotIn2(const TriangleCut& K,const Cell* cell,
 	P[b+1]=VV[1];
       } else {
 	if(Pend!=VV[0]) {
-	  __addTriangle(*Pend,*P[b],*VV[0],cell,triangleListIntersectionNew);
+#warning Reference not set.
+	  __addTriangle(Triangle(*Pend,*P[b],*VV[0]),cell,triangleListIntersectionNew);
 	  //ffout(4)<<"2 "<<*Pend<<"\n";
 	  //ffout(4)<<*P[b]<<"\n";
 	  //ffout(4)<<*VV[0]<<"\n";
@@ -1951,7 +1965,8 @@ __createNotIn2(const TriangleCut& K,const Cell* cell,
 	if(K.edgecut[0][0]==1 and K.edgecut[0][1]==1) {
 	  //ffout(4)<<"here2\n";
 	  if(P[b+1]==K.pointsIntersection[0][1]) {
-	    __addTriangle(*Pend,*P[b+1],*K.pointsIntersection[0][0],cell,triangleListIntersectionNew);
+#warning Reference not set.
+	    __addTriangle(Triangle(*Pend,*P[b+1],*K.pointsIntersection[0][0]),cell,triangleListIntersectionNew);
 	    P[b+1]=K.pointsIntersection[0][0];			
 	    if(vertexInTriangles.find(P[b+1])!=vertexInTriangles.end()) {
 	      T2[0]=(*vertexInTriangles.find(P[b+1])).second[0];
@@ -1960,7 +1975,8 @@ __createNotIn2(const TriangleCut& K,const Cell* cell,
 	    T[b+1]=T2[0];
 	  } else
 	    if(P[b+1]==K.pointsIntersection[0][0]){
-	      __addTriangle(*Pend,*P[b+1],*K.pointsIntersection[0][1],cell,triangleListIntersectionNew);
+#warning Reference not set.
+	      __addTriangle(Triangle(*Pend,*P[b+1],*K.pointsIntersection[0][1]),cell,triangleListIntersectionNew);
 	      P[b+1]=K.pointsIntersection[0][1];
 	      if(vertexInTriangles.find(P[b+1])!=vertexInTriangles.end()) {
 		T2[0]=(*vertexInTriangles.find(P[b+1])).second[0];
@@ -1980,7 +1996,8 @@ __createNotIn2(const TriangleCut& K,const Cell* cell,
 	  if(K.edgecut[2][0]==1 and K.edgecut[2][1]==1) {
 	    //ffout(4)<<"here3\n";
 	    if(P[b+1]==K.pointsIntersection[2][1]) {
-	      __addTriangle(*Pend,*P[b+1],*K.pointsIntersection[2][0],cell,triangleListIntersectionNew);
+#warning Reference not set.
+	      __addTriangle(Triangle(*Pend,*P[b+1],*K.pointsIntersection[2][0]),cell,triangleListIntersectionNew);
 	      P[b+1]=K.pointsIntersection[2][0];
 	      if(vertexInTriangles.find(P[b+1])!=vertexInTriangles.end()) {
 		T2[0]=(*vertexInTriangles.find(P[b+1])).second[0];
@@ -1989,13 +2006,14 @@ __createNotIn2(const TriangleCut& K,const Cell* cell,
 	      T[b+1]=T2[0];
 	    } else {
 	      if(P[b+1]==K.pointsIntersection[2][0]){
-	      __addTriangle(*Pend,*P[b+1],*K.pointsIntersection[2][1],cell,triangleListIntersectionNew);
-	      P[b+1]=K.pointsIntersection[2][1];
-	      if(vertexInTriangles.find(P[b+1])!=vertexInTriangles.end()) {
-		T2[0]=(*vertexInTriangles.find(P[b+1])).second[0];
-		T2[1]=(*vertexInTriangles.find(P[b+1])).second[1];
-	      }
-	      T[b+1]=T2[0];
+#warning Reference not set.
+		__addTriangle(Triangle(*Pend,*P[b+1],*K.pointsIntersection[2][1]),cell,triangleListIntersectionNew);
+		P[b+1]=K.pointsIntersection[2][1];
+		if(vertexInTriangles.find(P[b+1])!=vertexInTriangles.end()) {
+		  T2[0]=(*vertexInTriangles.find(P[b+1])).second[0];
+		  T2[1]=(*vertexInTriangles.find(P[b+1])).second[1];
+		}
+		T[b+1]=T2[0];
 	      }
 	    }
 	  } else {
@@ -2053,11 +2071,13 @@ __createByEdges(const TriangleCut& K,const Cell* cell,
 	  ffout(4)<<"egal\n";
 	  if(K.pointsIntersection[place2][0]==P[b]) {
 	    P[b+1]=K.pointsIntersection[place2][1];
-	    __addTriangle(K(in0),*P[b],*P[b+1],cell,triangleListIntersectionNew);
+#warning Reference not set.
+	    __addTriangle(Triangle(K(in0),*P[b],*P[b+1]),cell,triangleListIntersectionNew);
 	  } else {
 	    if(K.pointsIntersection[place2][1]==P[b]){
 	      P[b+1]=K.pointsIntersection[place2][0];
-	      __addTriangle(K(in0),*P[b],*P[b+1],cell,triangleListIntersectionNew);
+#warning Reference not set.
+	      __addTriangle(Triangle(K(in0),*P[b],*P[b+1]),cell,triangleListIntersectionNew);
 	    } else {
 	      ffout(4)<<"pbs pbs\n";
 	      ffout(4)<<*P[b]<<"\n";
@@ -2065,11 +2085,13 @@ __createByEdges(const TriangleCut& K,const Cell* cell,
 	    }
 	  }
 	} else {
-	  __addTriangle(K(in0),*P[b],*VV[1],cell,triangleListIntersectionNew);
+#warning Reference not set.
+	  __addTriangle(Triangle(K(in0),*P[b],*VV[1]),cell,triangleListIntersectionNew);
 	  P[b+1]=VV[1];
 	}
       } else {
-	__addTriangle(K(in0),*P[b],*VV[0],cell,triangleListIntersectionNew);
+#warning Reference not set.
+	__addTriangle(Triangle(K(in0),*P[b],*VV[0]),cell,triangleListIntersectionNew);
 	P[b+1]=VV[0];
       }
     } else {
@@ -2090,14 +2112,16 @@ __createByEdges(const TriangleCut& K,const Cell* cell,
       if(P[b+1]!=Pend) {
 	if(K.pointsIntersection[place2][0]==P[b+1]) {
 	  const Vertex* A=K.pointsIntersection[place2][1];
-	  __addTriangle(K(in0),*P[b+1],*A,cell,triangleListIntersectionNew);
+#warning Reference not set.
+	  __addTriangle(Triangle(K(in0),*P[b+1],*A),cell,triangleListIntersectionNew);
 	  if(vertexInTriangles.find(A)!=vertexInTriangles.end()) {
 	    T[b+1]=(*vertexInTriangles.find(A)).second[0];
 	    P[b+1]=A;
 	  }
 	} else {
 	  const Vertex* A=K.pointsIntersection[place2][0];
-	  __addTriangle(K(in0),*P[b+1],*A,cell,triangleListIntersectionNew);
+#warning Reference not set.
+	  __addTriangle(Triangle(K(in0),*P[b+1],*A),cell,triangleListIntersectionNew);
 	  if(vertexInTriangles.find(A)!=vertexInTriangles.end()) {
 	    T[b+1]=(*vertexInTriangles.find(A)).second[0];
 	    P[b+1]=A;
@@ -2174,7 +2198,7 @@ __createTrianglesIntersection(const size_t numobject,
 	if((*edgesRefVertex[numobject])[&T(0)]==2
 	   and (*edgesRefVertex[numobject])[&T(1)]==2
 	   and (*edgesRefVertex[numobject])[&T(2)]==2) {
-	  __addTriangle(T(0),T(1),T(2),&T.mother(),triangleListIntersectionNew);
+	  __addTriangle(T, &T.mother(),triangleListIntersectionNew);
 	}
       }
     }
@@ -2252,7 +2276,8 @@ __createTrianglesIntersection(const size_t numobject,
 	      V[num]=(*it).first;
 	    }
 	    if(V[0]!=V[1] and V[1]!=V[2] and V[2]!=V[0]) {
-	      __addTriangle(*V[0],*V[1],*V[2],*i,triangleListIntersectionNew);
+#warning Reference not set.
+	      __addTriangle(Triangle(*V[0],*V[1],*V[2]),*i,triangleListIntersectionNew);
 	      ffout(4)<<"on comble le trou\n"<<std::flush;
 	    } else {
 	      ffout(4)<<"----- deux inter =\n";
@@ -2363,7 +2388,8 @@ __createTrianglesIntersection(const size_t numobject,
 	    __createListTriangle(K,*i,triangleListIntersectionNew);
 	  } else {
 	    //ffout(4)<<"j ajoute le tr car pas d'intersection dans les 2 listes\n";
-	    __addTriangle(V0,V1,V2,*i,triangleListIntersectionNew);
+#warning Reference not set.
+	    __addTriangle(Triangle(V0,V1,V2),*i,triangleListIntersectionNew);
 	  }
 	}
       }
@@ -2959,19 +2985,13 @@ __generateMesh(Structured3DMesh& SMesh,
 	       const Object& object, const size_t& level,
 	       std::stack<ReferenceCounting<ObjectToTreat> >& objectStack)
 {
-  ffout(0) << "object: " << *object.shape();
-  if(object.hasReference()) {
-    ffout(0) << "reference: " << object.reference() << '\n';
-  } else {
-    ffout(0) << "has no reference!\n";
-  }
   switch ((*object.shape()).type()) {
   case Shape::union_: {
     const Union& U = static_cast<const Union&>(*(object.shape()));
 
     size_t j=0;
-    for(Union::const_iterator i = U.begin();
-	i != U.end(); ++i,++j) {
+    for (Union::const_iterator i = U.begin();
+	 i != U.end(); ++i,++j) {
       __generateMesh(SMesh,(*(*i)), level+1, objectStack);
       if (j>0) {
 	// get first object of the intersection
@@ -3061,6 +3081,19 @@ __generateMesh(Structured3DMesh& SMesh,
     ffout(4) << "Marching cube sur " << objectStack.top() << '\n';
   }
   }
+
+  ObjectToTreat& o = (*objectStack.top());
+  if(object.hasReference()) {
+    static size_t ref=1;
+    for (size_t i=0; i<(*o.trianglelist).size(); ++i) {
+      Triangle& t = (*o.trianglelist)[i];
+      t.reference()=ref;
+    }
+    ffout(0) << "Reference set to " << ref << '\n';
+    ref++;
+  } else {
+    ffout(0) << "has no reference!\n";
+  }
 }
 
 ReferenceCounting<Vector<Triangle> >
@@ -3107,6 +3140,15 @@ generateSurfacicMesh(const Domain& Omega,
 
   std::stack<ReferenceCounting<SurfaceMeshGenerator::Internals::ObjectToTreat> > objectStack;
   (*__internals).__generateMesh(SMesh,object, 0, objectStack);
+
+  SurfaceMeshGenerator::Internals::ObjectToTreat& o = (*objectStack.top());
+  std::set<int> refset;
+  for (size_t i=0; i<(*o.trianglelist).size(); ++i) {
+    const Triangle& t = (*o.trianglelist)[i];
+    refset.insert(t.reference());
+  }
+
+  ffout(0) << "Sets " << refset.size() << " References\n";
 
   //construction of s_mesh
   (*__internals).__constructionFinalMesh((*objectStack.top()),
