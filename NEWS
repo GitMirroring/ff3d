@@ -1,8 +1,11 @@
 Bugs fixed in 1.0pre5:
-*
-
-New in 1.0pre5:
-*
+* surface mesh referencing (thanks to Arun Viswanathan's report). This
+  bug was introduced in 1.0pre5.
+* reading of functions saved in Medit format
+* fixed documentation Postscript file generation (thanks to Karl
+  Hauschild remark)
+* fixed compilation on Alpha architecture, renaming __alpha variables
+  to __Alpha (Christophe Prud'homme report)
 
 ^L
 Bugs fixed in 1.0pre4:
