@@ -25,6 +25,9 @@
 #include <unistd.h>    // std::sysconf()
 #include <sys/times.h> // std::times()
 
+#include <iostream>
+
+#include <Types.hpp>
 
 /*!
   \class timer
