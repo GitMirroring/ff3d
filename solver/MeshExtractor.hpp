@@ -65,7 +65,8 @@ public:
 	keptCells.insert(__originalMesh.cellNumber(cell));
 	for (size_t i = 0; i < CellType::NumberOfVertices; ++i) {
 	  if (verticesTranslation.find(&cell(i)) == verticesTranslation.end()) {
-	    verticesTranslation[&cell(i)] = verticesTranslation.size();
+	    const size_t vertexNumber = verticesTranslation.size();
+	    verticesTranslation[&cell(i)] = vertexNumber;
 	  }
 	}
       }
@@ -75,6 +76,8 @@ public:
       = new VerticesSet(verticesTranslation.size());
     VerticesSet& vertices = *pVertices;
 
+    size_t l = 0;
+    size_t number = verticesTranslation.size();
     for(typename Translation::const_iterator i = verticesTranslation.begin();
 	i != verticesTranslation.end(); ++i) {
       vertices[i->second] = *(i->first);
@@ -82,6 +85,7 @@ public:
 
     ReferenceCounting<Vector<CellType> > pCellList
       = new Vector<CellType>(keptCells.size());
+
     Vector<CellType>& cellList = *pCellList;
 
     size_t n=0;
@@ -90,7 +94,6 @@ public:
       const CellType& cell = __originalMesh.cell(*i);
       cellList[n] = CellDuplicator<CellType>(cell, verticesTranslation, vertices);
     }
-
     return new MeshType(pVertices, pCellList);
   }
 

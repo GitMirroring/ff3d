@@ -98,14 +98,14 @@ public:
   }
 
   //! Access to the ith Vertex of the Cell.
-  inline Vertex& operator () (const size_t i)
+  inline Vertex& operator () (const size_t& i)
   {
     assert (i<numberOfVertices());
     return *__vertices[i];
   }
 
   //! Read-only access to the ith Vertex of the Cell.
-  inline const Vertex& operator () (const size_t i) const
+  inline const Vertex& operator () (const size_t& i) const
   {
     assert (i<numberOfVertices());
     return *(__vertices[i]);
@@ -123,7 +123,7 @@ public:
   }
 
   //! Default Constructor
-  Cell(const size_t nbV)
+  Cell(const size_t& nbV)
     : __reference(0),
       __volume(0)
   {
@@ -132,7 +132,7 @@ public:
   }
 
   //! Default Constructor
-  Cell(const size_t nbV, const size_t reference)
+  Cell(const size_t& nbV, const size_t& reference)
     : __reference(reference),
       __volume(0)
   {
