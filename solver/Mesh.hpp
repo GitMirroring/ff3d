@@ -1,0 +1,173 @@
+//  This file is part of ff3d - http://www.freefem.org/ff3d
+//  Copyright (C) 2001, 2002, 2003 Stéphane Del Pino
+
+//  This program is free software; you can redistribute it and/or modify
+//  it under the terms of the GNU General Public License as published by
+//  the Free Software Foundation; either version 2, or (at your option)
+//  any later version.
+
+//  This program is distributed in the hope that it will be useful,
+//  but WITHOUT ANY WARRANTY; without even the implied warranty of
+//  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+//  GNU General Public License for more details.
+
+//  You should have received a copy of the GNU General Public License
+//  along with this program; if not, write to the Free Software Foundation,
+//  Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.  
+
+//  $Id$
+
+#ifndef MESH_HPP
+#define MESH_HPP
+
+#include <Vector.hpp>
+#include <vector>
+
+#include <ReferenceCounting.hpp>
+
+#include <VerticesSet.hpp>
+
+#include <Cell.hpp>
+#include <Edge.hpp>
+
+#include <string>
+
+class Mesh
+{
+public:
+  typedef enum {
+    cartesianHexahedraMesh,
+    hexahedraMesh,
+    tetrahedraMesh,
+    surfaceMeshTriangles,
+    surfaceMeshQuadrangles,
+  } Type;
+
+public:
+  typedef Cell* iterator;
+  typedef Cell const * const_iterator;
+
+  virtual Cell* begin() = 0;
+
+  virtual Cell const * begin() const = 0;
+  virtual Cell const * end() const = 0;
+
+private:
+  //! The type of the mesh
+  const Type __type;
+
+protected:
+
+  //! Container for vertices.
+  ReferenceCounting<VerticesSet> __verticesSet;
+
+  /*! Container for edges.
+    \remark using std::vector because it is extensible ...
+   */
+  std::vector<Edge> __edges;
+
+  //! Copies of meshes are almost forbidden
+  Mesh(const Mesh& M)
+    : __type(M.__type),
+      __verticesSet(M.__verticesSet),
+      __edges(M.__edges)
+  {
+    ;
+  }
+
+public:
+
+  //! Writes the mesh to the OpenDX Mesh format
+  virtual void plotOpenDX(std::ostream& fmesh,
+			  const std::string& CR) const = 0;
+
+  //! The type of the mesh.
+  const Mesh::Type& type() const
+  {
+    return __type;
+  }
+
+  //! Returns the number of the vertex V in the list
+  inline const size_t vertexNumber(const Vertex& V) const
+  {
+    return (*__verticesSet).number(V);
+  }
+
+  //! Returns the number of the Edge E in the list
+  inline const size_t edgeNumber(const Edge& E) const
+  {
+    return (&E - &__edges[0]);
+  }
+
+  //! Read-only access to the number of vertices.
+  inline const size_t& numberOfVertices() const
+  {
+    return (*__verticesSet).numberOfVertices();
+  }
+
+  //! Change the size of the vertices container.
+  inline void setNumberOfVertices(const size_t size)
+  {
+    return (*__verticesSet).setNumberOfVertices(size);
+  }
+
+  virtual inline const size_t& numberOfCells() const = 0;
+
+  //! Read-only access to the number of edges.
+  inline const size_t nbEdges() const
+  {
+    return __edges.size();
+  }
+
+  inline ReferenceCounting<VerticesSet> verticesSet()
+  {
+    return __verticesSet;
+  }
+
+
+  inline const Vertex& vertex(const size_t& i) const
+  {
+    return (*__verticesSet)[i];
+  }
+
+  inline Vertex& vertex(const size_t& i)
+  {
+    return (*__verticesSet)[i];
+  }
+
+  //! Read-only access to the Edge \a i.
+  inline const Edge& edge(const size_t i) const
+  {
+    assert (i<__edges.size());
+    return __edges[i];
+  }
+
+  //! Access to the Edge \a i.
+  inline Edge& edge(const size_t i)
+  {
+    assert (i<__edges.size());
+    return __edges[i];
+  }
+
+  Mesh(const Mesh::Type type, const size_t nbV)
+    : __type(type),
+      __verticesSet(new VerticesSet(nbV))
+  {
+    ;
+  }
+
+  Mesh(const Mesh::Type type, ReferenceCounting<VerticesSet> vertices)
+    : __type(type),
+      __verticesSet(vertices)
+  {
+    ;
+  }
+
+  virtual ~Mesh()
+  {
+    ;
+  }
+};
+
+#endif // MESH_HPP
+

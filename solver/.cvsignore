@@ -1,0 +1,7 @@
+.deps
+Makefile
+Makefile.in
+test.cpp
+.libs
+*.lo
+*.la

@@ -1,0 +1,54 @@
+AutoGen Definitions options;
+
+prog_name     = ff3d;
+prog_title    = "a General PDE solver";
+/*
+detail        = "This string is added to the usage output when the HELP
+option is selected. The contents of the file `ff3d.details' is added
+to the usage output when the MORE-HELP option is selected.";
+detail_file   = ff3d.details; 
+explain       = "additional information given whenever the usage routine is invoked.";
+homerc        = ".";
+*/
+
+name;
+
+argument      = "[filename]";
+
+homerc        = $HOME;
+
+owner         = "Stephane Del Pino";
+copyright     = 2002;
+
+copyright_gpl;
+
+/* get the version number from configure.in */
+version       = `perl -ne '/AC_INIT\\(.*,\\s*(.*),.*\\)/&& print $1' configure.ac`;
+long_opts;
+
+flag = {
+    name      = quiet;
+    value     = q;
+    descrip   = "Suppress output and redirect it to logfile";
+};
+
+flag = {
+    name        = verbosity;
+    value       = V;
+    descrip     = "Set level of verbosity";
+    default;
+    arg-type    = number;
+    arg-default = 3;
+    max         = 5;
+};
+
+flag = {
+    name      = parse_only;
+    value     = p;
+    descrip   = "Do not proceed execution";
+};
+
+help-value="h";
+more-help-value="H";
+save-opts-value="";
+load-opts-value="";

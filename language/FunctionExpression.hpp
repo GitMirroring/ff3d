@@ -1,0 +1,1020 @@
+//  This file is part of ff3d - http://www.freefem.org/ff3d
+//  Copyright (C) 2001, 2002, 2003 Stéphane Del Pino
+
+//  This program is free software; you can redistribute it and/or modify
+//  it under the terms of the GNU General Public License as published by
+//  the Free Software Foundation; either version 2, or (at your option)
+//  any later version.
+
+//  This program is distributed in the hope that it will be useful,
+//  but WITHOUT ANY WARRANTY; without even the implied warranty of
+//  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+//  GNU General Public License for more details.
+
+//  You should have received a copy of the GNU General Public License
+//  along with this program; if not, write to the Free Software Foundation,
+//  Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.  
+
+//  $Id$
+
+#ifndef _FUNCTION_EXPRESSION_HPP_
+#define _FUNCTION_EXPRESSION_HPP_
+
+#include <Expression.hpp>
+#include <cmath>
+#include <RealExpression.hpp>
+#include <Variable.hpp>
+
+#include <TinyVector.hpp>
+#include <FileDescriptor.hpp>
+
+class Scene;
+
+#include <list>
+
+class FunctionExpression
+  : public Expression
+{
+public:
+  enum FunctionType {
+    functionValue,
+    constant,
+    fem,
+    dx,
+    composed,
+    variable,
+    binaryOperator,
+    unaryOperator,
+    convection,
+    characteristic,
+    meshCharacteristic,
+    domainCharacteristic,
+    read,
+    boolean
+  };
+private:
+  //! Type of function
+  FunctionType __type;
+
+  //! is true if the function is unknown
+  bool __unknown;
+
+public:
+  const FunctionExpression::FunctionType& type() const
+  {
+    return __type;
+  }
+
+  /*!
+    Returns the value of the expression.
+  */
+  virtual ReferenceCounting<FunctionExpression> value() = 0;
+
+  virtual const real_t value(const real_t x,
+			     const real_t y,
+			     const real_t z) = 0;
+
+  FunctionExpression(const FunctionExpression& e)
+    : Expression(e),
+      __type(e.__type),
+      __unknown(e.__unknown)
+  {
+    ;
+  }
+
+  FunctionExpression(FunctionExpression::FunctionType type)
+    : Expression(Expression::function),
+      __type(type),
+      __unknown(false)
+  {
+    ;
+  }
+
+  virtual ~FunctionExpression()
+  {
+    ;
+  }
+};
+
+
+class FunctionExpressionValue
+  : public FunctionExpression
+{
+private:
+  std::ostream& put(std::ostream& os)
+  {
+    switch(__functionExpressionValue) {
+    case FunctionExpressionValue::x: {
+      os << 'x';
+      break;
+    }
+    case FunctionExpressionValue::y: {
+      os << 'y';
+      break;
+    }
+    case FunctionExpressionValue::z: {
+      os << 'z';
+      break;
+    }
+    default: {
+      os << '(' << __FILE__ << ':' << __LINE__ << ":UNDEFINED FUNCTION)";
+    }
+    }
+    return os;
+  }
+
+public:
+  enum Value {
+    x,
+    y,
+    z
+  };
+
+private:
+  const FunctionExpressionValue::Value __functionExpressionValue;
+
+public:
+  ReferenceCounting<FunctionExpression> value()
+  {
+    return this;
+  }
+
+  const real_t value(const real_t x,
+		     const real_t y,
+		     const real_t z)
+  {
+    switch(__functionExpressionValue) {
+    case FunctionExpressionValue::x: {
+      return x;
+    }
+    case FunctionExpressionValue::y: {
+      return y;
+    }
+    case FunctionExpressionValue::z: {
+      return z;
+    }
+    default: {
+      fferr(2) << __FILE__ << ':' << __LINE__ << ": Undefined function\n";
+      std::exit(0);
+    }
+    }
+    return 0;
+  }
+
+  void execute()
+  {
+    ;
+  }
+
+  FunctionExpressionValue(const FunctionExpressionValue::Value& v)
+    : FunctionExpression(FunctionExpression::functionValue),
+      __functionExpressionValue(v)
+  {
+    ;
+  }
+
+  FunctionExpressionValue(const FunctionExpressionValue& f)
+    : FunctionExpression(f),
+      __functionExpressionValue(f.__functionExpressionValue)
+  {
+    ;
+  }
+
+  ~FunctionExpressionValue()
+  {
+    ;
+  }
+};
+
+
+class FunctionExpressionConstant
+  : public FunctionExpression
+{
+private:
+  ReferenceCounting<RealExpression> __realExpression;
+
+  mutable real_t __realValue;
+
+  std::ostream& put(std::ostream& os)
+  {
+    os << __realValue;
+    return os;
+  }
+
+public:
+  ReferenceCounting<FunctionExpression> value()
+  {
+    ReferenceCounting<RealExpression> r
+      = new RealExpressionValue(__realValue);
+    ReferenceCounting<FunctionExpression> f
+      = new FunctionExpressionConstant(r);
+
+    return f;
+  }
+
+  const real_t value(const real_t x,
+		     const real_t y,
+		     const real_t z)
+  {
+    return __realValue;
+  }
+
+  void execute()
+  {
+    (*__realExpression).execute();
+    __realValue = (*__realExpression).realValue();
+  }
+
+  FunctionExpressionConstant(ReferenceCounting<RealExpression> r)
+    : FunctionExpression(FunctionExpression::constant),
+      __realExpression(r),
+      __realValue(0)
+  {
+    ;
+  }
+
+  FunctionExpressionConstant(const FunctionExpressionConstant& f)
+    : FunctionExpression(f),
+      __realExpression(f.__realExpression),
+      __realValue(f.__realValue)
+  {
+    ;
+  }
+
+  ~FunctionExpressionConstant()
+  {
+    ;
+  }
+};
+
+class FunctionExpressionComposed
+  : public FunctionExpression
+{
+private:
+  ReferenceCounting<FunctionExpression> __function;
+
+  ReferenceCounting<FunctionExpression> __functionExpressionX;
+  ReferenceCounting<FunctionExpression> __functionExpressionY;
+  ReferenceCounting<FunctionExpression> __functionExpressionZ;
+
+  std::ostream& put(std::ostream& os)
+  {
+    os << (*__function)
+       << '(' << *__functionExpressionX
+       << ',' << *__functionExpressionY
+       << ',' << *__functionExpressionZ << ')';
+    return os;
+  }
+
+public:
+  ReferenceCounting<FunctionExpression> value()
+  {
+    return this;
+  }
+
+  const real_t value(const real_t x,
+		     const real_t y,
+		     const real_t z)
+  {
+    const real_t X = (*__functionExpressionX).value(x,y,z);
+    const real_t Y = (*__functionExpressionY).value(x,y,z);
+    const real_t Z = (*__functionExpressionZ).value(x,y,z);
+    return (*__function).value(X,Y,Z);
+  }
+
+  void execute()
+  {
+    (*__function).execute();
+    (*__functionExpressionX).execute();
+    (*__functionExpressionY).execute();
+    (*__functionExpressionZ).execute();
+  }
+
+  FunctionExpressionComposed(ReferenceCounting<FunctionExpression> f,
+			     ReferenceCounting<FunctionExpression> X,
+			     ReferenceCounting<FunctionExpression> Y,
+			     ReferenceCounting<FunctionExpression> Z)
+    : FunctionExpression(FunctionExpression::composed),
+      __function(f),
+      __functionExpressionX(X),
+      __functionExpressionY(Y),
+      __functionExpressionZ(Z)
+  {
+    ;
+  }
+
+  FunctionExpressionComposed(const FunctionExpressionComposed& f)
+    : FunctionExpression(f),
+      __function(f.__function),
+      __functionExpressionX(f.__functionExpressionX),
+      __functionExpressionY(f.__functionExpressionY),
+      __functionExpressionZ(f.__functionExpressionZ)
+  {
+    ;
+  }
+
+  ~FunctionExpressionComposed()
+  {
+    ;
+  }
+};
+
+#include <Vector.hpp>
+
+class FunctionExpressionFEM
+  : public FunctionExpression
+{
+private:
+  ReferenceCounting<MeshExpression>  __mesh;
+
+  ReferenceCounting<Vector<real_t> > __value;
+
+  ReferenceCounting<FunctionExpression> __function;
+
+  std::ostream& put(std::ostream& os)
+  {
+    os << "FEM Function";
+    return os;
+  }
+
+  template <typename MeshType>
+  const real_t __evaluate(const real_t x,
+			  const real_t y,
+			  const real_t z);
+
+public:
+  const Vector<real_t>& vector() const
+  {
+    return *__value;
+  }
+
+  const real_t value(const size_t i) const
+  {
+    return (*__value)[i];
+  }
+
+  ReferenceCounting<MeshExpression> mesh();
+
+  ReferenceCounting<FunctionExpression> value()
+  {
+    return this;
+  }
+
+  void setValue(ReferenceCounting<Vector<real_t> >);
+
+  const real_t value(const real_t x,
+		     const real_t y,
+		     const real_t z);
+
+  const real_t dx(const TinyVector<3>& X,
+		  const size_t i) const;
+
+  void execute();
+
+  FunctionExpressionFEM(ReferenceCounting<MeshExpression> mesh,
+		       ReferenceCounting<FunctionExpression> r);
+
+  FunctionExpressionFEM(ReferenceCounting<MeshExpression> mesh);
+
+  FunctionExpressionFEM(const FunctionExpressionFEM& r);
+
+  ~FunctionExpressionFEM();
+};
+
+class FunctionExpressionDx
+  : public FunctionExpression
+{
+public:
+  enum Direction {
+    x,
+    y,
+    z
+  };
+
+private:
+  //! true while function has not been evaluated
+  bool __isToEvaluate;
+
+  //! xi
+  FunctionExpressionDx::Direction __direction;
+
+  //! The function to derive
+  ReferenceCounting<FunctionExpression> __function;
+
+  //! The value of the function
+  ReferenceCounting<FunctionExpression> __functionDxi;
+
+  std::ostream& put(std::ostream& os)
+  {
+    switch (__direction) {
+    case (x): {
+      os << "dx(";
+      break;
+    }
+    case (y): {
+      os << "dy(";
+      break;
+    }
+    case (z): {
+      os << "dz(";
+      break;
+    }
+    }
+    os << *__function << ')';
+    return os;
+  }
+
+public:
+  ReferenceCounting<FunctionExpression> value();
+
+  const real_t value(const real_t x,
+		     const real_t y,
+		     const real_t z);
+
+  void execute();
+
+  FunctionExpressionDx(ReferenceCounting<FunctionExpression> function,
+		       FunctionExpressionDx::Direction d);
+
+  FunctionExpressionDx(const FunctionExpressionDx& r);
+
+  ~FunctionExpressionDx();
+};
+
+class FunctionExpressionVariable
+  : public FunctionExpression
+{
+private:
+  std::ostream& put(std::ostream& os)
+  {
+    os << (*__functionExpression);
+    return os;
+  }
+
+  ReferenceCounting<FunctionVariable> __functionVariable;
+  ReferenceCounting<FunctionExpression> __functionExpression;
+
+public:
+  void subscribe()
+  {
+    (*__functionVariable).subscribe();
+  }
+
+  void unsubscribe()
+  {
+    (*__functionVariable).unsubscribe();
+  }
+
+  ReferenceCounting<FunctionExpression> value();
+
+  const ReferenceCounting<FunctionVariable> variable();
+
+  const real_t value(const real_t x,
+		     const real_t y,
+		     const real_t z);
+
+  void execute();
+
+  FunctionExpressionVariable(ReferenceCounting<FunctionVariable> r);
+
+  FunctionExpressionVariable(const FunctionExpressionVariable& e);
+
+  ~FunctionExpressionVariable();
+};
+
+
+template <typename BinaryOperator>
+class FunctionExpressionBinaryOperator
+  : public FunctionExpression
+{
+public:
+  std::ostream& put(std::ostream& os)
+  {
+    os << '(' << (*__f1Value) << __b << (*__f2Value) << ')';
+    return os;
+  }
+private:
+  //! The operator
+  BinaryOperator __b;
+
+  //! Functions used by the binary operation.
+  ReferenceCounting<FunctionExpression> __f1;
+  ReferenceCounting<FunctionExpression> __f2;
+
+  //! The "value" of the functions
+  ReferenceCounting<FunctionExpression> __f1Value;
+  ReferenceCounting<FunctionExpression> __f2Value;
+
+public:
+  ReferenceCounting<FunctionExpression> value()
+  {
+    ReferenceCounting<FunctionExpression> b
+      = new FunctionExpressionBinaryOperator<BinaryOperator>((*__f1Value).value(),
+							     (*__f2Value).value());
+    return b;
+  }
+
+  const real_t value(const real_t x,
+		     const real_t y,
+		     const real_t z)
+  {
+    real_t d1 = (*__f1Value).value(x,y,z);
+    real_t d2 = (*__f2Value).value(x,y,z);
+    return __b(d1,d2);
+  }
+
+  void execute()
+  {
+    __f1Value = __f1;
+    __f2Value = __f2;
+    (*__f1Value).execute();
+    (*__f2Value).execute();
+  }
+
+  FunctionExpressionBinaryOperator(ReferenceCounting<FunctionExpression> f1,
+				   ReferenceCounting<FunctionExpression> f2)
+    : FunctionExpression(FunctionExpression::binaryOperator),
+      __f1(f1),
+      __f2(f2)
+  {
+    ;
+  }
+
+  FunctionExpressionBinaryOperator(const FunctionExpressionBinaryOperator<BinaryOperator>& f)
+    : FunctionExpression(f),
+      __f1(f.__f1),
+      __f2(f.__f2),
+      __f1Value(f.__f1Value),
+      __f2Value(f.__f2Value)
+  {
+    ;
+  }
+
+  ~FunctionExpressionBinaryOperator()
+  {
+    ;
+  }
+};
+
+
+template <typename UnaryOperator>
+class FunctionExpressionUnaryOperator
+  : public FunctionExpression
+{
+private:
+  UnaryOperator __u;
+  ReferenceCounting<FunctionExpression> __r;
+
+  std::ostream& put(std::ostream& os)
+  {
+    os << __u << '(' << (*__r) << ')';
+    return os;
+  }
+
+public:
+  ReferenceCounting<FunctionExpression> value()
+  {
+    ReferenceCounting<FunctionExpression> u
+      = new FunctionExpressionUnaryOperator<UnaryOperator>((*__r).value());
+    return u;
+  }
+
+  const real_t value(const real_t x,
+		     const real_t y,
+		     const real_t z)
+  {
+    real_t d = (*__r).value(x,y,z);
+    return __u(d);
+  }
+
+  void execute()
+  {
+    (*__r).execute();
+  }
+
+  FunctionExpressionUnaryOperator(ReferenceCounting<FunctionExpression> r)
+    : FunctionExpression(FunctionExpression::unaryOperator),
+      __r(r)
+  {
+    ;
+  }
+
+  FunctionExpressionUnaryOperator(const FunctionExpressionUnaryOperator<UnaryOperator>& f)
+    : FunctionExpression(f),
+      __r(f.__r)
+  {
+    ;
+  }
+
+  ~FunctionExpressionUnaryOperator()
+  {
+    ;
+  }
+};
+
+
+
+class FunctionExpressionConvection
+  : public FunctionExpression
+{
+private:
+  //! true while function has not been evaluated
+  bool __isToEvaluate;
+
+  //! Time step value
+  real_t __timeStepValue;
+
+  //! The first component of the convection field
+  ReferenceCounting<FunctionExpression> __v0Function;
+
+  //! The second component of the convection field
+  ReferenceCounting<FunctionExpression> __v1Function;
+
+  //! The third component of the convection field
+  ReferenceCounting<FunctionExpression> __v2Function;
+
+  //! The time step
+  ReferenceCounting<RealExpression> __timeStep;
+
+  //! The convected function
+  ReferenceCounting<FunctionExpression> __convectedFunction;
+
+  //! The obtained function
+  ReferenceCounting<MeshExpression> __mesh;
+
+  std::ostream& put(std::ostream& os)
+  {
+    os << "convect(" <<*__convectedFunction << ')';
+    return os;
+  }
+
+public:
+  ReferenceCounting<FunctionExpression> value();
+
+  const real_t value(const real_t x,
+		     const real_t y,
+		     const real_t z);
+
+  void execute();
+
+  FunctionExpressionConvection(ReferenceCounting<FunctionExpression> v0,
+			       ReferenceCounting<FunctionExpression> v1,
+			       ReferenceCounting<FunctionExpression> v2,
+			       ReferenceCounting<RealExpression> dt,
+			       ReferenceCounting<FunctionExpression> phi);
+
+  FunctionExpressionConvection(const FunctionExpressionConvection& r);
+
+  ~FunctionExpressionConvection();
+};
+
+class Vector3Expression;
+class Object;
+class FunctionExpressionCharacteristic
+  : public FunctionExpression
+{
+private:
+  ReferenceCounting<Vector3Expression> __reference;
+  /*!
+    \todo Should use a ReferenceCounter (if the scene changes)
+    \bug Cannot use ReferenceCounter (the objects are given by references ...)
+   */
+  std::list<Object* > __objects;
+
+  ReferenceCounting<Scene> __scene;
+
+  std::ostream& put(std::ostream& os);
+
+public:
+  ReferenceCounting<FunctionExpression> value()
+  {
+    return this;
+  }
+
+  const real_t value(const real_t x,
+		     const real_t y,
+		     const real_t z);
+
+  void execute();
+
+  FunctionExpressionCharacteristic(ReferenceCounting<Vector3Expression> ref);
+
+  FunctionExpressionCharacteristic(const FunctionExpressionCharacteristic& re);
+
+  ~FunctionExpressionCharacteristic();
+};
+
+class Structured3DMesh;
+class FunctionExpressionMeshCharacteristic
+  : public FunctionExpression
+{
+private:
+  ReferenceCounting<Structured3DMesh> __structMesh;
+  ReferenceCounting<MeshExpression> __mesh;
+
+  std::ostream& put(std::ostream& os);
+
+public:
+  ReferenceCounting<FunctionExpression> value()
+  {
+    return this;
+  }
+
+  const real_t value(const real_t x,
+		     const real_t y,
+		     const real_t z);
+
+  void execute();
+
+  FunctionExpressionMeshCharacteristic(ReferenceCounting<MeshExpression> ref);
+
+  FunctionExpressionMeshCharacteristic(const FunctionExpressionMeshCharacteristic& re);
+
+  ~FunctionExpressionMeshCharacteristic();
+};
+
+
+class DomainExpression;
+class FunctionExpressionDomainCharacteristic
+  : public FunctionExpression
+{
+private:
+  ReferenceCounting<DomainExpression> __domain;
+
+  std::ostream& put(std::ostream& os);
+
+public:
+  ReferenceCounting<FunctionExpression> value()
+  {
+    return this;
+  }
+
+  const real_t value(const real_t x,
+		     const real_t y,
+		     const real_t z);
+
+  void execute();
+
+  FunctionExpressionDomainCharacteristic(ReferenceCounting<DomainExpression> D);
+
+  FunctionExpressionDomainCharacteristic(const FunctionExpressionDomainCharacteristic& re);
+
+  ~FunctionExpressionDomainCharacteristic();
+};
+
+
+
+class FunctionExpressionRead
+  : public FunctionExpression
+{
+private:
+  std::ostream& put(std::ostream& os);
+
+  ReferenceCounting<FileDescriptor> __fileDescriptor;
+
+  ReferenceCounting<FunctionExpressionFEM> __femFunction;
+
+  ReferenceCounting<StringExpression> __fileName;
+
+  ReferenceCounting<MeshExpression>  __mesh;
+
+public:
+  ReferenceCounting<FunctionExpression> value();
+
+  const real_t value(const real_t x,
+		     const real_t y,
+		     const real_t z);
+
+  void execute();
+
+  FunctionExpressionRead(ReferenceCounting<FileDescriptor> descriptor,
+			 ReferenceCounting<StringExpression> fileName,
+			 ReferenceCounting<MeshExpression> mesh);
+
+  FunctionExpressionRead(const FunctionExpressionRead& f);
+
+  ~FunctionExpressionRead();
+};
+
+class FunctionExpressionBoolean
+  : public FunctionExpression
+{
+public:
+  FunctionExpressionBoolean()
+    : FunctionExpression(FunctionExpression::boolean)
+  {
+    ;
+  }
+
+  FunctionExpressionBoolean(const FunctionExpressionBoolean& feb)
+    : FunctionExpression(feb)
+  {
+    ;
+  }
+
+  virtual const bool boolean(real_t x, real_t y, real_t z) const = 0;
+
+  virtual ~FunctionExpressionBoolean()
+  {
+    ;
+  }
+};
+
+class BooleanExpression;
+class FunctionExpressionBooleanValue
+  : public FunctionExpressionBoolean
+{
+private:
+  ReferenceCounting<BooleanExpression> __booleanExpression;
+
+  std::ostream& put(std::ostream & os)
+  {
+    os << "Boolean";
+    return os;
+  }
+public:
+  void execute();
+
+  ReferenceCounting<FunctionExpression> value();
+
+  const real_t value(real_t x, real_t y, real_t z);
+
+  const bool boolean(real_t x, real_t y, real_t z) const;
+
+  FunctionExpressionBooleanValue(ReferenceCounting<BooleanExpression> boolExp);
+
+  FunctionExpressionBooleanValue(const FunctionExpressionBooleanValue& f);
+
+  ~FunctionExpressionBooleanValue();
+};
+
+template <bool(*B)(const real_t x, const real_t y)>
+class FunctionExpressionBooleanCompare
+  : public FunctionExpressionBoolean
+{
+private:
+  std::ostream& put(std::ostream & os)
+  {
+    os << "boolop";
+    return os;
+  }
+
+  ReferenceCounting<FunctionExpression> __f;
+  ReferenceCounting<FunctionExpression> __g;
+public:
+  void execute()
+  {
+    (*__f).execute();
+    (*__g).execute();
+  }
+
+  const bool boolean(real_t x, real_t y, real_t z) const
+  {
+    return B((*__f).value(x,y,z), (*__g).value(x,y,z));
+  }
+
+  ReferenceCounting<FunctionExpression> value()
+  {
+    return this;
+  }
+
+  const real_t value(real_t x, real_t y, real_t z)
+  {
+    return (B((*__f).value(x,y,z), (*__g).value(x,y,z))?1:0);
+  }
+
+  FunctionExpressionBooleanCompare(ReferenceCounting<FunctionExpression> f,
+				   ReferenceCounting<FunctionExpression> g)
+    : __f(f),
+      __g(g)
+  {
+    ;
+  }
+
+  FunctionExpressionBooleanCompare(const FunctionExpressionBooleanCompare<B>& f)
+    : __f(f.__f),
+      __g(f.__g)
+  {
+    ;
+  }
+
+  ~FunctionExpressionBooleanCompare()
+  {
+    ;
+  }
+};
+
+template <bool(*B)(const bool a, const bool b)>
+class FunctionExpressionBooleanBinaryOperator
+  : public FunctionExpressionBoolean
+{
+private:
+  std::ostream& put(std::ostream & os)
+  {
+    os << __FILE__ << ':' << __LINE__ << "NOT IMPLEMENTED\n";
+    return os;
+  }
+
+  ReferenceCounting<FunctionExpressionBoolean> __r1;
+  ReferenceCounting<FunctionExpressionBoolean> __r2;
+
+public:
+  ReferenceCounting<FunctionExpression> value()
+  {
+    return this;
+  }
+
+  const real_t value(real_t x, real_t y, real_t z)
+  {
+    return (boolean(x,y,z))?1.:0.;
+  }
+
+  const bool boolean(real_t x, real_t y, real_t z) const
+  {
+    return B((*__r1).boolean(x,y,z), (*__r2).boolean(x,y,z));
+  }
+
+  void execute()
+  {
+    (*__r1).execute();
+    (*__r2).execute();
+  }
+
+  FunctionExpressionBooleanBinaryOperator(ReferenceCounting<FunctionExpressionBoolean> r1,
+					  ReferenceCounting<FunctionExpressionBoolean> r2)
+    : __r1(r1),
+      __r2(r2)
+  {
+    ;
+  }
+
+  FunctionExpressionBooleanBinaryOperator(const FunctionExpressionBooleanBinaryOperator<B>& e)
+    : __r1(e.__r1),
+      __r2(e.__r2)
+  {
+    ;
+  }
+
+  ~FunctionExpressionBooleanBinaryOperator()
+  {
+    ;
+  }
+};
+
+template <bool (*F)(const bool x)>
+class FunctionExpressionBooleanUnaryOperator
+  : public FunctionExpressionBoolean
+{
+private:
+
+  std::ostream& put(std::ostream & os)
+  {
+    os << __FILE__ << ':' << __LINE__ << "NOT IMPLEMENTED\n";
+    return os;
+  }
+
+  ReferenceCounting<FunctionExpressionBoolean> __r;
+
+public:
+
+  ReferenceCounting<FunctionExpression> value()
+  {
+    return this;
+  }
+
+  const real_t value(real_t x, real_t y, real_t z)
+  {
+    return (1-(*__r).value(x,y,z));
+  }
+
+  const bool boolean(real_t x, real_t y, real_t z) const
+  {
+    return F((*__r).boolean(x,y,z));
+  }
+
+  void execute()
+  {
+    (*__r).execute();
+  }
+
+  FunctionExpressionBooleanUnaryOperator(ReferenceCounting<FunctionExpressionBoolean> r)
+    : __r(r)
+  {
+    ;
+  }
+
+  FunctionExpressionBooleanUnaryOperator(const FunctionExpressionBooleanUnaryOperator<F>& e)
+    : __r(e.__r)
+  {
+    ;
+  }
+
+  ~FunctionExpressionBooleanUnaryOperator()
+  {
+    ;
+  }
+};
+
+
+#endif // _FUNCTION_EXPRESSION_HPP_
+

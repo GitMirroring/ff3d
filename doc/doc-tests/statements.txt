@@ -1,0 +1,13 @@
+for (double i=0; i<5; i=i+1)
+  if (i<3)
+    cout << i << " ";
+  else {
+    double j=0;
+    while (j<i) {
+      cout << j-i << " ";
+      do {
+      	j=j+1;
+      } while (0>1);
+    }
+  }
+cout << "\n";

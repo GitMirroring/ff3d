@@ -1,0 +1,138 @@
+//  This file is part of ff3d - http://www.freefem.org/ff3d
+//  Copyright (C) 2001, 2002, 2003 Stéphane Del Pino
+
+//  This program is free software; you can redistribute it and/or modify
+//  it under the terms of the GNU General Public License as published by
+//  the Free Software Foundation; either version 2, or (at your option)
+//  any later version.
+
+//  This program is distributed in the hope that it will be useful,
+//  but WITHOUT ANY WARRANTY; without even the implied warranty of
+//  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+//  GNU General Public License for more details.
+
+//  You should have received a copy of the GNU General Public License
+//  along with this program; if not, write to the Free Software Foundation,
+//  Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.  
+
+//  $Id$
+
+
+#include <PDESolution.hpp>
+
+#include <PenalizedMatrixFD.hpp>
+#include <PDEProblem.hpp>
+
+#include <Structured3DMesh.hpp>
+#include <MeshOfHexahedra.hpp>
+
+#include <FEMDiscretization.hpp>
+
+#include <BoundaryConditionDiscretizationElimination.hpp>
+
+#include <map>
+#include <list>
+
+#include <KrylovSolver.hpp>
+
+#include <MatrixManagement.hpp>
+
+#include <SparseMatrix.hpp>
+
+#include <Timer.hpp>
+
+template <typename MeshType>
+void PenalizedMatrixFD::__discretize()
+{
+  MemoryManager MM;
+
+  bool performAssembling =MM.ReserveMatrix(__A,
+					   problem().numberOfUnknown(),
+					   __degreeOfFreedomSet.size());
+  ffout(2) << "reserve \n";
+
+  MM.ReserveVector(__b,
+		   problem().numberOfUnknown(),
+		   __degreeOfFreedomSet.size());
+
+  ffout(2) << "Discretizing the PDE Problem ... ";
+
+  ReferenceCounting<FEMDiscretization<MeshType> > FEM
+    = new FEMDiscretization<MeshType>(problem(),
+				      dynamic_cast<MeshType&>(mesh()),
+				      *__A,*__b, __degreeOfFreedomSet);
+
+  //  mesh().CreateReferences(Omega);
+  if (performAssembling) {
+    (*FEM).assembleMatrix();
+  } else {
+    ffout(2) << "keeping previous operator discretization\n";
+  }
+
+  (*FEM).assembleSecondMember();
+
+  ffout(2) << "done\n";
+
+  ffout(2) << "Discretizing Boundary Conditions\n";
+
+  ReferenceCounting<BoundaryConditionDiscretization> bcDiscretization
+    = new BoundaryConditionDiscretizationElimination<MeshType>(problem(),
+							       dynamic_cast<MeshType&>(mesh()),
+							       __degreeOfFreedomSet);
+
+  ffout(2) << "Second Member Modification\n";
+
+  (*bcDiscretization).setSecondMember(__A,__b);
+
+
+  ffout(2) << "Matrix Modification\n";
+
+  (*bcDiscretization).setMatrix(__A,__b);
+
+  ffout(2) << "done\n";
+
+  if ((*__A).type() == BaseMatrix::doubleHashedMatrix) {
+    Timer t;
+    t.start();
+
+    SparseMatrix* aa
+      = new SparseMatrix(__degreeOfFreedomSet.size(),
+			 __degreeOfFreedomSet.numberOfVariables()*27);
+    *aa = static_cast<DoubleHashedMatrix&>(*__A);
+    __A = aa;
+
+    t.stop();
+    ffout(2) << "Matrix copy: " << t << '\n';
+  }
+}
+
+void PenalizedMatrixFD::Discretize (ConstReferenceCounting<Problem> Pb)
+{
+  __problem = Pb;
+
+  switch (mesh().type()) {
+  case Mesh::cartesianHexahedraMesh: {
+    this->__discretize<Structured3DMesh>();
+    break;
+  }
+  default: {
+    fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
+    fferr(0) << "this mesh type is not supported by FDM elimination\n";
+    std::exit(1);
+  }
+  }
+}
+
+void PenalizedMatrixFD::Compute (Solution& U)
+{
+  PDESolution& u = static_cast<PDESolution&>(U);
+
+  ffout(2) << "Solving the linear system\n";
+#warning BAD BAD BAD ...
+
+  KrylovSolver K(*__A, *__b, __degreeOfFreedomSet,
+		 new Structured3DMeshShape(dynamic_cast<Structured3DMesh&>(mesh()).shape()));
+
+  K.solve(u.values(), problem());
+}
+

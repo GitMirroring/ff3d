@@ -1,0 +1,228 @@
+//  This file is part of ff3d - http://www.freefem.org/ff3d
+//  Copyright (C) 2001, 2002, 2003 Stéphane Del Pino
+
+//  This program is free software; you can redistribute it and/or modify
+//  it under the terms of the GNU General Public License as published by
+//  the Free Software Foundation; either version 2, or (at your option)
+//  any later version.
+
+//  This program is distributed in the hope that it will be useful,
+//  but WITHOUT ANY WARRANTY; without even the implied warranty of
+//  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+//  GNU General Public License for more details.
+
+//  You should have received a copy of the GNU General Public License
+//  along with this program; if not, write to the Free Software Foundation,
+//  Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.  
+
+//  $Id$
+
+#ifndef _MESH_EXPRESSION_HPP_
+#define _MESH_EXPRESSION_HPP_
+
+#include <Expression.hpp>
+#include <Vector3Expression.hpp>
+
+#include <cmath>
+#include <Variable.hpp>
+
+#include <FileDescriptor.hpp>
+
+/*!
+  \class MeshExpression
+
+  This class defines the base class of Mesh expressions.
+
+  \author Stephane Del Pino
+ */
+class Mesh;
+class MeshExpression
+  : public Expression
+{
+protected:
+  ReferenceCounting<Mesh> __mesh;
+
+public:
+  enum MeshType {
+    read,
+    tetrahedrize,
+    structured,
+    surface,
+    undefined,
+    unstructured,
+    variable
+  };
+
+private:
+  MeshExpression::MeshType __meshType;
+
+public:
+  ReferenceCounting<Mesh> mesh();
+
+  const MeshExpression::MeshType& meshType() const
+  {
+    return __meshType;
+  }
+
+  MeshExpression(const MeshExpression& e);
+
+  MeshExpression(ReferenceCounting<Mesh> m,
+		 const MeshExpression::MeshType& t);
+
+  virtual ~MeshExpression();
+};
+
+/*!
+  \class MeshExpressionStructured
+
+  This class defines the class of structured Mesh expressions.
+
+  \author Stephane Del Pino
+ */
+class MeshExpressionStructured
+  : public MeshExpression
+{
+private:
+  ReferenceCounting<Vector3Expression> __meshSize;
+  ReferenceCounting<Vector3Expression> __corner1;
+  ReferenceCounting<Vector3Expression> __corner2;
+
+  std::ostream& put(std::ostream& os);
+
+public:
+  void execute();
+
+  MeshExpressionStructured(ReferenceCounting<Vector3Expression> size,
+			   ReferenceCounting<Vector3Expression> corner1,
+			   ReferenceCounting<Vector3Expression> corner2);
+
+  MeshExpressionStructured(const MeshExpressionStructured& m);
+
+  ~MeshExpressionStructured();
+};
+
+/*!
+  \class MeshExpressionSurface
+
+  This class defines the class of Surface Mesh expressions.
+
+  \author Stephane Del Pino
+ */
+class MeshExpressionSurface
+  : public MeshExpression
+{
+private:
+  ReferenceCounting<Vector3Expression> __povObject;
+  ReferenceCounting<DomainExpression> __domain;
+  ReferenceCounting<MeshExpression> __smesh;
+
+  std::ostream& put(std::ostream& os);
+
+public:
+  void execute();
+
+  MeshExpressionSurface(ReferenceCounting<Vector3Expression> povObject,
+			ReferenceCounting<DomainExpression> domain,
+			ReferenceCounting<MeshExpression> smesh);
+
+  MeshExpressionSurface(const MeshExpressionSurface& m);
+
+  ~MeshExpressionSurface();
+};
+
+class MeshExpressionVariable
+  : public MeshExpression
+{
+private:
+  ReferenceCounting<MeshVariable> __meshVariable;
+
+  std::ostream& put(std::ostream& os)
+  {
+    os << (*__meshVariable).name() << ": " << (*(*__meshVariable).expression());
+    return os;
+  }
+
+public:
+  void execute();
+
+  MeshExpressionVariable(ReferenceCounting<MeshVariable> r);
+
+  MeshExpressionVariable(const MeshExpressionVariable& e);
+
+  ~MeshExpressionVariable();
+};
+
+
+class MeshExpressionRead
+  : public MeshExpression
+{
+private:
+  ReferenceCounting<MeshExpression> __meshVariable;
+
+  ReferenceCounting<FileDescriptor> __fileDescriptor;
+
+  ReferenceCounting<StringExpression> __filename;
+
+  std::ostream& put(std::ostream& os);
+
+public:
+  void execute();
+
+  MeshExpressionRead(ReferenceCounting<FileDescriptor> descriptor,
+		     ReferenceCounting<StringExpression> filename);
+
+  MeshExpressionRead(const MeshExpressionRead& e);
+
+  ~MeshExpressionRead();
+};
+
+class MeshExpressionTetrahedrize
+  : public MeshExpression
+{
+private:
+  std::ostream& put(std::ostream& os)
+  {
+    os << "tetrahedriez mesh";
+    return os;
+  }
+
+  ReferenceCounting<MeshExpression> __inputMesh;
+
+public:
+  ReferenceCounting<MeshExpression> mesh();
+
+  void execute();
+
+  MeshExpressionTetrahedrize(ReferenceCounting<MeshExpression> m);
+
+  MeshExpressionTetrahedrize(const MeshExpressionTetrahedrize& m);
+
+  ~MeshExpressionTetrahedrize();
+};
+
+class MeshExpressionUndefined
+  : public MeshExpression
+{
+private:
+  std::ostream& put(std::ostream& os)
+  {
+    os << "undefined mesh";
+    return os;
+  }
+
+public:
+
+  void execute()
+  {
+    ;
+  }
+
+  MeshExpressionUndefined();
+
+  MeshExpressionUndefined(const MeshExpressionUndefined& m);
+
+  ~MeshExpressionUndefined();
+};
+
+#endif // _MESH_EXPRESSION_HPP_
+

@@ -1,0 +1,53 @@
+	ff3d - ff3d is a 3d version of FreeFEM.
+
+Licence issue:
+-------------
+
+  Copyright (C) 2001 Stéphane Del Pino
+
+  ff3d is free software; you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation; either version 2 of the License, or
+  (at your option) any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program; if not, write to the Free Software
+  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+
+Description:
+-----------
+
+FreeFEM3D (aka ff3d) is a 3D solver of partial differential equations.
+It is a member of the familly of the freefem programs (see
+http://www.freefem.org).
+
+ff3d, as well as his cousins, is PDE solver driven by a user-friendly
+language. It is in some sense a general solver for vectorial PDEs of
+degree two (and a bit more). This makes possible to solve many kind of
+problems such as elastcity, fluids (Stokes and Navier-Stokes) and a
+lot more. The user only has to enter the equation associated to the
+problem, giving either the PDE or the associate variational
+formulation.
+
+Since up to now, no free volumic mesher can be found, ff3d does not
+use standard Finite Elements but a Fictitious Domain approach. The
+geometry is described using CSG. This description is done using
+the POV-Ray language but others such as VRML may be added.
+
+The processing of the results is still let to the user. One can use
+various graphic tools: OpenDx being the most powerful free software
+on the market nowadays. The implementation of a VTK base visualization
+module is underway.
+
+The goal of ff3d is to provide a good teaching tool as well as to give
+a research toolbox (the code is written in C++ and its design is such
+that new methods can be easily implemented).
+
+Comments are welcome.
+
+	- Stéphane Del Pino <Stephane.DelPino@math.jussieu.fr>

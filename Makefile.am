@@ -1,0 +1,62 @@
+bin_PROGRAMS=ff3d
+
+if LIBOPTS
+LIBOPTSOURCES=xmalloc.c system.h aclocal.m4 checkopt.c
+LIBOPTSLDADD=-lopts
+
+BUILT_SOURCES=checkopt.c checkopt.h
+CLEANFILES=checkopt.c checkopt.h
+
+checkopt.o: checkopt.c
+checkopt.c checkopt.h: $(srcdir)/checkopt.def
+	autogen -L/usr/share/autogen $(srcdir)/checkopt.def
+
+endif
+
+if LIBVTK
+LIBVTKLDADD=-lvtkRendering -lvtkGraphics -lvtkImaging -lvtkCommon
+endif
+
+
+ff3d_SOURCES=main.cpp $(LIBOPTSOURCES)
+
+#libraries are inter-dependent should try to separate them.
+ff3d_LDADD =  \
+	language/libpovlanguage.a \
+	language/libfflanguage.a \
+	solver/libffsolve.a \
+	language/libpovlanguage.a \
+	geometry/libffgeometry.a \
+	algebra/libffalgebra.a \
+	utils/libffutils.a \
+	graphics/libffgraphics.a \
+	$(LIBOPTSLDADD) $(LIBVTKLDADD)
+
+EXTRA_DIST=ff3d.lsm.in ff3d.spec.in checkopt.def #ff3d.1 manpage.tpl
+
+#  if you write a self-test script named `chk', uncomment the
+#  following and add `chk' to the EXTRA_DIST list
+#TESTS=chk
+
+#ff3d.1: $(srcdir)/checkopt.def
+#	autogen -T manpage.tpl  $(srcdir)/checkopt.def
+#	awk -f updater ff3d.1 > tmp$$$$ && mv tmp$$$$ ff3d.1
+#	rm updater
+
+info_TEXINFOS = ff3d.texinfo
+ff3d_TEXINFOS = gpl.texinfo
+
+#  install the man page
+man_MANS=ff3d.1
+
+
+SUBDIRS  = \
+	algebra \
+	geometry \
+	graphics \
+	language \
+	solver \
+	utils
+
+
+INCLUDES = -Ilanguage -Igeometry -Igraphics -Isolver -Ialgebra -Iutils

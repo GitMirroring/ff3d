@@ -1,0 +1,187 @@
+//  This file is part of ff3d - http://www.freefem.org/ff3d
+//  Copyright (C) 2001, 2002, 2003 Stéphane Del Pino
+
+//  This program is free software; you can redistribute it and/or modify
+//  it under the terms of the GNU General Public License as published by
+//  the Free Software Foundation; either version 2, or (at your option)
+//  any later version.
+
+//  This program is distributed in the hope that it will be useful,
+//  but WITHOUT ANY WARRANTY; without even the implied warranty of
+//  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+//  GNU General Public License for more details.
+
+//  You should have received a copy of the GNU General Public License
+//  along with this program; if not, write to the Free Software Foundation,
+//  Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.  
+
+//  $Id$
+
+#include <fstream>
+
+#include <Types.hpp>
+
+#include <Structured3DMesh.hpp>
+
+#include <UserFunction.hpp>
+
+#include <Scene.hpp>
+#include <FunctionExpression.hpp>
+
+/*! Unary minus for UserFunctions
+  \todo Make this function virtual.
+*/
+const UserFunction UserFunction::operator- () const
+{
+  ConstReferenceCounting<UserFunction> zero
+    = UF::zero;
+  SubUserFunction sub(zero, this);
+  return sub;
+}
+
+const real_t UserFunctionLanguage::operator()(const TinyVector<3>& X) const
+{
+  return (*__function).value(X[0], X[1], X[2]);
+}
+
+void UserFunctionLanguage::gradient(TinyVector<3>& gradient,
+				    const TinyVector<3>& X) const
+{
+  switch((*(*__function).value()).type()) {
+  case (FunctionExpression::fem): {
+    const FunctionExpressionFEM& F
+      = dynamic_cast<const FunctionExpressionFEM&>(*(*__function).value());
+
+    for (size_t i=0; i<3; ++i)
+      gradient[i] = F.dx(X,i);
+    break;
+  }
+  default: {
+    fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
+    std::exit(1);
+  }
+  }
+}
+
+UserFunctionLanguage::
+UserFunctionLanguage(UserFunctionLanguage& U)
+  : __function(U.__function)
+{
+  ;
+}
+
+UserFunctionLanguage::
+UserFunctionLanguage(ReferenceCounting<FunctionExpression> f)
+  : __function(f)
+{
+  ;
+}
+
+UserFunctionLanguage::~UserFunctionLanguage()
+{
+  ;
+}
+
+
+
+//! Constructs a OneUserFunction using the POV-Ray reference \a r.
+OneUserFunction::OneUserFunction(TinyVector<3>& r)
+{
+  fferr(2) << __FILE__ << ':' << __LINE__ << ": Not Implemented\n";
+  /*
+  extern Scene* CurrentScene;
+
+  for (size_t i =0; i<CurrentScene->NbObj() ; i++) {
+    if (CurrentScene->Objects(i).Ref() == r)
+      o.push_back(&(CurrentScene->Objects(i)));
+    }
+  if (o.size() == 0)
+    fferr(2) << "warning: no object in the Scene has reference " << r << '\n';
+  */
+}
+
+
+//! Evalutes \f$ 1_{\cup_i o_i} \f$ at point \a X.
+const real_t OneUserFunction::operator()(const TinyVector<3>& X) const
+{
+  for (size_t i=0; i<o.size(); i++)
+    if (o[i]->inside(X))
+      return 1;
+  
+  return 0;
+}
+
+//! Constructor.
+OneMeshUserFunction::OneMeshUserFunction(ConstReferenceCounting<Structured3DMesh> Mesh)
+  : mesh(Mesh)
+{
+  ;
+}
+
+//! Destructor.
+OneMeshUserFunction::~OneMeshUserFunction()
+{
+  ;
+}
+
+//! Evalutes the characteristic function of the \a mesh at point \a X
+const real_t OneMeshUserFunction::operator()(const TinyVector<3>& X) const
+{
+  if ((*mesh).inside(X))
+    return 1;
+  else
+    return 0;
+}
+
+//! Constructs a FEMUserFunction using a pointer on a Structured3DMesh and a UserFunction
+FEMUserFunction::FEMUserFunction(ReferenceCounting<Mesh> pmesh,
+				 const Vector<real_t>& F)
+  : __mesh(pmesh),
+    __values((*__mesh).numberOfVertices())
+{
+  for (size_t i=0; i<__values.size(); i++)
+    __values[i] = F[i];
+}
+
+/*!
+  Constructs a FEMUserFunction using a pointer on a Structured3DMesh and a Vector of data.
+  \warning Will have to change this for the vectorial case.
+*/
+FEMUserFunction::FEMUserFunction(ReferenceCounting<Mesh> pmesh, const UserFunction& F)
+  : __mesh(pmesh),
+    __values((*__mesh).numberOfVertices())
+{
+  for (size_t i=0; i<__values.size(); i++) {
+    const TinyVector<3>& X = (*__mesh).vertex(i).Vector3();
+    __values[i] = F(X);
+  }
+}
+
+//! Constructs a FEMUserFunction using a pointer on a Structured3DMesh and a real_t
+FEMUserFunction::FEMUserFunction(ReferenceCounting<Mesh> pmesh, const real_t d)
+  : __mesh(pmesh),
+    __values((*__mesh).numberOfVertices())
+{
+  __values = d;
+}
+
+//! Evaluates the FEMUserFunction at point \a X.
+const real_t FEMUserFunction::operator()(const TinyVector<3>& V) const
+{
+  fferr(0) << __FILE__ << ':' << __LINE__ << ": Not Implemented\n";
+  std::exit(0);
+
+  return 0;
+}
+
+//! Affects a \a Vector of data to the FEMUserFunction.
+void FEMUserFunction::operator=(Vector<real_t>& u)
+{
+  __values = u;
+}
+
+FEMUserFunction::~FEMUserFunction()
+{
+  ;
+}
+

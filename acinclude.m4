@@ -1,0 +1,97 @@
+dnl -*- Mode: Autoconf -*- 
+dnl	$Id$	
+
+AC_DEFUN(AC_CHECK_LIBOPTS,
+[
+  AH_TEMPLATE(HAVE_LIBOPTS,
+   [Defined to 1 if the autogen is used to parse command line options])
+  AC_CHECK_LIB([opts], [optionRestore],have_libopts=true,have_libopts=false)
+  AM_CONDITIONAL(LIBOPTS,test x$have_libopts = xtrue)
+  if test x$have_libopts = xtrue
+  then
+    AC_DEFINE(HAVE_LIBOPTS)
+  fi
+])
+
+AC_DEFUN(AC_CHECK_LIBVTK,
+[
+  AH_TEMPLATE(HAVE_LIBVTK,
+   [Defined to 1 if VTK sources (>= 4.0) are present on the system])
+
+  AC_MSG_CHECKING([for VTK library (>= 4.0)])
+
+  have_libvtk=false
+  vtkinclude=""
+dnl look for vtk in standard pathes
+  for i in /usr/include /usr/local/include
+  do
+    if test -e "$i/vtk/vtkConfigure.h"
+    then
+      have_libvtk=true
+      vtkinclude=$i/vtk
+    fi
+  done
+
+  AM_CONDITIONAL(LIBVTK,test x$have_libvtk = xtrue)
+
+  if test x$have_libvtk = xtrue
+  then
+    AC_DEFINE(HAVE_LIBVTK)
+    CPPFLAGS="$CPPFLAGS -I$vtkinclude"
+    AC_MSG_RESULT(yes)
+  else
+    AC_MSG_RESULT(no)
+  fi
+])
+
+AC_DEFUN(AC_CHECK_COMPILE_OPTS,
+[
+
+dnl Checking which definition to use for real_t.
+  AC_ARG_ENABLE(
+  real_t,
+  AC_HELP_STRING([--enable-real_t],[sets real_t to float or double (default=double)]),
+  [ ac_real_t=$enableval ],
+  [ ac_real_t="double"])
+
+  AH_TEMPLATE(HAVE_REAL_TYPE,
+   [Defined real_t (1:double, 2:float)])
+
+  case $ac_real_t in
+  "double")
+    AC_DEFINE(HAVE_REAL_TYPE,1)
+    ;;
+  "float")
+    AC_DEFINE(HAVE_REAL_TYPE,2)
+    ;;
+  *)
+    AC_MSG_ERROR(real_t can only be defined as "double" or "float")
+    ;;
+  esac
+
+
+dnl Check debugging mode for compilation.
+  AC_ARG_ENABLE(
+  debug,
+  AC_HELP_STRING([--enable-debug],[creates debugging code (default=no)]),
+  [
+   if test $enableval = "no";
+     then ac_use_debug_code="no"
+     else ac_use_debug_code="yes"
+   fi
+  ], [ac_use_debug_code="no"])
+
+  if test $ac_use_debug_code = "yes"
+  then
+    CXXFLAGS="-g -Wall"
+    CXXPARSEFFFLAGS="-g -Wall"
+    CFLAGS="-g -Wall"
+  else
+    CPPFLAGS="$CPPFLAGS -DNDEBUG"
+    CXXFLAGS="-O2 -Wall -funroll-all-loops -fargument-noalias-global -fno-gcse"
+    CXXPARSEFFFLAGS="-Wall -funroll-all-loops -fargument-noalias-global -fno-gcse"
+    CFLAGS="-O2 -Wall -funroll-all-loops -fargument-noalias-global -fno-gcse"
+  fi
+  AC_SUBST(CXXPARSEFFFLAGS)
+
+])

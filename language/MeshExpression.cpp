@@ -1,0 +1,371 @@
+//  This file is part of ff3d - http://www.freefem.org/ff3d
+//  Copyright (C) 2001, 2002, 2003 Stéphane Del Pino
+
+//  This program is free software; you can redistribute it and/or modify
+//  it under the terms of the GNU General Public License as published by
+//  the Free Software Foundation; either version 2, or (at your option)
+//  any later version.
+
+//  This program is distributed in the hope that it will be useful,
+//  but WITHOUT ANY WARRANTY; without even the implied warranty of
+//  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+//  GNU General Public License for more details.
+
+//  You should have received a copy of the GNU General Public License
+//  along with this program; if not, write to the Free Software Foundation,
+//  Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.  
+
+//  $Id$
+
+#include <MeshExpression.hpp>
+#include <Variable.hpp>
+
+#include <Mesh.hpp>
+#include <Structured3DMesh.hpp>
+#include <SurfaceMeshOfTriangles.hpp>
+
+#include <MeshTetrahedrizor.hpp>
+
+#include <Domain.hpp>
+#include <Scene.hpp>
+
+#include <DomainExpression.hpp>
+
+#include <Union.hpp>
+
+#include <MeshReader.hpp>
+#include <SurfaceMeshGenerator.hpp>
+
+ReferenceCounting<Mesh> MeshExpression::mesh()
+{
+  assert(__meshType != MeshExpression::undefined);
+  return __mesh;
+}
+
+MeshExpression::MeshExpression(const MeshExpression& e)
+  : Expression(e),
+    __mesh(e.__mesh),
+    __meshType(e.__meshType)
+{
+  ;
+}
+
+MeshExpression::MeshExpression(ReferenceCounting<Mesh> mesh,
+			       const MeshExpression::MeshType& t)
+  : Expression(Expression::mesh),
+    __mesh(mesh),
+    __meshType(t)
+{
+  ;
+}
+
+MeshExpression::~MeshExpression()
+{
+  ;
+}
+
+
+std::ostream& MeshExpressionStructured::put(std::ostream& os) 
+{
+  Structured3DMesh& smesh = static_cast<Structured3DMesh&>(*__mesh);
+  os << "structured mesh of {(" << smesh.shape().shape().nx() << ','
+     << smesh.shape().shape().ny() << ','<< smesh.shape().shape().nz()
+     << ");" << smesh.shape().a() << ';' << smesh.shape().b() << '}';
+  return os;
+}
+
+void MeshExpressionStructured::execute()
+{
+  TinyVector<3> a;
+  TinyVector<3> b;
+  TinyVector<3,int> n;
+  (*__corner1).execute();
+  (*__corner2).execute();
+  (*__meshSize).execute();
+  for (size_t i=0; i<3; ++i) {
+    a[i] = (*__corner1).value(i);
+    b[i] = (*__corner2).value(i);
+    n[i] = static_cast<int>((*__meshSize).value(i));
+  }
+  ffout(2) << "Building Mesh ... ";
+  Structured3DMeshShape S(n[0], n[1], n[2], a, b);
+  __mesh = new Structured3DMesh(S);
+  ffout(2) << "done\n";
+}
+
+MeshExpressionStructured::
+MeshExpressionStructured(ReferenceCounting<Vector3Expression> size,
+			 ReferenceCounting<Vector3Expression> corner1,
+			 ReferenceCounting<Vector3Expression> corner2)
+  : MeshExpression(0, MeshExpression::structured),
+    __meshSize(size),
+    __corner1(corner1),
+    __corner2(corner2)
+{
+  ;
+}
+
+
+MeshExpressionStructured::
+MeshExpressionStructured(const MeshExpressionStructured& m)
+  : MeshExpression(m),
+    __meshSize(m.__meshSize),
+    __corner1(m.__corner1),
+    __corner2(m.__corner2)
+{
+  ;
+}
+
+MeshExpressionStructured::
+~MeshExpressionStructured()
+{
+  ;
+}
+
+
+
+
+std::ostream& MeshExpressionSurface::put(std::ostream& os) 
+{
+  fferr(2) << __FILE__ << ':' << __LINE__  << ": Not Implemented\n";
+  std::exit(1);
+  return os;
+}
+
+void MeshExpressionSurface::execute()
+{
+  (*__povObject).execute();
+  (*__domain).execute();
+  (*__smesh).execute();
+
+  __mesh = new SurfaceMeshOfTriangles();
+
+  Structured3DMesh& SMesh
+    = dynamic_cast<Structured3DMesh&>(*(*__smesh).mesh());
+  SurfaceMeshOfTriangles& surfMesh
+    = dynamic_cast<SurfaceMeshOfTriangles&>(*__mesh);
+
+  Domain& Omega = (*(*__domain).domain());
+
+  TinyVector<3> povObject;
+  for (size_t i=0; i<3; ++i)
+    povObject[i] = (*__povObject).value(i);
+
+  Scene* pS;
+
+#warning Clean-up
+  switch ((*__domain).domainType()) {
+  case DomainExpression::variable: {
+    DomainExpressionVariable& d = static_cast<DomainExpressionVariable&>(*__domain);
+    if ((*d.domainExpression()).domainType() != DomainExpression::set) {
+      fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
+      std::exit(1);
+    }
+    DomainExpressionSet& ds= dynamic_cast<DomainExpressionSet&>(*d.domainExpression());
+    pS = (*ds.scene()).scene();
+    break;
+  }
+  case DomainExpression::set: {
+    pS = (*static_cast<DomainExpressionSet&>(*__domain).scene()).scene();
+    break;
+  }
+  default: {
+    fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
+    std::exit(1);
+  }
+  }
+
+  Scene& S = *pS;
+
+  Union U;
+
+  Reference::Representation ref;
+  ref.resize(S.nbObjects());
+
+  for (size_t i=0; i<S.nbObjects(); ++i) {
+    const Object& O = S.object(i);
+    if (O.reference() == povObject) {
+      U.AddObject(O);
+      ref[i] = true;
+    }
+  }
+  if (U.NbObjects() > 0) {
+      SMesh.createReferences(Omega);
+      SMesh.createReferences(Omega,povObject);
+
+      SurfaceMeshGenerator S;
+      S.generateSurfacicMesh(U,
+			     surfMesh,
+			     SMesh,
+			     ref);
+  } else {
+    fferr(2) << "\nObject reference " << povObject
+	     << " not found\n";
+    std::exit(1);
+  }
+}
+
+MeshExpressionSurface::
+MeshExpressionSurface(ReferenceCounting<Vector3Expression> povObject,
+		      ReferenceCounting<DomainExpression> domain,
+		      ReferenceCounting<MeshExpression> smesh)
+  : MeshExpression(0, MeshExpression::surface),
+    __povObject(povObject),
+    __domain(domain),
+    __smesh(smesh)
+{
+  ;
+}
+
+
+MeshExpressionSurface::
+MeshExpressionSurface(const MeshExpressionSurface& m)
+  : MeshExpression(m),
+    __povObject(m.__povObject),
+    __domain(m.__domain),
+    __smesh(m.__smesh)
+{
+  ;
+}
+
+MeshExpressionSurface::
+~MeshExpressionSurface()
+{
+  ;
+}
+
+
+void MeshExpressionVariable::execute()
+{
+  __mesh = (*(*__meshVariable).expression()).mesh();
+}
+
+MeshExpressionVariable::MeshExpressionVariable(ReferenceCounting<MeshVariable> r)
+  : MeshExpression(0,
+		   MeshExpression::variable),
+    __meshVariable(r)
+{
+  ;
+}
+
+MeshExpressionVariable::MeshExpressionVariable(const MeshExpressionVariable& e)
+  : MeshExpression(e),
+    __meshVariable(e.__meshVariable)
+{
+  ;
+}
+
+MeshExpressionVariable::~MeshExpressionVariable()
+{
+  ;
+}
+
+std::ostream&
+MeshExpressionRead::put(std::ostream& os)
+{
+  os << "read(medit," << (*__filename).value() << ')';
+  return os;
+}
+
+void MeshExpressionRead::execute()
+{
+  (*__filename).execute();
+  std::string filename = (*__filename).value();
+
+  std::ifstream is(filename.c_str());
+  if (is.bad()) {
+    fferr(0) << "\ncannot open file \"" << filename << '\"';
+    std::exit(1);
+  }
+  MeshReader M(is, filename);
+
+  __mesh = M.mesh();
+}
+
+MeshExpressionRead::
+MeshExpressionRead(ReferenceCounting<FileDescriptor> descriptor,
+		   ReferenceCounting<StringExpression> filename)
+  : MeshExpression(0, MeshExpression::read),
+    __fileDescriptor(descriptor),
+    __filename(filename)
+{
+  ;
+}
+
+MeshExpressionRead::
+MeshExpressionRead(const MeshExpressionRead& m)
+  : MeshExpression(m),
+    __fileDescriptor(m.__fileDescriptor),
+    __filename(m.__filename)
+{
+  ;
+}
+
+MeshExpressionRead::~MeshExpressionRead()
+{
+  ;
+}
+
+
+ReferenceCounting<MeshExpression>
+MeshExpressionTetrahedrize::mesh()
+{
+  fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
+  std::exit(1);
+}
+
+void
+MeshExpressionTetrahedrize::execute()
+{
+  (*__inputMesh).execute();
+  ffout(3) << "Converting to tetrahedra "
+	   << (*__inputMesh);
+  MeshTetrahedrizor mt((*__inputMesh).mesh());
+
+  mt.run();
+
+  __mesh = mt.mesh();
+  ffout(3) << "\ndone\n";
+}
+
+MeshExpressionTetrahedrize::
+MeshExpressionTetrahedrize(ReferenceCounting<MeshExpression> m)
+  : MeshExpression(0,MeshExpression::tetrahedrize),
+    __inputMesh(m)
+{
+  ;
+}
+
+MeshExpressionTetrahedrize::
+MeshExpressionTetrahedrize(const MeshExpressionTetrahedrize& m)
+  : MeshExpression(m),
+    __inputMesh(m.__inputMesh)
+{
+  ;
+}
+
+MeshExpressionTetrahedrize::
+~MeshExpressionTetrahedrize()
+{
+  ;
+}
+
+MeshExpressionUndefined::MeshExpressionUndefined()
+  : MeshExpression(0, MeshExpression::undefined)
+{
+  ;
+}
+
+MeshExpressionUndefined
+::MeshExpressionUndefined(const MeshExpressionUndefined& m)
+  : MeshExpression(m)
+{
+  ;
+}
+
+MeshExpressionUndefined
+::~MeshExpressionUndefined()
+{
+  ;
+}
+

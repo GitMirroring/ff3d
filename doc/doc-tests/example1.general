@@ -1,0 +1,12 @@
+file = /home/delpino/doc-tests/u.dat
+grid = 20 x 20 x 20
+format = ascii
+interleaving = record
+majority = row
+field = field0
+structure = scalar
+type = float
+dependency = positions
+positions = regular, regular, regular, 0, 1, 0, 1, 0, 1
+
+end

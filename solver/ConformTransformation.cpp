@@ -1,0 +1,215 @@
+//  This file is part of ff3d - http://www.freefem.org/ff3d
+//  Copyright (C) 2001, 2002, 2003 Stéphane Del Pino
+
+//  This program is free software; you can redistribute it and/or modify
+//  it under the terms of the GNU General Public License as published by
+//  the Free Software Foundation; either version 2, or (at your option)
+//  any later version.
+
+//  This program is distributed in the hope that it will be useful,
+//  but WITHOUT ANY WARRANTY; without even the implied warranty of
+//  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+//  GNU General Public License for more details.
+
+//  You should have received a copy of the GNU General Public License
+//  along with this program; if not, write to the Free Software Foundation,
+//  Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.  
+
+//  $Id$
+
+
+#include <ConformTransformation.hpp>
+#include <UserFunction.hpp>
+#include <QuadratureFormula.hpp>
+
+const real_t
+ConformTransformationQ1Hexahedra::integrate(const UserFunction& f) const
+{
+  fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
+  std::exit(1);
+  return 0;
+}
+
+//! Computes Xhat, the point which transformed is (x,y,z)
+bool
+ConformTransformationQ1Hexahedra::invertT(const real_t& x,
+					  const real_t& y,
+					  const real_t& z,
+					  TinyVector<3,real_t>& Xhat) const
+{
+  // initialization
+  for(size_t i=0; i<3; ++i)
+    Xhat[i] = 0.5;
+
+  TinyVector<3,real_t> X;
+  TinyVector<3,real_t> f;
+  TinyVector<3> delta;
+  const size_t maxiter = 10;
+  size_t niter = 0;
+
+  do {
+    niter++;
+    value(Xhat,f);
+    f[0] -= x;
+    f[1] -= y;
+    f[2] -= z;
+
+    // Evaluation of the Jacobian 
+    TinyMatrix<3,3,real_t> J;
+    __dx(Xhat,X);
+    for (size_t i=0; i<3; ++i)
+      J(i,0) = X[i];
+
+    __dy(Xhat,X);
+    for (size_t i=0; i<3; ++i)
+      J(i,1) = X[i];
+
+    __dz(Xhat,X);
+    for (size_t i=0; i<3; ++i)
+      J(i,2) = X[i];
+
+    delta = f/J;
+
+    Xhat -= delta;
+    
+    if (niter>maxiter) {
+      return false;
+    }
+  } while(Norm(delta)>1E-5);
+  return true;
+}
+
+const size_t
+ConformTransformationQ1Hexahedra::numberOfQuadratureVertices() const
+{
+  return QuadratureFormulaQ1Hexahedra3D::instance().numberOfVertices();
+}
+
+const real_t
+ConformTransformationQ1Hexahedra::quadratureWeight(const int i) const
+{
+  return __H.volume()*QuadratureFormulaQ1Hexahedra3D::instance().weight(i);
+}
+
+const TinyVector<3>
+ConformTransformationQ1Hexahedra::quadratureVertex(const int i) const
+{
+  TinyVector<3> X;
+  
+  const TinyVector<8, TinyVector<3> >& IntegrationVertices
+    = QuadratureFormulaQ1Hexahedra3D::instance().vertices();
+
+  const TinyVector<3>& qVertex = IntegrationVertices[i];
+
+  ConformTransformationQ1Hexahedra::value(qVertex,X);
+  return X;
+}
+
+
+const real_t
+ConformTransformationQ1StructuredHexahedra::integrate(const UserFunction& f) const
+{
+  fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
+  std::exit(1);
+  return 0.;
+}
+
+const size_t
+ConformTransformationQ1StructuredHexahedra::numberOfQuadratureVertices() const
+{
+  return QuadratureFormulaQ1Hexahedra3D::instance().numberOfVertices();
+}
+
+
+const real_t
+ConformTransformationQ1StructuredHexahedra::quadratureWeight(const int i) const
+{
+  return __CH.volume()*QuadratureFormulaQ1Hexahedra3D::instance().weight(i);
+}
+
+const TinyVector<3>
+ConformTransformationQ1StructuredHexahedra::quadratureVertex(const int i) const
+{
+  TinyVector<3> X;
+  
+  const TinyVector<8, TinyVector<3> >& IntegrationVertices
+    = QuadratureFormulaQ1Hexahedra3D::instance().vertices();
+
+  const TinyVector<3>& qVertex = IntegrationVertices[i];
+
+  ConformTransformationQ1StructuredHexahedra::value(qVertex,X);
+  return X;
+}
+
+
+
+const real_t
+ConformTransformationP1Triangle::integrate(const UserFunction& f) const
+{
+  fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
+  std::exit(1);
+  return 0.;
+}
+
+const size_t
+ConformTransformationP1Triangle::numberOfQuadratureVertices() const
+{
+  return QuadratureFormulaP1Triangle3D::instance().numberOfVertices();
+}
+
+const real_t
+ConformTransformationP1Triangle::quadratureWeight(const int i) const
+{
+  return __T.volume()*QuadratureFormulaP1Triangle3D::instance().weight(i);
+}
+
+const TinyVector<3>
+ConformTransformationP1Triangle::quadratureVertex(const int i) const
+{
+  TinyVector<3> X;
+  
+  const TinyVector<3, TinyVector<3> >& IntegrationVertices
+    = QuadratureFormulaP1Triangle3D::instance().vertices();
+
+  const TinyVector<3>& qVertex = IntegrationVertices[i];
+
+  ConformTransformationP1Triangle::value(qVertex,X);
+  return X;
+}
+
+
+
+const real_t
+ConformTransformationQ1Quadrangle::integrate(const UserFunction& f) const
+{
+  fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
+  std::exit(1);
+  return 0.;
+}
+
+const size_t
+ConformTransformationQ1Quadrangle::numberOfQuadratureVertices() const
+{
+  return QuadratureFormulaQ1Quadrangle3D::instance().numberOfVertices();
+}
+
+const real_t
+ConformTransformationQ1Quadrangle::quadratureWeight(const int i) const
+{
+  return __Q.volume()*QuadratureFormulaQ1Quadrangle3D::instance().weight(i);
+}
+
+const TinyVector<3>
+ConformTransformationQ1Quadrangle::quadratureVertex(const int i) const
+{
+  TinyVector<3> X;
+  
+  const TinyVector<4, TinyVector<3> >& IntegrationVertices
+    = QuadratureFormulaQ1Quadrangle3D::instance().vertices();
+
+  const TinyVector<3>& qVertex = IntegrationVertices[i];
+
+  ConformTransformationQ1Quadrangle::value(qVertex,X);
+  return X;
+}
+

@@ -1,0 +1,142 @@
+//  This file is part of ff3d - http://www.freefem.org/ff3d
+//  Copyright (C) 2001, 2002, 2003 Stéphane Del Pino
+
+//  This program is free software; you can redistribute it and/or modify
+//  it under the terms of the GNU General Public License as published by
+//  the Free Software Foundation; either version 2, or (at your option)
+//  any later version.
+
+//  This program is distributed in the hope that it will be useful,
+//  but WITHOUT ANY WARRANTY; without even the implied warranty of
+//  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+//  GNU General Public License for more details.
+
+//  You should have received a copy of the GNU General Public License
+//  along with this program; if not, write to the Free Software Foundation,
+//  Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.  
+
+//  $Id$
+
+
+#ifndef DOMAIN_HPP
+#define DOMAIN_HPP
+
+class Scene;
+
+#include <vector>
+
+#include <ReferenceCounting.hpp>
+#include <Shape.hpp>
+#include <TinyVector.hpp>
+
+/**
+ * @file   Domain.hpp
+ * @author Stephane Del Pino
+ * @date   Fri Nov 15 18:32:48 2002
+ * 
+ * @brief This class describes a domain of \f$ R^3\f$ which is the
+ * defined by the union of the interior and the exterior of sets of
+ * Shapes.
+ * 
+ */
+
+class Domain
+{
+private:
+  /** This boolean describes the Domain this way:
+   * \li false: the domain is a subset of \f$ R^3\f$.
+   * \li true:  the domain is \f$ R^3\f$
+   */
+  bool __isR3;
+
+  ReferenceCounting<Shape> __shape; /**< The shape of the domain */
+
+  const Scene& __scene;
+
+  const bool __inShape(const TinyVector<3>& X) const
+  {
+    return (*__shape).inside(X);
+  }
+
+public:
+  /**
+   * Outputs the Domain \a D in the \p std::ostream \a os.
+   */
+  friend std::ostream& operator<<(std::ostream& os,
+				  const Domain& D)
+  {
+    os << *D.__shape;
+    return os;
+  }
+
+  /** 
+   * Returns true if X is inside the domain
+   * 
+   * @param X 
+   * 
+   * @return 
+   */
+  const bool inside(const TinyVector<3>& X) const
+  {
+    return (__isR3 || __inShape(X));
+  }
+
+  /** 
+   * read-only access to the scene
+   * 
+   * 
+   * @return __scene
+   */
+  const Scene& scene() const
+  {
+    return __scene;
+  }
+
+  /** 
+   * Sets the shape of the domain
+   * 
+   * @param shape 
+   */
+  void setShape(ReferenceCounting<Shape> shape)
+  {
+    __isR3 = false;
+    __shape = shape;
+  }
+
+  /** 
+   * Constructor
+   * 
+   * @param S 
+   */
+  Domain(const Scene& S)
+    : __isR3(true),
+      __scene(S)
+  {
+    ;
+  }
+
+
+  /** 
+   * Copy constructor
+   * 
+   * @param D 
+   */
+  Domain(const Domain& D)
+    : __isR3(D.__isR3),
+      __scene(D.__scene)
+  {
+    ;
+  }
+
+  /** 
+   * Destructor
+   * 
+   */
+  ~Domain()
+  {
+    ;
+  }
+};
+
+#endif // DOMAIN_HPP
+

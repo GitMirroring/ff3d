@@ -1,0 +1,19 @@
+# -*- Mode: makefile  -*-
+# SUMMARY:      
+# USAGE:        make <make-target>
+# AUTHOR:       Stéphane Del Pino
+# ORG:          
+# E-MAIL:       delpino@ann.jussieu.fr
+# ORIG-DATE:    14-Apr-98 at 15:52:36
+# LAST-MOD:     14-Apr-98 at 15:53:16 by Christophe Prud'homme
+# DESCRIPTION:  
+# DESCRIP-END.	
+
+
+SUFFIXES	= .cpp .hpp .c .h .f .F .o .moc
+
+all:
+	aclocal
+	autoheader
+	automake 
+	autoconf

@@ -1,0 +1,133 @@
+//  This file is part of ff3d - http://www.freefem.org/ff3d
+//  Copyright (C) 2001, 2002, 2003 Stéphane Del Pino
+
+//  This program is free software; you can redistribute it and/or modify
+//  it under the terms of the GNU General Public License as published by
+//  the Free Software Foundation; either version 2, or (at your option)
+//  any later version.
+
+//  This program is distributed in the hope that it will be useful,
+//  but WITHOUT ANY WARRANTY; without even the implied warranty of
+//  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+//  GNU General Public License for more details.
+
+//  You should have received a copy of the GNU General Public License
+//  along with this program; if not, write to the Free Software Foundation,
+//  Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.  
+
+//  $Id$
+
+#ifndef VARIATIONAL_PROBLEM_EXPRESSION_HPP
+#define VARIATIONAL_PROBLEM_EXPRESSION_HPP
+
+#include <Expression.hpp>
+
+#include <ProblemExpression.hpp>
+
+#include <VariationalFormulaExpression.hpp>
+#include <VariationalDirichletListExpression.hpp>
+
+#include <UnknownListExpression.hpp>
+#include <TestFunctionExpression.hpp>
+
+/**
+ * @file   VariationalProblemExpression.hpp
+ * @class  VariationalProblemExpression
+ * @author Stephane Del Pino
+ * @date   Wed May 29 17:32:59 2002
+ * 
+ * @brief  This class describes Variational Problems
+ * 
+ * This class describes Variational Problems
+ */
+class VariationalProblem;
+class VariationalProblemExpression
+  : public ProblemExpression
+{
+private:
+  ReferenceCounting<VariationalFormulaExpression>
+  __variationalFormula;		/**< the variational formula */
+
+  ReferenceCounting<VariationalDirichletListExpression>
+  __dirichletList;		/**< the NON-natural boundary conditions */
+
+  ReferenceCounting<UnknownListExpression>
+  __unknownList;		/**< list of unknowns */
+
+  ReferenceCounting<TestFunctionExpressionList>
+  __testFunctionList;		/**< list of testFunctions */
+
+  ReferenceCounting<VariationalProblem>
+  __variationalProblem;		/**< Variational Problem */
+
+  /** 
+   * Expression::put() overloading
+   * 
+   * @param os 
+   * 
+   * @return os
+   */
+  std::ostream& put(std::ostream& os)
+  {
+    os << *__variationalFormula;
+    return os;
+  }
+
+  class AlgebraicPlus;
+  class AlgebraicMinus;
+
+  template <typename AlgebraicOperator>
+  void __internalSetBilinear(VariationalFormulaExpression::BilinearOperatorList& bilinearList);
+
+  template <typename AlgebraicOperator>
+  void __internalSetLinear(VariationalFormulaExpression::LinearOperatorList& linearList);
+
+  template <typename AlgebraicOperator>
+  void __internalSetBilinearBC(VariationalFormulaExpression::BilinearOperatorList& bilinearList);
+
+  template <typename AlgebraicOperator>
+  void __internalSetLinearBC(VariationalFormulaExpression::LinearOperatorList& linearList);
+
+public:
+
+  /** 
+   * 
+   * Access to the variational problem
+   * 
+   * @return __variationalProblem
+   */
+  ReferenceCounting<VariationalProblem> variationalProblem();
+
+  /** 
+   * Expression::execute() overloading
+   * 
+   */
+  void execute();
+
+  /** 
+   * Constructs the variational problem
+   * 
+   * @param v a variational formula
+   * @param d dirichlet boundary condtions
+   * @param t the test functions set
+   */
+  VariationalProblemExpression(ReferenceCounting<VariationalFormulaExpression> v,
+			       ReferenceCounting<VariationalDirichletListExpression> d,
+			       ReferenceCounting<TestFunctionExpressionList> t);
+
+  /** 
+   * Copy constructor
+   * 
+   * @param vp a variational problem
+   */
+  VariationalProblemExpression(const VariationalProblemExpression& vp);
+
+  /** 
+   * The destructor
+   *
+   */
+  ~VariationalProblemExpression();
+};
+
+#endif // VARIATIONAL_PROBLEM_EXPRESSION_HPP
+

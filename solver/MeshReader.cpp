@@ -1,0 +1,222 @@
+//  This file is part of ff3d - http://www.freefem.org/ff3d
+//  Copyright (C) 2001, 2002, 2003 Stéphane Del Pino
+
+//  This program is free software; you can redistribute it and/or modify
+//  it under the terms of the GNU General Public License as published by
+//  the Free Software Foundation; either version 2, or (at your option)
+//  any later version.
+
+//  This program is distributed in the hope that it will be useful,
+//  but WITHOUT ANY WARRANTY; without even the implied warranty of
+//  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+//  GNU General Public License for more details.
+
+//  You should have received a copy of the GNU General Public License
+//  along with this program; if not, write to the Free Software Foundation,
+//  Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.  
+
+//  $Id$
+
+#include <MeshReader.hpp>
+
+#include <MeshOfHexahedra.hpp>
+
+MeshReader::Keyword MeshReader::__nextKeyword()
+{
+  MeshReader::Keyword kw;
+
+  std::string aKeyword;
+  if (!(__is >> aKeyword)) {
+    if (__is.eof()) {
+      kw.second = EndOfFile;
+      return kw;
+    }
+  }
+
+  KeywordList::iterator i = __keywordList.find(aKeyword.c_str());
+
+  if (i != __keywordList.end()) {
+    kw.first = (*i).first;
+    kw.second = (*i).second;
+    return kw;
+  }
+  fferr(0) << "\nThe keyword " << aKeyword << " is unknown\n";
+  std::exit(1);
+  kw.first = aKeyword;
+  kw.second = Unknown;
+  return kw;
+}
+
+
+void MeshReader::__removeComments(std::istream& is)
+{
+  char c=' ';
+  // remove comments!
+  while(is.get(c)) {
+    if (c=='#') {
+      while (c!='\n') {
+	if (! is.get(c)) {
+	  break;
+	}
+      }
+    }
+    __is << c;
+  }
+}
+
+size_t MeshReader::__getInteger()
+{
+  size_t i;
+  if(!(__is >> i)) {
+    fferr(0) << "\nExpected integer not found\n";
+    std::exit(1);
+    return 0;
+  }
+  return i;
+}
+
+
+real_t MeshReader::__getReal()
+{
+  real_t r;
+  if(!(__is >> r)) {
+    fferr(0) << "\nExpected integer not found\n";
+    std::exit(1);
+    return 0;
+  }
+  return r;
+}
+
+void MeshReader::__readVertices()
+{
+  VerticesSet& V = *__vertices;
+  for (size_t i=0; i<V.numberOfVertices(); ++i) {
+    const double x   = __getReal();
+    const double y   = __getReal();
+    const double z   = __getReal();
+    const size_t ref = __getInteger();
+    V[i] = Vertex(x,y,z, ref);
+  }
+}
+
+void MeshReader::__readElements()
+{
+  std::string elementType;
+  Keyword kw = __nextKeyword();
+  while (kw.second != EndOfFile) {
+    switch (kw.second) {
+    case Vertices: {
+      fferr(0) << "Vertices list declared twice!\n";
+      std::exit(1);
+      break;
+    }
+    case Hexahedra: {
+      size_t numberOfHexahedra = __getInteger();
+
+      __hexahedra = new Vector<Hexahedron>(numberOfHexahedra);
+
+      this->__readHexahedra();
+      ffout(4) << "- Number of hexahedra: " << numberOfHexahedra << '\n';
+
+      break;
+    }
+    default: {
+      fferr(0) << "Reading " << kw.first << " is not implemented\n";
+      std::exit(1);
+    }
+    }
+    kw = __nextKeyword();
+  }
+}
+
+
+void MeshReader::__readHexahedra()
+{
+  VerticesSet& V = *__vertices;
+  Vector<Hexahedron>& H = *__hexahedra;
+
+  for (size_t i=0; i<H.size(); ++i) {
+    const size_t a   = __getInteger() - 1;
+    const size_t b   = __getInteger() - 1;
+    const size_t c   = __getInteger() - 1;
+    const size_t d   = __getInteger() - 1;
+    const size_t e   = __getInteger() - 1;
+    const size_t f   = __getInteger() - 1;
+    const size_t g   = __getInteger() - 1;
+    const size_t h   = __getInteger() - 1;
+
+    const size_t ref   = __getInteger();
+
+    H[i] = Hexahedron(V[a],V[b],V[c],V[d],V[e],V[f],V[g],V[h]);
+  }
+}
+
+
+MeshReader::MeshReader(std::istream& is,
+		       std::string s)
+  : MeshGenerator(),
+    __string(s)
+{
+
+  __keywordList["MeshVersionFormatted"]=MeshVersionFormatted;
+  __keywordList["Dimension"]=MeshDimension;
+  __keywordList["Vertices"]=Vertices;
+  __keywordList["Triangles"]=Triangles;
+  __keywordList["Quadrilaterals"]=Quadrilaterals;
+  __keywordList["Tetrahedra"]=Tetrahedra;
+  __keywordList["Hexahedra"]=Hexahedra;
+  __keywordList["Normals"]=Normals;
+  __keywordList["Tangents"]=Tangents;
+
+  size_t integer;
+
+  ffout(4) << "\n";
+  ffout(4) << "Reading file " << s << '\n';
+  this->__removeComments(is);
+  ffout(4) << "- commentaries removed\n";
+  MeshReader::Keyword kw;
+
+  kw = this->__nextKeyword();
+  if (kw.second != MeshVersionFormatted) {
+    fferr(0) << "\nExpecting MeshVersionFormatted\n";
+    std::exit(1);
+  }
+  integer = __getInteger();
+
+  ffout(4) << "- MeshVersionFormatted: " << integer << '\n';
+
+  kw = this->__nextKeyword();
+  if (kw.second != MeshDimension) {
+    fferr(0) << "Expecting Dimension!\n";
+    std::exit(1);
+  }
+  integer = __getInteger();  
+
+  ffout(4) << "- Dimension: " << integer << '\n';
+
+  if (integer != 3) {
+    fferr(0) << "Only dimension 3 meshes can be read by ff3d!\n";
+    std::exit(1);
+  }
+
+  kw = this->__nextKeyword();
+  if (kw.second != Vertices) {
+    fferr(0) << "Expecting Vertices list!\n";
+    std::exit(1);
+  }
+  integer = __getInteger();  
+
+  ffout(4) << "- Number of vertices: " << integer << '\n';
+
+  __vertices = new VerticesSet(integer);
+
+  this->__readVertices();
+
+  this->__readElements();
+
+  if (__hexahedra != 0) {
+    MeshOfHexahedra* m = new MeshOfHexahedra(__vertices, __hexahedra);
+    m->buildLocalizationTools();
+    __mesh = m;
+  }
+}

@@ -1,0 +1,187 @@
+%% $Id$
+
+%% $Log$
+%% Revision 1.1  2000/07/12 16:36:00  delpino
+%% First release ...
+%%
+
+\documentclass[a4paper,11pts]{article}
+
+
+\newcommand{\FEM}{\textsf{FreeFEM 3D}}
+
+\title{{\Huge\FEM}\\ User's Manual.}
+
+\begin{document}
+\maketitle
+\tableofcontents
+
+\section{Introduction.}
+\label{sec:intro}
+
+To solve a PDE\footnote{Partial Differential Equation} problem, user has to
+provide two data files. The first one is a description of the computation
+domain using CSG \footnote{Construction Shape Geometry.} data. The language we
+have chosen is \texttt{POV-Ray}'s\footnote{\texttt{http://www.povray.org/}}.
+
+The second file concerns the PDE problem description.
+
+Objects \emph{references} are given using \texttt{rgb} pigment colors in the
+geometric file, and its associate vector in the {\FEM} file.
+
+\section{Geometry description.}
+\label{sec:geomdesc}
+
+The geometric description language is not fully implemented in the sense that
+actually only few objects and boolean operations are understood, but
+implemented features are 100\% compatible with the original
+\texttt{POV-Ray}.
+
+The following will try to describe language features that are actually
+implemented, but for complete references look at the
+\texttt{geometry/parse.yy} and \texttt{geometry/lexer.l} file in the source
+tree: those files are grammatical and lexical description of the implemented
+language using \emph{Yacc} and \emph{Lex}.
+
+
+\subsection{Basics of the language.}
+\label{sec:basics}
+
+\begin{verbatim}
+#declare R = 1;
+\end{verbatim}
+Defines \texttt{R} as a \texttt{double} set to 1.
+
+\begin{verbatim}
+#declare R = R+1;
+\end{verbatim}
+Affects \texttt{R+1} to \texttt{R}. The \texttt{\#declare} keyword has to be
+repeated.
+
+\begin{verbatim}
+#include "colors.inc"
+\end{verbatim}
+Includes the \texttt{colors.inc} file. This file is search in the paths
+defined in the \texttt{\$HOME/.povrayrc} (Unix).
+
+\begin{verbatim}
+pigment { color rgb <1,0,0> }
+\end{verbatim}
+This is a statement which defines a uniform color defined by a \texttt{rgb}
+vector. Here the color is red.
+
+\begin{verbatim}
+scale <1,5,1>
+translate <3,2,0>
+rotate <45,0,0>
+\end{verbatim}
+Those three lines defines respectively:
+\begin{itemize}
+\item a rescaling of 5 times along the $y$ axis;
+\item a translation of vector $(3,2,0)$;
+\item and a rotation of \textbf{45 degrees} around the $x$ axis.
+\end{itemize}
+
+\subsection{Primitives definitions.}
+\label{sec:objdef}
+
+\begin{verbatim}
+sphere {
+  <0,0,0>, 1
+  pigment { color rgb <1,0,0> }
+}
+\end{verbatim}
+defines a unit sphere centered at $(0,0,0)$. The pigment is defined so that
+the sphere will be referenced as $(1,0,0)$.
+
+\begin{verbatim}
+box {
+  <0,0,0>, <1,1,1>
+  translate <1,-1,1>
+  pigment { color rgb <1,0,1> }
+}
+\end{verbatim}
+defines a box built on vertices $(0,0,0)$ and $(1,1,1)$ and \textbf{then}
+translate by a vector $(1,-1,1)$. It is referenced has $(1,0,1)$
+
+\begin{verbatim}
+#declare pos = 0;
+#while (pos<10)
+  cylinder {
+    <pos,0,0>, <pos+1,1,1>, 0.2
+    pigment { color rgb <1,0,1> }
+  }
+  #declare pos = pos + 1;
+#end
+\end{verbatim}
+defines a set of cylinders built on the axis defined by $(x,0,0)$ and $(x+1,1,1)$ whose
+radius is $0.2$ for $x\in\{0,1,\ldots,9\}$.
+
+\subsection{Boolean operations.}
+\label{sec:boolops}
+
+\begin{verbatim}
+object {
+  box {
+    <0,0,0>, <1,1,1>
+  }
+  pigment { color rgb <0,0,1> }
+}
+\end{verbatim}
+Defines a box and \textbf{then} using the \texttt{object} statement the
+reference $(0,0,1)$ is assigned to it.
+
+\begin{verbatim}
+union {
+  box {
+    <0,0,0>, <1,1,1>
+  }
+  box {
+    <0,0,0>, <1,1,1>
+    translate <1,-1,1>
+  }
+  pigment { color rgb <1,0,1> }
+}
+\end{verbatim}
+Defines the union of two boxes. The second is translated by a vector
+$(1,-1,1)$. The obtain object has the reference $(1,0,1)$. The union can be
+operated on $n$ objects.
+
+\subsection{To Do.}
+\label{sec:todo}
+
+\begin{itemize}
+\item Implement other primitives: cones, prisms, torus, planes, meta-balls
+  (blobs), surfaces of revolution, lathes, meshes, \ldots Might try to use an
+  algorithm to generate surface mesh using the 3D mesh and the characteristic
+  function of the object.
+\item Add others boolean operations; actually only \texttt{union} is
+      implemented because of a leak of time (very easy to do).
+\item Improve language to define variables whose value is not only a
+  \emph{double} expression. In POV-Ray, variables behave as macros that can
+  be reevaluated at execution. Evaluating those variable is not so easy has
+  those macros are defined when the affect statement has a meaning. So many
+  cases have to be treated \ldots
+\item Revert to a C++ lexer? This would clean up the code and ease its
+  development and maintenance.
+\item \ldots
+\end{itemize}
+
+\section{{\FEM} language.}
+\label{sec:femlang}
+
+
+\subsection{To do.}
+\label{sec:femtodo}
+\begin{itemize}
+\item Support for domain boundary conditions;
+\item 
+\end{itemize}
+
+
+\end{document}
+
+%%% Local Variables: 
+%%% mode: latex
+%%% TeX-master: t
+%%% End: 

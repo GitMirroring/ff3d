@@ -1,0 +1,609 @@
+//  This file is part of ff3d - http://www.freefem.org/ff3d
+//  Copyright (C) 2001, 2002, 2003 Stéphane Del Pino
+
+//  This program is free software; you can redistribute it and/or modify
+//  it under the terms of the GNU General Public License as published by
+//  the Free Software Foundation; either version 2, or (at your option)
+//  any later version.
+
+//  This program is distributed in the hope that it will be useful,
+//  but WITHOUT ANY WARRANTY; without even the implied warranty of
+//  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+//  GNU General Public License for more details.
+
+//  You should have received a copy of the GNU General Public License
+//  along with this program; if not, write to the Free Software Foundation,
+//  Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.  
+
+//  $Id$
+
+
+#ifndef _BOUNDARY_CONDITION_DISCRETIZATION_PENALTY_HPP_
+#define _BOUNDARY_CONDITION_DISCRETIZATION_PENALTY_HPP_
+
+#include <BoundaryConditionFDMDiscretization.hpp>
+
+#include <FiniteElementTraits.hpp>
+#include <SurfaceMesh.hpp>
+
+#include <UnAssembledMatrix.hpp>
+
+template<typename MeshType>
+class BoundaryConditionDiscretizationPenalty
+  : public BoundaryConditionFDMDiscretization<MeshType>
+{
+private:
+  const real_t __epsilon;
+public:
+  void getDiagonal (BaseVector& Z)
+  {
+    Vector<real_t>& z = dynamic_cast<Vector<real_t>&>(Z);
+
+    // Natural Boundary conditions
+    BoundaryConditionFDMDiscretization<MeshType>
+      ::__StandardGetDiagonalVariationalBorderBilinearOperator(__bcMeshAssociation,
+							       *this,
+							       z);
+
+    for (size_t i=0; i<problem().numberOfUnknown(); ++i) {
+      for (BoundaryConditionSurfaceMeshAssociation
+	     ::DirichletMeshAssociation
+	     ::iterator ibcMesh = __bcMeshAssociation.bc(i).begin();
+	   ibcMesh !=__bcMeshAssociation.bc(i).end();
+	   ++ibcMesh) {
+	const Dirichlet& D = *(*ibcMesh).first;
+	const SurfaceMesh& surfMesh = *(*ibcMesh).second;
+
+	BoundaryConditionFDMDiscretization<MeshType>
+	  ::__meshWrapper(surfMesh,BoundaryConditionDiscretizationPenalty
+			  ::__GetDiagonalDirichletBoundaryConditions<Vector<real_t> >(D,
+										      i,
+										      z,
+										      *this));
+
+      }
+    }
+  }
+
+
+  void setMatrix (ReferenceCounting<BaseMatrix> givenA,
+		  ReferenceCounting<BaseVector> b)
+  {
+    switch((*givenA).type()) {
+    case BaseMatrix::doubleHashedMatrix: {
+      DoubleHashedMatrix& A = dynamic_cast<DoubleHashedMatrix&>(*givenA);
+
+      // Variational Problem's Natural BC
+      BoundaryConditionFDMDiscretization<MeshType>
+	::__StandardVariationalBorderBilinearOperator(__bcMeshAssociation,
+						      *this,
+						      A);
+
+      // Now dealling with Dirichlet Boundary Conditions
+      for (size_t i=0; i<problem().numberOfUnknown(); ++i) {
+	for (BoundaryConditionSurfaceMeshAssociation
+	       ::DirichletMeshAssociation
+	       ::iterator ibcMesh = __bcMeshAssociation.bc(i).begin();
+	     ibcMesh !=__bcMeshAssociation.bc(i).end();
+	     ++ibcMesh) {
+	  const Dirichlet& D = *(*ibcMesh).first;
+	  const SurfaceMesh& surfMesh = *(*ibcMesh).second;
+
+	  BoundaryConditionFDMDiscretization<MeshType>
+	    ::__meshWrapper(surfMesh,
+			    __SetMatrixDirichletBoundaryConditions<DoubleHashedMatrix>(D, i, __epsilon,
+										       A, *this));
+	}
+      }
+
+      break;
+    }
+
+    case BaseMatrix::unAssembled: {
+      UnAssembledMatrix& A = dynamic_cast<UnAssembledMatrix&>(*givenA);
+      A.setBoundaryConditions(this);
+      break;
+    }
+    default: {
+      fferr(2) << __FILE__ << ':' << __LINE__ << ":Not Implemented\n";
+      std::exit(1);
+    }
+    }
+  }
+
+  void setSecondMember (ReferenceCounting<BaseMatrix> givenA,
+			ReferenceCounting<BaseVector> givenB)
+  {
+    Vector<real_t>& b = dynamic_cast<Vector<real_t>&>(*givenB);
+
+    //! Natural boundary conditions
+    BoundaryConditionFDMDiscretization<MeshType>::
+      __StandardVariationalBorderLinearOperator(__bcMeshAssociation,
+						*this,
+						b);
+
+    // Dirichlet on the mesh border ...
+    for (size_t i=0; i<problem().numberOfUnknown(); ++i) {
+      for (BoundaryConditionSurfaceMeshAssociation
+	     ::DirichletMeshAssociation
+	     ::iterator ibcMesh = __bcMeshAssociation.bc(i).begin();
+	   ibcMesh !=__bcMeshAssociation.bc(i).end();
+	   ++ibcMesh) {
+	const Dirichlet& D = *(*ibcMesh).first;
+	const SurfaceMesh& surfMesh = *(*ibcMesh).second;
+
+	BoundaryConditionFDMDiscretization<MeshType>
+	  ::__meshWrapper(surfMesh,__SetSecondMemberDirichlet<Vector<real_t> >(D, i, b,*this));
+      }
+    }
+  }
+
+  void timesX(const BaseVector& X, BaseVector& Z) const
+  {
+    const Vector<real_t>& x = dynamic_cast<const Vector<real_t>&>(X);
+    Vector<real_t>& z = dynamic_cast<Vector<real_t>&>(Z);
+
+    // Natural Boundary Conditions.
+    BoundaryConditionFDMDiscretization<MeshType>::
+      __StandardVariationalBorderBilinearOperatorTimesX(__bcMeshAssociation,
+							*this,
+							x, z);
+
+    for (size_t i=0; i<problem().numberOfUnknown(); ++i) {
+      for (BoundaryConditionSurfaceMeshAssociation
+	     ::DirichletMeshAssociation
+	     ::iterator ibcMesh = __bcMeshAssociation.bc(i).begin();
+	   ibcMesh !=__bcMeshAssociation.bc(i).end();
+	   ++ibcMesh) {
+	const Dirichlet& D = *(*ibcMesh).first;
+	const SurfaceMesh& surfMesh = *(*ibcMesh).second;
+
+	BoundaryConditionFDMDiscretization<MeshType>
+	  ::__meshWrapper(surfMesh,
+			  BoundaryConditionDiscretizationPenalty
+			  ::__TimesXDirichlet<Vector<real_t> >(D, i,
+							       x, z,
+							       *this));
+      }
+    }
+  }
+
+  BoundaryConditionDiscretizationPenalty(const Problem& problem,
+					 MeshType& mesh,
+					 const DegreeOfFreedomSet& dof,
+					 const real_t epsilon)
+    : BoundaryConditionFDMDiscretization<MeshType>(problem, mesh, dof),
+      __epsilon(epsilon)
+  {
+    ;
+  }
+
+  ~BoundaryConditionDiscretizationPenalty()
+  {
+    ;
+  }
+
+  //! Template declarations
+private:
+
+  template<typename MatrixType>
+  friend class __SetMatrixDirichletBoundaryConditions
+  {
+  private:
+    const Dirichlet& __dirichlet;
+
+    const size_t __equationNumber;
+    const real_t __epsilon;
+
+    MatrixType& __A;
+
+    BoundaryConditionDiscretizationPenalty<MeshType>& __bc;
+
+  public:
+
+    template <typename SurfaceMeshType>
+    void eval(const SurfaceMeshType& surfMesh) const
+    {
+      typedef FiniteElementTraits<typename SurfaceMeshType::ElementType>
+	FEType;
+
+      typedef typename FEType::Transformation ConformTransformation;
+
+      const Q1FiniteElement& Q1
+	= Q1FiniteElement::instance();
+
+      AutoPointer<ConformTransformationQ1StructuredHexahedra> pT;
+
+      const CartesianHexahedron* currentCell = 0;
+
+      for (typename SurfaceMeshType::const_iterator icell = surfMesh.begin();
+	   icell != surfMesh.end(); ++icell) {
+	const typename SurfaceMeshType::ElementType& cell = *icell;
+	const ConformTransformation CT(cell);
+
+	const CartesianHexahedron& H
+	  = static_cast<const CartesianHexahedron&>(cell.mother());
+
+	if(currentCell != &H) {
+	  pT = new ConformTransformationQ1StructuredHexahedra(H);
+	  currentCell = &H;
+	}
+
+	const ConformTransformationQ1StructuredHexahedra& T = *pT;
+
+	for (size_t k=0; k<CT.numberOfQuadratureVertices(); k++) {
+	  TinyVector<3> q = CT.quadratureVertex(k);
+	  const real_t weight = CT.quadratureWeight(k); // Suface of SurfElem
+
+	  TinyVector<3> coordinates;
+	  T.invertT(q, coordinates);
+
+	  typename FiniteElement::ElementaryVector W;
+	  for (size_t l=0; l<FiniteElement::NumberOfDOF; l++)
+	    W[l] = Q1.W(l,coordinates);
+
+	  typename FiniteElement::ElementaryMatrix WiWj;
+
+	  for (size_t l=0; l<FiniteElement::NumberOfDOF; l++)
+	    for (size_t m=0; m<FiniteElement::NumberOfDOF; m++)
+	      WiWj(l,m) = W[l] * W[m];
+
+	  size_t indices[FiniteElement::NumberOfDOF];
+	  for (size_t l=0; l<FiniteElement::NumberOfDOF; ++l) {
+	    indices[l] = __bc.__degreeOfFreedomSet(__equationNumber,
+						   __bc.mesh().vertexNumber(H(l)));
+	  }
+
+	  for (size_t l=0; l<FiniteElement::NumberOfDOF; l++) {
+	    const size_t I = indices[l];
+	    for (size_t m=0; m<FiniteElement::NumberOfDOF; m++) {
+	      const size_t J = indices[m];
+	      __A(I,J) += weight * WiWj(l,m) / __epsilon;
+	    }
+	  }
+	}
+      }
+    }
+
+    __SetMatrixDirichletBoundaryConditions(const Dirichlet& D,
+					   const size_t& equationNumber,
+					   const real_t& epsilon,
+					   MatrixType& A,
+					   BoundaryConditionDiscretizationPenalty<MeshType>& bc)
+      : __dirichlet(D),
+	__equationNumber(equationNumber),
+	__epsilon(epsilon),
+	__A(A),
+	__bc(bc)
+    {
+      ;
+    }
+
+    __SetMatrixDirichletBoundaryConditions(__SetMatrixDirichletBoundaryConditions& S)
+      : __dirichlet(S.__dirichlet),
+	__equationNumber(S.__equationNumber),
+	__epsilon(S.__epsilon),
+	__A(S.__A),
+	__bc(S.__bc)
+    {
+      ;
+    }
+
+    ~__SetMatrixDirichletBoundaryConditions()
+    {
+      ;
+    }
+  };
+
+  template <typename VectorType>
+  friend class __GetDiagonalDirichletBoundaryConditions
+  {
+  private:
+    const Dirichlet& __dirichlet;
+
+    const size_t __equationNumber;
+
+    VectorType& __z;
+
+    BoundaryConditionDiscretizationPenalty<MeshType>& __bc;
+
+  public:
+
+    template <typename SurfaceMeshType>
+    void eval(const SurfaceMeshType& surfaceMesh) const
+    {
+      typedef FiniteElementTraits<typename SurfaceMeshType::ElementType>
+	FEType;
+
+      typedef typename FEType::Transformation ConformTransformation;
+
+      const Q1FiniteElement& Q1
+	= Q1FiniteElement::instance();
+
+      AutoPointer<ConformTransformationQ1StructuredHexahedra> pT;
+
+      const CartesianHexahedron* currentCell = 0;
+
+      for (typename SurfaceMeshType::const_iterator icell = surfaceMesh.begin();
+	   icell != surfaceMesh.end(); ++icell) {
+	const typename SurfaceMeshType::ElementType& cell = *icell;
+	const ConformTransformation CT(cell);
+
+	const CartesianHexahedron& H
+	  = static_cast<const CartesianHexahedron&>(cell.mother());
+
+	if(currentCell != &H) {
+	  pT = new ConformTransformationQ1StructuredHexahedra(H);
+	  currentCell = &H;
+	}
+
+	const ConformTransformationQ1StructuredHexahedra& T = *pT;
+
+	for (size_t k=0; k<CT.numberOfQuadratureVertices(); k++) {
+	  TinyVector<3> q = CT.quadratureVertex(k);
+	  const real_t weight = CT.quadratureWeight(k); // Suface of SurfElem
+
+	  TinyVector<3> coordinates;
+	  T.invertT(q, coordinates);
+
+	  typename FiniteElement::ElementaryVector W;
+	  for (size_t l=0; l<FiniteElement::NumberOfDOF; l++) 
+	    W[l] = Q1.W(l,coordinates);
+
+	  size_t indices[FiniteElement::NumberOfDOF];
+	  for (size_t l=0; l<FiniteElement::NumberOfDOF; ++l) {
+	    indices[l] = __bc.__degreeOfFreedomSet(__equationNumber,
+						   __bc.mesh().vertexNumber(H(l)));
+	  }
+
+	  for (size_t l=0; l<FiniteElement::NumberOfDOF; l++) {
+	    const size_t& I = indices[l];
+	    __z[I] += W[l] * W[l] * weight / __bc.__epsilon;
+	  }
+	}
+      }
+    }
+
+
+    __GetDiagonalDirichletBoundaryConditions(const Dirichlet& D,
+					     const size_t equationNumber,
+					     VectorType& z,
+					     BoundaryConditionDiscretizationPenalty& bc)
+      : __dirichlet(D),
+	__equationNumber(equationNumber),
+	__z(z),
+	__bc(bc)
+      
+    {
+      ;
+    }
+
+    __GetDiagonalDirichletBoundaryConditions(const __GetDiagonalDirichletBoundaryConditions& G)
+      : __dirichlet(G.__dirichlet),
+	__equationNumber(G.__equationNumber),
+	__z(G.__z),
+	__bc(G.__bc)
+    {
+      ;
+    }
+
+    ~__GetDiagonalDirichletBoundaryConditions()
+    {
+      ;
+    }
+  };
+
+  template <typename VectorType>
+  friend class __TimesXDirichlet
+  {
+  private:
+    const Dirichlet& __dirichlet;
+
+    const size_t __equationNumber;
+
+    const VectorType& __x;
+
+    VectorType& __z;
+
+    const BoundaryConditionDiscretizationPenalty<MeshType>& __bc;  
+
+  public:
+
+    template <typename SurfaceMeshType>
+    void eval(const SurfaceMeshType& surfaceMesh) const
+    {
+      typedef FiniteElementTraits<typename SurfaceMeshType::ElementType>
+	FEType;
+
+      typedef typename FEType::Transformation ConformTransformation;
+
+      const Q1FiniteElement& Q1
+	= Q1FiniteElement::instance();
+
+      AutoPointer<ConformTransformationQ1StructuredHexahedra> pT;
+
+      const CartesianHexahedron* currentCell = 0;
+
+      for (typename SurfaceMeshType::const_iterator icell = surfaceMesh.begin();
+	   icell != surfaceMesh.end(); ++icell) {
+	const typename SurfaceMeshType::ElementType& cell = *icell;
+	const ConformTransformation CT(cell);
+
+	const CartesianHexahedron& H
+	  = static_cast<const CartesianHexahedron&>(cell.mother());
+
+	if(currentCell != &H) {
+	  pT = new ConformTransformationQ1StructuredHexahedra(H);
+	  currentCell = &H;
+	}
+
+	const ConformTransformationQ1StructuredHexahedra& T = *pT;
+
+	for (size_t k=0; k<CT.numberOfQuadratureVertices(); k++) {
+	  TinyVector<3> q = CT.quadratureVertex(k);
+
+	  const real_t weight = CT.quadratureWeight(k); // Suface of SurfElem
+
+	  TinyVector<3> coordinates;
+	  T.invertT(q, coordinates);
+
+	  typename FiniteElement::ElementaryVector W;
+	  for (size_t l=0; l<FiniteElement::NumberOfDOF; l++) 
+	    W[l] = Q1.W(l,coordinates);
+
+	  typename FiniteElement::ElementaryMatrix WiWj;
+
+	  for (size_t l=0; l<FiniteElement::NumberOfDOF; l++)
+	    for (size_t m=0; m<FiniteElement::NumberOfDOF; m++)
+	      WiWj(l,m) = W[l] * W[m];
+
+	  size_t indices[FiniteElement::NumberOfDOF];
+	  for (size_t l=0; l<FiniteElement::NumberOfDOF; ++l) {
+	    indices[l] = __bc.__degreeOfFreedomSet(__equationNumber,
+						   __bc.mesh().vertexNumber(H(l)));
+	  }
+	    
+	  for (size_t l=0; l<FiniteElement::NumberOfDOF; l++) {
+	    const size_t I = indices[l];
+	    for (size_t m=0; m<FiniteElement::NumberOfDOF; m++) {
+	      const size_t J = indices[m];
+	      __z[J] += WiWj(l,m) * weight * __x[I] / __bc.__epsilon;
+	    }
+	  }
+	}
+      }
+    }
+
+    __TimesXDirichlet(const Dirichlet& dirichlet,
+		      const size_t equationNumber,
+		      const VectorType& x,
+		      VectorType& z,
+		      const BoundaryConditionDiscretizationPenalty<MeshType>& bc)
+      : __dirichlet(dirichlet),
+	__equationNumber(equationNumber),
+	__x(x),
+	__z(z),
+	__bc(bc)
+    {
+      ;
+    }
+
+    __TimesXDirichlet(__TimesXDirichlet& T)
+      : __dirichlet(T.__dirichlet),
+	__equationNumber(T.__equationNumber),
+	__x(T.__x),
+	__z(T.__z),
+	__bc(T.__bc)
+    {
+      ;
+    }
+
+    ~__TimesXDirichlet()
+    {
+      ;
+    }
+  };
+
+  template <typename VectorType>
+  friend class __SetSecondMemberDirichlet
+  {
+  private:
+    const Dirichlet& __dirichlet;
+
+    const size_t __equationNumber;
+
+    VectorType& __b;
+
+    BoundaryConditionDiscretizationPenalty<MeshType>& __bc;
+  
+  public:
+
+    template <typename SurfaceMeshType>
+    void eval(const SurfaceMeshType& surfaceMesh) const
+    {
+      typedef FiniteElementTraits<typename SurfaceMeshType::ElementType>
+	FEType;
+
+      typedef typename FEType::Transformation ConformTransformation;
+
+      const Q1FiniteElement& Q1
+	= Q1FiniteElement::instance();
+
+      AutoPointer<ConformTransformationQ1StructuredHexahedra> pT;
+
+      const CartesianHexahedron* currentCell = 0;
+
+      for (typename SurfaceMeshType::const_iterator icell = surfaceMesh.begin();
+	   icell != surfaceMesh.end(); ++icell) {
+	const typename SurfaceMeshType::ElementType& cell = *icell;
+	const ConformTransformation CT(cell);
+
+	const CartesianHexahedron& H
+	  = static_cast<const CartesianHexahedron&>(cell.mother());
+
+	if(currentCell != &H) {
+	  pT = new ConformTransformationQ1StructuredHexahedra(H);
+	  currentCell = &H;
+	}
+
+	const ConformTransformationQ1StructuredHexahedra T = *pT;
+
+	for (size_t k=0; k<CT.numberOfQuadratureVertices(); k++) {
+	  TinyVector<3> q = CT.quadratureVertex(k);
+	  const real_t weight = CT.quadratureWeight(k); // Suface of SurfElem
+
+	  TinyVector<3> coordinates;
+	  T.invertT(q, coordinates);
+
+	  const real_t GValue = __dirichlet.g(q);
+
+	  typename FiniteElement::ElementaryVector W;
+	  for (size_t l=0; l<FiniteElement::NumberOfDOF; l++) 
+	    W[l] = Q1.W(l,coordinates);
+
+	  size_t indices[FiniteElement::NumberOfDOF];
+	  for (size_t l=0; l<FiniteElement::NumberOfDOF; ++l) {
+	    indices[l] = __bc.mesh().vertexNumber(H(l));
+	  }
+
+	  for (size_t l=0; l<FiniteElement::NumberOfDOF; l++) {
+	    const size_t I = __bc.__degreeOfFreedomSet(__equationNumber,
+						       indices[l]);
+	    // Assembling second member
+	    __b[I] += W[l] * weight * GValue / __bc.__epsilon;
+	  }
+	}
+      }
+    }
+
+    __SetSecondMemberDirichlet(const Dirichlet& dirichlet,
+			       const size_t equationNumber,
+			       VectorType& b,
+			       BoundaryConditionDiscretizationPenalty<MeshType>& bc)
+      : __dirichlet(dirichlet),
+	__equationNumber(equationNumber),
+	__b(b),
+	__bc(bc)
+    {
+      ;
+    }
+
+    __SetSecondMemberDirichlet(__SetSecondMemberDirichlet& S)
+      : __dirichlet(S.__dirichlet),
+	__equationNumber(S.__equationNumber),
+	__b(S.__b),
+	__bc(S.__bc)
+    {
+      ;
+    }
+
+    ~__SetSecondMemberDirichlet()
+    {
+      ;
+    }
+  };
+
+};
+
+#endif // _BOUNDARY_CONDITION_DISCRETIZATION_PENALTY_HPP_
+

@@ -1,0 +1,296 @@
+//  This file is part of ff3d - http://www.freefem.org/ff3d
+//  Copyright (C) 2001, 2002, 2003 Stéphane Del Pino
+
+//  This program is free software; you can redistribute it and/or modify
+//  it under the terms of the GNU General Public License as published by
+//  the Free Software Foundation; either version 2, or (at your option)
+//  any later version.
+
+//  This program is distributed in the hope that it will be useful,
+//  but WITHOUT ANY WARRANTY; without even the implied warranty of
+//  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+//  GNU General Public License for more details.
+
+//  You should have received a copy of the GNU General Public License
+//  along with this program; if not, write to the Free Software Foundation,
+//  Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.  
+
+//  $Id$
+
+#ifndef _REAL_EXPRESSION_HPP_
+#define _REAL_EXPRESSION_HPP_
+
+#include <Types.hpp>
+
+#include <Expression.hpp>
+#include <cmath>
+
+#include <Variable.hpp>
+
+class RealExpression
+  : public Expression
+{
+protected:
+  //! The value.
+  real_t __realValue;
+
+private:
+  std::ostream& put(std::ostream& os)
+  {
+    this->execute();
+    os << this->realValue();
+    return os;
+  }
+
+public:
+  virtual ReferenceCounting<RealExpression> value() = 0;
+
+  /*!
+    Returns the value of the expression.
+    \todo Return type should use traits.
+   */
+  inline real_t realValue()
+  {
+    return __realValue;
+  }
+
+  RealExpression(const RealExpression& e)
+    : Expression(e),
+      __realValue(e.__realValue)
+  {
+    ;
+  }
+
+  RealExpression()
+    : Expression(Expression::real),
+      __realValue(0)
+  {
+    ;
+  }
+
+  virtual ~RealExpression()
+  {
+    ;
+  }
+};
+
+class RealExpressionValue
+  : public RealExpression
+{
+public:
+  ReferenceCounting<RealExpression> value()
+  {
+    return this;
+  }
+
+  void execute()
+  {
+    ;
+  }
+
+  RealExpressionValue(const real_t d)
+  {
+    __realValue = d;
+  }
+
+  RealExpressionValue(const RealExpressionValue& re)
+  {
+    ;
+  }
+
+  ~RealExpressionValue()
+  {
+    ;
+  }
+};
+
+class BooleanExpression;
+class RealExpressionBoolean
+  : public RealExpression
+{
+private:
+  ReferenceCounting<BooleanExpression> __booleanExpression;
+
+public:
+  ReferenceCounting<RealExpression> value();
+
+  void execute();
+
+  RealExpressionBoolean(ReferenceCounting<BooleanExpression> be);
+
+  RealExpressionBoolean(const RealExpressionBoolean& re);
+
+  ~RealExpressionBoolean();
+};
+
+class RealExpressionVariable
+  : public RealExpression
+{
+private:
+  ReferenceCounting<RealVariable> __realVariable;
+  ReferenceCounting<RealExpression> __expression;
+
+public:
+  ReferenceCounting<RealExpression> value();
+
+  void execute();
+
+  RealExpressionVariable(ReferenceCounting<RealVariable> r);
+
+  RealExpressionVariable(const RealExpressionVariable& e);
+
+  ~RealExpressionVariable();
+};
+
+class FunctionExpression;
+class RealExpressionFunctionEvaluate
+  : public RealExpression
+{
+private:
+  ReferenceCounting<FunctionExpression> __realFunction;
+  ReferenceCounting<RealExpression> __x;
+  ReferenceCounting<RealExpression> __y;
+  ReferenceCounting<RealExpression> __z;
+
+  real_t __xx[3];
+
+public:
+  ReferenceCounting<RealExpression> value();
+
+  void execute();
+
+  RealExpressionFunctionEvaluate(ReferenceCounting<FunctionExpression> f,
+				 ReferenceCounting<RealExpression> x,
+				 ReferenceCounting<RealExpression> y,
+				 ReferenceCounting<RealExpression> z);
+
+  RealExpressionFunctionEvaluate(const RealExpressionFunctionEvaluate& e);
+
+  ~RealExpressionFunctionEvaluate();
+};
+
+class RealExpressionIntegrate
+  : public RealExpression
+{
+private:
+  ReferenceCounting<FunctionExpression> __realFunction;
+  ReferenceCounting<MeshExpression> __mesh;
+
+  template <typename MeshType>
+  real_t __integrate(MeshType& M, FunctionExpression& f);
+
+public:
+  ReferenceCounting<RealExpression> value();
+
+  void execute();
+
+  RealExpressionIntegrate(ReferenceCounting<FunctionExpression> f,
+			  ReferenceCounting<MeshExpression> m);
+
+  RealExpressionIntegrate(const RealExpressionIntegrate& e);
+
+  ~RealExpressionIntegrate();
+};
+
+class RealExpressionMax
+  : public RealExpression
+{
+private:
+  ReferenceCounting<FunctionExpression> __realFunction;
+  ReferenceCounting<MeshExpression> __mesh;
+
+public:
+  ReferenceCounting<RealExpression> value();
+
+  void execute();
+
+  RealExpressionMax(ReferenceCounting<FunctionExpression> f,
+		    ReferenceCounting<MeshExpression> m);
+
+  RealExpressionMax(const RealExpressionMax& e);
+
+  ~RealExpressionMax();
+};
+
+
+template <real_t (*F)(const real_t x)>
+class RealExpressionUnaryOperator
+  : public RealExpression
+{
+private:
+  ReferenceCounting<RealExpression> __r;
+
+public:
+  ReferenceCounting<RealExpression> value()
+  {
+    return this;
+  }
+
+  void execute()
+  {
+    (*__r).execute();
+    __realValue = (*F)((*__r).realValue());
+  }
+
+  RealExpressionUnaryOperator(ReferenceCounting<RealExpression> r)
+    : __r(r)
+  {
+    ;
+  }
+
+  RealExpressionUnaryOperator(const RealExpressionUnaryOperator<F>& e)
+    : __r(e.__r)
+  {
+    ;
+  }
+
+  ~RealExpressionUnaryOperator()
+  {
+    ;
+  }
+};
+
+template <real_t(*B)(const real_t x, const real_t y)>
+class RealExpressionBinaryOperator
+  : public RealExpression
+{
+private:
+  ReferenceCounting<RealExpression> __r1;
+  ReferenceCounting<RealExpression> __r2;
+
+public:
+  ReferenceCounting<RealExpression> value()
+  {
+    return new RealExpressionValue(__realValue);
+  }
+
+  void execute()
+  {
+    (*__r1).execute();
+    (*__r2).execute();
+    __realValue = B((*__r1).realValue(), (*__r2).realValue());
+  }
+
+  RealExpressionBinaryOperator(ReferenceCounting<RealExpression> r1,
+			       ReferenceCounting<RealExpression> r2)
+    : __r1(r1),
+      __r2(r2)
+  {
+    ;
+  }
+
+  RealExpressionBinaryOperator(const RealExpressionBinaryOperator<B>& e)
+    : __r1(e.__r1),
+      __r2(e.__r2)
+  {
+    ;
+  }
+
+  ~RealExpressionBinaryOperator()
+  {
+    ;
+  }
+};
+
+#endif // _REAL_EXPRESSION_HPP_
+

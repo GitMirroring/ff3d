@@ -1,0 +1,674 @@
+//  This file is part of ff3d - http://www.freefem.org/ff3d
+//  Copyright (C) 2001, 2002, 2003 Stéphane Del Pino
+
+//  This program is free software; you can redistribute it and/or modify
+//  it under the terms of the GNU General Public License as published by
+//  the Free Software Foundation; either version 2, or (at your option)
+//  any later version.
+
+//  This program is distributed in the hope that it will be useful,
+//  but WITHOUT ANY WARRANTY; without even the implied warranty of
+//  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+//  GNU General Public License for more details.
+
+//  You should have received a copy of the GNU General Public License
+//  along with this program; if not, write to the Free Software Foundation,
+//  Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.  
+
+//  $Id$
+
+
+#ifndef CONFORMTRANSFORMATION_HPP
+#define CONFORMTRANSFORMATION_HPP
+
+#include <Cell.hpp>
+
+#include <Hexahedron.hpp>
+#include <CartesianHexahedron.hpp>
+
+#include <Triangle.hpp>
+#include <Quadrangle.hpp>
+
+#include <QuadratureFormula.hpp>
+
+class UserFunction;
+
+class ConformTransformationQ1Hexahedra
+{
+  friend class ConformTransformationQ1HexahedraJacobian;
+
+private:
+  const Hexahedron& __H;
+
+  TinyVector<3>& __a;
+  TinyVector<3>& __b;
+  TinyVector<3>& __c;
+  TinyVector<3>& __d;
+  TinyVector<3>& __e;
+  TinyVector<3>& __f;
+  TinyVector<3>& __g;
+  TinyVector<3>& __h;
+
+  TinyVector<8, TinyVector<3> > __vertices;
+
+  inline void __dx(const TinyVector<3, real_t>& X,
+		   TinyVector<3>& __result) const
+  {
+    __dx(X[0], X[1], X[2], __result);
+  }
+
+  void __dx(const real_t& x, const real_t& y, const real_t& z,
+	    TinyVector<3>& __result) const
+  {
+    __result = __b;
+    __result += y*__e;
+    __result += z*__f;
+    __result += y*z*__h;
+  }
+
+  inline void __dy(const TinyVector<3, real_t>& X,
+		   TinyVector<3>& __result) const
+  {
+    __dy(X[0], X[1], X[2], __result);
+  }
+
+  void __dy(const real_t& x, const real_t& y, const real_t& z,
+	    TinyVector<3>& __result) const
+  {
+    __result = __c;
+    __result += x*__e;
+    __result += z*__g;
+    __result += x*z*__h;
+  }
+
+  inline void __dz(const TinyVector<3, real_t>& X,
+		   TinyVector<3>& __result) const
+  {
+    __dz(X[0], X[1], X[2], __result);
+  }
+
+  void __dz(const real_t& x, const real_t& y, const real_t& z,
+	    TinyVector<3>& __result) const
+  {
+    __result = __d;
+    __result += x*__f;
+    __result += y*__g;
+    __result += x*y*__h;
+  }
+
+public:
+  inline void value(const TinyVector<3>& X,
+		    TinyVector<3>& __result) const
+  {
+    value(X[0],X[1],X[2],__result);
+  }
+
+  void value(const real_t& x, const real_t& y, const real_t& z,
+	     TinyVector<3>& __result) const
+  {
+    __result  = __a;
+    __result += x*__b;
+    __result += y*__c;
+    __result += z*__d;
+    __result += x*y*__e;
+    __result += x*z*__f;
+    __result += y*z*__g;
+    __result += x*y*z*__h;
+  }
+
+  /*! Computes Xhat, the point which transformed is (x,y,z)
+    returns false if no Xhat is found...
+   */
+  bool invertT(const real_t& x, const real_t& y, const real_t& z,
+	       TinyVector<3>& Xhat) const;
+
+  /*!  Computes the integrale of the function f on an element using
+    the reference element
+   */
+  const real_t integrate(const UserFunction& f) const;
+
+  const size_t numberOfQuadratureVertices() const;
+
+  const TinyVector<3> quadratureVertex(const int i) const;
+
+  const real_t quadratureWeight(const int i) const;
+
+  ConformTransformationQ1Hexahedra(const Hexahedron& H)
+    : __H(H),
+      __a(__vertices[0]),
+      __b(__vertices[1]),
+      __c(__vertices[2]),
+      __d(__vertices[3]),
+      __e(__vertices[4]),
+      __f(__vertices[5]),
+      __g(__vertices[6]),
+      __h(__vertices[7])
+  {
+    TinyVector<8,TinyVector<3> > jCoefs;
+
+    jCoefs[0]=H(0).Vector3();
+    jCoefs[1]=H(1).Vector3() - jCoefs[0];
+    jCoefs[2]=H(3).Vector3() - jCoefs[0];
+    jCoefs[3]=H(4).Vector3() - jCoefs[0];
+    jCoefs[4]=H(2).Vector3() + jCoefs[0] - H(1).Vector3() - H(3).Vector3();
+    jCoefs[5]=H(5).Vector3() + jCoefs[0] - H(1).Vector3() - H(4).Vector3();
+    jCoefs[6]=H(7).Vector3() + jCoefs[0] - H(3).Vector3() - H(4).Vector3();
+    jCoefs[7]
+      = H(1).Vector3() - jCoefs[0] - H(2).Vector3() + H(3).Vector3()
+      + H(4).Vector3() - H(5).Vector3()
+      + H(6).Vector3() - H(7).Vector3();
+
+    __vertices = jCoefs;
+  }
+};
+
+class ConformTransformationQ1HexahedraJacobian
+{
+private:
+  const ConformTransformationQ1Hexahedra& __T;
+
+  TinyMatrix<3,3> __jacobian;
+  TinyMatrix<3,3> __invJacobian;
+
+  real_t __det;
+
+public:
+
+  //! return the jacobian of the transformation.
+  const TinyMatrix<3,3,real_t>& jacobian() const
+  {
+    return __jacobian;
+  }
+
+  /*! return the invert of the transposed of the jacobian of the
+    transformation.
+  */
+  const TinyMatrix<3,3,real_t>& invJacobian() const
+  {
+    return __invJacobian;
+  }
+
+  //! returns the jacobian of the transformation
+  const real_t& jacobianDet() const
+  {
+    return __det;
+  }
+
+  //! Returns the value of the invert of the jacobian.
+  const real_t& invJacobian(const size_t i, const size_t j) const
+  {
+    return __invJacobian(i,j);
+  }
+
+  ConformTransformationQ1HexahedraJacobian(const ConformTransformationQ1Hexahedra& T)
+    : __T(T)
+  {
+    const TinyVector<8, TinyVector<3> >& IntegrationVertices
+      = QuadratureFormulaQ1Hexahedra3D::instance().vertices();
+
+    __jacobian = 0;
+
+    TinyVector<8, TinyVector<3> > dxPhi;
+    TinyVector<8, TinyVector<3> > dyPhi;
+    TinyVector<8, TinyVector<3> > dzPhi;
+
+    for (size_t i=0; i<8; ++i) {
+      __T.__dx(IntegrationVertices[i][0],
+	       IntegrationVertices[i][1],
+	       IntegrationVertices[i][2],dxPhi[i]);
+      __T.__dy(IntegrationVertices[i][0],
+	       IntegrationVertices[i][1],
+	       IntegrationVertices[i][2],dyPhi[i]);
+      __T.__dz(IntegrationVertices[i][0],
+	       IntegrationVertices[i][1],
+	       IntegrationVertices[i][2],dzPhi[i]);
+      for (size_t j=0; j<3; ++j) {
+        __jacobian(0,j) += dxPhi[i][j];
+	__jacobian(1,j) += dyPhi[i][j];
+	__jacobian(2,j) += dzPhi[i][j];
+     }
+    }
+
+    __jacobian *= 1/8.;
+
+    TinyVector<3, TinyVector<3> > I;
+    for (size_t i=0; i<3; ++i) {
+      for (size_t j=0; j<3; ++j)
+	I[i][j] = (i==j)?1:0;
+    }
+
+    TinyVector<3,  TinyVector<3> > J;
+    __det = ::gaussPivot(__jacobian,I,J);
+
+    for (size_t i=0; i<3; ++i) {
+      for (size_t j=0; j<3; ++j) {
+	//! We compute the transposed of the inverse.
+	__invJacobian(j,i) = J[i][j];
+      }
+    }
+  }
+};
+
+
+class ConformTransformationQ1StructuredHexahedra
+{
+public:
+  friend class ConformTransformationQ1StructuredHexahedraJacobian;
+
+private:
+  const CartesianHexahedron& __CH;
+
+  const TinyVector<3> __a;
+  const TinyVector<3> __h;
+
+public:
+  //! computes the value at X (X is inside the reference element).
+  inline void value(const TinyVector<3>& X,
+		    TinyVector<3>& result) const
+  {
+    value(X[0],X[1],X[2],result);
+  }
+
+  //! computes the value at (x,y,z) ((x,y,z) is inside the reference element).
+  inline void value(const real_t& x, const real_t& y, const real_t& z,
+		    TinyVector<3>& result) const
+  {
+    result  = __a;
+    result[0] += __h[0]*x;
+    result[1] += __h[1]*y;
+    result[2] += __h[2]*z;
+  }
+
+  //! Computes Xhat, the point which transformed is X
+  inline bool invertT(const TinyVector<3>& X,
+		      TinyVector<3>& Xhat) const
+  {
+    return invertT(X[0],X[1],X[2], Xhat);
+  }
+
+  //! Computes Xhat, the point which transformed is (x,y,z)
+  inline bool invertT(const real_t& x, const real_t& y, const real_t& z,
+		      TinyVector<3>& Xhat) const
+  {
+    Xhat[0] = (x-__a[0])/__h[0];
+    Xhat[1] = (y-__a[1])/__h[1];
+    Xhat[2] = (z-__a[2])/__h[2];
+    return true;
+  }
+
+  /*!  Computes the integrale of the function f on an element using
+    the reference element
+   */
+  const real_t integrate(const UserFunction& f) const;
+
+  const size_t numberOfQuadratureVertices() const;
+
+  const TinyVector<3> quadratureVertex(const int i) const;
+
+  const real_t quadratureWeight(const int i) const;
+
+  ConformTransformationQ1StructuredHexahedra(const CartesianHexahedron& H)
+    : __CH(H),
+      __a(H(0).Vector3()),
+      __h(H(6).Vector3()-H(0).Vector3())
+  {
+    ;
+  }
+};
+
+
+class ConformTransformationQ1StructuredHexahedraJacobian
+{
+public:
+  typedef ConformTransformationQ1StructuredHexahedra AssociatedTransformation;
+
+private:
+  ConformTransformationQ1StructuredHexahedra& __T;
+
+  TinyMatrix<3,3> __jacobian;
+
+  TinyMatrix<3,3> __invJacobian;
+
+  real_t __det;
+
+  void __dx(const real_t& x, const real_t& y, const real_t& z,
+	    TinyVector<3>& __result) const
+  {
+    __result = __T.__h[0]*x;
+  }
+
+  void __dy(const real_t& x, const real_t& y, const real_t& z,
+	    TinyVector<3>& __result) const
+  {
+    __result = __T.__h[1]*y;
+  }
+
+  void __dz(const real_t& x, const real_t& y, const real_t& z,
+	    TinyVector<3>& __result) const
+  {
+    __result = __T.__h[2]*z;
+  }
+public:
+
+  inline const real_t
+  jacobian(const size_t i, const size_t j) const
+  {
+    return __jacobian(i,j);
+  }
+
+  /*! return the invert of the transposed of the jacobian of the
+    transformation.
+  */
+  const TinyMatrix<3,3,real_t>& invJacobian() const
+  {
+    return __invJacobian;
+  }
+
+  //! Returns the value of the invert of the jacobian.
+  const real_t& invJacobian(const size_t i, const size_t j) const
+  {
+    return __invJacobian(i,j);
+  }
+
+  //! returns the jacobian of the transformation
+  const real_t& jacobianDet() const
+  {
+    return __det;
+  }
+
+  ConformTransformationQ1StructuredHexahedraJacobian(ConformTransformationQ1StructuredHexahedra& T)
+    : __T(T),
+      __jacobian(0),
+      __invJacobian(0),
+      __det(0)
+  {
+    for (size_t i=0; i<3; ++i) {
+      __invJacobian(i,i) = 1./(__T.__h[i]);
+      __jacobian(i,i) = (__T.__h[i]);
+    }
+
+    __det = __T.__h[0] * __T.__h[1] * __T.__h[2];
+
+  }
+
+};
+
+class ConformTransformationP1Triangle
+{
+public:
+  friend class ConformTransformationP1TriangleJacobian;
+
+private:
+  const Triangle& __T;
+
+  const TinyVector<3> __a;
+  const TinyVector<3> __b_a; // (b-a) vector
+  const TinyVector<3> __c_a; // (c-a) vector
+
+public:
+  //! computes the value at X (X is inside the reference element).
+  inline void value(const TinyVector<3>& X,
+		    TinyVector<3>& result) const
+  {
+    value(X[0],X[1],X[2],result);
+  }
+
+  //! computes the value at (x,y,z) ((x,y,z) is inside the reference element).
+  inline void value(const real_t& x, const real_t& y, const real_t& z,
+		    TinyVector<3>& result) const
+  {
+    result  = __a;
+    result += __b_a*x;
+    result += __c_a*y;
+  }
+
+  //! Computes Xhat, the point which transformed is X
+  inline bool invertT(const TinyVector<3>& X,
+		      TinyVector<3>& Xhat) const
+  {
+    return invertT(X[0],X[1],X[2], Xhat);
+  }
+
+  //! Computes Xhat, the point which transformed is (x,y,z)
+  inline bool invertT(const real_t& x, const real_t& y, const real_t& z,
+		      TinyVector<3>& Xhat) const
+  {
+    // Use least square to solve the linear system
+    fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
+    std::exit(1);
+    return false;
+  }
+
+  /*!  Computes the integrale of the function f on an element using
+    the reference element
+   */
+  const real_t integrate(const UserFunction& f) const;
+
+  const size_t numberOfQuadratureVertices() const;
+
+  const TinyVector<3> quadratureVertex(const int i) const;
+
+  const real_t quadratureWeight(const int i) const;
+
+  ConformTransformationP1Triangle(const Triangle& T)
+    : __T(T),
+      __a(T(0).Vector3()),
+      __b_a(T(1).Vector3()-T(0).Vector3()),
+      __c_a(T(2).Vector3()-T(0).Vector3())
+  {
+    ;
+  }
+};
+
+
+class ConformTransformationP1TriangleJacobian
+{
+public:
+  typedef ConformTransformationP1Triangle AssociatedTransformation;
+
+private:
+  ConformTransformationP1Triangle& __T;
+
+  TinyMatrix<3,3> __invJacobian;
+
+  real_t __det;
+
+  void __dx(const real_t& x, const real_t& y, const real_t& z,
+	    TinyVector<3>& __result) const
+  {
+//     __result = __T.__h[0]*x;
+  }
+
+  void __dy(const real_t& x, const real_t& y, const real_t& z,
+	    TinyVector<3>& __result) const
+  {
+//     __result = __T.__h[1]*y;
+  }
+
+  void __dz(const real_t& x, const real_t& y, const real_t& z,
+	    TinyVector<3>& __result) const
+  {
+//     __result = __T.__h[2]*z;
+  }
+
+
+public:
+
+  /*! return the invert of the transposed of the jacobian of the
+    transformation.
+  */
+  const TinyMatrix<3,3,real_t>& invJacobian() const
+  {
+    return __invJacobian;
+  }
+
+  //! Returns the value of the invert of the jacobian.
+  const real_t& invJacobian(const size_t i, const size_t j) const
+  {
+    return __invJacobian(i,j);
+  }
+
+  //! returns the jacobian of the transformation
+  const real_t& jacobianDet() const
+  {
+    return __det;
+  }
+
+  ConformTransformationP1TriangleJacobian(ConformTransformationP1Triangle& T)
+    : __T(T),
+      __invJacobian(0),
+      __det(0)
+  {
+    fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
+    std::exit(1);
+//     for (size_t i=0; i<3; ++i)
+//       __invJacobian(i,i) = 1./(__T.__h[i]);
+
+//     __det = __T.__h[0] * __T.__h[1] * __T.__h[2];
+
+  }
+
+};
+
+class ConformTransformationQ1Quadrangle
+{
+public:
+  friend class ConformTransformationQ1QuadrangleJacobian;
+
+private:
+  const Quadrangle& __Q;
+
+  const TinyVector<3> __a;
+  const TinyVector<3> __b_a;	// (b-a) vector
+  const TinyVector<3> __d_a;	// (d-a) vector
+  const TinyVector<3> __ca_b_d; // (c+a-b-d) vector
+
+public:
+  //! computes the value at X (X is inside the reference element).
+  inline void value(const TinyVector<3>& X,
+		    TinyVector<3>& result) const
+  {
+    value(X[0],X[1],X[2],result);
+  }
+
+  //! computes the value at (x,y,z) ((x,y,z) is inside the reference element).
+  inline void value(const real_t& x, const real_t& y, const real_t& z,
+		    TinyVector<3>& result) const
+  {
+    result  = __a;
+    result += __b_a*x;
+    result += __d_a*y;
+    result += __ca_b_d*x*y;
+  }
+
+  //! Computes Xhat, the point which transformed is X
+  inline bool invertT(const TinyVector<3>& X,
+		      TinyVector<3>& Xhat) const
+  {
+    return invertT(X[0],X[1],X[2], Xhat);
+  }
+
+  //! Computes Xhat, the point which transformed is (x,y,z)
+  inline bool invertT(const real_t& x, const real_t& y, const real_t& z,
+		      TinyVector<3>& Xhat) const
+  {
+    // Use least square to solve the linear system
+    fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
+    std::exit(1);
+    return false;
+  }
+
+  /*!  Computes the integrale of the function f on an element using
+    the reference element
+   */
+  const real_t integrate(const UserFunction& f) const;
+
+  const size_t numberOfQuadratureVertices() const;
+
+  const TinyVector<3> quadratureVertex(const int i) const;
+
+  const real_t quadratureWeight(const int i) const;
+
+  ConformTransformationQ1Quadrangle(const Quadrangle& Q)
+    : __Q(Q),
+      __a(Q(0).Vector3()),
+      __b_a(Q(1).Vector3()-Q(0).Vector3()),
+      __d_a(Q(3).Vector3()-Q(0).Vector3()),
+      __ca_b_d(Q(2).Vector3()-__b_a-Q(3).Vector3())
+  {
+    ;
+  }
+};
+
+
+class ConformTransformationQ1QuadrangleJacobian
+{
+public:
+  typedef ConformTransformationQ1Quadrangle AssociatedTransformation;
+
+private:
+  ConformTransformationQ1Quadrangle& __T;
+
+  TinyMatrix<3,3> __invJacobian;
+
+  real_t __det;
+
+  void __dx(const real_t& x, const real_t& y, const real_t& z,
+	    TinyVector<3>& __result) const
+  {
+//     __result = __T.__h[0]*x;
+  }
+
+  void __dy(const real_t& x, const real_t& y, const real_t& z,
+	    TinyVector<3>& __result) const
+  {
+//     __result = __T.__h[1]*y;
+  }
+
+  void __dz(const real_t& x, const real_t& y, const real_t& z,
+	    TinyVector<3>& __result) const
+  {
+//     __result = __T.__h[2]*z;
+  }
+
+
+public:
+
+  /*! return the invert of the transposed of the jacobian of the
+    transformation.
+  */
+  const TinyMatrix<3,3,real_t>& invJacobian() const
+  {
+    return __invJacobian;
+  }
+
+  //! Returns the value of the invert of the jacobian.
+  const real_t& invJacobian(const size_t i, const size_t j) const
+  {
+    return __invJacobian(i,j);
+  }
+
+  //! returns the jacobian of the transformation
+  const real_t& jacobianDet() const
+  {
+    return __det;
+  }
+
+  ConformTransformationQ1QuadrangleJacobian(ConformTransformationQ1Quadrangle& T)
+    : __T(T),
+      __invJacobian(0),
+      __det(0)
+  {
+    fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
+    std::exit(1);
+//     for (size_t i=0; i<3; ++i)
+//       __invJacobian(i,i) = 1./(__T.__h[i]);
+
+//     __det = __T.__h[0] * __T.__h[1] * __T.__h[2];
+
+  }
+
+};
+
+#endif // CONFORMTRANSFORMATION_HPP
+
