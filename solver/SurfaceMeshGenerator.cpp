@@ -88,6 +88,7 @@ private:
   
   //! list of cut edges and intersection vertex.
   std::map<Edge::Pair, size_t> edgesRef;
+
 std::vector<ReferenceCounting<EdgePairList> > triangleListes;
 
   EdgePairList localTriangleList;
@@ -237,7 +238,7 @@ __createTriangles(const Shape& S,
 
 	//! Stores the Edges on which the vertex will be computed.
 	for (size_t i=0; i<cutEdges.size(); ++i)
-	//  verticesList[*cutEdges[i]] =  new Vertex(Internals::__splitEdge(*cutEdges[i], ref, S));
+	//verticesList[*cutEdges[i]] =  new Vertex(Internals::__splitEdge(*cutEdges[i], ref, S));
 	    (*verticesListes[objectNumber])[*cutEdges[i]] =  new Vertex(Internals::__splitEdge(*cutEdges[i], ref, S));
 
 	break;
@@ -281,7 +282,7 @@ __createTriangles(const Shape& S,
 	  }
 
 	for (size_t i=0; i<4; ++i) {
-//	  verticesList[*cutEdges[i]] =  new Vertex(__splitEdge(*cutEdges[i], ref, S));
+	  //verticesList[*cutEdges[i]] =  new Vertex(__splitEdge(*cutEdges[i], ref, S));
 	    (*verticesListes[objectNumber])[*cutEdges[i]] =  new Vertex(__splitEdge(*cutEdges[i], ref, S));
 
 	}
@@ -544,7 +545,7 @@ void plot2(const SurfaceMeshOfTriangles& s,
 void plotmedit(const SurfaceMeshOfTriangles& s_mesh,
 	  std::set<const Cell*>& toTreatHexahedra,size_t nobj);
 void Bary(const Vertex& P,TinyVector<3>& P0,TinyVector<3>& V12,TinyVector<3>& V02,size_t& ncompt);
-
+void inout(size_t iter,const size_t nn,TinyVector<3,int>  ttn,size_t& re0,size_t& re1,size_t& re2,size_t& ii0,size_t& ii1,size_t& ii2);
 
   /*! Generates a surfacic mesh using only characteristic function of an object
     and the Structured 3D Mesh.
@@ -599,7 +600,7 @@ generateSurfacicMesh(const Object& O,
   (*__internals).triangleListes.resize(nobject);
 
 
-  for(int no=0 ; no<nobject ; ++no)
+  for(size_t no=0 ; no<nobject ; ++no)
   {
       (*__internals).triangleListes[no]= new SurfaceMeshGenerator::Internals::EdgePairList;
       (*__internals).verticesListes[no]= new SurfaceMeshGenerator::Internals::VerticesList;
@@ -625,7 +626,7 @@ generateSurfacicMesh(const Object& O,
   /// a triangulation has been generated inside the hexahedron
   std::set<const Cell*> meshedHexahedra;
 
- // if ((*__internals).verticesList.size()==0) {
+//  if ((*__internals).verticesList.size()==0) {
 if ((*(*__internals).verticesListes[0]).size()==0) {
 
 fferr(2) << __FILE__ << ':' << __LINE__ << ": "
@@ -843,7 +844,7 @@ fferr(2) << __FILE__ << ':' << __LINE__ << ": "
 		//(*__internals).verticesList[*cutEdges[i]]
 		  (*(*__internals).verticesListes[0])[*cutEdges[i]]
 		  =  new Vertex((*__internals).__splitEdge(*cutEdges[i], ref, S));
-		(*__internals).edgesRef[*cutEdges[i]] = 1;
+		  (*__internals).edgesRef[*cutEdges[i]] = 1;
 	      }
 	      break;
 	    }
@@ -890,7 +891,7 @@ fferr(2) << __FILE__ << ':' << __LINE__ << ": "
 		//(*__internals).verticesList[*cutEdges[i]]
 		  (*(*__internals).verticesListes[0])[*cutEdges[i]]
 		  =  new Vertex((*__internals).__splitEdge(*cutEdges[i], ref, S));
-		(*__internals).edgesRef[*cutEdges[i]] = 1;
+		  	(*__internals).edgesRef[*cutEdges[i]] = 1;
 	      }
 
 	      //! Addes a triangle to the list.
@@ -915,7 +916,7 @@ fferr(2) << __FILE__ << ':' << __LINE__ << ": "
 	    }
 	    case 1:
 	    case 2: {
-	      jobDone = false;
+		jobDone = false;
 	      break;
 	    }
 	    }
@@ -927,12 +928,19 @@ fferr(2) << __FILE__ << ':' << __LINE__ << ": "
 		   = (*__internals).localTriangleList.begin();
 		 t != (*__internals).localTriangleList.end(); ++t) {
 		(*(*__internals).triangleListes[0]).push_front(*t);
+
 	    }
+	    (*__internals).hexaTetraAssociation[&currentCell]
+		= std::pair<ReferenceCounting<std::vector<TetrahedronByEdges> >,
+		ReferenceCounting<std::vector<Edge> > >
+		(pT,pAddedEdges);
+	    
 	  } else {
 	    (*__internals).hexaTetraAssociation[&currentCell]
 	      = std::pair<ReferenceCounting<std::vector<TetrahedronByEdges> >,
                           ReferenceCounting<std::vector<Edge> > >
 	      (pT,pAddedEdges);
+	    
 	  }
 
 	  (*__internals).localTriangleList.clear();
@@ -942,38 +950,500 @@ fferr(2) << __FILE__ << ':' << __LINE__ << ": "
 //(*(*__internals).triangleListes[0]).clear();
 //(*(*__internals).verticesListes[0]).clear();
 
-//  (*__internals).verticesList.clear();
+////  (*__internals).verticesList.clear();
 
 
-//   (*__internals).__createTriangles(S,ref,0);
+//(*__internals).__createTriangles(S,ref,0);
 
 //size_t nobj= (*(*__internals).triangleListes[0]).size();
 //std::cout<<"nb tr objet1 "<<nobj<<" \n";
 
 //int num=0;
-//   for(ObjectReferences::iterator i = otherReferences.begin();
- //      i != otherReferences.end(); ++i) {
-//       num++;
-//     for(size_t n = 0; n<scene.nbObjects(); ++n) {
-//       Reference::Representation otherRef;
-//       otherRef.resize(scene.nbObjects());
-//
-//       if (scene.object(n).reference() == ((*i).first)) {
-// 	otherRef[n] = true;
-// 	(*__internals).__createTriangles(*(scene.object(n).shape()),
-// 					 otherRef,num);
- //      }
-//     }
-//  }
+ //  for(ObjectReferences::iterator i = otherReferences.begin();
+  //     i != otherReferences.end(); ++i) {
+   //    num++;
+    // for(size_t n = 0; n<scene.nbObjects(); ++n) {
+     //  Reference::Representation otherRef;
+      // otherRef.resize(scene.nbObjects());
+
+ //      if (scene.object(n).reference() == ((*i).first)) {
+ //	otherRef[n] = true;
+ //	(*__internals).__createTriangles(*(scene.object(n).shape()),
+ //					 otherRef,num);
+   //    }
+    // }
+  // }
 //size_t nobjother=(*(*__internals).triangleListes[1]).size();
 //std::cout<<"nb tr objet2 "<<nobjother<<" \n";
+
+/*  // *******************************************************************************
+//std::map<Edge::Pair, Vertex*>  listofVertex;
+//std::map<Edge::Pair,int> triangleedge;
+std::vector< TinyVector<3,int> > tt;
+std::vector< std::vector<Vertex> > vv;
+   vv.resize((*(*__internals).triangleListes[0]).size());
+   tt.resize((*(*__internals).triangleListes[0]).size());
+   for(size_t kk=0 ;kk<nobj;kk++)
+       vv[kk].resize(3);
+   int nn=0;
+   
+  for(SurfaceMeshGenerator::Internals::EdgePairList::iterator currentTriangle1
+      = (*(*__internals).triangleListes[0]).begin();
+      currentTriangle1 != (*(*__internals).triangleListes[0]).end();
+      ++currentTriangle1)
+  {
+      const Edge::Pair e0=(*currentTriangle1)[0];
+      const Edge::Pair e1=(*currentTriangle1)[1];
+      const Edge::Pair e2=(*currentTriangle1)[2];
+      const Vertex& V0 = *((*(*__internals).verticesListes[0])[e0]);
+      const Vertex& V1 = *((*(*__internals).verticesListes[0])[e1]);
+      const Vertex& V2 = *((*(*__internals).verticesListes[0])[e2]);
+
+      //equation of the plan
+      TinyVector<3>  V01,V12,V02;
+      V01=V1.Vector3()-V0.Vector3();
+      V12=V2.Vector3()-V1.Vector3();
+      V02=V2.Vector3()-V0.Vector3();
+    //  const TinyVector<3> coeff=V01^V02;
+    //  const real_t d=-(coeff[0]*V0[0]+coeff[1]*V0[1]+coeff[2]*V0[2]);   
+//      std::cout<<"--------------------------------------------------------------\n";
+
+      tt[nn][0]=0;
+      tt[nn][1]=0;
+      tt[nn][2]=0;
+      for(SurfaceMeshGenerator::Internals::EdgePairList::iterator currentTriangle
+	  = (*(*__internals).triangleListes[1]).begin();
+	  currentTriangle != (*(*__internals).triangleListes[1]).end();
+	  ++currentTriangle)
+      {
+          //std::cout<<"*************************\n";
+	  const Vertex& Vo0 = *((*(*__internals).verticesListes[1])[(*currentTriangle)[0]]);
+	  const Vertex& Vo1 = *((*(*__internals).verticesListes[1])[(*currentTriangle)[1]]);
+	  const Vertex& Vo2 = *((*(*__internals).verticesListes[1])[(*currentTriangle)[2]]);
+
+	  //equation of plan
+	  TinyVector<3>  Vo01,Vo12,Vo02;
+	  Vo01=Vo1.Vector3()-Vo0.Vector3();
+	  Vo12=Vo2.Vector3()-Vo1.Vector3();
+	  Vo02=Vo2.Vector3()-Vo0.Vector3();
+	  
+	  TinyVector<3> coeffo;
+	  coeffo=Vo01^Vo02;
+	  real_t d2=-(coeffo[0]*Vo0[0]+coeffo[1]*Vo0[1]+coeffo[2]*Vo0[2]);
+//std::cout<<"verif "<<coeffo[0]*Vo0.Vector3()[0]+coeffo[1]*Vo0.Vector3()[1]+coeffo[2]*Vo0.Vector3()[2]+d2<<"\n";
+//std::cout<<"verif "<<coeffo[0]*Vo1.Vector3()[0]+coeffo[1]*Vo1.Vector3()[1]+coeffo[2]*Vo1.Vector3()[2]+d2<<"\n";
+//std::cout<<"verif "<<coeffo[0]*Vo2.Vector3()[0]+coeffo[1]*Vo2.Vector3()[1]+coeffo[2]*Vo2.Vector3()[2]+d2<<"\n";
+	  real_t pscalar,k;
+	  size_t num;
+	  {
+	      Vertex P;
+	      real_t norm1=Norm(V01);
+	      pscalar=coeffo*V01;
+	      num=0;
+	      if(pscalar>1e-13 or pscalar<-1e-13)
+	      {
+		  k=-(coeffo[0]*V0[0]+coeffo[1]*V0[1]+coeffo[2]*V0[2]+d2)/pscalar;
+		  P=V0+k*V01;
+		  TinyVector<3> P0=P.Vector3()-Vo2.Vector3(),P1=Vo12*(-1.),P2=Vo02*(-1.);
+		  real_t norm2=Norm(P.Vector3()-V0.Vector3());
+		  real_t norm3=Norm(P.Vector3()-V1.Vector3());
+		  if(norm2<=norm1 and norm3<=norm1)
+		  {
+		      Bary(P,P0,P1,P2,num);
+		      if(num==3)
+		      {
+//std::cout<<"droite1 "<<P.Vector3()[0]<<" "<<P.Vector3()[1]<<" "<<P.Vector3()[2]<<"  \n";
+			  tt[nn][0]=1;
+			  vv[nn][0]=P;
+//std::cout<<"P "<<nn<<" "<< vv[0][0].Vector3()[0]<<" "<<(vv[0][0]).Vector3()[1]<<" "<<(vv[0][0]).Vector3()[2]<<"\n";
+//std::cout<<"verif "<<coeffo[0]*P.Vector3()[0]+coeffo[1]*P.Vector3()[1]+coeffo[2]*P.Vector3()[2]+d2<<"\n";
+//std::cout<<"verif "<<coeff[0]*P.Vector3()[0]+coeff[1]*P.Vector3()[1]+coeff[2]*P.Vector3()[2]+d<<"\n";
+		      }
+		  }
+	      }
+	  }
+	  {
+	      Vertex P;
+	      pscalar=coeffo*V02;
+	      real_t norm1=Norm(V02);
+	      if(pscalar>1e-13 or pscalar<-1e-13)
+	      {
+		  k=-(coeffo[0]*V0[0]+coeffo[1]*V0[1]+coeffo[2]*V0[2]+d2)/pscalar;
+		  P=V0+k*V02;
+		  TinyVector<3> P0=P.Vector3()-Vo2.Vector3(),P1=Vo12*(-1.),P2=Vo02*(-1.);
+		  real_t norm2=Norm(P.Vector3()-V0.Vector3());
+		  real_t norm3=Norm(P.Vector3()-V2.Vector3());
+		  //std::cout<<"norm "<<norm3<<" "<<norm2<<" "<<norm1<<"\n";
+		  if(norm2<=norm1 and norm3<=norm1)
+		  {
+		      Bary(P,P0,P1,P2,num);
+		      if(num==3)
+		      {
+//std::cout<<"droite2 "<<P.Vector3()[0]<<" "<<P.Vector3()[1]<<" "<<P.Vector3()[2]<<"  \n";
+			  tt[nn][1]=1;
+			  (vv[nn])[1]=P;
+		      }
+		  }
+	      }
+	  }
+	  {
+	      Vertex P;
+	      pscalar=coeffo*V12;
+	      real_t norm1=Norm(V12);
+	      if(pscalar>1e-13 or pscalar<-1e-13)
+	      {
+		  k=-(coeffo[0]*V1[0]+coeffo[1]*V1[1]+coeffo[2]*V1[2]+d2)/pscalar;
+		  P=V1+k*V12;
+		  TinyVector<3> P0=P.Vector3()-Vo2.Vector3(),P1=Vo12*(-1.),P2=Vo02*(-1.);
+		  real_t norm2=Norm(P.Vector3()-V1.Vector3());
+		  real_t norm3=Norm(P.Vector3()-V2.Vector3());
+		  
+		  if(norm2<=norm1 and norm3<=norm1)
+		  {
+		      Bary(P,P0,P1,P2,num);
+		      if(num==3)
+		      {
+			  tt[nn][2]=1;
+			  (vv[nn])[2]=P;
+
+		      }
+
+		  }
+	      }	
+	  }
+      }
+      nn++;
+  }
+  //std::cout<<"Papres "<<nn<<" "<<nobj<<" "<<(vv[0][0]).Vector3()[0]<<" "<<(vv[0][0]).Vector3()[1]<<" "<<(vv[0][0]).Vector3()[2]<<"\n";
+
+  // create triangles
+
+std::vector<Vertex> vertexplot;
+{    nn=0;
+    size_t ii0,ii1,ii2;
+    for(SurfaceMeshGenerator::Internals::EdgePairList::const_iterator currentTriangle
+	= (*(*__internals).triangleListes[0]).begin();
+	currentTriangle != (*(*__internals).triangleListes[0]).end();
+	++currentTriangle)
+    {
+	const Edge& e0=(*currentTriangle)[0];
+	const Edge& e1=(*currentTriangle)[1];
+	const Edge& e2=(*currentTriangle)[2];
+//	std::cout<<"ref "<<nn<<" "<<(*__internals).edgesRef[e0]<<" "<<(*__internals).edgesRef[e1]<<" "<<(*__internals).edgesRef[e2]<<"\n";
+//std::cout<<"tt "<<tt[nn][0]<<" "<<tt[nn][1]<<" "<<tt[nn][2]<<"\n";
+
+
+	       inout(1,nn,tt[nn],(*__internals).edgesRef[e0],(*__internals).edgesRef[e1],(*__internals).edgesRef[e2],ii0,ii1,ii2);
+
+
+//std::cout<<"ii "<<ii0<<" "<<ii1<<" "<<ii2<<"\n";
+//	       std::cout<<"apres ref "<<(*__internals).edgesRef[e0]<<" "<<(*__internals).edgesRef[e1]<<" "<<(*__internals).edgesRef[e2]<<"\n";
+	       nn++;
+    }
+    nn=0;
+	for(SurfaceMeshGenerator::Internals::EdgePairList::const_iterator currentTriangle
+     = (*(*__internals).triangleListes[0]).begin();
+     currentTriangle != (*(*__internals).triangleListes[0]).end();
+     ++currentTriangle)
+	{
+	    const Edge& e0=(*currentTriangle)[0];
+	    const Edge& e1=(*currentTriangle)[1];
+	    const Edge& e2=(*currentTriangle)[2];
+
+
+	    inout(2,nn,tt[nn],(*__internals).edgesRef[e0],(*__internals).edgesRef[e1],(*__internals).edgesRef[e2],ii0,ii1,ii2);
+
+
+	    nn++;
+	}
+	nn=0;
+	for(SurfaceMeshGenerator::Internals::EdgePairList::const_iterator currentTriangle
+     = (*(*__internals).triangleListes[0]).begin();
+     currentTriangle != (*(*__internals).triangleListes[0]).end();
+     ++currentTriangle)
+	{
+	    const Edge& e0=(*currentTriangle)[0];
+	    const Edge& e1=(*currentTriangle)[1];
+	    const Edge& e2=(*currentTriangle)[2];
+
+	    inout(2,nn,tt[nn],(*__internals).edgesRef[e0],(*__internals).edgesRef[e1],(*__internals).edgesRef[e2],ii0,ii1,ii2);
+
+//std::cout<<ii0<<" "<<ii1<<" "<<ii2<<"\n";
+	    
+	    nn++;
+	}
+	
+    nn=0;
+    for(SurfaceMeshGenerator::Internals::EdgePairList::const_iterator currentTriangle
+	= (*(*__internals).triangleListes[0]).begin();
+	currentTriangle != (*(*__internals).triangleListes[0]).end();
+	++currentTriangle)
+    {
+	//if the triangle is intersected
+//std::cout<<"**************************************************"<<"\n";
+	 const Edge& e0=(*currentTriangle)[0];
+         const Edge& e1=(*currentTriangle)[1];
+       const Edge& e2=(*currentTriangle)[2];
+//std::cout<<"  avt i123 "<<nn<<" "<<ii0<<" "<<ii1<<" "<<ii2<<" \n";
+       if(tt[nn][0]+tt[nn][1]+tt[nn][2]!=0)
+       {
+//std::cout<<"-------------------------------------------------"<<"\n";
+//std::cout<<"tt "<<nn<<" "<<tt[nn][0]<<" "<<tt[nn][1]<<" "<<tt[nn][2]<<"\n";
+       }
+
+//std::cout<<"ref "<<(*__internals).edgesRef[e0]<<" "<<(*__internals).edgesRef[e1]<<" "<<(*__internals).edgesRef[e2]<<"\n";
+//std::cout<<"inter "<<nn<<" "<<(vv[0][0]).Vector3()[0]<<" "<<(vv[0][0]).Vector3()[1]<<" "<<(vv[0][0]).Vector3()[2]<<" \n";
+	 // if(triangleedge[(*currentTriangle)[0]]+triangleedge[(*currentTriangle)[1]]+ triangleedge[(*currentTriangle)[2]]==2)
+//std::cout<<"avt "<<(*__internals).edgesRef[e0]<<" "<<(*__internals).edgesRef[e1]<<" "<<(*__internals).edgesRef[e2]<<"\n";
+
+  //     if(nn==1254 or nn==1248 or nn==1252 or nn==1255 or nn==1249 )
+       {
+//std::cout<<"-------------------------------------------------"<<"\n";
+
+//std::cout<<"avt "<<nn<<" "<<(*__internals).edgesRef[e0]<<" "<<(*__internals).edgesRef[e1]<<" "<<(*__internals).edgesRef[e2]<<"\n";
+       }
+       inout(3,nn,tt[nn],(*__internals).edgesRef[e0],(*__internals).edgesRef[e1],(*__internals).edgesRef[e2],ii0,ii1,ii2);
+
+    //   if(nn==1254 or nn==1248 or nn==1252 or nn==1255 or nn==1249 )
+       {
+//std::cout<<"apres "<<nn<<" "<<(*__internals).edgesRef[e0]<<" "<<(*__internals).edgesRef[e1]<<" "<<(*__internals).edgesRef[e2]<<"\n";
+//std::cout<<"ii "<<ii0<<" "<<ii1<<" "<<ii2<<"\n";
+       }
+//std::cout<<"apres "<<(*__internals).edgesRef[e0]<<" "<<(*__internals).edgesRef[e1]<<" "<<(*__internals).edgesRef[e2]<<"\n";
+//std::cout<<" i123 "<<nn<<" "<<ii0<<" "<<ii1<<" "<<ii2<<" \n";
+
+//std::cout<<e0.Ref()<<" "<<e1.Ref()<<" "<<e2.Ref()<<"\n";
+	if(tt[nn][0]+tt[nn][1]+tt[nn][2]==2)
+	{
+//std::cout<<"-------------------------------------------------"<<"\n";
+	    Vertex& V0 = *((*(*__internals).verticesListes[0])[(*currentTriangle)[0]]);
+	    Vertex& V1 = *((*(*__internals).verticesListes[0])[(*currentTriangle)[1]]);
+	    Vertex& V2 = *((*(*__internals).verticesListes[0])[(*currentTriangle)[2]]);
+//std::cout<<"VO "<<V0.Vector3()[0]<<"  "<<V0.Vector3()[1]<<" "<<V0.Vector3()[2]<<"\n";
+//std::cout<<"V1 "<<V1.Vector3()[0]<<"  "<<V1.Vector3()[1]<<" "<<V1.Vector3()[2]<<"\n";
+//std::cout<<"V2 "<<V2.Vector3()[0]<<"  "<<V2.Vector3()[1]<<" "<<V2.Vector3()[2]<<"\n";
+//std::cout<<" "<<"\n";
+//     **************** DELETE************************************************
+	       bool& i1=V0.Ref().insideDomain();
+	       bool& i2=V1.Ref().insideDomain();
+	       bool& i3=V2.Ref().insideDomain();
+	       if(ii0==1)
+		   i1=true;
+	       else
+		   i1=false;
+	       if(ii1==1)
+		   i2=true;
+	       else
+		   i2=false;
+	       if(ii2==1)
+		   i3=true;
+	       else
+		   i3=false;
+
+//std::cout<<"inside? "<<i1<<" "<<i2<<" "<<i3<<"\n";
+//     ****************************************************************
+
+	      //if(triangleedge[(*currentTriangle)[0]]+triangleedge[(*currentTriangle)[1]]==2)
+	      if(tt[nn][0]+tt[nn][1]==2)
+	      {
+		  if(V0.Ref().insideDomain())
+		  {
+		      Vertex A=V0;
+		     // Vertex B=(listofVertex[(*currentTriangle)[0]]);
+		      //Vertex C=(listofVertex[(*currentTriangle)[1]]);
+		      Vertex B=(vv[nn][0]);
+		      Vertex C=(vv[nn][1]);
+		      vertexplot.push_back(A);
+		      vertexplot.push_back(B);
+		      vertexplot.push_back(C);
+//std::cout<<"A "<<A.Vector3()[0]<<"  "<<A.Vector3()[1]<<" "<<A.Vector3()[2]<<"\n";
+//std::cout<<"B "<<B.Vector3()[0]<<"  "<<B.Vector3()[1]<<" "<<B.Vector3()[2]<<"\n";
+//std::cout<<"C "<<C.Vector3()[0]<<"  "<<C.Vector3()[1]<<" "<<C.Vector3()[2]<<"\n";
+		  }
+		  else if(V1.Ref().insideDomain() and V2.Ref().insideDomain())
+		  {
+		      Vertex A=V1;
+		      Vertex B=V2;
+		     // Vertex C=(listofVertex[(*currentTriangle)[0]]);
+		      //Vertex D=(listofVertex[(*currentTriangle)[1]]);
+		      Vertex C=(vv[nn][0]);
+		      Vertex D=(vv[nn][1]);
+		      vertexplot.push_back(A);
+		      vertexplot.push_back(C);
+		      vertexplot.push_back(D);
+		      vertexplot.push_back(A);
+		      vertexplot.push_back(B);
+		      vertexplot.push_back(D);
+		  }
+		  else
+		  {
+std::cout<<"erreur1\n";
+		  }
+	      }
+	     // else if(triangleedge[(*currentTriangle)[0]]+triangleedge[(*currentTriangle)[2]]==2)
+	      else if(tt[nn][0]+tt[nn][2]==2)
+	      {
+		  if(V1.Ref().insideDomain())
+		  {
+		      Vertex A=V1;
+		     // Vertex B=(listofVertex[(*currentTriangle)[0]]);
+		     // Vertex C=(listofVertex[(*currentTriangle)[2]]);
+		      Vertex B=(vv[nn][0]);
+		      Vertex C=(vv[nn][2]);
+		      vertexplot.push_back(A);
+		      vertexplot.push_back(B);
+		      vertexplot.push_back(C);
+//std::cout<<"A "<<A.Vector3()[0]<<"  "<<A.Vector3()[1]<<" "<<A.Vector3()[2]<<"\n";
+//std::cout<<"B "<<B.Vector3()[0]<<"  "<<B.Vector3()[1]<<" "<<B.Vector3()[2]<<"\n";
+//std::cout<<"C "<<C.Vector3()[0]<<"  "<<C.Vector3()[1]<<" "<<C.Vector3()[2]<<"\n";
+		  }
+		  else if(V0.Ref().insideDomain() and V2.Ref().insideDomain())
+		  {
+		      Vertex A=V0;
+		      Vertex B=V2;
+		   //   Vertex C=(listofVertex[(*currentTriangle)[0]]);
+		    //  Vertex D=(listofVertex[(*currentTriangle)[2]]);
+		      Vertex C=(vv[nn][0]);
+		      Vertex D=(vv[nn][2]);
+		      vertexplot.push_back(A);
+		      vertexplot.push_back(C);
+		      vertexplot.push_back(D);
+		      vertexplot.push_back(A);
+		      vertexplot.push_back(B);
+		      vertexplot.push_back(D);
+
+		  }
+		  else
+		  {
+std::cout<<"erreur2\n";
+		  }
+	      }
+	      else
+	      {
+		  if(V2.Ref().insideDomain())
+		  {
+		      Vertex A=V2;
+		   //   Vertex B=(listofVertex[(*currentTriangle)[1]]);
+		     // Vertex C=(listofVertex[(*currentTriangle)[2]]);
+		      Vertex B=(vv[nn][1]);
+		      Vertex C=(vv[nn][2]);
+		      vertexplot.push_back(A);
+		      vertexplot.push_back(B);
+		      vertexplot.push_back(C);
+//std::cout<<"A "<<A.Vector3()[0]<<"  "<<A.Vector3()[1]<<" "<<A.Vector3()[2]<<"\n";
+//std::cout<<"B "<<B.Vector3()[0]<<"  "<<B.Vector3()[1]<<" "<<B.Vector3()[2]<<"\n";
+//std::cout<<"C "<<C.Vector3()[0]<<"  "<<C.Vector3()[1]<<" "<<C.Vector3()[2]<<"\n";
+		  }
+		  else if(V1.Ref().insideDomain() and V0.Ref().insideDomain())
+		  {
+		      Vertex A=V0;
+		      Vertex B=V1;
+		  //    Vertex C=(listofVertex[(*currentTriangle)[1]]);
+		    //  Vertex D=(listofVertex[(*currentTriangle)[2]]);
+		      Vertex C=(vv[nn][1]);
+		      Vertex D=(vv[nn][2]);
+		      vertexplot.push_back(A);
+		      vertexplot.push_back(C);
+		      vertexplot.push_back(D);
+		      vertexplot.push_back(A);
+		      vertexplot.push_back(B);
+		      vertexplot.push_back(D);
+		  }
+		  else
+		  {
+std::cout<<"erreur3\n";
+		  }
+	      }
+	}
+	if(tt[nn][0]+tt[nn][1]+tt[nn][2]==3)
+	{
+	    Vertex& V0 = *((*(*__internals).verticesListes[0])[(*currentTriangle)[0]]);
+	    Vertex& V1 = *((*(*__internals).verticesListes[0])[(*currentTriangle)[1]]);
+	    Vertex& V2 = *((*(*__internals).verticesListes[0])[(*currentTriangle)[2]]);
+	    bool& i1=V0.Ref().insideDomain();
+	    bool& i2=V1.Ref().insideDomain();
+	    bool& i3=V2.Ref().insideDomain();
+	    if(ii0==1)
+		i1=true;
+	    else
+		i1=false;
+	    if(ii1==1)
+		i2=true;
+	    else
+		i2=false;
+	    if(ii2==1)
+		i3=true;
+	    else
+		i3=false;
+//std::cout<<"be careful triangle \n";
+//std::cout<<"inside? "<<V0.Ref().insideDomain()<<" "<<V1.Ref().insideDomain()<<" "<<V2.Ref().insideDomain()<<"\n";
+	    if(V0.Ref().insideDomain())
+	    {
+std::cout<<"be careful triangle 0\n";
+		Vertex A=V0;
+		Vertex B=(vv[nn][0]);
+		Vertex C=(vv[nn][1]);
+		Vertex D=(vv[nn][2]);
+		vertexplot.push_back(A);
+		vertexplot.push_back(B);
+		vertexplot.push_back(D);
+		vertexplot.push_back(A);
+		vertexplot.push_back(C);
+		vertexplot.push_back(D);
+//std::cout<<"A "<<A.Vector3()[0]<<"  "<<A.Vector3()[1]<<" "<<A.Vector3()[2]<<"\n";
+//std::cout<<"B "<<B.Vector3()[0]<<"  "<<B.Vector3()[1]<<" "<<B.Vector3()[2]<<"\n";
+//std::cout<<"C "<<C.Vector3()[0]<<"  "<<C.Vector3()[1]<<" "<<C.Vector3()[2]<<"\n";
+//std::cout<<"D "<<D.Vector3()[0]<<"  "<<D.Vector3()[1]<<" "<<D.Vector3()[2]<<"\n";
+
+	    }
+	    else if(V1.Ref().insideDomain())
+	    {
+std::cout<<"be careful triangle 1 \n";
+		Vertex A=V1;
+		Vertex B=(vv[nn][0]);
+		Vertex C=(vv[nn][1]);
+		Vertex D=(vv[nn][2]);
+		vertexplot.push_back(A);
+		vertexplot.push_back(C);
+		vertexplot.push_back(D);
+		vertexplot.push_back(A);
+		vertexplot.push_back(C);
+		vertexplot.push_back(B);
+		
+	    }
+	    else if(V2.Ref().insideDomain())
+	    {
+std::cout<<"be careful triangle 2 \n";
+		Vertex A=V2;
+		Vertex B=(vv[nn][0]);
+		Vertex C=(vv[nn][1]);
+		Vertex D=(vv[nn][2]);
+		vertexplot.push_back(A);
+		vertexplot.push_back(C);
+		vertexplot.push_back(D);
+		vertexplot.push_back(A);
+		vertexplot.push_back(B);
+		vertexplot.push_back(D);
+//std::cout<<"A "<<A.Vector3()[0]<<"  "<<A.Vector3()[1]<<" "<<A.Vector3()[2]<<"\n";
+//std::cout<<"B "<<B.Vector3()[0]<<"  "<<B.Vector3()[1]<<" "<<B.Vector3()[2]<<"\n";
+//std::cout<<"C "<<C.Vector3()[0]<<"  "<<C.Vector3()[1]<<" "<<C.Vector3()[2]<<"\n";
+//std::cout<<"D "<<D.Vector3()[0]<<"  "<<D.Vector3()[1]<<" "<<D.Vector3()[2]<<"\n";
+		
+		
+	    }
+	}
+       nn++;
+    }
+    
+}
+*/
 size_t ntr=0;
 for(size_t n = 0; n<scene.nbObjects(); ++n)
 ntr+=(*(*__internals).verticesListes[n]).size();
 
 s_mesh.setNumberOfVertices(ntr);
 
-   //   s_mesh.setNumberOfVertices((*__internals).verticesList.size());
+// //  s_mesh.setNumberOfVertices((*__internals).verticesList.size());
 
 //std::cout<<"nb tot "<<s_mesh.numberOfVertices()<<"\n";
 
@@ -983,11 +1453,11 @@ s_mesh.setNumberOfVertices(ntr);
 //	=  (*__internals).verticesList.begin();
 //	splitVertex != (*__internals).verticesList.end(); ++splitVertex) {
 //
-  //  s_mesh.vertex(i) = (*(*splitVertex).second);
-    //delete (*splitVertex).second;
-    //(*splitVertex).second = &s_mesh.vertex(i);
-    //i++;
-  //}
+//  s_mesh.vertex(i) = (*(*splitVertex).second);
+//delete (*splitVertex).second;
+// (*splitVertex).second = &s_mesh.vertex(i);
+// i++;
+//}
 for(size_t n = 0; n<scene.nbObjects(); ++n)
 {
     for(SurfaceMeshGenerator::Internals::VerticesList::iterator splitVertex
@@ -1049,7 +1519,36 @@ for(size_t n = 0; n<scene.nbObjects(); ++n)
 }
 
   //   plot2(s_mesh, toTreatHexahedra, SMesh);
-  //   plotmedit(s_mesh, toTreatHexahedra,nobj);
+   //  plotmedit(s_mesh, toTreatHexahedra,nobj);
+
+/*{
+std::ofstream sortie("plot.mesh");
+
+    sortie<<"MeshVersionFormatted 1"<<" \n";
+    sortie<<" \n";
+    sortie<<"Dimension"<<" \n";
+    sortie<<"3"<<" \n";
+    sortie<<" \n";
+    sortie<<"Vertices"<<" \n";
+    sortie<<vertexplot.size()<<"\n";
+    for(size_t i=0;i<vertexplot.size();++i)
+    {
+	sortie<<(*(&vertexplot[i])).Vector3()[0]<<" "<<(*(&vertexplot[i])).Vector3()[1]<<" "<<(*(&vertexplot[i])).Vector3()[2]<<" 0"<<" \n";
+    }
+
+    sortie<<" \n";
+    sortie<<"Triangles"<<"\n";
+    sortie<<vertexplot.size()/3<<"\n";
+
+    for (size_t i=0; i<vertexplot.size()/3; ++i)
+    {
+	sortie<<3*i+1<<" "<<3*i+2<<" "<<3*i+3<<" "<<1<<"\n";
+    }
+    sortie<<" \n";
+    sortie<<"End"<<"\n";
+}*/
+
+
 
 }
 
@@ -1067,10 +1566,417 @@ SurfaceMeshGenerator::~SurfaceMeshGenerator()
 }
 
 
+void inout(size_t iter,const size_t nn,TinyVector<3,int> ttn,size_t& re0,size_t& re1,size_t& re2,size_t& ii0,size_t& ii1,size_t& ii2)
+{
+
+       if(re0==1 and re1==1)
+       {
+	   if(ttn[0]!=0 and iter>1)
+std::cout<<"-- cas indetermine\n";
+       }
+       else if((re0+re1==1))
+       {
+	   if(ttn[0]==0)
+	   {
+//std::cout<<"-- 1 0\n";
+	       re0=0;
+	       re1=0;
+	   }
+	   else
+	   {
+//std::cout<<"-- 1 in 0 out on sait traite\n";
+	       ii0=re0;
+	       ii1=re1;
+	   }
+       }
+       else if((re0==2 and re1==0) or
+	       (re0==0 and re1==2))
+       {
+	   if(ttn[0]==0)
+	   {
+	       if(ttn[0]+ttn[1]+ttn[2]==0)
+	       {
+		   re0=2;
+		   re1=2;
+	       }
+	       else
+	       {
+std::cout<<"-- 0 2 pas coupe\n";
+std::cout<<ttn[0]<<" "<<ttn[1]<<" "<<ttn[2]<<"\n";
+std::cout<<re0<<" "<<re1<<"\n";
+	       }
+	 /*      if(re0==2 and (ttn[1]==1 or ttn[2]==1))
+	       {
+		   re0=-nn;
+		   ii0=-nn;
+	       }
+	       else
+	       {
+		   re1=-nn;
+		   ii1=-nn;
+	       }*/
+	     //  re0=0;
+	       //re1=0;
+	   }
+	   else
+	   {
+//std::cout<<"-- 0 2 on sait traite\n";
+	       ii0=re0;
+	       ii1=re1;
+	   }
+       }
+       else if((re0+re1==3))
+       {
+	   if(ttn[0]==0)
+	   {
+//std::cout<<"-- 1 2 pas coupe\n";
+	       re0=2;
+	       re1=2;
+	   }
+	   else
+	   {
+//std::cout<<"-- 1 2 on sait traite\n";
+	       if(re0==1)
+	       {
+		   ii0=0;
+		   ii1=1;
+		   re0=0;
+	       }
+	       else
+	       {
+		   ii0=1;
+		   ii1=0;
+		   re1=0;
+	       }
+	   }
+       }
+  //     else
+//std::cout<<"--0 out 0 out rien a faire\n";
+
+       if(re0==1 and re2==1)
+       {
+	   if(ttn[1]!=0 and iter>1)
+std::cout<<"--* cas indetermine\n";
+       }
+       else if((re0==1 and re2==0) or
+	       (re0==0 and re2==1))
+       {
+	   if(ttn[1]==0)
+	   {
+//std::cout<<"--* 1 O non inter\n";
+	       re0=0;
+	       re2=0;
+	   }
+	   else
+	   {
+//std::cout<<"--* 1 in 0 out on sait traite\n";
+	       ii0=re0;
+	       ii2=re2;
+	   }
+       }
+       else if((re0==2 and re2==0) or
+	       (re0==0 and re2==2))
+       {
+	   if(ttn[1]==0)
+	   {
+	       if(ttn[0]+ttn[1]+ttn[2]==0)
+	       {
+		   re0=2;
+		   re2=2;
+	       }
+	       else
+	       {
+		   
+std::cout<<"--* 0 2 pas coupe\n";
+std::cout<<ttn[0]<<" "<<ttn[1]<<" "<<ttn[2]<<"\n";
+std::cout<<re0<<" "<<re2<<"\n";
+	       }
+	    /*   if(re0==2 and (ttn[0]==1 or ttn[2]==1))
+	       {
+		   re0=-nn;
+		   ii0=-nn;
+	       }
+	       else
+	       {
+		   re2=-nn;
+		   ii2=-nn;
+	       }*/
+
+	 //      re0=0;
+	   //    re2=0;
+	   }
+	   else
+	   {
+//std::cout<<"--* 0 2 on sait traite\n";
+	       ii0=re0;
+	       ii2=re2;
+	   }
+       }
+       else if((re0+re2==3))
+       {
+	   if(ttn[1]==0)
+	   {
+//std::cout<<"--* 1 2 pas coupe\n";
+	       re0=2;
+	       re2=2;
+	   }
+	   else
+	   {
+//std::cout<<"--* 1 2 on sait traite\n";
+	       if(re0==1)
+	       {
+		   ii0=0;
+		   ii2=1;
+		   re0=0;
+	       }
+	       else
+	       {
+		   ii0=1;
+		   ii2=0;
+		   re2=0;
+	       }
+	   }
+       }       
+//       else
+//std::cout<<"--* 0 out 0 out rien a faire\n";
+
+       if(re2==1 and re1==1)
+       {
+	   if(ttn[2]!=0 and iter>1)
+std::cout<<"--+ cas indetermine\n";
+       }
+       else if((re2+re1==1))
+       {
+	   if(ttn[2]==0)
+	   {
+//std::cout<<"--+ 1 0 non inter\n";
+	       re2=0;
+	       re1=0;
+	   }
+	   else
+	   {
+//std::cout<<"--+ 1 in 0 out on sait traite\n";
+	       ii1=re1;
+	       ii2=re2;
+	   }
+       }
+       else if((re2==2 and re1==0) or
+	       (re2==0 and re1==2))
+       {
+	   if(ttn[2]==0)
+	   {
+	       if(ttn[0]+ttn[1]+ttn[2]==0)
+	       {
+		   re1=2;
+		   re2=2;
+	       }
+	       else
+	       {
+		   
+std::cout<<"--+ 0 2 pas coupe\n";
+std::cout<<ttn[0]<<" "<<ttn[1]<<" "<<ttn[2]<<"\n";
+std::cout<<re1<<" "<<re2<<"\n";
+	       }
+	    /*   if(re1==2 and (ttn[1]==1 or ttn[0]==1))
+	       {
+		   re1=-nn;
+		   ii1=-nn;
+	       }
+	       else
+	       {
+		   re2=-nn;
+		   ii2=-nn;
+	       }*/
+	       //re1=0;
+	       //re2=0;
+	   }
+	   else
+	   {
+//std::cout<<"--+ 0 2 on sait traite\n";
+	       ii1=re1;
+	       ii2=re2;
+	   }
+       }
+       else if((re2+re1==3))
+       {
+	   if(ttn[2]==0)
+	   {
+//std::cout<<"--+ 1 2 pas coupe\n";
+	       re2=2;
+	       re1=2;
+	   }
+	   else
+	   {
+//std::cout<<"--+ 1 2 on sait traite\n";
+	       if(re1==1)
+	       {
+		   ii1=0;
+		   ii2=1;
+		   re1=0;
+	       }
+	       else
+	       {
+		   ii1=1;
+		   ii2=0;
+		   re2=0;
+	       }
+	   }
+       }
+//       else
+//std::cout<<"--+ 0 out 0 out rien a faire\n";
+
+    if(iter>1 and (((re2==1 and re1==1 and re0==1) or re0+re1+re2==6)
+		   and ttn[0]+ttn[1]+ttn[2]==0))
+    {
+	re0=2;
+	re1=2;
+	re2=2;
+	ii0=1;
+	ii1=1;
+	ii2=1;
+    }
+    if(iter>2 and re0+re1+re2==0 and ttn[0]+ttn[1]+ttn[2]!=0)
+    {
+std::cout<<"pbs de precision?? tr out cut\n";
+	ii0=0;
+	ii1=0;
+	ii2=0;
+    }
+    if(iter==1)
+    {
+	if(ttn[0]+ttn[1]+ttn[2]==0 and ((re0==0 and re1==1 and re2==1) or (re0==1 and re1==0 and re2==1)
+				 or (re0==1 and re1==1 and re2==0) or (re0==0 and re1==0 and re2==1)
+				 or (re0==0 and re1==1 and re2==0) or (re0==1 and re1==0 and re2==0)))
+	{
+	    re0=0;
+	    re1=0;
+	    re2=0;
+	}
+    }
+
+    if(ii0==2)
+	ii0=1;
+    if(ii1==2)
+	ii1=1;
+    if(ii2==2)
+	ii2=1;
+
+}
+
+void Bary(const Vertex& P,TinyVector<3>& P0,TinyVector<3>& V12,TinyVector<3>& V02,size_t& compt)
+{
+    //std::cout<<" tr vert "<<V02[0]<<" "<<V02[1]<<" "<<V02[2]<<"\n";
+    //std::cout<<" tr vert "<<V12[0]<<" "<<V12[1]<<" "<<V12[2]<<"\n";
+    //std::cout<<" P0 "<<P0[0]<<" "<<P0[1]<<" "<<P0[2]<<"\n";
+    //std::cout<<" P "<<P[0]<<" "<<P[1]<<" "<<P[2]<<"\n";
+
+
+
+    compt=0;
+    real_t det,eps=-1e-10;
+    det=V02[0]*V12[1]-V02[1]*V12[0];
+    if(det<eps or det>-eps)
+    {
+	//std::cout<<"det "<<det<<"\n";
+	TinyMatrix<2,2> mat;
+	mat(0,0)=V02[0];
+	mat(1,0)=V02[1];
+	mat(0,1)=V12[0];
+	mat(1,1)=V12[1];
+	TinyVector<2> bary,secondmb;
+	secondmb[0]=P0[0];
+	secondmb[1]=P0[1];
+	bary=mat.invert()*secondmb;
+	//std::cout<<mat.invert()(0,0)<<" "<<mat.invert()(1,0)<<" "<<mat.invert()(0,1)<<" "<<mat.invert()(1,1)<<"\n";
+ //std::cout<<secondmb[0]<<" "<<secondmb[1]<<"\n";
+ //std::cout<<bary[0]<<" "<<bary[1]<<" "<<1.-bary[0]-bary[1]<<"\n";
+ //std::cout<<bary[0]>=eps<<" "<<bary[1]>=eps<<" "<<(1.-bary[0]-bary[1])>=eps<<"\n";
+	real_t temp=(1.-bary[0]-bary[1]);
+	if(bary[0]>=eps && bary[1]>=eps && temp>=eps)
+	{
+	    compt+=1;
+	  //  std::cout<<bary[0]<<" "<<bary[1]<<" "<<1.-bary[0]-bary[1]<<" "<<compt<<"\n";
+     //std::cout<<verif[0]<<" "<<verif[1]<<" \n";
+     //std::cout<<P0[0]<<" "<<P0[2]<<" \n";
+	}
+    }
+    else
+	compt+=1;
+    {
+	det=V02[0]*V12[2]-V02[2]*V12[0];
+	if(det<eps or det>-eps)
+	{
+	    TinyMatrix<2,2> mat;
+	    mat(0,0)=V02[0];
+	    mat(1,0)=V02[2];
+	    mat(1,1)=V12[2];
+	    mat(0,1)=V12[0];
+	    TinyVector<2> bary,secondmb;
+	    secondmb[0]=P0[0];
+	    secondmb[1]=P0[2];
+	    bary=mat.invert()*secondmb;
+	    //std::cout<<"------------------\n";
+     //std::cout<<mat.invert()(0,0)<<" "<<mat.invert()(1,0)<<" "<<mat.invert()(0,1)<<" "<<mat.invert()(1,1)<<"\n";
+     //std::cout<<"2 "<<bary[0]<<" "<<bary[1]<<" "<<1.-bary[0]-bary[1]<<"\n";
+
+	    TinyVector<2> verif=mat*bary;
+	    if(bary[0]>=eps && bary[1]>=eps && (1-bary[0]-bary[1])>=eps)
+	    {
+		compt+=1;
+		//std::cout<<bary[0]<<" "<<bary[1]<<" "<<1.-bary[0]-bary[1]<<"\n";
+  //std::cout<<verif[0]<<" "<<verif[1]<<" \n";
+  //std::cout<<P0[0]<<" "<<P0[2]<<" \n";
+
+
+	    }
+	}
+	else
+	    compt+=1;
+    }
+    {
+	det=V02[1]*V12[2]-V02[2]*V12[1];
+	if(det<eps or det>-eps)
+	{
+	    TinyMatrix<2,2> mat;
+	    mat(0,0)=V02[1];
+	    mat(1,0)=V02[2];
+	    mat(1,1)=V12[2];
+	    mat(0,1)=V12[1];
+	    TinyVector<2> bary,secondmb;
+	    secondmb[0]=P0[1];
+	    secondmb[1]=P0[2];
+	    bary=mat.invert()*secondmb;
+	    //std::cout<<"------------------\n";
+  //std::cou	t<<mat.invert()(0,0)<<" "<<mat.invert()(1,0)<<" "<<mat.invert()(0,1)<<" "<<mat.invert()(1,1)<<"\n";
+  //std::cout<<"3 "<<bary[0]<<" "<<bary[1]<<" "<<1.-bary[0]-bary[1]<<"\n";
+
+	    TinyVector<2> verif=mat*bary;
+
+	    if(bary[0]>=eps && bary[1]>=eps && (1-bary[0]-bary[1])>=eps)
+	    {
+		compt+=1;
+		//std::cout<<bary[0]<<" "<<bary[1]<<" "<<1.-bary[0]-bary[1]<<" "<<compt<<"\n";
+      //std::cout<<verif[0]<<" "<<verif[1]<<" \n";
+      //std::cout<<P0[0]<<" "<<P0[1]<<" \n";
+
+	    }
+	}
+	else
+	    compt+=1;
+    }
+    
+    //    if(compt==3)
+    //  {
+    //std::cout<<P.Vector3()[0]<<" "<<P.Vector3()[1]<<" "<<P.Vector3()[2]<<" 3 point intersection \n";
+    //}
+}
+
+
+
 void plotmedit(const SurfaceMeshOfTriangles& s_mesh,std::set<const Cell*>& toTreatHexahedra,size_t nobj)
 {
 
-    //**********************************************************************
+    // **********************************************************************
      
 
       std::ofstream sortie("intersection.mesh");
@@ -1091,7 +1997,7 @@ void plotmedit(const SurfaceMeshOfTriangles& s_mesh,std::set<const Cell*>& toTre
 	    sortie<<H(j)[0]<<" "<<H(j)[1]<<" "<<H(j)[2]<<" 0"<<" \n";
 	}
     }
-    for(int i=0;i<s_mesh.numberOfVertices();++i)
+    for(size_t i=0;i<s_mesh.numberOfVertices();++i)
     {
 	sortie<<s_mesh.vertex(i)[0]<<" "<<s_mesh.vertex(i)[1]<<" "<<s_mesh.vertex(i)[2]<<" 0"<<" \n";
     }
@@ -1128,7 +2034,7 @@ void plotmedit(const SurfaceMeshOfTriangles& s_mesh,std::set<const Cell*>& toTre
 	for(size_t j=0; j<8; ++j)
 	    sortie<<SMesh.vertexNumber(H(j))<<" \n";
 }*/
-for(int i=0;i<toTreatHexahedra.size();i++)
+for(size_t i=0;i<toTreatHexahedra.size();i++)
 sortie<<8*i+1<<" "<<8*i+2<<" "<<8*i+3<<" "<<8*i+4<<" "<<8*i+5<<" "<<8*i+6<<" "<<8*i+7<<" "<<8*i+8<<" 3"<<"\n";
     sortie<<"End"<<" \n";
 
