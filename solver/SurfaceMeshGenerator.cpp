@@ -3296,9 +3296,7 @@ generatesAllSufaceMeshes(const Problem& problem,
   }
   // Now we must create the association between bc and surfMeshes
 
-  // This map contains the association between bc and the surface meshes it
-  // uses. (For each variable).
-  bcMeshAssociation.bcSetSize(problem.numberOfUnknown());
+  std::set<const SurfaceMesh*> treatedMeshes; // Mesh whose fictitious cells have been set
 
   for (size_t i=0; i<problem.numberOfUnknown(); ++i) {
     const BoundaryConditionSet& bcSet
@@ -3316,6 +3314,10 @@ generatesAllSufaceMeshes(const Problem& problem,
 	  if(bs.structMesh(k)) {
 	    bcMeshAssociation.addPDEBoundaryConditionAndMesh(i,&BC,&SMesh.surfaceMeshOfQuadrangles(k));
 	  }
+	  if (treatedMeshes.find(&SMesh.surfaceMeshOfQuadrangles(k)) == treatedMeshes.end()) {
+	    treatedMeshes.insert(&SMesh.surfaceMeshOfQuadrangles(k));
+	    SMesh.surfaceMeshOfQuadrangles(k).computesFictitiousCells();
+	  }
 	}
 	break;
       }
@@ -3331,6 +3333,10 @@ generatesAllSufaceMeshes(const Problem& problem,
 	const BoundarySurfaceMesh& bs
 	  = dynamic_cast<const BoundarySurfaceMesh&>(B);
 	bcMeshAssociation.addPDEBoundaryConditionAndMesh(i,&BC,bs.surfaceMesh());
+	if (treatedMeshes.find(&(*bs.surfaceMesh())) == treatedMeshes.end()) {
+	  treatedMeshes.insert(&(*bs.surfaceMesh()));
+	  (*bs.surfaceMesh()).computesFictitiousCells();
+	}
 	break;
       }
       default: {
