@@ -105,5 +105,12 @@ ObjectTransformer::operator()(const Object& o) const
   assert(newShape != 0);
 
   newShape->setTransformationsList(transformations);
-  return new Object(newShape);
+  Object* newObject = new Object(newShape);
+
+  // Copies references if needed
+  if (o.hasReference()) {
+    newObject->setReference(o.reference());
+  }
+
+  return newObject;
 }
