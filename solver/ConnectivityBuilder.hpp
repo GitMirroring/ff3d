@@ -63,6 +63,8 @@ private:
   bool __buildVertexToCell;
   bool __buildVertexToFaces;
   bool __buildVertexToEdges;
+  bool __buildVertexToVertices;	/**< Connected by Edges */
+  bool __buildVertexToVerticesGeneralized; /**< Connected by elements */
 
   friend
   struct SurfaceLinker<MeshType::family>;
@@ -81,7 +83,7 @@ private:
 
   void __getOptions(const typename Connectivity<MeshType>::Type& buildType)
   {
-    if ((buildType>>13)!=0) {
+    if ((buildType>>15)!=0) {
       fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
       fferr(0) << "Unknown connectivity type...\n";
       std::exit(1);
@@ -112,6 +114,10 @@ private:
       = (Connectivity<MeshType>::VertexToFaces & buildType);
     __buildVertexToEdges
       = (Connectivity<MeshType>::VertexToEdges & buildType);
+    __buildVertexToVertices
+      = (Connectivity<MeshType>::VertexToVertices & buildType);
+    __buildVertexToVerticesGeneralized
+      = (Connectivity<MeshType>::VertexToVerticesGeneralized & buildType);
   }
 
   /** 
@@ -134,7 +140,7 @@ private:
    */
   void __faceToCellConstruction()
   {
-    ffout(4) << " - building face to elements mapping... ";
+    ffout(4) << " - building face to cells mapping... ";
     if (not(__faceToCells.empty())) {
       ffout(4) << "already done\n";
       return;
@@ -158,13 +164,22 @@ private:
     ffout(4) << "done\n";
   }
 
+  /** 
+   * Builds the cell to cell connectivity
+   * 
+   */
   void __cellToCellsContruction()
   {
     this->__faceToCellConstruction();
-    ffout(3) << "- Storing Cell to Cells connectivity\n";
+    ffout(3) << "- Storing cell to cells connectivity\n";
+
+    if (__mesh.connectivity().hasCellToCells()) {
+      ffout(4) << "already done\n";
+      return;
+    }
 
     typedef
-      typename  Connectivity<MeshType>::CellToCellsType
+      typename Connectivity<MeshType>::CellToCellsType
       CellToCellsType;
 
     ReferenceCounting<Vector<CellToCellsType> > pCellToCells
@@ -208,8 +223,19 @@ private:
     __mesh.connectivity().setCellToCells(pCellToCells);
   }
 
+  /** 
+   * Builds cell to edges connectivity
+   * 
+   */
   void __cellToEdgesConstruction()
   {
+    ffout(3) << "- Storing cell to edges connectivity\n";
+
+    if (__mesh.connectivity().hasCellToEdges()) {
+      ffout(4) << "already done\n";
+      return;
+    }
+
     typedef TinyVector<2, size_t> EdgeVerticesList;
     typedef std::pair<const CellType*, size_t> CellEdge;
     typedef std::map<EdgeVerticesList,
@@ -238,7 +264,6 @@ private:
       }
     }
 
-    ffout(3) << "- Storing Cell to Edges connectivity\n";
     typedef typename  Connectivity<MeshType>::CellToEdgesType CellToEdgesType;
 
     ReferenceCounting<Vector<CellToEdgesType> >
@@ -280,8 +305,80 @@ private:
     __mesh.connectivity().setCellToEdges(pCellToEdges);
   }
 
+  /** 
+   * builds vertex to cell connectivity
+   * 
+   */
+  void __vertexToCellConstruction()
+  {
+    ffout(3) << "- Storing Vertex to Cells connectivity\n";
+
+    if (__mesh.connectivity().hasVertexToCells()) {
+      ffout(4) << "already done\n";
+      return;
+    }
+
+    typedef
+      typename Connectivity<MeshType>::VertexToCellsType
+      VertexToCellsType;
+
+    ReferenceCounting<Vector<VertexToCellsType> > pVertexToCells
+      = new Vector<VertexToCellsType>(__mesh.numberOfVertices());
+    Vector<VertexToCellsType>& vertexToCells = *pVertexToCells;
+
+    for (typename MeshType::const_iterator i(__mesh); not(i.end()); ++i) {
+      const CellType& cell = *i;
+      for (size_t n=0; n<CellType::NumberOfVertices; ++n) {
+	vertexToCells[__mesh.vertexNumber(cell(n))].insert(&cell);
+      }
+    }
+
+    __mesh.connectivity().setVertexToCells(pVertexToCells);
+  }
+
+  /** 
+   * builds generalized vertex to vertices connectivity. Generalized
+   * in the sens that they are connected by cells.
+   * 
+   */
+  void __vertexToVerticesGeneralizedConstruction()
+  {
+    ffout(3) << "- Storing Vertex to Vertices connectivity\n";
+
+    if (__mesh.connectivity().hasVertexToVericesGeneralized()) {
+      ffout(4) << "already done\n";
+      return;
+    }
+
+    typedef
+      typename Connectivity<MeshType>::VertexToVerticesType
+      VertexToVerticesType;
+
+    ReferenceCounting<Vector<VertexToVerticesType> > pVertexToVertices
+      = new Vector<VertexToVerticesType>(__mesh.numberOfVertices());
+    Vector<VertexToVerticesType>& vertexToVertices = *pVertexToVertices;
+
+    for (typename MeshType::const_iterator i(__mesh); not(i.end()); ++i) {
+      const CellType& cell = *i;
+      for (size_t n=0; n<CellType::NumberOfVertices; ++n) {
+	for (size_t m=0; m<CellType::NumberOfVertices; ++m) {
+	  if (m != n) {
+	    vertexToVertices[__mesh.vertexNumber(cell(n))].insert(&cell(m));
+	  }
+	}
+      }
+    }
+
+    __mesh.connectivity().setVertexToVerticesGeneralized(pVertexToVertices);
+  }
+
 public:
 
+  /** 
+   * Builds required connectivities
+   * 
+   * @param buildType required connectivities
+   */
   void generates(typename Connectivity<MeshType>::Type buildType)
   {
     this->__getOptions(buildType);
@@ -325,8 +422,7 @@ public:
       std::exit(1);
     }
     if (__buildVertexToCell) {
-      fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-      std::exit(1);
+      this->__vertexToCellConstruction();
     }
     if (__buildVertexToFaces) {
       fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
@@ -335,6 +431,13 @@ public:
     if (__buildVertexToEdges) {
       fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
       std::exit(1);
+    }
+    if (__buildVertexToVertices) {
+      fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
+      std::exit(1);
+    }
+    if (__buildVertexToVerticesGeneralized) {
+      this->__vertexToVerticesGeneralizedConstruction();
     }
   }
 
