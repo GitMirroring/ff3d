@@ -87,6 +87,7 @@ void FFLexer::define(Lexer::KeyWordList& kw)
   kw["structured"] = STRUCTMESH;
   kw["surface"] = SURFMESH;
   kw["tetrahedrize"] = TETRAHEDRIZE;
+  kw["periodic"] = PERIODIC;
   kw["transform"] = TRANSFORM;
   kw["simplify"] = SIMPLIFY;
   kw["extract"] = EXTRACT;

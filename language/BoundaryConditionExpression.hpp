@@ -48,8 +48,7 @@ public:
   enum BoundaryConditionType {
     dirichlet,
     neumann,
-    fourrier, // also known as Robin
-    periodic
+    fourrier // also known as Robin
   };
 
   ReferenceCounting<FunctionVariable> unknown() const
@@ -169,36 +168,6 @@ public:
   BoundaryConditionExpressionFourrier(const BoundaryConditionExpressionFourrier& f);
 
   ~BoundaryConditionExpressionFourrier();
-};
-
-
-/**
- * @class  BoundaryConditionExpressionPeriodic
- * @author Stephane Del Pino
- * @date   Wed Jan  5 20:03:52 2005
- * 
- * @brief  periodic boundary conditions
- * 
- */
-class BoundaryConditionExpressionPeriodic
-  : public BoundaryConditionExpression
-{
-private:
-  std::ostream& put(std::ostream& os) const;
-
-  ReferenceCounting<FunctionVariable> __secondUnknown;
-  ReferenceCounting<BoundaryExpression> __secondBoundary;
-public:
-  void execute();
-
-  BoundaryConditionExpressionPeriodic(ReferenceCounting<FunctionVariable>   firstUnknown,
-				      ReferenceCounting<BoundaryExpression> firstBoundary,
-				      ReferenceCounting<FunctionVariable>   secondUnknown,
-				      ReferenceCounting<BoundaryExpression> secondBoundary);
-
-  BoundaryConditionExpressionPeriodic(const BoundaryConditionExpressionPeriodic& f);
-
-  ~BoundaryConditionExpressionPeriodic();
 };
 
 #endif // BOUNDARYCONDITION_EXPRESSION_HPP

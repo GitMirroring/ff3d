@@ -286,7 +286,7 @@
 %type <expression> ofluxexp
 %type <ostreamExpressionList> ofluxexplist
 
-%token TRANSFORM SIMPLIFY EXTRACT
+%token TRANSFORM SIMPLIFY EXTRACT PERIODIC
 
 %token XX "x"
 %token YY "y"
@@ -1473,10 +1473,6 @@ boundaryCondition: /* Dirichlet like boundary conditions */
   FunctionExpression* MinusFDexp
  = new FunctionExpressionUnaryOperator<ExpressionUnaryMinus<FunctionExpression> >($6);
   $$ = new BoundaryConditionExpressionFourrier($3,MinusFDexp,$10,$12);
-}
-| VARUNKNOWNID ON boundaryexp '=' VARUNKNOWNID ON boundaryexp
-{
-  $$=new BoundaryConditionExpressionPeriodic($1, $3, $5, $7);
 }
 ;
 
