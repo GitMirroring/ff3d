@@ -17,8 +17,9 @@ if LIBVTK
 LIBVTKLDADD=-lvtkRendering -lvtkGraphics -lvtkImaging -lvtkCommon
 endif
 
+TRAPFPESOURCES= trapFPE.c
 
-ff3d_SOURCES=main.cpp $(LIBOPTSOURCES)
+ff3d_SOURCES=$(TRAPFPESOURCES) main.cpp $(LIBOPTSOURCES)
 
 #libraries are inter-dependent should try to separate them.
 ff3d_LDADD =  \
