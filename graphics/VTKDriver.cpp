@@ -25,6 +25,7 @@
 #include <MeshOfTetrahedra.hpp>
 
 #include <SurfaceMeshOfTriangles.hpp>
+#include <SurfaceMeshOfQuadrangles.hpp>
 
 #include <VTKDriver.hpp>
 
@@ -36,6 +37,7 @@
 #include <vtkRenderWindow.h>
 #include <vtkRenderWindowInteractor.h>
 #include <vtkTriangle.h>
+#include <vtkQuad.h>
 #include <vtkHexahedron.h>
 #include <vtkTetra.h>
 #include <vtkUnstructuredGrid.h>
@@ -249,7 +251,7 @@ void VTKDriver::__plotMesh(const SurfaceMeshOfTriangles& s)
   vtkDoubleArray* values = vtkDoubleArray::New();
   values->Resize(s.numberOfCells());
   for (size_t i=0; i<s.numberOfCells(); ++i) {
-    values->InsertNextValue(s.cell(i).reference());
+    values->InsertNextValue(s.cell(i).reference()/4.);
   }
 
   aTriangleGrid->GetCellData()->SetScalars(values);
@@ -260,6 +262,96 @@ void VTKDriver::__plotMesh(const SurfaceMeshOfTriangles& s)
 
   vtkDataSetMapper* mapper = vtkDataSetMapper::New();
   mapper->SetInput(aTriangleGrid);
+
+
+  // create an actor to represent the cone. The actor coordinates rendering of
+  // the graphics primitives for a mapper. We set this actor's mapper to be
+  // coneMapper which we created above.
+  //
+  vtkLODActor *anActor = vtkLODActor::New();
+  anActor->SetMapper( mapper );
+  anActor->SetNumberOfCloudPoints(10000);
+
+
+  // Create the Renderer and assign actors to it. A renderer is like a
+  // viewport. It is part or all of a window on the screen and it is
+  // responsible for drawing the actors it has.  We also set the background
+  // color here
+  //
+  vtkRenderer *ren1= vtkRenderer::New();
+  ren1->AddActor( anActor );
+  ren1->SetBackground( 0.1, 0.2, 0.4 );
+
+  //
+  // Finally we create the render window which will show up on the screen
+  // We put our renderer into the render window using AddRenderer. We also
+  // set the size to be 300 pixels by 300
+  //
+  vtkRenderWindow *renWin = vtkRenderWindow::New();
+  renWin->AddRenderer( ren1 );
+  renWin->SetSize( 300, 300 );
+
+  vtkRenderWindowInteractor* iren = vtkRenderWindowInteractor::New();
+  iren->SetRenderWindow(renWin);
+
+  // now we loop over 360 degreeees and render the cone each time
+  //
+  // render the image
+  renWin->Render();
+  iren->Start();
+  //
+  // Free up any objects we created
+  //
+//   cone->Delete();
+//   coneMapper->Delete();
+//   coneActor->Delete();
+//   ren1->Delete();
+//   renWin->Delete();
+}
+
+template<>
+void VTKDriver::__plotMesh(const SurfaceMeshOfQuadrangles& s)
+{
+  vtkPoints* vertices = vtkPoints::New();
+
+  vertices->SetNumberOfPoints(s.numberOfVertices());
+
+  for (size_t i=0; i<s.numberOfVertices(); ++i) {
+    const Vertex& X = s.vertex(i);
+    vertices->InsertPoint(i,X[0],X[1],X[2]);
+  }
+
+  vtkQuad* quad = vtkQuad::New();
+
+  vtkUnstructuredGrid* aQuadGrid = vtkUnstructuredGrid::New();
+  aQuadGrid->Allocate(s.numberOfCells(),1);
+
+  for (size_t i=0; i<s.numberOfCells(); ++i) {
+    const Quadrangle& Q = s.cell(i);
+    for (size_t j=0; j<4; ++j) {
+      quad->GetPointIds()->SetId(j,s.vertexNumber(Q(j)));
+    }
+
+    aQuadGrid->InsertNextCell(quad->GetCellType(),
+			      quad->GetPointIds());
+  }
+
+  aQuadGrid->SetPoints(vertices);
+
+  vtkDoubleArray* values = vtkDoubleArray::New();
+  values->Resize(s.numberOfCells());
+  for (size_t i=0; i<s.numberOfCells(); ++i) {
+    values->InsertNextValue(s.cell(i).reference()/6.);
+  }
+
+  aQuadGrid->GetCellData()->SetScalars(values);
+
+  // We create an instance of vtkPolyDataMapper to map the polygonal data 
+  // into graphics primitives. We connect the output of the cone souece 
+  // to the input of this mapper 
+
+  vtkDataSetMapper* mapper = vtkDataSetMapper::New();
+  mapper->SetInput(aQuadGrid);
 
 
   // create an actor to represent the cone. The actor coordinates rendering of
@@ -321,6 +413,10 @@ void VTKDriver::plotMesh(const Mesh& m)
   }
   case Mesh::surfaceMeshTriangles: {
     this->__plotMesh(dynamic_cast<const SurfaceMeshOfTriangles&>(m));
+    break;
+  }
+  case Mesh::surfaceMeshQuadrangles: {
+    this->__plotMesh(dynamic_cast<const SurfaceMeshOfQuadrangles&>(m));
     break;
   }
   default: {

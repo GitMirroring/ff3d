@@ -22,35 +22,108 @@
 
 #include <Mesh.hpp>
 
+/**
+ * @file   SurfaceMesh.hpp
+ * @author Stephane Del Pino
+ * @date   Sat Dec 13 17:52:38 2003
+ * 
+ * @brief  mother class for surface meshes
+ * 
+ * 
+ */
 class SurfaceMesh
   : public Mesh
 {
+public:
+  enum {
+    family = Mesh::surface
+  };
+
 protected:
+  const Mesh* __backgroundMesh;		/**< Sets which is background mesh */
+
   template <typename CellType>
-  void __computesFictitiousCells(Vector<CellType>& cells)
+  void __computesFictitiousCells(const Vector<CellType>& cells) const
   {
     for (size_t i=0; i<cells.size(); ++i) {
-      cells[i].isFictitious() = cells[i].mother().isFictitious();
+      cells[i].setFictitious(cells[i].mother().isFictitious());
     }
   }
 
+  SurfaceMesh(const SurfaceMesh& s); /**< Forbids copy constructor */
 public:
-  virtual void computesFictitiousCells() = 0;
+  /** 
+   * Computes fictitious cells (ie: cells that will not be taken into
+   * account for computation)
+   * 
+   */
+  virtual void computesFictitiousCells() const = 0;
 
+  /** 
+   * tests if a given mesh is the mesh associated to the surface mesh
+   * 
+   * @param m a given mesh
+   * 
+   * @return true if m is the one!
+   */
+  bool isAssociatedTo(const Mesh& m) const
+  {
+    return &m == __backgroundMesh;
+  }
+
+  /** 
+   * Sets the background mesh
+   * 
+   * @param m a pointer to a given background mesh
+   */
+  void setBackgroundMesh(const Mesh* m)
+  {
+    __backgroundMesh = m;
+  }
+
+  /** 
+   * gets the pointer to the background mesh
+   * 
+   * @return __backgroundMesh
+   */
+  const Mesh* backgroundMesh() const
+  {
+    return __backgroundMesh;
+  }
+
+  /** 
+   * Creates a surface mesh providing its type
+   * 
+   * @param t the surface mesh type
+   * 
+   */
   SurfaceMesh(const Mesh::Type t)
-    : Mesh(t, 0)
+    : Mesh(t, 0),
+      __backgroundMesh(0)
   {
     ;
   }
 
+  /** 
+   * Creates a surface mesh providing its type and a set of vertices
+   * 
+   * @param t the surface mesh type
+   * @param vertices a set of vertices
+   * 
+   */
   SurfaceMesh(const Mesh::Type t,
 	      ReferenceCounting<VerticesSet> vertices)
-    : Mesh(t, vertices)
+    : Mesh(t, vertices),
+      __backgroundMesh(0)
   {
     ;
   }
 
-  ~SurfaceMesh()
+  /** 
+   * Destructor
+   * 
+   */
+  virtual ~SurfaceMesh()
   {
     ;
   }

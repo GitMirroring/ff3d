@@ -63,25 +63,22 @@ protected:
   typedef GivenMeshType MeshType;
 
   /// The geometry of finite elements
-  typedef typename MeshType::ElementsGeometry ElementsGeometry;
-
-  /// The finite element
-  typedef FiniteElementTraits<ElementsGeometry> FiniteElement;
+  typedef typename MeshType::ElementGeometry ElementGeometry;
 
   /// Finite element type
-  typedef typename FiniteElement::Type FiniteElementType;
+  typedef typename FiniteElementTraits<ElementGeometry>::Type FiniteElement;
 
   /// Elementary matrices type
-  typedef typename FiniteElement::ElementaryMatrix         ElementaryMatrixType;
+  typedef typename FiniteElement::ElementaryMatrix ElementaryMatrixType;
 
   /// Elementary vector type
-  typedef typename FiniteElement::ElementaryVector         ElementaryVectorType;
+  typedef typename FiniteElement::ElementaryVector ElementaryVectorType;
 
   /// type of transformation from reference element
-  typedef typename FiniteElement::Transformation           ConformTransformation;
+  typedef typename FiniteElementTraits<ElementGeometry>::Transformation ConformTransformation;
 
   /// Associated jacobian
-  typedef typename FiniteElement::JacobianTransformation   JacobianTransformation;
+  typedef typename FiniteElementTraits<ElementGeometry>::JacobianTransformation JacobianTransformation;
 
   /// Mesh used to perform discretization
   MeshType& __mesh;
@@ -107,7 +104,7 @@ protected:
 			    const JacobianTransformation& J,
 			    const ElementaryVectorType& f) const
   {
-    FiniteElementType::instance().integrateWj(eVector,J,f);
+    FiniteElement::instance().integrateWj(eVector,J,f);
   }
 
   /** 
@@ -170,29 +167,29 @@ protected:
     matelem = 0;
     switch(operatorType) {
     case PDEOperator::firstorderop: {
-      FiniteElementType::instance().integrateDWjWi(matelem,i,J);
+      FiniteElement::instance().integrateDWjWi(matelem,i,J);
       matelem *= J.jacobianDet();
       break;
     }
     case PDEOperator::firstorderopTransposed: {
-      FiniteElementType::instance().integrateWjDWi(matelem,i,J);
+      FiniteElement::instance().integrateWjDWi(matelem,i,J);
       matelem *= J.jacobianDet();
       break;
     }
     case PDEOperator::divmugrad: {
-      FiniteElementType::instance().integrateDWjDWi(matelem,0,0,J);
-      FiniteElementType::instance().integrateDWjDWi(matelem,1,1,J);
-      FiniteElementType::instance().integrateDWjDWi(matelem,2,2,J);
+      FiniteElement::instance().integrateDWjDWi(matelem,0,0,J);
+      FiniteElement::instance().integrateDWjDWi(matelem,1,1,J);
+      FiniteElement::instance().integrateDWjDWi(matelem,2,2,J);
       matelem *= J.jacobianDet();
       break;
     }
     case PDEOperator::secondorderop: {
-      FiniteElementType::instance().integrateDWjDWi(matelem,i,j,J);
+      FiniteElement::instance().integrateDWjDWi(matelem,i,j,J);
       matelem *= J.jacobianDet();
       break;
     }
     case PDEOperator::massop: {
-      FiniteElementType::instance().integrateWjWi(matelem,J);
+      FiniteElement::instance().integrateWjWi(matelem,J);
       matelem *= J.jacobianDet();
       break;
     }

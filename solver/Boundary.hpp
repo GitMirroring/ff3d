@@ -35,7 +35,8 @@ public:
   enum Type {
     povRay,
     structured3DMesh,
-    surfaceMesh
+    surfaceMesh,
+    references
   };
 private:
   //! The boundary type
@@ -80,4 +81,3 @@ public:
 };
 
 #endif // BOUNDARY_HPP
-

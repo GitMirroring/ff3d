@@ -51,14 +51,18 @@ class Structured3DMesh
   : public Mesh
 {
 public:
-  typedef CartesianHexahedron ElementsGeometry;
+  typedef CartesianHexahedron ElementGeometry;
 
   /**
    *  If a transformation is applied the new mesh type will be
    *  MeshOfHexahedra
    */
   typedef MeshOfHexahedra Transformed;
+  typedef SurfaceMeshOfQuadrangles BorderMeshType;
 
+  enum {
+    family = Mesh::volume
+  };
 private:
   //! The shape of the vertices' set
   const Structured3DMeshShape __verticesShape;
@@ -69,8 +73,7 @@ private:
   //! The cells set
   Vector<CartesianHexahedron> __cells;
 
-  std::vector<ReferenceCounting<SurfaceMeshOfQuadrangles> >
-  __surfaceMeshes; /**< The various border lists*/
+  ReferenceCounting<BorderMeshType> __surfaceMesh; /**< The various border lists*/
 
   /*! Copy constructor must not be called, so it is private and generate an
     error if called. This is implemented so that the compiler does not
@@ -85,23 +88,19 @@ private:
   }
 
 public:
-  inline const size_t numberOfSurfaceMeshes() const
+  inline bool hasSurfaceMesh() const
   {
-    return __surfaceMeshes.size();
+    return (__surfaceMesh != 0);
   }
 
-  inline SurfaceMeshOfQuadrangles&
-  surfaceMeshOfQuadrangles(const size_t i)
+  inline BorderMeshType& surfaceMesh()
   {
-    assert(i<__surfaceMeshes.size());
-    return (*__surfaceMeshes[i]);
+    return (*__surfaceMesh);
   }
 
-  inline const SurfaceMeshOfQuadrangles&
-  surfaceMeshOfQuadrangles(const size_t i) const
+  inline const BorderMeshType& surfaceMesh() const
   {
-    assert(i<__surfaceMeshes.size());
-    return (*__surfaceMeshes[i]);
+    return (*__surfaceMesh);
   }
 
   //! Read-only access to the number of cells.

@@ -29,18 +29,20 @@ class SurfaceMeshOfQuadrangles
   : public SurfaceMesh
 {
 public:
-  typedef Quadrangle ElementsGeometry;
+  typedef Quadrangle ElementGeometry;
+
+  typedef struct {} BorderMeshType; /**< BorderMeshType is not defined  */
 
   typedef Mesh::T_iterator<SurfaceMeshOfQuadrangles, Quadrangle> iterator;
   typedef Mesh::T_iterator<const SurfaceMeshOfQuadrangles, const Quadrangle> const_iterator;
 
 private:
-  Vector<Quadrangle> __cells;
+  ReferenceCounting<Vector<Quadrangle> > __cells;
 
 public:
-  void computesFictitiousCells()
+  void computesFictitiousCells() const
   {
-    this->__computesFictitiousCells<Quadrangle>(__cells);
+    this->__computesFictitiousCells<Quadrangle>(*__cells);
   }
 
   void plotOpenDX(std::ostream& os, const std::string& s) const
@@ -51,29 +53,43 @@ public:
 
   Quadrangle& cell(size_t i)
   {
-    return __cells[i];
+    return (*__cells)[i];
   }
 
   const Quadrangle& cell(size_t i) const
   {
-    return __cells[i];
+    return (*__cells)[i];
+  }
+
+  size_t cellNumber(const Quadrangle& c) const
+  {
+    return (*__cells).number(c);
   }
 
   //! Reserves storage for \a n SurfElem.
   inline void setNumberOfCells(const int n)
   {
-    __cells.resize(n);
+    (*__cells).resize(n);
   }
 
   //! Read-only access to the number of cells.
   inline const size_t& numberOfCells() const
   {
-    return __cells.size();
+    return (*__cells).size();
   }
 
   SurfaceMeshOfQuadrangles(const size_t theNumberOfCells)
     : SurfaceMesh(Mesh::surfaceMeshQuadrangles),
-      __cells(theNumberOfCells)
+      __cells(new Vector<Quadrangle>(theNumberOfCells))
+  {
+    ;
+  }
+
+  SurfaceMeshOfQuadrangles(ReferenceCounting<VerticesSet> vertices,
+			   ReferenceCounting<Vector<Quadrangle> > quadrangles)
+    : SurfaceMesh(Mesh::surfaceMeshQuadrangles,
+		  vertices),
+      __cells(quadrangles)
   {
     ;
   }

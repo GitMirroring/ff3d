@@ -19,8 +19,10 @@
 
 #include <MeshReader.hpp>
 
-#include <MeshOfHexahedra.hpp>
 #include <SurfaceMeshOfTriangles.hpp>
+
+#include <MeshOfHexahedra.hpp>
+#include <MeshOfTetrahedra.hpp>
 
 MeshReader::Keyword MeshReader::__nextKeyword()
 {
@@ -121,6 +123,16 @@ void MeshReader::__readElements()
 
       break;
     }
+    case Tetrahedra: {
+      size_t numberOfTetrahedra = __getInteger();
+
+      __tetrahedra = new Vector<Tetrahedron>(numberOfTetrahedra);
+
+      this->__readTetrahedra();
+      ffout(4) << "- Number of tetrahedra: " << numberOfTetrahedra << '\n';
+
+      break;
+    }
     case Triangles: {
       size_t numberOfTriangles = __getInteger();
 
@@ -132,7 +144,8 @@ void MeshReader::__readElements()
       break;
     }
     default: {
-      fferr(0) << "Reading " << kw.first << " is not implemented\n";
+      fferr(0) << "While reading " << kw.first << "\n";
+      std::cerr << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
       std::exit(1);
     }
     }
@@ -158,8 +171,24 @@ void MeshReader::__readHexahedra()
 
     const size_t ref   = __getInteger();
 
-#warning SHOULD USE REFERENCE HERE
-    H[i] = Hexahedron(V[a],V[b],V[c],V[d],V[e],V[f],V[g],V[h]);
+    H[i] = Hexahedron(V[a],V[b],V[c],V[d],V[e],V[f],V[g],V[h], ref);
+  }
+}
+
+void MeshReader::__readTetrahedra()
+{
+  VerticesSet& V = *__vertices;
+  Vector<Tetrahedron>& T = *__tetrahedra;
+
+  for (size_t i=0; i<T.size(); ++i) {
+    const size_t a   = __getInteger() - 1;
+    const size_t b   = __getInteger() - 1;
+    const size_t c   = __getInteger() - 1;
+    const size_t d   = __getInteger() - 1;
+
+    const size_t ref   = __getInteger();
+
+    T[i] = Tetrahedron(V[a],V[b],V[c],V[d], ref);
   }
 }
 
@@ -175,8 +204,7 @@ void MeshReader::__readTriangles()
 
     const size_t ref   = __getInteger();
 
-#warning SHOULD USE REFERENCE HERE
-    T[i] = Triangle(V[a],V[b],V[c]);
+    T[i] = Triangle(V[a],V[b],V[c], ref);
   }
 }
 
@@ -247,9 +275,22 @@ MeshReader::MeshReader(std::istream& is,
   if (__hexahedra != 0) {
     MeshOfHexahedra* m = new MeshOfHexahedra(__vertices, __hexahedra);
     __mesh = m;
+    return;
   }
+
+  if (__tetrahedra != 0) {
+    MeshOfTetrahedra* m
+      = new MeshOfTetrahedra(__vertices,
+			     __tetrahedra,
+			     new SurfaceMeshOfTriangles(__vertices,
+							__triangles));
+    __mesh = m;
+    return;
+  }
+
   if (__triangles != 0) {
     SurfaceMeshOfTriangles* m = new SurfaceMeshOfTriangles(__vertices, __triangles);
     __mesh = m;
+    return;
   }
 }

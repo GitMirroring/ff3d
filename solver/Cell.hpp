@@ -54,7 +54,7 @@ protected:
   Vertex** __vertices;
 
   //! indicates if the cell is to be taken into accounts for computations
-  bool __isFictitious;
+  mutable bool __isFictitious;
 
 public:
 
@@ -98,13 +98,14 @@ public:
   }
 
   /** 
-   * Access to the fictitious state of the cell
+   * Sets fictitious state of the cell
    * 
-   * @return the fictitious state
+   * @note method is const since this does not change the cell.
+   * Fictitious state is a mutable member!
    */
-  bool& isFictitious()
+  void setFictitious(const bool& b) const
   {
-    return __isFictitious;
+    __isFictitious = b;
   }
 
   /** 

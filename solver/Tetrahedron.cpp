@@ -17,14 +17,14 @@
 
 //  $Id$
 
-
 #include <Tetrahedron.hpp>
 
 Tetrahedron::Tetrahedron(Vertex& x0,
 			 Vertex& x1,
 			 Vertex& x2,
-			 Vertex& x3)
-  : Cell(Tetrahedron::NumberOfVertices)
+			 Vertex& x3,
+			 const size_t& ref)
+  : Cell(Tetrahedron::NumberOfVertices, ref)
 {
   __vertices[0] = &x0;
   __vertices[1] = &x1;

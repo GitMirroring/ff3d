@@ -30,14 +30,27 @@
 
 #include<SurfaceMeshOfTriangles.hpp>
 
+/**
+ * @file   MeshOfTetrahedra.hpp
+ * @author Stephane Del Pino
+ * @date   Tue Dec 23 18:39:59 2003
+ * 
+ * @brief  managementof tetrahedra meshes
+ * 
+ */
+
 class MeshOfTetrahedra
   : public Mesh
 {
 public:
-  typedef Tetrahedron ElementsGeometry;
+  typedef Tetrahedron ElementGeometry;
   typedef MeshOfTetrahedra Transformed;
 
-  typedef SurfaceMeshOfTriangles BorderMeshes;
+  typedef SurfaceMeshOfTriangles BorderMeshType;
+
+  enum {
+    family = Mesh::volume
+  };
 private:
 
   ReferenceCounting<Vector<Tetrahedron> > __cells; /**< Cells list */
@@ -49,9 +62,7 @@ private:
   TinyVector<3,real_t> __a;	/**< bounding box lower  corner */
   TinyVector<3,real_t> __b;	/**< bounding box higher corner */
 
-  std::vector<ReferenceCounting<BorderMeshes> >
-  __surfaceMeshes; /**< The various border lists*/
-
+  ReferenceCounting<BorderMeshType> __surfaceMesh; /**< The various border lists*/
   /** 
    * Forbids copy contructor
    * 
@@ -66,16 +77,19 @@ private:
   }
 
 public:
-  inline const size_t numberOfSurfaceMeshes() const
+  inline bool hasSurfaceMesh() const
   {
-    return __surfaceMeshes.size();
+    return (__surfaceMesh != 0);
   }
 
-  inline const SurfaceMeshOfTriangles&
-  surfaceMeshOfTriangles(const size_t i) const
+  inline BorderMeshType& surfaceMesh()
   {
-    assert(i<__surfaceMeshes.size());
-    return (*__surfaceMeshes[i]);
+    return (*__surfaceMesh);
+  }
+
+  inline const BorderMeshType& surfaceMesh() const
+  {
+    return (*__surfaceMesh);
   }
 
   //! Read-only access to the number of cells.
@@ -94,10 +108,22 @@ public:
 
   void buildLocalizationTools();
 
-  MeshOfTetrahedra::iterator find(const double& x,
-				 const double& y,
-				 const double& z);
-
+  /** 
+   * Find the element which contains a point \f$ P \f$
+   * 
+   * @param x \f$ P_1\f$
+   * @param y \f$ P_2\f$ 
+   * @param z  \f$ P_3\f$
+   * 
+   * @return an iterator on the element if found else returns the end
+   * iterator
+   * 
+   * @bug Criteria uses an epsilon that should be relative to the
+   * element size
+   */
+  MeshOfTetrahedra::const_iterator find(const double& x,
+					const double& y,
+					const double& z) const;
 
   //! Writes the mesh to the OpenDX Mesh format
   void plotOpenDX(std::ostream& fmesh,
@@ -128,33 +154,24 @@ public:
     ;
   }
 
+  /** 
+   * Constructs a Mesh of tetrahedra using a set of vertices, a set of
+   * tetrahedra and a given border mesh. Connectivity is computed.
+   * 
+   * @param vertices given vertices
+   * @param tetrahedra given tetrahedra
+   * @param triangles a surface mesh
+   */
   MeshOfTetrahedra(ReferenceCounting<VerticesSet> vertices,
 		   ReferenceCounting<Vector<Tetrahedron> > tetrahedra,
-		   std::vector<ReferenceCounting<BorderMeshes> > triangles)
+		   ReferenceCounting<BorderMeshType> triangles = 0)
     : Mesh(Mesh::tetrahedraMesh,
 	   vertices),
       __cells(tetrahedra),
-      __surfaceMeshes(triangles)
+      __surfaceMesh(triangles)
   {
     this->buildLocalizationTools();
   }
-
-  /** 
-   * With this constructor border has to be built
-   * 
-   * @param vertices 
-   * @param tetrahedra 
-   * 
-   */
-  MeshOfTetrahedra(ReferenceCounting<VerticesSet> vertices,
-		   ReferenceCounting<Vector<Tetrahedron> > tetrahedra)
-    : Mesh(Mesh::tetrahedraMesh,
-	   vertices),
-      __cells(tetrahedra)
-  {
-    this->buildLocalizationTools();
-  }
-
 
   ~MeshOfTetrahedra()
   {

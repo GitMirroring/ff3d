@@ -105,11 +105,11 @@ public:
    * Access to the number of vertices of this Cell.
    * 
    * 
-   * @return 4
+   * @return NumberOfVertices
    */
   size_t numberOfVertices() const
   {
-    return 4;
+    return NumberOfVertices;
   }
 
   /** 
@@ -144,7 +144,7 @@ public:
    * 
    */
   Quadrangle()
-    : Cell(4),
+    : Cell(NumberOfVertices),
       __3Dcell(0)
   {
     __volume = 0.;
@@ -167,7 +167,7 @@ public:
 	     const Vertex& V3,
 	     const Cell* a3Dcell,
 	     const size_t reference=0)
-    : Cell(4, reference),
+    : Cell(NumberOfVertices, reference),
       __3Dcell(a3Dcell)
   {
     __vertices[0] = (Vertex*)&V0;

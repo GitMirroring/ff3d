@@ -32,6 +32,9 @@
 
 #include <string>
 
+template <typename MeshType>
+class MeshExtractor;
+
 class Mesh
 {
 public:
@@ -43,14 +46,23 @@ public:
     surfaceMeshQuadrangles,
   } Type;
 
+  // Family
+  enum {
+    volume,
+    surface
+  };
+
 private:
+  //! Mesh extractors are friends
+  template <typename MeshType> friend class MeshExtractor;
+
   //! The type of the mesh
   const Type __type;
 
 protected:
 
   template <typename MeshType,
-	    typename CellType = typename MeshType::ElementsGeometry>
+	    typename CellType = typename MeshType::ElementGeometry>
   class T_iterator
   {
   private:

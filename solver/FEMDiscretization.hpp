@@ -64,25 +64,22 @@ private:
   typedef GivenMeshType MeshType;
 
   /// The geometry of finite elements
-  typedef typename MeshType::ElementsGeometry ElementsGeometry;
+  typedef typename MeshType::ElementGeometry ElementGeometry;
 
   /// The finite element
-  typedef FiniteElementTraits<ElementsGeometry> FiniteElement;
-
-  /// Finite element type
-  typedef typename FiniteElement::Type FiniteElementType;
+  typedef typename FiniteElementTraits<ElementGeometry>::Type FiniteElement;
 
   /// Elementary matrices type
-  typedef typename FiniteElement::ElementaryMatrix         ElementaryMatrixType;
+  typedef typename FiniteElement::ElementaryMatrix ElementaryMatrixType;
 
   /// Elementary vector type
-  typedef typename FiniteElement::ElementaryVector         ElementaryVectorType;
+  typedef typename FiniteElement::ElementaryVector ElementaryVectorType;
 
   /// type of transformation from reference element
-  typedef typename FiniteElement::Transformation           ConformTransformation;
+  typedef typename FiniteElementTraits<ElementGeometry>::Transformation ConformTransformation;
 
   /// Associated jacobian
-  typedef typename FiniteElement::JacobianTransformation   JacobianTransformation;
+  typedef typename FiniteElementTraits<ElementGeometry>::JacobianTransformation JacobianTransformation;
 
 public:
   /** 
@@ -104,10 +101,10 @@ public:
 
       for(typename MeshType::const_iterator icell(__mesh);
 	  not(icell.end()); ++icell) {
-	const ElementsGeometry& K = *icell;
+	const ElementGeometry& K = *icell;
 
-	size_t indices[FiniteElement::NumberOfDOF];
-	for (size_t l=0; l<FiniteElement::NumberOfDOF; ++l) {
+	size_t indices[FiniteElement::numberOfDegreesOfFreedom];
+	for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
 	  indices[l] = __mesh.vertexNumber(K(l));
 	}
 
@@ -126,10 +123,10 @@ public:
 	  const ElementaryMatrixType& elementaryMatrix
 	    = (*(*iOperator).first);
 
-	  for (size_t l=0; l<FiniteElement::NumberOfDOF; l++) {
+	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++) {
 	    const size_t I // Index of Ith value
 	      = __degreeOfFreedomSet(((*iOperator).second).i(), indices[l]);
-	    for (size_t m=0; m<FiniteElement::NumberOfDOF; m++) {
+	    for (size_t m=0; m<FiniteElement::numberOfDegreesOfFreedom; m++) {
 	      const size_t J // Index of Jth value
 		= __degreeOfFreedomSet(((*iOperator).second).j(), indices[m]);
 	      A(I,J) += coef*elementaryMatrix(l,m);
@@ -170,14 +167,14 @@ public:
 
     for(typename MeshType::const_iterator icell(__mesh);
 	not(icell.end()); ++icell) {
-      const ElementsGeometry& K = *icell;
+      const ElementGeometry& K = *icell;
 
       ConformTransformation T(K);
       JacobianTransformation J(T);
       generatesElementaryMatrix(__eSet,J);
 
-      size_t indices[FiniteElement::NumberOfDOF];
-      for (size_t l=0; l<FiniteElement::NumberOfDOF; ++l) {
+      size_t indices[FiniteElement::numberOfDegreesOfFreedom];
+      for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
 	indices[l] = __mesh.vertexNumber(K(l));
       }
 
@@ -193,10 +190,10 @@ public:
 	  const ElementaryMatrixType& elementaryMatrix
 	    = (*(*iOperator).first);
 
-	  for (size_t l=0; l<FiniteElement::NumberOfDOF; l++) {
+	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++) {
 	    const size_t I1 // Index of Ith value
 	      = __degreeOfFreedomSet(((*iOperator).second).i(), indices[l]);
-	    for (size_t m=0; m<FiniteElement::NumberOfDOF; m++) {
+	    for (size_t m=0; m<FiniteElement::numberOfDegreesOfFreedom; m++) {
 	      const size_t I2 // Index of Jth value
 		= __degreeOfFreedomSet(((*iOperator).second).j(), indices[m]);
 	      z[I2] += coef*elementaryMatrix(l,m)*x[I1];
@@ -219,14 +216,14 @@ public:
 
     for(typename MeshType::const_iterator icell(__mesh);
 	not(icell.end()); ++icell) {
-      const ElementsGeometry& K = *icell;
+      const ElementGeometry& K = *icell;
 
       ConformTransformation T(K);
       JacobianTransformation J(T);
       generatesElementaryMatrix(__eSet,J);
 
-      size_t indices[FiniteElement::NumberOfDOF];
-      for (size_t l=0; l<FiniteElement::NumberOfDOF; ++l) {
+      size_t indices[FiniteElement::numberOfDegreesOfFreedom];
+      for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
 	indices[l] = __mesh.vertexNumber(K(l));
       }
 
@@ -243,7 +240,7 @@ public:
 	  const ElementaryMatrixType& elementaryMatrix
 	    = (*(*iOperator).first);
 
-	  for (size_t l=0; l<FiniteElement::NumberOfDOF; l++) {
+	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++) {
 	    const size_t I // Index of Ith value
 	      = __degreeOfFreedomSet(((*iOperator).second).i(), indices[l]);
 	    z[I] += coef*elementaryMatrix(l,l);
@@ -272,15 +269,14 @@ public:
 
       for(typename MeshType::const_iterator icell(__mesh);
 	  not(icell.end()); ++icell) {
-
-	const ElementsGeometry& K = *icell;
+	const ElementGeometry& K = *icell;
 	eVect = 0;
 	ConformTransformation T(K);
 	JacobianTransformation J(T);
-	TinyVector<FiniteElement::NumberOfDOF, int> index;
-	TinyVector<FiniteElement::NumberOfDOF, TinyVector<3> > quadrature;
+	TinyVector<FiniteElement::numberOfDegreesOfFreedom, int> index;
+	TinyVector<FiniteElement::numberOfDegreesOfFreedom, TinyVector<3> > quadrature;
 
-	for (size_t l=0; l<FiniteElement::NumberOfDOF; ++l) {
+	for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
 	  quadrature[l] = T.quadratureVertex(l);
 	  index[l] = __mesh.vertexNumber(K(l));
 	}
@@ -289,12 +285,12 @@ public:
 	  ElementaryVectorType f;
 	  const UserFunction& F = pdeSystem.secondMember(i);
 
-	  for (size_t l=0; l<FiniteElement::NumberOfDOF; ++l)
+	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l)
 	    f[l] = F(quadrature[l]);
 
 	  generatesElementaryVector(eVect,J,f);
 
-	  for (size_t l=0; l<FiniteElement::NumberOfDOF; ++l) {
+	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
 	    const size_t dof = __degreeOfFreedomSet(i,index[l]);
 	    b[dof] += eVect[l]*J.jacobianDet();
 	  }
@@ -361,25 +357,22 @@ public:
   typedef Structured3DMesh MeshType;
 
   /// The geometry of finite elements
-  typedef MeshType::ElementsGeometry ElementsGeometry;
+  typedef MeshType::ElementGeometry ElementGeometry;
 
   /// The finite element
-  typedef FiniteElementTraits<ElementsGeometry> FiniteElement; /**< The Q1 finite element */
-
-  /// Finite element type
-  typedef FiniteElement::Type FiniteElementType;
+  typedef FiniteElementTraits<ElementGeometry>::Type FiniteElement; /**< The finite element */
 
   /// Elementary matrices type
-  typedef FiniteElement::ElementaryMatrix         ElementaryMatrixType;
+  typedef FiniteElement::ElementaryMatrix ElementaryMatrixType;
 
   /// Elementary vector type
-  typedef FiniteElement::ElementaryVector         ElementaryVectorType;
+  typedef FiniteElement::ElementaryVector ElementaryVectorType;
 
   /// type of transformation from reference element
-  typedef FiniteElement::Transformation           ConformTransformation;
+  typedef FiniteElementTraits<ElementGeometry>::Transformation ConformTransformation;
 
   /// Associated jacobian
-  typedef FiniteElement::JacobianTransformation   JacobianTransformation;
+  typedef FiniteElementTraits<ElementGeometry>::JacobianTransformation JacobianTransformation;
 
 public:
   /** 
@@ -406,13 +399,13 @@ public:
 
 	for(MeshType::const_iterator icell(__mesh);
 	    not(icell.end()); ++icell) {
-	  const ElementsGeometry& K = *icell;
+	  const ElementGeometry& K = *icell;
 	  ConformTransformation T(K);
 	  TinyVector<3> massCenter;
 	  T.value(0.5,0.5,0.5, massCenter);
 
-	  size_t indices[FiniteElement::NumberOfDOF];
-	  for (size_t l=0; l<FiniteElement::NumberOfDOF; ++l) {
+	  size_t indices[FiniteElement::numberOfDegreesOfFreedom];
+	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
 	    indices[l] = __mesh.vertexNumber(K(l));
 	  }
 	  for(DiscretizedOperators<ElementaryMatrixType>
@@ -424,10 +417,10 @@ public:
 	    const ElementaryMatrixType& elementaryMatrix
 	      = (*(*iOperator).first);
 
-	    for (size_t l=0; l<FiniteElement::NumberOfDOF; l++) {
+	    for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++) {
 	      const size_t I1 // Index of Ith value
 		= __degreeOfFreedomSet(((*iOperator).second).i(), indices[l]);
-	      for (size_t m=0; m<FiniteElement::NumberOfDOF; m++) {
+	      for (size_t m=0; m<FiniteElement::numberOfDegreesOfFreedom; m++) {
 		const size_t I2 // Index of Jth value
 		  = __degreeOfFreedomSet(((*iOperator).second).j(), indices[m]);
 
@@ -474,11 +467,11 @@ public:
 
     for(MeshType::const_iterator icell(__mesh);
 	not(icell.end()); ++icell) {
-      const ElementsGeometry& K = *icell;
+      const ElementGeometry& K = *icell;
       ConformTransformation T(K);
 
-      size_t indices[FiniteElement::NumberOfDOF];
-      for (size_t l=0; l<FiniteElement::NumberOfDOF; ++l) {
+      size_t indices[FiniteElement::numberOfDegreesOfFreedom];
+      for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
 	indices[l] = __mesh.vertexNumber(K(l));
       }
 
@@ -493,10 +486,10 @@ public:
 	const ElementaryMatrixType& elementaryMatrix = (*(*iOperator).first);
 
 #warning can optimize this loops by precomputing (i and) j
-	for (size_t l=0; l<FiniteElement::NumberOfDOF; l++) {
+	for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++) {
 	  // Number of the degree of freedom
 	  const size_t i = __degreeOfFreedomSet(((*iOperator).second).i(), indices[l]);
-	  for (size_t m=0; m<FiniteElement::NumberOfDOF; m++) {
+	  for (size_t m=0; m<FiniteElement::numberOfDegreesOfFreedom; m++) {
 	    // Number of the degree of freedom
 	    const size_t j = __degreeOfFreedomSet(((*iOperator).second).j(), indices[m]);
 	    z[i] += coef*elementaryMatrix(l,m)*x[j];
@@ -522,11 +515,11 @@ public:
 
     for(MeshType::const_iterator icell(__mesh);
 	not(icell.end()); ++icell) {
-      const ElementsGeometry& K = *icell;
+      const ElementGeometry& K = *icell;
       ConformTransformation T(K);
 
-      size_t indices[FiniteElement::NumberOfDOF];
-      for (size_t l=0; l<FiniteElement::NumberOfDOF; ++l) {
+      size_t indices[FiniteElement::numberOfDegreesOfFreedom];
+      for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
 	indices[l] = __mesh.vertexNumber(K(l));
       }
 
@@ -541,7 +534,7 @@ public:
 	  const real_t coef = ((*iOperator).second)(massCenter);
 
 	  const ElementaryMatrixType& elementaryMatrix = (*(*iOperator).first);
-	  for (size_t l=0; l<FiniteElement::NumberOfDOF; l++) {
+	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++) {
 	    const size_t I = // Index of Ith value
 	      __degreeOfFreedomSet(((*iOperator).second).i(), indices[l]);
 	    z[I] += coef*elementaryMatrix(l,l);
@@ -570,14 +563,14 @@ public:
 
       for(MeshType::const_iterator icell(__mesh);
 	    not(icell.end()); ++icell) {
-	const ElementsGeometry& K = *icell;
+	const ElementGeometry& K = *icell;
 	eVect = 0;
 	ConformTransformation T(K);
 	JacobianTransformation J(T);
-	TinyVector<FiniteElement::NumberOfDOF,int> index;
-	TinyVector<FiniteElement::NumberOfDOF,TinyVector<3> > quadrature;
+	TinyVector<FiniteElement::numberOfDegreesOfFreedom,int> index;
+	TinyVector<FiniteElement::numberOfDegreesOfFreedom,TinyVector<3> > quadrature;
 
-	for (size_t l=0; l<FiniteElement::NumberOfDOF; ++l) {
+	for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
 	  quadrature[l] = T.quadratureVertex(l);
 	  index[l] = __mesh.vertexNumber(K(l));
 	}
@@ -585,14 +578,14 @@ public:
 	for (size_t i=0; i<pdeSystem.numberOfUnknown(); ++i) {
 	  const UserFunction& F = pdeSystem.secondMember(i);
 
-	  TinyVector<FiniteElement::NumberOfDOF> f;
+	  TinyVector<FiniteElement::numberOfDegreesOfFreedom> f;
 
-	  for (size_t l=0; l<FiniteElement::NumberOfDOF; ++l)
+	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l)
 	    f[l] = F(quadrature[l]);
 
 	  generatesElementaryVector(eVect,J,f);
 
-	  for (size_t l=0; l<FiniteElement::NumberOfDOF; ++l) {
+	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
 	    const size_t dof = __degreeOfFreedomSet(i,index[l]);
 	    b[dof] += eVect[l]*J.jacobianDet();
 	  }
@@ -617,26 +610,26 @@ public:
 
 	  for(MeshType::const_iterator icell(__mesh);
 	      not(icell.end()); ++icell) {
-	    const ElementsGeometry& K = *icell;
+	    const ElementGeometry& K = *icell;
 	    eVect = 0;
 	    ConformTransformation T(K);
 	    JacobianTransformation J(T);
-	    TinyVector<FiniteElement::NumberOfDOF,int> index;
-	    TinyVector<FiniteElement::NumberOfDOF,TinyVector<3> > quadrature;
+	    TinyVector<FiniteElement::numberOfDegreesOfFreedom,int> index;
+	    TinyVector<FiniteElement::numberOfDegreesOfFreedom,TinyVector<3> > quadrature;
 
-	    for (size_t l=0; l<FiniteElement::NumberOfDOF; ++l) {
+	    for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
 	      quadrature[l] = T.quadratureVertex(l);
 	      index[l] = __mesh.vertexNumber(K(l));
 	    }
 
 	    ElementaryVectorType f;
 
-	    for (size_t l=0; l<FiniteElement::NumberOfDOF; ++l)
+	    for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l)
 	      f[l] = F(quadrature[l]);
 
 	    generatesElementaryVector(eVect,J,f);
 
-	    for (size_t l=0; l<FiniteElement::NumberOfDOF; ++l) {
+	    for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
 	      const size_t dof = __degreeOfFreedomSet(testFunctionNumber,index[l]);
 	      b[dof] += eVect[l]*J.jacobianDet();
 	    }
@@ -660,29 +653,29 @@ public:
 	  ConformTransformation T0(*icell0);
 	  JacobianTransformation J(T0);
 
-	  TinyMatrix<FiniteElement::NumberOfDOF,
-	    FiniteElement::NumberOfDOF,
+	  TinyMatrix<FiniteElement::numberOfDegreesOfFreedom,
+	    FiniteElement::numberOfDegreesOfFreedom,
 	    TinyVector<3> > eGradV;
 
 	    // Filling the GradV vector
 	    //! \warning this uses the fact that mesh is *cartesian*
-	    for (size_t i=0; i<FiniteElement::NumberOfDOF; ++i) {
-	      for (size_t j=0; j<FiniteElement::NumberOfDOF; ++j) {
-		eGradV(i,j)[0] = FiniteElementType::instance().dxW(i,j)
+	    for (size_t i=0; i<FiniteElement::numberOfDegreesOfFreedom; ++i) {
+	      for (size_t j=0; j<FiniteElement::numberOfDegreesOfFreedom; ++j) {
+		eGradV(i,j)[0] = FiniteElement::instance().dxW(i,j)
 		  * J.invJacobian(0,0);
-		eGradV(i,j)[1] = FiniteElementType::instance().dyW(i,j)
+		eGradV(i,j)[1] = FiniteElement::instance().dyW(i,j)
 		  * J.invJacobian(1,1);
-		eGradV(i,j)[2] = FiniteElementType::instance().dzW(i,j)
+		eGradV(i,j)[2] = FiniteElement::instance().dzW(i,j)
 		  * J.invJacobian(2,2);
 	      }
 	    }
 
 	    for(MeshType::const_iterator icell(__mesh);
 		not(icell.end()); ++icell) {
-	      const ElementsGeometry& K = *icell;
+	      const ElementGeometry& K = *icell;
 
-	      TinyVector<FiniteElement::NumberOfDOF,int> index;
-	      TinyVector<FiniteElement::NumberOfDOF,TinyVector<3> > quadrature;
+	      TinyVector<FiniteElement::numberOfDegreesOfFreedom,int> index;
+	      TinyVector<FiniteElement::numberOfDegreesOfFreedom,TinyVector<3> > quadrature;
 
 	      ConformTransformation T(K);
 
@@ -691,22 +684,22 @@ public:
 
 	      const real_t fValue = F(massCenter);
 
-	      TinyVector<FiniteElement::NumberOfDOF, TinyVector<3> > gradG;
+	      TinyVector<FiniteElement::numberOfDegreesOfFreedom, TinyVector<3> > gradG;
 
-	      for (size_t l=0; l<FiniteElement::NumberOfDOF; ++l) {
+	      for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
 		quadrature[l] = T.quadratureVertex(l);
 		index[l] = __mesh.vertexNumber(K(l));
 		G.gradient(gradG[l], quadrature[l]);
 	      }
 
-	      for (size_t l=0; l<FiniteElement::NumberOfDOF; ++l) {
+	      for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
 		const size_t dof
 		  = __degreeOfFreedomSet(testFunctionNumber,index[l]);
 
-		for (size_t m=0; m<FiniteElement::NumberOfDOF; ++m) {
+		for (size_t m=0; m<FiniteElement::numberOfDegreesOfFreedom; ++m) {
 		  tmp[dof] +=
 		    eGradV(l,m)*gradG[m]*fValue*J.jacobianDet()
-		    / (1.*FiniteElement::NumberOfDOF);
+		    / (1.*FiniteElement::numberOfDegreesOfFreedom);
 		}
 	      }
 	    }
@@ -727,10 +720,10 @@ public:
 
 	      for(Structured3DMesh::const_iterator icell(M2);
 		  not(icell.end()); ++icell) {
-		const ElementsGeometry& K2 = *icell;
+		const ElementGeometry& K2 = *icell;
 
-		TinyVector<FiniteElement::NumberOfDOF,int> index;
-		TinyVector<FiniteElement::NumberOfDOF,TinyVector<3> > quadrature;
+		TinyVector<FiniteElement::numberOfDegreesOfFreedom,int> index;
+		TinyVector<FiniteElement::numberOfDegreesOfFreedom,TinyVector<3> > quadrature;
 
 		ConformTransformation T2(K2);
 
@@ -739,26 +732,26 @@ public:
 
 		const real_t fValue = F(massCenter);
 
-		TinyVector<FiniteElement::NumberOfDOF, TinyVector<3> > gradG;
+		TinyVector<FiniteElement::numberOfDegreesOfFreedom, TinyVector<3> > gradG;
 
-		for (size_t l=0; l<FiniteElement::NumberOfDOF; ++l) {
+		for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
 		  quadrature[l] = T2.quadratureVertex(l);
 		  G.gradient(gradG[l], quadrature[l]);
 		}
 
-		typedef std::map<size_t, const ElementsGeometry*> CellList;
+		typedef std::map<size_t, const ElementGeometry*> CellList;
 		CellList cellList;
-		for (size_t l=0; l<FiniteElement::NumberOfDOF; ++l) {
+		for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
 		  Index I = __mesh.cellIndex(quadrature[l]);
 		  if (I.isGood()) {
-		    const ElementsGeometry& K
+		    const ElementGeometry& K
 		      = __mesh.cell(I);
 		    cellList[l]=&K;
 		  }
 		}
 		for (CellList::iterator h = cellList.begin();
 		     h != cellList.end(); ++h) {
-		  const ElementsGeometry& K = *(h->second);
+		  const ElementGeometry& K = *(h->second);
 		  ConformTransformation T(K);
 		  JacobianTransformation J(T);
 		  const size_t m = h->first;
@@ -766,15 +759,15 @@ public:
 		  TinyVector<3> Xhat;
 		  T.invertT(quadrature[m],Xhat);
 
-		  for (size_t l = 0; l<FiniteElement::NumberOfDOF; ++l) {
+		  for (size_t l = 0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
 		    index[l] = __mesh.vertexNumber(K(l));
 		    TinyVector<3> gradV;
 
-		    gradV[0] = FiniteElementType::instance().dxW(l,Xhat)
+		    gradV[0] = FiniteElement::instance().dxW(l,Xhat)
 		      * J.invJacobian(0,0);
-		    gradV[1] = FiniteElementType::instance().dyW(l,Xhat)
+		    gradV[1] = FiniteElement::instance().dyW(l,Xhat)
 		      * J.invJacobian(1,1);
-		    gradV[2] = FiniteElementType::instance().dzW(l,Xhat)
+		    gradV[2] = FiniteElement::instance().dzW(l,Xhat)
 		      * J.invJacobian(2,2);
 
 		    const size_t dof
@@ -782,7 +775,7 @@ public:
 
 		    tmp[dof] +=
 		      K2.volume()*gradG[m]*gradV*fValue
-		      / (1.*FiniteElement::NumberOfDOF);
+		      / (1.*FiniteElement::numberOfDegreesOfFreedom);
 		  }
 		}
 	      }
@@ -821,10 +814,10 @@ public:
 
 	    for(MeshType::const_iterator icell(__mesh);
 		not(icell.end()); ++icell) {
-	      const ElementsGeometry& K = *icell;
+	      const ElementGeometry& K = *icell;
 
-	      TinyVector<FiniteElement::NumberOfDOF, int> index;
-	      TinyVector<FiniteElement::NumberOfDOF, TinyVector<3> > quadrature;
+	      TinyVector<FiniteElement::numberOfDegreesOfFreedom, int> index;
+	      TinyVector<FiniteElement::numberOfDegreesOfFreedom, TinyVector<3> > quadrature;
 
 	      ConformTransformation T(K);
 
@@ -833,16 +826,16 @@ public:
 
 	      const real_t fValue = F(massCenter);
 
-	      for (size_t l=0; l<FiniteElement::NumberOfDOF; ++l) {
+	      for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
 		quadrature[l] = T.quadratureVertex(l);
 		index[l] = __mesh.vertexNumber(K(l));
 	      }
 
-	      for (size_t l=0; l<FiniteElement::NumberOfDOF; ++l) {
+	      for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
 		const size_t dof
 		  = __degreeOfFreedomSet(testFunctionNumber,index[l]);
 
-		for (size_t m=0; m<FiniteElement::NumberOfDOF; ++m) {
+		for (size_t m=0; m<FiniteElement::numberOfDegreesOfFreedom; ++m) {
 		  b[dof] += edxUV(l,m)*gValues[index[m]]*fValue;
 		}
 	      }

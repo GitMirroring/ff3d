@@ -1444,11 +1444,21 @@ boundaryexp:
 {
   $$ = new BoundaryExpressionPOVRay($1);
 }
+| realexp 
+{
+  BoundaryExpressionReferences* b = new BoundaryExpressionReferences();
+  b->add($1);
+  $$ = b;
+}
 | MESHID
 {
   switch ((*$1->expression()).meshType()) {
   case MeshExpression::structured: {
-    $$ = new BoundaryExpressionStructured3DMesh(); 
+    BoundaryExpressionReferences* b = new BoundaryExpressionReferences(); 
+    for (size_t i=0; i<6; ++i) {
+      b->add(new RealExpressionValue(i));
+    }
+    $$ = b;
     break;
   }
   case MeshExpression::surface: {
@@ -1464,7 +1474,10 @@ boundaryexp:
 }
 | MESHID face
 {
-  $$ = new BoundaryExpressionStructured3DMesh($2);
+  BoundaryExpressionReferences* b = new BoundaryExpressionReferences(); 
+  b->add(new RealExpressionValue($2));
+
+  $$ = b;
 }
 ;
 

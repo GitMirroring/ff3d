@@ -29,6 +29,8 @@
 #include <Neumann.hpp>
 #include <Fourrier.hpp>
 
+#include <BoundaryMeshAssociation.hpp>
+
 #include <map>
 #include <vector>
 
@@ -53,19 +55,19 @@ public:
   typedef
   std::
   multimap<const Dirichlet*,
-	   const SurfaceMesh* >
+	   ConstReferenceCounting<SurfaceMesh> >
   DirichletMeshAssociation;
 
   typedef
   std::
   multimap<ConstReferenceCounting<VariationalLinearBorderOperator>,
-	   const SurfaceMesh* >
+	   ConstReferenceCounting<SurfaceMesh> >
   LinearBorderOperatorMeshAssociation;
 
   typedef
   std::
   multimap<ConstReferenceCounting<VariationalBilinearBorderOperator>,
-	   const SurfaceMesh* >
+	   ConstReferenceCounting<SurfaceMesh> >
   BilinearBorderOperatorMeshAssociation;
 
 private:
@@ -141,6 +143,18 @@ public:
    * @param i 
    */
   DirichletMeshAssociation& bc(const size_t i)
+  {
+    assert(i<__dirichletMeshAssociation.size());
+    return __dirichletMeshAssociation[i];
+  }
+
+  /** 
+   * Returns the boundary condition mesh association related to test
+   * function number i
+   * 
+   * @param i 
+   */
+  const DirichletMeshAssociation& bc(const size_t i) const
   {
     assert(i<__dirichletMeshAssociation.size());
     return __dirichletMeshAssociation[i];
@@ -258,9 +272,35 @@ public:
    * Constructor
    * 
    */
-  BoundaryConditionSurfaceMeshAssociation()
+  BoundaryConditionSurfaceMeshAssociation(const Problem& P,
+					  const BoundaryMeshAssociation& bma)
+    : __dirichletMeshAssociation(P.numberOfUnknown())
   {
-    ;
+    for (size_t i=0; i<P.numberOfUnknown(); ++i) {
+      const BoundaryConditionSet& bcSet
+	= P.boundaryConditionSet(i);
+
+      for(size_t j=0; j<bcSet.nbBoundaryCondition(); ++j) {
+	const BoundaryCondition& BC = bcSet[j];
+	const Boundary& B = BC.boundary();
+	this->addPDEBoundaryConditionAndMesh(i,&BC,bma[B]);
+      }
+    }
+
+    // Now sets the natural boundary conditions coming from a variational problem
+    if(P.type() == Problem::variationalProblem) {
+      const VariationalProblem& VP = dynamic_cast<const VariationalProblem&>(P);
+      for (VariationalProblem::bilinearBorderOperatorConst_iterator i = VP.beginBilinearBorderOperator();
+	   i != VP.endBilinearBorderOperator(); ++i) {
+	const Boundary& B = dynamic_cast<const Boundary&>((*(*i)).boundary());
+	this->bilinearBorderOperatorAdd(*i,bma[B]);
+      }
+      for (VariationalProblem::linearBorderOperatorConst_iterator i = VP.beginLinearBorderOperator();
+	   i != VP.endLinearBorderOperator(); ++i) {
+	const Boundary& B = dynamic_cast<const Boundary&>((*(*i)).boundary());
+	this->linearBorderOperatorAdd(*i,bma[B]);
+      }
+    }
   }
 
   /** 

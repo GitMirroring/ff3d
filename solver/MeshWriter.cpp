@@ -33,7 +33,7 @@ template <typename MeshType>
 void MeshWriter::__saveElements()
 {
   const MeshType& m = dynamic_cast<const MeshType&>(*__mesh);
-  typedef typename MeshType::ElementsGeometry CellType;
+  typedef typename MeshType::ElementGeometry CellType;
 
   __os << m.numberOfCells() << __cr;
 
@@ -66,14 +66,11 @@ void MeshWriter::__proceed()
   switch ((*__mesh).type()) {
   case Mesh::cartesianHexahedraMesh: {
     Structured3DMesh& M = static_cast<Structured3DMesh&>((*__mesh));
-    size_t numberOfCells = 0;
-    for (size_t i=0; i<M.numberOfSurfaceMeshes();++i) {
-      numberOfCells += M.surfaceMeshOfQuadrangles(i).numberOfCells();
-    }
-    __os << "Quadrilaterals " << numberOfCells << '\n';
-    for (size_t i=0; i<M.numberOfSurfaceMeshes();++i) {
+    if (M.hasSurfaceMesh()) {
+      __os << "Quadrilaterals " <<  M.surfaceMesh().numberOfCells()
+	   << __cr;
       const SurfaceMeshOfQuadrangles& quadrangleMesh
-	= M.surfaceMeshOfQuadrangles(i);
+	= M.surfaceMesh();
 
       for (size_t j=0; j<quadrangleMesh.numberOfCells(); ++j) {
 	const Cell& C = quadrangleMesh.cell(j);
@@ -96,10 +93,8 @@ void MeshWriter::__proceed()
   }
   case Mesh::tetrahedraMesh: {
     MeshOfTetrahedra& M = static_cast<MeshOfTetrahedra&>((*__mesh));
-    size_t numberOfCells = 0;
-    for (size_t i=0; i<M.numberOfSurfaceMeshes();++i) {
-      numberOfCells += M.surfaceMeshOfTriangles(i).numberOfCells();
-    }
+    fferr(0) << __FILE__ << ':' << __LINE__
+	     << ": ### Triangles are not saved ###\n";    
 //     __os << "Triangles " << numberOfCells << '\n';
 //     for (size_t i=0; i<M.numberOfSurfaceMeshes();++i) {
 //       const SurfaceMeshOfTriangles& triangleMesh

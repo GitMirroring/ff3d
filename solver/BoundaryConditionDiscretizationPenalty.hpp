@@ -41,15 +41,15 @@ public:
 
     // Natural Boundary conditions
     BoundaryConditionFDMDiscretization<MeshType>
-      ::__StandardGetDiagonalVariationalBorderBilinearOperator(__bcMeshAssociation,
-							       *this,
+      ::__StandardGetDiagonalVariationalBorderBilinearOperator(*this,
 							       z);
+    const BoundaryConditionSurfaceMeshAssociation& bcMeshAssociation = *__bcMeshAssociation;
 
     for (size_t i=0; i<problem().numberOfUnknown(); ++i) {
       for (BoundaryConditionSurfaceMeshAssociation
 	     ::DirichletMeshAssociation
-	     ::iterator ibcMesh = __bcMeshAssociation.bc(i).begin();
-	   ibcMesh !=__bcMeshAssociation.bc(i).end();
+	     ::const_iterator ibcMesh = bcMeshAssociation.bc(i).begin();
+	   ibcMesh != bcMeshAssociation.bc(i).end();
 	   ++ibcMesh) {
 	const Dirichlet& D = *(*ibcMesh).first;
 	const SurfaceMesh& surfMesh = *(*ibcMesh).second;
@@ -73,18 +73,19 @@ public:
     case BaseMatrix::doubleHashedMatrix: {
       DoubleHashedMatrix& A = dynamic_cast<DoubleHashedMatrix&>(*givenA);
 
+      const BoundaryConditionSurfaceMeshAssociation& bcMeshAssociation = *__bcMeshAssociation;
+
       // Variational Problem's Natural BC
       BoundaryConditionFDMDiscretization<MeshType>
-	::__StandardVariationalBorderBilinearOperator(__bcMeshAssociation,
-						      *this,
+	::__StandardVariationalBorderBilinearOperator(*this,
 						      A);
 
       // Now dealling with Dirichlet Boundary Conditions
       for (size_t i=0; i<problem().numberOfUnknown(); ++i) {
 	for (BoundaryConditionSurfaceMeshAssociation
 	       ::DirichletMeshAssociation
-	       ::iterator ibcMesh = __bcMeshAssociation.bc(i).begin();
-	     ibcMesh !=__bcMeshAssociation.bc(i).end();
+	       ::const_iterator ibcMesh = bcMeshAssociation.bc(i).begin();
+	     ibcMesh != bcMeshAssociation.bc(i).end();
 	     ++ibcMesh) {
 	  const Dirichlet& D = *(*ibcMesh).first;
 	  const SurfaceMesh& surfMesh = *(*ibcMesh).second;
@@ -118,16 +119,17 @@ public:
 
     //! Natural boundary conditions
     BoundaryConditionFDMDiscretization<MeshType>::
-      __StandardVariationalBorderLinearOperator(__bcMeshAssociation,
-						*this,
+      __StandardVariationalBorderLinearOperator(*this,
 						b);
+
+    const BoundaryConditionSurfaceMeshAssociation& bcMeshAssociation = *__bcMeshAssociation;
 
     // Dirichlet on the mesh border ...
     for (size_t i=0; i<problem().numberOfUnknown(); ++i) {
       for (BoundaryConditionSurfaceMeshAssociation
 	     ::DirichletMeshAssociation
-	     ::iterator ibcMesh = __bcMeshAssociation.bc(i).begin();
-	   ibcMesh !=__bcMeshAssociation.bc(i).end();
+	     ::const_iterator ibcMesh = bcMeshAssociation.bc(i).begin();
+	   ibcMesh != bcMeshAssociation.bc(i).end();
 	   ++ibcMesh) {
 	const Dirichlet& D = *(*ibcMesh).first;
 	const SurfaceMesh& surfMesh = *(*ibcMesh).second;
@@ -145,15 +147,15 @@ public:
 
     // Natural Boundary Conditions.
     BoundaryConditionFDMDiscretization<MeshType>::
-      __StandardVariationalBorderBilinearOperatorTimesX(__bcMeshAssociation,
-							*this,
+      __StandardVariationalBorderBilinearOperatorTimesX(*this,
 							x, z);
+    const BoundaryConditionSurfaceMeshAssociation& bcMeshAssociation = *__bcMeshAssociation;
 
     for (size_t i=0; i<problem().numberOfUnknown(); ++i) {
       for (BoundaryConditionSurfaceMeshAssociation
 	     ::DirichletMeshAssociation
-	     ::iterator ibcMesh = __bcMeshAssociation.bc(i).begin();
-	   ibcMesh !=__bcMeshAssociation.bc(i).end();
+	     ::const_iterator ibcMesh = bcMeshAssociation.bc(i).begin();
+	   ibcMesh != bcMeshAssociation.bc(i).end();
 	   ++ibcMesh) {
 	const Dirichlet& D = *(*ibcMesh).first;
 	const SurfaceMesh& surfMesh = *(*ibcMesh).second;
@@ -204,7 +206,7 @@ private:
     template <typename SurfaceMeshType>
     void eval(const SurfaceMeshType& surfMesh) const
     {
-      typedef FiniteElementTraits<typename SurfaceMeshType::ElementsGeometry>
+      typedef FiniteElementTraits<typename SurfaceMeshType::ElementGeometry>
 	FEType;
 
       typedef typename FEType::Transformation ConformTransformation;
@@ -218,7 +220,7 @@ private:
 
       for (typename SurfaceMeshType::const_iterator icell(surfMesh);
 	   not(icell.end()); ++icell) {
-	const typename SurfaceMeshType::ElementsGeometry& cell = *icell;
+	const typename SurfaceMeshType::ElementGeometry& cell = *icell;
 	const ConformTransformation CT(cell);
 
 	const CartesianHexahedron& H
@@ -239,24 +241,24 @@ private:
 	  T.invertT(q, coordinates);
 
 	  typename FiniteElement::ElementaryVector W;
-	  for (size_t l=0; l<FiniteElement::NumberOfDOF; l++)
+	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++)
 	    W[l] = Q1.W(l,coordinates);
 
 	  typename FiniteElement::ElementaryMatrix WiWj;
 
-	  for (size_t l=0; l<FiniteElement::NumberOfDOF; l++)
-	    for (size_t m=0; m<FiniteElement::NumberOfDOF; m++)
+	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++)
+	    for (size_t m=0; m<FiniteElement::numberOfDegreesOfFreedom; m++)
 	      WiWj(l,m) = W[l] * W[m];
 
-	  size_t indices[FiniteElement::NumberOfDOF];
-	  for (size_t l=0; l<FiniteElement::NumberOfDOF; ++l) {
+	  size_t indices[FiniteElement::numberOfDegreesOfFreedom];
+	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
 	    indices[l] = __bc.__degreeOfFreedomSet(__equationNumber,
 						   __bc.mesh().vertexNumber(H(l)));
 	  }
 
-	  for (size_t l=0; l<FiniteElement::NumberOfDOF; l++) {
+	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++) {
 	    const size_t I = indices[l];
-	    for (size_t m=0; m<FiniteElement::NumberOfDOF; m++) {
+	    for (size_t m=0; m<FiniteElement::numberOfDegreesOfFreedom; m++) {
 	      const size_t J = indices[m];
 	      __A(I,J) += weight * WiWj(l,m) / __epsilon;
 	    }
@@ -312,7 +314,7 @@ private:
     template <typename SurfaceMeshType>
     void eval(const SurfaceMeshType& surfaceMesh) const
     {
-      typedef FiniteElementTraits<typename SurfaceMeshType::ElementsGeometry>
+      typedef FiniteElementTraits<typename SurfaceMeshType::ElementGeometry>
 	FEType;
 
       typedef typename FEType::Transformation ConformTransformation;
@@ -326,7 +328,7 @@ private:
 
       for (typename SurfaceMeshType::const_iterator icell(surfaceMesh);
 	   not(icell.end()); ++icell) {
-	const typename SurfaceMeshType::ElementsGeometry& cell = *icell;
+	const typename SurfaceMeshType::ElementGeometry& cell = *icell;
 	const ConformTransformation CT(cell);
 
 	const CartesianHexahedron& H
@@ -347,16 +349,16 @@ private:
 	  T.invertT(q, coordinates);
 
 	  typename FiniteElement::ElementaryVector W;
-	  for (size_t l=0; l<FiniteElement::NumberOfDOF; l++) 
+	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++) 
 	    W[l] = Q1.W(l,coordinates);
 
-	  size_t indices[FiniteElement::NumberOfDOF];
-	  for (size_t l=0; l<FiniteElement::NumberOfDOF; ++l) {
+	  size_t indices[FiniteElement::numberOfDegreesOfFreedom];
+	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
 	    indices[l] = __bc.__degreeOfFreedomSet(__equationNumber,
 						   __bc.mesh().vertexNumber(H(l)));
 	  }
 
-	  for (size_t l=0; l<FiniteElement::NumberOfDOF; l++) {
+	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++) {
 	    const size_t& I = indices[l];
 	    __z[I] += W[l] * W[l] * weight / __bc.__epsilon;
 	  }
@@ -411,7 +413,7 @@ private:
     template <typename SurfaceMeshType>
     void eval(const SurfaceMeshType& surfaceMesh) const
     {
-      typedef FiniteElementTraits<typename SurfaceMeshType::ElementsGeometry>
+      typedef FiniteElementTraits<typename SurfaceMeshType::ElementGeometry>
 	FEType;
 
       typedef typename FEType::Transformation ConformTransformation;
@@ -425,7 +427,7 @@ private:
 
       for (typename SurfaceMeshType::const_iterator icell(surfaceMesh);
 	   not(icell.end()); ++icell) {
-	const typename SurfaceMeshType::ElementsGeometry& cell = *icell;
+	const typename SurfaceMeshType::ElementGeometry& cell = *icell;
 	const ConformTransformation CT(cell);
 
 	const CartesianHexahedron& H
@@ -447,24 +449,24 @@ private:
 	  T.invertT(q, coordinates);
 
 	  typename FiniteElement::ElementaryVector W;
-	  for (size_t l=0; l<FiniteElement::NumberOfDOF; l++) 
+	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++) 
 	    W[l] = Q1.W(l,coordinates);
 
 	  typename FiniteElement::ElementaryMatrix WiWj;
 
-	  for (size_t l=0; l<FiniteElement::NumberOfDOF; l++)
-	    for (size_t m=0; m<FiniteElement::NumberOfDOF; m++)
+	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++)
+	    for (size_t m=0; m<FiniteElement::numberOfDegreesOfFreedom; m++)
 	      WiWj(l,m) = W[l] * W[m];
 
-	  size_t indices[FiniteElement::NumberOfDOF];
-	  for (size_t l=0; l<FiniteElement::NumberOfDOF; ++l) {
+	  size_t indices[FiniteElement::numberOfDegreesOfFreedom];
+	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
 	    indices[l] = __bc.__degreeOfFreedomSet(__equationNumber,
 						   __bc.mesh().vertexNumber(H(l)));
 	  }
 	    
-	  for (size_t l=0; l<FiniteElement::NumberOfDOF; l++) {
+	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++) {
 	    const size_t I = indices[l];
-	    for (size_t m=0; m<FiniteElement::NumberOfDOF; m++) {
+	    for (size_t m=0; m<FiniteElement::numberOfDegreesOfFreedom; m++) {
 	      const size_t J = indices[m];
 	      __z[J] += WiWj(l,m) * weight * __x[I] / __bc.__epsilon;
 	    }
@@ -520,7 +522,7 @@ private:
     template <typename SurfaceMeshType>
     void eval(const SurfaceMeshType& surfaceMesh) const
     {
-      typedef FiniteElementTraits<typename SurfaceMeshType::ElementsGeometry>
+      typedef FiniteElementTraits<typename SurfaceMeshType::ElementGeometry>
 	FEType;
 
       typedef typename FEType::Transformation ConformTransformation;
@@ -534,7 +536,7 @@ private:
 
       for (typename SurfaceMeshType::const_iterator icell(surfaceMesh);
 	   not(icell.end()); ++icell) {
-	const typename SurfaceMeshType::ElementsGeometry& cell = *icell;
+	const typename SurfaceMeshType::ElementGeometry& cell = *icell;
 	const ConformTransformation CT(cell);
 
 	const CartesianHexahedron& H
@@ -557,15 +559,15 @@ private:
 	  const real_t GValue = __dirichlet.g(q);
 
 	  typename FiniteElement::ElementaryVector W;
-	  for (size_t l=0; l<FiniteElement::NumberOfDOF; l++) 
+	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++) 
 	    W[l] = Q1.W(l,coordinates);
 
-	  size_t indices[FiniteElement::NumberOfDOF];
-	  for (size_t l=0; l<FiniteElement::NumberOfDOF; ++l) {
+	  size_t indices[FiniteElement::numberOfDegreesOfFreedom];
+	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
 	    indices[l] = __bc.mesh().vertexNumber(H(l));
 	  }
 
-	  for (size_t l=0; l<FiniteElement::NumberOfDOF; l++) {
+	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++) {
 	    const size_t I = __bc.__degreeOfFreedomSet(__equationNumber,
 						       indices[l]);
 	    // Assembling second member

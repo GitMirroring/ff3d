@@ -22,42 +22,110 @@
 
 #include <BoundaryConditionDiscretization.hpp>
 
+#include <BoundaryConditionCommonFEMDiscretization.hpp>
+
+#include <FiniteElementTraits.hpp>
+#include <SurfaceMesh.hpp>
+
+#include <UnAssembledMatrix.hpp>
+
+/**
+ * @file   BoundaryConditionDiscretizationFEM.hpp
+ * @author Stephane Del Pino
+ * @date   Tue Nov 11 20:05:20 2003
+ * 
+ * @brief  Finite Element boundary conditions discretization
+ * 
+ */
+template <typename MeshType>
 class BoundaryConditionDiscretizationFEM
-  : public BoundaryConditionDiscretization
+  : public BoundaryConditionCommonFEMDiscretization<MeshType>
 {
 public:
-  void getDiagonal (BaseVector& X) const
+  void getDiagonal (BaseVector& Z) const
   {
-    ;
+    Vector<real_t>& z = dynamic_cast<Vector<real_t>&>(Z);
+
+    // Natural Boundary conditions
+    BoundaryConditionCommonFEMDiscretization<MeshType>
+      ::__StandardGetDiagonalVariationalBorderBilinearOperator(*this, z);
+    // Dirichlet on the mesh border ...
+    BoundaryConditionCommonFEMDiscretization<MeshType>
+      ::__StandardGetDiagonalDirichletBorderBilinearOperator(*this, z);
   }
 
-  void setMatrix (ReferenceCounting<BaseMatrix> A,
+  void setMatrix (ReferenceCounting<BaseMatrix> givenA,
 		  ReferenceCounting<BaseVector> b) const
   {
-    ;
+    switch((*givenA).type()) {
+    case BaseMatrix::doubleHashedMatrix: {
+
+      DoubleHashedMatrix& A = dynamic_cast<DoubleHashedMatrix&>(*givenA);
+
+      // Variational Problem's Natural BC
+      BoundaryConditionCommonFEMDiscretization<MeshType>
+	::__StandardVariationalBorderBilinearOperator(*this, A);
+
+      // Dirichlet on the mesh border ...
+      BoundaryConditionCommonFEMDiscretization<MeshType>
+	::__StandardDirichletBorderBilinearOperator(*this, A);
+      break;
+    }
+
+    case BaseMatrix::unAssembled: {
+      UnAssembledMatrix& A = dynamic_cast<UnAssembledMatrix&>(*givenA);
+      A.setBoundaryConditions(this);
+      break;
+    }
+
+    default: {
+      fferr(0) << __FILE__ << ':' << __LINE__ << ":Not Implemented\n";
+      std::exit(1);
+    }
+    }
   }
 
-  void setSecondMember (ReferenceCounting<BaseMatrix> A,
-			ReferenceCounting<BaseVector> b) const
+  void setSecondMember (ReferenceCounting<BaseMatrix> givenA,
+			ReferenceCounting<BaseVector> givenB) const
   {
-    ;
+    Vector<real_t>& b = dynamic_cast<Vector<real_t>&>(*givenB);
+    BaseMatrix& A = *givenA;
+
+    //! Natural boundary conditions
+    BoundaryConditionCommonFEMDiscretization<MeshType>::
+      __StandardVariationalBorderLinearOperator(*this, b);
+
+    //! Dirichlet Boundary conditions
+    BoundaryConditionCommonFEMDiscretization<MeshType>::
+      __StandardDirichletBorderLinearOperator(*this, A, b);
   }
 
   void timesX(const BaseVector& X, BaseVector& Z) const
   {
-    ;
+    const Vector<real_t>& x = dynamic_cast<const Vector<real_t>&>(X);
+    Vector<real_t>& z = dynamic_cast<Vector<real_t>&>(Z);
+
+    // Natural Boundary Conditions.
+    BoundaryConditionCommonFEMDiscretization<MeshType>::
+      __StandardVariationalBorderBilinearOperatorTimesX(*this,
+							x, z);
+
+    // Dirichlet on the mesh border ...
+    BoundaryConditionCommonFEMDiscretization<MeshType>::
+      __StandardDirichletBorderBilinearOperatorTimesX(*this,
+						      x, z);
   }
 
-
   BoundaryConditionDiscretizationFEM(const Problem& problem,
+				     const MeshType& mesh,
 				     const DegreeOfFreedomSet& dof)
-    : BoundaryConditionDiscretization(problem,dof)
+    : BoundaryConditionCommonFEMDiscretization<MeshType>(problem, mesh, dof)
   {
     ;
   }
 
-  BoundaryConditionDiscretizationFEM(const BoundaryConditionDiscretizationFEM& b)
-    : BoundaryConditionDiscretization(b)
+  BoundaryConditionDiscretizationFEM(const BoundaryConditionDiscretizationFEM<MeshType>& b)
+    : BoundaryConditionCommonFEMDiscretization<MeshType>(b)
   {
     ;
   }

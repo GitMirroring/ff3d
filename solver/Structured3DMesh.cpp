@@ -78,31 +78,37 @@ Structured3DMesh::Structured3DMesh(const Structured3DMeshShape& SMShape)
   }
 
   __edges.reserve(nx_1*ny*nz + nx*ny_1*nz + nx*ny*nz_1);
-  for (size_t i=0; i<nx_1; i++)
-    for (size_t j=0; j<ny; j++)
+  for (size_t i=0; i<nx_1; i++) {
+    for (size_t j=0; j<ny; j++) {
       for (size_t k=0; k<nz; k++) {
 	__edges.push_back(Edge(vertex(i,j,k), vertex(i+1,j,k)));
       }
+    }
+  }
 
-  for (size_t i=0; i<nx; i++)
-    for (size_t j=0; j<ny_1; j++)
+  for (size_t i=0; i<nx; i++) {
+    for (size_t j=0; j<ny_1; j++) {
       for (size_t k=0; k<nz; k++) {
 	__edges.push_back(Edge(vertex(i,j,k), vertex(i,j+1,k)));
       }
+    }
+  }
 
-  for (size_t i=0; i<nx; i++)
-    for (size_t j=0; j<ny; j++)
+  for (size_t i=0; i<nx; i++) {
+    for (size_t j=0; j<ny; j++) {
       for (size_t k=0; k<nz_1; k++) {
 	__edges.push_back(Edge(vertex(i,j,k), vertex(i,j,k+1)));
       }
+    }
+  }
 
   // Generating Mesh's cells.
   // As Cells generation needs Vertices's references
   // This must be done after.
 
   size_t n=0;
-  for (size_t i=0; i<nx_1; i++)
-    for (size_t j=0; j<ny_1; j++)
+  for (size_t i=0; i<nx_1; i++) {
+    for (size_t j=0; j<ny_1; j++) {
       for (size_t k=0; k<nz_1; k++) {
 	__cells[n] = CartesianHexahedron(vertex(  i,  j,  k),
 					 vertex(i+1,  j,  k),
@@ -114,106 +120,101 @@ Structured3DMesh::Structured3DMesh(const Structured3DMeshShape& SMShape)
 					 vertex(  i,j+1,k+1));
 	n++;
       }
-
+    }
+  }
 
   /**
    * Now generates Faces meshes
    * 
    */
+  __surfaceMesh = new SurfaceMeshOfQuadrangles(2*ny_1*nz_1+2*nx_1*nz_1+2*nx_1*ny_1);
 
-  __surfaceMeshes.resize(6);
-
-  __surfaceMeshes[0] = new SurfaceMeshOfQuadrangles(ny_1*nz_1);
   size_t currentCell = 0;
   /// x=xmin
-  for (size_t j=0; j<ny_1; j++)
+  for (size_t j=0; j<ny_1; j++) {
     for (size_t k=0; k<nz_1; k++) {
       const Vertex& V0 = vertex(0,  j,  k);
-      const Vertex& V1 = vertex(0,j+1,  k);
+      const Vertex& V1 = vertex(0,  j,k+1);
       const Vertex& V2 = vertex(0,j+1,k+1);
-      const Vertex& V3 = vertex(0,  j,k+1);
-      (*__surfaceMeshes[0]).cell(currentCell)
+      const Vertex& V3 = vertex(0,j+1,  k);
+      (*__surfaceMesh).cell(currentCell)
 	= Quadrangle(V0, V1, V2, V3,
 		     &(cell(0,j,k)),0);
       currentCell++;
     }
+  }
 
-  __surfaceMeshes[1] = new SurfaceMeshOfQuadrangles(ny_1*nz_1);
-  currentCell = 0;
   /// x=xmax
-  for (size_t j=0; j<ny_1; j++)
+  for (size_t j=0; j<ny_1; j++) {
     for (size_t k=0; k<nz_1; k++) {
       const Vertex& V0 = vertex(nx_1,  j,  k);
       const Vertex& V1 = vertex(nx_1,j+1,  k);
       const Vertex& V2 = vertex(nx_1,j+1,k+1);
       const Vertex& V3 = vertex(nx_1,  j,k+1);
-      (*__surfaceMeshes[1]).cell(currentCell)
+      (*__surfaceMesh).cell(currentCell)
 	= Quadrangle(V0, V1, V2, V3,
 		     &(cell(nx_1-1,j,k)),1);
-	currentCell++;
-      }
+      currentCell++;
+    }
+  }
 
-  __surfaceMeshes[2] = new SurfaceMeshOfQuadrangles(nx_1*nz_1);
-  currentCell = 0;
   /// y=ymin
-    for (size_t i=0; i<nx_1; i++)
-      for (size_t k=0; k<nz_1; k++) {
-	const Vertex& V0 = vertex(  i,0,  k);
-	const Vertex& V1 = vertex(i+1,0,  k);
-	const Vertex& V2 = vertex(i+1,0,k+1);
-	const Vertex& V3 = vertex(  i,0,k+1);
-	(*__surfaceMeshes[2]).cell(currentCell)
-	  = Quadrangle(V0, V1, V2, V3,
-		       &(cell(i,0,k)),2);
-	currentCell++;
-      }
+  for (size_t i=0; i<nx_1; i++) {
+    for (size_t k=0; k<nz_1; k++) {
+      const Vertex& V0 = vertex(  i,0,  k);
+      const Vertex& V1 = vertex(i+1,0,  k);
+      const Vertex& V2 = vertex(i+1,0,k+1);
+      const Vertex& V3 = vertex(  i,0,k+1);
+      (*__surfaceMesh).cell(currentCell)
+	= Quadrangle(V0, V1, V2, V3,
+		     &(cell(i,0,k)),2);
+      currentCell++;
+    }
+  }
+
+  /// y=ymax
+  for (size_t i=0; i<nx_1; i++) {
+    for (size_t k=0; k<nz_1; k++) {
+      const Vertex& V0 = vertex(  i,ny_1,  k);
+      const Vertex& V1 = vertex(  i,ny_1,k+1);
+      const Vertex& V2 = vertex(i+1,ny_1,k+1);
+      const Vertex& V3 = vertex(i+1,ny_1,  k);
+      (*__surfaceMesh).cell(currentCell)
+	= Quadrangle(V0, V1, V2, V3,
+		     &(cell(i,ny_1-1,k)),3);
+      currentCell++;
+    }
+  }
+
+  /// z=zmin
+  for (size_t i=0; i<nx_1; i++) {
+    for (size_t j=0; j<ny_1; j++) {
+      const Vertex& V0 = vertex(  i,  j,0);
+      const Vertex& V1 = vertex(  i,j+1,0);
+      const Vertex& V2 = vertex(i+1,j+1,0);
+      const Vertex& V3 = vertex(i+1,  j,0);
+      (*__surfaceMesh).cell(currentCell)
+	= Quadrangle(V0, V1, V2, V3,
+		     &(cell(i,j,0)),4);
+      currentCell++;
+    }
+  }
 
 
-    __surfaceMeshes[3] = new SurfaceMeshOfQuadrangles(nx_1*nz_1);
-    currentCell = 0;
-    /// y=ymax
-    for (size_t i=0; i<nx_1; i++)
-      for (size_t k=0; k<nz_1; k++) {
-	const Vertex& V0 = vertex(  i,ny_1,  k);
-	const Vertex& V1 = vertex(i+1,ny_1,  k);
-	const Vertex& V2 = vertex(i+1,ny_1,k+1);
-	const Vertex& V3 = vertex(  i,ny_1,k+1);
-	(*__surfaceMeshes[3]).cell(currentCell)
-	  = Quadrangle(V0, V1, V2, V3,
-		       &(cell(i,ny_1-1,k)),3);
-	currentCell++;
-      }
-
-    __surfaceMeshes[4] = new SurfaceMeshOfQuadrangles(nx_1*ny_1);
-    currentCell = 0;
-    /// z=zmin
-    for (size_t i=0; i<nx_1; i++)
-      for (size_t j=0; j<ny_1; j++) {
-	const Vertex& V0 = vertex(  i,  j,0);
-	const Vertex& V1 = vertex(i+1,  j,0);
-	const Vertex& V2 = vertex(i+1,j+1,0);
-	const Vertex& V3 = vertex(  i,j+1,0);
-	(*__surfaceMeshes[4]).cell(currentCell)
-	  = Quadrangle(V0, V1, V2, V3,
-		       &(cell(i,j,0)),4);
-	currentCell++;
-      }
-
-
-    __surfaceMeshes[5] = new SurfaceMeshOfQuadrangles(nx_1*ny_1);
-    currentCell = 0;
-    /// z=zmax
-    for (size_t i=0; i<nx_1; i++)
-      for (size_t j=0; j<ny_1; j++) {
-	const Vertex& V0 = vertex(  i,  j,nz_1);
-	const Vertex& V1 = vertex(i+1,  j,nz_1);
-	const Vertex& V2 = vertex(i+1,j+1,nz_1);
-	const Vertex& V3 = vertex(  i,j+1,nz_1);
-	(*__surfaceMeshes[5]).cell(currentCell)
-	  = Quadrangle(V0, V1, V2, V3,
-		       &(cell(i,j,nz_1-1)),5);
-	currentCell++;
-      }
+  /// z=zmax
+  for (size_t i=0; i<nx_1; i++) {
+    for (size_t j=0; j<ny_1; j++) {
+      const Vertex& V0 = vertex(  i,  j,nz_1);
+      const Vertex& V1 = vertex(i+1,  j,nz_1);
+      const Vertex& V2 = vertex(i+1,j+1,nz_1);
+      const Vertex& V3 = vertex(  i,j+1,nz_1);
+      (*__surfaceMesh).cell(currentCell)
+	= Quadrangle(V0, V1, V2, V3,
+		     &(cell(i,j,nz_1-1)),5);
+      currentCell++;
+    }
+  }
+  (*__surfaceMesh).setBackgroundMesh(this);
 }
 
 //! Generates references associated to a POVRef ...

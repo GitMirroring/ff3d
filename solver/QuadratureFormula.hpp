@@ -17,71 +17,117 @@
 
 //  $Id$
 
-#ifndef QUADRATUREFORMULA_HPP
-#define QUADRATUREFORMULA_HPP
+#ifndef QUADRATURE_FORMULA_HPP
+#define QUADRATURE_FORMULA_HPP
 
 #include <TinyVector.hpp>
 #include <StaticBase.hpp>
 
-class QuadratureFormulaQ1Hexahedra3D
-  : public StaticBase<QuadratureFormulaQ1Hexahedra3D>
+class QuadratureFormulaQ1Hexahedron
+  : public StaticBase<QuadratureFormulaQ1Hexahedron>
 {
+public:
+  enum {
+    numberOfQuadraturePoints = 8
+  };
 private:
-  TinyVector<8,TinyVector<3> > __integrationVertices;
+  TinyVector<numberOfQuadraturePoints,TinyVector<3> > __integrationVertices;
 
   void setQuadratureVertices();
 
 public:
-  const TinyVector<3>& operator[](const size_t i) const
+  const TinyVector<3>& operator[](const size_t& i) const
   {
     return __integrationVertices[i];
   }
 
-  const TinyVector<8,TinyVector<3> >& vertices() const
+  const TinyVector<numberOfQuadraturePoints,TinyVector<3> >& vertices() const
   {
     return __integrationVertices;
   }
 
-  const size_t numberOfVertices() const
+  size_t numberOfVertices() const
   {
-    return 8;
+    return numberOfQuadraturePoints;
   }
 
-  const real_t weight(const size_t i) const
+  real_t weight(const size_t& i) const
   {
-    return 1./8.;
+    return 1./numberOfQuadraturePoints;
   }
 
-  QuadratureFormulaQ1Hexahedra3D();
+  QuadratureFormulaQ1Hexahedron();
+};
+
+class QuadratureFormulaP1Tetrahedron
+  : public StaticBase<QuadratureFormulaP1Tetrahedron>
+{
+public:
+  enum {
+    numberOfQuadraturePoints = 4
+  };
+
+private:
+  TinyVector<numberOfQuadraturePoints, TinyVector<3> > __integrationVertices;
+
+  void setQuadratureVertices();
+
+public:
+  const TinyVector<3>& operator[](const size_t& i) const
+  {
+    return __integrationVertices[i];
+  }
+
+  const TinyVector<numberOfQuadraturePoints,TinyVector<3> >& vertices() const
+  {
+    return __integrationVertices;
+  }
+
+  size_t numberOfVertices() const
+  {
+    return numberOfQuadraturePoints;
+  }
+
+  real_t weight(const size_t& i) const
+  {
+    return 1./numberOfQuadraturePoints;
+  }
+
+  QuadratureFormulaP1Tetrahedron();
 };
 
 class QuadratureFormulaP1Triangle3D
   : public StaticBase<QuadratureFormulaP1Triangle3D>
 {
+public:
+  enum {
+    numberOfQuadraturePoints = 3
+  };
+
 private:
   TinyVector<3,TinyVector<3> > __integrationVertices;
 
   void setQuadratureVertices();
 
 public:
-  const TinyVector<3>& operator[](const size_t i) const
+  const TinyVector<3>& operator[](const size_t& i) const
   {
     return __integrationVertices[i];
   }
 
-  const TinyVector<3,TinyVector<3> >& vertices() const
+  const TinyVector<numberOfQuadraturePoints, TinyVector<3> >& vertices() const
   {
     return __integrationVertices;
   }
 
-  const size_t numberOfVertices() const
+  size_t numberOfVertices() const
   {
-    return 3;
+    return numberOfQuadraturePoints;
   }
 
-  const real_t weight(const size_t i) const
+  real_t weight(const size_t& i) const
   {
-    return 1./3.;
+    return 1./numberOfQuadraturePoints;
   }
 
   QuadratureFormulaP1Triangle3D();
@@ -90,34 +136,39 @@ public:
 class QuadratureFormulaQ1Quadrangle3D
   : public StaticBase<QuadratureFormulaQ1Quadrangle3D>
 {
+public:
+  enum {
+    numberOfQuadraturePoints = 4
+  };
+
 private:
-  TinyVector<4,TinyVector<3> > __integrationVertices;
+  TinyVector<numberOfQuadraturePoints, TinyVector<3> > __integrationVertices;
 
   void setQuadratureVertices();
 
 public:
-  const TinyVector<3>& operator[](const size_t i) const
+  const TinyVector<3>& operator[](const size_t& i) const
   {
     return __integrationVertices[i];
   }
 
-  const TinyVector<4,TinyVector<3> >& vertices() const
+  const TinyVector<numberOfQuadraturePoints, TinyVector<3> >& vertices() const
   {
     return __integrationVertices;
   }
 
-  const size_t numberOfVertices() const
+  size_t numberOfVertices() const
   {
-    return 4;
+    return numberOfQuadraturePoints;
   }
 
-  const real_t weight(const size_t i) const
+  real_t weight(const size_t& i) const
   {
-    return 1./4.;
+    return 1./numberOfQuadraturePoints;
   }
 
   QuadratureFormulaQ1Quadrangle3D();
 };
 
-#endif
+#endif // QUADRATURE_FORMULA_HPP
 

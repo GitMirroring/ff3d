@@ -70,35 +70,34 @@ __build<Structured3DMesh>()
 	cellNumber++;
       }
 
-  std::vector<ReferenceCounting<SurfaceMeshOfTriangles> > faces;
+//   std::vector<ReferenceCounting<SurfaceMeshOfTriangles> > faces;
 
-  faces.resize(M.numberOfSurfaceMeshes());
+//   faces.resize(M.numberOfSurfaceMeshes());
 
-  for (size_t i =0; i<M.numberOfSurfaceMeshes(); ++i) {
-    const SurfaceMeshOfQuadrangles& sq = M.surfaceMeshOfQuadrangles(i);
-    faces[i] = new SurfaceMeshOfTriangles(2 * sq.numberOfCells());
-    size_t quadrangleNumber = 0;
-    for (SurfaceMeshOfQuadrangles::const_iterator j=(sq);
-	 not(j.end()); ++j) {
+//   for (size_t i =0; i<M.numberOfSurfaceMeshes(); ++i) {
+//     const SurfaceMeshOfQuadrangles& sq = M.surfaceMeshOfQuadrangles(i);
+//     faces[i] = new SurfaceMeshOfTriangles(2 * sq.numberOfCells());
+//     size_t quadrangleNumber = 0;
+//     for (SurfaceMeshOfQuadrangles::const_iterator j=(sq);
+// 	 not(j.end()); ++j) {
 
-      const Quadrangle& Q = *j;
-      Triangle T1(Q(0), Q(1), Q(2), Q.reference());
-      Triangle T2(Q(2), Q(3), Q(0), Q.reference());
+//       const Quadrangle& Q = *j;
+//       Triangle T1(Q(0), Q(1), Q(2), Q.reference());
+//       Triangle T2(Q(2), Q(3), Q(0), Q.reference());
 
-      (*faces[i]).cell(quadrangleNumber*2)     = T1;
-      (*faces[i]).cell(quadrangleNumber*2 + 1) = T2;
-      quadrangleNumber++;
-    }
-  }
+//       (*faces[i]).cell(quadrangleNumber*2)     = T1;
+//       (*faces[i]).cell(quadrangleNumber*2 + 1) = T2;
+//       quadrangleNumber++;
+//     }
+//   }
 
-  MeshOfTetrahedra* meshOfTetrahedra
-    = new MeshOfTetrahedra(M.verticesSet(),
-			   __tetrahedra,
-			   faces);
+//   MeshOfTetrahedra* meshOfTetrahedra
+//     = new MeshOfTetrahedra(M.verticesSet(),
+// 			   __tetrahedra,
+// 			   faces);
 
-  meshOfTetrahedra->buildLocalizationTools();
-
-  __mesh = meshOfTetrahedra;
+//   __mesh = meshOfTetrahedra;
+  std::cerr << __FILE__ << ':' << __LINE__ << ": WARNING implemention incomplete\n";
 }
 
 

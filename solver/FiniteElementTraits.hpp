@@ -22,12 +22,14 @@
 
 #include <Cell.hpp>
 #include <Hexahedron.hpp>
+#include <Tetrahedron.hpp>
 #include <Triangle.hpp>
 #include <Quadrangle.hpp>
 
 #include <ConformTransformation.hpp>
 
 #include <Q1FiniteElement.hpp>
+#include <P1FiniteElement.hpp>
 
 template <typename T>
 class FiniteElementTraits
@@ -39,10 +41,6 @@ template <>
 class FiniteElementTraits<Hexahedron>
 {
 public:
-  enum {
-    NumberOfDOF = 8		/**< DOF means Degrees of Freedom */
-  };
-
   typedef Q1FiniteElement Type;
 
   typedef ConformTransformationQ1Hexahedra
@@ -50,21 +48,12 @@ public:
 
   typedef ConformTransformationQ1HexahedraJacobian
   JacobianTransformation;
-
-  typedef TinyVector<NumberOfDOF> ElementaryVector;
-
-  typedef TinyMatrix<NumberOfDOF,
-		     NumberOfDOF> ElementaryMatrix;
 };
 
 template <>
 class FiniteElementTraits<CartesianHexahedron>
 {
 public:
-  enum {
-    NumberOfDOF = 8  /**<  DOF means Degrees of Freedom */
-  };
-
   typedef Q1FiniteElement Type;
 
   typedef ConformTransformationQ1StructuredHexahedra
@@ -72,11 +61,23 @@ public:
 
   typedef ConformTransformationQ1StructuredHexahedraJacobian
   JacobianTransformation;
+};
 
-  typedef TinyVector<NumberOfDOF> ElementaryVector;
+template <>
+class FiniteElementTraits<Tetrahedron>
+{
+public:
+  enum {
+    NumberOfDOF = 4		/**< DOF means Degrees of Freedom */
+  };
 
-  typedef TinyMatrix<NumberOfDOF,
-		     NumberOfDOF> ElementaryMatrix;
+  typedef P1FiniteElement Type;
+
+  typedef ConformTransformationP1Tetrahedron
+  Transformation;
+
+  typedef ConformTransformationP1TetrahedronJacobian
+  JacobianTransformation;
 };
 
 template <>

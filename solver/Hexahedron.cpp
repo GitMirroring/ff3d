@@ -27,8 +27,9 @@ Hexahedron::Hexahedron(Vertex& x0,
 		       Vertex& x4,
 		       Vertex& x5,
 		       Vertex& x6,
-		       Vertex& x7)
-  : Cell(Hexahedron::NumberOfVertices)
+		       Vertex& x7,
+		       const size_t& ref)
+  : Cell(Hexahedron::NumberOfVertices, ref)
 {
   __vertices[0] = &x0;
   __vertices[1] = &x1;

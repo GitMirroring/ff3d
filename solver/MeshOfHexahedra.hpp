@@ -46,16 +46,19 @@ class MeshOfHexahedra
   : public Mesh
 {
 public:
-  typedef Hexahedron ElementsGeometry;
+  typedef Hexahedron ElementGeometry;
   typedef MeshOfHexahedra Transformed;
 
-  typedef SurfaceMeshOfQuadrangles BorderMeshes;
+  typedef SurfaceMeshOfQuadrangles BorderMeshType;
 
+  enum {
+    family = Mesh::volume
+  };
 private:
   ReferenceCounting<Vector<Hexahedron> > __cells; /**< Cells list */
 
-  std::vector<ReferenceCounting<BorderMeshes> >
-  __surfaceMeshes; /**< The various border lists*/
+  ReferenceCounting<BorderMeshType>
+  __surfaceMesh; /**< The various border lists*/
 
   ReferenceCounting<Connectivity<Hexahedron> > __connectivity; /**< Connectivity */
 
@@ -78,6 +81,21 @@ private:
   }
 
 public:
+  inline bool hasSurfaceMesh() const
+  {
+    return (__surfaceMesh != 0);
+  }
+
+  inline BorderMeshType& surfaceMesh()
+  {
+    return (*__surfaceMesh);
+  }
+
+  inline const BorderMeshType& surfaceMesh() const
+  {
+    return (*__surfaceMesh);
+  }
+
   //! Read-only access to the number of cells.
   inline const size_t& numberOfCells() const
   {
@@ -135,11 +153,11 @@ public:
 
   MeshOfHexahedra(ReferenceCounting<VerticesSet> vertices,
 		  ReferenceCounting<Vector<Hexahedron> > hexahedra,
-		  std::vector<ReferenceCounting<BorderMeshes> > surfmeshes)
+		  ReferenceCounting<BorderMeshType> surfmesh)
     : Mesh(Mesh::hexahedraMesh,
 	   vertices),
       __cells(hexahedra),
-      __surfaceMeshes(surfmeshes)
+      __surfaceMesh(surfmesh)
   {
     this->buildLocalizationTools();
   }

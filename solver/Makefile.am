@@ -27,6 +27,7 @@ libffsolve_a_SOURCES	= FatBoundary.cpp \
 	SolverDriver.cpp \
 	Tetrahedron.cpp \
 	Q1FiniteElement.cpp \
+	P1FiniteElement.cpp \
 	ElementaryMatrixSet.cpp \
 	UserFunction.cpp \
 	DiscretizedOperators.cpp \

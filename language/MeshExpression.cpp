@@ -160,8 +160,8 @@ void MeshExpressionSurface::execute()
 
   SurfaceMeshGenerator S;
   S.generateSurfacicMesh(omega,
-			 surfaceMesh,
-			 SMesh);
+			 SMesh,
+			 surfaceMesh);
 }
 
 MeshExpressionSurface::
@@ -321,22 +321,23 @@ execute()
 
   switch ((*(*__originalMesh).mesh()).type()) {
   case Mesh::cartesianHexahedraMesh: {
-    break;
+//     break;
   }
   case Mesh::hexahedraMesh: {
-    break;
+//     break;
   }
   case Mesh::tetrahedraMesh: {
-    break;
+//     break;
   }
   case Mesh::surfaceMeshTriangles: {
-    MeshExtractor<SurfaceMeshOfTriangles>
-      extractor(dynamic_cast<const SurfaceMeshOfTriangles&>(*(*__originalMesh).mesh()));
-    __mesh = extractor(static_cast<int>((*__referenceToExtract).realValue()));
-    break;
+
+//     MeshExtractor<SurfaceMeshOfTriangles>
+//       extractor(dynamic_cast<const SurfaceMeshOfTriangles&>(*(*__originalMesh).mesh()));
+//     __mesh = extractor(static_cast<int>((*__referenceToExtract).realValue()));
+//     break;
   }
   case Mesh::surfaceMeshQuadrangles: {
-    break;
+//     break;
   }
   default: {
     fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
@@ -408,8 +409,8 @@ MeshExpressionTetrahedrize::
   ;
 }
 
-template <typename ElementsGeometry, typename TypeOfMesh>
-ElementsGeometry MeshExpressionTransform::
+template <typename ElementGeometry, typename TypeOfMesh>
+ElementGeometry MeshExpressionTransform::
 __getElement(const TypeOfMesh& M,
 	     VerticesSet& V,
 	     size_t numberOfCell)
@@ -460,7 +461,7 @@ void MeshExpressionTransform::__transform(const Mesh& M)
   const TypeOfMesh& m = static_cast<const TypeOfMesh&>(M);
 
   typedef typename TypeOfMesh::Transformed NewMeshType;
-  typedef typename NewMeshType::ElementsGeometry ElementsGeometry;
+  typedef typename NewMeshType::ElementGeometry ElementGeometry;
 
   ReferenceCounting<VerticesSet> v = new VerticesSet(m.numberOfVertices());
 
@@ -477,12 +478,12 @@ void MeshExpressionTransform::__transform(const Mesh& M)
     vertices[i].reference() = X.reference();
   }
 
-  ReferenceCounting<Vector<ElementsGeometry> > elements
-    = new Vector<ElementsGeometry>(m.numberOfCells());
+  ReferenceCounting<Vector<ElementGeometry> > elements
+    = new Vector<ElementGeometry>(m.numberOfCells());
 
 
   for (size_t i=0; i<m.numberOfCells(); ++i) {
-    (*elements)[i] = __getElement<ElementsGeometry>(m, vertices, i);
+    (*elements)[i] = __getElement<ElementGeometry>(m, vertices, i);
   }
 
   __mesh = new NewMeshType(v, elements);

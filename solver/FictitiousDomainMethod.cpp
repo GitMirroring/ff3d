@@ -104,16 +104,16 @@ __computesDegreesOfFreedom(ConstReferenceCounting<Problem> givenProblem)
   correspondance = -1;
 
   for (size_t i=0; i<m.numberOfCells();++i) {
-    typename MeshType::ElementsGeometry& h = m.cell(i);
-    h.isFictitious() = false; // reset fictitious state!
+    typename MeshType::ElementGeometry& h = m.cell(i);
+    h.setFictitious(false); // reset fictitious state!
 
     unsigned numberIn = 0;
 
-    for (unsigned j=0; j<MeshType::ElementsGeometry::NumberOfVertices; ++j) {
+    for (unsigned j=0; j<MeshType::ElementGeometry::NumberOfVertices; ++j) {
       numberIn += (dofVertices(m.vertexNumber(h(j))))?1:0;
     }
-    kiValues[i] = static_cast<real_t>(numberIn)/static_cast<real_t>(MeshType::ElementsGeometry::NumberOfVertices);
-    h.isFictitious() = (numberIn == 0);
+    kiValues[i] = static_cast<real_t>(numberIn)/static_cast<real_t>(MeshType::ElementGeometry::NumberOfVertices);
+    h.setFictitious(numberIn == 0);
 
     if (not(h.isFictitious())) {
       for (unsigned j=0; j<h.numberOfVertices(); ++j) {
@@ -133,7 +133,8 @@ __computesDegreesOfFreedom(ConstReferenceCounting<Problem> givenProblem)
   __degreeOfFreedomSet = new DegreeOfFreedomFDMSet(__givenDegreeOfFreedomSet.numberOfVariables(),
 						   numberOfUsedVertices,
 						   pCorrespondance);
-  ffout(0) << numberOfUsedVertices << '/' << mesh().numberOfVertices() << '\n';
+  ffout(0) << "Using "<< numberOfUsedVertices << " vertices over "
+	   << mesh().numberOfVertices() << " available!\n";
 }
 
 void FictitiousDomainMethod::

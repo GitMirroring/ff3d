@@ -20,8 +20,11 @@
 #include <QuadratureFormula.hpp>
 
 /// Static instanciations.
-QuadratureFormulaQ1Hexahedra3D*
-StaticBase<QuadratureFormulaQ1Hexahedra3D>::__pInstance;
+QuadratureFormulaQ1Hexahedron*
+StaticBase<QuadratureFormulaQ1Hexahedron>::__pInstance;
+
+QuadratureFormulaP1Tetrahedron*
+StaticBase<QuadratureFormulaP1Tetrahedron>::__pInstance;
 
 QuadratureFormulaQ1Quadrangle3D*
 StaticBase<QuadratureFormulaQ1Quadrangle3D>::__pInstance;
@@ -31,13 +34,13 @@ StaticBase<QuadratureFormulaP1Triangle3D>::__pInstance;
 
 /// Lets go
 
-QuadratureFormulaQ1Hexahedra3D::QuadratureFormulaQ1Hexahedra3D()
+QuadratureFormulaQ1Hexahedron::QuadratureFormulaQ1Hexahedron()
 {
   setQuadratureVertices();
 }
 
 void
-QuadratureFormulaQ1Hexahedra3D::
+QuadratureFormulaQ1Hexahedron::
 setQuadratureVertices()
 {
   const real_t xm =  0;
@@ -88,7 +91,34 @@ setQuadratureVertices()
   __integrationVertices[7][2] = Zp;
 }
 
+QuadratureFormulaP1Tetrahedron::QuadratureFormulaP1Tetrahedron()
+{
+  setQuadratureVertices();
+}
 
+void
+QuadratureFormulaP1Tetrahedron::
+setQuadratureVertices()
+{
+  TinyVector<4, real_t> mu;
+  mu[0] = 0.585410196624969;
+  mu[1] = 0.138196601125011;
+  mu[2] = 0.138196601125011;
+  mu[3] = 0.138196601125011;
+
+  TinyVector<4, TinyVector<3,real_t> > vertex;
+  vertex[0] = TinyVector<3, real_t>(0,0,0);
+  vertex[1] = TinyVector<3, real_t>(1,0,0);
+  vertex[2] = TinyVector<3, real_t>(0,1,0);
+  vertex[3] = TinyVector<3, real_t>(0,0,1);
+
+  for (size_t i=0; i<4; ++i) {
+    __integrationVertices[i] = 0;
+    for (size_t j=0; j<4; ++j) {
+      __integrationVertices[i] += mu[(i-j)%4]*vertex[j];
+    }
+  }
+}
 
 QuadratureFormulaP1Triangle3D::
 QuadratureFormulaP1Triangle3D()

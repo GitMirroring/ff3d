@@ -25,6 +25,7 @@
 
 #include <Structured3DMesh.hpp>
 #include <MeshOfHexahedra.hpp>
+#include <MeshOfTetrahedra.hpp>
 
 #include <FEMDiscretization.hpp>
 
@@ -59,8 +60,8 @@ void FiniteElementMethod::__discretize()
 
   ReferenceCounting<FEMDiscretization<MeshType> > FEM
     = new FEMDiscretization<MeshType>(problem(),
-					      dynamic_cast<MeshType&>(mesh()),
-					      *__A,*__b, __degreeOfFreedomSet);
+				      dynamic_cast<MeshType&>(mesh()),
+				      *__A,*__b, __degreeOfFreedomSet);
 
   //  mesh().CreateReferences(Omega);
   if (performAssembling) {
@@ -75,9 +76,12 @@ void FiniteElementMethod::__discretize()
 
   ffout(2) << "Discretizing Boundary Conditions\n";
 
-  ReferenceCounting<BoundaryConditionDiscretization> bcDiscretization
-    = new BoundaryConditionDiscretizationFEM(problem(),
-					     __degreeOfFreedomSet);
+  BoundaryConditionDiscretizationFEM<MeshType>* bcd
+    = new BoundaryConditionDiscretizationFEM<MeshType>(problem(),
+						       dynamic_cast<MeshType&>(mesh()),
+						       __degreeOfFreedomSet);
+  bcd->associatesMeshesToBoundaryConditions();
+  ReferenceCounting<BoundaryConditionDiscretization> bcDiscretization = bcd;
 
   ffout(2) << "Second Member Modification\n";
 
@@ -120,7 +124,13 @@ void FiniteElementMethod::Discretize (ConstReferenceCounting<Problem> Pb)
     this->__discretize<MeshOfHexahedra>();
     break;
   }
+  case Mesh::tetrahedraMesh: {
+    this->__discretize<MeshOfTetrahedra>();
+    break;
+  }
   default: {
+    fferr(0) << "type: " << mesh().type() << '\n';
+    fferr(0) << "alors:" << Mesh::tetrahedraMesh << '\n';
     fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
     fferr(0) << "this mesh type is not supported by standard FEM\n";
     std::exit(1);

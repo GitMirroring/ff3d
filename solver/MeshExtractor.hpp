@@ -44,41 +44,33 @@ public:
   /** 
    * Returns a sub-mesh composed of given references
    * 
-   * @param referenceNumber the reference of elements to extract
+   * @param referencesSet the set of references of elements to extract
    * 
    * @return the sub-mesh
    */
   MeshType*
-  operator()(const size_t& referenceNumber) const
+  operator()(const std::set<size_t>& referencesSet) const
   {
-    typedef typename MeshType::ElementsGeometry CellType;
-
-    typedef typename CellDuplicator<CellType>::Translation Translation;
-    Translation verticesTranslation;
+    typedef typename MeshType::ElementGeometry CellType;
 
     std::set<size_t> keptCells;
 
     for (typename MeshType::const_iterator icell(__originalMesh);
 	 not(icell.end()); ++icell) {
       const CellType& cell = *icell;
-      if (cell.reference()==referenceNumber) {
+      if (referencesSet.find(cell.reference()) != referencesSet.end()) {
 	keptCells.insert(__originalMesh.cellNumber(cell));
-	for (size_t i = 0; i < CellType::NumberOfVertices; ++i) {
-	  if (verticesTranslation.find(&cell(i)) == verticesTranslation.end()) {
-	    const size_t vertexNumber = verticesTranslation.size();
-	    verticesTranslation[&cell(i)] = vertexNumber;
-	  }
-	}
       }
     }
 
-    ReferenceCounting<VerticesSet> pVertices
-      = new VerticesSet(verticesTranslation.size());
-    VerticesSet& vertices = *pVertices;
-
-    for(typename Translation::const_iterator i = verticesTranslation.begin();
-	i != verticesTranslation.end(); ++i) {
-      vertices[i->second] = *(i->first);
+    if (keptCells.size() == 0) {
+      fferr(0) << "No cell has reference that matches (";
+      for (std::set<size_t>::const_iterator i = referencesSet.begin();
+	   i != referencesSet.end(); ++i) {
+	fferr(0) << *i << ',';
+      }
+      fferr(0) << "\b)!\n";
+      std::exit(1);
     }
 
     ReferenceCounting<Vector<CellType> > pCellList
@@ -90,9 +82,12 @@ public:
     for (std::set<size_t>::const_iterator i = keptCells.begin();
 	 i != keptCells.end(); ++i, ++n) {
       const CellType& cell = __originalMesh.cell(*i);
-      cellList[n] = CellDuplicator<CellType>(cell, verticesTranslation, vertices);
+      cellList[n] = cell;
     }
-    return new MeshType(pVertices, pCellList);
+
+    MeshType* m = new MeshType(__originalMesh.__verticesSet, pCellList);
+    m->setBackgroundMesh(__originalMesh.backgroundMesh());
+    return m;
   }
 
   /** 

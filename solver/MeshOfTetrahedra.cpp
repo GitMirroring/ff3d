@@ -17,12 +17,17 @@
 
 //  $Id$
 
-#include <MeshOfTetrahedra.hpp>
-#include <ConnectivityBuilder.hpp>
 #include <set>
 #include <stack>
 
-// #include <ConformTransformation.hpp>
+#include <Types.hpp>
+#include <TinyVector.hpp>
+#include <TinyMatrix.hpp>
+
+#include <ConnectivityBuilder.hpp>
+#include <ConformTransformation.hpp>
+
+#include <MeshOfTetrahedra.hpp>
 
 void MeshOfTetrahedra::buildLocalizationTools()
 {
@@ -32,7 +37,10 @@ void MeshOfTetrahedra::buildLocalizationTools()
   }
 
   __connectivity = new Connectivity<Tetrahedron>(this->numberOfCells());
-  ConnectivityBuilder<MeshOfTetrahedra> (*this, *__connectivity);
+  ConnectivityBuilder<MeshOfTetrahedra> (*this, *__connectivity, __surfaceMesh);
+  if (__surfaceMesh != 0) {
+    (*__surfaceMesh).setBackgroundMesh(this);
+  }
 
   // getting bounding box size
   __a = (this->vertex(0));
@@ -46,96 +54,97 @@ void MeshOfTetrahedra::buildLocalizationTools()
   }
   ffout(3) << "- Bounding box is " << __a << ',' << __b << '\n';
 
-  ffout(0) << __FILE__ << ':' << __LINE__
-	   << ": #### OCTREE NOT BUILT ####\n";
-  /*
-
   ffout(3) << "- Building the octree\n";
   __octree = new Octree<size_t>(__a,__b);
 
-
-  const TinyVector<3,real_t> center(0.5,0.5,0.5);
+  fferr(0) << __FILE__ << ':' << __LINE__ << ": ### Use mass center here! ###\n";
+  const TinyVector<3,real_t> center(0.25,0.25,0.25);
 
   for (size_t i = 0; i < this->numberOfCells(); ++i) {
+    ConformTransformationP1Tetrahedron T(this->cell(i));
 
-  ConformTransformationP1Tetrahedra T(this->cell(i));
+    TinyVector<3,real_t> X;
+    T.value(center, X);
 
-  TinyVector<3,real_t> X;
-  T.value(center, X);
-
-  (*__octree).add(i,X);
+    (*__octree).add(i,X);
   }
-  */
 }
 
-/*
-MeshOfTetrahedra::iterator MeshOfTetrahedra::find(const double& x,
-						const double& y,
-						const double& z)
+MeshOfTetrahedra::const_iterator
+MeshOfTetrahedra::find(const double& x,
+		       const double& y,
+		       const double& z) const
 {
   TinyVector<3,real_t> X(x,y,z);
   Octree<size_t>::iterator i = (*__octree).fuzzySearch(X);
 
-  size_t cellNumber = (*i).value();
-  Hexahedron* h0 = &((*__cells)[cellNumber]);
+  size_t guessedCellNumber = (*i).value();
+  const_iterator t0(*this, guessedCellNumber);
 
   bool found=false;
 
-  std::set<MeshOfTetrahedra::iterator> visited;
-  std::set<MeshOfTetrahedra::iterator> toVisitSet;
-  std::stack<MeshOfTetrahedra::iterator> toVisitStack;
+  std::set<MeshOfTetrahedra::const_iterator> visited;
+  std::set<MeshOfTetrahedra::const_iterator> toVisitSet;
+  std::stack<MeshOfTetrahedra::const_iterator> toVisitStack;
 
-  toVisitSet.insert(h0);
-  toVisitStack.push(h0);
-  Hexahedron* h;
+  toVisitSet.insert(t0);
+  toVisitStack.push(t0);
+  const_iterator c (*this);
+
+  TinyVector<4, real_t> X2;
+  X2[0] = x;
+  X2[1] = y;
+  X2[2] = z;
+  X2[3] = 1;
+
   do {
     // treating next cell
-    h = toVisitStack.top();
+    c = toVisitStack.top();
 
-    toVisitSet.erase(h);
+    toVisitSet.erase(c);
     toVisitStack.pop();
-    visited.insert(h);
+    visited.insert(c);
 
-    const Hexahedron& H = *h;
-    ConformTransformationQ1Tetrahedra T(H);
+    const Tetrahedron& t = *c;
+    size_t cellNumber = this->cellNumber(t);
 
-    TinyVector<3, real_t> Xhat;
-    TinyVector<6,bool> neighbours = false;
-    found = false;
-    if (T.invertT(x,y,z, Xhat)) {
-      const double epsilon=1E-5;
-      bool inside = true;
-      for (size_t k=0; k<3; ++k) {
-	neighbours[2*k] = (Xhat[k]<-epsilon);
-	neighbours[2*k+1] = (Xhat[k]>1+epsilon);
-
-	inside &= not(neighbours[2*k] or neighbours[2*k+1]);
+    TinyMatrix<4, 4, real_t> M = 0;
+    for (size_t i=0; i<4; ++i) {
+      const Vertex& V = t(i);
+      for (size_t j=0; j<3; ++j) {
+	M(j, i) = V[j];
       }
-      found = inside;
     }
 
-    if(!found) {
-      cellNumber = this->cellNumber(*h);
+    for (size_t i=0; i<4; ++i) {
+      M(3,i) = 1;
+    }
 
-      for (size_t k=0; k<6; ++k) {
-	if (neighbours[k]) {
-	  h=(*__connectivity)(cellNumber)[k];
-	  if (h!=0)
-	    if (visited.find(h) == visited.end()) {
-	      if (toVisitSet.find(h) == toVisitSet.end()) {
-		toVisitSet.insert(h);
-		toVisitStack.push(h);
-	      }
+    TinyVector<4, real_t> lambda = X2/M;
+
+    found = true;
+    for (size_t i=0; i<4; ++i) {
+#warning Should use a relevent epsilon here ...
+      if (lambda[i] < -1E-6) {
+	found = false;
+	const Tetrahedron* newT = (*__connectivity)(cellNumber)[i];
+	if (newT != 0) {
+	  const_iterator t1(*this, this->cellNumber(*newT));
+  
+	  if (visited.find(t1) == visited.end()) {
+	    if (toVisitSet.find(t1) == toVisitSet.end()) {
+	      toVisitSet.insert(t1);
+	      toVisitStack.push(t1);
 	    }
+	  }
 	}
       }
     }
   } while (not(found) and not(toVisitStack.empty()));
 
   if (not(found)) {
-    h = 0;
+    c = const_iterator(*this,const_iterator::End);
   }
-
-  return  h;
+  return  c;
 }
-*/
+

@@ -29,12 +29,14 @@
 
 #include <Structured3DMesh.hpp>
 #include <MeshOfHexahedra.hpp>
+#include <MeshOfTetrahedra.hpp>
 #include <SurfaceMeshOfTriangles.hpp>
 #include <SurfaceMeshOfQuadrangles.hpp>
 
 #include <Information.hpp>
 
 #include <Hexahedron.hpp>
+#include <Tetrahedron.hpp>
 #include <Triangle.hpp>
 #include <Quadrangle.hpp>
 
@@ -149,7 +151,7 @@ real_t RealExpressionIntegrate::__integrate(MeshType& M,
 					    FunctionExpression& f)
 {
   real_t integral=0;
-  typedef typename MeshType::ElementsGeometry ElementType;
+  typedef typename MeshType::ElementGeometry ElementType;
   for (typename MeshType::const_iterator iCell(M);
        not(iCell.end()); ++iCell) {
     const ElementType& E = *iCell;
@@ -189,6 +191,11 @@ void RealExpressionIntegrate::execute()
   }
   case Mesh::hexahedraMesh: {
     const MeshOfHexahedra& m = static_cast<const MeshOfHexahedra&>(M);
+    integral = __integrate(m,f);
+    break;
+  }
+  case Mesh::tetrahedraMesh: {
+    const MeshOfTetrahedra& m = static_cast<const MeshOfTetrahedra&>(M);
     integral = __integrate(m,f);
     break;
   }

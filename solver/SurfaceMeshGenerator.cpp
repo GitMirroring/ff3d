@@ -19,13 +19,6 @@
 
 #include <SurfaceMeshGenerator.hpp>
 
-#include <Problem.hpp>
-#include <POVRayReferences.hpp>
-
-#include <BoundaryConditionSet.hpp>
-
-#include <SurfaceMeshGenerator.hpp>
-
 #include <SurfaceMeshOfTriangles.hpp>
 #include <Structured3DMesh.hpp>
 
@@ -35,31 +28,22 @@
 #include <Intersection.hpp>
 #include <Not.hpp>
 
-#include <Problem.hpp>
-
 #include <Mesh.hpp>
 #include <ConnectivityBuilder.hpp>
 #include <Connectivity.hpp>
 #include <Cell.hpp>
-
-#include <BoundaryPOVRay.hpp>
-#include <BoundaryStructured3DMesh.hpp>
-#include <BoundarySurfaceMesh.hpp>
-#include <BoundaryConditionSet.hpp>
-
-#include <VariationalProblem.hpp>
-#include <BoundaryConditionSurfaceMeshAssociation.hpp>
 
 #include <HexahedronByEdges.hpp>
 #include <TetrahedronByEdges.hpp>
 
 #include <MeshExtractor.hpp>
 
+#include <TinyMatrix.hpp>
+
 #include <triangulation.hpp>
 #include <set>
 #include <iostream>
 #include <stack>
-
 
 inline double SDet(const Vertex & V1, const Vertex & V2, const Vertex & V3) {
     return (V2[0]-V1[0]) * (V3[1]-V1[1]) -  (V2[1]-V1[1]) * (V3[0]-V1[0]);
@@ -191,8 +175,6 @@ private:
   class ObjectToTreat;
   friend class SurfaceMeshGenerator;
 
-  typedef std::map<TinyVector<3,real_t>, SurfaceMesh* > VRRefMesh;
-
   typedef std::list<TinyVector<3,Edge::Pair> > EdgePairList;      
   typedef std::list<const Cell*> MotherCellList;
 
@@ -253,10 +235,6 @@ private:
 				     const ObjectToTreat& O2,
 				     const std::set<const Cell*>& toTreatHexahedra,
 				     PIntersection& listVertexIntersectionNew);
-
-  void __setBoundaryType(const Boundary& B,
-			 POVRayReferences& vrRefList,
-			 TinyVector<6,bool>& faces);
 
   void __InTriangle(const Vertex& P,
 		    TinyVector<3,const Vertex *> & V,
@@ -415,12 +393,12 @@ private:
 			  const ObjectToTreat& O1,
 			  const ObjectToTreat& O2);
 
-  void __generateMesh(const Domain& omega, Structured3DMesh& SMesh,
+  void __generateMesh(const Domain& omega, const Structured3DMesh& SMesh,
 		      const Object& object, const size_t& level,
 		      std::stack<ReferenceCounting<ObjectToTreat> >& objectStack);
 
   ReferenceCounting<Vector<Triangle> >
-  __marchingTetrahedra(Structured3DMesh& SMesh,
+  __marchingTetrahedra(const Structured3DMesh& SMesh,
 		       ObjectToTreat& O,
 		       // 		       const Shape& S,
 		       // 		       const size_t& ref,
@@ -548,38 +526,6 @@ public :
   }
 };
 
-void
-SurfaceMeshGenerator::Internals::
-__setBoundaryType(const Boundary& B,
-		  POVRayReferences& vrRefList,
-		  TinyVector<6,bool>& faces)
-{
-  switch (B.type()) {
-  case (Boundary::povRay): {
-    const BoundaryPOVRay& bp = dynamic_cast<const BoundaryPOVRay&>(B);
-    for (size_t l=0; l<bp.nbPOVRef(); ++l) {
-      vrRefList[bp.POVRef(l)]++;
-    }
-    break;
-  }
-  case (Boundary::structured3DMesh): {
-    const BoundaryStructured3DMesh& bs
-      = dynamic_cast<const BoundaryStructured3DMesh&>(B);
-    for (size_t l=0; l<6; ++l) {
-      faces[l] = faces[l] || bs.structMesh(l);
-    }
-    break;
-  }
-  case (Boundary::surfaceMesh): {
-    //! Nothing to do.
-    break;
-  }
-  default: {
-    fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-    std::exit(1);
-  }
-  }
-}
 
 TinyVector<3, real_t>
 SurfaceMeshGenerator::Internals::
@@ -3257,206 +3203,6 @@ __createSurface(Structured3DMesh& SMesh,
   }
 }
 
-void
-SurfaceMeshGenerator::
-generatesAllSufaceMeshes(const Problem& problem,
-			 BoundaryConditionSurfaceMeshAssociation& bcMeshAssociation,
-			 Mesh& M)
-{
-  Internals::VRRefMesh vrRefMesh;
-
-  const Domain& omega = (*problem.domain());
-
-  POVRayReferences povRefList;
-
-  TinyVector<6,bool> faces = false;
-
-  for (size_t i=0; i<problem.numberOfUnknown(); ++i) {
-    const BoundaryConditionSet& bcSet
-      = problem.boundaryConditionSet(i);
-
-    for (size_t j=0; j<bcSet.nbBoundaryCondition(); ++j) {
-      const Boundary& B = bcSet[j].boundary();
-      (*__internals).__setBoundaryType(B,povRefList,faces);
-    }
-  }
-
-  bcMeshAssociation.bcSetSize(problem.numberOfUnknown());
-
-  //! Checks boundaries coming from natural boundary conditions
-  if(problem.type() == Problem::variationalProblem) {
-    const VariationalProblem& VP = dynamic_cast<const VariationalProblem&>(problem);
-    for (VariationalProblem::bilinearBorderOperatorConst_iterator i = VP.beginBilinearBorderOperator();
-	 i != VP.endBilinearBorderOperator(); ++i) {
-      const Boundary& B = dynamic_cast<const Boundary&>((*(*i)).boundary());
-      (*__internals).__setBoundaryType(B,povRefList,faces);
-    }
-
-    for (VariationalProblem::linearBorderOperatorConst_iterator i = VP.beginLinearBorderOperator();
-	 i != VP.endLinearBorderOperator(); ++i) {
-      const Boundary& B = dynamic_cast<const Boundary&>((*(*i)).boundary());
-      (*__internals).__setBoundaryType(B,povRefList,faces);
-    }
-  }
-
-  if (not(omega.isR3())) {
-    SurfaceMeshOfTriangles omegaMesh;
-
-    this->generateSurfacicMesh(omega,
-			       omegaMesh,
-			       dynamic_cast<Structured3DMesh&>(M));
-
-    MeshExtractor<SurfaceMeshOfTriangles> extractor(omegaMesh);
-
-    for(POVRayReferences::iterator povRef = povRefList.begin();
-	povRef!= povRefList.end(); ++povRef) {
-      const size_t meshReference = omega.reference(povRef->first);
-      SurfaceMeshOfTriangles* s = extractor(meshReference); 
-      s->computesFictitiousCells();
-      vrRefMesh[povRef->first] = s;
-    }
-  } else {
-    if (povRefList.begin() != povRefList.end()) {
-      fferr(0) << '\n';
-      fferr(0) << "The computational domain was not defined using POV-Ray references,\n";
-      fferr(0) << "but you specified the following as boundary conditions\n";
-      for(POVRayReferences::iterator povRef = povRefList.begin();
-	  povRef!= povRefList.end(); ++povRef) {
-	fferr(0) << '\t' << povRef->first << '\n';
-      }
-      std::exit(1);
-    }
-  }
-  // Now we must create the association between bc and surfMeshes
-
-  std::set<const SurfaceMesh*> treatedMeshes; // Mesh whose fictitious cells have been set
-
-  for (size_t i=0; i<problem.numberOfUnknown(); ++i) {
-    const BoundaryConditionSet& bcSet
-      = problem.boundaryConditionSet(i);
-
-    for(size_t j=0; j<bcSet.nbBoundaryCondition(); ++j) {
-      const BoundaryCondition& BC = bcSet[j];
-      const Boundary& B = BC.boundary();
-      switch(B.type()) {
-      case (Boundary::structured3DMesh): {
-	const BoundaryStructured3DMesh& bs
-	  = dynamic_cast<const BoundaryStructured3DMesh&>(B);
-	for (size_t k=0; k<6; ++k) {
-	  Structured3DMesh& SMesh = dynamic_cast<Structured3DMesh&>(M);
-	  if(bs.structMesh(k)) {
-	    bcMeshAssociation.addPDEBoundaryConditionAndMesh(i,&BC,&SMesh.surfaceMeshOfQuadrangles(k));
-	  }
-	  if (treatedMeshes.find(&SMesh.surfaceMeshOfQuadrangles(k)) == treatedMeshes.end()) {
-	    treatedMeshes.insert(&SMesh.surfaceMeshOfQuadrangles(k));
-	    SMesh.surfaceMeshOfQuadrangles(k).computesFictitiousCells();
-	  }
-	}
-	break;
-      }
-      case (Boundary::povRay): {
-	const BoundaryPOVRay& bp = dynamic_cast<const BoundaryPOVRay&>(B);
-	for(size_t k=0; k<bp.nbPOVRef(); ++k) {
-	  SurfaceMesh* refMesh = vrRefMesh[bp.POVRef(k)];
-	  bcMeshAssociation.addPDEBoundaryConditionAndMesh(i,&BC,refMesh);
-	}
-	break;
-      }
-      case (Boundary::surfaceMesh): {
-	const BoundarySurfaceMesh& bs
-	  = dynamic_cast<const BoundarySurfaceMesh&>(B);
-	bcMeshAssociation.addPDEBoundaryConditionAndMesh(i,&BC,bs.surfaceMesh());
-	if (treatedMeshes.find(&(*bs.surfaceMesh())) == treatedMeshes.end()) {
-	  treatedMeshes.insert(&(*bs.surfaceMesh()));
-	  (*bs.surfaceMesh()).computesFictitiousCells();
-	}
-	break;
-      }
-      default: {
-	fferr(0) << '\n' << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-	std::exit(1);
-      }
-      }
-    }
-  }
-
-  // Now sets the natural boundary conditions coming from a variational problem
-  if(problem.type() == Problem::variationalProblem) {
-    const VariationalProblem& VP = dynamic_cast<const VariationalProblem&>(problem);
-    for (VariationalProblem::bilinearBorderOperatorConst_iterator i = VP.beginBilinearBorderOperator();
-	 i != VP.endBilinearBorderOperator(); ++i) {
-      const Boundary& B = dynamic_cast<const Boundary&>((*(*i)).boundary());
-
-      switch(B.type()) {
-      case (Boundary::structured3DMesh): {
-	const BoundaryStructured3DMesh& bs
-	  = dynamic_cast<const BoundaryStructured3DMesh&>(B);
-	for (size_t k=0; k<6; ++k) {
-	  Structured3DMesh& SMesh = dynamic_cast<Structured3DMesh&>(M);
-	  if(bs.structMesh(k))
-	    bcMeshAssociation.bilinearBorderOperatorAdd(*i, &SMesh.surfaceMeshOfQuadrangles(k));
-	}
-	break;
-      }
-      case (Boundary::povRay): {
-	const BoundaryPOVRay& bp = dynamic_cast<const BoundaryPOVRay&>(B);
-	for(size_t k=0; k<bp.nbPOVRef(); ++k) {
-	  SurfaceMesh* refMesh = vrRefMesh[bp.POVRef(k)];
-	  bcMeshAssociation.bilinearBorderOperatorAdd(*i, refMesh);
-	}
-	break;
-      }
-      case (Boundary::surfaceMesh): {
-	const BoundarySurfaceMesh& bs
-	  = dynamic_cast<const BoundarySurfaceMesh&>(B);
-	bcMeshAssociation.bilinearBorderOperatorAdd(*i, bs.surfaceMesh());
-	break;
-      }
-      default: {
-	fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-	std::exit(1);
-      }
-      }
-    }
-
-    for (VariationalProblem::linearBorderOperatorConst_iterator i = VP.beginLinearBorderOperator();
-	 i != VP.endLinearBorderOperator(); ++i) {
-      const Boundary& B = dynamic_cast<const Boundary&>((*(*i)).boundary());
-
-      switch(B.type()) {
-      case (Boundary::structured3DMesh): {
-	const BoundaryStructured3DMesh& bs
-	  = dynamic_cast<const BoundaryStructured3DMesh&>(B);
-	for (size_t k=0; k<6; ++k) {
-	  Structured3DMesh& SMesh = dynamic_cast<Structured3DMesh&>(M);
-	  if(bs.structMesh(k))
-	    bcMeshAssociation.linearBorderOperatorAdd(*i, &SMesh.surfaceMeshOfQuadrangles(k));
-	}
-	break;
-      }
-      case (Boundary::povRay): {
-	const BoundaryPOVRay& bp = dynamic_cast<const BoundaryPOVRay&>(B);
-	for(size_t k=0; k<bp.nbPOVRef(); ++k) {
-	  SurfaceMesh* refMesh = vrRefMesh[bp.POVRef(k)];
-	  bcMeshAssociation.linearBorderOperatorAdd(*i, refMesh);
-	}
-	break;
-      }
-      case (Boundary::surfaceMesh): {
-	const BoundarySurfaceMesh& bs
-	  = dynamic_cast<const BoundarySurfaceMesh&>(B);
-	bcMeshAssociation.linearBorderOperatorAdd(*i, bs.surfaceMesh());
-	break;
-      }
-      default: {
-	fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-	std::exit(1);
-      }
-      }
-    }    
-  }
-}
-
 #warning REMOVE THIS NOW !
 void plot(const SurfaceMeshOfTriangles& s,
 	  std::set<const Cell*>& hlist,
@@ -3474,7 +3220,7 @@ void plothexa(size_t ncase,std::set<const Cell*>& cuttedHexahedra);
 
 void SurfaceMeshGenerator::Internals::
 __generateMesh(const Domain& omega,
-	       Structured3DMesh& SMesh,
+	       const Structured3DMesh& SMesh,
 	       const Object& object, const size_t& level,
 	       std::stack<ReferenceCounting<ObjectToTreat> >& objectStack)
 {
@@ -3587,7 +3333,7 @@ __generateMesh(const Domain& omega,
 
 ReferenceCounting<Vector<Triangle> >
 SurfaceMeshGenerator::Internals::
-__marchingTetrahedra(Structured3DMesh& SMesh,
+__marchingTetrahedra(const Structured3DMesh& mesh,
 		     ObjectToTreat& O,
 		     size_t nobject)
 {
@@ -3596,6 +3342,9 @@ __marchingTetrahedra(Structured3DMesh& SMesh,
   EdgePairList localTriangleListesEdges;
   VerticesList verticesListes;
   MotherCellList cellListObject;
+
+#warning VERY BAD HACK!
+  Structured3DMesh& SMesh = const_cast<Structured3DMesh&>(mesh);
 
   SMesh.createReferences(*(O.shape()));
 
@@ -3614,9 +3363,22 @@ __marchingTetrahedra(Structured3DMesh& SMesh,
 */
 void SurfaceMeshGenerator::
 generateSurfacicMesh(const Domain& omega,
-		     SurfaceMeshOfTriangles& s_mesh,
-		     Structured3DMesh& SMesh)
+		     const Mesh& M,
+		     SurfaceMeshOfTriangles& s_mesh)
 {
+  switch (M.type()) {
+  case Mesh::cartesianHexahedraMesh: {
+    break;
+  }
+  default: {
+    fferr(0) << __FILE__ << ':' << __LINE__ << ": Only cartesian structured 3d mesh are allowed\n";
+    fferr(0) << " for surface mesh generation. Others are not already supported\n";
+    std::exit(1);
+  }
+  }
+
+  const Structured3DMesh& SMesh = dynamic_cast<const Structured3DMesh&>(M);
+
   typedef std::map<TinyVector<3>, Object*> ObjectReferences;
 
   const Object& object = omega.object();
@@ -3643,6 +3405,7 @@ generateSurfacicMesh(const Domain& omega,
   //construction of s_mesh
   (*__internals).__constructionFinalMesh((*objectStack.top()),
 					 s_mesh);
+  s_mesh.setBackgroundMesh(&M);
 
 /*#warning _________________________________A ENLEVER_________
   Connectivity<Triangle> connect(s_mesh.numberOfCells());

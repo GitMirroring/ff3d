@@ -86,7 +86,8 @@ public:
   Tetrahedron(Vertex& x0,
 	      Vertex& x1,
 	      Vertex& x2,
-	      Vertex& x3);
+	      Vertex& x3,
+	      const size_t& ref = 0);
 
   ~Tetrahedron()
   {

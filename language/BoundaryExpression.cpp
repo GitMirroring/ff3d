@@ -25,9 +25,10 @@
 #include <BoundaryExpression.hpp>
 
 #include <Boundary.hpp>
-#include <BoundaryStructured3DMesh.hpp>
+
 #include <BoundaryPOVRay.hpp>
 #include <BoundarySurfaceMesh.hpp>
+#include <BoundaryReferences.hpp>
 
 ReferenceCounting<Boundary>
 BoundaryExpression::boundary()
@@ -93,26 +94,6 @@ BoundaryExpressionSurfaceMesh::
   ;
 }
 
-
-std::ostream& BoundaryExpressionStructured3DMesh::put(std::ostream& os) const
-{
-  os << "Structured3DMesh (";
-  for (size_t i=0; i<6; ++i)
-    if (__faces[i])
-      os << i << ' ';
-  os << ')';
-  return os;
-}
-
-void BoundaryExpressionStructured3DMesh::execute()
-{
-  BoundaryStructured3DMesh* b = new BoundaryStructured3DMesh();
-  for (size_t i=0;i<6; ++i)
-    (*b).structMesh(i) = __faces[i];
-  __boundary = b;
-}
-
-
 std::ostream& BoundaryExpressionPOVRay::put(std::ostream& os) const
 {
   os << (*__povrayReference);
@@ -133,3 +114,44 @@ void BoundaryExpressionPOVRay::execute()
   __boundary = b;
 }
 
+
+void BoundaryExpressionReferences::execute()
+{
+  for (BoundaryExpressionReferences::ReferencesSet::iterator i
+	 = __references.begin();
+       i != __references.end(); ++i)
+    {
+      ReferenceCounting<RealExpression> ref = *i;
+      (*ref).execute();
+    }
+
+  BoundaryReferences* b= new BoundaryReferences();
+
+  for (BoundaryExpressionReferences::ReferencesSet::iterator i
+	 = __references.begin();
+       i != __references.end(); ++i) {
+    ReferenceCounting<RealExpression> ref = *i;
+    const double value = (*ref).realValue();
+    if ((value<0) or (value != int(value))) {
+      fferr(0) << value << " is not a correct boundary reference\n";
+      fferr(0) << "Boundary references must be positive integers.\n";
+      std::exit(0);
+    }
+    b->add(static_cast<size_t>(value));
+  }
+
+  __boundary = b;
+}
+
+
+std::ostream& BoundaryExpressionReferences::put(std::ostream& os) const
+{
+  os << '(';
+  for (BoundaryExpressionReferences::ReferencesSet::const_iterator i
+	 = __references.begin();
+       i != __references.end(); ++i) {
+    os << (**i) << ',';
+  }
+  os << "\b)";
+  return os;
+}

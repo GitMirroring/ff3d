@@ -24,9 +24,12 @@ template <typename MeshType>
 ReferenceCounting<BoundaryConditionDiscretization>
 EliminatedFictitiousDomain::__discretizeBoundaryConditions()
 {
-  return new BoundaryConditionDiscretizationElimination<MeshType>(problem(),
-								  dynamic_cast<MeshType&>(mesh()),
-								  (*__degreeOfFreedomSet));
+  BoundaryConditionDiscretizationElimination<MeshType>* bcDiscretization
+    = new BoundaryConditionDiscretizationElimination<MeshType>(problem(),
+							       dynamic_cast<MeshType&>(mesh()),
+							       (*__degreeOfFreedomSet));
+  (*bcDiscretization).associatesMeshesToBoundaryConditions();
+  return bcDiscretization;
 }
 
 ReferenceCounting<BoundaryConditionDiscretization>

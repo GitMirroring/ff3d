@@ -26,12 +26,21 @@
 
 #include <TinyVector.hpp>
 #include <Connectivity.hpp>
+#include <ReferenceCounting.hpp>
+
+#include <Mesh.hpp>
+
+template <unsigned meshFamily>
+struct SurfaceLinker;
 
 template <typename MeshType>
 class ConnectivityBuilder
 {
 private:
-  typedef typename MeshType::ElementsGeometry Elements;
+  friend
+  struct SurfaceLinker<MeshType::family>;
+
+  typedef typename MeshType::ElementGeometry Elements;
   typedef typename Elements::BorderType BorderType;
 
   typedef TinyVector<BorderType::NumberOfVertices,size_t> VerticesList;
@@ -61,7 +70,8 @@ private:
 
 public:
   ConnectivityBuilder(const MeshType& m,
-		      Connectivity<Elements>& connectivity)
+		      Connectivity<Elements>& connectivity,
+		      ReferenceCounting<typename MeshType::BorderMeshType> surfaceMesh = 0)
   {
     this->setFaces();
 
@@ -119,6 +129,7 @@ public:
       }
       }
     }
+    SurfaceLinker<MeshType::family>(m, faces, surfaceMesh);
   }
 
   ~ConnectivityBuilder()
@@ -126,5 +137,55 @@ public:
     ;
   }
 };
+
+template<unsigned meshFamily>
+struct SurfaceLinker
+{
+  template <typename MeshType>
+  SurfaceLinker(const MeshType& m,
+		const typename ConnectivityBuilder<MeshType>::FaceCorrespondance& faces,
+		ReferenceCounting<typename MeshType::BorderMeshType>)
+  {
+    ;
+  } 
+};
+
+template<>
+struct SurfaceLinker<Mesh::volume>
+{
+  template <typename MeshType>
+  SurfaceLinker(const MeshType& m,
+		const typename ConnectivityBuilder<MeshType>::FaceCorrespondance& faces,
+		ReferenceCounting<typename MeshType::BorderMeshType> surfaceMesh)
+  {
+    if (surfaceMesh != 0) {
+      ffout(3) << "- Connecting surface mesh\n";
+      for (typename MeshType::BorderMeshType::iterator i(*surfaceMesh);
+	   not(i.end()); ++i) {
+	std::set<size_t> verticesSet;
+	for (size_t k=0; k<ConnectivityBuilder<MeshType>::BorderType::NumberOfVertices; ++k) {
+	  verticesSet.insert(m.vertexNumber((*i)(k)));
+	}
+	size_t k=0; 
+	typename ConnectivityBuilder<MeshType>::VerticesList vertices;
+	for (std::set<size_t>::iterator n=verticesSet.begin();
+	     n !=  verticesSet.end(); ++n) {
+	  vertices[k++]=*n;
+	}
+	typename ConnectivityBuilder<MeshType>::FaceCorrespondance
+	  ::const_iterator icell = faces.find(vertices);
+	if (icell != faces.end()) {
+	  (*i).setMother(icell->second.begin()->first);
+	} else {
+	  fferr(0) << __FILE__ << ':' << __LINE__ << ":Oops!\n"
+		   << "Surface element number " << (*surfaceMesh).cellNumber(*i)
+		   << " is not related to any cell of the mesh\n";
+	  std::exit(1);
+	}
+      }
+    }
+  }
+};
+
 
 #endif // CONNECTIVITY_BUILDER_HPP

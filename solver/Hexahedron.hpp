@@ -87,7 +87,8 @@ public:
 	     Vertex& x4,
 	     Vertex& x5,
 	     Vertex& x6,
-	     Vertex& x7);
+	     Vertex& x7,
+	     const size_t& ref = 0);
 
   ~Hexahedron()
   {

@@ -29,8 +29,6 @@ class SurfaceMesh;
 class SurfaceMeshOfTriangles;
 class SurfaceMeshOfQuadrangles;
 
-class BoundaryConditionSurfaceMeshAssociation;
-
 #include <Reference.hpp>
 #include <TinyVector.hpp>
 
@@ -46,14 +44,9 @@ private:
   ReferenceCounting<Internals> __internals;
 
 public:
-
-  void generatesAllSufaceMeshes(const Problem& problem,
-				BoundaryConditionSurfaceMeshAssociation& bcMeshAssociation,
-				Mesh& M);
-
   void generateSurfacicMesh(const Domain& Omega,
-			    SurfaceMeshOfTriangles& s_mesh,
-			    Structured3DMesh& Mesh);
+			    const Mesh& M,
+			    SurfaceMeshOfTriangles& s_mesh);
 
   SurfaceMeshGenerator();
 

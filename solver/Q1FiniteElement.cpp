@@ -21,8 +21,8 @@
 
 Q1FiniteElement* StaticBase<Q1FiniteElement>::__pInstance;
 
-const real_t 
-Q1FiniteElement::W(const size_t i, const TinyVector<3>& X) const
+real_t
+Q1FiniteElement::W(const size_t& i, const TinyVector<3>& X) const
 {
   const real_t& x = X[0];
   const real_t& y = X[1];
@@ -61,14 +61,8 @@ Q1FiniteElement::W(const size_t i, const TinyVector<3>& X) const
   }
 }
 
-const real_t
-Q1FiniteElement::__W(const size_t i, const size_t j)
-{
-  return W(i,QuadratureFormulaQ1Hexahedra3D::instance()[j]);
-}
-
-const real_t
-Q1FiniteElement::dxW(const size_t i, const TinyVector<3>& X) const
+real_t
+Q1FiniteElement::dxW(const size_t& i, const TinyVector<3>& X) const
 {
   const real_t& y = X[1];
   const real_t& z = X[2];
@@ -106,8 +100,8 @@ Q1FiniteElement::dxW(const size_t i, const TinyVector<3>& X) const
   }
 }
 
-const real_t
-Q1FiniteElement::dyW(const size_t i, const TinyVector<3>& X) const
+real_t
+Q1FiniteElement::dyW(const size_t& i, const TinyVector<3>& X) const
 {
   const real_t& x = X[0];
   const real_t& z = X[2];
@@ -145,8 +139,8 @@ Q1FiniteElement::dyW(const size_t i, const TinyVector<3>& X) const
   }
 }
 
-const real_t 
-Q1FiniteElement::dzW(const size_t i, const TinyVector<3>& X) const
+real_t 
+Q1FiniteElement::dzW(const size_t& i, const TinyVector<3>& X) const
 {
   const real_t& x = X[0];
   const real_t& y = X[1];
@@ -183,34 +177,3 @@ Q1FiniteElement::dzW(const size_t i, const TinyVector<3>& X) const
   }
   }
 }
-
-const real_t
-Q1FiniteElement::__dxW(const size_t i, const size_t j)
-{
-  return dxW(i,QuadratureFormulaQ1Hexahedra3D::instance()[j]);
-}
-
-const real_t
-Q1FiniteElement::__dyW(const size_t i, const size_t j)
-{
-  return dyW(i,QuadratureFormulaQ1Hexahedra3D::instance()[j]);
-}
-
-const real_t
-Q1FiniteElement::__dzW(const size_t i, const size_t j)
-{
-  return dzW(i,QuadratureFormulaQ1Hexahedra3D::instance()[j]);
-}
-
-Q1FiniteElement::Q1FiniteElement()
-{
-  for (size_t i=0; i<8; ++i) {
-    for(size_t j=0; j<8; ++j) {
-      __w(i,j)   =   __W(i,j);
-      __dxw(i,j) = __dxW(i,j);
-      __dyw(i,j) = __dyW(i,j);
-      __dzw(i,j) = __dzW(i,j);
-    }
-  }
-}
-

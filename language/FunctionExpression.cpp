@@ -29,6 +29,7 @@
 #include <Mesh.hpp>
 #include <Structured3DMesh.hpp>
 #include <MeshOfHexahedra.hpp>
+#include <MeshOfTetrahedra.hpp>
 
 #include <Structured3DVector.hpp>
 
@@ -114,14 +115,14 @@ const real_t FunctionExpressionFEM::__evaluate(const real_t x,
 					       const real_t y,
 					       const real_t z) const
 {
-  MeshType& M = static_cast<MeshType&>(*(*__mesh).mesh());
+  const MeshType& M = static_cast<const MeshType&>(*(*__mesh).mesh());
   typename MeshType::const_iterator i = M.find(x,y,z);
 
   if (i.end()) { // outside of the mesh!
     return 0;
   }
 
-  typedef typename MeshType::ElementsGeometry CellType;
+  typedef typename MeshType::ElementGeometry CellType;
   typedef typename FiniteElementTraits<CellType>::Transformation TransformationType;
   typedef typename FiniteElementTraits<CellType>::Type FEMType;
 
@@ -131,6 +132,9 @@ const real_t FunctionExpressionFEM::__evaluate(const real_t x,
   if (not(T.invertT(x,y,z,Xhat))) {
     return 0;
   }
+
+  TinyVector<3, real_t> X;
+  T.value(Xhat, X);
 
   TinyVector<CellType::NumberOfVertices, real_t> wiValues;
   TinyVector<CellType::NumberOfVertices, real_t> fiValues;
@@ -160,6 +164,10 @@ const real_t FunctionExpressionFEM::value(const real_t x,
     return __evaluate<MeshOfHexahedra>(x,y,z);
     break;
   } 
+  case Mesh::tetrahedraMesh: {
+    return __evaluate<MeshOfTetrahedra>(x,y,z);
+    break;
+  } 
   default: {
     fferr(0) << __FILE__ << ':' << __LINE__
 	     << ": not implemented\n";
@@ -186,7 +194,7 @@ __dx(const double& x,
     return 0;
   }
 
-  typedef typename MeshType::ElementsGeometry CellType;
+  typedef typename MeshType::ElementGeometry CellType;
   typedef typename FiniteElementTraits<CellType>::Transformation TransformationType;
   typedef typename FiniteElementTraits<CellType>::Type FEMType;
 
@@ -272,7 +280,7 @@ __dx<Structured3DMesh>(const double& x,
     return 0;
   }
 
-  typedef Structured3DMesh::ElementsGeometry CellType;
+  typedef Structured3DMesh::ElementGeometry CellType;
   typedef FiniteElementTraits<CellType>::Transformation TransformationType;
   typedef FiniteElementTraits<CellType>::Type FEMType;
 

@@ -33,6 +33,7 @@
 #include <Vertex.hpp>
 
 #include <Hexahedron.hpp>
+#include <Tetrahedron.hpp>
 #include <Triangle.hpp>
 
 /**
@@ -63,6 +64,12 @@ private:
    * 
    */
   ReferenceCounting<Vector<Hexahedron> > __hexahedra;
+
+  /**
+   * List of tetrahedra.
+   * 
+   */
+  ReferenceCounting<Vector<Tetrahedron> > __tetrahedra;
 
   /**
    * List of triangles.
@@ -150,6 +157,12 @@ private:
    * 
    */
   void __readHexahedra();
+
+  /**
+   * Read list of tetrahedra
+   * 
+   */
+  void __readTetrahedra();
 
   /**
    * Read list of triangles

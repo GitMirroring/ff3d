@@ -34,113 +34,120 @@
   Determines the number of needed elementary matrices for a given
   PDE System at construction
 */
-ElementaryMatrixSet<TinyMatrix<8,8> >::
-ElementaryMatrixSet(const Problem& problem)
-  : __divMuGrad(false),
-    __massOperator(false),
-    __secondOrderOperator(false),
-    __firstOrderOperator(false),
-    __secondOrderOperatorList(false),
-    __firstOrderUdxVList(false),
-    __firstOrderDxUVList(false)
-{
 
-  switch (problem.type()) {
-  case Problem::pdeProblem: {
-    const PDESystem& pdeSystem = dynamic_cast<const PDESystem&>(problem);
-
-    for (size_t i=0; i<pdeSystem.numberOfEquations(); ++i) {
-      const PDE& pde = pdeSystem[i].pde();
-      for (size_t j=0; j<pdeSystem.numberOfEquations(); ++j) {
-	const PDEOperatorSum& pdeOpSum = *(pde[j]);
-	for (size_t k=0; k<pdeOpSum.nbOperators(); ++k) {
-	  switch ((*pdeOpSum[k]).type()) {
-	  case PDEOperator::firstorderop: {
-	    __firstOrderOperator = true;
-	    for (size_t m=0; m<3; ++m)
-	      __firstOrderDxUVList[m] = true;
-	    break;
-	  }
-	  case PDEOperator::divmugrad: {
-	    __divMuGrad = true;
-	    break;
-	  }
-	  case PDEOperator::secondorderop: {
-	    __secondOrderOperator = true;
-
-	    SecondOrderOperator& so
-	      = dynamic_cast<SecondOrderOperator&>(*pdeOpSum[k]);
-
-	    for (size_t m=0; m<3; ++m)
-	      for (size_t n=0; n<3; ++n) {
-		if (so.isSet(m,n))
-		  __secondOrderOperatorList(m,n) = true;
-	      }
-	    break;
-	  }
-	  case PDEOperator::massop: {
-	    __massOperator = true;
-	    break;
-	  }
-	  default: {
-	    fferr(2) << '\n' << __FILE__ << ':' << __LINE__
-		     << ':' << "Not implemented\n";
-	    std::exit(1);
-	  }
-	  }
-	}
-      }
-    }
-    break;
-  }
-  case Problem::variationalProblem: {
-    const VariationalProblem& P
-      = dynamic_cast<const VariationalProblem&>(problem);
-    for (VariationalProblem::bilinearOperatorConst_iterator
-	   i = P.beginBilinearOperator();
-	 i != P.endBilinearOperator(); ++i) {
-      switch ((*(*i)).type()) {
-      case VariationalBilinearOperator::muGradUGradV: {
-	__divMuGrad = true;
-	break;
-      }
-      case VariationalBilinearOperator::alphaDxUDxV: {
-	__secondOrderOperator = true;
-	const VariationalAlphaDxUDxVOperator& I
-	  = static_cast<const VariationalAlphaDxUDxVOperator&>(*(*i));
-	__secondOrderOperatorList(I.i(), I.j()) = true;
-	break;
-      }
-      case VariationalBilinearOperator::nuUdxV: {
-	__firstOrderOperator = true;
-	const VariationalNuUdxVOperator& I
-	  = static_cast<const VariationalNuUdxVOperator&>(*(*i));
-	__firstOrderUdxVList[I.number()] = true;
-	break;
-      }
-      case VariationalBilinearOperator::nuDxUV: {
-	__firstOrderOperator = true;
-	const VariationalNuDxUVOperator& I
-	  = static_cast<const VariationalNuDxUVOperator&>(*(*i));
-	__firstOrderDxUVList[I.number()] = true;
-	break;
-      }
-      case VariationalBilinearOperator::alphaUV: {
-	__massOperator = true;
-	break;
-      }
-      default: {
-	fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-	std::exit(1);
-      }
-      }
-    }
-    break;
-  }
-  default: {
-    fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-    std::exit(1);
-  }
-  }
+#define EMS(ElementaryMatrixType)					  \
+ElementaryMatrixSet<ElementaryMatrixType>::				  \
+ElementaryMatrixSet(const Problem& problem)				  \
+  : __divMuGrad(false),							  \
+    __massOperator(false),						  \
+    __secondOrderOperator(false),					  \
+    __firstOrderOperator(false),					  \
+    __secondOrderOperatorList(false),					  \
+    __firstOrderUdxVList(false),					  \
+    __firstOrderDxUVList(false)						  \
+{									  \
+									  \
+  switch (problem.type()) {						  \
+  case Problem::pdeProblem: {						  \
+    const PDESystem& pdeSystem = dynamic_cast<const PDESystem&>(problem); \
+									  \
+    for (size_t i=0; i<pdeSystem.numberOfEquations(); ++i) {		  \
+      const PDE& pde = pdeSystem[i].pde();				  \
+      for (size_t j=0; j<pdeSystem.numberOfEquations(); ++j) {		  \
+	const PDEOperatorSum& pdeOpSum = *(pde[j]);			  \
+	for (size_t k=0; k<pdeOpSum.nbOperators(); ++k) {		  \
+	  switch ((*pdeOpSum[k]).type()) {				  \
+	  case PDEOperator::firstorderop: {				  \
+	    __firstOrderOperator = true;				  \
+	    for (size_t m=0; m<3; ++m)					  \
+	      __firstOrderDxUVList[m] = true;				  \
+	    break;							  \
+	  }								  \
+	  case PDEOperator::divmugrad: {				  \
+	    __divMuGrad = true;						  \
+	    break;							  \
+	  }								  \
+	  case PDEOperator::secondorderop: {				  \
+	    __secondOrderOperator = true;				  \
+									  \
+	    SecondOrderOperator& so					  \
+	      = dynamic_cast<SecondOrderOperator&>(*pdeOpSum[k]);	  \
+									  \
+	    for (size_t m=0; m<3; ++m)					  \
+	      for (size_t n=0; n<3; ++n) {				  \
+		if (so.isSet(m,n))					  \
+		  __secondOrderOperatorList(m,n) = true;		  \
+	      }								  \
+	    break;							  \
+	  }								  \
+	  case PDEOperator::massop: {					  \
+	    __massOperator = true;					  \
+	    break;							  \
+	  }								  \
+	  default: {							  \
+	    fferr(2) << '\n' << __FILE__ << ':' << __LINE__		  \
+		     << ':' << "Not implemented\n";			  \
+	    std::exit(1);						  \
+	  }								  \
+	  }								  \
+	}								  \
+      }									  \
+    }									  \
+    break;								  \
+  }									  \
+  case Problem::variationalProblem: {					  \
+    const VariationalProblem& P						  \
+      = dynamic_cast<const VariationalProblem&>(problem);		  \
+    for (VariationalProblem::bilinearOperatorConst_iterator		  \
+	   i = P.beginBilinearOperator();				  \
+	 i != P.endBilinearOperator(); ++i) {				  \
+      switch ((*(*i)).type()) {						  \
+      case VariationalBilinearOperator::muGradUGradV: {			  \
+	__divMuGrad = true;						  \
+	break;								  \
+      }									  \
+      case VariationalBilinearOperator::alphaDxUDxV: {			  \
+	__secondOrderOperator = true;					  \
+	const VariationalAlphaDxUDxVOperator& I				  \
+	  = static_cast<const VariationalAlphaDxUDxVOperator&>(*(*i));	  \
+	__secondOrderOperatorList(I.i(), I.j()) = true;			  \
+	break;								  \
+      }									  \
+      case VariationalBilinearOperator::nuUdxV: {			  \
+	__firstOrderOperator = true;					  \
+	const VariationalNuUdxVOperator& I				  \
+	  = static_cast<const VariationalNuUdxVOperator&>(*(*i));	  \
+	__firstOrderUdxVList[I.number()] = true;			  \
+	break;								  \
+      }									  \
+      case VariationalBilinearOperator::nuDxUV: {			  \
+	__firstOrderOperator = true;					  \
+	const VariationalNuDxUVOperator& I				  \
+	  = static_cast<const VariationalNuDxUVOperator&>(*(*i));	  \
+	__firstOrderDxUVList[I.number()] = true;			  \
+	break;								  \
+      }									  \
+      case VariationalBilinearOperator::alphaUV: {			  \
+	__massOperator = true;						  \
+	break;								  \
+      }									  \
+      default: {							  \
+	fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n"; \
+	std::exit(1);							  \
+      }									  \
+      }									  \
+    }									  \
+    break;								  \
+  }									  \
+  default: {								  \
+    fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";	  \
+    std::exit(1);							  \
+  }									  \
+  }									  \
 }
 
+typedef TinyMatrix<8,8> TinyMatrix88;
+EMS(TinyMatrix88);
+
+typedef TinyMatrix<4,4> TinyMatrix44;
+EMS(TinyMatrix44);

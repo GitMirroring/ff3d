@@ -43,7 +43,9 @@ class SurfaceMeshOfTriangles
   : public SurfaceMesh
 {
 public:
-  typedef Triangle ElementsGeometry;
+  typedef Triangle ElementGeometry;
+
+  typedef struct {} BorderMeshType; /**< BorderMeshType is not defined  */
 
   typedef Mesh::T_iterator<SurfaceMeshOfTriangles, Triangle> iterator;
   typedef Mesh::T_iterator<const SurfaceMeshOfTriangles, const Triangle> const_iterator;
@@ -52,7 +54,7 @@ private:
   ReferenceCounting<Vector<Triangle> > __cells;	/**< The set of cells */
 
 public:
-  void computesFictitiousCells()
+  void computesFictitiousCells() const
   {
     this->__computesFictitiousCells<Triangle>(*__cells);
   }

@@ -17,14 +17,15 @@
 
 //  $Id$
 
-#ifndef _BOUNDARY_EXPRESSION_HPP_
-#define _BOUNDARY_EXPRESSION_HPP_
+#ifndef BOUNDARY_EXPRESSION_HPP
+#define BOUNDARY_EXPRESSION_HPP
 
 #include <Expression.hpp>
 
 #include <Vector3Expression.hpp>
 #include <Variable.hpp>
 
+#include <set>
 
 /*!
   \class BoundaryExpression
@@ -41,9 +42,9 @@ class BoundaryExpression
 public:
   enum BoundaryType {
     undefined,
-    structured3DMesh,
     surfaceMesh,
     povray,
+    references,
     variable
   };
 
@@ -66,38 +67,6 @@ public:
   BoundaryExpression(const BoundaryExpression::BoundaryType& t);
 
   virtual ~BoundaryExpression();
-};
-
-class BoundaryExpressionStructured3DMesh
-  : public BoundaryExpression
-{
-private:
-  bool __faces[6];
-
-  std::ostream& put(std::ostream& os) const;
-
-public:
-  void execute();
-
-  BoundaryExpressionStructured3DMesh()
-    : BoundaryExpression(BoundaryExpression::structured3DMesh)
-  {
-    for (size_t i=0; i<6; ++i)
-      __faces[i] = true;
-  }
-
-  BoundaryExpressionStructured3DMesh(int faceNumber)
-    : BoundaryExpression(BoundaryExpression::structured3DMesh)
-  {
-    for (size_t i=0; i<6; ++i)
-      __faces[i] = false;
-    __faces[faceNumber] = true;
-  }
-
-  ~BoundaryExpressionStructured3DMesh()
-  {
-    ;
-  }
 };
 
 /*!
@@ -163,5 +132,50 @@ public:
   }
 };
 
-#endif // _BOUNDARY_EXPRESSION_HPP_
+/*!
+  \class BoundaryExpressionReferences
+
+  This class defines the class of Referenced Boundary expressions.
+
+  \author Stephane Del Pino
+ */
+class BoundaryExpressionReferences
+  : public BoundaryExpression
+{
+public:
+  typedef std::set<ReferenceCounting<RealExpression> > ReferencesSet;
+
+private:
+  ReferencesSet __references;
+
+  std::ostream& put(std::ostream& os) const;
+
+public:
+  void execute();
+
+  void add(ReferenceCounting<RealExpression> reference)
+  {
+    __references.insert(reference);
+  }
+
+  BoundaryExpressionReferences()
+    : BoundaryExpression(BoundaryExpression::references)
+  {
+    ;
+  }
+
+  BoundaryExpressionReferences(BoundaryExpressionReferences& r)
+    : BoundaryExpression(r),
+      __references(r.__references)
+  {
+    ;
+  }
+
+  ~BoundaryExpressionReferences()
+  {
+    ;
+  }
+};
+
+#endif // BOUNDARY_EXPRESSION_HPP
 

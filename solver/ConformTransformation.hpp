@@ -30,6 +30,8 @@
 #include <Hexahedron.hpp>
 #include <CartesianHexahedron.hpp>
 
+#include <Tetrahedron.hpp>
+
 #include <Triangle.hpp>
 #include <Quadrangle.hpp>
 
@@ -127,16 +129,23 @@ public:
   bool invertT(const real_t& x, const real_t& y, const real_t& z,
 	       TinyVector<3, real_t>& Xhat) const;
 
+  //! Computes Xhat, the point which transformed is X
+  inline bool invertT(const TinyVector<3, real_t>& X,
+		      TinyVector<3, real_t>& Xhat) const
+  {
+    return invertT(X[0],X[1],X[2], Xhat);
+  }
+
   /*!  Computes the integrale of the function f on an element using
     the reference element
   */
-  const real_t integrate(const UserFunction& f) const;
+  real_t integrate(const UserFunction& f) const;
 
-  const size_t numberOfQuadratureVertices() const;
+  size_t numberOfQuadratureVertices() const;
 
-  const TinyVector<3, real_t> quadratureVertex(const int i) const;
+  TinyVector<3, real_t> quadratureVertex(const size_t& i) const;
 
-  const real_t quadratureWeight(const int i) const;
+  real_t quadratureWeight(const size_t& i) const;
 
   ConformTransformationQ1Hexahedra(const Hexahedron& H)
     : __H(H),
@@ -209,7 +218,7 @@ public:
     : __T(T)
   {
     const TinyVector<8, TinyVector<3, real_t> >& IntegrationVertices
-      = QuadratureFormulaQ1Hexahedra3D::instance().vertices();
+      = QuadratureFormulaQ1Hexahedron::instance().vertices();
 
     __jacobian = 0;
 
@@ -346,13 +355,13 @@ public:
   /*!  Computes the integrale of the function f on an element using
     the reference element
   */
-  const real_t integrate(const UserFunction& f) const;
+  real_t integrate(const UserFunction& f) const;
 
-  const size_t numberOfQuadratureVertices() const;
+  size_t numberOfQuadratureVertices() const;
 
-  const TinyVector<3, real_t> quadratureVertex(const int i) const;
+  TinyVector<3, real_t> quadratureVertex(const size_t& i) const;
 
-  const real_t quadratureWeight(const int i) const;
+  real_t quadratureWeight(const size_t& i) const;
 
   ConformTransformationQ1StructuredHexahedra(const CartesianHexahedron& H)
     : __CH(H),
@@ -440,6 +449,123 @@ public:
 
 };
 
+class ConformTransformationP1Tetrahedron
+{
+public:
+  friend class ConformTransformationP1TetrahedronJacobian;
+
+private:
+  const Tetrahedron& __T;
+
+  const TinyVector<3, real_t> __b;
+  TinyMatrix<3,3, real_t> __A;
+  TinyMatrix<3,3, real_t> __A_1;
+
+public:
+  //! computes the value at X (X is inside the reference element).
+  inline void value(const TinyVector<3, real_t>& X,
+		    TinyVector<3, real_t>& result) const
+  {
+    result = __A*X;
+    result += __b;
+  }
+
+  //! computes the value at (x,y,z) ((x,y,z) is inside the reference element).
+  inline void value(const real_t& x, const real_t& y, const real_t& z,
+		    TinyVector<3, real_t>& result) const
+  {
+    TinyVector<3,real_t> X;
+    X[0] = x; X[1] = y; X[2] = z;
+    value(X, result);
+  }
+
+  //! Computes Xhat, the point which transformed is X
+  inline bool invertT(const TinyVector<3, real_t>& X,
+		      TinyVector<3, real_t>& Xhat) const
+  {
+    Xhat = __A_1*(X-__b);
+    return true;
+  }
+
+  //! Computes Xhat, the point which transformed is (x,y,z)
+  inline bool invertT(const real_t& x, const real_t& y, const real_t& z,
+		      TinyVector<3, real_t>& Xhat) const
+  {
+    TinyVector<3,real_t> X;
+    X[0] = x; X[1] = y; X[2] = z;
+    return invertT(X, Xhat);
+  }
+
+  /*!  Computes the integrale of the function f on an element using
+    the reference element
+  */
+  real_t integrate(const UserFunction& f) const;
+
+  size_t numberOfQuadratureVertices() const;
+
+  TinyVector<3, real_t> quadratureVertex(const size_t& i) const;
+
+  real_t quadratureWeight(const size_t& i) const;
+
+  ConformTransformationP1Tetrahedron(const Tetrahedron& T)
+    : __T(T),
+      __b(T(0))
+  {
+    for (size_t j=0; j<3; ++j) {
+      for (size_t i=0; i<3; ++i) {
+	__A(i,j) = T(j+1)[i]-T(0)[i];
+      }
+    }
+
+    __A_1 = __A.invert();
+  }
+};
+
+
+class ConformTransformationP1TetrahedronJacobian
+{
+public:
+  typedef ConformTransformationP1Tetrahedron AssociatedTransformation;
+
+private:
+  ConformTransformationP1Tetrahedron& __T;
+
+  TinyMatrix<3,3>& __invJacobian;
+
+  real_t __det;
+public:
+
+  /*! return the invert of the transposed of the jacobian of the
+    transformation.
+  */
+  const TinyMatrix<3,3,real_t>& invJacobian() const
+  {
+    return __invJacobian;
+  }
+
+  //! Returns the value of the invert of the jacobian.
+  const real_t& invJacobian(const size_t i, const size_t j) const
+  {
+    return __invJacobian(i,j);
+  }
+
+  //! returns the jacobian of the transformation
+  const real_t& jacobianDet() const
+  {
+    return __det;
+  }
+
+  ConformTransformationP1TetrahedronJacobian(ConformTransformationP1Tetrahedron& T)
+    : __T(T),
+      __invJacobian(T.__A_1),
+      __det(0)
+  {
+    __det = det(T.__A);
+  }
+
+};
+
+
 class ConformTransformationP1Triangle
 {
 public:
@@ -489,13 +615,13 @@ public:
   /*!  Computes the integrale of the function f on an element using
     the reference element
   */
-  const real_t integrate(const UserFunction& f) const;
+  real_t integrate(const UserFunction& f) const;
 
-  const size_t numberOfQuadratureVertices() const;
+  size_t numberOfQuadratureVertices() const;
 
-  const TinyVector<3, real_t> quadratureVertex(const int i) const;
+  TinyVector<3, real_t> quadratureVertex(const size_t& i) const;
 
-  const real_t quadratureWeight(const int i) const;
+  real_t quadratureWeight(const size_t& i) const;
 
   ConformTransformationP1Triangle(const Triangle& T)
     : __T(T),
@@ -628,13 +754,13 @@ public:
   /*!  Computes the integrale of the function f on an element using
     the reference element
   */
-  const real_t integrate(const UserFunction& f) const;
+  real_t integrate(const UserFunction& f) const;
 
-  const size_t numberOfQuadratureVertices() const;
+  size_t numberOfQuadratureVertices() const;
 
-  const TinyVector<3, real_t> quadratureVertex(const int i) const;
+  TinyVector<3, real_t> quadratureVertex(const size_t& i) const;
 
-  const real_t quadratureWeight(const int i) const;
+  real_t quadratureWeight(const size_t& i) const;
 
   ConformTransformationQ1Quadrangle(const Quadrangle& Q)
     : __Q(Q),

@@ -55,7 +55,7 @@ struct MeshSimplifier::Internals
 template <typename MeshType>
 void MeshSimplifier::__proceed(const MeshType& givenMesh)
 {
-  typedef typename MeshType::ElementsGeometry ElementType;
+  typedef typename MeshType::ElementGeometry ElementType;
 
   ReferenceCounting<VerticesSet> vertices
     = new VerticesSet(givenMesh.numberOfVertices());
