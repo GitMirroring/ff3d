@@ -20,9 +20,7 @@
 #ifndef _LABELED_ENUM_HPP_
 #define _LABELED_ENUM_HPP_
 
-#include <ext/hash_map>
 #include <StringEquality.hpp>
-
 #include <IdentifierSet.hpp>
 
 template <typename __EnumType>

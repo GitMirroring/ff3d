@@ -37,9 +37,7 @@
 #include <EnumParameter.hpp>
 
 #include <IdentifierSet.hpp>
-
 #include <string>
-#include <ext/hash_map>
 
 class ParametrizableObject
 {

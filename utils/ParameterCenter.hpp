@@ -33,9 +33,6 @@
 
 #include <ParameterCenter.hpp>
 
-#include <ext/hash_map>
-#include <ext/hash_set>
-
 class ParameterCenter
   : public StaticBase<ParameterCenter>
 {
@@ -80,7 +77,7 @@ public:
   void reset();
 
   template <typename t>
-  void ParameterCenter::set(const char * address, const t& d)
+  void set(const char * address, const t& d)
   {
     ReferenceCounting<Parameter> p = getParameter(address);
     (*p).set(d);
