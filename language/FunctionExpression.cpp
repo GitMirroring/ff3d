@@ -109,7 +109,7 @@ const real_t FunctionExpressionFEM::__evaluate(const real_t x,
 					       const real_t z)
 {
   MeshType& M = static_cast<MeshType&>(*(*__mesh).mesh());
-  typename MeshType::iterator i = M.find(x,y,z);
+  typename MeshType::const_iterator i = M.find(x,y,z);
 
   if (i == 0) { // outside of the mesh!
     return 0;
@@ -174,7 +174,7 @@ __dx(const double& x,
 {
   MeshType& M = static_cast<MeshType&>(*(*__mesh).mesh());
 
-  typename MeshType::iterator i = M.find(x,y,z);
+  typename MeshType::const_iterator i = M.find(x,y,z);
 
   if (i == 0) { // outside of the mesh!
     return 0;
