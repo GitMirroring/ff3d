@@ -1012,7 +1012,7 @@ void FunctionExpressionRead::execute()
 		       ErrorHandler::normal);
   }
 
-  switch ((*__fileDescriptor).type()) {
+  switch ((*__fileDescriptor).format()) {
   case FileDescriptor::dataExplorer: {
     const Mesh& M = (*(*__mesh).mesh());
 
