@@ -17,7 +17,6 @@
 
 //  $Id$
 
-
 #ifndef FEM_DISCRETIZATION_HPP
 #define FEM_DISCRETIZATION_HPP
 
@@ -40,36 +39,16 @@
 
 #include <ElementaryMatrixSet.hpp>
 
-#include <Discretization.hpp>
+#include <BaseFEMDiscretization.hpp>
 
 #include <Mesh.hpp>
 #include <Structured3DMesh.hpp>
-
-#include <DiscretizedOperators.hpp>
-#include <DegreeOfFreedomSet.hpp>
-
-#include <FiniteElementTraits.hpp>
-
-#include <PDE.hpp>
-#include <PDEProblem.hpp>
-#include <MassOperator.hpp>
-#include <FirstOrderOperator.hpp>
-#include <DivMuGrad.hpp>
-#include <SecondOrderOperator.hpp>
 
 #include <Timer.hpp>
 #include <Q1FiniteElement.hpp>
 
 #include <DoubleHashedMatrix.hpp>
 #include <UnAssembledMatrix.hpp>
-
-#include <VariationalProblem.hpp>
-
-#include <VariationalOperatorFV.hpp>
-#include <VariationalOperatorFdxGV.hpp>
-#include <VariationalOperatorFgradGgradV.hpp>
-
-#include <ConformTransformation.hpp>
 
 #warning Should not use language classes here
 #include <FunctionExpression.hpp>
@@ -78,9 +57,9 @@
 
 template <typename GivenMeshType>
 class FEMDiscretization
-  : public Discretization
+  : public BaseFEMDiscretization<GivenMeshType>
 {
-public:
+private:
   /// The type of mesh used for discretization
   typedef GivenMeshType MeshType;
 
@@ -104,128 +83,6 @@ public:
 
   /// Associated jacobian
   typedef typename FiniteElement::JacobianTransformation   JacobianTransformation;
-
-private:
-  /// Mesh used to perform discretization
-  MeshType& __mesh;
-
-  /// Set of elementary matrices
-  mutable ElementaryMatrixSet <ElementaryMatrixType> __eSet;
-
-  /// Operators that are discretized
-  mutable DiscretizedOperators<ElementaryMatrixType> __discretizedOperators;
-
-  /// Set of degrees of freedom
-  const DegreeOfFreedomSet& __degreeOfFreedomSet;
-
-  /** 
-   * Generates elementary vector
-   * 
-   * @param eVector the generated elementary vector
-   * @param J the jacobian of the transformation
-   * @param f the function to discretize
-   */
-  void
-  generatesElementaryVector(ElementaryVectorType& eVector,
-			    const JacobianTransformation& J,
-			    const ElementaryVectorType& f) const
-  {
-    FiniteElementType::instance().integrateWj(eVector,J,f);
-  }
-
-  /** 
-   * Generates elementary matrices set for a given element
-   * 
-   * @param eSet the set of elementary matrices
-   * @param J the jacobian of the transformation
-   */
-  void
-  generatesElementaryMatrix(ElementaryMatrixSet<ElementaryMatrixType>& eSet,
-			    const JacobianTransformation& J) const
-  {
-    if (eSet.isMassOperator()) {
-      generatesElementaryMatrix(PDEOperator::massop,
-				J, eSet.massOperator());
-    }
-    if (eSet.isFirstOrderOperator()) {
-      for (size_t i=0; i<3; ++i) {
-	if (eSet.isFirstOrderUdxV(i)) {
-	  generatesElementaryMatrix(PDEOperator::firstorderopTransposed,
-				    J,eSet.firstOrderOperatorUdxV(i),i);
-	}
-	if (eSet.isFirstOrderDxUV(i)) {
-	  generatesElementaryMatrix(PDEOperator::firstorderop, J,
-				    eSet.firstOrderOperatorDxUV(i),i);
-	}
-      }
-    }
-    if (eSet.isSecondOrderOperator()) {
-      for (size_t i=0; i<3; ++i)
-	for (size_t j=0; j<3; ++j) {
-	  if (eSet.isSecondOrderOperator(i,j)) {
-	    generatesElementaryMatrix(PDEOperator::secondorderop, J,
-				      eSet.secondOrderOperator(i,j),i,j);
-	  }
-	}
-    }
-    if (eSet.isDivMuGrad()) {
-      generatesElementaryMatrix(PDEOperator::divmugrad, J, eSet.divMuGrad());
-    }
-  }
-
-  /** 
-   * Generates an elementary matrix for a given operator in an
-   * element. The row and column number can be specified when operator
-   * is not scalar: \f$ \partial x_i(w_l)\partial x_j(w_k)\f$ for instance.
-   * 
-   * @param operatorType type of the operator
-   * @param J jacobian of the transformation
-   * @param matelem generated elementary matrix
-   * @param i row number
-   * @param j column number
-   */
-  void
-  generatesElementaryMatrix(const PDEOperator::Type operatorType,
-			    const JacobianTransformation& J,
-			    ElementaryMatrixType& matelem,
-			    const size_t i = 0, const size_t j = 0) const
-  {
-    matelem = 0;
-    switch(operatorType) {
-    case PDEOperator::firstorderop: {
-      FiniteElementType::instance().integrateDWjWi(matelem,i,J);
-      matelem *= J.jacobianDet();
-      break;
-    }
-    case PDEOperator::firstorderopTransposed: {
-      FiniteElementType::instance().integrateWjDWi(matelem,i,J);
-      matelem *= J.jacobianDet();
-      break;
-    }
-    case PDEOperator::divmugrad: {
-      FiniteElementType::instance().integrateDWjDWi(matelem,0,0,J);
-      FiniteElementType::instance().integrateDWjDWi(matelem,1,1,J);
-      FiniteElementType::instance().integrateDWjDWi(matelem,2,2,J);
-      matelem *= J.jacobianDet();
-      break;
-    }
-    case PDEOperator::secondorderop: {
-      FiniteElementType::instance().integrateDWjDWi(matelem,i,j,J);
-      matelem *= J.jacobianDet();
-      break;
-    }
-    case PDEOperator::massop: {
-      FiniteElementType::instance().integrateWjWi(matelem,J);
-      matelem *= J.jacobianDet();
-      break;
-    }
-    default: {
-      fferr(2) << '\n' << __FILE__ << ':' << __LINE__
-	       << ':' << "Not implemented\n";
-      std::exit(1);
-    }
-    }
-  }
 
 public:
   /** 
@@ -457,27 +314,6 @@ public:
     }
   }
 
-  /** 
-   * Access function to the discretization mesh
-   * 
-   * @return the mesh
-   */
-  Mesh& mesh()
-  {
-    return (__mesh);
-  }
-
-  /** 
-   * Read only access to the discretization mesh
-   * 
-   * @return the mesh
-   */
-  const Mesh& mesh() const
-  {
-    return (__mesh);
-  }
-
-
 public:
 
   /** 
@@ -495,11 +331,7 @@ public:
 		    BaseMatrix& a,
 		    BaseVector& bb,
 		    const DegreeOfFreedomSet& dof)
-    : Discretization(Discretization::FEM,p,a,bb),
-      __mesh(m),
-      __eSet(problem()),
-      __discretizedOperators(__eSet,problem()),
-      __degreeOfFreedomSet(dof)
+    : BaseFEMDiscretization<MeshType>(p, m, a, bb, dof)
   {
     ;
   }
@@ -508,7 +340,7 @@ public:
    * Virtual destructor
    * 
    */
-  virtual ~FEMDiscretization()
+  ~FEMDiscretization()
   {
     ;
   }
@@ -522,7 +354,7 @@ public:
  */
 template <>
 class FEMDiscretization<Structured3DMesh>
-  : public Discretization
+  : public BaseFEMDiscretization<Structured3DMesh>
 {
 public:
   /// The type of mesh used for discretization
@@ -548,128 +380,6 @@ public:
 
   /// Associated jacobian
   typedef FiniteElement::JacobianTransformation   JacobianTransformation;
-
-private:
-  /// Mesh used to perform discretization
-  MeshType& __mesh;
-
-  /// Set of elementary matrices
-  mutable ElementaryMatrixSet <ElementaryMatrixType> __eSet;
-
-  /// Operators that are discretized
-  mutable DiscretizedOperators<ElementaryMatrixType> __discretizedOperators;
-
-  /// Set of degrees of freedom
-  const DegreeOfFreedomSet& __degreeOfFreedomSet;
-
-  /** 
-   * Generates elementary vector
-   * 
-   * @param eVector the generated elementary vector
-   * @param J the jacobian of the transformation
-   * @param f the function to discretize
-   */
-  void
-  generatesElementaryVector(ElementaryVectorType& eVector,
-			    const JacobianTransformation& J,
-			    const ElementaryVectorType& f) const
-  {
-    FiniteElementType::instance().integrateWj(eVector,J,f);
-  }
-
-  /** 
-   * Generates elementary matrices set for a given element
-   * 
-   * @param eSet the set of elementary matrices
-   * @param J the jacobian of the transformation
-   */
-  void
-  generatesElementaryMatrix(ElementaryMatrixSet<TinyMatrix<8,8> >& eSet,
-			    const JacobianTransformation& J) const
-  {
-    if (eSet.isMassOperator()) {
-      generatesElementaryMatrix(PDEOperator::massop,
-				J, eSet.massOperator());
-    }
-    if (eSet.isFirstOrderOperator()) {
-      for (size_t i=0; i<3; ++i) {
-	if (eSet.isFirstOrderUdxV(i)) {
-	  generatesElementaryMatrix(PDEOperator::firstorderopTransposed,
-				    J,eSet.firstOrderOperatorUdxV(i),i);
-	}
-	if (eSet.isFirstOrderDxUV(i)) {
-	  generatesElementaryMatrix(PDEOperator::firstorderop, J,
-				    eSet.firstOrderOperatorDxUV(i),i);
-	}
-      }
-    }
-    if (eSet.isSecondOrderOperator()) {
-      for (size_t i=0; i<3; ++i)
-	for (size_t j=0; j<3; ++j) {
-	  if (eSet.isSecondOrderOperator(i,j)) {
-	    generatesElementaryMatrix(PDEOperator::secondorderop, J,
-				      eSet.secondOrderOperator(i,j),i,j);
-	  }
-	}
-    }
-    if (eSet.isDivMuGrad()) {
-      generatesElementaryMatrix(PDEOperator::divmugrad, J, eSet.divMuGrad());
-    }
-  }
-
-  /** 
-   * Generates an elementary matrix for a given operator in an
-   * element. The row and column number can be specified when operator
-   * is not scalar: \f$ \partial x_i(w_l)\partial x_j(w_k)\f$ for instance.
-   * 
-   * @param operatorType type of the operator
-   * @param J jacobian of the transformation
-   * @param matelem generated elementary matrix
-   * @param i row number
-   * @param j column number
-   */
-  void
-  generatesElementaryMatrix(const PDEOperator::Type operatorType,
-			    const JacobianTransformation& J,
-			    ElementaryMatrixType& matelem,
-			    const size_t i = 0, const size_t j = 0) const
-  {
-    matelem = 0;
-    switch(operatorType) {
-    case PDEOperator::firstorderop: {
-      FiniteElementType::instance().integrateDWjWi(matelem,i,J);
-      matelem *= J.jacobianDet();
-      break;
-    }
-    case PDEOperator::firstorderopTransposed: {
-      FiniteElementType::instance().integrateWjDWi(matelem,i,J);
-      matelem *= J.jacobianDet();
-      break;
-    }
-    case PDEOperator::divmugrad: {
-      FiniteElementType::instance().integrateDWjDWi(matelem,0,0,J);
-      FiniteElementType::instance().integrateDWjDWi(matelem,1,1,J);
-      FiniteElementType::instance().integrateDWjDWi(matelem,2,2,J);
-      matelem *= J.jacobianDet();
-      break;
-    }
-    case PDEOperator::secondorderop: {
-      FiniteElementType::instance().integrateDWjDWi(matelem,i,j,J);
-      matelem *= J.jacobianDet();
-      break;
-    }
-    case PDEOperator::massop: {
-      FiniteElementType::instance().integrateWjWi(matelem,J);
-      matelem *= J.jacobianDet();
-      break;
-    }
-    default: {
-      fferr(2) << '\n' << __FILE__ << ':' << __LINE__
-	       << ':' << "Not implemented\n";
-      std::exit(1);
-    }
-    }
-  }
 
 public:
   /** 
@@ -1150,27 +860,6 @@ public:
       }
   }
 
-  /** 
-   * Access function to the discretization mesh
-   * 
-   * @return the mesh
-   */
-  Mesh& mesh()
-  {
-    return (__mesh);
-  }
-
-  /** 
-   * Read only access to the discretization mesh
-   * 
-   * @return the mesh
-   */
-  const Mesh& mesh() const
-  {
-    return (__mesh);
-  }
-
-
 public:
 
   /** 
@@ -1188,20 +877,16 @@ public:
 		    BaseMatrix& a,
 		    BaseVector& bb,
 		    const DegreeOfFreedomSet& dof)
-    : Discretization(Discretization::FEM,p,a,bb),
-      __mesh(m),
-      __eSet(problem()),
-      __discretizedOperators(__eSet,problem()),
-      __degreeOfFreedomSet(dof)
+    : BaseFEMDiscretization<Structured3DMesh>(p, m, a, bb, dof)
   {
     ;
   }
 
   /** 
-   * Virtual destructor
+   * destructor
    * 
    */
-  virtual ~FEMDiscretization()
+  ~FEMDiscretization()
   {
     ;
   }
