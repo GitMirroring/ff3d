@@ -21,10 +21,18 @@
 #define MESHREADER_HPP
 
 #include <MeshGenerator.hpp>
-#include <string>
 
 #include <ReferenceCounting.hpp>
+#include <Vector.hpp>
 
+#include <VerticesSet.hpp>
+
+#include <Vertex.hpp>
+#include <Hexahedron.hpp>
+#include <Tetrahedron.hpp>
+#include <Triangle.hpp>
+
+#include <string>
 #include <cstdio>
 
 /**
@@ -43,17 +51,43 @@ protected:
   FILE * __ifh;                 /**< File handle of open file */
   std::string __fileName;	/**< The file name if appropriate */
 
+  /**
+   * List of vertices.
+   * 
+   */
+  ReferenceCounting<VerticesSet> __vertices;
+
+  /**
+   * List of hexahedra.
+   * 
+   */
+  ReferenceCounting<Vector<Hexahedron> > __hexahedra;
+
+  /**
+   * List of quadrilaterals
+   * 
+   */
+  ReferenceCounting<Vector<Quadrangle> > __quadrilaterals;
+
+  /**
+   * List of tetrahedra.
+   * 
+   */
+  ReferenceCounting<Vector<Tetrahedron> > __tetrahedra;
+
+  /**
+   * List of triangles.
+   * 
+   */
+  ReferenceCounting<Vector<Triangle> > __triangles;
+
   /** 
    * Copy constructor is forbidden
    * 
    * @param M 
    */
-  MeshReader(const MeshReader& M)
-  {
-    ;
-  }
+  MeshReader(const MeshReader& M);
 
-public:
   /** 
    * Tries to read next real
    * 
@@ -88,6 +122,14 @@ public:
     return i;
   }
 
+  /** 
+   * This function is called when lists are filled to build __mesh
+   * 
+   */
+  virtual void __createMesh();
+
+public:
+
   class Error
   { 
   private:
@@ -119,7 +161,7 @@ public:
    * Destructor
    * 
    */
-  ~MeshReader();
+  virtual ~MeshReader();
 };
 
 #endif // MESHREADER_HPP

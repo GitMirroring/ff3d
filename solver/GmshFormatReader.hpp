@@ -105,36 +105,6 @@ private:
   void __proceedData();
 
   /**
-   * List of vertices.
-   * 
-   */
-  ReferenceCounting<VerticesSet> __vertices;
-
-  /**
-   * List of hexahedra.
-   * 
-   */
-  ReferenceCounting<Vector<Hexahedron> > __hexahedra;
-
-  /**
-   * List of quadrilaterals
-   * 
-   */
-  ReferenceCounting<Vector<Quadrangle> > __quadrilaterals;
-
-  /**
-   * List of tetrahedra.
-   * 
-   */
-  ReferenceCounting<Vector<Tetrahedron> > __tetrahedra;
-
-  /**
-   * List of triangles.
-   * 
-   */
-  ReferenceCounting<Vector<Triangle> > __triangles;
-
-  /**
    * List of allowed keyword in mesh file
    * 
    */
@@ -175,20 +145,6 @@ private:
   GmshFormatReader::Keyword __nextKeyword();
 
   /** 
-   * Checks if a number is a valid vertex number
-   * 
-   * @param i a vertex number
-   */
-  inline void __checkVertex(const size_t& i);
-
-  /** 
-   * Gets a vertex number
-   * 
-   * @return next integer
-   */
-  inline size_t __getVertexNumber();
-
-  /** 
    * get list of vertices
    * 
    */
@@ -201,31 +157,7 @@ private:
   void __readVertices();
 
   /**
-   * Read list of hexahedra
-   * 
-   */
-  void __readHexahedra();
-
-  /**
-   * Read list of quadrilaterals
-   * 
-   */
-  void __readQuadrilaterals();
-
-  /**
-   * Read list of tetrahedra
-   * 
-   */
-  void __readTetrahedra();
-
-  /**
-   * Read list of triangles
-   * 
-   */
-  void __readTriangles();
-
-  /**
-   * Read list of vertices
+   * Read all elements
    * 
    */
   void __readElements();

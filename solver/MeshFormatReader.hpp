@@ -21,21 +21,8 @@
 #define MESH_FORMAT_READER_HPP
 
 #include <MeshReader.hpp>
-#include <string>
-
-#include <ReferenceCounting.hpp>
-
-#include <VerticesSet.hpp>
-
-#include <Vector.hpp>
-#include <Vertex.hpp>
-
-#include <Hexahedron.hpp>
-#include <Tetrahedron.hpp>
-#include <Triangle.hpp>
 
 #include <set>
-
 #include <cstdio>
 
 /**
@@ -52,36 +39,6 @@ class MeshFormatReader
 {
 private:
   struct VertexError {};
-
-  /**
-   * List of vertices.
-   * 
-   */
-  ReferenceCounting<VerticesSet> __vertices;
-
-  /**
-   * List of hexahedra.
-   * 
-   */
-  ReferenceCounting<Vector<Hexahedron> > __hexahedra;
-
-  /**
-   * List of quadrilaterals
-   * 
-   */
-  ReferenceCounting<Vector<Quadrangle> > __quadrilaterals;
-
-  /**
-   * List of tetrahedra.
-   * 
-   */
-  ReferenceCounting<Vector<Tetrahedron> > __tetrahedra;
-
-  /**
-   * List of triangles.
-   * 
-   */
-  ReferenceCounting<Vector<Triangle> > __triangles;
 
   /**
    * List of allowed keyword in mesh file

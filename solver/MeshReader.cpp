@@ -19,21 +19,76 @@
 
 #include <MeshReader.hpp>
 
+#include <SurfaceMeshOfTriangles.hpp>
+#include <SurfaceMeshOfQuadrangles.hpp>
+
+#include <MeshOfHexahedra.hpp>
+#include <MeshOfTetrahedra.hpp>
+
 MeshReader::MeshReader(const std::string & s)
   : MeshGenerator(),
     __ifh(NULL),
-    __fileName(s)
+    __fileName(s),
+    __vertices(0),
+    __hexahedra(0),
+    __quadrilaterals(0),
+    __tetrahedra(0),
+    __triangles(0)
 {
   __ifh = fopen(__fileName.c_str(),"r");
   if (__ifh == NULL) {
     throw MeshReader::Error("cannot open file '"+__fileName+"'"); 
   }
-#warning "Bad design; something must be virtual in this class"
 }
 
 MeshReader::~MeshReader() 
 {
   if (__ifh != NULL) {
     fclose(__ifh);
+  }
+}
+
+void
+MeshReader::__createMesh()
+{
+  if (__hexahedra != 0) {
+    MeshOfHexahedra* m
+      = new MeshOfHexahedra(__vertices,
+			    __hexahedra,
+			    new SurfaceMeshOfQuadrangles(__vertices,
+							 __quadrilaterals));
+    __mesh = m;
+    ffout(3) << "- Number of Hexahedra: " << (*__hexahedra).size() << '\n';
+    return;
+  }
+
+
+  if (__tetrahedra != 0) {
+    MeshOfTetrahedra* m
+      = new MeshOfTetrahedra(__vertices,
+			     __tetrahedra,
+			     new SurfaceMeshOfTriangles(__vertices,
+							__triangles));
+    __mesh = m;
+    ffout(3) << "- Number of Tetrahedra: " << (*__tetrahedra).size() << '\n';
+    return;
+  }
+
+  if (__triangles != 0) {
+    SurfaceMeshOfTriangles* m
+      = new SurfaceMeshOfTriangles(__vertices,
+				   __triangles);
+    __mesh = m;
+    ffout(3) << "- Number of Triangles: " << (*__triangles).size() << '\n';
+    return;
+  }
+
+  if (__quadrilaterals != 0) {
+    SurfaceMeshOfQuadrangles* m
+      = new SurfaceMeshOfQuadrangles(__vertices,
+				     __quadrilaterals);
+    __mesh = m;
+    ffout(3) << "- Number of Quadrilaterals: " << (*__quadrilaterals).size() << '\n';
+    return;
   }
 }

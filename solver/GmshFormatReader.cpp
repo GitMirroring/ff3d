@@ -102,10 +102,7 @@ GmshFormatReader::__proceedData()
 	ffout(3) << " [IGNORED]";
       } else {
 	switch (i) {
-	case 0: { // edges
-	  fferr(0) << __FILE__ << ':' << __LINE__ << ": EDGES Not implemented\n";
-	  break;
-	}
+	  // Supported entities
 	case 1: { // triangles
 	  __triangles = new Vector<Triangle>(elementNumber[i]);
 	  break;
@@ -113,6 +110,22 @@ GmshFormatReader::__proceedData()
 	case 3: { // tetrahedra
 	  __tetrahedra = new Vector<Tetrahedron>(elementNumber[i]);
 	  break;
+	}
+	  // Unsupported entities
+	case  0: // edge
+	case  2: // quadrangle
+	case  4: // hexaredron
+	case  5: // prism
+	case  6: // pyramid
+	case  7: // second order edge
+	case  8: // second order triangle
+	case  9: // second order quadrangle
+	case 10: // second order tetrahedron
+	case 11: // second order hexahedron
+	case 12: // second order prism
+	case 13: // second order pyramid
+	case 14:{// point
+	  break; 
 	}
 	default: {
 	  fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
@@ -155,9 +168,7 @@ GmshFormatReader::__proceedData()
   for (size_t i=0; i<__elementType.size(); ++i) {
     std::vector<int>& elementVertices = __elementVertices[i];
     switch (__elementType[i]) {
-    case 0: { // edges
-      break;
-    }
+      // Supported entities
     case 1: { // triangles
       int& triangleNumber = elementNumber[1];
 
@@ -173,38 +184,42 @@ GmshFormatReader::__proceedData()
     case 3: { // tetrahedra
       int& tetrahedronNumber = elementNumber[3];
 
-      const size_t a = __verticesCorrepondance[elementVertices[0]];
-      const size_t b = __verticesCorrepondance[elementVertices[1]];
-      const size_t c = __verticesCorrepondance[elementVertices[2]];
-      const size_t d = __verticesCorrepondance[elementVertices[3]];
+      const int a = __verticesCorrepondance[elementVertices[0]];
+      const int b = __verticesCorrepondance[elementVertices[1]];
+      const int c = __verticesCorrepondance[elementVertices[2]];
+      const int d = __verticesCorrepondance[elementVertices[3]];
+      if ((a<0) or (b<0) or (c<0) or (d<0)) {
+	fferr(0) << "error reading element " << i
+		 << ": bad vertices definition\n";
+	std::exit(1);
+      }
       (*__tetrahedra)[tetrahedronNumber]
 	= Tetrahedron(vertices[a], vertices[b], vertices[c], vertices[d],
 		      __references[i]);
       tetrahedronNumber++; // one more triangle
       break;
     }
+      // Unsupported entities
+    case  0: // edge
+    case  2: // quadrangle
+    case  4: // hexaredron
+    case  5: // prism
+    case  6: // pyramid
+    case  7: // second order edge
+    case  8: // second order triangle
+    case  9: // second order quadrangle
+    case 10: // second order tetrahedron
+    case 11: // second order hexahedron
+    case 12: // second order prism
+    case 13: // second order pyramid
+    case 14:{// point
+      break; 
+    }
     default: {
       fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
       std::exit(1);
     }
     }
-  }
-  if (__tetrahedra != 0) {
-    MeshOfTetrahedra* m
-      = new MeshOfTetrahedra(__vertices,
-			     __tetrahedra,
-			     new SurfaceMeshOfTriangles(__vertices,
-							__triangles));
-    __mesh = m;
-    return;
-  }
-
-  if (__triangles != 0) {
-    SurfaceMeshOfTriangles* m
-      = new SurfaceMeshOfTriangles(__vertices,
-				   __triangles);
-    __mesh = m;
-    return;
   }
 }
 
@@ -241,8 +256,7 @@ GmshFormatReader::__nextKeyword()
 }
 
 GmshFormatReader::GmshFormatReader(const std::string & s)
-  : MeshReader(s),
-    __vertices(0)
+  : MeshReader(s)
 {
   __keywordList["$NOD"]    = NOD;
   __keywordList["$ENDNOD"] = ENDNOD;
@@ -250,24 +264,24 @@ GmshFormatReader::GmshFormatReader(const std::string & s)
   __keywordList["$ENDELM"] = ENDELM;
 
   __numberOfPrimitiveNodes.resize(16);
-  __numberOfPrimitiveNodes[ 0] =  2; // line
+  __numberOfPrimitiveNodes[ 0] =  2; // edge
   __numberOfPrimitiveNodes[ 1] =  3; // triangle
   __numberOfPrimitiveNodes[ 2] =  4; // quadrangle
   __numberOfPrimitiveNodes[ 3] =  4; // Tetrahedron
   __numberOfPrimitiveNodes[ 4] =  8; // Hexaredron
   __numberOfPrimitiveNodes[ 5] =  6; // Prism
   __numberOfPrimitiveNodes[ 6] =  5; // Pyramid
-  __numberOfPrimitiveNodes[ 7] =  3; // second order line
+  __numberOfPrimitiveNodes[ 7] =  3; // second order edge
   __numberOfPrimitiveNodes[ 8] =  6; // second order triangle
   __numberOfPrimitiveNodes[ 9] =  9; // second order quadrangle
   __numberOfPrimitiveNodes[10] = 10; // second order tetrahedron
   __numberOfPrimitiveNodes[11] = 27; // second order hexahedron
   __numberOfPrimitiveNodes[12] = 18; // second order prism
   __numberOfPrimitiveNodes[13] = 14; // second order pyramid
-  __numberOfPrimitiveNodes[14] =  1; // point
+  __numberOfPrimitiveNodes[14] =  1; // point                    
 
   __primitivesNames[0]     = "edges";
-  __supportedPrimitives[0] = true;
+  __supportedPrimitives[0] = false;
   __primitivesNames[1]     = "triangles";
   __supportedPrimitives[1] = true;
   __primitivesNames[2]     = "quadrangles";
@@ -336,9 +350,6 @@ GmshFormatReader::GmshFormatReader(const std::string & s)
 
   this->__proceedData();
 
-  // End of reading 
-  fclose(__ifh);
-  __ifh = NULL;
-
+  this->__createMesh();
 }
 

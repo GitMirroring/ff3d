@@ -19,12 +19,6 @@
 
 #include <MeshFormatReader.hpp>
 
-#include <SurfaceMeshOfTriangles.hpp>
-#include <SurfaceMeshOfQuadrangles.hpp>
-
-#include <MeshOfHexahedra.hpp>
-#include <MeshOfTetrahedra.hpp>
-
 #include <Stringify.hpp>
 
 #include <set>
@@ -410,48 +404,5 @@ MeshFormatReader::MeshFormatReader(const std::string & s)
 
   this->__readElements();
 
-  // End of reading 
-  fclose(__ifh);
-  __ifh = NULL;
-
-  if (__hexahedra != 0) {
-    MeshOfHexahedra* m
-      = new MeshOfHexahedra(__vertices,
-			    __hexahedra,
-			    new SurfaceMeshOfQuadrangles(__vertices,
-							 __quadrilaterals));
-    __mesh = m;
-    ffout(3) << "- Number of Hexahedra: " << (*__hexahedra).size() << '\n';
-    return;
-  }
-
-
-  if (__tetrahedra != 0) {
-    MeshOfTetrahedra* m
-      = new MeshOfTetrahedra(__vertices,
-			     __tetrahedra,
-			     new SurfaceMeshOfTriangles(__vertices,
-							__triangles));
-    __mesh = m;
-    ffout(3) << "- Number of Tetrahedra: " << (*__tetrahedra).size() << '\n';
-    return;
-  }
-
-  if (__triangles != 0) {
-    SurfaceMeshOfTriangles* m
-      = new SurfaceMeshOfTriangles(__vertices,
-				   __triangles);
-    __mesh = m;
-    ffout(3) << "- Number of Triangles: " << (*__triangles).size() << '\n';
-    return;
-  }
-
-  if (__quadrilaterals != 0) {
-    SurfaceMeshOfQuadrangles* m
-      = new SurfaceMeshOfQuadrangles(__vertices,
-				     __quadrilaterals);
-    __mesh = m;
-    ffout(3) << "- Number of Quadrilaterals: " << (*__quadrilaterals).size() << '\n';
-    return;
-  }
+  this->__createMesh();
 }
