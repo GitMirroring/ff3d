@@ -24,43 +24,124 @@
 
 #include <SurfaceMeshOfTriangles.hpp>
 
+#include <map>
+#include <set>
+#include <list>
+
+struct MeshSimplifier::Internals
+{
+ 
+  struct ltv
+  {
+    bool operator() (const Edge::Pair& e1, const Edge::Pair& e2) const
+    {
+      if (e1.first == e2.first) {
+	return (e1.second < e2.second);
+      } else {
+	return (e1.first < e2.first);
+      }
+    }
+  };
+
+  struct eq
+  {
+    bool operator() (const Edge::Pair& e1, const Edge::Pair& e2) const
+    {
+      return ((e1.first == e2.first) and (e1.second == e2.second));
+    }
+  };  
+};
+
 template <typename MeshType>
-void MeshSimplifier::__proceed(const MeshType& m)
+void MeshSimplifier::__proceed(const MeshType& givenMesh)
 {
   typedef typename MeshType::ElementsGeometry ElementType;
 
-  Connectivity<ElementType> connectivity(m.numberOfCells());
+  ReferenceCounting<VerticesSet> vertices
+    = new VerticesSet(givenMesh.numberOfVertices());
+  for (size_t i=0; i<givenMesh.numberOfVertices(); ++i) {
+    (*vertices)[i] = givenMesh.vertex(i);
+  }
 
-  Vector<size_t> references(m.numberOfCells());
-  references = 0;
+  typedef std::set<ElementType*> IntermediateCells;
+  IntermediateCells intermediateCells;
 
-  std::set<size_t> toRemove;	 /**< This element is to remove */
+  for (size_t i=0; i<givenMesh.numberOfCells(); ++i) {
+    const ElementType& C = givenMesh.cell(i);
+    intermediateCells.insert(new Triangle((*vertices)[givenMesh.vertexNumber(C(0))],
+					  (*vertices)[givenMesh.vertexNumber(C(1))],
+					  (*vertices)[givenMesh.vertexNumber(C(2))]));
+  }
 
-  ConnectivityBuilder<MeshType> connectivityBuilder(m, connectivity);
-  for (size_t i=0; i<m.numberOfCells(); ++i) {
-    for (size_t j=0; j<ElementType::NumberOfNeighbours; ++j) {
-      if (m.cell(i).volume() < 0.2* (*connectivity(i)[j]).volume()) {
-	references[i] = 1;
-	toRemove.insert(i);
-      }
+  /// This defines associations of edges to elements
+  typedef std::map<Edge::Pair, std::list<ElementType*>, MeshSimplifier::Internals::ltv > EdgeElements;
+  EdgeElements edgeElements;
+
+  /// This defines associations of vertices to edges
+  typedef std::map<size_t, std::set<Edge::Pair> > VertexEdges;
+  VertexEdges vertexEdges;
+
+  for (typename IntermediateCells::iterator i = intermediateCells.begin();
+       i != intermediateCells.end(); ++i) {
+    for (size_t j=0; j<ElementType::NumberOfEdges; ++j) {
+      Edge e = (*(*i)).edge(j);
+      (edgeElements[e]).push_back(*i);
     }
   }
 
-  ReferenceCounting<VerticesSet> vertices
-    = new VerticesSet(m.numberOfVertices());
-  for (size_t i=0; i<m.numberOfVertices(); ++i) {
-    (*vertices)[i] = m.vertex(i);
+  for(typename EdgeElements::iterator i = edgeElements.begin();
+      i != edgeElements.end(); ++i) {
+    vertexEdges[(*vertices).number(*((*i).first).first) ].insert((*i).first);
+    vertexEdges[(*vertices).number(*((*i).first).second)].insert((*i).first);
+  }
+
+  const size_t numberOfEdges = edgeElements.size();
+
+  typedef std::map<real_t, Edge::Pair> EdgeSizes;
+  EdgeSizes edgeSizes;
+
+  real_t maxSize = 0.;
+  for(typename EdgeElements::iterator i = edgeElements.begin();
+      i != edgeElements.end(); ++i) {
+    const Edge::Pair& e = (*i).first;
+    const real_t norm = Norm(e.first->Vector3()-e.second->Vector3());
+    edgeSizes[norm] = (*i).first;
+    maxSize = std::max(norm, maxSize);
+  }
+
+
+  // Edge collapsing
+  for (typename EdgeSizes::iterator i = edgeSizes.begin();
+       (*i).first < 0.25*maxSize; ++i) {
+    TinyVector<ElementType::NumberOfVertices, const Vertex*> newVertices;
+
+    const Vertex* v0 = ((*i).second).first;
+    const Vertex* v1 = ((*i).second).second;
+
+    for (size_t n=0; n<ElementType::NumberOfVertices; ++n) {
+      // WRITE COLLAPSING ELEMENTS HERE.
+    }
+
+    size_t v0Number = (*vertices).number(*v0);
+    
+    for(typename std::list<ElementType*>::iterator
+	  j = edgeElements[(*i).second].begin();
+	j != edgeElements[(*i).second].end(); ++j) {
+      intermediateCells.erase(*j);
+    }
   }
 
   ReferenceCounting<Vector<ElementType> > cells
-    = new Vector<ElementType>(m.numberOfCells());
+    = new Vector<ElementType>(intermediateCells.size());
 
-  for (size_t i=0; i<m.numberOfCells(); ++i) {
-    const ElementType& C = m.cell(i);
-    (*cells)(i) = Triangle((*vertices)[m.vertexNumber(C(0))],
-			   (*vertices)[m.vertexNumber(C(1))],
-			   (*vertices)[m.vertexNumber(C(2))],
-			   references[i]);
+  size_t n=0;
+  for (typename IntermediateCells::iterator i = intermediateCells.begin();
+       i != intermediateCells.end(); ++i) {
+    const ElementType& C = (*(*i));
+    (*cells)(n) = Triangle((*vertices)[(*vertices).number(C(0))],
+                           (*vertices)[(*vertices).number(C(1))],
+                           (*vertices)[(*vertices).number(C(2))]);
+    n++;
   }
 
   __mesh = new MeshType(vertices, cells);
