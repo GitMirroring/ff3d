@@ -17,8 +17,8 @@
 
 //  $Id$
 
-#ifndef PROBLEM_H
-#define PROBLEM_H
+#ifndef PROBLEM_HPP
+#define PROBLEM_HPP
 
 #include <ReferenceCounting.hpp>
 #include <Domain.hpp>
@@ -32,7 +32,7 @@ class BoundaryConditionSet;
  * @author Stephane Del Pino
  * @date   Thu May 30 12:17:49 2002
  * 
- * @brief  describe a problem
+ * @brief  describes a problem
  * 
  * 
  */
@@ -78,10 +78,9 @@ public:
    * 
    * @return __omega 
    */
-  const Domain& domain() const
+  ConstReferenceCounting<Domain> domain() const
   {
-    assert (__omega != 0);
-    return *__omega;
+    return __omega;
   }
 
   /** 
@@ -110,7 +109,6 @@ public:
    */
   virtual const BoundaryConditionSet& boundaryConditionSet(const size_t& i) const = 0;
 
-
   /** 
    * Constructor
    * 
@@ -128,7 +126,7 @@ public:
   /** 
    * Copy constructor
    * 
-   * @param P 
+   * @param P the copied problem
    */
   Problem(const Problem& P)
     : __omega(P.__omega),
@@ -147,5 +145,5 @@ public:
   }
 };
 
-#endif
+#endif // PROBLEM_HPP
 

@@ -3010,7 +3010,7 @@ generatesAllSufaceMeshes(const Problem& problem,
 {
   Internals::VRRefMesh vrRefMesh;
 
-  const Domain& omega = problem.domain();
+  const Domain& omega = (*problem.domain());
 
   POVRayReferences povRefList;
 

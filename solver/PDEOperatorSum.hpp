@@ -50,7 +50,7 @@ public:
   ReferenceCounting<PDEOperatorSum> operator* (ConstReferenceCounting<UserFunction> u) const
   {
     PDEOperatorSum* newPDEOperatorSum = new PDEOperatorSum();
-    newPDEOperatorSum->__operators.resize(__operators.size());
+    newPDEOperatorSum->__operators.reserve(__operators.size());
 
     for (std::vector<ReferenceCounting<PDEOperator> >::const_iterator i = __operators.begin();
 	 i != __operators.end(); ++i) {

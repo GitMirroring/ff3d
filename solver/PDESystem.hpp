@@ -17,8 +17,8 @@
 
 //  $Id$
 
-#ifndef PDESYSTEM_HPP
-#define PDESYSTEM_HPP
+#ifndef PDE_SYSTEM_HPP
+#define PDE_SYSTEM_HPP
 
 #include <vector>
 
@@ -67,7 +67,7 @@ public:
 
   ReferenceCounting<Problem> operator * (ConstReferenceCounting<UserFunction> u) const
   {
-    PDESystem* newPDESystem = new PDESystem(this->numberOfEquations());
+    PDESystem* newPDESystem = new PDESystem(*this);
 
     for (size_t i=0; i<this->numberOfEquations(); ++i) {
       (*newPDESystem).__pdeProblems[i] = (*__pdeProblems[i]) * u;
@@ -110,6 +110,18 @@ public:
     __pdeProblems.reserve(dimension);
   }
 
+  /** 
+   * Copy constructor
+   * 
+   * @param p a given problem
+   * 
+   */
+  PDESystem(const PDESystem& p)
+    : Problem(p),
+      __pdeProblems(p.__pdeProblems)
+  {
+  }
+
   //! destructor
   ~PDESystem ()
   {
@@ -117,5 +129,5 @@ public:
   }
 };
 
-#endif // PDESYSTEM_HPP
+#endif // PDE_SYSTEM_HPP
 

@@ -119,10 +119,8 @@ void PenalizedFictitousDomain::__discretize()
 void PenalizedFictitousDomain::Discretize (ConstReferenceCounting<Problem> givenProblem)
 {
   ffout(2) << "Adding Characteristic function of the domain to PDEs ... " << std::flush;
-  ConstReferenceCounting<UserFunction> u = new ConstUserFunction(1.);
-  
-//   __problem = (*givenProblem) * u;
-  __problem = givenProblem;
+  ConstReferenceCounting<UserFunction> u = new OneDomainUserFunction((*givenProblem).domain());
+  __problem = (*givenProblem) * u;
   ffout(2) << "done\n";
 
   switch (mesh().type()) {
