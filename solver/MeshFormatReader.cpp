@@ -44,10 +44,9 @@ MeshFormatReader::Keyword MeshFormatReader::__nextKeyword()
   MeshFormatReader::Keyword kw;
 
   __skipComments();
-  char * pKeyword = NULL;
-  int retval = fscanf(__ifh,"%as",&pKeyword);
+  char pKeyword[256];
+  int retval = fscanf(__ifh,"%255s",pKeyword);
   const std::string aKeyword = pKeyword;
-  free(pKeyword);
 
   if (retval < 0)  {
     kw.second = EndOfFile;
