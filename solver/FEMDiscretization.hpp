@@ -968,7 +968,7 @@ public:
 	    JacobianTransformation J(T0);
 
 	    ElementaryMatrixType edxUV = 0;
-	    generatesElementaryMatrix(PDEOperator::firstorderopTransposed,
+	    generatesElementaryMatrix(PDEOperator::firstorderop,
 				      J, edxUV, fv.number());
 
 	    for(MeshType::const_iterator icell=__mesh.begin();
