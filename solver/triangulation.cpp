@@ -26,6 +26,14 @@ inline FLT sqr(const FLT &x) { return x * x; }
 //#include "utils.hpp"
 #endif /* STANDALONE */
 
+#include <cstdlib>
+
+int myrand(const int width) {
+    return (int)(static_cast<double>(width)*rand()/(RAND_MAX+1.0));
+}
+
+#include <map>
+#include <set>
 /************************************************************/
 /******************** Fonctions locales *********************/
 /************************************************************/
@@ -40,26 +48,10 @@ inline double SDet(const Vertex & V1, const Vertex & V2, const Vertex & V3) {
 //   return Vertex((tr[1]-tr[0]) ^ (tr[2]-tr[0]))[2];
 // }
 
- inline bool checkInter(const Vertex &P1, const Vertex &P2, const Vertex &Q1, const Vertex &Q2) { 
-  // retourne true si P1P2 inter Q1Q2 != vide
-  assert(!(P1 == P2 || P1 == Q1 || P1 == Q2 || P2 == Q1 || P2 == Q2 || Q1 == Q2));
-
-//   const double 
-//     s1 = SDet(P1,P2,Q1)*SDet(P1,P2,Q2),
-//     s2 = SDet(Q1,Q2,P1)*SDet(Q1,Q2,P2);
-//   if (s1 == 0 || s2 == 0) ffout(4) << "warning s=0\n";
-//   return (s1 <= 0 && s2 <= 0);
-
-    const double eps = 1e-15;
-    if (std::abs(SDet(P1,P2,Q1)) < eps ||
-	std::abs(SDet(P1,P2,Q2)) < eps ||
-	std::abs(SDet(Q1,Q2,P1)) < eps ||
-	std::abs(SDet(Q1,Q2,P2)) < eps) {
-	//ffout(0) << " !!!!! NO !!!!!!!" << std::endl;
-	return false;
-    }
-    
-  return (SDet(P1,P2,Q1)*SDet(P1,P2,Q2) < 0) && (SDet(Q1,Q2,P1)*SDet(Q1,Q2,P2) < 0); // version optimisée
+inline bool checkInter(const Vertex &P1, const Vertex &P2, const Vertex &Q1, const Vertex &Q2) {
+    // retourne true si P1P2 inter Q1Q2 != vide
+    assert(!(P1 == P2 || P1 == Q1 || P1 == Q2 || P2 == Q1 || P2 == Q2 || Q1 == Q2));
+    return (SDet(P1,P2,Q1)*SDet(P1,P2,Q2) < 0) && (SDet(Q1,Q2,P1)*SDet(Q1,Q2,P2) < 0); // version optimisée
 }
 
 inline double Angle(const Vertex &V1, const Vertex &V2, const Vertex &V3) { // cos de l'angle * ||V2-V1|| (V1 point pivot)
@@ -143,65 +135,77 @@ bool Triangulation::isInCircle(const Vertex & position, const Triangle & tri) co
 
 #endif /* ALTERNATE_INCIRCLE */
 
-void Triangulation::permutation(TriangleIndex num_tri1, const unsigned k) {
-  // realise la permutation d'une arête commune a deux triangles.
-  // TriangleIndex = pointeur du triangle.
-  // k = numero du triangle voisin.
-  // S = numero du sommet
-  // V = numero des triangles voisins.
-  
-  //   	     S1						S1			
-  //         *						*			
-  //   V2   * *  V1			  V2   ***	V1	
-  //       *   *				  * * *			
-  //      *  T1 *				 *  *  *		
-  //   S2*********S4	     S2 * T1*T2 *S4		
-  //      *  T2 *		   		 *  *  *		
-  //       *   *		   		  * * *			
-  //   V3   * *  V4			  V3   ***	V4	
-  //         *						*
-  //   		 S3			    	    S3			
+void Triangulation::permutation(TriangleIndex num_tri1, const unsigned k1) {
+    // realise la permutation d'une arête commune a deux triangles.
+    // TriangleIndex = pointeur du triangle.
+    // k1 = numero du triangle voisin.
+    // S = numero du sommet
+    // V = numero des triangles voisins.
 
-  // => modification de V1 qui deivient T2 et V3 qui devient T1 
+    //   	     S1						S1
+    //         *						*
+    //   V2   * *  V1			  V2   ***	V1
+    //       *   *				  * * *
+    //      *  T1 *				 *  *  *
+    //   S2*********S4	     S2 * T1*T2 *S4
+    //      *  T2 *		   		 *  *  *
+    //       *   *		   		  * * *
+    //   V3   * *  V4			  V3   ***	V4
+    //         *						*
+    //   		 S3			    	    S3
 
-  const TriangleIndex num_tri2 = num_tri1->neigh(k);
-  assert(num_tri2 != NULL);
-  
-  PointIndex
-    S1=num_tri1->base()[k],
-    S2=num_tri1->base()[(k+1)%3],
-    S4=num_tri1->base()[(k+2)%3];
+    // => modification de V1 qui deivient T2 et V3 qui devient T1
 
-  TriangleIndex
-    V1=num_tri1->neigh((k+1)%3),
-    V2=num_tri1->neigh((k+2)%3);
-  
-  PointIndex S3;
-  TriangleIndex V3,V4;
+    const TriangleIndex num_tri2 = num_tri1->neigh(k1);
+    assert(num_tri2 != NULL);
+    const unsigned k2 = num_tri2->localizeNeigh(num_tri1);
 
-  // recherche du sommet dans le triangle num_tri2 opposé au coté commun (ie opposé à k dans num_tri1)
-  for(unsigned k=0;k<3;++k)
-    if(num_tri2->neigh(k) == num_tri1) {
-      S3=num_tri2->base()[k];
-      V3=num_tri2->neigh((k+1)%3); // Ici, un bug est mort dans d'attroces souffrances
-      V4=num_tri2->neigh((k+2)%3);
-      break;
-    }
-  
-  for(unsigned k=0;k<3;++k) {
-    if(V1 != NULL)
-      if(V1->neigh(k) == num_tri1)
-	V1->neigh(k) = num_tri2;
-    if(V3 != NULL)
-      if(V3->neigh(k) == num_tri2)
-	V3->neigh(k) = num_tri1;
-  }
-  
-  num_tri1->setVertices(S1,S2,S3);
-  num_tri2->setVertices(S1,S3,S4);
-  num_tri1->setNeighs(V3,num_tri2,V2);
-  num_tri2->setNeighs(V4,V1,num_tri1);
+    const PointIndex
+	S1=num_tri1->base()[k1],
+	S2=num_tri1->base()[(k1+1)%3],
+	S4=num_tri1->base()[(k1+2)%3];
+
+    const unsigned tag01 = num_tri1->tag;
+    const unsigned tag02 = num_tri2->tag;
+    //   say() << *num_tri1 << " " << k1 << " " << tag01 << " " << (tag01 & HSide[k1]) << "\n";
+    //   say() << *num_tri2 << " " << k2 << " " << tag02 << " " << (tag02 & HSide[k2]) << "\n";
+
+    assert((tag01 & HSide[k1]) == 0); // Ne flip pas des arêtes marquées
+    assert((tag02 & HSide[k2]) == 0);
+    num_tri1->tag = ((tag01&HSide[(k1+2)%3])?HSide[2]:0)|((tag02&HSide[(k2+1)%3])?HSide[0]:0);
+    num_tri2->tag = ((tag01&HSide[(k1+1)%3])?HSide[1]:0)|((tag02&HSide[(k2+2)%3])?HSide[0]:0);
+
+    const TriangleIndex
+	V1=num_tri1->neigh((k1+1)%3),
+	V2=num_tri1->neigh((k1+2)%3);
+
+    PointIndex S3;
+    TriangleIndex V3,V4;
+
+    // recherche du sommet dans le triangle num_tri2 opposé au coté commun (ie opposé à k1 dans num_tri1)
+    for(unsigned k=0;k<3;++k)
+	if(num_tri2->neigh(k) == num_tri1) {
+	    S3=num_tri2->base()[k];
+	    V3=num_tri2->neigh((k+1)%3); // Ici, un bug est mort dans d'attroces souffrances
+	    V4=num_tri2->neigh((k+2)%3);
+	    break;
+	}
+
+	    for(unsigned k=0;k<3;++k) {
+		if(V1 != NULL)
+		    if(V1->neigh(k) == num_tri1)
+			V1->neigh(k) = num_tri2;
+		if(V3 != NULL)
+		    if(V3->neigh(k) == num_tri2)
+			V3->neigh(k) = num_tri1;
+	    }
+
+	    num_tri1->setVertices(S1,S2,S3);
+    num_tri2->setVertices(S1,S3,S4);
+    num_tri1->setNeighs(V3,num_tri2,V2);
+    num_tri2->setNeighs(V4,V1,num_tri1);
 }
+
 	
 void Triangulation::elimination_tri(TriangleIndex num_tri) {
   // elimination fu triangle pointe par neigh_index
@@ -352,166 +356,92 @@ void Triangulation::resetTags() {
     i->tag = 0;
 }
 
+
 bool Triangulation::checkLine(const CurveVertex &L, const bool closed) {
-  assert(L.size() > 1);
-  if (closed) 
-    assert(L.front() == L.back());
+    assert(L.size() > 1);
+    assert(closed); // !closed not implemented
+    assert(!closed || L.front() == L.back());
 
-  bool change = false;
+    typedef TinyVector<2,PointIndex> Edge;
+    typedef std::map<Edge,TinyVector<2,TriangleIndex> > EdgeMapping;
 
-  CurveVertex::const_iterator position = L.begin();
-  const CurveVertex::const_iterator end = L.end();
-  
-  PointIndex 
-    curVertex = *position++,
-    curTarget = *position;
+    typedef std::set<Edge> BorderEdges;
+    BorderEdges borderEdges;
+    PointIndex lastPoint = L.front();
 
-  // Etape initiale : recherche d'un triangle possédant en sommet le premier point de L
-  // On peut y mettre une recherche quadtree ou par adjacente optimale (cf find_P_in_elt)
-  TriangleIndex curTriangle = findVertex(curVertex);
-
-  bool found = false;
-  while (!found) {
-    assert(curTriangle->base()[0] == curVertex ||
-	   curTriangle->base()[1] == curVertex ||
-	   curTriangle->base()[2] == curVertex);
-
-    unsigned localVertex=curTriangle->localizeVertex(curVertex); // position local de curVertex
-
-    if (curTriangle->base()[(localVertex+1)%3] == curTarget) {
-      // On a trouvé curTarget dans le triangle courant, on passe au suivant.
-      // On marque le coté comme frontière si closed == true ie c'est pas une ligne interne
-      if (closed) {
-	// coté entre localVertex et LocalVertex+1 => neigh[localVertex+2]
-	curTriangle->tag |= HSide[(localVertex+2)%3];
-	TriangleIndex NTri = curTriangle->neigh((localVertex+2)%3); // forcement non null
-	assert(NTri != NULL); // Car tout est inclus dans la boite
-	NTri->tag |= HSide[NTri->localizeNeigh(curTriangle)];
-      }
-      curVertex = curTarget;
-      found = (++position == end);
-      curTarget = *position;
-
-    } else if (curTriangle->base()[(localVertex+2)%3] == curTarget) {
-      // On a trouvé curTarget dans le triangle courant, on passe au suivant.
-      // On marque le coté comme frontière si closed == true ie c'est pas une ligne interne
-      if (closed) {
-	// coté entre localVertex et LocalVertex+1 => neigh[localVertex+2]
-	curTriangle->tag |= HSide[(localVertex+1)%3];
-	TriangleIndex NTri = curTriangle->neigh((localVertex+1)%3); // forcement non null
-	assert(NTri != NULL); // Car tout est inclus dans la boite
-	NTri->tag |= HSide[NTri->localizeNeigh(curTriangle)];
-      }
-      curVertex = curTarget;
-      found = (++position == end);
-      curTarget = *position;
-
-    } else if(checkInter(*curVertex,*curTarget,
-			 (*curTriangle)((localVertex+1)%3),
-			 (*curTriangle)((localVertex+2)%3))) {
-      // Ok : found a problem on the border
-      // gestion spécifique du cnflit arète-frontière
-      bool atteint = false;
-      while(!atteint) {
-	assert(curTriangle != NULL);
-	  
-	// description globale du coté opposée à localvertex dans curTriangle ie l'entrée
-	const PointIndex
-	  g1 = curTriangle->base()[(localVertex+1)%3],
-	  g2 = curTriangle->base()[(localVertex+2)%3];
-	  
-	TriangleIndex new_t = curTriangle->neigh(localVertex);
-	assert(new_t != NULL);
-	  
-	unsigned l=new_t->localizeNeigh(curTriangle);
-	  
-	const PointIndex from = curTriangle->base()[localVertex];
-	const PointIndex to   = new_t->base()[l];
-	  
-	// Test de convexité
-	if (checkInter(*from,*to,*g1,*g2)) { // c'est convexe ou fusinnable
-#ifndef STEP_DETAILS
-	  // Test de fusion
-	  // g1 sur [from,to]
-	  if (SDet(*from,*to,*g1) == 0)
-	    ffout(4) << "G1 is on the border\n";
-	  // g2 sur [from,to]
-	  if (SDet(*from,*to,*g2) == 0)
-	    ffout(4) << "G2 is on the border\n";	      
-	  // from sur [g1,g2]
-	  if (SDet(*g1,*g2,*from) == 0)
-	    ffout(4) << "from is on the border\n";
-	  // tp sur [g1,g2]
-	  if (SDet(*g1,*g2,*to) == 0)
-	    ffout(4) << "to is on the border\n";
-#endif /* STEP_DETAILS */
-	  
-	  permutation(curTriangle,localVertex);
-	  change = true; // changement
-
-	  // le cas où g3 serait curTarget
-	  localVertex=curTriangle->localizeVertex(from);
-	  l=new_t->localizeVertex(from);
-
-	  if (to == curTarget) { // passer au point suivant.
-#warning !
-// 	    if (closed && from == curVertex) { 
-// 	      // on a l'arête complète
-// 	      curTriangle->tag |= HSide[curTriangle->localizeNeigh(new_t)];
-// 	      new_t->tag |= HSide[new_t->localizeNeigh(curTriangle)];
-// 	    }
-#warning end of !
-	    curVertex = curTarget;
-	    found = (++position == end);
-	    curTarget = *position;
-	    atteint = true;
-	  } else { 
-	    // on pourrait y mettre les noms globaux que l'on y connait
-	    if (checkInter(*curVertex,*curTarget,
-			   (*curTriangle)((localVertex+1)%3),
-			   (*curTriangle)((localVertex+2)%3))) {
-	      // curTriangle : OK
-	      // localVertex : OK
-	    } else {
-	      curTriangle = new_t;
-	      localVertex = l;
-	      assert(checkInter(*curVertex,*curTarget,
-				(*curTriangle)((l+1)%3),
-				(*curTriangle)((l+2)%3)));
-	    }
-	  }
-	} else {
-	  // c'est pas convexe et ça coupe encore l'arète
-	  curTriangle = new_t;
-	  // test de continuation
-	  if (checkInter(*curVertex,*curTarget,
-			 (*curTriangle)(l),
-			 (*curTriangle)((l+1)%3))) {
-	    // sinon c'est l'autre
-	    // c'est sur la droite [l, l+1] opp à l+2
-	    localVertex = (l+2)%3;
-	  } else {
-	    // c'est sur la droite [l,l+2] opp à l+1
-	    assert(checkInter(*curVertex,*curTarget,
-			      (*curTriangle)(l),
-			      (*curTriangle)((l+2)%3)));
-	    localVertex = (l+1)%3;
-	  }
-	}
-      }
-    } else {
-      // A fortment optimiser, peut coupable avec le calcul d'intersection       
-      const double theta1 = Angle(*curVertex,*curTarget,
-				  (*curTriangle)((localVertex+1)%3));
-      const double theta2 = Angle(*curVertex,*curTarget,
-				  (*curTriangle)((localVertex+2)%3));
-      const int sens = (theta1 > theta2)?2:1;
-      //  ffout(4) << "angles : " << theta1 << " " << theta2 << " sens : " << sens << "\n";     
-      curTriangle = curTriangle->neigh((localVertex+sens)%3);
+    for(CurveVertex::const_iterator i=L.begin(); ++i != L.end();) {
+	Edge edge;
+	edge[0]=lastPoint;
+	edge[1]=*i;
+	if(edge[0] > edge[1]) std::swap(edge[0],edge[1]); // arithmétique des pointeurs ou entiers
+	borderEdges.insert(edge);
+	lastPoint = *i;
     }
-  } // end of while(!found)
 
-  return change;
+    EdgeMapping edgeMapping;
+    do {
+	edgeMapping.clear();
+	for(Triangles::iterator tr = triangles.begin();tr !=triangles.end(); ++tr) {
+	    for(unsigned j=0; j<3; ++j) {
+		PointIndex p1 = tr->base()[(j+1)%3];
+		PointIndex p2 = tr->base()[(j+2)%3];
+		if(p1 > p2) std::swap(p1,p2); // arithmétique des pointeurs ou des entiers
+		Edge edge;
+		edge[0]=p1;
+		edge[1]=p2;
+		const TriangleIndex tr2 = tr->neigh(j);
+		
+		if ((tr2 != NULL) && !(tr->tag & HSide[j]) && edgeMapping.find(edge) == edgeMapping.end()) {
+		    Edge edgetemp;
+		    edgetemp[0]=p1;
+		    edgetemp[1]=p2;
+		    TinyVector<2,TriangleIndex> trtemp;
+		    trtemp[0]=&*tr;
+		    trtemp[1]=tr2;
+		    edgeMapping.insert(EdgeMapping::value_type(edgetemp,trtemp));
+		}
+	    }
+	}
+
+	for(BorderEdges::const_iterator i = borderEdges.begin(); i != borderEdges.end();) {
+EdgeMapping::iterator foundi = edgeMapping.find(*i);
+	    if (foundi != edgeMapping.end()) {
+		// say() << "Edge " << *(*i)[0] << " " << *(*i)[1] << " found\n";
+		TriangleIndex tr0 = foundi->second[0];
+		TriangleIndex tr1 = foundi->second[1];
+		assert(tr0 != NULL && tr1 != NULL);
+		tr0->tag |= HSide[tr0->localizeNeigh(tr1)];
+		tr1->tag |= HSide[tr1->localizeNeigh(tr0)];
+		edgeMapping.erase(foundi);
+BorderEdges::const_iterator i_to_rm = i++;
+		borderEdges.erase(i_to_rm);
+	    } else ++i;
+	}
+
+	if (!borderEdges.empty()) {
+	    bool done = false;
+	    while (!done) {
+EdgeMapping::iterator e = edgeMapping.begin();
+		for(unsigned n = myrand(edgeMapping.size());n>0;--n) ++e;
+		const PointIndex P1 = e->first[0];
+		const PointIndex P2 = e->first[1];
+		TriangleIndex tr0 = e->second[0];
+		TriangleIndex tr1 = e->second[1];
+		assert(tr0 != NULL && tr1 != NULL);
+		const unsigned l0 = tr0->localizeNeigh(tr1);
+		const unsigned l1 = tr1->localizeNeigh(tr0);
+		const PointIndex Q1 = tr0->base()[l0];
+		const PointIndex Q2 = tr1->base()[l1];
+		if (checkInter(*P1,*P2,*Q1,*Q2)) {
+		    // say() << "Flip edge " << *P1 << " " << *P2 << "\n";
+		    done = true;
+		    permutation(tr0,tr0->localizeNeigh(tr1));
+		}
+	    }
+	}
+    } while (!borderEdges.empty());
+
+    return false;
 }
 
 bool Triangulation::colorize(const Points & points) {
