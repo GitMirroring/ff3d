@@ -68,7 +68,7 @@ class UserFunction
   }
 
   //! operator() : evaluate a UserFunction at position \a X.
-  virtual const real_t operator()(const TinyVector<3>& X) const
+  virtual real_t operator()(const TinyVector<3>& X) const
   {
     return f(X[0],X[1],X[2]);
   }
@@ -108,7 +108,7 @@ private:
   ReferenceCounting<UserFunction> __u;
 
 public:
-  const real_t operator()(const TinyVector<3>& X) const
+  real_t operator()(const TinyVector<3>& X) const
   {
     return (-(*__u)(X));
   }
@@ -152,7 +152,7 @@ public:
   void gradient(TinyVector<3>& gradient,
 		const TinyVector<3>& X) const;
 
-  const real_t operator()(const TinyVector<3>& X) const;
+  real_t operator()(const TinyVector<3>& X) const;
 
   UserFunctionLanguage(UserFunctionLanguage& U);
 
@@ -172,11 +172,11 @@ class ConstUserFunction
 {
 private:
   //! The constant value.
-  real_t d;
+  const real_t d;
 public:
 
   //! operator() : evaluate a ConstUserFunction at position \a X.
-  const real_t operator()(const TinyVector<3>& X) const
+  real_t operator()(const TinyVector<3>& X) const
   {
     return d;
   }
@@ -213,7 +213,7 @@ private:
 public:
 
   //! operator(): Evaluate the function sum at position \a X.
-  const real_t operator()(const TinyVector<3>& X) const
+  real_t operator()(const TinyVector<3>& X) const
   {
     return (*F)(X) + (*G)(X);
   }
@@ -252,7 +252,7 @@ class SubUserFunction
  public:
 
   //! operator(): Evaluate the difference of \a F and \a G at position \a X.
-  const real_t operator()(const TinyVector<3>& X) const
+  real_t operator()(const TinyVector<3>& X) const
   {
     return (*F)(X)-(*G)(X);
   }
@@ -291,7 +291,7 @@ class MulUserFunction
  public:
 
   //! Evaluation of \a F \a G at \a X.
-  const real_t operator()(const TinyVector<3>& X) const {
+  real_t operator()(const TinyVector<3>& X) const {
     return (*F)(X) * (*G)(X);
   }
 
@@ -329,7 +329,7 @@ private:
 public:
 
   //! Evaluation of \f$ \frac{F}{G} \f$ at \a X.
-  const real_t operator()(const TinyVector<3>& X) const
+  real_t operator()(const TinyVector<3>& X) const
   {
     return (*F)(X)/(*G)(X);
   }
@@ -369,7 +369,7 @@ private:
 public:
 
   //! Evaluates \f$ F\circ G \f$ at \a X.
-  const real_t operator()(const TinyVector<3>& X) const
+  real_t operator()(const TinyVector<3>& X) const
   {
     return (*F)((*G)(X));
   }
@@ -412,7 +412,7 @@ private:
 public:
 
   //! Evaluation of \f$ F^G \f$ at point \a X.
-  const real_t operator()(const TinyVector<3>& X) const
+  real_t operator()(const TinyVector<3>& X) const
   {
     return std::pow((*F)(X),(*G)(X));
   }
@@ -458,7 +458,7 @@ private:
 public:
 
   //! Evaluates \f$ 1_{f>g} \f$ at point \a X.
-  const real_t operator()(const TinyVector<3>& X) const
+  real_t operator()(const TinyVector<3>& X) const
   {
     return (real_t)((*f)(X)>(*g)(X));
   }
@@ -498,7 +498,7 @@ class OneGEUserFunction
  public:
 
   //! Evaluates \f$ 1_{f\geq g} \f$ at point \a X.
-  const real_t operator()(const TinyVector<3>& X) const
+  real_t operator()(const TinyVector<3>& X) const
   {
     return (real_t)((*f)(X)>=(*g)(X));
   }
@@ -537,7 +537,7 @@ class OneLTUserFunction
  public:
 
   //! Evaluates \f$ 1_{f < g} \f$ at point \a X.
-  const real_t operator()(const TinyVector<3>& X) const {
+  real_t operator()(const TinyVector<3>& X) const {
     return (real_t)((*f)(X)<(*g)(X));
   }
 
@@ -575,7 +575,7 @@ class OneLEUserFunction
 
  public:
   //! Evaluates \f$ 1_{f \leq g} \f$ at point \a X.
-  const real_t operator() (const TinyVector<3>& X) const
+  real_t operator() (const TinyVector<3>& X) const
   {
     return (real_t)((*f)(X)<=(*g)(X));
   }
@@ -611,7 +611,7 @@ class OneEQUserFunction
  public:
 
   //! Evaluates \f$ 1_{f = g} \f$ at point \a X.
-  const real_t operator() (const TinyVector<3>& X) const
+  real_t operator() (const TinyVector<3>& X) const
   {
     return (real_t)(std::abs((*f)(X)-(*g)(X))<1E-6);
   }
@@ -650,7 +650,7 @@ class OneNEUserFunction
 
  public:
   //! Evaluates \f$ 1_{f \neq g} \f$ at point \a X.
-  const real_t operator() (const TinyVector<3>& X) const
+  real_t operator() (const TinyVector<3>& X) const
   {
     return (real_t)(std::abs((*f)(X)-(*g)(X))>=1E-6);
   }
@@ -689,7 +689,7 @@ class OneANDUserFunction
  public:
 
   //! Evaluates \f$ \{x, f(x)=1\} \cap \{x, g(x)=1\} \f$ at point \a X.
-  const real_t operator() (const TinyVector<3>& X) const
+  real_t operator() (const TinyVector<3>& X) const
   {
     return (*f)(X)*(*g)(X);
   }
@@ -729,7 +729,7 @@ private:
 public:
 
   //! Evaluates \f$ {x, f(x)=1} \cup \{x, g(x)=1\} \f$ at point \a X.
-  const real_t operator() (const TinyVector<3>& X) const
+  real_t operator() (const TinyVector<3>& X) const
   {
     const real_t fxyz = (*f)(X);
     const real_t gxyz = (*g)(X);
@@ -767,7 +767,7 @@ class FEMUserFunction
  public:
 
   //! Evaluates the FEMUserFunction at point \a X.
-  const real_t operator()(const TinyVector<3>& V) const;
+  real_t operator()(const TinyVector<3>& V) const;
 
   //! Access to the value at the ith vertex of the mesh \a M.
   inline real_t& operator[](const size_t& i)
@@ -828,7 +828,7 @@ private:
 public:
 
   //! Evalutes \f$ 1_{\cup_i o_i} \f$ at point \a X.
-  const real_t operator()(const TinyVector<3>& X) const;
+  real_t operator()(const TinyVector<3>& X) const;
 
   //! Constructs a OneUserFunction using the POV-Ray reference \a r.
   OneUserFunction(TinyVector<3>& r);
@@ -855,7 +855,7 @@ private:
 public:
 
   //! Evalutes the characteristic function of the \a mesh at point \a X
-  const real_t operator()(const TinyVector<3>& X) const;
+  real_t operator()(const TinyVector<3>& X) const;
 
   //! Constructs a OneMeshUserFunction using a \a Mesh.
   OneMeshUserFunction(ConstReferenceCounting<Structured3DMesh> Mesh);

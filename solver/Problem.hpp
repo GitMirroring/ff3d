@@ -92,14 +92,14 @@ public:
    */
   virtual const size_t numberOfUnknown() const = 0;
 
-//   /** 
-//    * Access to the ith component of the second member
-//    * 
-//    * @param i the ith component
-//    * 
-//    * @return ith component of the second member
-//    */
-//   virtual const UserFunction& secondMember(const size_t i) const = 0;
+  /** 
+   * Multiplies the problem definition by a function
+   * 
+   * @param u the given function
+   * 
+   * @return the now modified problem
+   */
+  virtual ReferenceCounting<Problem> operator * (ConstReferenceCounting<UserFunction> u) const = 0;
 
   /** 
    * Access to the boundary condition set associated to the ith unknown
@@ -108,7 +108,7 @@ public:
    * 
    * @return boundary condition set associated to the ith unknown
    */
-  virtual const BoundaryConditionSet& boundaryConditionSet(const size_t i) const = 0;
+  virtual const BoundaryConditionSet& boundaryConditionSet(const size_t& i) const = 0;
 
 
   /** 

@@ -42,9 +42,22 @@ class PDEOperatorSum
 
 public:
   //! returns the number of operators contained in the sum.
-  const size_t nbOperators() const
+  size_t nbOperators() const
   {
     return __operators.size();
+  }
+
+  ReferenceCounting<PDEOperatorSum> operator* (ConstReferenceCounting<UserFunction> u) const
+  {
+    PDEOperatorSum* newPDEOperatorSum = new PDEOperatorSum();
+    newPDEOperatorSum->__operators.resize(__operators.size());
+
+    for (std::vector<ReferenceCounting<PDEOperator> >::const_iterator i = __operators.begin();
+	 i != __operators.end(); ++i) {
+      newPDEOperatorSum->add((*(*i))*u);
+    }
+
+    return newPDEOperatorSum;
   }
 
   //! Returns the ith embeded operator.

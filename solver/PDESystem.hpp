@@ -40,40 +40,50 @@ class PDESystem
 {
 private:
   //! The list of PDE Problems.
-  std::vector<ReferenceCounting<PDEProblem> > __pdeProblem;
+  std::vector<ConstReferenceCounting<PDEProblem> > __pdeProblems;
 
 public:
   void add(ReferenceCounting<PDEProblem> pdeProblem)
   {
-    __pdeProblem.push_back(pdeProblem);
+    __pdeProblems.push_back(pdeProblem);
   }
 
   //! read only access to the ith problem.
   const PDEProblem& operator [] (const size_t i) const
   {
-    assert(i<__pdeProblem.size());
-    return *(__pdeProblem[i]);
+    assert(i<__pdeProblems.size());
+    return *(__pdeProblems[i]);
   }
 
-  const UserFunction& secondMember(const size_t i) const
+  const UserFunction& secondMember(const size_t& i) const
   {
-    return (*(*__pdeProblem[i]).pde().secondMember());
+    return (*(*__pdeProblems[i]).pde().secondMember());
   }
 
-  const BoundaryConditionSet& boundaryConditionSet(const size_t i) const
+  const BoundaryConditionSet& boundaryConditionSet(const size_t& i) const
   {
-    return (*__pdeProblem[i]).boundaryConditionSet();
+    return (*__pdeProblems[i]).boundaryConditionSet();
+  }
+
+  ReferenceCounting<Problem> operator * (ConstReferenceCounting<UserFunction> u) const
+  {
+    PDESystem* newPDESystem = new PDESystem(this->numberOfEquations());
+
+    for (size_t i=0; i<this->numberOfEquations(); ++i) {
+      (*newPDESystem).__pdeProblems[i] = (*__pdeProblems[i]) * u;
+    }
+    return newPDESystem;
   }
 
   const size_t numberOfUnknown() const
   {
-    return __pdeProblem.size();
+    return __pdeProblems.size();
   }
 
   //! Read only access to the number of equations.
   const size_t numberOfEquations() const
   {
-    return __pdeProblem.size();
+    return __pdeProblems.size();
   }
 
   //! Writes the system.
@@ -81,7 +91,7 @@ public:
 				    const PDESystem& pdeS)
   {
     for(size_t i=0; i<pdeS.numberOfEquations(); ++i) {
-      os << *(pdeS.__pdeProblem[i]) << '\n';
+      os << *(pdeS.__pdeProblems[i]) << '\n';
     }
     return os;
   }
@@ -94,10 +104,10 @@ public:
   }
 
   //! Construction of the PDESystem.
-  PDESystem (size_t dimension)
+  PDESystem (const size_t& dimension)
     : Problem(Problem::pdeProblem, 0)
   {
-    __pdeProblem.reserve(dimension);
+    __pdeProblems.reserve(dimension);
   }
 
   //! destructor

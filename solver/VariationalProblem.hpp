@@ -210,6 +210,13 @@ public:
   }
 
 
+  ReferenceCounting<Problem> operator * (ConstReferenceCounting<UserFunction> u) const
+  {
+    fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
+    std::exit(1);
+    return const_cast<VariationalProblem*>(this);
+  }
+
   /** 
    * Adds a variational bilinear operator to its list
    * 
@@ -269,7 +276,7 @@ public:
    * 
    * @return 
    */
-  const BoundaryConditionSet& boundaryConditionSet(const size_t i) const
+  const BoundaryConditionSet& boundaryConditionSet(const size_t& i) const
   {
     return *(__bc[i]);
   }

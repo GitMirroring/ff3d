@@ -39,7 +39,7 @@ const UserFunction UserFunction::operator- () const
   return sub;
 }
 
-const real_t UserFunctionLanguage::operator()(const TinyVector<3>& X) const
+real_t UserFunctionLanguage::operator()(const TinyVector<3>& X) const
 {
   return (*__function).value(X[0], X[1], X[2]);
 }
@@ -107,7 +107,7 @@ OneUserFunction::OneUserFunction(TinyVector<3>& r)
 
 
 //! Evalutes \f$ 1_{\cup_i o_i} \f$ at point \a X.
-const real_t OneUserFunction::operator()(const TinyVector<3>& X) const
+real_t OneUserFunction::operator()(const TinyVector<3>& X) const
 {
   for (size_t i=0; i<o.size(); i++)
     if (o[i]->inside(X))
@@ -130,7 +130,7 @@ OneMeshUserFunction::~OneMeshUserFunction()
 }
 
 //! Evalutes the characteristic function of the \a mesh at point \a X
-const real_t OneMeshUserFunction::operator()(const TinyVector<3>& X) const
+real_t OneMeshUserFunction::operator()(const TinyVector<3>& X) const
 {
   if ((*mesh).inside(X))
     return 1;
@@ -171,7 +171,7 @@ FEMUserFunction::FEMUserFunction(ReferenceCounting<Mesh> pmesh, const real_t d)
 }
 
 //! Evaluates the FEMUserFunction at point \a X.
-const real_t FEMUserFunction::operator()(const TinyVector<3>& V) const
+real_t FEMUserFunction::operator()(const TinyVector<3>& V) const
 {
   fferr(0) << __FILE__ << ':' << __LINE__ << ": Not Implemented\n";
   std::exit(0);

@@ -79,10 +79,24 @@ public:
     return *__A;
   }
 
+  //! Returns a pointer on a SecondOrderOperator that was "multiplied" by u
+  ReferenceCounting<PDEOperator> operator * (ConstReferenceCounting<UserFunction> u) const
+ {
+    ReferenceCounting<SecondOrderOperator::Matrix> A2
+      = new SecondOrderOperator::Matrix;
+
+    for (size_t i=0; i<3; ++i)
+      for (size_t j=0; j<3; ++j) {
+	if ((*__A)(i,j) != 0)
+	  (*A2)(i,j) = new MulUserFunction((*__A)(i,j), u);
+      }
+
+    return (new SecondOrderOperator(A2));
+  }
+
   //! Returns a pointer on the opposed SecondOrderOperator operator.
   ReferenceCounting<PDEOperator> operator - () const
  {
-
     ReferenceCounting<SecondOrderOperator::Matrix> A2
       = new SecondOrderOperator::Matrix;
 

@@ -18,8 +18,8 @@
 //  $Id$
 
 
-#ifndef _PDEOPERATOR_HPP_
-#define _PDEOPERATOR_HPP_
+#ifndef PDEOPERATOR_HPP
+#define PDEOPERATOR_HPP
 
 #include <ReferenceCounting.hpp>
 #include <UserFunction.hpp>
@@ -78,6 +78,9 @@ public:
     return __type;
   }
 
+  //! Each operator can be "multiplied" by a function
+  virtual ReferenceCounting<PDEOperator> operator * (ConstReferenceCounting<UserFunction> u) const = 0; 
+
   //! Each operator should now to compute its oposit
   virtual ReferenceCounting<PDEOperator> operator - () const = 0; 
 
@@ -113,5 +116,4 @@ public:
   }
 };
 
-#endif // _PDEOPERATOR_HPP_
-
+#endif // PDEOPERATOR_HPP

@@ -21,8 +21,8 @@
 // It means a PDE operator that can be applied to a vectorial function.
 
 
-#ifndef _VECTORIALPDEOPERATOR_HPP_
-#define _VECTORIALPDEOPERATOR_HPP_
+#ifndef VECTORIALPDEOPERATOR_HPP
+#define VECTORIALPDEOPERATOR_HPP
 
 #include <vector>
 #include <PDEOperatorSum.hpp>
@@ -74,6 +74,16 @@ public:
     return os;
   }
 
+  ReferenceCounting<VectorialPDEOperator> operator * (ConstReferenceCounting<UserFunction> u) const
+  {
+    VectorialPDEOperator* newVectorialPDEOperator = new VectorialPDEOperator(this->size());
+
+    for (size_t i=0; i<__vectorPDEOperator.size(); ++i)
+      (*newVectorialPDEOperator).__vectorPDEOperator[i] = (*__vectorPDEOperator[i]) * u;
+
+    return newVectorialPDEOperator;
+  }
+
   const VectorialPDEOperator& operator += (const VectorialPDEOperator& VPDEOp)
   {
     assert(__vectorPDEOperator.size() == VPDEOp.__vectorPDEOperator.size());
@@ -85,7 +95,7 @@ public:
     return *this;
   }
 
-  const VectorialPDEOperator& operator -= (VectorialPDEOperator& VPDEOp)
+  const VectorialPDEOperator& operator -= (const VectorialPDEOperator& VPDEOp)
   {
     assert(__vectorPDEOperator.size() == VPDEOp.__vectorPDEOperator.size());
 
@@ -96,9 +106,9 @@ public:
     return *this;
   }
 
-  VectorialPDEOperator(const size_t dimension)
+  VectorialPDEOperator(const size_t& dimension)
+    : __vectorPDEOperator(dimension)
   {
-    __vectorPDEOperator.resize(dimension);
     for(size_t i=0; i<dimension; ++i)
       __vectorPDEOperator[i] = new PDEOperatorSum();
   }
@@ -114,5 +124,4 @@ public:
   }
 };
 
-#endif // _VECTORIALPDEOPERATOR_HPP_
-
+#endif // VECTORIALPDEOPERATOR_HPP

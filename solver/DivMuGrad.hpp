@@ -74,8 +74,15 @@ public:
     return *__mu;
   }
 
+  ReferenceCounting<PDEOperator> operator * (ConstReferenceCounting<UserFunction> u) const
+  {
+    ReferenceCounting<UserFunction> newMu = new MulUserFunction(__mu,u);
+    return (new DivMuGrad(newMu));
+  }
+
   //! Returns a pointer on the opposed DivMuGrad operator.
-  ReferenceCounting<PDEOperator> operator - () const {
+  ReferenceCounting<PDEOperator> operator - () const
+  {
     ReferenceCounting<UserFunction> newMu = new UnaryMinusUserFunction(__mu);
     return (new DivMuGrad(newMu));
   }

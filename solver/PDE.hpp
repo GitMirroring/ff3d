@@ -19,8 +19,8 @@
 
 // This class describes a PDE
 
-#ifndef _PDE_HPP_
-#define _PDE_HPP_
+#ifndef PDE_HPP
+#define PDE_HPP
 
 #include <VectorialPDEOperator.hpp>
 #include <UserFunction.hpp>
@@ -43,6 +43,14 @@ private:
   ConstReferenceCounting<UserFunction> __secondMember;
 
 public:
+  ConstReferenceCounting<PDE> operator * (ConstReferenceCounting<UserFunction> u) const
+  {
+    PDE* newPDE = new PDE();
+    (*newPDE).__secondMember = new MulUserFunction(__secondMember, u);
+    (*newPDE).__vectorPDEOperator = (*__vectorPDEOperator) * u;
+    return newPDE;
+  }
+
   //! read-only access to the second member function
   ConstReferenceCounting<UserFunction> secondMember() const
   {
@@ -97,5 +105,4 @@ public:
 
 };
 
-#endif // _PDE_HPP_
-
+#endif // PDE_HPP

@@ -70,8 +70,21 @@ public:
     return *__nu;
   }
 
+  //! Returns a pointer on the "multiplied" by u FirstOrderOperator
+  ReferenceCounting<PDEOperator> operator * (ConstReferenceCounting<UserFunction> u) const
+  {
+    ReferenceCounting<FirstOrderOperator::Vector> __nu2
+      = new FirstOrderOperator::Vector;
+
+    for (size_t i=0; i<3; ++i)
+      (*__nu2)[i] = new MulUserFunction((*__nu)[i], u);
+
+    return (new FirstOrderOperator(__nu2));
+  }
+
   //! Returns a pointer on the opposed FirstOrderOperator operator.
-  ReferenceCounting<PDEOperator> operator - () const {
+  ReferenceCounting<PDEOperator> operator - () const
+  {
     ReferenceCounting<FirstOrderOperator::Vector> __nu2
       = new FirstOrderOperator::Vector;
 

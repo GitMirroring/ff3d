@@ -52,7 +52,7 @@ class Convection : public UserFunction
   const UserFunction& v;
 public:
   //! Ealuates the convected function \a x.
-  const real_t operator()(const TinyVector<3>& x) const;
+  real_t operator()(const TinyVector<3>& x) const;
 
   //! Copy constructor
   Convection(const Convection& C);

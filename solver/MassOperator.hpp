@@ -72,7 +72,16 @@ public:
   }
 
   //! Returns a pointer on the opposed MassOperator operator.
-  ReferenceCounting<PDEOperator> operator - () const {
+  ReferenceCounting<PDEOperator> operator * (ConstReferenceCounting<UserFunction> u) const
+  {
+    ReferenceCounting<UserFunction> alpha
+      = new MulUserFunction(__alpha, u);
+    return (new MassOperator(alpha));
+  }
+
+  //! Returns a pointer on the opposed MassOperator operator.
+  ReferenceCounting<PDEOperator> operator - () const
+  {
     ReferenceCounting<UserFunction> alpha
       = new UnaryMinusUserFunction(__alpha);
     return (new MassOperator(alpha));

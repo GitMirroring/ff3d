@@ -36,7 +36,7 @@ class PDEProblem
 {
 private:
   //! A given PDE.
-  ReferenceCounting<PDE> __pde;
+  ConstReferenceCounting<PDE> __pde;
 
   //! A set of boudary conditions.
   ReferenceCounting<BoundaryConditionSet> __boundaryConditionSet;
@@ -52,6 +52,13 @@ public:
   const BoundaryConditionSet& boundaryConditionSet() const
   {
     return *__boundaryConditionSet;
+  }
+
+  ReferenceCounting<PDEProblem> operator * (ConstReferenceCounting<UserFunction> u) const
+  {
+    PDEProblem* newPDEProblem = new PDEProblem(*this);
+    (*newPDEProblem).__pde = (*__pde) * u;
+    return newPDEProblem;
   }
 
   friend std::ostream& operator << (std::ostream& os,

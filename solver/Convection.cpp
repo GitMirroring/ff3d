@@ -24,7 +24,8 @@
   The convection result is computed at vertex \a X.
   Using a second order Crank-Nicholson scheme.
 */
-const real_t Convection::operator()(const TinyVector<3>& X) const {
+real_t Convection::operator()(const TinyVector<3>& X) const
+{
   TinyVector<3> X0 = X;
   TinyVector<3> X1;
   TinyVector<3> X2;
