@@ -40,7 +40,7 @@ public:
     Returns the value of the expression.
     \todo Return type should use traits.
    */
-  virtual const std::string& value() const = 0;
+  virtual const char* value() const = 0;
 
   StringExpression(const StringExpression& e)
     : Expression(e)
@@ -67,9 +67,9 @@ private:
   std::string __stringExpressionValue;
 
 public:
-  const std::string& value() const
+  const char* value() const
   {
-    return __stringExpressionValue;
+    return __stringExpressionValue.c_str();
   }
 
   void execute()
@@ -104,16 +104,17 @@ private:
   ReferenceCounting<StringExpression> __string2;
 
 public:
-  const std::string& value() const
+  const char* value() const
   {
-    return __stringExpressionValue;
+    return __stringExpressionValue.c_str();
   }
 
   void execute()
   {
     (*__string1).execute();
     (*__string2).execute();
-    __stringExpressionValue = (*__string1).value() + (*__string2).value();
+    __stringExpressionValue  = (*__string1).value();
+    __stringExpressionValue += (*__string2).value();
   }
 
   StringExpressionConcat(ReferenceCounting<StringExpression> s1,
@@ -147,9 +148,9 @@ private:
   ReferenceCounting<RealExpression> __realExpression;
 
 public:
-  const std::string& value() const
+  const char* value() const
   {
-    return __stringExpressionValue;
+    return __stringExpressionValue.c_str();
   }
 
   void execute();
@@ -170,7 +171,7 @@ private:
   real_t __value;
 
 public:
-  const std::string& value() const;
+  const char* value() const;
 
   void execute();
 
