@@ -37,9 +37,11 @@ void MeshOfTetrahedra::buildLocalizationTools()
     std::exit(1);
   }
 
-  __connectivity = new Connectivity<MeshOfTetrahedra>(*this);
-  ConnectivityBuilder<MeshOfTetrahedra> (*this, *__connectivity, __surfaceMesh);
+  ConnectivityBuilder<MeshOfTetrahedra> builder(*this);
+  builder.generates(Connectivity<MeshOfTetrahedra>::CellToCells);
+
   if (__surfaceMesh != 0) {
+    builder.surfaceMesh(__surfaceMesh);
     (*__surfaceMesh).setBackgroundMesh(this);
   }
 
@@ -108,7 +110,7 @@ MeshOfTetrahedra::find(const double& x,
 #warning Should use a relevent epsilon here ...
       if (lambda[i] < -1E-6) {
 	found = false;
-	const Tetrahedron* newT = (*__connectivity).elements(t)[i];
+	const Tetrahedron* newT = __connectivity.cells(t)[i];
 	if (newT != 0) {
 	  const_iterator t1(*this, this->cellNumber(*newT));
   
