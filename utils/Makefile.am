@@ -4,6 +4,8 @@
 
 noinst_HEADERS = \
 	AutoPointer.hpp \
+	CommandLineOption.hpp \
+	CommandLineParser.hpp \
 	DoubleParameter.hpp \
 	EnumParameter.hpp \
 	GetParameter.hpp \
@@ -32,6 +34,7 @@ noinst_HEADERS = \
 noinst_LIBRARIES = libffutils.a
 
 libffutils_a_SOURCES= \
+	CommandLineParser.cpp \
 	ParameterCenter.cpp \
 	Parameter.cpp \
 	ParametersInitialization.cpp \
