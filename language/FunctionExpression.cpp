@@ -163,6 +163,8 @@ const real_t FunctionExpressionFEM::value(const real_t x,
   }
 }
 
+
+
 template <typename MeshType>
 const real_t FunctionExpressionFEM::
 __dx(const double& x,
@@ -180,11 +182,95 @@ __dx(const double& x,
 
   typedef typename MeshType::ElementsGeometry CellType;
   typedef typename FiniteElementTraits<CellType>::Transformation TransformationType;
-  typedef typename FiniteElementTraits<CellType>::JacobianTransformation Jacobian;
   typedef typename FiniteElementTraits<CellType>::Type FEMType;
 
   TransformationType T(*i);
-  Jacobian J(T);
+
+  TinyVector<3,real_t> Xhat;
+  if (not(T.invertT(x,y,z,Xhat))) {
+    return 0;
+  }
+
+  TinyVector<CellType::NumberOfVertices, real_t> fiValues;
+
+  TinyMatrix<3, CellType::NumberOfVertices> DwValues;
+
+  for (size_t k = 0; k<CellType::NumberOfVertices; ++k) {
+    DwValues(0,k) = FEMType::instance().dxW(k,Xhat);
+    DwValues(1,k) = FEMType::instance().dyW(k,Xhat);
+    DwValues(2,k) = FEMType::instance().dzW(k,Xhat);
+  }
+
+  Vector<real_t>& f = (*__value);
+  for (size_t k = 0; k<CellType::NumberOfVertices; ++k) {
+    fiValues[k] = f[M.vertexNumber((*i)(k))];
+  }
+
+  TinyVector<3, real_t> gradientPart = DwValues*fiValues;
+
+  TinyMatrix<3,3, real_t> J;
+  TinyVector<3, real_t> temp;
+
+  T.dx(x,y,z,temp);
+  for(size_t i=0; i<3; ++i) {
+    J(0,i) = temp[i];
+  }
+
+  T.dy(x,y,z,temp);
+  for(size_t i=0; i<3; ++i) {
+    J(1,i) = temp[i];
+  }
+
+  T.dz(x,y,z,temp);
+  for(size_t i=0; i<3; ++i) {
+    J(2,i) = temp[i];
+  }
+
+  // now we use 
+
+  TinyVector<3, real_t> result;
+
+  gaussPivot(J, gradientPart, result);
+
+  switch (d) {
+  case FunctionExpressionDx::x: {
+    return result[0];
+  }
+  case FunctionExpressionDx::y: {
+    return result[1];
+  }
+  case FunctionExpressionDx::z: {
+    return result[2];
+  }
+  default: {
+    fferr(0) << __FILE__ << ':' << __LINE__ << ": "
+	     << "trying to compute unknown derivative\n";
+    std::exit(1);
+    return 0;
+  }
+  }
+}
+
+template <>
+const real_t FunctionExpressionFEM::
+__dx<Structured3DMesh>(const double& x,
+		       const double& y,
+		       const double& z,
+		       const FunctionExpressionDx::Direction& d) const
+{
+  Structured3DMesh& M = static_cast<Structured3DMesh&>(*(*__mesh).mesh());
+
+  Structured3DMesh::iterator i = M.find(x,y,z);
+
+  if (i == 0) { // outside of the mesh!
+    return 0;
+  }
+
+  typedef Structured3DMesh::ElementsGeometry CellType;
+  typedef FiniteElementTraits<CellType>::Transformation TransformationType;
+  typedef FiniteElementTraits<CellType>::Type FEMType;
+
+  TransformationType T(*i);
 
   TinyVector<3,real_t> Xhat;
   if (not(T.invertT(x,y,z,Xhat))) {
@@ -199,18 +285,27 @@ __dx(const double& x,
     for (size_t k = 0; k<CellType::NumberOfVertices; ++k) {
       DwiValues[k] = FEMType::instance().dxW(k,Xhat);
     }
+    TinyVector<3, real_t> Dx;
+    T.dx(x,y,z, Dx);
+    DwiValues /= Dx[0];
     break;
   }
   case FunctionExpressionDx::y: {
     for (size_t k = 0; k<CellType::NumberOfVertices; ++k) {
       DwiValues[k] = FEMType::instance().dyW(k,Xhat);
     }
+    TinyVector<3, real_t> Dy;
+    T.dy(x,y,z, Dy);
+    DwiValues /= Dy[1];
     break;
   }
   case FunctionExpressionDx::z: {
     for (size_t k = 0; k<CellType::NumberOfVertices; ++k) {
       DwiValues[k] = FEMType::instance().dzW(k,Xhat);
     }
+    TinyVector<3, real_t> Dz;
+    T.dz(x,y,z, Dz);
+    DwiValues /= Dz[2];
     break;
   }
   default: {
@@ -225,7 +320,7 @@ __dx(const double& x,
     fiValues[k] = f[M.vertexNumber((*i)(k))];
   }
 
-  return (DwiValues*fiValues/J.jacobian(0,0));
+  return (DwiValues*fiValues);
 }
 
 const real_t FunctionExpressionFEM::dx(const double& x,
@@ -236,6 +331,10 @@ const real_t FunctionExpressionFEM::dx(const double& x,
   switch ((*(*__mesh).mesh()).type()) {
   case Mesh::cartesianHexahedraMesh: {
     return __dx<Structured3DMesh>(x,y,z,d);
+    break;
+  } 
+  case Mesh::hexahedraMesh: {
+    return __dx<MeshOfHexahedra>(x,y,z,d);
     break;
   } 
   default: {
