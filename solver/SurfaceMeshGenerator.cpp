@@ -695,7 +695,10 @@ void SurfaceMeshGenerator::Internals::__constructionFinalMesh(const ObjectToTrea
   
   s_mesh.setNumberOfVertices(ntr);
   ffout(4)<<"nb tot vertices "<<s_mesh.numberOfVertices()<<"\n"<<std::flush;
-  
+  if(s_mesh.numberOfVertices() == 0) {
+	ffout(3)<<"Warning your mesh doesn't exist : it has no vertices\n";
+      std::exit(1);
+  }
   //! copies vertices into the s_mesh.
   int i = 0;
   /* for(size_t v=0 ; v<ntr ; ++v) {
@@ -1488,7 +1491,9 @@ __putRefByFront(const size_t numobject,
   size_t iter=0;
   ffout(4)<<"taille initial du front ="<< frontSize <<"\n";
   //if(front.size()==0)
-  ffout(4)<<"ref de surfmesh = "<<surfmesh.cell(0).reference()<<"\n";
+  if(nbcell != 0) {
+    ffout(4)<<"ref de surfmesh = "<<surfmesh.cell(0).reference()<<"\n";
+  }
   //put reference by front
   size_t erase=0;
   while(frontSize !=0 and iter<nbcell) {
@@ -3434,7 +3439,7 @@ generateSurfacicMesh(const Domain& omega,
 					 s_mesh);
   s_mesh.setBackgroundMesh(&M);
 
-/*#warning _________________________________A ENLEVER_________
+#warning _________________________________A ENLEVER_________
   Connectivity<Triangle> connect(s_mesh.numberOfCells());
   ConnectivityBuilder<SurfaceMeshOfTriangles> C(s_mesh,connect);
   size_t compt=0;
@@ -3448,7 +3453,7 @@ generateSurfacicMesh(const Domain& omega,
       }
     }
   }
-  ffout(4)<<"****************************il manque "<<compt<<" sommets\n";*/
+  ffout(4)<<"****************************il manque "<<compt<<" sommets\n";
   /////////////////////////////////////////////////////////////////////////////
 
   int n0=0, n1=0;
