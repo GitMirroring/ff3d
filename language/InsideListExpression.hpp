@@ -40,24 +40,8 @@ class InsideListExpression
   : public Expression
 {
 protected:
-  struct __ltv
-  {
-    bool operator()(const TinyVector<3,real_t>& s1, const TinyVector<3,real_t>& s2) const
-    {
-      if (s1[0]<s2[0])
-	return true;
-      if (s1[0]==s2[0]) {
-	if (s1[1]<s2[1])
-	  return true;
-	if (s1[1]==s2[1])
-	  if (s1[2]<s2[2])
-	    return true;
-      }
-      return false;
-    }
-  };
 
-  typedef std::map<TinyVector<3, real_t>, size_t, __ltv> ReferenceList;
+  typedef std::map<TinyVector<3, real_t>, size_t> ReferenceList;
 
 public:
   enum NodeType {

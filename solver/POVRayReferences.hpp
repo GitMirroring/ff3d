@@ -34,27 +34,8 @@
 
 class POVRayReferences
 {
-private:
-  /**
-   * This local structure allows to sort \f$ R^3\f$ vectors
-   * 
-   */
-  struct __ltv
-  {
-    bool operator()(const TinyVector<3,real_t>& s1, const TinyVector<3,real_t>& s2) const
-    {
-      if (s1[0]<s2[0])
-	return true;
-      if (s1[1]<s2[1])
-	return true;
-      if (s1[1]<s2[1])
-	return true;
-      return false;
-    }
-  };
-
 public:
-  typedef std::map<TinyVector<3,real_t>,size_t, __ltv> Builtins;
+  typedef std::map<TinyVector<3,real_t>,size_t> Builtins;
 
 private:
   POVRayReferences::Builtins __povreferences;
