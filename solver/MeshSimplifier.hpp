@@ -29,6 +29,8 @@ private:
   template <typename MeshType>
   void __proceed(const MeshType& m);
 
+  struct Internals;
+
 public:
 
   /** 
