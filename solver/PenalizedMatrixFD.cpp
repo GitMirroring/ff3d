@@ -106,9 +106,12 @@ void PenalizedMatrixFD::__discretize()
   }
 }
 
-void PenalizedMatrixFD::Discretize (ConstReferenceCounting<Problem> Pb)
+void PenalizedMatrixFD::Discretize (ConstReferenceCounting<Problem> givenProblem)
 {
-  __problem = Pb;
+  ffout(2) << "Adding Characteristic function of the domain to PDEs ... " << std::flush;
+  ConstReferenceCounting<UserFunction> u = new OneDomainUserFunction((*givenProblem).domain());
+  __problem = (*givenProblem) * u;
+  ffout(2) << "done\n";
 
   switch (mesh().type()) {
   case Mesh::cartesianHexahedraMesh: {
