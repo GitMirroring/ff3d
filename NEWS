@@ -1,4 +1,7 @@
 Bugs fixed in 1.0pre7:
+* fixed mesh file checking. Bad vertices numbers could lead to
+  segmentation fault when dealing with quadrilaterals, tetrahedra or
+  hexahedra meshes
 
 New in 1.0pre7:
 

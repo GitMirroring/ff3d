@@ -242,14 +242,14 @@ void MeshReader::__readHexahedra()
   size_t i=0;
   try {
     for (; i<H.size(); ++i) {
-      const size_t a   = __getInteger() - 1;
-      const size_t b   = __getInteger() - 1;
-      const size_t c   = __getInteger() - 1;
-      const size_t d   = __getInteger() - 1;
-      const size_t e   = __getInteger() - 1;
-      const size_t f   = __getInteger() - 1;
-      const size_t g   = __getInteger() - 1;
-      const size_t h   = __getInteger() - 1;
+      const size_t a = __getVertexNumber() - 1;
+      const size_t b = __getVertexNumber() - 1;
+      const size_t c = __getVertexNumber() - 1;
+      const size_t d = __getVertexNumber() - 1;
+      const size_t e = __getVertexNumber() - 1;
+      const size_t f = __getVertexNumber() - 1;
+      const size_t g = __getVertexNumber() - 1;
+      const size_t h = __getVertexNumber() - 1;
 
       const size_t ref   = __getInteger();
       references.insert(ref);
@@ -275,10 +275,10 @@ void MeshReader::__readQuadrilaterals()
   size_t i;
   try {
     for (i=0; i < Q.size(); ++i) {
-      const size_t a   = __getInteger() - 1;
-      const size_t b   = __getInteger() - 1;
-      const size_t c   = __getInteger() - 1;
-      const size_t d   = __getInteger() - 1;
+      const size_t a   = __getVertexNumber() - 1;
+      const size_t b   = __getVertexNumber() - 1;
+      const size_t c   = __getVertexNumber() - 1;
+      const size_t d   = __getVertexNumber() - 1;
 
       const size_t ref   = __getInteger();
       references.insert(ref);
@@ -305,10 +305,10 @@ void MeshReader::__readTetrahedra()
   size_t i;
   try {
     for (i=0; i<T.size(); ++i) {
-      const size_t a   = __getInteger() - 1;
-      const size_t b   = __getInteger() - 1;
-      const size_t c   = __getInteger() - 1;
-      const size_t d   = __getInteger() - 1;
+      const size_t a   = __getVertexNumber() - 1;
+      const size_t b   = __getVertexNumber() - 1;
+      const size_t c   = __getVertexNumber() - 1;
+      const size_t d   = __getVertexNumber() - 1;
 
       const size_t ref   = __getInteger();
       references.insert(ref);
