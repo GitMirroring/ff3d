@@ -236,9 +236,9 @@ void VTKDriver::__plotMesh(const SurfaceMeshOfTriangles& s)
 
   for (size_t i=0; i<s.numberOfCells(); ++i) {
     const Triangle& T = s.cell(i);
-    triangle->GetPointIds()->SetId(0,s.vertexNumber(T(0)));
+    triangle->GetPointIds()->SetId(0,s.vertexNumber(T(2)));
     triangle->GetPointIds()->SetId(1,s.vertexNumber(T(1)));
-    triangle->GetPointIds()->SetId(2,s.vertexNumber(T(2)));
+    triangle->GetPointIds()->SetId(2,s.vertexNumber(T(0)));
 
     aTriangleGrid->InsertNextCell(triangle->GetCellType(),
 				  triangle->GetPointIds());
