@@ -214,8 +214,9 @@ void FFLexer::switchToContext(const FFLexer::Context context)
     break;
   }
   default: {
-    fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-    std::exit(1);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "should not reach that context",
+		       ErrorHandler::unexpected);
   }
   }
 }
@@ -318,9 +319,9 @@ int FFLexer::isVariable(const std::string& word)
       return VARTESTFUNCTIONID;
     }
     default: {
-      fferr(2) << '\n' << __FILE__ << ':' << __LINE__
-	       << ':' << "Not implemented\n";
-      std::exit(1);
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "unexpected variable type",
+			 ErrorHandler::unexpected);
     }
     }
   }
@@ -333,306 +334,296 @@ int FFLexer::yylex()
   char readChar = ' ';
   in.unsetf(std::ios::skipws);
 
-  try {
+  while ((in)&&(isspace(readChar))) {
+    in >> readChar;
+    if (readChar=='\n')
+      linenumber++;
+  }
 
-    while ((in)&&(isspace(readChar))) {
-      in >> readChar;
-      if (readChar=='\n')
-	linenumber++;
+  char nextChar = in.peek(); // read next Char
+  ffout(3) << '.' << std::flush; // shows the parsing state.
+
+  if (in) {
+
+    // Is input a Number?
+    if (isdigit(readChar) || ((readChar=='.') && isdigit(nextChar))) {
+      in.unget();
+
+      if (in >> fflval.value) {
+	std::stringstream is;
+	is << fflval.value << std::ends;
+	yytext = is.str();
+
+	return NUM;
+      } else {
+	throw ErrorHandler(__FILE__,__LINE__,
+			   "not implemented",
+			   ErrorHandler::unexpected);
+      }
     }
 
-    char nextChar = in.peek(); // read next Char
-    ffout(3) << '.' << std::flush; // shows the parsing state.
-
-    if (in) {
-
-      // Is input a Number?
-      if (isdigit(readChar) || ((readChar=='.') && isdigit(nextChar))) {
-	in.unget();
-
-	if (in >> fflval.value) {
-	  std::stringstream is;
-	  is << fflval.value << std::ends;
-	  yytext = is.str();
-
-	  return NUM;
-	}
-	else {
-	  fferr(2) << '\n' << __FILE__ << ':' << __LINE__
-		   << ':' << "Not implemented\n";
-	  std::exit(1);
-	}
+    if (isalpha(readChar)) {
+      std::string is;
+      while (isalnum(readChar)) {
+	is += readChar;
+	in >> readChar;
       }
+      in.unget();
 
-      if (isalpha(readChar)) {
-	std::string is;
-	while (isalnum(readChar)) {
-	  is += readChar;
-	  in >> readChar;
-	}
-	in.unget();
+      yytext = is;
+      // is the word a Keyword?
+      int TOKEN = isKeyword(yytext);
+      if (TOKEN != -1) {
+	return TOKEN;
+      }
+      // reaching this place means this is not a Keyword!
 
-	yytext = is;
-	// is the word a Keyword?
-	int TOKEN = isKeyword(yytext);
-	if (TOKEN != -1) {
-	  return TOKEN;
-	}
-	// reaching this place means this is not a Keyword!
-
-	// Is the TOKEN an option ?
-	TOKEN = isOption(yytext);
-	if(TOKEN != -1) {
-	  fflval.str = new char[strlen(yytext.c_str())+1];
-	  strcpy (fflval.str, yytext.c_str());
-	  return TOKEN;
-	}
+      // Is the TOKEN an option ?
+      TOKEN = isOption(yytext);
+      if(TOKEN != -1) {
+	fflval.str = new char[strlen(yytext.c_str())+1];
+	strcpy (fflval.str, yytext.c_str());
+	return TOKEN;
+      }
 	
-	// is the word a Variable?
-	TOKEN = isVariable(yytext);
-	if (TOKEN != -1) {
-	  return TOKEN;
-	} else {
-	  fflval.aString = new std::string(yytext);
-	  return NAME;
-	}
-	// reaching this place means this is not a Variable!
-
+      // is the word a Variable?
+      TOKEN = isVariable(yytext);
+      if (TOKEN != -1) {
+	return TOKEN;
+      } else {
+	fflval.aString = new std::string(yytext);
+	return NAME;
       }
+      // reaching this place means this is not a Variable!
 
-      // Comments treatment.
-      switch(readChar) {
-      case '/': {
-	if (nextChar == '/') {	// end of line comment
-	  while (readChar!='\n')
-	    in >> readChar;
-	  in.unget();
-	  return yylex();	// use recursion
-	}
+    }
 
-	if (nextChar == '*') {	// multi-line comment
-	  bool endOfComment = false;
-	  size_t commentLines = 0; // Counts lines within comment
-
+    // Comments treatment.
+    switch(readChar) {
+    case '/': {
+      if (nextChar == '/') {	// end of line comment
+	while (readChar!='\n')
 	  in >> readChar;
-	  while (!endOfComment) {
-	    if(in >> readChar) {
-	      switch (readChar) {
-	      case '*': {
-		if  (in.peek() == '/') {
-		  endOfComment = true;
-		}
-		break;
-	      }
-	      case '\n': {
-		commentLines++;
-		break;
-	      }
-	      }
-	    } else {
-	      fferr(3) << linenumber <<": opened comment never closed\n";
-	      exit(1);
-	    }
-	  }
-	  in >> readChar;
-
-	  linenumber += commentLines;
-	  return yylex();
-	}
-      }
-      case '+': {
-	if (nextChar == '+') {	// increment operator
-	  in >> readChar;
-	  return INCR;
-	}
-	break;
+	in.unget();
+	return yylex();	// use recursion
       }
 
-      case '-': {
-	if (nextChar == '-') {	// increment operator
-	  in >> readChar;
-	  yytext = "--";
-	  return DECR;
-	}
-	break;
-      }
-      case '<':{
-	if (nextChar == '=') {	// increment operator
-	  in >> readChar;
-	  yytext = "<=";
-	  return LEQ;
-	} else if (nextChar == '<') {	// increment operator
-	  in >> readChar;
-	  yytext = "<<";
-	  return LRAFTER;
-	}
-	yytext = "<";
-	return LT;
-      }
-      case '>':{
-	if (nextChar == '=') {	// increment operator
-	  in >> readChar;
-	  yytext = ">=";
-	  return GEQ;
-	} else if (nextChar == '>') {	// increment operator
-	  in >> readChar;
-	  yytext = ">>";
-	  return RRAFTER;
-	}
-	yytext = ">";
-	return GT;
-      }
-      case '=': {
-	if (nextChar == '=') {	// increment operator
-	  in >> readChar;
-	  yytext = "==";
-	  return EQ;
-	}
-	break;
-      }
-      case '!': {
-	if (nextChar == '=') {	// increment operator
-	  in >> readChar;
-	  yytext = "!=";
-	  return NE;
-	}
-	return NOT;
-      }
-      case '|': {
-	if (nextChar == '|') {	// increment operator
-	  yytext = "||";
-	  in >> readChar;
-	  return OR;
-	}
-	break;
-      }
-      case '&': {
-	if (nextChar == '&') {	// increment operator
-	  in >> readChar;
-	  yytext = "&&";
-	  return AND;
-	}
-	break;
-      }
+      if (nextChar == '*') {	// multi-line comment
+	bool endOfComment = false;
+	size_t commentLines = 0; // Counts lines within comment
 
-      case ')': {
-	if (declarationToken == SOLVE)	// Declaration has been achieved.
-	  declarationToken = -1;        // Must remove Type storage!
-	return ')';
-      }
-
-      case '"': {
-	bool endOfString = false;
-	size_t stringLines = 0; // Counts lines within the string
-	std::stringstream is;
-
-	while (!endOfString) {
+	in >> readChar;
+	while (!endOfComment) {
 	  if(in >> readChar) {
 	    switch (readChar) {
-	    case '"': {
-	      endOfString = true;
+	    case '*': {
+	      if  (in.peek() == '/') {
+		endOfComment = true;
+	      }
 	      break;
 	    }
 	    case '\n': {
-	      stringLines++;
-	      is << '\n';
+	      commentLines++;
 	      break;
-	    }
-	    case '\\': {
-	      int peekC = in.peek();
-	      switch (peekC) {
-	      case 'n': {
-		is << '\n';
-		in >> readChar;
-		break;
-	      }
-	      case 't': {
-		is << '\t';
-		in >> readChar;
-		break;
-	      }
-	      case 'v': {
-		is << '\v';
-		in >> readChar;
-		break;
-	      }
-	      case 'b': {
-		is << '\b';
-		in >> readChar;
-		break;
-	      }
-	      case 'r': {
-		is << '\r';
-		in >> readChar;
-		break;
-	      }
-	      case 'f': {
-		is << '\f';
-		in >> readChar;
-		break;
-	      }
-	      case 'a': {
-		is << '\a';
-		in >> readChar;
-		break;
-	      }
-	      case '\'': {
-		is << '\'';
-		in >> readChar;
-		break;
-	      }
-	      case '"': {
-		is << '"';
-		in >> readChar;
-		break;
-	      }
-	      case '\\': {
-		is << '\\';
-		in >> readChar;
-		break;
-	      }
-	      default: {
-		fferr(0) << linenumber << ": Unknown escape sequence\n";
-		exit(1);
-	      }
-	      }
-	      break;
-	    }
-	    default: {
-	      is << readChar;
 	    }
 	    }
 	  } else {
-	    fferr(2) << linenumber <<": opened string never closed\n";
+	    fferr(3) << linenumber <<": opened comment never closed\n";
 	    exit(1);
 	  }
 	}
-	is << std::ends;
+	in >> readChar;
 
-	fflval.str = new char[is.str().size()+1];
-	strcpy (fflval.str, is.str().c_str());
-
-	linenumber += stringLines;
-	//	yytext = fflval.str;
-	return STRING;
+	linenumber += commentLines;
+	return yylex();
       }
-
+    }
+    case '+': {
+      if (nextChar == '+') {	// increment operator
+	in >> readChar;
+	return INCR;
       }
-
-      // Others characters treatment
-      yytext = readChar;
-      return readChar;
-    } else {
-      return EOF;
+      break;
     }
 
-  } // try
+    case '-': {
+      if (nextChar == '-') {	// increment operator
+	in >> readChar;
+	yytext = "--";
+	return DECR;
+      }
+      break;
+    }
+    case '<':{
+      if (nextChar == '=') {	// increment operator
+	in >> readChar;
+	yytext = "<=";
+	return LEQ;
+      } else if (nextChar == '<') {	// increment operator
+	in >> readChar;
+	yytext = "<<";
+	return LRAFTER;
+      }
+      yytext = "<";
+      return LT;
+    }
+    case '>':{
+      if (nextChar == '=') {	// increment operator
+	in >> readChar;
+	yytext = ">=";
+	return GEQ;
+      } else if (nextChar == '>') {	// increment operator
+	in >> readChar;
+	yytext = ">>";
+	return RRAFTER;
+      }
+      yytext = ">";
+      return GT;
+    }
+    case '=': {
+      if (nextChar == '=') {	// increment operator
+	in >> readChar;
+	yytext = "==";
+	return EQ;
+      }
+      break;
+    }
+    case '!': {
+      if (nextChar == '=') {	// increment operator
+	in >> readChar;
+	yytext = "!=";
+	return NE;
+      }
+      return NOT;
+    }
+    case '|': {
+      if (nextChar == '|') {	// increment operator
+	yytext = "||";
+	in >> readChar;
+	return OR;
+      }
+      break;
+    }
+    case '&': {
+      if (nextChar == '&') {	// increment operator
+	in >> readChar;
+	yytext = "&&";
+	return AND;
+      }
+      break;
+    }
 
-  catch (...) {
-    fferr(2) << '\n' << __FILE__ << ':' << __LINE__
-	     << ':' << "Not implemented\n";
-    std::exit(1);
+    case ')': {
+      if (declarationToken == SOLVE)	// Declaration has been achieved.
+	declarationToken = -1;        // Must remove Type storage!
+      return ')';
+    }
+
+    case '"': {
+      bool endOfString = false;
+      size_t stringLines = 0; // Counts lines within the string
+      std::stringstream is;
+
+      while (!endOfString) {
+	if(in >> readChar) {
+	  switch (readChar) {
+	  case '"': {
+	    endOfString = true;
+	    break;
+	  }
+	  case '\n': {
+	    stringLines++;
+	    is << '\n';
+	    break;
+	  }
+	  case '\\': {
+	    int peekC = in.peek();
+	    switch (peekC) {
+	    case 'n': {
+	      is << '\n';
+	      in >> readChar;
+	      break;
+	    }
+	    case 't': {
+	      is << '\t';
+	      in >> readChar;
+	      break;
+	    }
+	    case 'v': {
+	      is << '\v';
+	      in >> readChar;
+	      break;
+	    }
+	    case 'b': {
+	      is << '\b';
+	      in >> readChar;
+	      break;
+	    }
+	    case 'r': {
+	      is << '\r';
+	      in >> readChar;
+	      break;
+	    }
+	    case 'f': {
+	      is << '\f';
+	      in >> readChar;
+	      break;
+	    }
+	    case 'a': {
+	      is << '\a';
+	      in >> readChar;
+	      break;
+	    }
+	    case '\'': {
+	      is << '\'';
+	      in >> readChar;
+	      break;
+	    }
+	    case '"': {
+	      is << '"';
+	      in >> readChar;
+	      break;
+	    }
+	    case '\\': {
+	      is << '\\';
+	      in >> readChar;
+	      break;
+	    }
+	    default: {
+	      fferr(0) << linenumber << ": Unknown escape sequence\n";
+	      exit(1);
+	    }
+	    }
+	    break;
+	  }
+	  default: {
+	    is << readChar;
+	  }
+	  }
+	} else {
+	  fferr(2) << linenumber <<": opened string never closed\n";
+	  exit(1);
+	}
+      }
+      is << std::ends;
+
+      fflval.str = new char[is.str().size()+1];
+      strcpy (fflval.str, is.str().c_str());
+
+      linenumber += stringLines;
+      //	yytext = fflval.str;
+      return STRING;
+    }
+
+    }
+
+    // Others characters treatment
+    yytext = readChar;
+    return readChar;
+  } else {
+    return EOF;
   }
+
   return 0;
 }
 

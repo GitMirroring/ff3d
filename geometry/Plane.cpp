@@ -85,8 +85,9 @@ Plane::Plane(const Cube& c,
     break;
   }
   default: {
-    fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-    std::exit(1);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "not implemented",
+		       ErrorHandler::unexpected);
   }
   }
   this->setTransformationsList(c.transformationsList());
@@ -112,8 +113,9 @@ Plane::Plane(const Cylinder& c,
     break;
   }
   default: {
-    fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-    std::exit(1);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "not implemented",
+		       ErrorHandler::unexpected);
   }
   }
   this->setTransformationsList(c.transformationsList());
@@ -140,8 +142,9 @@ Plane::Plane(const Cone& c,
     break;
   }
   default: {
-    fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-    std::exit(1);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "not implemented",
+		       ErrorHandler::unexpected);
   }
   }
   this->setTransformationsList(c.transformationsList());

@@ -83,8 +83,9 @@ template <typename CellType>
 real_t FictitiousDomainMethod::
 __integrateCharacteristicFunction(const CellType& k, const Domain& d)
 {
-  fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-  std::exit(1);
+  throw ErrorHandler(__FILE__,__LINE__,
+		     "not implemented",
+		       ErrorHandler::unexpected);
   return 0;
 }
 
@@ -180,9 +181,9 @@ computesDegreesOfFreedom(ConstReferenceCounting<Problem> givenProblem)
     break;
   }
   default: {
-    fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-    fferr(0) << "this mesh type is not supported by FDM penalty\n";
-    std::exit(1);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "mesh type not supported by FDM",
+		       ErrorHandler::normal);
   }
   }
 }
@@ -258,9 +259,9 @@ void FictitiousDomainMethod::Discretize(ConstReferenceCounting<Problem> givenPro
     break;
   }
   default: {
-    fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-    fferr(0) << "this mesh type is not supported by FDM penalty\n";
-    std::exit(1);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "this mesh type is not supported by FDM",
+		       ErrorHandler::normal);
   }
   }
 }

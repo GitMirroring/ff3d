@@ -210,8 +210,9 @@ MeshTetrahedrizor::motherCells()
     return __motherCells<Structured3DMesh>();
   }
   default: {
-    fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-    std::exit(1);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "unexpected mesh type",
+		       ErrorHandler::unexpected);
     return 0;
   }
   }
@@ -226,8 +227,9 @@ MeshTetrahedrizor::run(const bool& builtLocalizationTools)
     break;
   }
   default: {
-    fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-    std::exit(1);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "unexpected mesh type",
+		       ErrorHandler::unexpected);
   }
   }
 }

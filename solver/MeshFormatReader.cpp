@@ -63,8 +63,11 @@ MeshFormatReader::Keyword MeshFormatReader::__nextKeyword()
     kw.second = (*i).second;
     return kw;
   }
-  fferr(0) << "\nThe keyword " << aKeyword << " is unknown\n";
-  std::exit(1);
+  throw ErrorHandler(__FILE__,__LINE__,
+		     "reading file '"+__fileName
+		     +"': keyword '"+aKeyword+"' unknown",
+		     ErrorHandler::normal);
+
   kw.first = aKeyword;
   kw.second = Unknown;
   return kw;
@@ -122,9 +125,10 @@ void MeshFormatReader::__readElements()
   while (kw.second != EndOfFile) {
     switch (kw.second) {
     case Vertices: {
-      fferr(0) << "error: while reading \"" << __fileName
-	       << "\": vertices list declared twice!\n";
-      std::exit(1);
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "reading file '"+__fileName
+			 +"': vertices defined twice",
+			 ErrorHandler::normal);
       break;
     }
     case Hexahedra: {
@@ -215,10 +219,13 @@ void MeshFormatReader::__readElements()
       break;
     }
     default: {
-      fferr(0) << "error: while reading \"" << __fileName
-	       << "\": unknown keyword: " << kw.first << "\n";
-      std::cerr << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-      std::exit(1);
+      std::stringstream errorMsg;
+      errorMsg << "reading file '" << __fileName
+	       << "' unknown keyword: " << kw.first << std::ends;
+      throw ErrorHandler(__FILE__,__LINE__,
+			 errorMsg.str(),
+			 ErrorHandler::normal);
+
     }
     }
     kw = __nextKeyword();
@@ -363,7 +370,12 @@ MeshFormatReader::MeshFormatReader(const std::string & s)
 
   kw = this->__nextKeyword();
   if (kw.second != MeshVersionFormatted) {
-    fferr(0) << "\nExpecting MeshVersionFormatted\n";
+    std::stringstream errorMsg;
+    errorMsg << "reading file '" << __fileName
+	     << "' expecting 'MeshVersionFormatted'" << std::ends;
+    throw ErrorHandler(__FILE__,__LINE__,
+		       errorMsg.str(),
+		       ErrorHandler::normal);
     std::exit(1);
   }
   __skipComments();
@@ -373,8 +385,12 @@ MeshFormatReader::MeshFormatReader(const std::string & s)
 
   kw = this->__nextKeyword();
   if (kw.second != MeshDimension) {
-    fferr(0) << "Expecting Dimension!\n";
-    std::exit(1);
+    std::stringstream errorMsg;
+    errorMsg << "reading file '" << __fileName
+	     << "' expecting 'Dimension'" << std::ends;
+    throw ErrorHandler(__FILE__,__LINE__,
+		       errorMsg.str(),
+		       ErrorHandler::normal);
   }
   __skipComments();
   integer = __getInteger();  
@@ -382,14 +398,22 @@ MeshFormatReader::MeshFormatReader(const std::string & s)
   ffout(3) << "- Dimension: " << integer << '\n';
 
   if (integer != 3) {
-    fferr(0) << "Only dimension 3 meshes can be read by ff3d!\n";
-    std::exit(1);
+    std::stringstream errorMsg;
+    errorMsg << "reading file '" << __fileName
+	     << "' only 3D meshes can be read" << std::ends;
+    throw ErrorHandler(__FILE__,__LINE__,
+		       errorMsg.str(),
+		       ErrorHandler::normal);
   }
 
   kw = this->__nextKeyword();
   if (kw.second != Vertices) {
-    fferr(0) << "Expecting Vertices list!\n";
-    std::exit(1);
+    std::stringstream errorMsg;
+    errorMsg << "reading file '" << __fileName
+	     << "' expecting vertices list" << std::ends;
+    throw ErrorHandler(__FILE__,__LINE__,
+		       errorMsg.str(),
+		       ErrorHandler::normal);
   }
   __skipComments();
   integer = __getInteger();  

@@ -28,8 +28,10 @@ GmshFormatReader::__readVertices()
   const int numberOfVerices = this->__getInteger();
   ffout(3) << "- Number Of Vertices: " << numberOfVerices << '\n';
   if (numberOfVerices<0) {
-    fferr(0) << "Oops Number of vertices is negative!\n";
-    std::exit(1);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "reading file '"+this->__fileName
+		       +"': number of vertices is negative",
+		       ErrorHandler::normal);
   }
 
   __verticesNumbers.resize(numberOfVerices);
@@ -51,8 +53,10 @@ GmshFormatReader::__readElements()
   const int numberOfElements = this->__getInteger();
   ffout(3) << "- Number Of Elements: " << numberOfElements << '\n';
   if (numberOfElements<0) {
-    fferr(0) << "Oops Number of elements is negative!\n";
-    std::exit(1);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "reading file '"+__fileName
+		       +"': number of elements is negative",
+		       ErrorHandler::normal);
   }
 
   __elementType.resize(numberOfElements);
@@ -64,8 +68,10 @@ GmshFormatReader::__readElements()
     const int elementType = this->__getInteger()-1;
 
     if ((elementType < 0) or (elementType > 14)) {
-      fferr(0) << "Unknown element type: " << elementType << '\n';
-      std::exit(1);
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "reading file '"+__fileName
+			 +"': unknown element type '"+stringify(elementType)+"'",
+			 ErrorHandler::normal);
     }
     __elementType[i] = elementType;
     __references[i] = this->__getInteger(); // physical reference
@@ -73,10 +79,15 @@ GmshFormatReader::__readElements()
 
     const int numberOfVertices = this->__getInteger();
     if (numberOfVertices != __numberOfPrimitiveNodes[elementType]) {
-      fferr(0) << "Number of vertices: " << numberOfVertices
-	       << " does not match expected: "
-	       << __numberOfPrimitiveNodes[elementType] << '\n';
-      std::exit(1);      
+      std::stringstream errorMsg;
+      errorMsg << "reading file '" <<__fileName
+	       << "':number of vertices (" << numberOfVertices
+	       << ") does not match expected ("
+	       << __numberOfPrimitiveNodes[elementType] << ")" << std::ends;
+
+      throw ErrorHandler(__FILE__,__LINE__,
+			 errorMsg.str(),
+			 ErrorHandler::normal);
     }
     __elementVertices[i].resize(numberOfVertices);
     for (int j=0; j<numberOfVertices; ++j) {
@@ -140,8 +151,10 @@ GmshFormatReader::__proceedData()
 	  break; 
 	}
 	default: {
-	  fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-	  std::exit(1);
+	  throw ErrorHandler(__FILE__,__LINE__,
+			     "reading file '"+__fileName
+			     +"': ff3d cannot read this kind of element",
+			     ErrorHandler::normal);
 	}
 	}
       }
@@ -159,9 +172,10 @@ GmshFormatReader::__proceedData()
   }
 
   if (minNumber<0) {
-    fferr(0) << __FILE__ << ':' << __LINE__
-	     << ": ff3d does not implement negative number of vertices\n";
-    std::exit(1);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "reading file '"+__fileName
+		       +"': ff3d does not implement negative vertices number",
+		       ErrorHandler::normal);
   }
 
  // A value of -1 means that the vertex is unknown
@@ -201,9 +215,11 @@ GmshFormatReader::__proceedData()
       const int c = __verticesCorrepondance[elementVertices[2]];
       const int d = __verticesCorrepondance[elementVertices[3]];
       if ((a<0) or (b<0) or (c<0) or (d<0)) {
-	fferr(0) << "error reading element " << i
-		 << ": bad vertices definition\n";
-	std::exit(1);
+	throw ErrorHandler(__FILE__,__LINE__,
+			   "reading file '"+__fileName
+			   +"': error reading element "+stringify(i)
+			   +" [bad vertices definition]",
+			   ErrorHandler::normal);
       }
       (*__tetrahedra)[tetrahedronNumber]
 	= Tetrahedron(vertices[a], vertices[b], vertices[c], vertices[d],
@@ -228,8 +244,10 @@ GmshFormatReader::__proceedData()
       break; 
     }
     default: {
-      fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-      std::exit(1);
+	  throw ErrorHandler(__FILE__,__LINE__,
+			     "reading file '"+__fileName
+			     +"': ff3d cannot read this kind of element",
+			     ErrorHandler::normal);
     }
     }
   }
@@ -259,8 +277,12 @@ GmshFormatReader::__nextKeyword()
     kw.second = (*i).second;
     return kw;
   }
-  fferr(0) << "\nThe keyword " << aKeyword << " is unknown\n";
-  std::exit(1);
+
+  throw ErrorHandler(__FILE__,__LINE__,
+		     "reading file '"+__fileName
+		     +"': unknown keyword "+aKeyword,
+		     ErrorHandler::normal);
+
   kw.first = aKeyword;
   kw.second = Unknown;
   return kw;
@@ -328,35 +350,39 @@ GmshFormatReader::GmshFormatReader(const std::string & s)
   // Getting vertices list
   GmshFormatReader::Keyword kw = this->__nextKeyword();
   if (kw.second != NOD) {
-    fferr(0) << "Expecting $NOD, \""
-	     << kw.first << "\" was found!\n";
-    std::exit(1);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "reading file '"+__fileName
+		       +"': expecting $NOD, '"+kw.first+"' was found",
+		       ErrorHandler::normal);
   }
   
   this->__readVertices();
 
   kw = this->__nextKeyword();
   if (kw.second != ENDNOD) {
-    fferr(0) << "Expecting $ENDNOD, \""
-	     << kw.first << "\" was found!\n";
-    std::exit(1);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "reading file '"+__fileName
+		       +"': expecting $ENDNOD, '"+kw.first+"' was found",
+		       ErrorHandler::normal);
   }
 
   // Getting elements list
   kw = this->__nextKeyword();
   if (kw.second != ELM) {
-    fferr(0) << "Expecting $ELM, \""
-	     << kw.first << "\" was found!\n";
-    std::exit(1);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "reading file '"+__fileName
+		       +"': expecting $ELM, '"+kw.first+"' was found",
+		       ErrorHandler::normal);
   }
 
   this->__readElements();
 
   kw = this->__nextKeyword();
   if (kw.second != ENDELM) {
-    fferr(0) << "Expecting $ENDELM, \""
-	     << kw.first << "\" was found!\n";
-    std::exit(1);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "reading file '"+__fileName
+		       +"': expecting $ENDELM, '"+kw.first+"' was found",
+		       ErrorHandler::normal);
   }
 
   this->__proceedData();

@@ -85,13 +85,14 @@ __setScene(ReferenceCounting<DomainExpression> __domainExp) const
     break;
   }
   case DomainExpression::undefined: {
-    fferr(2) << "\nThe domain is still undefined\n";
-    std::exit(1);
-    break;
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "undefined domain",
+		       ErrorHandler::normal);
   }
   default: {
-    fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-    std::exit(1);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "unexpected domain type",
+		       ErrorHandler::unexpected);
   }
   }
 }
@@ -127,8 +128,9 @@ void SolverExpressionSolveFDM::execute()
     break;
   }
   default: {
-    fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-    std::exit(1);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "unexpected problem type",
+		       ErrorHandler::unexpected);
   }
   }
 
@@ -164,8 +166,9 @@ void SolverExpressionSolveFDM::execute()
     break;
   }
   default: {
-    fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-    std::exit(1);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "unexpected problem type",
+		       ErrorHandler::unexpected);
   }
   }
 
@@ -314,8 +317,9 @@ void SolverExpressionSolveFEM::execute()
     break;
   }
   default: {
-    fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-    std::exit(1);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "unexpected problem type",
+		       ErrorHandler::unexpected);
   }
   }
 

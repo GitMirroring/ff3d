@@ -311,8 +311,9 @@ void VTKDriver::plot(const Mesh& m,
     break;
   }
   default: {
-    fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-    std::exit(1);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "unknown mesh type",
+		       ErrorHandler::unexpected);
   }
   }
 }

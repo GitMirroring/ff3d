@@ -20,13 +20,13 @@
 #include <StreamCenter.hpp>
 
 #include <parse.pov.hpp>
-
 #include <parse.pov.h>
-
-#include <cctype>
-
 #include <POVLexer.hpp>
 
+#include <Stringify.hpp>
+#include <ErrorHandler.hpp>
+
+#include <cctype>
 #include <sstream>
 
 //! Constructs a POVLexer for given std::istream and std::ostream.
@@ -105,208 +105,166 @@ int POVLexer::yylex()
   char readChar = ' ';
   in.unsetf(std::ios::skipws);
 
-  try {
+  while ((in)&&(isspace(readChar))) {
+    in >> readChar;
+    if (readChar=='\n')
+      linenumber++;
+  }
 
-    while ((in)&&(isspace(readChar))) {
-      in >> readChar;
-      if (readChar=='\n')
-	linenumber++;
+  char nextChar = in.peek(); // read next Char
+
+  if (in) {
+    // Is input a Number?
+    if (isdigit(readChar) || ((readChar=='.') && isdigit(nextChar))) {
+      in.unget();
+
+      if (in >> povlval.val) {
+	std::stringstream is;
+	is << povlval.val << std::ends;
+	yytext = is.str();
+	return NUM;
+      } else {
+	throw ErrorHandler(__FILE__,__LINE__,
+			   "not implemented",
+			   ErrorHandler::unexpected);
+      }
     }
 
-    char nextChar = in.peek(); // read next Char
-
-    if (in) {
-      // Is input a Number?
-      if (isdigit(readChar) || ((readChar=='.') && isdigit(nextChar))) {
-	in.unget();
-
-	if (in >> povlval.val) {
-	  std::stringstream is;
-	  is << povlval.val << std::ends;
-	  yytext = is.str();
-	  return NUM;
-	} else {
-	  fferr(2) << '\n' << __FILE__ << ':' << __LINE__
-		   << ':' << "Not implemented\n";
-	  std::exit(1);
-	}
+    if (isalpha(readChar)||readChar=='#') {
+      std::stringstream is;
+      while (isalnum(readChar)||readChar=='_') {
+	is << readChar;
+	in >> readChar;
       }
+      in.unget();
 
-      if (isalpha(readChar)||readChar=='#') {
-	std::stringstream is;
-	while (isalnum(readChar)||readChar=='_') {
-	  is << readChar;
-	  in >> readChar;
-	}
-	in.unget();
+      is << std::ends;
 
-	is << std::ends;
+      yytext = is.str();
 
-	yytext = is.str();
-
-	// is the word a Keyword?
-	int TOKEN = isKeyword(yytext);
+      // is the word a Keyword?
+      int TOKEN = isKeyword(yytext);
 	
 
-	if (TOKEN != -1) {
-	  if (TOKEN != KEYWORD) {
-	    return TOKEN;
-	  } else {		// If it is an ignored KEYWORD,
-// 				// Should pass the following bloc
-// 	    size_t blocLines = 0; // Counts lines within the bloc
-// 	    readChar=' ';
-// 	    while (readChar!='{') {
-// 	      in >> readChar;
-// 	      if(!in) {
-// 		fferr(2) << linenumber <<": opened comment never closed\n";
-// 		std::exit(1);
-// 	      }
-// 	    }
-
-// 	    int blocLevel = 1;
-// 	    while (blocLevel != 0) {
-// 	      in >> readChar;
-// 	      if(in) {
-// 		switch (readChar) {
-// 		case '{': {
-// 		  blocLevel ++;
-// 		  break;
-// 		}
-// 		case '}': {
-// 		  blocLevel --;
-// 		  break;
-// 		}
-// 		case '\n': {
-// 		  blocLines++;
-// 		  break;
-// 		}
-// 		}
-// 	      } else {
-// 		fferr(2) << linenumber <<": opened bloc never closed\n";
-// 		std::exit(1);
-// 	      }
-// 	    }
-// 	    linenumber += blocLines;
-	    return yylex();
-	  }
-	}
-
-	// reaching this place means this is not a Keyword!
-	povlval.str = new char[yytext.size()+1];
-	strcpy(povlval.str, yytext.c_str());
-	return NAME;
-
-	// Variables are not actually supported.
-// 	// is the word a Variable?
-// 	TOKEN = isVariable(yytext);
-// 	if (TOKEN != -1) {
-// 	  return TOKEN;
-// 	}
-	// reaching this place means this is not a Variable!
-
-      }
-
-      // Comments treatment.
-      switch(readChar) {
-      case '/': {
-	if (nextChar == '/') {	// end of line comment
-	  while (readChar!='\n')
-	    in >> readChar;
-	  in.unget();
-	  return yylex();	// use recursion
-	}
-
-	if (nextChar == '*') {	// multi-line comment
-	  bool endOfComment = false;
-	  size_t commentLines = 0; // Counts lines within comment
-
-	  in >> readChar;
-	  while (!endOfComment) {
-	    if(in >> readChar) {
-	      switch (readChar) {
-	      case '*': {
-		if  (in.peek() == '/') {
-		  endOfComment = true;
-		}
-		break;
-	      }
-	      case '\n': {
-		commentLines++;
-		break;
-	      }
-	      }
-	    } else {
-	      fferr(2) << linenumber <<": opened comment never closed\n";
-	      std::exit(1);
-	    }
-	  }
-	  in >> readChar;
-
-	  linenumber += commentLines;
+      if (TOKEN != -1) {
+	if (TOKEN != KEYWORD) {
+	  return TOKEN;
+	} else {		// If it is an ignored KEYWORD,
 	  return yylex();
 	}
       }
-      case '"': {
-	bool endOfString = false;
-	size_t stringLines = 0; // Counts lines within the string
-	std::stringstream is;
 
-	while (!endOfString) {
-	  if (in >> readChar) {
+      // reaching this place means this is not a Keyword!
+      povlval.str = new char[yytext.size()+1];
+      strcpy(povlval.str, yytext.c_str());
+      return NAME;
+
+      // Variables are not actually supported.
+      // 	// is the word a Variable?
+      // 	TOKEN = isVariable(yytext);
+      // 	if (TOKEN != -1) {
+      // 	  return TOKEN;
+      // 	}
+      // reaching this place means this is not a Variable!
+
+    }
+
+    // Comments treatment.
+    switch(readChar) {
+    case '/': {
+      if (nextChar == '/') {	// end of line comment
+	while (readChar!='\n')
+	  in >> readChar;
+	in.unget();
+	return yylex();	// use recursion
+      }
+
+      if (nextChar == '*') {	// multi-line comment
+	bool endOfComment = false;
+	size_t commentLines = 0; // Counts lines within comment
+
+	in >> readChar;
+	while (!endOfComment) {
+	  if(in >> readChar) {
 	    switch (readChar) {
-	    case '"': {
-	      endOfString = true;
+	    case '*': {
+	      if  (in.peek() == '/') {
+		endOfComment = true;
+	      }
 	      break;
 	    }
 	    case '\n': {
-	      stringLines++;
-	      is << '\n';
+	      commentLines++;
 	      break;
-	    }
-	    case '\\': {
-	      if(in.peek()=='"') {
-		is << '"';
-		in >> readChar;
-	      }
-	      else
-		is << '\\';
-	      break;
-	    }
-	    default: {
-	      is << readChar;
 	    }
 	    }
 	  } else {
-	    fferr(2) << linenumber <<": opened string never closed\n";
-	    std::exit(1);
+	    throw ErrorHandler(__FILE__,__LINE__,
+			       stringify(linenumber)
+			       +": opened comment never closed",
+			       ErrorHandler::normal);
 	  }
 	}
-	is << std::ends;
+	in >> readChar;
 
-	povlval.str = new char[is.str().size()+1];
-	strcpy (povlval.str, is.str().c_str());
-
-	yytext = povlval.str;
-	linenumber += stringLines;
-	return STRING;
+	linenumber += commentLines;
+	return yylex();
       }
+    }
+    case '"': {
+      bool endOfString = false;
+      size_t stringLines = 0; // Counts lines within the string
+      std::stringstream is;
 
+      while (!endOfString) {
+	if (in >> readChar) {
+	  switch (readChar) {
+	  case '"': {
+	    endOfString = true;
+	    break;
+	  }
+	  case '\n': {
+	    stringLines++;
+	    is << '\n';
+	    break;
+	  }
+	  case '\\': {
+	    if(in.peek()=='"') {
+	      is << '"';
+	      in >> readChar;
+	    }
+	    else
+	      is << '\\';
+	    break;
+	  }
+	  default: {
+	    is << readChar;
+	  }
+	  }
+	} else {
+	  throw ErrorHandler(__FILE__,__LINE__,
+			     stringify(linenumber)+": opened string never closed",
+			     ErrorHandler::normal);
+	}
       }
+      is << std::ends;
 
-      // Others characters treatment
-      yytext = readChar;
-      return readChar;
+      povlval.str = new char[is.str().size()+1];
+      strcpy (povlval.str, is.str().c_str());
 
-    } else {
-      return EOF;
+      yytext = povlval.str;
+      linenumber += stringLines;
+      return STRING;
     }
 
-  } // try
+    }
 
-  catch (...) {
-    fferr(2) << '\n' << __FILE__ << ':' << __LINE__
-	     << ':' << "Not implemented\n";
-    std::exit(1);
+    // Others characters treatment
+    yytext = readChar;
+    return readChar;
+
+  } else {
+    return EOF;
   }
 
   return 0;

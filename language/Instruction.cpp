@@ -40,6 +40,7 @@
 
 #include <VTKDriver.hpp>
 
+#include <ErrorHandler.hpp>
 
 void InstructionExec::execute()
 {
@@ -49,8 +50,9 @@ void InstructionExec::execute()
 #ifdef ALLOW_EXEC
   int result = system(command.c_str());
   if (result == -1) {
-    fferr(0) << "could not execute: " << command << '\n';
-    std::exit(1);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "could not execute: "+command,
+		       ErrorHandler::normal);
   }
 #else // ALLOW_EXEC
   fferr(2) << "warning: this version was not compiled with 'exec' support.\n";
@@ -133,9 +135,6 @@ void InstructionSaveMesh::execute()
 
   const std::string CR = (*__fileDescriptor).cr();
 
-  const Mesh& mesh = static_cast<const Mesh&>(*(*__mesh).mesh());
-
-
   switch((*__fileDescriptor).format()) {
   case (FileDescriptor::dataExplorer): {
     //! Does nothing by now.
@@ -143,12 +142,10 @@ void InstructionSaveMesh::execute()
     msh += ".dx";
     std::ofstream fmsh(msh.c_str());
     if (not(fmsh)) {
-      fferr(0) << "error: cannot open file '" << msh << "'\n";
-      std::exit(1);
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "cannot open file '"+msh+"'",
+			 ErrorHandler::normal);
     }
-
-    fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-    std::exit(1);
     break;
   }
   case (FileDescriptor::medit): {
@@ -159,8 +156,9 @@ void InstructionSaveMesh::execute()
     
     std::ofstream fmsh(msh.c_str());
     if (not(fmsh)) {
-      fferr(0) << "error: cannot open file '" << msh << "'\n";
-      std::exit(1);
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "cannot open file '"+msh+"'",
+			 ErrorHandler::normal);
     }
 
     MeshWriter w(fmsh,(*__mesh).mesh(),CR);
@@ -168,8 +166,9 @@ void InstructionSaveMesh::execute()
     break;
   }
   default: {
-    fferr(2) << __FILE__ << ':' << __LINE__ << ": Not Implemented\n";
-    std::exit(0);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "unexpected file type",
+		       ErrorHandler::normal);
   }
   }
 
@@ -217,8 +216,10 @@ void InstructionSaveFunction::execute()
   case (FileDescriptor::dataExplorer): {
     std::ofstream fout((*__fileName).value());
     if (fout.bad()) {
-      fferr(0) << "error: cannot open file '" << (*__fileName).value() << "'\n";
-      std::exit(1);
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "cannot open file '"
+			 +stringify((*__fileName).value())+"'",
+			 ErrorHandler::normal);
     }
 
     for (size_t i=0; i<mesh.numberOfVertices(); ++i) {
@@ -233,8 +234,9 @@ void InstructionSaveFunction::execute()
     sol += ".bb";
     std::ofstream fsol(sol.c_str());
     if (not(fsol)) {
-      fferr(0) << "error: cannot open file '" << sol << "'\n";
-      std::exit(1);
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "cannot open file '"+stringify(sol)+"'",
+			 ErrorHandler::normal);
     }
 
     fsol << "3 1 " << mesh.numberOfVertices() << " 2" << CR;
@@ -262,8 +264,9 @@ void InstructionSaveFunction::execute()
     break;
   }
   default: {
-    fferr(2) << __FILE__ << ':' << __LINE__ << ": Not Implemented\n";
-    std::exit(0);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "unexpected file type",
+		       ErrorHandler::unexpected);
   }
   }
 
@@ -327,19 +330,9 @@ void InstructionSaveField::execute()
 
   switch((*__fileDescriptor).format()) {
   case (FileDescriptor::dataExplorer): {
-    fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-    std::exit(1);
-//     std::ofstream fout((*__fileName).value().c_str());
-//     if (fout.bad()) {
-//       fferr(2) << "Cannot open file " << (*__fileName).value() << '\n';
-//       std::exit(1);
-//     }
-
-//     for (size_t i=0; i<mesh.numberOfVertices(); ++i) {
-//       const TinyVector<3>& X = mesh.vertex(i);
-//       fout << (*__function).value(X[0], X[1], X[2]) << CR;
-//     }
-//     break;
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "not implemented",
+		       ErrorHandler::unexpected);
   }
   case (FileDescriptor::medit): {
     //! plots the solution
@@ -347,8 +340,9 @@ void InstructionSaveField::execute()
     sol += ".bb";
     std::ofstream fsol(sol.c_str());
     if (not(fsol)) {
-      fferr(0) << "error: cannot open file '" << sol << "'\n";
-      std::exit(1);
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "error: cannot open file '"+sol+"'",
+			 ErrorHandler::normal);
     }
 
     fsol << "3 3 " << mesh.numberOfVertices() << " 2" << CR;
@@ -362,8 +356,9 @@ void InstructionSaveField::execute()
     break;
   }
   default: {
-    fferr(2) << __FILE__ << ':' << __LINE__ << ": Not Implemented\n";
-    std::exit(0);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "unknown file type",
+		       ErrorHandler::unexpected);
   }
   }
 

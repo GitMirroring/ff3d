@@ -53,8 +53,9 @@ __getBandLForms2D(MultiLinearExpressionSum::iterator begin,
       break;
     }
     default: {
-      fferr(0) << '\n' << __FILE__ << ':' << __LINE__ << ": operator not implemented\n";
-      std::exit(1);
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "unexpected operator type",
+			 ErrorHandler::unexpected);
     }
     }
   }
@@ -108,8 +109,9 @@ __getBandLForms3D(MultiLinearExpressionSum::iterator begin,
 	break;
       }
       default: {
-	fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-	std::exit(1);
+	throw ErrorHandler(__FILE__,__LINE__,
+			   "unexpected derivative number",
+			   ErrorHandler::unexpected);
       }
       }
 
@@ -130,8 +132,9 @@ __getBandLForms3D(MultiLinearExpressionSum::iterator begin,
 	break;
       }
       default: {
-	fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-	std::exit(1);
+	throw ErrorHandler(__FILE__,__LINE__,
+			   "unexpected derivative number",
+			   ErrorHandler::unexpected);
       }
       }
 
@@ -162,9 +165,9 @@ __getBandLForms3D(MultiLinearExpressionSum::iterator begin,
 	break;
       }
       default: {
-	fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-	fferr(2) << "Expression not (yet?) supported\n";
-	std::exit(1);
+	throw ErrorHandler(__FILE__,__LINE__,
+			   "unexpected derivative number",
+			   ErrorHandler::unexpected);
       }
       }
 
@@ -195,9 +198,9 @@ __getBandLForms3D(MultiLinearExpressionSum::iterator begin,
 	break;
       }
       default: {
-	fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-	fferr(2) << "Expression not (yet?) supported\n";
-	std::exit(1);
+	throw ErrorHandler(__FILE__,__LINE__,
+			   "unexpected derivative number",
+			   ErrorHandler::unexpected);
       }
       }
 
@@ -214,13 +217,15 @@ __getBandLForms3D(MultiLinearExpressionSum::iterator begin,
       break;
     }
     case MultiLinearExpression::gradV: {
-      fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-      std::exit(1);
+	throw ErrorHandler(__FILE__,__LINE__,
+			   "not implemented",
+			   ErrorHandler::unexpected);
       break;
     }
     case MultiLinearExpression::dxV: {
-      fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-      std::exit(1);
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "not implemented",
+			 ErrorHandler::unexpected);
       break;
     }
     case MultiLinearExpression::V: {
@@ -255,9 +260,9 @@ __getBandLForms3D(MultiLinearExpressionSum::iterator begin,
 	break;
       }
       default: {
-	fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-	fferr(2) << "Expression not (yet?) supported\n";
-	std::exit(1);
+	throw ErrorHandler(__FILE__,__LINE__,
+			   "unexpected derivative number",
+			   ErrorHandler::unexpected);
       }
       }
 
@@ -274,8 +279,9 @@ __getBandLForms3D(MultiLinearExpressionSum::iterator begin,
       break;
     }
     default: {
-      fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-      std::exit(1);
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "unexpected operator type",
+			 ErrorHandler::unexpected);
     }
     }
   }

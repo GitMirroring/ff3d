@@ -808,7 +808,6 @@ public:
   {
     if (__realExpression != 0) {
       (*__realExpression).execute();
-      int i = static_cast<int>((*__realExpression).realValue());
       throw ErrorHandler(__FILE__,__LINE__,
 			 "exit called (argument ignored)",
 			 ErrorHandler::asked);

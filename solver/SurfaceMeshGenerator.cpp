@@ -3050,8 +3050,9 @@ __createSurface(MeshedObject& O,
 	cellListObject.push_front(&T);
       }
     } else {
-      ffout(4)<<"------jobDone false\n";
-      std::exit(1);
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "jobDone false",
+			 ErrorHandler::unexpected);
     }
     localTriangleList.clear();
   }
@@ -3294,9 +3295,9 @@ generateSurfacicMesh(const Domain& omega,
     break;
   }
   default: {
-    fferr(0) << __FILE__ << ':' << __LINE__ << ": Only cartesian structured 3d mesh are allowed\n";
-    fferr(0) << " for surface mesh generation. Others are not already supported\n";
-    std::exit(1);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "only cartesian meshes are supported for surface mesh generation",
+		       ErrorHandler::unexpected);
   }
   }
 

@@ -128,8 +128,10 @@ __internalSetBilinearBC(VariationalFormulaExpression::BilinearOperatorList& bili
       break;
     }
     default: {
-      fferr(2) << __FILE__ << ':' << __LINE__ << ": Border operator not implemented\n";
-      std::exit(1);
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "unexpected boundary operator type",
+			 ErrorHandler::unexpected);
+
     }
     }
   }
@@ -227,8 +229,9 @@ __internalSetBilinear(VariationalFormulaExpression::BilinearOperatorList& biline
       break;
     }
     default: {
-      fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-      std::exit(1);
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "unexpected operator type",
+			 ErrorHandler::unexpected);
     }
     }
   }
@@ -262,8 +265,9 @@ __internalSetLinearBC(VariationalFormulaExpression::LinearOperatorList& linearLi
       break;
     }
     default: {
-      fferr(0) << __FILE__ << ':' << __LINE__ << ": border operator not implemented\n";
-      std::exit(1);
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "unexpected operator type",
+			 ErrorHandler::unexpected);
     }
     }
   }
@@ -319,8 +323,9 @@ __internalSetLinear(VariationalFormulaExpression::LinearOperatorList& linearList
       break;
     }
     default: {
-      fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-      std::exit(1);
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "unexpected operator type",
+			 ErrorHandler::unexpected);
     }
     }
   }

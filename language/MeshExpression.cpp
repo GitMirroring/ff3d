@@ -140,8 +140,9 @@ MeshExpressionStructured::
 
 std::ostream& MeshExpressionSurface::put(std::ostream& os) const
 {
-  fferr(2) << __FILE__ << ':' << __LINE__  << ": Not Implemented\n";
-  std::exit(1);
+  throw ErrorHandler(__FILE__,__LINE__,
+		     "not implemented",
+		     ErrorHandler::unexpected);
   return os;
 }
 
@@ -160,8 +161,9 @@ void MeshExpressionSurface::execute()
   Domain& omega = (*(*__domain).domain());
 
   if(omega.isR3()) {
-    fferr(0) << "You are trying to mesh a domain which is equal to R3!\n";
-    std::exit(1);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "trying to mesh a domain which is equal to R3!",
+		       ErrorHandler::normal);
   }
 
   SurfaceMeshGenerator S;
@@ -251,8 +253,9 @@ void MeshExpressionRead::execute()
     }
     __mesh = (*M).mesh();
   } catch (MeshReader::Error & e) {
-    fferr(0) << "error: " << e.message() << "\n";
-    std::exit(1);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "error"+e.message(),
+		       ErrorHandler::normal);
   }
 }
 
@@ -338,8 +341,9 @@ void MeshExpressionExtract::__extract()
 
    const int ref = static_cast<int>((*__referenceToExtract).realValue());
    if (ref < 0) {
-     fferr(0) << "Element references have to be positives\n";
-     std::exit(1);
+     throw ErrorHandler(__FILE__,__LINE__,
+			"Element references have to be positives",
+			ErrorHandler::normal);
    }
    std::set<size_t> refSet;
    refSet.insert(static_cast<size_t>(ref));
@@ -375,8 +379,9 @@ execute()
     break;
   }
   default: {
-    fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-    std::exit(1);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "not implemented",
+		       ErrorHandler::unexpected);
   }
   }
 }
@@ -498,8 +503,9 @@ __getCell(const MeshType& M,
 	  VerticesSet& V,
 	  size_t numberOfCell)
 {
-  fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-  std::exit(1);
+  throw ErrorHandler(__FILE__,__LINE__,
+		     "not implemented",
+		     ErrorHandler::unexpected);
 }
 
 template <>
@@ -540,9 +546,11 @@ __getCell<Tetrahedron>(const MeshOfTetrahedra& m,
 template <typename MeshType>
 void MeshExpressionTransform::__transform(const Mesh& M)
 {
-  fferr(0) << __FILE__ << ':' << __LINE__
-	   << ": THIS CODE IS NOT AT THE RIGHT PLACE\n";
-  std::exit(1);
+  throw ErrorHandler(__FILE__,__LINE__,
+		     "implementation not finished: "
+		     "THIS CODE IS NOT AT THE RIGHT PLACE",
+		     ErrorHandler::unexpected);
+
   const MeshType& m = static_cast<const MeshType&>(M);
 
   typedef typename MeshType::Transformed NewMeshType;
@@ -592,8 +600,9 @@ MeshExpressionTransform::execute()
     break;
   }
   default: {
-    fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-    std::exit(1);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "not implemented",
+		       ErrorHandler::unexpected);
   }
   }
 }

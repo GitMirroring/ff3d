@@ -33,8 +33,9 @@
 void MeshOfTetrahedra::buildLocalizationTools()
 {
   if (this->numberOfVertices()==0) {
-    fferr(0) << "Oops: mesh contains no vertices\n";
-    std::exit(1);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "the mesh contains no vertices\n",
+		       ErrorHandler::normal);
   }
 
   ConnectivityBuilder<MeshOfTetrahedra> builder(*this);
