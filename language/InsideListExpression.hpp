@@ -39,6 +39,26 @@ class Scene;
 class InsideListExpression
   : public Expression
 {
+protected:
+  struct __ltv
+  {
+    bool operator()(const TinyVector<3,real_t>& s1, const TinyVector<3,real_t>& s2) const
+    {
+      if (s1[0]<s2[0])
+	return true;
+      if (s1[0]==s2[0]) {
+	if (s1[1]<s2[1])
+	  return true;
+	if (s1[1]==s2[1])
+	  if (s1[2]<s2[2])
+	    return true;
+      }
+      return false;
+    }
+  };
+
+  typedef std::map<TinyVector<3, real_t>, size_t, __ltv> ReferenceList;
+
 public:
   enum NodeType {
     NodeAnd,
@@ -51,9 +71,53 @@ private:
   const NodeType __type;	/**< node type */
 
 public:
+
+  /** 
+   * overloading of Expression::execute()
+   * 
+   */
+  void execute()
+  {
+    this->subExecute();
+    this->checkReferencesUniqueness();
+  }
+
+  /** 
+   * helps to break the execution into parts
+   * 
+   */
+  virtual void subExecute() = 0;
+
+  /** 
+   * Checks that all given references are given only once
+   * 
+   */
+  void checkReferencesUniqueness()
+  {
+    InsideListExpression::ReferenceList references;
+    this->addReferences(references);
+    for (ReferenceList::const_iterator i = references.begin();
+	 i != references.end(); ++i) {
+      if ((*i).second > 1) {
+	fferr(0) << "POV-Ray reference " << (*i).first << " is used "
+		 << (*i).second << " times in the domain definition\n";
+	fferr(0) << "only 1 is allowed\n";
+	std::exit(1);
+      }
+    }
+  }
+
+  /** 
+   * Fills a list which counts POV-Ray references
+   * 
+   * @param references the references and their number of instance
+   * 
+   */
+  virtual void
+  addReferences(InsideListExpression::ReferenceList& references) = 0;
+
   /** 
    * Evaluates the domain shape
-   * 
    * 
    * @return a shape.
    */  
@@ -123,13 +187,26 @@ public:
   ReferenceCounting<Object> objects(const Scene& S);
 
   /** 
-   * Overloading of Expression::execute()
+   * Overloading of InsideListeExpression::subExecute()
    * 
    */
-  void execute()
+  void subExecute()
   {
-    (*__node1).execute();
-    (*__node2).execute();
+    (*__node1).subExecute();
+    (*__node2).subExecute();
+  }
+
+  /** 
+   * Fills a list which counts POV-Ray references
+   * 
+   * @param references the references and their number of instance
+   * 
+   */
+  void
+  addReferences(InsideListExpression::ReferenceList& references)
+  {
+    (*__node1).addReferences(references);
+    (*__node2).addReferences(references);
   }
 
   /** 
@@ -198,13 +275,26 @@ public:
   ReferenceCounting<Object> objects(const Scene& S);
 
   /** 
-   * Overloading of Expression::execute()
+   * Overloading of InsideListeExpression::subExecute()
    * 
    */
-  void execute()
+  void subExecute()
   {
-    (*__node1).execute();
-    (*__node2).execute();
+    (*__node1).subExecute();
+    (*__node2).subExecute();
+  }
+
+  /** 
+   * Fills a list which counts POV-Ray references
+   * 
+   * @param references the references and their number of instance
+   * 
+   */
+  void
+  addReferences(InsideListExpression::ReferenceList& references)
+  {
+    (*__node1).addReferences(references);
+    (*__node2).addReferences(references);
   }
 
   /** 
@@ -273,12 +363,24 @@ public:
   ReferenceCounting<Object> objects(const Scene& S);
 
   /** 
-   * Overloading of Expression::execute()
+   * Overloading of InsideListeExpression::subExecute()
    * 
    */
-  void execute()
+  void subExecute()
   {
-    (*__node).execute();
+    (*__node).subExecute();
+  }
+
+  /** 
+   * Fills a list which counts POV-Ray references
+   * 
+   * @param references the references and their number of instance
+   * 
+   */
+  void
+  addReferences(InsideListExpression::ReferenceList& references)
+  {
+    (*__node).addReferences(references);
   }
 
   /** 
@@ -341,12 +443,24 @@ public:
   ReferenceCounting<Object> objects(const Scene& S);
 
   /** 
-   * Overloading of Expression::execute()
+   * Overloading of InsideListeExpression::subExecute()
    * 
    */
-  void execute()
+  void subExecute()
   {
     (*__leaf).execute();
+  }
+
+  /** 
+   * Fills a list which counts POV-Ray references
+   * 
+   * @param references the references and their number of instance
+   * 
+   */
+  void
+  addReferences(InsideListExpression::ReferenceList& references)
+  {
+    references[(*__leaf).reference()]++;
   }
 
   /** 
