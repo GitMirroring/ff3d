@@ -39,9 +39,11 @@ class Tetrahedron
   : public Cell
 {
 public:
-  static const size_t NumberOfVertices = 4; /**< number of vertices */
-  static const size_t NumberOfFaces    = 4; /**< number of faces */
-  static const size_t NumberOfEdges    = 6;/**< number of edges */
+  enum {
+    NumberOfVertices = 4,	/**< number of vertices */
+    NumberOfFaces    = 4,	/**< number of faces */
+    NumberOfEdges    = 6	/**< number of edges */
+  };
 
   typedef Triangle FacesType;
 

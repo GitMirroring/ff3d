@@ -37,9 +37,11 @@ class CartesianHexahedron
   : public Cell
 {
 public:
-  static const size_t NumberOfVertices = 8; /**< number of vertices */
-  static const size_t NumberOfFaces    = 6; /**< number of faces */
-  static const size_t NumberOfEdges    = 12;/**< number of edges */
+  enum {
+    NumberOfVertices = 8,	/**< number of vertices */
+    NumberOfFaces    = 6,	/**< number of faces */
+    NumberOfEdges    = 12	/**< number of edges */
+  };
 
   typedef Quadrangle FacesType;
 

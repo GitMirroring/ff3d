@@ -48,8 +48,10 @@ private:
   const Cell* __3Dcell;
 
 public:
-  static const size_t NumberOfVertices = 4; /**< number of vertices */
-  static const size_t NumberOfEdges    = 4; /**< number of edges */
+  enum {
+    NumberOfVertices = 4,	/**< number of vertices */
+    NumberOfEdges    = 4	/**< number of edges */
+  };
 
   /**
    * Access to the mother cell

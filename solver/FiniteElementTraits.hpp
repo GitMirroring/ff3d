@@ -39,6 +39,10 @@ template <>
 class FiniteElementTraits<Hexahedron>
 {
 public:
+  enum {
+    NumberOfDOF = 8		/**< DOF means Degrees of Freedom */
+  };
+
   typedef Q1FiniteElement Type;
 
   typedef ConformTransformationQ1Hexahedra
@@ -46,8 +50,6 @@ public:
 
   typedef ConformTransformationQ1HexahedraJacobian
   JacobianTransformation;
-
-  static const size_t NumberOfDOF = 8; // DOF means Degrees of Freedom
 
   typedef TinyVector<NumberOfDOF> ElementaryVector;
 
@@ -59,6 +61,10 @@ template <>
 class FiniteElementTraits<CartesianHexahedron>
 {
 public:
+  enum {
+    NumberOfDOF = 8  /**<  DOF means Degrees of Freedom */
+  };
+
   typedef Q1FiniteElement Type;
 
   typedef ConformTransformationQ1StructuredHexahedra
@@ -66,8 +72,6 @@ public:
 
   typedef ConformTransformationQ1StructuredHexahedraJacobian
   JacobianTransformation;
-
-  static const size_t NumberOfDOF = 8; // DOF means Degrees of Freedom
 
   typedef TinyVector<NumberOfDOF> ElementaryVector;
 
@@ -79,13 +83,15 @@ template <>
 class FiniteElementTraits<Triangle>
 {
 public:
+  enum {
+    NumberOfDOF = 3		/**< DOF means Degrees of Freedom */
+  };
+
   typedef ConformTransformationP1Triangle
   Transformation;
 
   typedef ConformTransformationP1TriangleJacobian
   JacobianTransformation;
-
-  static const size_t NumberOfDOF = 3; // DOF means Degrees of Freedom
 
   typedef TinyVector<NumberOfDOF> ElementaryVector;
 
@@ -97,13 +103,15 @@ template <>
 class FiniteElementTraits<Quadrangle>
 {
 public:
+  enum {
+    NumberOfDOF = 4		/**< DOF means Degrees of Freedom */
+  };
+
   typedef ConformTransformationQ1Quadrangle
   Transformation;
 
   typedef ConformTransformationQ1QuadrangleJacobian
   JacobianTransformation;
-
-  static const size_t NumberOfDOF = 4; // DOF means Degrees of Freedom
 
   typedef TinyVector<NumberOfDOF> ElementaryVector;
 
