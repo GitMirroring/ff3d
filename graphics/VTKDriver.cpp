@@ -153,6 +153,7 @@ void VTKDriver::__plot(const MeshType& m,
 
   vtkDataSetMapper* mapper = vtkDataSetMapper::New();
   mapper->SetInput(grid);
+  mapper->SetScalarRange(values->GetRange());
 
   // create an actor to represent the cone. The actor coordinates rendering of
   // the graphics primitives for a mapper. We set this actor's mapper to be
