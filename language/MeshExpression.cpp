@@ -310,6 +310,46 @@ MeshExpressionRead::~MeshExpressionRead()
   ;
 }
 
+std::ostream&
+MeshExpressionSimplify::
+put(std::ostream& os)
+{
+  os << "simplify("
+     << (*__originalMesh) << ')';
+  return os;
+}
+
+void
+MeshExpressionSimplify::
+execute()
+{
+  fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
+  std::exit(1);
+}
+
+MeshExpressionSimplify::
+MeshExpressionSimplify(ReferenceCounting<MeshExpression> me)
+  : MeshExpression(0, MeshExpression::simplify),
+    __originalMesh(me)
+{
+  ;
+}
+
+MeshExpressionSimplify::
+MeshExpressionSimplify(const MeshExpressionSimplify& e)
+  : MeshExpression(e),
+    __originalMesh(e.__originalMesh)
+{
+  ;
+}
+
+MeshExpressionSimplify::
+~MeshExpressionSimplify()
+{
+  ;
+}
+
+
 
 void
 MeshExpressionTetrahedrize::execute()

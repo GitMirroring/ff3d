@@ -92,6 +92,7 @@ FFLexer::FFLexer(std::istream& In,
   __keyWordList["surface"] = SURFMESH;
   __keyWordList["tetrahedrize"] = TETRAHEDRIZE;
   __keyWordList["transform"] = TRANSFORM;
+  __keyWordList["simplify"] = SIMPLIFY;
 
  // Those two keywords are equivalent!
   __keyWordList["vector"] = VECTOR;

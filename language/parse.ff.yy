@@ -1,5 +1,4 @@
-%{ 
-   /* -*- c++ -*- */
+%{ /* -*- c++ -*- */
 
    /*
     *  This file is part of ff3d - http://www.freefem.org/ff3d
@@ -205,7 +204,8 @@
 %token <realVariable> VARREALID "real_t variable"
 %token <vector3Variable> VARVECTID "vector variable"
 %token <functionVariable> VARFNCTID "function variable"
-%token <meshVariable> MESHID STRUCT3DMESHID SURFMESHID TETRAHEDRAMESHID TRANSFORM
+%token <meshVariable> MESHID STRUCT3DMESHID SURFMESHID TETRAHEDRAMESHID
+
 %token <sceneVariable> VARSCENEID "scene variable"
 %token <domainVariable> VARDOMAINID "domain variable"
 %token <unknownVariable> VARUNKNOWNID "unkown variable"
@@ -285,6 +285,8 @@
 %type <ostreamExpression> ostreamexp "ostream"
 %type <expression> ofluxexp
 %type <ostreamExpressionList> ofluxexplist
+
+%token TRANSFORM SIMPLIFY
 
 %token XX "x"
 %token YY "y"
@@ -735,6 +737,10 @@ meshexp:
 | TRANSFORM '(' meshexp ',' fieldexp ')'
 {
   $$ = new MeshExpressionTransform($3, $5);
+}
+| SIMPLIFY '(' meshexp ')'
+{
+  $$ = new MeshExpressionSimplify($3);
 }
 ;
 

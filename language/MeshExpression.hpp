@@ -46,6 +46,7 @@ protected:
 public:
   enum MeshType {
     read,
+    simplify,
     tetrahedrize,
     structured,
     surface,
@@ -177,6 +178,26 @@ public:
 
   ~MeshExpressionRead();
 };
+
+
+class MeshExpressionSimplify
+  : public MeshExpression
+{
+private:
+  ReferenceCounting<MeshExpression> __originalMesh;
+
+  std::ostream& put(std::ostream& os);
+
+public:
+  void execute();
+
+  MeshExpressionSimplify(ReferenceCounting<MeshExpression>);
+
+  MeshExpressionSimplify(const MeshExpressionSimplify& e);
+
+  ~MeshExpressionSimplify();
+};
+
 
 class MeshExpressionTetrahedrize
   : public MeshExpression
