@@ -68,15 +68,15 @@ public:
    */
   inline void replace(Vertex* v0, Vertex* v1)
   {
-    ffout(0) << *v0 << " -> " << *v1 << '\n';
     for (size_t i = 0; i<numberOfVertices(); ++i) {
       if (__vertices[i] == v0) {
 	__vertices[i] = v1;
 	return;
       }
-      fferr(0) << __FILE__ << ':' << __LINE__ << ':' << *v1 << " was not found!\n";
-      //      std::exit(1);
     }
+    fferr(0) << v0 << " -> " << v1 << '\n';
+    fferr(0) << __FILE__ << ':' << __LINE__ << ':' << v0 << " was not found!\n";
+    std::exit(1);
   }
 
   //! Number of Vertices.
