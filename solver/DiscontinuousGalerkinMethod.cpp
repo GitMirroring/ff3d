@@ -58,8 +58,9 @@ real_t produit(const real_t x,const real_t y,const real_t z){
 
 DiscontinuousGalerkinMethod::
 DiscontinuousGalerkinMethod()
-  :__degreeOfFreedomSet(DegreeOfFreedomDGMSet::Correspondance(1,8,5)),__problem(0)
-   ,__A(0),__b(0)
+  :__degreeOfFreedomSet(DegreeOfFreedomDGMSet::Correspondance(1,8,5)),
+   __problem(new PDESystem),
+   __A(0),__b(0)
 {
   std::ifstream fin("tetra.mesh");
    MeshReader mr(fin);
@@ -307,7 +308,7 @@ Discretize (ConstReferenceCounting<Problem> problem)
 ffout(0) << "Discretizing the PDE Problem ... \n"<<__degreeOfFreedomSet.size()<<" \n";
    
 
-assert(__mesh().type()==Mesh::tetrahedraMesh);
+assert((*__mesh).type()==Mesh::tetrahedraMesh);
 
 const MeshOfTetrahedra& Tetras 
 = dynamic_cast<const MeshOfTetrahedra&>(*__mesh);
@@ -584,7 +585,7 @@ void
 DiscontinuousGalerkinMethod::
 Save(std::string & s,Solution& U)
 {
-assert(__mesh().type()==Mesh::tetrahedraMesh);
+assert((*__mesh).type()==Mesh::tetrahedraMesh);
 
 const MeshOfTetrahedra& Tetras 
 = dynamic_cast<const MeshOfTetrahedra&>(*__mesh);
