@@ -144,3 +144,93 @@ void KrylovSolver::solve(BaseVector& u, const Problem& problem)
   ffout(2) << "Krylov solver:\n"  << t << '\n';
 }
 
+// Mon ajout 2004-08-19 J.-B.
+//====================================================================
+
+void KrylovSolverDim(BaseVector& u,
+		     const BaseMatrix& A, const BaseVector& b,
+		     const Problem& problem,
+		     ReferenceCounting<Structured3DMeshShape> meshShape,
+		     const KrylovSolverOptions::Type& type,
+		     const KrylovSolverOptions::PreconditionerType& pType)
+{
+  ReferenceCounting<Preconditioner> P = 0;
+
+  switch (pType) {
+  case KrylovSolverOptions::none: {
+    P = new IdentityPredond(problem);
+    break;
+  }
+  case KrylovSolverOptions::diagonal: {
+    P = new DiagPrecond(problem, A);
+    break;
+  }
+  case KrylovSolverOptions::incompleteCholeski: {
+    P = new IncompleteCholeskiFactorization(problem, A);
+    break;
+  }
+ 
+  default: {
+    fferr(2) << '\n' << __FILE__ << ':' << __LINE__
+	     << ':' << "Not implemented\n";
+    std::exit(1);
+  }
+  }
+
+  (*P).Init();
+
+  switch (type) {
+  case (KrylovSolverOptions::conjugateGradient): {
+    ConjugateGradient cg(static_cast<const Vector<real_t>&>(b),
+			 A,
+			 *P,
+			 static_cast<Vector<real_t>&>(u));
+    break;
+  }
+  case (KrylovSolverOptions::biConjugateGradient): {
+    BiConjugateGradient bicg(static_cast<const Vector<real_t>&>(b),
+			     A,
+			     *P,
+			     static_cast<Vector<real_t>&>(u));
+    break;
+  }
+  case (KrylovSolverOptions::biConjugateGradientStabilized): {
+    BiConjugateGradientStabilized bicgstab(static_cast<const Vector<real_t>&>(b),
+					   A,
+					   *P,
+					   static_cast<Vector<real_t>&>(u));
+    break;
+  }
+
+  case (KrylovSolverOptions::iterativeLUFactorization): {
+//     IterativeLUFactorization<1,real,real_t>(static_cast<const Vector<real_t>&>(b),
+// 					      static_cast<SparseMatrix<real_t>&>(A),
+// 					      static_cast<Vector<real_t>&>(u));
+    fferr(2) << '\n' << __FILE__ << ':' << __LINE__
+	     << ':' << "Not implemented\n";
+    std::exit(1);
+
+    break;
+  }
+  default: {
+    fferr(2) << '\n' << __FILE__ << ':' << __LINE__
+	     << ':' << "Not implemented\n";
+    std::exit(1);
+  }
+  }
+}
+
+
+//====================================================================
+
+void DGKrylovSolver::solve(BaseVector& u, const Problem& problem)
+{
+  // initializing the timer.
+  Timer t;
+  t.start();
+
+  KrylovSolverDim(u, __A, __b, problem, __meshShape, __type, __pType);
+  // measure the time
+  t.stop();
+  ffout(2) << "Krylov solver:\n"  << t << '\n';
+}
