@@ -1,6 +1,7 @@
 #! /usr/bin/perl -w
 
 #  This file is part of ff3d - http://www.freefem.org/ff3d
+#  Copyright (C) 2003  Laboratoire J.-L. Lions UPMC Paris
 
 #  This program is free software; you can redistribute it and/or modify
 #  it under the terms of the GNU General Public License as published by
@@ -18,7 +19,7 @@
 
 #  $Id$
 
-# Checks all mathematical functions implemented in ff3d
+# Checks mathematical functions (R -> R) implemented in ff3d
 
 require 'check.ph';
 

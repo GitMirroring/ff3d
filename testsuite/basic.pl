@@ -1,6 +1,7 @@
 #! /usr/bin/perl -w
 
 #  This file is part of ff3d - http://www.freefem.org/ff3d
+#  Copyright (C) 2003  Laboratoire J.-L. Lions UPMC Paris
 
 #  This program is free software; you can redistribute it and/or modify
 #  it under the terms of the GNU General Public License as published by
@@ -18,8 +19,8 @@
 
 #  $Id$
 
-# Tests basic ff3d input/output operations that will be necessary for
-# the following tests to work.
+# Tests basic ff3d input/output operations and "cout" operator. They
+# will be necessary for the following tests to work.
 
 require 'check.ph';
 

@@ -1,4 +1,5 @@
 #  This file is part of ff3d - http://www.freefem.org/ff3d
+#  Copyright (C) 2003  Laboratoire J.-L. Lions UPMC Paris
 
 #  This program is free software; you can redistribute it and/or modify
 #  it under the terms of the GNU General Public License as published by
@@ -20,14 +21,12 @@
 # ---------------------------------------
 # $Id$
 
-# Tests are roughly ordered by increasing complexity. A full
-# explanation for each test can be found in the corresponding test
-# script file.
+# Tests are ordered by increasing complexity, from very basic
+# syntactic checks, up to complete mathematical simulations.
 
-# Here is a list of tests that could NOT be implemented:
-
-# - vector arithmetics, because vector components cannot be printed
-# ("x(v)" is not available, nor is "cout << v;")
+# Please refer to the scripts for more information about what each
+# test does. Many tests use predefined test functions which are
+# implemented in check.ph.
 
 TESTS=\
 	framework.pl \
@@ -36,6 +35,10 @@ TESTS=\
 	vector.pl \
 	functions.pl \
 	R3functions.pl \
+	if.pl \
+	do.pl \
+	while.pl \
+	for.pl \
 	box.pl \
 	sphere.pl \
 	cylinder.pl \

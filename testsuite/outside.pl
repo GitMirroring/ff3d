@@ -1,6 +1,7 @@
 #! /usr/bin/perl -w
 
 #  This file is part of ff3d - http://www.freefem.org/ff3d
+#  Copyright (C) 2003  Laboratoire J.-L. Lions UPMC Paris
 
 #  This program is free software; you can redistribute it and/or modify
 #  it under the terms of the GNU General Public License as published by
@@ -17,6 +18,8 @@
 #  Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.  
 
 #  $Id$
+
+# Checks "outside" keyword in a "domain" definition.
 
 require 'check.ph';
 

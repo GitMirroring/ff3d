@@ -1,6 +1,7 @@
 #! /usr/bin/perl -w
 
 #  This file is part of ff3d - http://www.freefem.org/ff3d
+#  Copyright (C) 2003  Laboratoire J.-L. Lions UPMC Paris
 
 #  This program is free software; you can redistribute it and/or modify
 #  it under the terms of the GNU General Public License as published by
@@ -18,9 +19,10 @@
 
 #  $Id$
 
-# A detailed analysis of all operations on type vector/vertex.
+# A detailed analysis of all operations on types "vector" and
+# "vertex".
 
-# Currently, vectors and vertices are identical types. When this
+# Currently, "vector" and "vertex" are identical types. When this
 # changes, a separate "vertex.pl" test will have to be written.
 
 require 'check.ph';

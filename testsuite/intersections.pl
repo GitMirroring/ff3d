@@ -1,6 +1,7 @@
 #! /usr/bin/perl -w
 
 #  This file is part of ff3d - http://www.freefem.org/ff3d
+#  Copyright (C) 2003  Laboratoire J.-L. Lions UPMC Paris
 
 #  This program is free software; you can redistribute it and/or modify
 #  it under the terms of the GNU General Public License as published by
@@ -18,7 +19,8 @@
 
 #  $Id$
 
-# povray intersection
+# Defines a povray intersection of multiple objects and checks whether
+# ff3d reads it in properly.
 
 require 'check.ph';
 

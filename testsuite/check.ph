@@ -1,4 +1,5 @@
 #  This file is part of ff3d - http://www.freefem.org/ff3d
+#  Copyright (C) 2003  Laboratoire J.-L. Lions UPMC Paris
 
 #  This program is free software; you can redistribute it and/or modify
 #  it under the terms of the GNU General Public License as published by
@@ -46,7 +47,10 @@ sub Run{
 
     # Runs ff3d and stores its output into $output
     $output = `../ff3d test.ff`;
-    die "*** ff3d could not be run" if $?;
+    if($?){
+	print $output;
+	die "*** ff3d crashed";
+    }
 }
 
 # Checks that one expected result (expressed as a regexp) is present
@@ -56,7 +60,7 @@ sub Run{
 sub LineCheck{
     my ($expect) = @_;
     if($output !~ /$expect/m){
-	print "*** Error: \"$expect\" not found\n";
+	print "*** Error: Checking regexp \"$expect\" failed\n";
 	$errors += 1;
     }
 }
@@ -77,7 +81,7 @@ sub NumCheck{
     $prec = 0 unless defined $prec;
     die "Precision should be positive" unless $prec >= 0;
 
-    if($output =~ /$title\s*([0-9\.eE+-]+)/){
+    if($output =~ /$title\s*([0-9\.eE+-]+)/m){
 	my $value = $1;
 
 	# Is this really a number?
@@ -93,7 +97,7 @@ sub NumCheck{
 	   || ($ref < 0
 	       && ($value < (1+$prec)*$ref || $value > (1-$prec)*$ref))
 	   ){
-	    print "*** $title $value should be $ref\n";
+	    print "*** $title$value (it should be $ref +/- $prec)\n";
 	    $errors += 1;
 	}
     }
@@ -157,7 +161,7 @@ sphere{
 }
 
 /* One smaller sphere, centered on a test point and intersecting the
-first sphere. A test point is contained in the intersection*/
+first sphere. A test point is contained in the intersection */
 
 sphere{
 	<1,0,0>,0.5
@@ -211,7 +215,7 @@ sub DomainCheck{
 }
 
 # Builds a domain, then runs a simple differential equation resolution
-# to differentiate inside points and outside points.
+# to give different values to inside and outside points.
 
 sub DomainMeshCheck{
 
@@ -242,7 +246,11 @@ solve (u) in O by M{
     pde(u)
 	-div(grad(u)) = 0;
 
-    // Defines a Dirichlet boundary condition on the domain frontier.
+    // Defines a Dirichlet boundary condition on the frontier. Its
+    // value is 0 on the outside cube, and 1 on the embedded object.
+    // Therefore, the correct solution for the above problem is one
+    // on all points inside the object, and a value between 0 and 1
+    // at all other points.
 
     u = 1 on <1,0,0>;
     u = 1 on <0,1,0>;
