@@ -26,23 +26,33 @@
 #include <Shape.hpp>
 #include <ReferenceCounting.hpp>
 
-/*!
-  \class Object
-  This class links a Shape and a reference.
-
-  \author Stéphane Del Pino.
+/**
+ * @file   Object.hpp
+ * @author Stephane Del Pino
+ * @date   Sun Aug 31 15:08:43 2003
+ * 
+ * @brief Describes objects which are made of a shape and maybe a
+ * reference
+ * 
  */
 class Object
 {
 private:
-  /// A pointer to a Shape \a s.
-  ReferenceCounting<Shape> __shape;
+  ReferenceCounting<Shape> __shape; /**<  A pointer to the shape */
 
-  /// The reference of the Object \a ref.
-  TinyVector<3> __reference;
+  bool __hasReference;		/**< true if the object has a reference */
+
+  TinyVector<3> __reference;	/**< the POV-Ray reference of the object */
 
 public:
-  //! Outputs the Shape \a S to the stream \a os.
+  /** 
+   * Writes the object information in a given stream
+   * 
+   * @param os the given stream
+   * @param o the object to write
+   * 
+   * @return the modified stream
+   */
   friend std::ostream& operator << (std::ostream& os,
 				    const Object& o)
   {
@@ -50,54 +60,92 @@ public:
     return os;
   }
 
-  /// Read-only access function to the reference \a ref.
+  /** 
+   * returns the reference state of the object
+   * 
+   * @return true if the object has a defined reference
+   */
+  const bool& hasReference() const
+  {
+    return __hasReference;
+  }
+
+  /** 
+   * Access to the reference of the object
+   * 
+   * @return the reference
+   */
   const TinyVector<3>& reference() const
   {
+    assert(__hasReference);
     return __reference;
   }
 
-  /// Read-only access function to the Shape \a s.
-  inline const ReferenceCounting<Shape> shape() const
+  /** 
+   * Read only access to the shape of the object
+   * 
+   * @return the shape
+   */
+  inline const ReferenceCounting<Shape>& shape() const
   {
+    assert(__shape != 0);
     return __shape;
   }
 
-
-  /// Returns the Shape type.
-  inline const Shape::ShapeType& shapeType() const
+  /** 
+   * Computes if a vertex is inside the object
+   * 
+   * @param x the given vertex
+   * 
+   * @return true if \a x is in the shape
+   */
+  inline bool inside(const TinyVector<3, real_t>& x) const
   {
-    return (*__shape).type();
+    return (*__shape).inside(x);
   }
 
-  /// Returns \p true if the Vertex \a V is in the Object Shape.
-  inline const bool inside(const Vertex& V) const
+  /** 
+   * Sets the reference object
+   * 
+   * @param aReference the given reference
+   */
+  void setReference(const TinyVector<3, real_t>& aReference)
   {
-    return (*__shape).inside(V);
+    assert(__hasReference == false);
+    __hasReference = true;
+    __reference = aReference;
   }
 
-  /// Returns \p true if the Vertex \a V is in the Object Shape.
-  inline const bool inside(const TinyVector<3>& P) const
-  {
-    return (*__shape).inside(P);
-  }
-
-
-  /// Constructs an Object using the Shape \a S and the reference \a ref.
-  Object(ReferenceCounting<Shape> s, const TinyVector<3>& ref)
+  /** 
+   * Constructs an object using a given shape
+   * 
+   * @param s the given shape
+   */
+  Object(const ReferenceCounting<Shape>& s)
     : __shape(s),
-      __reference(ref)
+      __hasReference(false),
+      __reference(0)
   {
     ;
   }
 
-  /// Copy Constuctor
-  Object(const Object& O)
-    : __shape(O.__shape),
-      __reference(O.__reference)
+  /** 
+   * Constructs an object using another object
+   * 
+   * @param o a given object
+   */
+  Object(const Object& o)
+    : __shape(o.__shape),
+      __hasReference(o.__hasReference),
+      __reference(o.__reference)
   {
     ;
   }
 
+  /** 
+   * Destructor
+   * 
+   */
   ~Object()
   {
     ;
