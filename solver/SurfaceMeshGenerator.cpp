@@ -3252,6 +3252,8 @@ generatesAllSufaceMeshes(const Problem& problem,
     }
   }
 
+  bcMeshAssociation.bcSetSize(problem.numberOfUnknown());
+
   //! Checks boundaries coming from natural boundary conditions
   if(problem.type() == Problem::variationalProblem) {
     const VariationalProblem& VP = dynamic_cast<const VariationalProblem&>(problem);
