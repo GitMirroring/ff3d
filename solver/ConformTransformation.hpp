@@ -111,10 +111,10 @@ public:
     __result += x*__b;
     __result += y*__c;
     __result += z*__d;
-    __result += x*y*__e;
-    __result += x*z*__f;
-    __result += y*z*__g;
-    __result += x*y*z*__h;
+    __result += (x*y)*__e;
+    __result += (x*z)*__f;
+    __result += (y*z)*__g;
+    __result += (x*y*z)*__h;
   }
 
   /*! Computes Xhat, the point which transformed is (x,y,z)
