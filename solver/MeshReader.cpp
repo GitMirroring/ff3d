@@ -93,7 +93,7 @@ size_t MeshReader::__getVertexNumber()
 
 size_t MeshReader::__getInteger()
 {
-  size_t i;
+  int i;
   int retval = fscanf(__ifh,"%d",&i);
   if (retval <= 0) {
     fferr(0) << "\nExpected integer not found\n";
