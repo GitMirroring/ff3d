@@ -348,6 +348,8 @@
 
 %token ONE "one"
 %token REFERENCE "reference"
+%token VERTICES "vertices"
+%token ELEMENTS "elements"
 
 %token <fileType> FILETYPE "file type"
 %token <formatType> FILEFORMAT "file format"
@@ -1660,9 +1662,13 @@ functionexp:
 {
   $$ = $3;
 }
-| REFERENCE '(' meshexp ',' refexp ')'
+| REFERENCE '(' ELEMENTS ',' meshexp ',' refexp ')'
 {
-  $$ = new FunctionExpressionMeshReferences($3, $5);
+  $$ = new FunctionExpressionMeshElementsReferences($5, $7);
+}
+| REFERENCE '(' VERTICES ','  meshexp ',' refexp ')'
+{
+  $$ = new FunctionExpressionMeshVerticesReferences($5, $7);
 }
 | '(' functionexp ')'
 {

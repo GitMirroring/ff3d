@@ -44,7 +44,8 @@ public:
     constant,
     fem,
     dx,
-    meshReferences,
+    meshElementsReferences,
+    meshVerticesReferences,
     composed,
     variable,
     binaryOperator,
@@ -754,12 +755,20 @@ public:
   class ReferencesSet
   {
     friend class FunctionExpressionMeshReferences;
-  private:
+
+  public:
     typedef std::vector<std::pair<ReferenceCounting<RealExpression>,
 				  ReferenceCounting<FunctionExpression> > >
     FunctionReferences;
 
+  private:
     FunctionReferences __functionReferences;
+
+  public:
+    FunctionReferences& functionReferences()
+    {
+      return __functionReferences;
+    }
 
     friend std::ostream& operator << (std::ostream& os, const ReferencesSet& r)
     {
@@ -782,7 +791,6 @@ public:
       }
     }
 
-  public:
     void add(ReferenceCounting<RealExpression> ref,
 	     ReferenceCounting<FunctionExpression> function)
     {
@@ -807,11 +815,26 @@ public:
     }
   };
 
-private:
+protected:
   ReferenceCounting<MeshExpression> __mesh;
   ReferenceCounting<ReferencesSet> __referenceSet;
 
   std::map<size_t, ReferenceCounting<FunctionExpression> > __functionReferences;
+
+public:
+  FunctionExpressionMeshReferences(ReferenceCounting<MeshExpression> mesh,
+				   ReferenceCounting<ReferencesSet> ref,
+				   FunctionExpression::FunctionType t);
+
+  FunctionExpressionMeshReferences(const FunctionExpressionMeshReferences& f);
+
+  virtual ~FunctionExpressionMeshReferences();
+};
+
+class FunctionExpressionMeshElementsReferences
+  : public FunctionExpressionMeshReferences
+{
+private:
   std::ostream& put(std::ostream& os) const;
 
   template <typename MeshType>
@@ -830,12 +853,37 @@ public:
 
   void execute();
 
-  FunctionExpressionMeshReferences(ReferenceCounting<MeshExpression> mesh,
-				   ReferenceCounting<ReferencesSet> ref);
+  FunctionExpressionMeshElementsReferences(ReferenceCounting<MeshExpression> mesh,
+					   ReferenceCounting<ReferencesSet> ref);
 
-  FunctionExpressionMeshReferences(const FunctionExpressionMeshReferences& f);
+  FunctionExpressionMeshElementsReferences(const FunctionExpressionMeshElementsReferences& f);
 
-  ~FunctionExpressionMeshReferences();
+  ~FunctionExpressionMeshElementsReferences();
+};
+
+class FunctionExpressionMeshVerticesReferences
+  : public FunctionExpressionMeshReferences
+{
+private:
+  ReferenceCounting<FunctionExpressionFEM> __femFunction;
+
+  std::ostream& put(std::ostream& os) const;
+
+public:
+  ReferenceCounting<FunctionExpression> value();
+
+  real_t value(const real_t& x,
+	       const real_t& y,
+	       const real_t& z) const;
+
+  void execute();
+
+  FunctionExpressionMeshVerticesReferences(ReferenceCounting<MeshExpression> mesh,
+					   ReferenceCounting<ReferencesSet> ref);
+
+  FunctionExpressionMeshVerticesReferences(const FunctionExpressionMeshVerticesReferences& f);
+
+  ~FunctionExpressionMeshVerticesReferences();
 };
 
 class DomainExpression;

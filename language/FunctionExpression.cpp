@@ -681,15 +681,42 @@ FunctionExpressionCharacteristic::
 
 // MeshReferences
 
-std::ostream& FunctionExpressionMeshReferences::
+FunctionExpressionMeshReferences::
+FunctionExpressionMeshReferences(ReferenceCounting<MeshExpression> mesh,
+				 ReferenceCounting<ReferencesSet> ref,
+				 FunctionExpression::FunctionType t)
+  : FunctionExpression(t),
+    __mesh(mesh),
+    __referenceSet(ref)
+{
+  ;
+}
+
+FunctionExpressionMeshReferences::
+FunctionExpressionMeshReferences(const FunctionExpressionMeshReferences& f)
+  : FunctionExpression(f),
+    __mesh(f.__mesh),
+    __referenceSet(f.__referenceSet)
+{
+  ;
+}
+
+FunctionExpressionMeshReferences::
+~FunctionExpressionMeshReferences()
+{
+  ;
+}
+
+
+std::ostream& FunctionExpressionMeshElementsReferences::
 put(std::ostream& os) const
 {
-  os << "reference(" << *__mesh << ',' << *__referenceSet << ')';
+  os << "reference(elements," << *__mesh << ',' << *__referenceSet << ')';
   return os;
 }
 
 template <typename MeshType> 
-real_t FunctionExpressionMeshReferences::
+real_t FunctionExpressionMeshElementsReferences::
 __evaluate(const real_t& x,
 	   const real_t& y,
 	   const real_t& z) const
@@ -711,7 +738,7 @@ __evaluate(const real_t& x,
   }
 }
 
-real_t FunctionExpressionMeshReferences::
+real_t FunctionExpressionMeshElementsReferences::
 value(const real_t& x,
       const real_t& y,
       const real_t& z) const
@@ -738,41 +765,114 @@ value(const real_t& x,
   }
 }
 
-void FunctionExpressionMeshReferences::
+void FunctionExpressionMeshElementsReferences::
 execute()
 {
   (*__mesh).execute();
   (*__referenceSet).execute();
 
   for (FunctionExpressionMeshReferences::ReferencesSet::FunctionReferences::
-	 iterator i = (*__referenceSet).__functionReferences.begin();
-       i != (*__referenceSet).__functionReferences.end(); ++i) {
+	 iterator i = (*__referenceSet).functionReferences().begin();
+       i != (*__referenceSet).functionReferences().end(); ++i) {
     size_t ref = static_cast<size_t>((*(*i).first).realValue());
     __functionReferences[ref] = (*i).second;
   }
 }
 
-FunctionExpressionMeshReferences::
-FunctionExpressionMeshReferences(ReferenceCounting<MeshExpression> mesh,
-				 ReferenceCounting<ReferencesSet> ref)
-  : FunctionExpression(meshReferences),
-    __mesh(mesh),
-    __referenceSet(ref)
+FunctionExpressionMeshElementsReferences::
+FunctionExpressionMeshElementsReferences(ReferenceCounting<MeshExpression> mesh,
+					 ReferenceCounting<ReferencesSet> ref)
+  : FunctionExpressionMeshReferences(mesh, ref, meshElementsReferences)
 {
   ;
 }
 
-FunctionExpressionMeshReferences::
-FunctionExpressionMeshReferences(const FunctionExpressionMeshReferences& f)
-  : FunctionExpression(f),
-    __mesh(f.__mesh),
-    __referenceSet(f.__referenceSet)
+FunctionExpressionMeshElementsReferences::
+FunctionExpressionMeshElementsReferences(const FunctionExpressionMeshElementsReferences& f)
+  : FunctionExpressionMeshReferences(f)
 {
   ;
 }
 
-FunctionExpressionMeshReferences::
-~FunctionExpressionMeshReferences()
+FunctionExpressionMeshElementsReferences::
+~FunctionExpressionMeshElementsReferences()
+{
+  ;
+}
+
+
+std::ostream&
+FunctionExpressionMeshVerticesReferences::
+put(std::ostream& os) const
+{
+  os << "reference(vertices," << *__mesh << ',' << *__referenceSet << ')';
+  return os;
+}
+
+ReferenceCounting<FunctionExpression>
+FunctionExpressionMeshVerticesReferences::value()
+{
+  return static_cast<FunctionExpression*>(__femFunction);
+}
+
+real_t FunctionExpressionMeshVerticesReferences::
+value(const real_t& x,
+      const real_t& y,
+      const real_t& z) const
+{
+  return (*__femFunction).value(x,y,z);
+}
+
+void FunctionExpressionMeshVerticesReferences::execute()
+{
+  (*__mesh).execute();
+  (*__referenceSet).execute();
+
+  for (FunctionExpressionMeshReferences::ReferencesSet::FunctionReferences::
+	 iterator i = (*__referenceSet).functionReferences().begin();
+       i != (*__referenceSet).functionReferences().end(); ++i) {
+    size_t ref = static_cast<size_t>((*(*i).first).realValue());
+    __functionReferences[ref] = (*i).second;
+  }
+
+  const Mesh& m = *(*__mesh).mesh();
+
+  Vector<real_t>* pValues = new Vector<real_t>(m.numberOfVertices());
+  Vector<real_t>& values = *pValues;
+  for (size_t i=0; i<values.size(); ++i) {
+    const Vertex& v = m.vertex(i);
+    std::map<size_t, ReferenceCounting<FunctionExpression> >::const_iterator
+      f = this->__functionReferences.find(v.reference());
+    if (f != this->__functionReferences.end()) { // reference was not found in list
+      values[i] = (*(*f).second).value(v[0], v[1], v[2]);
+    } else {
+      values[i] = 0;
+    }
+  }
+
+  __femFunction = new FunctionExpressionFEM(__mesh);
+  (*__femFunction).setValue(pValues);
+}
+
+FunctionExpressionMeshVerticesReferences::
+FunctionExpressionMeshVerticesReferences(ReferenceCounting<MeshExpression> mesh,
+					 ReferenceCounting<ReferencesSet> ref)
+  : FunctionExpressionMeshReferences(mesh, ref, meshVerticesReferences),
+    __femFunction(0)
+{
+  ;
+}
+
+FunctionExpressionMeshVerticesReferences::
+FunctionExpressionMeshVerticesReferences(const FunctionExpressionMeshVerticesReferences& f)
+  : FunctionExpressionMeshReferences(f),
+    __femFunction(f.__femFunction)
+{
+  ;
+}
+
+FunctionExpressionMeshVerticesReferences::
+~FunctionExpressionMeshVerticesReferences()
 {
   ;
 }
