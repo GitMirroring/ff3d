@@ -63,9 +63,9 @@ void MeshOfHexahedra::buildLocalizationTools()
 }
 
 
-MeshOfHexahedra::iterator MeshOfHexahedra::find(const double& x,
-						const double& y,
-						const double& z)
+MeshOfHexahedra::const_iterator MeshOfHexahedra::find(const double& x,
+						      const double& y,
+						      const double& z) const
 {
   TinyVector<3,real_t> X(x,y,z);
   Octree<size_t>::iterator i = (*__octree).fuzzySearch(X);
@@ -75,13 +75,13 @@ MeshOfHexahedra::iterator MeshOfHexahedra::find(const double& x,
 
   bool found=false;
 
-  std::set<MeshOfHexahedra::iterator> visited;
-  std::set<MeshOfHexahedra::iterator> toVisitSet;
-  std::stack<MeshOfHexahedra::iterator> toVisitStack;
+  std::set<MeshOfHexahedra::const_iterator> visited;
+  std::set<MeshOfHexahedra::const_iterator> toVisitSet;
+  std::stack<MeshOfHexahedra::const_iterator> toVisitStack;
 
   toVisitSet.insert(h0);
   toVisitStack.push(h0);
-  Hexahedron* h;
+  const Hexahedron* h;
   size_t numberOfCell = 1;
   do {
     fferr(0) << "Visiting cell n°" << numberOfCell++ << '\n';

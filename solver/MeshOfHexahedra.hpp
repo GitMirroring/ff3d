@@ -114,11 +114,11 @@ public:
 
   void buildLocalizationTools();
 
-  MeshOfHexahedra::iterator find(const double& x,
-				 const double& y,
-				 const double& z);
+  MeshOfHexahedra::const_iterator find(const double& x,
+				       const double& y,
+				       const double& z) const;
 
-  MeshOfHexahedra::iterator find(const TinyVector<3>& X)
+  MeshOfHexahedra::const_iterator find(const TinyVector<3>& X) const
   {
     return find(X[0], X[1], X[2]);
   }
