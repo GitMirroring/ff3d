@@ -3282,7 +3282,9 @@ generatesAllSufaceMeshes(const Problem& problem,
     for(POVRayReferences::iterator povRef = povRefList.begin();
 	povRef!= povRefList.end(); ++povRef) {
       const size_t meshReference = omega.reference(povRef->first);
-      vrRefMesh[povRef->first] = extractor(meshReference);
+      SurfaceMeshOfTriangles* s = extractor(meshReference); 
+      s->computesFictitiousCells();
+      vrRefMesh[povRef->first] = s;
     }
   } else {
     if (povRefList.begin() != povRefList.end()) {
