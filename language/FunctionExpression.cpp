@@ -916,7 +916,7 @@ std::ostream&
 FunctionExpressionMeshCharacteristic::
 put(std::ostream& os) const
 {
-  os << "one(" << *__mesh <<')';
+  os << "one(" << *__meshExpression <<')';
   return os;
 }
 
@@ -926,18 +926,18 @@ value(const real_t& x,
       const real_t& y,
       const real_t& z) const
 {
-  return (*__structMesh).inside(x,y,z);
+  return (*__mesh).inside(x,y,z);
 }
 
 void
 FunctionExpressionMeshCharacteristic::
 execute()
 {
-  (*__mesh).execute();
-  if ((*(*__mesh).mesh()).type() == Mesh::cartesianHexahedraMesh) {
-    __structMesh = & dynamic_cast<Structured3DMesh&>(*(*__mesh).mesh());
+  (*__meshExpression).execute();
+  if ((*(*__meshExpression).mesh()).family() == Mesh::volume) {
+    __mesh = &(*(*__meshExpression).mesh());
   } else {
-    fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
+    fferr(2) << "Cannot get characteristic function of none volume meshes\n";
     std::exit(1);
   }
 }
@@ -945,7 +945,7 @@ execute()
 FunctionExpressionMeshCharacteristic::
 FunctionExpressionMeshCharacteristic(ReferenceCounting<MeshExpression> ref)
   : FunctionExpression(FunctionExpression::meshCharacteristic),
-    __mesh(ref)
+    __meshExpression(ref)
 {
   ;
 }
@@ -953,8 +953,8 @@ FunctionExpressionMeshCharacteristic(ReferenceCounting<MeshExpression> ref)
 FunctionExpressionMeshCharacteristic::
 FunctionExpressionMeshCharacteristic(const FunctionExpressionMeshCharacteristic& re)
   : FunctionExpression(re),
-    __structMesh(re.__structMesh),
-    __mesh(re.__mesh)
+    __mesh(re.__mesh),
+    __meshExpression(re.__meshExpression)
 {
   ;
 }
