@@ -484,6 +484,7 @@ class InstructionPlot
 {
 private:
   ReferenceCounting<MeshExpression> __mesh;
+  ReferenceCounting<FunctionExpression> __f;
 
 public:
   /** 
@@ -496,9 +497,9 @@ public:
    * 
    * Constructor
    * 
-   * @return 
    */  
-  InstructionPlot(ReferenceCounting<MeshExpression> mesh);
+  InstructionPlot(ReferenceCounting<MeshExpression> mesh,
+		  ReferenceCounting<FunctionExpression> f = 0);
 
   /** 
    * Copy Constructor

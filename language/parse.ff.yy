@@ -643,6 +643,10 @@ otherinst:
 {
   $$ = new InstructionPlot($3);
 }
+| PLOT '(' meshexp ',' functionexp ')' ';'
+{
+  $$ = new InstructionPlot($3, $5);
+}
 | SAVE '(' FILEFORMAT ',' stringexp ',' meshexp ')' ';'
 {
   FileDescriptor* f = new FileDescriptor($3, FileDescriptor::Unix);

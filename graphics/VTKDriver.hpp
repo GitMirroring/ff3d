@@ -20,6 +20,15 @@
 #ifndef VTKDRIVER_HPP
 #define VTKDRIVER_HPP
 
+#include <Mesh.hpp>
+#include <UserFunction.hpp>
+
+#include <ReferenceCounting.hpp>
+
+#include <config.h>
+
+class vtkDoubleArray;
+
 /**
  * @file   VTKDriver.hpp
  * @author Stephane Del Pino
@@ -27,30 +36,43 @@
  * 
  * @brief  A first attempt to VTK management inside ff3d
  * 
- * 
  */
-
-#include <config.h>
-
-class Mesh;
-
-class MeshOfHexahedra;
-
-class SurfaceMeshOfTriangles;
-
 class VTKDriver
 {
 private:
-  template <typename MeshType>
-  void __plotMesh(const MeshType& m);
+  /** 
+   * Gets value of the function (*u) or sets values to vertices
+   * references if u == 0 (not provided).
+   * 
+   * @param m the mesh
+   * @param u the reference to the function
+   * 
+   * @return a vtkDoubleArray that contains the values
+   */
+  vtkDoubleArray*
+  VTKDriver::__getValues(const Mesh& m,
+			 ReferenceCounting<UserFunction> u);
 
+  template <typename MeshType>
+  void __plot(const MeshType& m,
+	      ReferenceCounting<UserFunction> u);
+
+  /** 
+   * Automatic ff3d to VTK type conversions
+   */
+  template <typename MeshType>
+  struct Traits {};
 public:
+  
 #ifdef HAVE_LIBVTK
-  void plotMesh(const Mesh& m);
+  void plot(const Mesh& mesh,
+	    ReferenceCounting<UserFunction> u = 0);
 #else // HAVE_LIBVTK
-  void plotMesh(const Mesh& m)
+  void plot(const Mesh& mesh,
+	    ReferenceCounting<UserFunction> u = 0)
   {
-    fferr(0) << "Warning: cannot call this function, your version does not support VTK!\n";
+    fferr(0)
+      << "Warning: cannot call this function, your version does not support VTK!\n";
   }
 #endif // HAVE_LIBVTK
 
