@@ -36,17 +36,17 @@ freefem3dDoc.ps: freefem3dDoc.tex freefem3dDocBody.tex example1U.eps  scene1.eps
 
 .tex.pdf:
 	make mostlyclean
-	(TEXINPUTS=$(srcdir)/: && pdflatex `basename $< .tex`)
-	(TEXINPUTS=$(srcdir)/: && makeindex `basename $< .tex`)
-	(TEXINPUTS=$(srcdir)/: && pdflatex `basename $< .tex`)
-	(TEXINPUTS=$(srcdir)/: && pdflatex `basename $< .tex`)
+	(export TEXINPUTS=$(srcdir)/: && pdflatex `basename $< .tex`)
+	(export TEXINPUTS=$(srcdir)/: && makeindex `basename $< .tex`)
+	(export TEXINPUTS=$(srcdir)/: && pdflatex `basename $< .tex`)
+	(export TEXINPUTS=$(srcdir)/: && pdflatex `basename $< .tex`)
 
 .tex.dvi:
 	make mostlyclean
-	(TEXINPUTS=$(srcdir)/: && latex `basename $< .tex`)
-	(TEXINPUTS=$(srcdir)/: && makeindex `basename $< .tex`)
-	(TEXINPUTS=$(srcdir)/: && latex `basename $< .tex`)
-	(TEXINPUTS=$(srcdir)/: && latex `basename $< .tex`)
+	(export TEXINPUTS=$(srcdir)/: && latex `basename $< .tex`)
+	(export TEXINPUTS=$(srcdir)/: && makeindex `basename $< .tex`)
+	(export TEXINPUTS=$(srcdir)/: && latex `basename $< .tex`)
+	(export TEXINPUTS=$(srcdir)/: && latex `basename $< .tex`)
 
 .tex.ps:
 	dvips `basename $< .tex`.dvi
