@@ -984,7 +984,7 @@ __DeterminatePoint(const size_t& ncase,
   std::pair<const Vertex*,const Vertex*> pV(Vo0,Vo1);
   std::pair<const Vertex*,const Vertex*> pV2(Vo1,Vo0);
 
-  real_t epsilon=1e-10;
+  real_t epsilon=1e-6;
   real_t pscalar,k;
   size_t num;
   Vertex P;
@@ -1022,9 +1022,11 @@ __DeterminatePoint(const size_t& ncase,
 	__InTriangle(P,V,num);
 	if(num==3) {
  	  if(!(norm2>epsilon)) {
+	    //point confondus avec un des sommets
  	    Pinter.addPoint(Vo0);
  	  } else
  	    if(!(norm3>epsilon)) {
+	      //point confondus avec l'autre sommet
  	      Pinter.addPoint(Vo1);
  	    } else
 	      if(listVertexIntersectionNew.find(pV)==listVertexIntersectionNew.end()
@@ -1059,6 +1061,7 @@ __DeterminatePoint(const size_t& ncase,
 	  Pinter.cutTriangle1()[ncase]=Pinter.size();
 	}
       } else {
+	  //il ne faut pas que le point soit sur une arete du tr 1
 	if(inV01 > epsilon and inV02 > epsilon and inV12 > epsilon ) {
 	  __InTriangle(P,V,num);
 	  if(num==3) {
@@ -1202,7 +1205,7 @@ __createPointIntersection(std::list<Triangle*>::iterator currentTriangle1,
     TinyVector<3,size_t >& cutTr2= pairTriangleToIntersectionPoints[pTriangle].cutTriangle2();
 
     for(size_t i=0 ; i<Pinter.size() ; ++i) {
-      real_t epsilon=1e-10;
+      real_t epsilon=1e-6;
       const Triangle& To=(*(*currentTriangle));
       const Vertex& Vo0 = To(0);
       const Vertex& Vo1 = To(1);
@@ -1327,8 +1330,15 @@ __createCase1(int ncase,
       const Vertex& B=__determinateNumber(vertexNum[0],pointsIntersection);
       if(edgesCut[1]==1) {
 	const Vertex& C=__determinateNumber(vertexNum[1],pointsIntersection);
-//#warning Reference not set.
-	__addTriangle(Triangle(A,B,C,K.reference()),cell,triangleListIntersectionNew);
+	  if(B==C) {
+	      //cas ou les 2 points d'intersections sont de meme adresse (donc confondus)
+	      //ffout(4)<<"we have a problem createcase1\n";
+	      //ffout(4)<<A<<&A<<"\n";
+	      //ffout(4)<<B<<&B<<"\n";
+	      //ffout(4)<<C<<&C<<"\n";
+	  } else {
+	      __addTriangle(Triangle(A,B,C,K.reference()),cell,triangleListIntersectionNew);
+	  }
       } else {
 	ffout(4) <<"pbs 10\n"<<std::flush;
 	ffout(4)<<V0<<"\n";
@@ -1361,9 +1371,14 @@ __createCase1(int ncase,
       const Vertex& B=__determinateNumber(vertexNum[0],pointsIntersection);
       if(edgesCut[1]==1) {
 	const Vertex& C=__determinateNumber(vertexNum[1],pointsIntersection);
-//#warning Reference not set.
-	__addTriangle(Triangle(A,B,D,K.reference()),cell,triangleListIntersectionNew);
-	__addTriangle(Triangle(A,D,C,K.reference()),cell,triangleListIntersectionNew);
+	  if( D==B ) {
+	      __addTriangle(Triangle(A,C,D,K.reference()),cell,triangleListIntersectionNew);
+	  } else if(C==D){
+	      __addTriangle(Triangle(A,B,D,K.reference()),cell,triangleListIntersectionNew);
+	  } else {
+	      __addTriangle(Triangle(A,B,D,K.reference()),cell,triangleListIntersectionNew);
+	      __addTriangle(Triangle(A,D,C,K.reference()),cell,triangleListIntersectionNew);
+	  }
       } else {
 	ffout(4)<<"-------- warning trou in 0\n"<<std::flush;
 	ffout(4)<<V0<<"\n";
@@ -1388,7 +1403,7 @@ __createCase1(int ncase,
 #warning is it true? case where only one edge is cut?
     ffout(4) << numberPointsInterior<<" be careful 1\n"<<std::flush;
       //case 1 point inside and more than 1 point in the triangle
-    __createByEdges(K, cell, triangleListIntersectionNew);
+   // __createByEdges(K, cell, triangleListIntersectionNew);
   }
   }
 }
@@ -1450,21 +1465,30 @@ __createCase2(int ncase,
 	const Vertex& D=__determinateNumber(vertexNum[1],pointsIntersection);
 //#warning Reference not set.
 	  if(D==C) {
-	      if(!(D==K(0) or D==K(1) or D==K(2))) {
-		  if(Norm(D-K(0))<1e-6 or Norm(D-K(1))<1e-6 or Norm(D-K(2))<1e-6) {
-		      __addTriangle(Triangle(A,B,C,K.reference()),cell,triangleListIntersectionNew);
-		  } else {
-		      ffout(4)<<"we have a problem\n";
-		      __addTriangle(Triangle(A,B,C,K.reference()),cell,triangleListIntersectionNew);
-		      __addTriangle(Triangle(C,B,D,K.reference()),cell,triangleListIntersectionNew);
-		  }
-	      } else {
+	      //si les 2 points d'inter sont confondus
+	      if(!(D==V0 or D==V1 or D==V2)) {
+		  //si le point d'inter n'est confondus avec aucun des sommets
+		  //ffout(4)<<"we have a problem\n";
+		  //ffout(4)<<V0<<&V0<<"\n";
+		  //ffout(4)<<V1<<&V1<<"\n";
+		  //ffout(4)<<V2<<&V2<<"\n";
+		  //ffout(4)<<A<<&A<<"\n";
+		  //ffout(4)<<B<<&B<<"\n";
+		  //ffout(4)<<C<<&C<<"\n";
+		  // le triangle est vraisemblablement plat mais il le faut pour la connectivite du maillage
 		  __addTriangle(Triangle(A,B,C,K.reference()),cell,triangleListIntersectionNew);
+	      } else {
+		  //il y a une point d'inter confondu avec un des sommets
+		  //il faut voir si ce n'est pas A ou B et dans ce cas on construit
+		  if(!(C==A or C==B)) {
+		      __addTriangle(Triangle(A,B,C,K.reference()),cell,triangleListIntersectionNew);
+		  }
 	      }
 	  } else {
 	      __addTriangle(Triangle(A,B,C,K.reference()),cell,triangleListIntersectionNew);
 	      __addTriangle(Triangle(C,B,D,K.reference()),cell,triangleListIntersectionNew);
 	  }
+	  
       } else {
 	 ffout(4) <<"pbs 20\n";
 //#warning Reference not set.
@@ -2393,7 +2417,6 @@ __createTrianglesIntersection(const size_t numobject,
 	}
 	
       std::list<Triangle*> listTriangle0=(*it0).second;
-	ffout(4)<<listTriangle0.size()<<"\n";
       for(std::list<Triangle*>::iterator jt0=listTriangle0.begin() ;
 	  jt0!=listTriangle0.end() ; ++jt0) {
 
@@ -3367,6 +3390,23 @@ generateSurfacicMesh(const Domain& omega,
   //construction of s_mesh
   (*__internals).__constructionFinalMesh((*objectStack.top()),
 					 s_mesh);
+
+//  #warning _________________________________A ENLEVER_________
+//  Connectivity<Triangle> connect(s_mesh.numberOfCells());
+//  ConnectivityBuilder<SurfaceMeshOfTriangles> C(s_mesh,connect);
+//  size_t compt=0;
+//  for(size_t i=0 ; i<s_mesh.numberOfCells() ; ++i) {
+//      const Triangle& T=s_mesh.cell(i);
+//      TinyVector<3,const Triangle*> V=connect(s_mesh.cellNumber(T));
+//      for(size_t j=0 ; j<3 ; ++j) {
+//	  if(V[j]==0) {
+//	      //ffout(4)<<"attention un des voisins n'existe pas\n";
+//	      ++compt;
+//	  }
+//      }
+//  }
+//  ffout(4)<<"****************************il manque "<<compt<<" sommets\n";
+//  /////////////////////////////////////////////////////////////////////////////
 
   int n0=0, n1=0;
 
