@@ -48,6 +48,12 @@ The goal of ff3d is to provide a good teaching tool as well as to give
 a research toolbox (the code is written in C++ and its design is such
 that new methods can be easily implemented).
 
+To compile :
+You need g++ version 3., autoconf, libtools and bison
+
+On MacOSX, we recommend to install fink
+
 Comments are welcome.
 
 	- Stéphane Del Pino <Stephane.DelPino@math.jussieu.fr>
+	- Cécile Dobrzynski <dobrzyns@ann.jussieu.fr>
