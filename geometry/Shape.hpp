@@ -78,13 +78,6 @@ protected:
   virtual std::ostream& put(std::ostream& s) const = 0;
 
 public:
-  //! Returns \p true if the Vertex \a v is inside the Shape.
-  const inline bool inside(const Vertex& v) const
-  {
-    const TinyVector<3>& w = v;
-    return (inside(w));
-  }
-
   //! Returns \p true if the point \a p is inside the Shape.
   const inline bool inside(const TinyVector<3>& v) const
   {
