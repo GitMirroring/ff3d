@@ -55,9 +55,7 @@ public:
   void generateSurfacicMesh(const Object& O,
 			    const Domain& Omega,
 			    SurfaceMeshOfTriangles& s_mesh,
-			    Structured3DMesh& Mesh,
-			    const Reference::Representation& ref,
-			    const std::set<Reference::Representation>& refList);
+			    Structured3DMesh& Mesh);
 
   SurfaceMeshGenerator();
 
