@@ -66,7 +66,7 @@ void FictitiousDomainMethod::Compute(Solution& U)
   for (size_t i=0; i<__givenDegreeOfFreedomSet.numberOfVertices(); ++i) {
     if ((*__degreeOfFreedomSet).isDOFVertex(i)) {
       for (size_t j=0; j<__givenDegreeOfFreedomSet.numberOfVariables(); ++j) {
-	values[__givenDegreeOfFreedomSet(j,i)] = std::abs((*__u)[(*__degreeOfFreedomSet)(j,i)]);
+	values[__givenDegreeOfFreedomSet(j,i)] = (*__u)[(*__degreeOfFreedomSet)(j,i)];
       }
     } else {
       for (size_t j=0; j<__givenDegreeOfFreedomSet.numberOfVariables(); ++j) {
