@@ -1,13 +1,22 @@
-New in 1.0pre4:
-* Tarballs will now be produced following each (pre-)release (this
-  simplifies the compilation task).
+Bugs fixed in 1.0pre5:
+*
+
+New in 1.0pre5:
+*
+
+^L
+Bugs fixed in 1.0pre4:
 * Surface mesh generation fixed thanks to the report of Tobiäs
   Naehring: transformations were not taken into account for composed
   objects.
-* doc/paramters.tex is now generated automagically
-* --enable-opt became --enable-optimize in configure script
 * Fixed boundary and surface mesh association for variationnal
   formulae.
+
+New in 1.0pre4:
+* Tarballs will now be produced following each (pre-)release (this
+  simplifies the compilation task).
+* doc/paramters.tex is now generated automagically
+* --enable-opt became --enable-optimize in configure script
 * Plugged P1 FEM functions derivatives evaluation
 
 
@@ -18,8 +27,7 @@ New in 1.0pre3:
 * convection operator is now implemented for Tetrahedral meshes.
 
 
-New in 1.0pre2:
-* ff3d is distcheck clean now (prudhomm@debian.org)
+Bugs fixed in 1.0pre2:
 * closed Bugs (see http://savannah.nongnu.org/bugs/?group=ff3d)
   #6932: "Not enough precise evaluation of domain intersection"
   #6933: "File presence not tested"
@@ -30,3 +38,6 @@ New in 1.0pre2:
   #8140: "default compilation flags are not good"
 * fixed center of mass for reference tetrahedron: (0.5,0.5,0.5) was
   used.
+
+New in 1.0pre2:
+* ff3d is distcheck clean now (prudhomm@debian.org)
