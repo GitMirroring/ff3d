@@ -17,7 +17,7 @@
 
 //  $Id$
 
-#include "QRealSpinBox.hpp"
+#include <QRealSpinBox.hpp>
 
 #include <qspinbox.h>
 #include <cmath>
@@ -75,8 +75,12 @@ real_t QRealSpinBox::value() const
 
 int QRealSpinBox::percentage() const
 {
-  return 100 * (QRangeControl::value() - QRangeControl::minValue())
-    / (QRangeControl::maxValue() - QRangeControl::minValue());
+  if (QRangeControl::maxValue() != QRangeControl::minValue()) {
+    return 100 * (QRangeControl::value() - QRangeControl::minValue())
+      / (QRangeControl::maxValue() - QRangeControl::minValue());
+  } else {
+    return 100;
+  }
 }
 
 real_t QRealSpinBox::minValue() const
