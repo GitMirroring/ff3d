@@ -152,13 +152,13 @@ public:
 
     omega = __options.value().omega();
 
-    Structured3DMesh mesh(__meshShape);
+    Structured3DMesh mesh(__meshShape,
+			  new VerticesCorrespondance(__meshShape.numberOfVertices()));
 
     ReferenceCounting<BoundaryConditionDiscretization>
       e = new BoundaryConditionDiscretizationElimination<Structured3DMesh>(__problem,
 									   mesh,
 									   __degreeOfFreedomSet);
-
 
     ReferenceCounting<BaseMatrix> a = new UnAssembledMatrix(0);
     ReferenceCounting<BaseVector> b

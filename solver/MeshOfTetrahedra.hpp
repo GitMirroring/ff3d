@@ -197,12 +197,14 @@ public:
    * tetrahedra and a given border mesh. Connectivity is computed.
    * 
    * @param vertices given vertices
+   * @param correspondances "real" vertices numbers
    * @param tetrahedra given tetrahedra
    * @param triangles a surface mesh
    * @param edges the set of edges
    * @param builtLocalizations tells to built or not the localization tools (octree, element to element connectivity,...)
    */
   MeshOfTetrahedra(ReferenceCounting<VerticesSet> vertices,
+		   ReferenceCounting<VerticesCorrespondance> correspondances,
 		   ReferenceCounting<Vector<Tetrahedron> > tetrahedra,
 		   ReferenceCounting<BorderMeshType> triangles = 0,
 		   ReferenceCounting<EdgesSet> edges = new EdgesSet(0),
@@ -210,6 +212,7 @@ public:
     : Mesh(Mesh::tetrahedraMesh,
 	   Mesh::volume,
 	   vertices,
+	   correspondances,
 	   edges),
       __cells(tetrahedra),
       __surfaceMesh(triangles),

@@ -39,12 +39,8 @@ __buildFictitious(const size_t& numberOfVariables,
     dofVertices[i] = domain.inside(mesh.vertex(i));
   }
 
-  size_t numberOfUsedVertices = 0;
-  ReferenceCounting<DegreeOfFreedomSet::Correspondance> pCorrespondance
-    = new DegreeOfFreedomSet::Correspondance(mesh.numberOfVertices());
-
-  DegreeOfFreedomSet::Correspondance& correspondance = *pCorrespondance;
-  correspondance = -1;
+  Vector<bool> usedVertex(mesh.numberOfVertices());
+  usedVertex = false;
 
   typedef typename MeshType::CellType CellType;
 
@@ -61,17 +57,40 @@ __buildFictitious(const size_t& numberOfVariables,
     if (numberIn != 0) {
       for (unsigned j=0; j<CellType::NumberOfVertices; ++j) {
 	const size_t n = mesh.vertexNumber(k(j));
-	if (correspondance[n] == -1) {
-	  correspondance[n] = numberOfUsedVertices;
-	  numberOfUsedVertices++;
-	}
+	usedVertex[n] = true;
       }
+    }
+  }
+
+  // numbering correspondant vertices remapping
+  std::map<size_t, size_t> newVerticesCorrespondance;
+  for (size_t i=0; i<mesh.numberOfVertices(); ++i) {
+    if (usedVertex[i]) {
+      newVerticesCorrespondance[mesh.correspondance(i)] = 0;
+    }
+  }
+
+  size_t numberOfDLVertices = 0;
+  for (std::map<size_t, size_t>::iterator i=newVerticesCorrespondance.begin();
+       i != newVerticesCorrespondance.end(); ++i) {
+    i->second = numberOfDLVertices++;
+  }
+
+  ReferenceCounting<DegreeOfFreedomSet::Correspondance> pCorrespondance
+    = new DegreeOfFreedomSet::Correspondance(mesh.numberOfVertices());
+
+  DegreeOfFreedomSet::Correspondance& correspondance = *pCorrespondance;
+  correspondance = -1;
+
+  for (size_t i = 0; i<mesh.numberOfVertices(); ++i) {
+    if (usedVertex[i]) {
+      correspondance[i] = newVerticesCorrespondance[mesh.correspondance(i)];
     }
   }
 
   __degreeOfFreedomSet
     = new DegreeOfFreedomSet(numberOfVariables,
-			     mesh.numberOfVertices(),
+			     numberOfDLVertices,
 			     pCorrespondance);
 }
 
@@ -81,19 +100,22 @@ DegreeOfFreedomSetBuilder(const size_t& numberOfVariables,
 			  const Mesh& mesh)
 {
   typedef DegreeOfFreedomSet::Correspondance Correspondance;
+
   ReferenceCounting<Correspondance> pCorrespondance
     = new Correspondance(mesh.numberOfVertices());
-
   Correspondance& correspondance = *pCorrespondance;
 
-  for (size_t i=0; i<correspondance.size();
+  const VerticesCorrespondance& vc
+    = *(mesh.verticesCorrespondance());
+
+  for (size_t i=0; i<mesh.numberOfVertices();
        ++i) {
-    correspondance[i] = i;
+    correspondance[i] = vc[i];
   }
 
   __degreeOfFreedomSet
     = new DegreeOfFreedomSet(numberOfVariables,
-			     mesh.numberOfVertices(),
+			     vc.numberOfCorrespondances(),
 			     pCorrespondance);
 }
 

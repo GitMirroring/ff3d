@@ -21,6 +21,8 @@
 #define MESH_PERIODIZER_HPP
 
 #include <MeshGenerator.hpp>
+#include <list>
+#include <utility>
 
 /**
  * @file   MeshPeriodizer.hpp
@@ -34,8 +36,13 @@
 class MeshPeriodizer
   : public MeshGenerator
 {
+public:
+  typedef std::list<std::pair<size_t,size_t> > ReferencesMapping;
+
 protected:
   ConstReferenceCounting<Mesh> __input; /**< given mesh */
+
+  const ReferencesMapping __referencesMapping; /**< the periodic description */
 
   /** 
    * This template function builds the mesh for a given type of input
@@ -47,6 +54,12 @@ protected:
   void __build(const bool& builtLocalizationTools);
 
 private:
+  /** 
+   * Forbiden copy constructor
+   * 
+   * @param M a given MeshPeriodizer
+   * 
+   */
   MeshPeriodizer(const MeshPeriodizer& M);
 
 public:
@@ -65,13 +78,19 @@ public:
    * @param inputMesh the mesh to tetrahedrize
    * 
    */
-  MeshPeriodizer(ConstReferenceCounting<Mesh> inputMesh)
+  MeshPeriodizer(ConstReferenceCounting<Mesh> inputMesh,
+		 const ReferencesMapping& referencesMapping)
     : MeshGenerator(),
-      __input(inputMesh)
+      __input(inputMesh),
+      __referencesMapping(referencesMapping)
   {
     ;
   }
 
+  /** 
+   * Destructor
+   * 
+   */
   virtual ~MeshPeriodizer()
   {
     ;

@@ -98,7 +98,7 @@ public:
    * 
    */
   SurfaceMesh(const Mesh::Type t)
-    : Mesh(t, Mesh::surface, 0, 0),
+    : Mesh(t, Mesh::surface, 0, 0, 0),
       __backgroundMesh(0)
   {
     ;
@@ -112,8 +112,13 @@ public:
    * 
    */
   SurfaceMesh(const Mesh::Type t,
-	      ReferenceCounting<VerticesSet> vertices)
-    : Mesh(t, Mesh::surface, vertices, new EdgesSet(0)),
+	      ReferenceCounting<VerticesSet> vertices,
+	      ReferenceCounting<VerticesCorrespondance> correspondances)
+    : Mesh(t,
+	   Mesh::surface,
+	   vertices,
+	   correspondances,
+	   new EdgesSet(0)),
       __backgroundMesh(0)
   {
     ;

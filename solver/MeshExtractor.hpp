@@ -123,7 +123,9 @@ public:
       cellList[n] = cell;
     }
 
-    MeshType* m = new MeshType(__originalMesh.__verticesSet, pCellList);
+    MeshType* m = new MeshType(__originalMesh.__verticesSet,
+			       __originalMesh.__verticesCorrespondance,
+			       pCellList);
 
     CopyBackgroundMesh<MeshType>::copy(__originalMesh, m);
 

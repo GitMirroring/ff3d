@@ -17,8 +17,8 @@
 
 //  $Id$
 
-#ifndef MESHREADER_HPP
-#define MESHREADER_HPP
+#ifndef MESH_READER_HPP
+#define MESH_READER_HPP
 
 #include <MeshGenerator.hpp>
 
@@ -169,4 +169,4 @@ public:
   virtual ~MeshReader();
 };
 
-#endif // MESHREADER_HPP
+#endif // MESH_READER_HPP

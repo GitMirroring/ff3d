@@ -795,7 +795,7 @@ protected:
       if (__bc.__dirichletList[i]) {
 	for (DoubleHashedMatrix::iterator lineBrowser = A.beginOfLine(i);
 	     lineBrowser != A.endOfLine(i); ++lineBrowser) {
-#warning shoul use a syntax like "M.line(i) = 0;"
+#warning should use a syntax like "M.line(i) = 0;"
 	  lineBrowser.second() = 0;
 	}
 	// makes the column i to be zero. Here the elimination modifies the second member.

@@ -35,11 +35,14 @@
   opposed corners of the mesh, and the edges of the mesh are parallel to the
   axis.
 */
-Structured3DMesh::Structured3DMesh(const Structured3DMeshShape& SMShape)
+Structured3DMesh::
+Structured3DMesh(const Structured3DMeshShape& SMShape,
+		 ReferenceCounting<VerticesCorrespondance> correspondances)
   : Mesh(Mesh::cartesianHexahedraMesh,
 	 Mesh::volume,
-	 SMShape.numberOfVertices(),
-	 SMShape.numberOfEdges()),
+	 new VerticesSet(SMShape.numberOfVertices()),
+	 correspondances,
+	 new EdgesSet(SMShape.numberOfEdges())),
     __verticesShape(SMShape),
     __cellShape(__verticesShape.shape()-1),
     __cells(SMShape.numberOfCells()),
@@ -228,7 +231,9 @@ Structured3DMesh::Structured3DMesh(const Structured3DMeshShape& SMShape)
       currentCell++;
     }
   }
-  __surfaceMesh = new SurfaceMeshOfQuadrangles(__verticesSet, pQuadrangles);
+  __surfaceMesh = new SurfaceMeshOfQuadrangles(__verticesSet,
+					       __verticesCorrespondance,
+					       pQuadrangles);
   (*__surfaceMesh).setBackgroundMesh(this);
 
   ConnectivityBuilder<Structured3DMesh> builder(*this);

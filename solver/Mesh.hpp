@@ -25,6 +25,7 @@
 #include <ReferenceCounting.hpp>
 
 #include <VerticesSet.hpp>
+#include <VerticesCorrespondance.hpp>
 #include <EdgesSet.hpp>
 
 #include <Cell.hpp>
@@ -185,6 +186,9 @@ protected:
   //! Container for vertices.
   ReferenceCounting<VerticesSet> __verticesSet;
 
+  //! Container for vertices correspondances.
+  ReferenceCounting<VerticesCorrespondance> __verticesCorrespondance;
+
   //! Container for edges.
   ReferenceCounting<EdgesSet> __edgesSet;
 
@@ -253,10 +257,19 @@ public:
     return (*__verticesSet).numberOfVertices();
   }
 
-  //! Change the size of the vertices container.
+  /** 
+   * Changes the size of the vertices container.
+   * 
+   * @param size vertices set new size
+   * @bug this function should not be allowed!
+   */
   inline void setNumberOfVertices(const size_t& size)
   {
-    return (*__verticesSet).setNumberOfVertices(size);
+    if (__verticesSet == 0) {
+      __verticesSet = new VerticesSet(size);
+    } else {
+      (*__verticesSet).setNumberOfVertices(size);
+    }
   }
 
   virtual const size_t& numberOfCells() const = 0;
@@ -298,6 +311,27 @@ public:
     return __verticesSet;
   }
 
+
+  /** 
+   * Access to the vertices correspondance table
+   * 
+   * @return __verticesCorrespondance
+   */
+  inline ReferenceCounting<VerticesCorrespondance> verticesCorrespondance()
+  {
+    return __verticesCorrespondance;
+  }
+
+  /** 
+   * Read only access to the vertices correspondance table
+   * 
+   * @return __verticesCorrespondance
+   */
+  inline ConstReferenceCounting<VerticesCorrespondance> verticesCorrespondance() const
+  {
+    return __verticesCorrespondance;
+  }
+
   /** 
    * Read only access to the ith vertex of the mesh
    * 
@@ -322,6 +356,19 @@ public:
     return (*__verticesSet)[i];
   }
 
+  /** 
+   * Read only access to the ith vertex "real" number (ie: when
+   * dealing with periodic boundaries)
+   * 
+   * @param i the number of the vertex 
+   * 
+   * @return the vertex "real" number
+   */
+  inline const size_t& correspondance(const size_t& i) const
+  {
+    return (*__verticesCorrespondance)[i];
+  }
+
   //! Read-only access to the Edge \a i.
   inline const Edge& edge(const size_t& i) const
   {
@@ -341,6 +388,7 @@ public:
     : __type(type),
       __family(family),
       __verticesSet(new VerticesSet(numberOfVertices)),
+      __verticesCorrespondance(new VerticesCorrespondance(numberOfVertices)),
       __edgesSet(new EdgesSet(numberOfEdges))
   {
     ;
@@ -349,10 +397,12 @@ public:
   Mesh(const Mesh::Type& type,
        const Mesh::Family& family,
        ReferenceCounting<VerticesSet> vertices,
+       ReferenceCounting<VerticesCorrespondance> correspondance,
        ReferenceCounting<EdgesSet> edges)
     : __type(type),
       __family(family),
       __verticesSet(vertices),
+      __verticesCorrespondance(correspondance),
       __edgesSet(edges)
   {
     ;

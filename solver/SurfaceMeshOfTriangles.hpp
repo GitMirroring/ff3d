@@ -163,9 +163,11 @@ public:
   }
 
   SurfaceMeshOfTriangles(ReferenceCounting<VerticesSet> vertices,
+			 ReferenceCounting<VerticesCorrespondance> correspondances,
 			 ReferenceCounting<Vector<Triangle> > triangles)
     : SurfaceMesh(Mesh::surfaceMeshTriangles,
-		  vertices),
+		  vertices,
+		  correspondances),
       __cells(triangles),
       __connectivity(*this)
   {

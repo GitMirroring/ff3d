@@ -44,17 +44,17 @@ public:
 private:
   ReferenceCounting<Correspondance> __correspondance;
   const size_t __numberOfVariables;
-  const size_t __numberOfVertices;
+  const size_t __numberOfUsedVertices;
 
 public:
   const size_t& numberOfUsedVertices() const
   {
-    return (*__correspondance).size();
+    return __numberOfUsedVertices;
   }
 
   const size_t& numberOfVertices() const
   {
-    return __numberOfVertices;
+    return (*__correspondance).size();
   }
 
   const size_t& numberOfVariables() const
@@ -80,11 +80,11 @@ public:
   }
 
   DegreeOfFreedomSet(const size_t& numberOfVariables,
-		     const size_t& numberOfVertices,
+		     const size_t& numberOfUsedVertices,
 		     ReferenceCounting<Correspondance> correspondance)
     : __correspondance(correspondance),
       __numberOfVariables(numberOfVariables),
-      __numberOfVertices(numberOfVertices)
+      __numberOfUsedVertices(numberOfUsedVertices)
   {
     ;
   }

@@ -198,18 +198,21 @@ public:
    * Hexahedra mesh constructor
    * 
    * @param vertices a set of vertices
+   * @param correspondances "real" vertices numbers
    * @param hexahedra the hexahedra
    * @param surfmesh the surface mesh
    * @param edges a set of edges
    * 
    */
   MeshOfHexahedra(ReferenceCounting<VerticesSet> vertices,
+		  ReferenceCounting<VerticesCorrespondance> correspondances,
 		  ReferenceCounting<Vector<Hexahedron> > hexahedra,
 		  ReferenceCounting<BorderMeshType> surfmesh,
 		  ReferenceCounting<EdgesSet> edges = new EdgesSet(0))
     : Mesh(Mesh::hexahedraMesh,
 	   Mesh::volume,
 	   vertices,
+	   correspondances,
 	   edges),
       __cells(hexahedra),
       __surfaceMesh(surfmesh),
@@ -222,16 +225,19 @@ public:
    * With this constructor, border has to be built
    * 
    * @param vertices a set of vertices
+   * @param correspondances "real" vertices numbers
    * @param hexahedra the hexahedra
    * @param edges a set of edges
    * 
    */
   MeshOfHexahedra(ReferenceCounting<VerticesSet> vertices,
+		  ReferenceCounting<VerticesCorrespondance> correspondances,
 		  ReferenceCounting<Vector<Hexahedron> > hexahedra,
 		  ReferenceCounting<EdgesSet> edges = new EdgesSet(0))
     : Mesh(Mesh::hexahedraMesh,
 	   Mesh::volume,
 	   vertices,
+	   correspondances,
 	   edges),
       __cells(hexahedra),
       __connectivity(*this)

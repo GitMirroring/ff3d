@@ -97,9 +97,11 @@ public:
   }
 
   SurfaceMeshOfQuadrangles(ReferenceCounting<VerticesSet> vertices,
+			   ReferenceCounting<VerticesCorrespondance> correspondances,
 			   ReferenceCounting<Vector<Quadrangle> > quadrangles)
     : SurfaceMesh(Mesh::surfaceMeshQuadrangles,
-		  vertices),
+		  vertices,
+		  correspondances),
       __cells(quadrangles)
   {
     ;

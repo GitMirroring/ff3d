@@ -19,8 +19,8 @@
 
 // This class allow 3D Structured Mesh management.
 
-#ifndef  _STRUCTURED_3D_MESH_HPP_
-#define  _STRUCTURED_3D_MESH_HPP_
+#ifndef  STRUCTURED_3D_MESH_HPP
+#define  STRUCTURED_3D_MESH_HPP
 
 #include <Mesh.hpp>
 
@@ -254,7 +254,8 @@ public:
     two opposed corners of the mesh, and the edges of the mesh are parallel to
     the axis.
    */
-  Structured3DMesh(const Structured3DMeshShape& s3dM);
+  Structured3DMesh(const Structured3DMeshShape& s3dM,
+		   ReferenceCounting<VerticesCorrespondance> correspondance);
 
 };
 
@@ -418,5 +419,4 @@ Structured3DMesh::find(const double& x,
 					  __cellShape(i, j, k));
 }
 
-#endif // _STRUCTURED_3D_MESH_HPP_
-
+#endif // STRUCTURED_3D_MESH_HPP

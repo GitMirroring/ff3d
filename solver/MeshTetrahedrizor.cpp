@@ -36,6 +36,11 @@ __build<Structured3DMesh>(const bool& builtLocalizationTools)
   VerticesSet* pVerticesSet = new VerticesSet(*M.verticesSet());
   VerticesSet& verticesSet = *pVerticesSet;
 
+  // copies vertices correspondances
+  VerticesCorrespondance* pCorrespondance
+    = new VerticesCorrespondance(*M.verticesCorrespondance());
+  VerticesCorrespondance& correspondance = *pCorrespondance;
+
   // reserves the space to store the tetrahedra
   Vector<Tetrahedron>* pTetrahedra = new Vector<Tetrahedron>(5*M.numberOfCells());
   Vector<Tetrahedron>& tetrahedra = *pTetrahedra;
@@ -164,6 +169,7 @@ __build<Structured3DMesh>(const bool& builtLocalizationTools)
 
   MeshOfTetrahedra* meshOfTetrahedra
     = new MeshOfTetrahedra(pVerticesSet,
+			   pCorrespondance,
 			   pTetrahedra,
 			   0, // <= Border mesh of triangles
 			   edgesSet,

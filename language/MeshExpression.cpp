@@ -103,7 +103,9 @@ void MeshExpressionStructured::execute()
   }
   ffout(2) << "Building Mesh ... ";
   Structured3DMeshShape S(n[0], n[1], n[2], a, b);
-  __mesh = new Structured3DMesh(S);
+  __mesh
+    = new Structured3DMesh(S,
+			   new VerticesCorrespondance(S.numberOfVertices()));
   ffout(2) << "done\n";
 }
 
@@ -580,7 +582,9 @@ void MeshExpressionTransform::__transform(const Mesh& M)
     (*elements)[i] = __getCell<CellType>(m, vertices, i);
   }
 
-  __mesh = new NewMeshType(v, elements);
+  ReferenceCounting<VerticesCorrespondance> correspondances
+    = new VerticesCorrespondance(m.numberOfVertices());
+  __mesh = new NewMeshType(v, correspondances, elements);
 }
 
 
@@ -639,6 +643,9 @@ void
 MeshExpressionPeriodic::execute()
 {
   (*__inputMesh).execute();
+
+  MeshPeriodizer::ReferencesMapping referencesMapping;
+
   MappedReferencesList& mappedReferences = (*__mappedReferences);
   for (MappedReferencesList::iterator i = mappedReferences.begin();
        i != mappedReferences.end(); ++i) {
@@ -653,9 +660,11 @@ MeshExpressionPeriodic::execute()
 			 +") You must give integers value",
 			 ErrorHandler::normal);
     }
+    referencesMapping.push_back(std::make_pair(static_cast<size_t>(first),
+					       static_cast<size_t>(second)));
   }
 
-  MeshPeriodizer periodizer((*__inputMesh).mesh());
+  MeshPeriodizer periodizer((*__inputMesh).mesh(), referencesMapping);
   periodizer.run();
   __mesh = periodizer.mesh();
 }

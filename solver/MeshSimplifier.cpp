@@ -1006,7 +1006,12 @@ void MeshSimplifier::__proceed(const MeshType& givenMesh)
     ++n;
   }
 
-  __mesh = new MeshType(vertices, cells);
+  ReferenceCounting<VerticesCorrespondance> correspondance
+    = new VerticesCorrespondance((*vertices).numberOfVertices());
+
+  __mesh = new MeshType(vertices,
+			correspondance,
+			cells);
 }
 
 
