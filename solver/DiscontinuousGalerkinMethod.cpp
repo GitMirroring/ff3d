@@ -258,25 +258,26 @@ bc.addBoundaryCondition(&bbc);
 // essai resolution du Laplacien
 /////////////////////////////////////////////////////
 
-   //  Discretize(0);
-   // Compute(Sol);
+     DGPDESolution Sol(Do);
+     Discretize(0);
+     Compute(Sol);
 
 
 
    //verification de la bonne definition des DL
    //et la fonction save
 
-  DGPDESolution Sol(Do);
+ //  
 
-  std::vector<ReferenceCounting<DGMUserFunction> >func(1);
+//   std::vector<ReferenceCounting<DGMUserFunction> >func(1);
  
 
-  DGMUserFunction ff(reinterpret_cast<Mesh*>
-(&const_cast<MeshOfTetrahedra&>(Tetra)),somme);
+//   DGMUserFunction ff(reinterpret_cast<Mesh*>
+// (&const_cast<MeshOfTetrahedra&>(Tetra)),somme);
 
- ReferenceCounting<DGMUserFunction> F(&ff);
-func[0]=F;
-Sol.setUserFunction(func);
+//  ReferenceCounting<DGMUserFunction> F(&ff);
+// func[0]=F;
+// Sol.setUserFunction(func);
 
 // fin verification 
 
@@ -403,8 +404,8 @@ size_t size=Do.numberOfDF(variableNum,num);
 */ 
 
 
- real_t sigma=10.;
- real_t NIPG=-1.;
+ real_t sigma=10000.;
+ real_t NIPG=1.;
 
    size_t __face[4][3];
    __face[0][0] = 1;
@@ -523,7 +524,7 @@ nl[ind]*(
    weight*(
 	   -wi*dwjdn 
 	   -NIPG*dwidn*wj 
-	   +wi*wj*sigma/t.volume()
+	   - wi*wj*sigma/t.volume()
 
 	   );
 }
