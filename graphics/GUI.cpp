@@ -23,10 +23,10 @@
 GUI::GUI(int argc, char* argv[])
   : QApplication(argc, argv)
 {
-  QTextEdit* qTextEdit =  new QTextEdit(0,0);
-  qTextEdit->setFont(QFont("Courier",9));
+//   QTextEdit* qTextEdit =  new QTextEdit(0,0);
+//   qTextEdit->setFont(QFont("Courier",9));
   
-  qTextEdit->show();
-  this->setMainWidget(qTextEdit);
-  this->exec();
+//   qTextEdit->show();
+//   this->setMainWidget(qTextEdit);
+//   this->exec();
 }
