@@ -136,6 +136,8 @@ void FFLexer::define(Lexer::KeyWordList& kw)
   kw["on"] = ON;
   kw["by"] = BY;
   kw["using"] = USING;
+  kw["coarsemesh"] = COARSEMESH;
+  kw["finemesh"] = FINEMESH;
 
   kw["exit"] = EXIT;
 
@@ -153,7 +155,6 @@ void FFLexer::define(Lexer::KeyWordList& kw)
   kw["msh"]  = FILEFORMAT;
   kw["medit"]  = FILEFORMAT;
   kw["opendx"] = FILEFORMAT;
-  kw["system"] = SYSTEM;
 
   kw["abs"] = ABS;
   kw["sin"] = SIN;

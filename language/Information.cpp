@@ -85,9 +85,22 @@ void Information::unsetUnknownList()
   __unknownListExpression = 0;
 }
 
+
+const bool& Information::coarseMesh() const
+{
+  return __coarseMesh;
+}
+
+
+void Information::setCoarseMesh(const bool& coarse)
+{
+  __coarseMesh = coarse;
+}
+
 Information::Information()
   : __scene(0),
-    __unknownListExpression(0)
+    __unknownListExpression(0),
+    __coarseMesh(true)
 {
   ;
 }
@@ -95,7 +108,8 @@ Information::Information()
 Information::Information(const Information& I)
   : __mesh(I.__mesh),
     __scene(I.__scene),
-    __unknownListExpression(I.__unknownListExpression)
+    __unknownListExpression(I.__unknownListExpression),
+    __coarseMesh(I.__coarseMesh)
 {
   ;
 }

@@ -433,3 +433,8 @@ InstructionUsingScene::~InstructionUsingScene()
   ;
 }
 
+void InstructionCoarseMesh::execute()
+{
+  Information::instance().setCoarseMesh(__coarseMesh);
+}
+

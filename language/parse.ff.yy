@@ -306,7 +306,9 @@
 /* This is use to specify global use
    (e.g.: if one has 2 scenes and wants one to be used has default).
  */
-%token USING
+%token USING "using"
+%token FINEMESH "finemesh"
+%token COARSEMESH "coarsemesh"
 // statements
 %token IF ELSE DO WHILE FOR EXIT
 
@@ -374,7 +376,7 @@
 %token PRECOND DIAG ICHOL
 %token PDEQ /* PDE is the name of the class */
 %token TESTS
-%token IN ON BY INSIDE OUTSIDE POV SYSTEM
+%token IN ON BY INSIDE OUTSIDE POV
 %token COUT CERR
 %token ABS SIN COS TAN ASIN ACOS ATAN SQRT EXP LOG
 
@@ -703,6 +705,14 @@ otherinst:
 | USING sceneexp ';'
 {
   $$ = new InstructionUsingScene($2);
+}
+| COARSEMESH ';'
+{
+  $$ = new InstructionCoarseMesh(true);
+}
+| FINEMESH ';'
+{
+  $$ = new InstructionCoarseMesh(false);
 }
 | EXIT ';'
 {

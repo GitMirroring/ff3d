@@ -17,8 +17,8 @@
 
 //  $Id$
 
-#ifndef _INSTRUCTION_HPP_
-#define _INSTRUCTION_HPP_
+#ifndef INSTRUCTION_HPP
+#define INSTRUCTION_HPP
 
 #include <list>
 #include <string>
@@ -50,6 +50,7 @@ public:
     whileStatement,
     forStatement,
     exitStatement,
+    coarseMesh,
 
     declaration,
     affectation,
@@ -839,5 +840,33 @@ public:
 };
 
 
-#endif // _INSTRUCTION_HPP_
+class InstructionCoarseMesh
+  : public Instruction
+{
+private:
+  bool __coarseMesh;
 
+public:
+  void execute();
+
+  InstructionCoarseMesh(const bool& fm)
+    : Instruction(Instruction::coarseMesh),
+      __coarseMesh(fm)
+  {
+    ;
+  }
+
+  InstructionCoarseMesh(const InstructionCoarseMesh& I)
+    : Instruction(I),
+      __coarseMesh(I.__coarseMesh)
+  {
+    ;
+  }
+
+  ~InstructionCoarseMesh()
+  {
+    ;
+  }
+};
+
+#endif // INSTRUCTION_HPP
