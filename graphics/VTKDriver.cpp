@@ -28,6 +28,9 @@
 
 #include <VTKDriver.hpp>
 
+#include <vtkPointData.h>
+#include <vtkActor.h>
+#include <vtkRenderer.h>
 #include <vtkPolyDataMapper.h>
 #include <vtkRenderWindow.h>
 #include <vtkRenderWindowInteractor.h>
