@@ -62,6 +62,5 @@ AC_CONFIG_FILES([Makefile
                  graphics/Makefile
                  language/Makefile
                  solver/Makefile
-		 testsuite/Makefile
                  utils/Makefile])
 AC_OUTPUT
