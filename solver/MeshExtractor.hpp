@@ -76,8 +76,6 @@ public:
       = new VerticesSet(verticesTranslation.size());
     VerticesSet& vertices = *pVertices;
 
-    size_t l = 0;
-    size_t number = verticesTranslation.size();
     for(typename Translation::const_iterator i = verticesTranslation.begin();
 	i != verticesTranslation.end(); ++i) {
       vertices[i->second] = *(i->first);

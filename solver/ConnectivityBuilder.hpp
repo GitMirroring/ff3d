@@ -112,7 +112,10 @@ public:
 	fferr(0) << "\noops: Something strange happened: incorrect mesh:\n";
 	fferr(0) << "        One of the faces of your mesh is related to "
 		 << faceList.size() << " cells (vertices: " << (*i).first << ")\n"; ;
+#ifndef NDEBUG
 	std::exit(1);
+#endif // NDEBUG
+
       }
       }
     }
