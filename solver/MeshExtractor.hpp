@@ -48,7 +48,7 @@ public:
    * 
    * @return the sub-mesh
    */
-  ReferenceCounting<MeshType>
+  MeshType*
   operator()(const size_t& referenceNumber) const
   {
     typedef typename MeshType::ElementsGeometry CellType;

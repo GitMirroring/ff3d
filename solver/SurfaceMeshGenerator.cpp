@@ -173,7 +173,7 @@ private:
   class ObjectToTreat;
   friend class SurfaceMeshGenerator;
 
-  typedef std::map<TinyVector<3,real_t>, ReferenceCounting<SurfaceMesh> > VRRefMesh;
+  typedef std::map<TinyVector<3,real_t>, SurfaceMesh* > VRRefMesh;
 
   typedef std::list<TinyVector<3,Edge::Pair> > EdgePairList;      
   typedef std::list<const Cell*> MotherCellList;
@@ -3086,7 +3086,7 @@ generatesAllSufaceMeshes(const Problem& problem,
       case (Boundary::povRay): {
 	const BoundaryPOVRay& bp = dynamic_cast<const BoundaryPOVRay&>(B);
 	for(size_t k=0; k<bp.nbPOVRef(); ++k) {
-	  ReferenceCounting<SurfaceMesh> refMesh = vrRefMesh[bp.POVRef(k)];
+	  SurfaceMesh* refMesh = vrRefMesh[bp.POVRef(k)];
 	  bcMeshAssociation.addPDEBoundaryConditionAndMesh(i,&BC,refMesh);
 	}
 	break;
@@ -3126,7 +3126,7 @@ generatesAllSufaceMeshes(const Problem& problem,
       case (Boundary::povRay): {
 	const BoundaryPOVRay& bp = dynamic_cast<const BoundaryPOVRay&>(B);
 	for(size_t k=0; k<bp.nbPOVRef(); ++k) {
-	  ReferenceCounting<SurfaceMesh> refMesh = vrRefMesh[bp.POVRef(k)];
+	  SurfaceMesh* refMesh = vrRefMesh[bp.POVRef(k)];
 	  bcMeshAssociation.bilinearBorderOperatorAdd(*i, refMesh);
 	}
 	break;
@@ -3162,8 +3162,8 @@ generatesAllSufaceMeshes(const Problem& problem,
       case (Boundary::povRay): {
 	const BoundaryPOVRay& bp = dynamic_cast<const BoundaryPOVRay&>(B);
 	for(size_t k=0; k<bp.nbPOVRef(); ++k) {
-	  ReferenceCounting<SurfaceMesh> refMesh = vrRefMesh[bp.POVRef(k)];
-	    bcMeshAssociation.linearBorderOperatorAdd(*i, refMesh);
+	  SurfaceMesh* refMesh = vrRefMesh[bp.POVRef(k)];
+	  bcMeshAssociation.linearBorderOperatorAdd(*i, refMesh);
 	}
 	break;
       }
