@@ -5,9 +5,11 @@ AM_CXXFLAGS=@QT_CXXFLAGS@
 LIBGUI_LDADD=@VTK_LDADD@ @QT_LDADD@ graphics/libffgraphics.a
 endif # BUILT_GUI
 
-TRAPFPESOURCES= trapFPE.c
+TRAPFPESOURCES = trapFPE.c
 
-ff3d_SOURCES=$(TRAPFPESOURCES) main.cpp FFThread.cpp
+ff3d_SOURCES = $(TRAPFPESOURCES) main.cpp FFThread.cpp
+
+noinst_HEADERS = FFThread.hpp
 
 #libraries are inter-dependent should try to separate them.
 ff3d_LDADD =  \

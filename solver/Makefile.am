@@ -111,8 +111,9 @@ noinst_HEADERS	= \
 	VariationalOperator.hpp \
 	VariationalOperatorAlphaDxUDxV.hpp \
 	VariationalOperatorAlphaUV.hpp \
-	VariationalOperatorFV.hpp \
 	VariationalOperatorFdxGV.hpp \
+	VariationalOperatorFgradGgradV.hpp \
+	VariationalOperatorFV.hpp \
 	VariationalOperatorMuGradUGradV.hpp \
 	VariationalOperatorNuDxUV.hpp \
 	VariationalOperatorNuUdxV.hpp \

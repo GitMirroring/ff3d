@@ -24,11 +24,15 @@ CLEANFILES=moc_*
 
 noinst_HEADERS	= \
 	ContourWidget.hpp \
+	EditorWindow.hpp \
 	FFSyntaxHighlighter.hpp \
 	GUI.hpp \
 	QGLvtkWindow.hpp \
 	QRealSpinBox.hpp \
-	VTKDriver.hpp
+	VTKDriver.hpp \
+	fileopen.xpm \
+	fileprint.xpm \
+	filesave.xpm
 
 libffgraphics_a_SOURCES=$(GUISOURCES)
 
