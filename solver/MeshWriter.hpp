@@ -62,6 +62,13 @@ private:
     ;
   }
 
+  /** 
+   * Saves mesh elements according to its type
+   * 
+   */
+  template <typename MeshType>
+  void __saveElements();
+
 public:
 
   /** 

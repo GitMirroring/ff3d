@@ -24,9 +24,33 @@
 #include <fstream>
 #include <Structured3DMesh.hpp>
 #include <MeshOfTetrahedra.hpp>
+#include <MeshOfHexahedra.hpp>
 
-void
-MeshWriter::__proceed()
+#include <SurfaceMeshOfTriangles.hpp>
+#include <SurfaceMeshOfQuadrangles.hpp>
+
+template <typename MeshType>
+void MeshWriter::__saveElements()
+{
+  const MeshType& m = dynamic_cast<const MeshType&>(*__mesh);
+  typedef typename MeshType::ElementsGeometry CellType;
+
+  __os << m.numberOfCells() << __cr;
+
+  for (typename MeshType::const_iterator i = m.begin();
+       i != m.end(); ++i) {
+    const CellType& c = *i;
+
+    for (size_t j=0; j<CellType::NumberOfVertices; ++j) {
+      __os << m.vertexNumber(c(j))+1 << ' ';
+    }
+
+    __os << c.reference() << __cr;
+  }
+}
+
+
+void MeshWriter::__proceed()
 {
   __os << "MeshVersionFormatted 1" << __cr;
   __os << "Dimension" << __cr;
@@ -63,9 +87,13 @@ MeshWriter::__proceed()
 	__os << C.reference() << __cr;
       }
     }
+    __os << "Hexahedra ";
+    this->__saveElements<Structured3DMesh>();
+    break;
   }
   case Mesh::hexahedraMesh: {
     __os << "Hexahedra ";
+    this->__saveElements<MeshOfHexahedra>();
     break;
   }
   case Mesh::tetrahedraMesh: {
@@ -91,35 +119,22 @@ MeshWriter::__proceed()
 //       }
 //     }
     __os << "Tetrahedra ";
+    this->__saveElements<MeshOfTetrahedra>();
     break;
   }
   case Mesh::surfaceMeshTriangles: {
     __os << "Triangles ";
+    this->__saveElements<SurfaceMeshOfTriangles>();
     break;
   }
   case Mesh::surfaceMeshQuadrangles: {
     __os << "Quadrangles ";
+    this->__saveElements<SurfaceMeshOfQuadrangles>();
     break;
   }
   default: {
     fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
     std::exit(1);
   }
-  }
-
-
-  __os << (*__mesh).numberOfCells() << __cr;
-
-  const size_t numberOfVertices = (*(*__mesh).begin()).numberOfVertices();
-
-  for (Mesh::const_iterator i = (*__mesh).begin();
-       i != (*__mesh).end(); ++i) {
-    const Cell& C = *i;
-
-    for (size_t j=0; j<numberOfVertices; ++j) {
-      __os << (*__mesh).vertexNumber(C(j))+1 << ' ';
-    }
-
-    __os << C.reference() << __cr;
   }
 }
