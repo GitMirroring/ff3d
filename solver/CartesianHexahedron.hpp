@@ -58,7 +58,7 @@ public:
   }
 
   //! Number of Edges.
-  const size_t numberOfEdges() const
+  size_t numberOfEdges() const
   {
     return NumberOfEdges;
   }
@@ -78,13 +78,13 @@ public:
   }
 
   CartesianHexahedron(Vertex& x0,
-	     Vertex& x1,
-	     Vertex& x2,
-	     Vertex& x3,
-	     Vertex& x4,
-	     Vertex& x5,
-	     Vertex& x6,
-	     Vertex& x7)
+		      Vertex& x1,
+		      Vertex& x2,
+		      Vertex& x3,
+		      Vertex& x4,
+		      Vertex& x5,
+		      Vertex& x6,
+		      Vertex& x7)
     : Cell(NumberOfVertices)
   {
     __vertices[0] = &x0;

@@ -174,7 +174,11 @@ Discretize (ConstReferenceCounting<Problem> problem)
   }
 
   case Mesh::hexahedraMesh:{
-    __discretize<MeshOfHexahedra>();
+     TinyVector<3, real_t> a(0,0,0);
+     TinyVector<3, real_t> b(1,1,1);
+     Structured3DMeshShape S(10, 10, 10, a, b);
+    __mesh=new Structured3DMesh(S);
+    __discretize<Structured3DMesh>();
     break;
   }
 
@@ -212,17 +216,19 @@ void
 DiscontinuousGalerkinMethod::
 Save(std::string & s,Solution& U)
 {
-  switch(mesh().type()){
-  case Mesh::tetrahedraMesh:{
+  switch(mesh().type()) {
+  case Mesh::tetrahedraMesh: {
     __save<MeshOfTetrahedra>(s,U);
     break;
   }
-
-  case Mesh::hexahedraMesh:{
+  case Mesh::hexahedraMesh: {
     __save<MeshOfHexahedra>(s,U);
     break;
   }
-
+  case Mesh::cartesianHexahedraMesh: {
+    __save<Structured3DMesh>(s,U);
+    break;
+  }
   default:{
     fferr(0) << "type: " << mesh().type() << '\n';
     fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
@@ -230,9 +236,7 @@ Save(std::string & s,Solution& U)
     std::exit(1);
 
   }
-
   }
-
 }
 
 

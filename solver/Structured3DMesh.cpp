@@ -23,7 +23,9 @@
 #include <fstream>
 #include <cmath>
 
-#include <Hexahedron.hpp>
+#include <ConnectivityBuilder.hpp>
+
+#include <CartesianHexahedron.hpp>
 #include <Structured3DMesh.hpp>
 #include <Scene.hpp>
 
@@ -47,7 +49,8 @@ Structured3DMesh::Structured3DMesh(const Structured3DMeshShape& SMShape)
 	 SMShape.numberOfEdges()),
     __verticesShape(SMShape),
     __cellShape(__verticesShape.shape()-1),
-    __cells(SMShape.numberOfCells())
+    __cells(SMShape.numberOfCells()),
+    __connectivity(*this)
 {
   // w[ijk][01] variable respresent the coefficient needed to 
   // compute vertices position between a and b.
@@ -234,6 +237,9 @@ Structured3DMesh::Structured3DMesh(const Structured3DMeshShape& SMShape)
   }
   __surfaceMesh = new SurfaceMeshOfQuadrangles(__verticesSet, pQuadrangles);
   (*__surfaceMesh).setBackgroundMesh(this);
+
+  ConnectivityBuilder<Structured3DMesh> builder(*this);
+  builder.generates(Connectivity<Structured3DMesh>::CellToCells);
 }
 
 //! Saves the mesh into \a filename using gnuplot format.
