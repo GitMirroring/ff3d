@@ -20,7 +20,7 @@
 #ifndef DEGREE_OF_FREEDOM_SET_HPP
 #define DEGREE_OF_FREEDOM_SET_HPP
 
-#include <system.h>
+#include <cstddef>
 /*!
   \class DegreeOfFreedomSet
 

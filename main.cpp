@@ -30,7 +30,7 @@
 #include <FFThread.hpp>
 
 #include <StreamCenter.hpp>
-#include <system.h>
+#include <cstddef>
 #include <typeinfo>
 
 #include <string>

@@ -31,7 +31,7 @@
 
 #include <StreamCenter.hpp>
 
-#include <system.h>
+#include <cstddef>
 
 /*! 
   \class Lexer
