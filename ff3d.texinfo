@@ -9,26 +9,13 @@
 
 @set VERSION 1.0pre1
 
-@copying
-This file documents the @command{ff3d} command.
-
-Copyright (C) 2001 St\'{e}phane Del Pino.
-
-Copyright (C) 2004 Christophe Prud'homme.
-
-Permission is granted to make and distribute verbatim copies of
-this manual provided the copyright notice and this permission notice
-are preserved on all copies.  
-     
-@end copying
-
 @titlepage
 @title FreeFEM 3D
 @author  Stéphane Del Pino
 @author  Christophe Prud'homme
 @page
 @vskip 0pt plus 1filll
-@insertcopying
+@c %% @insertcopying
 @end titlepage
 
 
@@ -38,7 +25,7 @@ are preserved on all copies.
 @ifnottex
 @node Top, ff3d Invocation, (dir), (dir)
 @top Introduction 
-@insertcopying
+@c @insertcopying
 @end ifnottex
 
 @menu

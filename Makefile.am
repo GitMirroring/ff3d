@@ -5,7 +5,8 @@ LIBOPTSOURCES=xmalloc.c system.h aclocal.m4 checkopt.c
 LIBOPTSLDADD=-lopts
 
 BUILT_SOURCES=checkopt.c checkopt.h
-CLEANFILES=checkopt.c checkopt.h
+CLEANFILES=checkopt.c checkopt.h ff3d-opts.texi ff3d-opts.menu ff3d.info ff3d.1
+
 
 checkopt.o: checkopt.c
 checkopt.c checkopt.h: checkopt.def
