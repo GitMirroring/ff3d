@@ -147,7 +147,8 @@ void InstructionSaveMesh::execute()
       std::exit(1);
     }
 
-    mesh.plotOpenDX(fmsh,CR);
+    fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
+    std::exit(1);
     break;
   }
   case (FileDescriptor::medit): {

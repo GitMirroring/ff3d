@@ -207,10 +207,6 @@ public:
   //! Returns \p true if the point \a p is inside the mesh.
   virtual bool inside(const TinyVector<3>& p) const = 0;
 
-  //! Writes the mesh to the OpenDX Mesh format
-  virtual void plotOpenDX(std::ostream& fmesh,
-			  const std::string& CR) const = 0;
-
   //! The type of the mesh.
   const Mesh::Type& type() const
   {

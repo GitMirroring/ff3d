@@ -129,14 +129,6 @@ public:
     return find(X[0], X[1], X[2]);
   }
 
-  //! Writes the mesh to the OpenDX Mesh format
-  void plotOpenDX(std::ostream& fmesh,
-		  const std::string& CR) const
-  {
-    fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-    std::exit(1);
-  }
-
   /** 
    * Access to the Cell \a i of the mesh.
    * 

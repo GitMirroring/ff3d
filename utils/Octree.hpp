@@ -21,6 +21,9 @@
 #define OCTREE_HPP
 
 #include <TinyVector.hpp>
+
+#include <ErrorHandler.hpp>
+
 #include <stack>
 
 template <typename Content>
@@ -362,8 +365,9 @@ public:
 
   iterator search(const TinyVector<3,real_t>& X)
   {
-    fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-    std::exit(1);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "not implemented",
+		       ErrorHandler::type);
   }
 
   /** 

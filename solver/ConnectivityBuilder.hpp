@@ -30,6 +30,9 @@
 
 #include <Mesh.hpp>
 
+#include <Stringify.hpp>
+#include <ErrorHandler.hpp>
+
 template <unsigned meshFamily>
 struct SurfaceLinker;
 
@@ -84,9 +87,9 @@ private:
   void __getOptions(const typename Connectivity<MeshType>::Type& buildType)
   {
     if ((buildType>>15)!=0) {
-      fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-      fferr(0) << "Unknown connectivity type...\n";
-      std::exit(1);
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "unknown connectivity type",
+			 ErrorHandler::unexpected);
     }
     __buildCellToCells
       = (Connectivity<MeshType>::CellToCells & buildType);
@@ -215,7 +218,9 @@ private:
 	fferr(0) << "        One of the faces of your mesh is related to "
 		 << faceList.size() << " cells (vertices: " << (*i).first << ")\n"; ;
 #ifndef NDEBUG
-	std::exit(1);
+	throw ErrorHandler(__FILE__,__LINE__,
+			   "stopping execution since debug mode is activated",
+			   ErrorHandler::unexpected);
 #endif // NDEBUG
       }
       }
@@ -242,8 +247,9 @@ private:
                      std::list<CellEdge> > EdgeToCellMapping;
 
     if (__mesh.numberOfEdges() == 0) {
-      fferr(0) << __FILE__ << ':' << __LINE__ << ": Edges list not built\n";
-      std::exit(1);
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "edge list not built",
+			 ErrorHandler::unexpected);
     }
 
     EdgeToCellMapping edgeToCells;
@@ -291,7 +297,9 @@ private:
 	fferr(0) << "        One of the edges of your mesh is related to "
 		 << "        no cells (vertices: " << (*ie).first << ")\n";
 #ifndef NDEBUG
-	std::exit(1);
+	throw ErrorHandler(__FILE__,__LINE__,
+			   "stopping execution since debug mode is activated",
+			   ErrorHandler::unexpected);
 #endif // NDEBUG
       }
       for (typename EdgeToCellMapping::mapped_type::iterator
@@ -387,54 +395,65 @@ public:
       this->__cellToCellsContruction();
     }
     if (__buildCellToFaces) {
-      fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-      std::exit(1);
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "not implemented",
+			 ErrorHandler::unexpected);
     }
     if (__buildCellToEdges) {
       this->__cellToEdgesConstruction();
     }
     if (__buildCellToVertices) {
-      fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-      std::exit(1);
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "not implemented",
+			 ErrorHandler::unexpected);
     }
     if (__buildFaceToCells) {
-      fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-      std::exit(1);
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "not implemented",
+			 ErrorHandler::unexpected);
     }
     if (__buildFaceToEdges) {
-      fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-      std::exit(1);
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "not implemented",
+			 ErrorHandler::unexpected);
     }
     if (__buildFaceToVertices) {
-      fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-      std::exit(1);
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "not implemented",
+			 ErrorHandler::unexpected);
     }
     if (__buildEdgeToCells) {
-      fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-      std::exit(1);
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "not implemented",
+			 ErrorHandler::unexpected);
     }
     if (__buildEdgeToFaces) {
-      fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-      std::exit(1);
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "not implemented",
+			 ErrorHandler::unexpected);
     }
     if (__buildEdgeToVertices) {
-      fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-      std::exit(1);
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "not implemented",
+			 ErrorHandler::unexpected);
     }
     if (__buildVertexToCell) {
       this->__vertexToCellConstruction();
     }
     if (__buildVertexToFaces) {
-      fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-      std::exit(1);
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "not implemented",
+			 ErrorHandler::unexpected);
     }
     if (__buildVertexToEdges) {
-      fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-      std::exit(1);
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "not implemented",
+			 ErrorHandler::unexpected);
     }
     if (__buildVertexToVertices) {
-      fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-      std::exit(1);
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "not implemented",
+			 ErrorHandler::unexpected);
     }
     if (__buildVertexToVerticesGeneralized) {
       this->__vertexToVerticesGeneralizedConstruction();
@@ -517,10 +536,13 @@ struct SurfaceLinker<Mesh::volume>
 	if (icell != faceToCells.end()) {
 	  (*i).setMother(icell->second.begin()->first);
 	} else {
-	  fferr(0) << __FILE__ << ':' << __LINE__ << ":Oops!\n"
-		   << "Surface element number " << (*surfaceMesh).cellNumber(*i)
-		   << " is not related to any cell of the mesh\n";
-	  std::exit(1);
+	  const std::string errorMsg
+	    = "surface element number "+stringify((*surfaceMesh).cellNumber(*i))
+	    +" is not related to any cell of the mesh\n";
+	  throw ErrorHandler(__FILE__,__LINE__,
+			     errorMsg,
+			     ErrorHandler::normal); // error might come from external mesher
+
 	}
       }
     }

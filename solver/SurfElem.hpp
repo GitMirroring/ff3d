@@ -19,8 +19,8 @@
 
 // This is the base class used to deal with Surfacic Elements
 
-#ifndef _SURF_ELEM_
-#define _SURF_ELEM_
+#ifndef SURF_ELEM_HPP
+#define SURF_ELEM_HPP
 
 #include <Vertex.hpp>
 #include <QuadratureVertex.hpp>
@@ -37,7 +37,6 @@ enum ElemType {
 
   \author Stéphane Del Pino
   \todo
-  \li Checks implementation: \p qVertex(\p i) method should not be used.
   \li Make class more general (others quadrature vertices, ...).
   \li Move ElemType
   \li LOTS OF CLEAN-UP
@@ -91,28 +90,6 @@ public:
   {
     return nbv;
   }
-
-//   //! Access to 
-//   inline QuadratureVertex& QuadVertices(const size_t& i)
-//   {
-//     fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-//     std::exit(1);
-//     assert ((i>=0)&&(i<nbv));
-//     return *(qp[i]);
-//   }
-
-//   //! Read-only to  quadrature vertices.
-//   inline const QuadratureVertex& QuadVertices(const size_t& i) const
-//   {
-//     assert ((i>=0)&&(i<nbv));
-//     return *(qp[i]);
-//   }
-
-//   //! Read-only access to the number of quadrature vertices.
-//   inline const size_t& NbQuadVertices() const
-//   {
-//     return nbqv;
-//   }
 
   //! access to the reference of the SurfElem.
   inline int& Ref()
@@ -172,5 +149,4 @@ inline std::ostream& operator << (std::ostream& s,
   return s;
 }
 
-#endif // _SURF_ELEM_
-
+#endif // SURF_ELEM_HPP

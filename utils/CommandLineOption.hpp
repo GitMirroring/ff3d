@@ -22,6 +22,8 @@
 
 #include <StreamCenter.hpp>
 
+#include <ErrorHandler.hpp>
+
 #include <string>
 #include <vector>
 
@@ -104,8 +106,9 @@ public:
       }
       case CommandLineOption::end:
       default: {
-	fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-	std::exit(1);
+	throw ErrorHandler(__FILE__,__LINE__,
+			   "unexpected command line option",
+			   ErrorHandler::unexpected);
       }
       }
     }

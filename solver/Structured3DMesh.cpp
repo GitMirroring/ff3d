@@ -29,13 +29,6 @@
 #include <Structured3DMesh.hpp>
 #include <Scene.hpp>
 
-//! Writes the mesh to the OpenDX Mesh format
-void Structured3DMesh::plotOpenDX(std::ostream& fmsh, const std::string& CR) const
-{
-  fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-  std::exit(1);
-}
-
 /*!
   Constructs a Structured3DMesh using \a n0 along the X-axis, \a n1 along
   the Y-axis and \a n2 along the Z-axis. The vertices \a v0 and \a v1 are two

@@ -20,13 +20,15 @@
 // This class is the base class for all transformations such as
 // Rotations, Translations, ...
 
-#ifndef TRANSFORM
-#define TRANSFORM
+#ifndef TRANSFORM_HPP
+#define TRANSFORM_HPP
 
 #include <string>
 
 #include <Vertex.hpp>
 #include <TransType.h>
+
+#include <ErrorHandler.hpp>
 
 /*!
   \class Transform
@@ -100,13 +102,13 @@ std::string Transform::typeName() const
     break;
   }
   default: {
-    fferr(2) << __FILE__ << ':' << __LINE__
-	     << ": Unknown Transformation\n";
-    std::exit(1);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "unknown transformation",
+		       ErrorHandler::unexpected);
   }
   }
   return name;
 }
 
-#endif // TRANSFORM
+#endif // TRANSFORM_HPP
 

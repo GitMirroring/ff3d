@@ -135,14 +135,6 @@ public:
 					const double& y,
 					const double& z) const;
 
-  //! Writes the mesh to the OpenDX Mesh format
-  void plotOpenDX(std::ostream& fmesh,
-		  const std::string& CR) const
-  {
-    fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-    std::exit(1);
-  }
-
   /** 
    * Access to the cell \a i of the mesh.
    * 

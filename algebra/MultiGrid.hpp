@@ -589,9 +589,6 @@ public:
 
     v = u;
     std::cout << "Norm(u)=" << Norm(u) << '\n';
-//     std::ofstream fout ("u.dat");
-//     fout << v << std::flush;
-//     std::exit(0);
   }
 
 //   void Iterate(const Vector<real_t>& b,

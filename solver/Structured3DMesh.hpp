@@ -124,10 +124,6 @@ public:
     return find(X[0],X[1],X[2]);
   }
 
-  //! Writes the mesh to the OpenDX Mesh format
-  void plotOpenDX(std::ostream& fmesh,
-		  const std::string& CR) const;
-
   //! Access to the shape of the mesh.
   const Structured3DMeshShape& shape()const
   {

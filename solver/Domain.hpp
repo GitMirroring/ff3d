@@ -27,6 +27,9 @@ class Scene;
 #include <Object.hpp>
 #include <TinyVector.hpp>
 
+#include <ErrorHandler.hpp>
+
+#include <sstream>
 #include <map>
 
 /**
@@ -81,15 +84,18 @@ public:
     std::map<TinyVector<3, real_t>, size_t>::const_iterator i
       = __povToReference.find(ref);
     if (i == __povToReference.end()) {
-      fferr(0) << "\nYou provided the reference " << ref
-	       << " that is not used to define\n";
-	fferr(0) << "your computational domain. The possible references are\n";
+      std::stringstream errorMsg;
+      errorMsg << "You provided the reference " << ref
+	       << " that is not used to define\n"
+	       << "your computational domain. The possible references are\n";
       for (std::map<TinyVector<3, real_t>, size_t>::const_iterator j
 	     = __povToReference.begin();
 	   j != __povToReference.end(); ++j) {
-	fferr(0) << '\t' << j->first << '\n';
+	errorMsg << '\t' << j->first << std::ends;
       }
-      std::exit(1);
+      throw ErrorHandler(__FILE__,__LINE__,
+			 errorMsg.str(),
+			 ErrorHandler::normal);
     }
     return (*i).second;
   }
@@ -135,9 +141,9 @@ public:
   const Object& object() const
   {
     if (__objects == 0) {
-      fferr(0) << __FILE__ << ':' << __LINE__
-	       << ": Trying to access Object in case of R^3 domain\n";
-      std::exit(1);
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "no object list available when no domain is defined ",
+			 ErrorHandler::unexpected);
     }
 
     return (*__objects);

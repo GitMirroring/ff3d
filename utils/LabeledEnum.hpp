@@ -17,26 +17,30 @@
 
 //  $Id$
 
-#ifndef _LABELED_ENUM_HPP_
-#define _LABELED_ENUM_HPP_
+#ifndef LABELED_ENUM_HPP
+#define LABELED_ENUM_HPP
 
 #include <StringEquality.hpp>
 #include <IdentifierSet.hpp>
 
-template <typename __EnumType>
+#include <ErrorHandler.hpp>
+
+#include <sstream>
+
+template <typename GivenEnumType>
 class LabeledEnum
 {
 public:
-  typedef __EnumType EnumType;
+  typedef GivenEnumType EnumType;
 
 private:
 
-  typedef std::map<__EnumType,
+  typedef std::map<EnumType,
 		   const char*,
-		   std::less<__EnumType> > EnumSet;
+		   std::less<EnumType> > EnumSet;
 
   typedef std::map<const char*,
-		   __EnumType,
+		   EnumType,
 		   StringEquality> LabelSet;
 
   EnumSet  __enumSet;
@@ -57,43 +61,56 @@ public:
     typename EnumSet::iterator value = __enumSet.find(t);
 
     if (name != __labelSet.end()) {
-      fferr(0) << "the label \'" << c << "\' has already been associated to \'"
-	       << t << "\'\n";
-      fferr(0) << "found: " <<(*name).first << '\n';
-      fferr(0) << "list:\n";
+      std::stringstream errorMsg;
+      errorMsg << "the label '" << c << "' has already been associated to '"
+	       << t << "'\n";
+      errorMsg << "found: " <<(*name).first << '\n';
+      errorMsg << "list:\n";
       for (typename LabelSet::iterator i = __labelSet.begin();
 	   i != __labelSet.end(); ++i) {
-	fferr(0) << '\t' <<(*i).first << '\n';
+	errorMsg << '\t' <<(*i).first << '\n';
       }
-      std::exit(1);
+      errorMsg << std::ends;
+
+      throw ErrorHandler(__FILE__,__LINE__,
+			 errorMsg.str(),
+			 ErrorHandler::unexpected);
+
     } else if (value != __enumSet.end()) {
-      fferr(0) << "the enum \'" << t << "\' has already been associated to \'"
-	       << (*value).second << "\'\n";
-      std::exit(1);
+      std::stringstream errorMsg;
+      errorMsg << "the enum '" << t << "' has already been associated to '"
+	       << (*value).second << "'" << std::ends;
+
+      throw ErrorHandler(__FILE__,__LINE__,
+			 errorMsg.str(),
+			 ErrorHandler::unexpected);      
     } else {
       __labelSet[c] = t;
       __enumSet [t] = c;
     }
   }
 
-  const __EnumType operator()(const char* c) const
+  const EnumType operator()(const char* c) const
   {
     typename LabelSet::const_iterator i = __labelSet.find(c);
     if (i != __labelSet.end()) {
       return (*i).second;
     } else {
-      fferr(2) << "\n\"" << c << "\" is not associated to any enum\n";
-      fferr(2) << "Possible cases are:\n";
-      fferr(2) << *this << '\n';
-      std::exit(1);
+      std::stringstream errorMsg;
+      errorMsg << "'" << c << "' is not associated to any enum\n";
+      errorMsg << "Possible cases are:\n";
+      errorMsg << *this << std::ends;
+      throw ErrorHandler(__FILE__,__LINE__,
+			 errorMsg.str(),
+			 ErrorHandler::unexpected);      
       return (*i).second;
     } 
   }
 
   friend std::ostream& operator << (std::ostream& os,
-				    const LabeledEnum<__EnumType>& l)
+				    const LabeledEnum<EnumType>& l)
   {
-    for (typename LabeledEnum<__EnumType>::LabelSet::const_iterator i
+    for (typename LabeledEnum<EnumType>::LabelSet::const_iterator i
 	   = l.__labelSet.begin();
  	 i != l.__labelSet.end(); ++i) {
       os << (*i).second << '\t' << (*i).first << '\n';
@@ -112,5 +129,4 @@ public:
   }
 };
 
-#endif // _LABELED_ENUM_HPP_
-
+#endif // LABELED_ENUM_HPP

@@ -17,8 +17,8 @@
 
 //  $Id$
 
-#ifndef DISCRETIZEDOPERATORS_HPP
-#define DISCRETIZEDOPERATORS_HPP
+#ifndef DISCRETIZED_OPERATORS_HPP
+#define DISCRETIZED_OPERATORS_HPP
 
 #include <TinyMatrix.hpp>
 
@@ -26,8 +26,6 @@
 
 #include <Problem.hpp>
 #include <UserFunction.hpp>
-
-#include <map>
 
 #include <ElementaryMatrixSet.hpp>
 
@@ -45,6 +43,10 @@
 #include <VariationalOperatorNuUdxV.hpp>
 #include <VariationalOperatorNuDxUV.hpp>
 #include <VariationalOperatorAlphaUV.hpp>
+
+#include <ErrorHandler.hpp>
+
+#include <map>
 
 template <typename ElementaryMatrixType>
 class DiscretizedOperators
@@ -184,9 +186,9 @@ public:
 	      break;
 	    }
 	    default: {
-	      fferr(2) << '\n' << __FILE__ << ':' << __LINE__
-		       << ':' << "Not implemented\n";
-	      std::exit(1);
+	      throw ErrorHandler(__FILE__,__LINE__,
+				 "unknown operator",
+				 ErrorHandler::unexpected);
 	    }
 	    }
 	  }
@@ -259,21 +261,22 @@ public:
 	  break;
 	}
 	default: {
-	  fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-	  std::exit(1);
+	  throw ErrorHandler(__FILE__,__LINE__,
+			     "unknown variational form",
+			     ErrorHandler::unexpected);
 	}
 	}
       }
       break;
     }
     default: {
-      fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-      std::exit(1);
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "Unknown problem type",
+			 ErrorHandler::unexpected);
     }
     }
   }
 };
 
-
-#endif
+#endif // DISCRETIZED_OPERATORS_HPP
 

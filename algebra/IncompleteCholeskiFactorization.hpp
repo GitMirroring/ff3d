@@ -18,13 +18,15 @@
 //  $Id$
 
 
-#ifndef _INCOMPLETE_CHOLESKI_FACTORIZATION_
-#define _INCOMPLETE_CHOLESKI_FACTORIZATION_
+#ifndef INCOMPLETE_CHOLESKI_FACTORIZATION_HPP
+#define INCOMPLETE_CHOLESKI_FACTORIZATION_HPP
 
 #include <TinyVector.hpp>
 #include <TinyMatrix.hpp>
 #include <Vector.hpp>
 #include <Preconditioner.hpp>
+
+#include <ErrorHandler.hpp>
 
 /*!
   \class IncompleteCholeskiFactorization
@@ -65,9 +67,10 @@ public:
       A(static_cast<const SparseMatrix&>(AA))
   {
     if(AA.type() != BaseMatrix::sparseMatrix) {
-      fferr(2) << "\nCannot use Incomplete Choleski Preconditioner:\n"
-	       << "\tINCOMPATIBLE matrix type!\n";
-      std::exit(1);
+      throw ErrorHandler(__FILE__, __LINE__,
+			 "cannot use incomplete Choleski Preconditioner:\n"
+			 "\tINCOMPATIBLE matrix type!",
+			 ErrorHandler::normal);
     }
     __Lstar = new SparseMatrix();
     (*__Lstar).copyProfile(static_cast<const SparseMatrix&>(AA));
@@ -178,5 +181,4 @@ void IncompleteCholeskiFactorization::Init()
   }
 }
 
-#endif // _INCOMPLETE_CHOLESKI_FACTORIZATION_
-
+#endif // INCOMPLETE_CHOLESKI_FACTORIZATION_HPP

@@ -32,6 +32,9 @@
 #include <Tetrahedron.hpp>
 #include <Triangle.hpp>
 
+#include <Stringify.hpp>
+#include <ErrorHandler.hpp>
+
 #include <string>
 #include <cstdio>
 
@@ -98,8 +101,9 @@ protected:
     real_t r;
     int retval = fscanf(__ifh,"%le",&r);
     if (retval <= 0) {
-      fferr(0) << "\nExpected integer not found\n";
-      std::exit(1);
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "reading mesh '"+__fileName+"': expected real not found",
+			 ErrorHandler::normal);
       return 0;
     }
     return r;
@@ -115,8 +119,9 @@ protected:
     int i;
     int retval = fscanf(__ifh,"%d",&i);
     if (retval <= 0) {
-      fferr(0) << "\nExpected integer not found\n";
-      std::exit(1);
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "reading mesh '"+__fileName+"': expected integer not found",
+			 ErrorHandler::normal);
       return 0;
     }
     return i;

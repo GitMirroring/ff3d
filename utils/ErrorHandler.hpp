@@ -30,15 +30,15 @@
  * 
  * @brief  Error Handling class
  * 
- * 
  */
 
 class ErrorHandler
 {
 public:
   enum Type {
-    unexpected,			/**< Unexpected execution error */
-    normal			/**< normal error due to a bad use of ff3d */
+    asked,			/**< execution request by the user*/
+    normal,			/**< normal error due to a bad use of ff3d */
+    unexpected			/**< Unexpected execution error */
   };
 
 private:
@@ -74,11 +74,12 @@ public:
    * @param filename the source file name
    * @param lineNumber the source line
    * @param errorMessage the reported message
+   * @param type the type of the error
    */
   ErrorHandler(const std::string& filename,
 	       const size_t& lineNumber,
 	       const std::string& errorMessage,
-	       const Type& type = ErrorHandler::unexpected)
+	       const Type& type)
     : __filename(filename),
       __lineNumber(lineNumber),
       __errorMessage(errorMessage),

@@ -54,6 +54,7 @@
 #include <FunctionExpression.hpp>
 #include <MeshExpression.hpp>
 
+#include <ErrorHandler.hpp>
 
 template <typename GivenMeshType>
 class FEMDiscretization
@@ -143,9 +144,9 @@ public:
     }
 
     default: {
-      fferr(2) << '\n' << __FILE__ << ':' << __LINE__
-	       << ':' << "Not implemented\n";
-      std::exit(1);
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "unexpected matrix type",
+		       ErrorHandler::unexpected);
     }
     }
     ffout(2) << "done\n";
@@ -447,16 +448,18 @@ public:
 	  break;
 	}
 	default: {
-	  fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-	  std::exit(1);
+	  throw ErrorHandler(__FILE__,__LINE__,
+			     "unknown variational operator",
+			     ErrorHandler::unexpected);
 	}
 	}
       }
       break;
     }
     default: {
-      fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-      std::exit(1);
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "unknown problem type",
+			 ErrorHandler::unexpected);
     }
     }
   }
@@ -589,9 +592,9 @@ public:
     }
 
     default: {
-      fferr(2) << '\n' << __FILE__ << ':' << __LINE__
-	       << ':' << "Not implemented\n";
-      std::exit(1);
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "unexpected matrix type",
+			 ErrorHandler::unexpected);
     }
     }
     ffout(2) << "done\n";
@@ -892,16 +895,18 @@ public:
 	  break;
 	}
 	default: {
-	  fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-	  std::exit(1);
+	  throw ErrorHandler(__FILE__,__LINE__,
+			     "unknown variational operator type",
+			     ErrorHandler::unexpected);
 	}
 	}
       }
       break;
     }
     default: {
-      fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-      std::exit(1);
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "unknown problem type",
+			 ErrorHandler::unexpected);
     }
     }
   }

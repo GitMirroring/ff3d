@@ -42,6 +42,9 @@
 #include <PDESystem.hpp>
 #include <VariationalProblem.hpp>
 
+#include <Stringify.hpp>
+#include <ErrorHandler.hpp>
+
 /**
  * @file   BoundaryMeshAssociation.hpp
  * @author Stephane Del Pino
@@ -102,8 +105,9 @@ private:
 	  break;
 	}
 	default: {
-	  fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-	  std::exit(1);
+	  throw ErrorHandler(__FILE__,__LINE__,
+			     "unknown boundary type",
+			     ErrorHandler::unexpected);
 	}
 	}
       }
@@ -148,8 +152,9 @@ private:
 	break;
       }
       default: {
-	fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-	std::exit(1);
+	throw ErrorHandler(__FILE__,__LINE__,
+			   "unknown boundary type",
+			   ErrorHandler::unexpected);
       }
       }
     }
@@ -226,9 +231,11 @@ public:
     if (i != __boundaryMesh.end()) {
       return i->second;
     } else {
-      fferr(0) << __FILE__ << ':' << __LINE__
-	       << ": the boundary " << b << "was unexpected\n";
-      std::exit(1);
+      const std::string errorMsg
+	= "the boundary "+stringify(b)+" was unexpected\n";
+      throw ErrorHandler(__FILE__,__LINE__,
+			 errorMsg,
+			 ErrorHandler::normal);
     }
   }
 

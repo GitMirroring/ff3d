@@ -120,8 +120,9 @@ public:
     if (i != __parameters.end()) {
       return (*i).second;
     } else {
-      fferr(2) << parameterName << " not found\n";
-      std::exit(1);
+      throw ErrorHandler(__FILE__,__LINE__,
+			 stringify(parameterName)+" not found",
+			 ErrorHandler::normal);
       return 0;
     }
   }

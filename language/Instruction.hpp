@@ -32,6 +32,8 @@
 #include <FileDescriptor.hpp>
 #include <FieldExpression.hpp>
 
+#include <ErrorHandler.hpp>
+
 /**
  * @file   Instruction.hpp
  * @author Stephane Del Pino
@@ -807,9 +809,13 @@ public:
     if (__realExpression != 0) {
       (*__realExpression).execute();
       int i = static_cast<int>((*__realExpression).realValue());
-      std::exit(i);
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "exit called (argument ignored)",
+			 ErrorHandler::asked);
     }
-    std::exit(0);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "exit called",
+		       ErrorHandler::asked);
   }
 
   InstructionExit()

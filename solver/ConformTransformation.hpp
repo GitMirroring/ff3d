@@ -17,8 +17,8 @@
 
 //  $Id$
 
-#ifndef CONFORMTRANSFORMATION_HPP
-#define CONFORMTRANSFORMATION_HPP
+#ifndef CONFORM_TRANSFORMATION_HPP
+#define CONFORM_TRANSFORMATION_HPP
 
 #include <TinyVector.hpp>
 #include <TinyMatrix.hpp>
@@ -35,6 +35,8 @@
 #include <Quadrangle.hpp>
 
 #include <QuadratureFormula.hpp>
+
+#include <ErrorHandler.hpp>
 
 class UserFunction;
 class Domain;
@@ -648,8 +650,9 @@ public:
 		      TinyVector<3, real_t>& Xhat) const
   {
     // Use least square to solve the linear system
-    fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-    std::exit(1);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "not implemented",
+		       ErrorHandler::unexpected);
     return false;
   }
 
@@ -733,8 +736,10 @@ public:
       __invJacobian(0),
       __det(0)
   {
-    fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-    std::exit(1);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "not implemented",
+		       ErrorHandler::unexpected);
+
     //     for (size_t i=0; i<3; ++i)
     //       __invJacobian(i,i) = 1./(__T.__h[i]);
 
@@ -787,8 +792,10 @@ public:
 		      TinyVector<3, real_t>& Xhat) const
   {
     // Use least square to solve the linear system
-    fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-    std::exit(1);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "not implemented",
+		       ErrorHandler::unexpected);
+
     return false;
   }
 
@@ -873,16 +880,15 @@ public:
       __invJacobian(0),
       __det(0)
   {
-    fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-    std::exit(1);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "not implemented",
+		       ErrorHandler::unexpected);
+
     //     for (size_t i=0; i<3; ++i)
     //       __invJacobian(i,i) = 1./(__T.__h[i]);
 
     //     __det = __T.__h[0] * __T.__h[1] * __T.__h[2];
-
   }
-
 };
 
-#endif // CONFORMTRANSFORMATION_HPP
-
+#endif // CONFORM_TRANSFORMATION_HPP

@@ -26,7 +26,8 @@ const real_t Vector3ExpressionVariable::value(size_t i) const
   return __value[i];
 }
 
-ReferenceCounting<RealExpression> Vector3ExpressionVariable::component(size_t i) const
+ReferenceCounting<RealExpression>
+Vector3ExpressionVariable::component(const size_t& i) const
 {
   assert (i<3);
   return (*(*__vector3Variable).expression()).component(i);

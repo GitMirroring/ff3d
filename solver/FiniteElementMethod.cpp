@@ -129,7 +129,8 @@ void FiniteElementMethod::Discretize (ConstReferenceCounting<Problem> Pb)
   }
   default: {
     throw ErrorHandler(__FILE__, __LINE__,
-		       "Not usable mesh type");
+		       "mesh type cannot be used for computation",
+		       ErrorHandler::normal);
   }
   }
 }

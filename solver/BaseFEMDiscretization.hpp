@@ -41,6 +41,8 @@
 
 #include <ConformTransformation.hpp>
 
+#include <ErrorHandler.hpp>
+
 /**
  * @file   BaseFEMDiscretization.hpp
  * @author Stéphane Del Pino
@@ -198,9 +200,9 @@ protected:
       break;
     }
     default: {
-      fferr(2) << '\n' << __FILE__ << ':' << __LINE__
-	       << ':' << "Not implemented\n";
-      std::exit(1);
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "unable to built elementary matrix for this operator",
+			 ErrorHandler::unexpected);
     }
     }
   }

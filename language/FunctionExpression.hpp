@@ -21,7 +21,6 @@
 #define FUNCTION_EXPRESSION_HPP
 
 #include <Expression.hpp>
-#include <cmath>
 #include <RealExpression.hpp>
 #include <Variable.hpp>
 
@@ -31,10 +30,13 @@
 #include <EmbededFunctions.hpp>
 #include <UserFunction.hpp>
 
+#include <ErrorHandler.hpp>
+
 class Scene;
 
 #include <vector>
 #include <list>
+#include <cmath>
 
 class FunctionExpression
   : public Expression
@@ -160,8 +162,9 @@ public:
       return z;
     }
     default: {
-      fferr(2) << __FILE__ << ':' << __LINE__ << ": Undefined function\n";
-      std::exit(0);
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "undefined function",
+			 ErrorHandler::unexpected);
     }
     }
     return 0;

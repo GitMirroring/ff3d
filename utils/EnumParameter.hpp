@@ -18,13 +18,17 @@
 //  $Id$
 
 
-#ifndef _ENUM_PARAMETER_HPP_
-#define _ENUM_PARAMETER_HPP_
+#ifndef ENUM_PARAMETER_HPP
+#define ENUM_PARAMETER_HPP
 
 #include <Parameter.hpp>
 #include <LabeledEnum.hpp>
 
 #include <IdentifierSet.hpp>
+
+#include <Stringify.hpp>
+#include <ErrorHandler.hpp>
+
 /*!
   \class EnumParameter
   This is the base describes Enum Parameters.
@@ -66,14 +70,18 @@ public:
 
   void set(const real_t d)
   {
-    fferr(2) << "cannot assignate the real_t \'" << d << "\' to an enum parameter\n";
-    std::exit(1);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "cannot assignate the real value '"+stringify(d)
+		       +"' to an enum parameter",
+		       ErrorHandler::normal);
   }
 
   void set(const int i)
   {
-    fferr(2) << "cannot assignate the int \'" << i << "\' to an enum parameter\n";
-    std::exit(1);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "cannot assignate the integer value '"+stringify(i)
+		       +"' to an enum parameter",
+		       ErrorHandler::normal);
   }
 
   void set(const char* c)
@@ -119,5 +127,4 @@ public:
   }
 };
 
-#endif // _ENUM_PARAMETER_HPP_
-
+#endif // ENUM_PARAMETER_HPP

@@ -20,10 +20,11 @@
 
 // This class defines a template SparseMatrix class.
 
-#ifndef _DOUBLE_HASHED_MATRIX_HPP_
-#define _DOUBLE_HASHED_MATRIX_HPP_
+#ifndef DOUBLE_HASHED_MATRIX_HPP
+#define DOUBLE_HASHED_MATRIX_HPP
 
 #include <BaseMatrix.hpp>
+#include <ErrorHandler.hpp>
 
 #include <map>
 #include <vector>
@@ -266,14 +267,16 @@ public:
 
   void getDiagonal(BaseVector& X) const
   {
-    fferr(2) << __FILE__ << ':' << __LINE__ << ": Not Implemented\n";
-    std::exit(1);
+    throw ErrorHandler(__FILE__, __LINE__,
+		       "not implemented",
+		       ErrorHandler::unexpected);
   }
   
   void transposedTimesX(const BaseVector& X, BaseVector& Z) const
   {
-    fferr(2) << __FILE__ << ':' << __LINE__ << ": Not Implemented\n";
-    std::exit(1);
+    throw ErrorHandler(__FILE__, __LINE__,
+		       "not implemented",
+		       ErrorHandler::unexpected);
   }
 
   //! Computes z = A*x
