@@ -146,20 +146,6 @@ private:
   inline size_t __getVertexNumber();
 
   /** 
-   * Tries to read next integer (unsigned)
-   * 
-   * @return next integer
-   */
-  inline size_t __getInteger();
-
-  /** 
-   * Tries to read next real
-   * 
-   * @return next real
-   */
-  inline real_t __getReal();
-
-  /** 
    * get list of vertices
    * 
    */

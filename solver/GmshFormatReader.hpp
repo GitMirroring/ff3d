@@ -35,7 +35,7 @@
 #include <Triangle.hpp>
 
 #include <set>
-
+#include <vector>
 #include <cstdio>
 
 /**
@@ -52,6 +52,57 @@ class GmshFormatReader
 {
 private:
   struct VertexError {};
+
+  /** 
+   * Gmsh format provides a numbered, none ordrered and none dense
+   * vertices list, this stores the number of read vertices.
+   */
+  std::vector<int> __verticesNumbers;
+
+  /** 
+   * Gmsh format provides a numbered, none ordrered and none dense
+   * vertices list, this provides vertices renumbering correspondance
+   */
+  std::vector<int> __verticesCorrepondance;
+
+  /** 
+   * elements types
+   */
+  std::vector<short> __elementType;
+
+  /** 
+   * References
+   */
+  std::vector<int> __references;
+
+  /** 
+   * References
+   */
+  std::vector<std::vector<int> > __elementVertices;
+
+  /** 
+   * Stores the number of nodes associated to each primitive
+   * 
+   */
+  std::vector<int> __numberOfPrimitiveNodes;
+
+  /** 
+   * Array of boolean describing gmsh supported primitives by ff3d
+   * 
+   */
+  TinyVector<15, bool> __supportedPrimitives;
+
+  /** 
+   * Primitives names according to there number
+   * 
+   */
+  std::map<int, std::string> __primitivesNames;
+
+  /** 
+   * Adapts gmsh data to ff3d's structures 
+   * 
+   */
+  void __proceedData();
 
   /**
    * List of vertices.
@@ -82,6 +133,19 @@ private:
    * 
    */
   ReferenceCounting<Vector<Triangle> > __triangles;
+
+  /**
+   * List of allowed keyword in mesh file
+   * 
+   */
+  enum KeywordType {
+    NOD,
+    ENDNOD,
+    ELM,
+    ENDELM,
+    Unknown,
+    EndOfFile
+  };
 
   /**
    * List of known keywords
@@ -123,20 +187,6 @@ private:
    * @return next integer
    */
   inline size_t __getVertexNumber();
-
-  /** 
-   * Tries to read next integer (unsigned)
-   * 
-   * @return next integer
-   */
-  inline size_t __getInteger();
-
-  /** 
-   * Tries to read next real
-   * 
-   * @return next real
-   */
-  inline real_t __getReal();
 
   /** 
    * get list of vertices

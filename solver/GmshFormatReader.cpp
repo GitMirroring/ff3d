@@ -19,10 +19,326 @@
 
 #include <GmshFormatReader.hpp>
 
-GmshFormatReader::GmshFormatReader(const std::string & s)
-  : MeshReader(s)
+#include <SurfaceMeshOfTriangles.hpp>
+#include <MeshOfTetrahedra.hpp>
+
+void
+GmshFormatReader::__readVertices()
 {
-  fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
+  const int numberOfVerices = this->__getInteger();
+  ffout(3) << "- Number Of Vertices: " << numberOfVerices << '\n';
+  if (numberOfVerices<0) {
+    fferr(0) << "Oops Number of vertices is negative!\n";
+    std::exit(1);
+  }
+
+  __verticesNumbers.resize(numberOfVerices);
+  __vertices = new VerticesSet(numberOfVerices);
+  VerticesSet& vertices = *__vertices;
+
+  for (int i=0; i<numberOfVerices; ++i) {
+    __verticesNumbers[i] = this->__getInteger();
+    const real_t x = this->__getReal();
+    const real_t y = this->__getReal();
+    const real_t z = this->__getReal();
+    vertices[i] = TinyVector<3, real_t>(x,y,z);
+  }
+}
+
+void
+GmshFormatReader::__readElements()
+{
+  const int numberOfElements = this->__getInteger();
+  ffout(3) << "- Number Of Elements: " << numberOfElements << '\n';
+  if (numberOfElements<0) {
+    fferr(0) << "Oops Number of elements is negative!\n";
+    std::exit(1);
+  }
+
+  __elementType.resize(numberOfElements);
+  __references.resize(numberOfElements);
+  __elementVertices.resize(numberOfElements);
+
+  for (int i=0; i<numberOfElements; ++i) {
+    this->__getInteger(); // drops element number
+    const int elementType = this->__getInteger()-1;
+
+    if ((elementType < 0) or (elementType > 14)) {
+      fferr(0) << "Unknown element type: " << elementType << '\n';
+      std::exit(1);
+    }
+    __elementType[i] = elementType;
+    __references[i] = this->__getInteger(); // physical reference
+    this->__getInteger(); // drops entity reference
+
+    const int numberOfVertices = this->__getInteger();
+    if (numberOfVertices != __numberOfPrimitiveNodes[elementType]) {
+      fferr(0) << "Number of vertices: " << numberOfVertices
+	       << " does not match expected: "
+	       << __numberOfPrimitiveNodes[elementType] << '\n';
+      std::exit(1);      
+    }
+    __elementVertices[i].resize(numberOfVertices);
+    for (int j=0; j<numberOfVertices; ++j) {
+      __elementVertices[i][j] = this->__getInteger();
+    }
+  }  
+}
+
+void
+GmshFormatReader::__proceedData()
+{
+  TinyVector<15,int> elementNumber = 0;
+  for (size_t i=0; i<__elementType.size(); ++i) {
+    elementNumber[__elementType[i]]++;
+  }
+
+  for (size_t i=0; i<elementNumber.size(); ++i) {
+    if (elementNumber[i]>0) {
+      ffout(3) << "  - Number of "
+	       << __primitivesNames[i]
+	       << ": " << elementNumber[i];
+      if (not(__supportedPrimitives[i])) {
+	ffout(3) << " [IGNORED]";
+      } else {
+	switch (i) {
+	case 0: { // edges
+	  fferr(0) << __FILE__ << ':' << __LINE__ << ": EDGES Not implemented\n";
+	  break;
+	}
+	case 1: { // triangles
+	  __triangles = new Vector<Triangle>(elementNumber[i]);
+	  break;
+	}
+	case 3: { // tetrahedra
+	  __tetrahedra = new Vector<Tetrahedron>(elementNumber[i]);
+	  break;
+	}
+	default: {
+	  fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
+	  std::exit(1);
+	}
+	}
+      }
+      ffout(3) << '\n';
+    }
+  }
+
+  ffout(3) << "- Building correspondance table\n";
+  int minNumber = std::numeric_limits<int>::max();
+  int maxNumber = std::numeric_limits<int>::min();
+  for (size_t i=0; i<__verticesNumbers.size(); ++i) {
+    const int& vertexNumber = __verticesNumbers[i];
+    minNumber = std::min(minNumber,vertexNumber);
+    maxNumber = std::max(maxNumber,vertexNumber);
+  }
+
+  if (minNumber<0) {
+    fferr(0) << __FILE__ << ':' << __LINE__
+	     << ": ff3d does not implement negative number of vertices\n";
+    std::exit(1);
+  }
+
+ // A value of -1 means that the vertex is unknown
+  __verticesCorrepondance.resize(maxNumber+1,-1);
+
+  for (size_t i=0; i<__verticesNumbers.size(); ++i) {
+    __verticesCorrepondance[__verticesNumbers[i]] = i;
+  }
+
+  // reset element number to count them while filling structures
+  elementNumber = 0;  
+
+  VerticesSet& vertices = *__vertices;
+
+  // Element structures filling
+  for (size_t i=0; i<__elementType.size(); ++i) {
+    std::vector<int>& elementVertices = __elementVertices[i];
+    switch (__elementType[i]) {
+    case 0: { // edges
+      break;
+    }
+    case 1: { // triangles
+      int& triangleNumber = elementNumber[1];
+
+      const size_t a = __verticesCorrepondance[elementVertices[0]];
+      const size_t b = __verticesCorrepondance[elementVertices[1]];
+      const size_t c = __verticesCorrepondance[elementVertices[2]];
+      (*__triangles)[triangleNumber]
+	= Triangle(vertices[a], vertices[b], vertices[c],
+		   __references[i]);
+      triangleNumber++; // one more triangle
+      break;
+    }
+    case 3: { // tetrahedra
+      int& tetrahedronNumber = elementNumber[3];
+
+      const size_t a = __verticesCorrepondance[elementVertices[0]];
+      const size_t b = __verticesCorrepondance[elementVertices[1]];
+      const size_t c = __verticesCorrepondance[elementVertices[2]];
+      const size_t d = __verticesCorrepondance[elementVertices[3]];
+      (*__tetrahedra)[tetrahedronNumber]
+	= Tetrahedron(vertices[a], vertices[b], vertices[c], vertices[d],
+		      __references[i]);
+      tetrahedronNumber++; // one more triangle
+      break;
+    }
+    default: {
+      fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
+      std::exit(1);
+    }
+    }
+  }
+  if (__tetrahedra != 0) {
+    MeshOfTetrahedra* m
+      = new MeshOfTetrahedra(__vertices,
+			     __tetrahedra,
+			     new SurfaceMeshOfTriangles(__vertices,
+							__triangles));
+    __mesh = m;
+    return;
+  }
+
+  if (__triangles != 0) {
+    SurfaceMeshOfTriangles* m
+      = new SurfaceMeshOfTriangles(__vertices,
+				   __triangles);
+    __mesh = m;
+    return;
+  }
+}
+
+GmshFormatReader::Keyword
+GmshFormatReader::__nextKeyword()
+{
+  GmshFormatReader::Keyword kw;
+
+  char * pKeyword = NULL;
+  int retval = fscanf(__ifh,"%as",&pKeyword);
+  const std::string aKeyword = pKeyword;
+  free(pKeyword);
+
+  if (retval < 0)  {
+    kw.second = EndOfFile;
+    return kw;
+  } else if (retval == 0) {
+    kw.second = Unknown;
+    return kw;
+  }
+
+  KeywordList::iterator i = __keywordList.find(aKeyword.c_str());
+
+  if (i != __keywordList.end()) {
+    kw.first = (*i).first;
+    kw.second = (*i).second;
+    return kw;
+  }
+  fferr(0) << "\nThe keyword " << aKeyword << " is unknown\n";
   std::exit(1);
+  kw.first = aKeyword;
+  kw.second = Unknown;
+  return kw;
+}
+
+GmshFormatReader::GmshFormatReader(const std::string & s)
+  : MeshReader(s),
+    __vertices(0)
+{
+  __keywordList["$NOD"]    = NOD;
+  __keywordList["$ENDNOD"] = ENDNOD;
+  __keywordList["$ELM"]    = ELM;
+  __keywordList["$ENDELM"] = ENDELM;
+
+  __numberOfPrimitiveNodes.resize(16);
+  __numberOfPrimitiveNodes[ 0] =  2; // line
+  __numberOfPrimitiveNodes[ 1] =  3; // triangle
+  __numberOfPrimitiveNodes[ 2] =  4; // quadrangle
+  __numberOfPrimitiveNodes[ 3] =  4; // Tetrahedron
+  __numberOfPrimitiveNodes[ 4] =  8; // Hexaredron
+  __numberOfPrimitiveNodes[ 5] =  6; // Prism
+  __numberOfPrimitiveNodes[ 6] =  5; // Pyramid
+  __numberOfPrimitiveNodes[ 7] =  3; // second order line
+  __numberOfPrimitiveNodes[ 8] =  6; // second order triangle
+  __numberOfPrimitiveNodes[ 9] =  9; // second order quadrangle
+  __numberOfPrimitiveNodes[10] = 10; // second order tetrahedron
+  __numberOfPrimitiveNodes[11] = 27; // second order hexahedron
+  __numberOfPrimitiveNodes[12] = 18; // second order prism
+  __numberOfPrimitiveNodes[13] = 14; // second order pyramid
+  __numberOfPrimitiveNodes[14] =  1; // point
+
+  __primitivesNames[0]     = "edges";
+  __supportedPrimitives[0] = true;
+  __primitivesNames[1]     = "triangles";
+  __supportedPrimitives[1] = true;
+  __primitivesNames[2]     = "quadrangles";
+  __supportedPrimitives[2] = true;
+  __primitivesNames[3]     = "tetrahedra";
+  __supportedPrimitives[3] = true;
+  __primitivesNames[4]     = "hexahedra";
+  __supportedPrimitives[4] = true;
+  __primitivesNames[5]     = "prisms";
+  __supportedPrimitives[5] = false;
+  __primitivesNames[6]     = "pyramids";
+  __supportedPrimitives[6] = false;
+  __primitivesNames[7]     = "second order edges";
+  __supportedPrimitives[7] = false;
+  __primitivesNames[8]     = "second order triangles";
+  __supportedPrimitives[8] = false;
+  __primitivesNames[9]     = "second order quadrangles";
+  __supportedPrimitives[9] = false;
+  __primitivesNames[10]    = "second order tetrahedra";
+  __supportedPrimitives[10]= false;
+  __primitivesNames[11]    = "second order hexahedra";
+  __supportedPrimitives[11]= false;
+  __primitivesNames[12]    = "second order prisms";
+  __supportedPrimitives[12]= false;
+  __primitivesNames[13]    = "second order pyramids";
+  __supportedPrimitives[13]= false;
+  __primitivesNames[14]    = "point";
+  __supportedPrimitives[14]= false;
+
+  ffout(3) << "\n";
+  ffout(3) << "Reading file " << s << '\n';
+
+  // Getting vertices list
+  GmshFormatReader::Keyword kw = this->__nextKeyword();
+  if (kw.second != NOD) {
+    fferr(0) << "Expecting $NOD, \""
+	     << kw.first << "\" was found!\n";
+    std::exit(1);
+  }
+  
+  this->__readVertices();
+
+  kw = this->__nextKeyword();
+  if (kw.second != ENDNOD) {
+    fferr(0) << "Expecting $ENDNOD, \""
+	     << kw.first << "\" was found!\n";
+    std::exit(1);
+  }
+
+  // Getting elements list
+  kw = this->__nextKeyword();
+  if (kw.second != ELM) {
+    fferr(0) << "Expecting $ELM, \""
+	     << kw.first << "\" was found!\n";
+    std::exit(1);
+  }
+
+  this->__readElements();
+
+  kw = this->__nextKeyword();
+  if (kw.second != ENDELM) {
+    fferr(0) << "Expecting $ENDELM, \""
+	     << kw.first << "\" was found!\n";
+    std::exit(1);
+  }
+
+  this->__proceedData();
+
+  // End of reading 
+  fclose(__ifh);
+  __ifh = NULL;
+
 }
 

@@ -92,29 +92,6 @@ size_t MeshFormatReader::__getVertexNumber()
   return n;
 }
 
-size_t MeshFormatReader::__getInteger()
-{
-  int i;
-  int retval = fscanf(__ifh,"%d",&i);
-  if (retval <= 0) {
-    fferr(0) << "\nExpected integer not found\n";
-    std::exit(1);
-    return 0;
-  }
-  return i;
-}
-
-real_t MeshFormatReader::__getReal()
-{
-  real_t r;
-  int retval = fscanf(__ifh,"%le",&r);
-  if (retval <= 0) {
-    fferr(0) << "\nExpected integer not found\n";
-    std::exit(1);
-    return 0;
-  }
-  return r;
-}
 
 void MeshFormatReader::
 __writeReferences(const std::set<size_t>& references,

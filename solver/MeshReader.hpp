@@ -54,8 +54,42 @@ protected:
   }
 
 public:
+  /** 
+   * Tries to read next real
+   * 
+   * @return next real
+   */
+  inline real_t __getReal()
+  {
+    real_t r;
+    int retval = fscanf(__ifh,"%le",&r);
+    if (retval <= 0) {
+      fferr(0) << "\nExpected integer not found\n";
+      std::exit(1);
+      return 0;
+    }
+    return r;
+  }
 
-  class Error { 
+  /** 
+   * Tries to read next integer
+   * 
+   * @return next integer
+   */
+  inline int __getInteger()
+  {
+    int i;
+    int retval = fscanf(__ifh,"%d",&i);
+    if (retval <= 0) {
+      fferr(0) << "\nExpected integer not found\n";
+      std::exit(1);
+      return 0;
+    }
+    return i;
+  }
+
+  class Error
+  { 
   private:
     const std::string __message;
   public:
