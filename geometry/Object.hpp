@@ -56,11 +56,7 @@ public:
   friend std::ostream& operator << (std::ostream& os,
 				    const Object& o)
   {
-    os << (*o.__shape);
-    if (o.hasReference()) {
-      os << ':' << o.reference();
-    }
-    os << '\n';
+    os << (*o.__shape) << '\n';
     return os;
   }
 
@@ -118,21 +114,6 @@ public:
     assert(__hasReference == false);
     __hasReference = true;
     __reference = aReference;
-  }
-
-  /** 
-   * Copies an Object
-   * 
-   * @param o the Object to copy
-   * 
-   * @return the modified object
-   */
-  const Object& operator=(const Object& o)
-  {
-    __shape = o.__shape;
-    __hasReference = o.__hasReference;
-    __reference = o.__reference;
-    return *this;
   }
 
   /** 
