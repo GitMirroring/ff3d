@@ -27,6 +27,8 @@
 #include <Structured3DMesh.hpp>
 #include <Scene.hpp>
 
+#include <VTKDriver.hpp>
+
 //! Writes the mesh to the OpenDX Mesh format
 void Structured3DMesh::plotOpenDX(std::ostream& fmsh, const std::string& CR) const
 {
@@ -127,7 +129,9 @@ Structured3DMesh::Structured3DMesh(const Structured3DMeshShape& SMShape)
    * Now generates Faces meshes
    * 
    */
-  __surfaceMesh = new SurfaceMeshOfQuadrangles(2*ny_1*nz_1+2*nx_1*nz_1+2*nx_1*ny_1);
+  Vector<Quadrangle>* pQuadrangles
+    = new Vector<Quadrangle>(2*ny_1*nz_1+2*nx_1*nz_1+2*nx_1*ny_1);
+  Vector<Quadrangle>& quadrangles = *pQuadrangles;
 
   size_t currentCell = 0;
   /// x=xmin
@@ -137,9 +141,11 @@ Structured3DMesh::Structured3DMesh(const Structured3DMeshShape& SMShape)
       const Vertex& V1 = vertex(0,  j,k+1);
       const Vertex& V2 = vertex(0,j+1,k+1);
       const Vertex& V3 = vertex(0,j+1,  k);
-      (*__surfaceMesh).cell(currentCell)
-	= Quadrangle(V0, V1, V2, V3,
-		     &(cell(0,j,k)),0);
+      Quadrangle& Q = quadrangles[currentCell];
+
+      Q = Quadrangle(V0, V1, V2, V3, 0);
+      Q.setMother(&(cell(0,j,k)));
+
       currentCell++;
     }
   }
@@ -151,9 +157,11 @@ Structured3DMesh::Structured3DMesh(const Structured3DMeshShape& SMShape)
       const Vertex& V1 = vertex(nx_1,j+1,  k);
       const Vertex& V2 = vertex(nx_1,j+1,k+1);
       const Vertex& V3 = vertex(nx_1,  j,k+1);
-      (*__surfaceMesh).cell(currentCell)
-	= Quadrangle(V0, V1, V2, V3,
-		     &(cell(nx_1-1,j,k)),1);
+      Quadrangle& Q = quadrangles[currentCell];
+
+      Q = Quadrangle(V0, V1, V2, V3, 1);
+      Q.setMother(&(cell(nx_1-1,j,k)));
+
       currentCell++;
     }
   }
@@ -165,9 +173,11 @@ Structured3DMesh::Structured3DMesh(const Structured3DMeshShape& SMShape)
       const Vertex& V1 = vertex(i+1,0,  k);
       const Vertex& V2 = vertex(i+1,0,k+1);
       const Vertex& V3 = vertex(  i,0,k+1);
-      (*__surfaceMesh).cell(currentCell)
-	= Quadrangle(V0, V1, V2, V3,
-		     &(cell(i,0,k)),2);
+      Quadrangle& Q = quadrangles[currentCell];
+
+      Q = Quadrangle(V0, V1, V2, V3, 2);
+      Q.setMother(&(cell(i,0,k)));
+
       currentCell++;
     }
   }
@@ -179,9 +189,11 @@ Structured3DMesh::Structured3DMesh(const Structured3DMeshShape& SMShape)
       const Vertex& V1 = vertex(  i,ny_1,k+1);
       const Vertex& V2 = vertex(i+1,ny_1,k+1);
       const Vertex& V3 = vertex(i+1,ny_1,  k);
-      (*__surfaceMesh).cell(currentCell)
-	= Quadrangle(V0, V1, V2, V3,
-		     &(cell(i,ny_1-1,k)),3);
+      Quadrangle& Q = quadrangles[currentCell];
+
+      Q = Quadrangle(V0, V1, V2, V3, 3);
+      Q.setMother(&(cell(i,ny_1-1,k)));
+
       currentCell++;
     }
   }
@@ -193,9 +205,11 @@ Structured3DMesh::Structured3DMesh(const Structured3DMeshShape& SMShape)
       const Vertex& V1 = vertex(  i,j+1,0);
       const Vertex& V2 = vertex(i+1,j+1,0);
       const Vertex& V3 = vertex(i+1,  j,0);
-      (*__surfaceMesh).cell(currentCell)
-	= Quadrangle(V0, V1, V2, V3,
-		     &(cell(i,j,0)),4);
+      Quadrangle& Q = quadrangles[currentCell];
+
+      Q = Quadrangle(V0, V1, V2, V3, 4);
+      Q.setMother(&(cell(i,j,0)));
+
       currentCell++;
     }
   }
@@ -208,13 +222,18 @@ Structured3DMesh::Structured3DMesh(const Structured3DMeshShape& SMShape)
       const Vertex& V1 = vertex(i+1,  j,nz_1);
       const Vertex& V2 = vertex(i+1,j+1,nz_1);
       const Vertex& V3 = vertex(  i,j+1,nz_1);
-      (*__surfaceMesh).cell(currentCell)
-	= Quadrangle(V0, V1, V2, V3,
-		     &(cell(i,j,nz_1-1)),5);
+      Quadrangle& Q = quadrangles[currentCell];
+
+      Q = Quadrangle(V0, V1, V2, V3, 5);
+      Q.setMother(&(cell(i,j,nz_1-1)));
       currentCell++;
     }
   }
+  __surfaceMesh = new SurfaceMeshOfQuadrangles(__verticesSet, pQuadrangles);
   (*__surfaceMesh).setBackgroundMesh(this);
+  std::cerr << "plotting\n";
+  VTKDriver d;
+  d.plotMesh(*__surfaceMesh);
 }
 
 //! Generates references associated to a POVRef ...

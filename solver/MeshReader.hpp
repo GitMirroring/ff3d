@@ -66,6 +66,12 @@ private:
   ReferenceCounting<Vector<Hexahedron> > __hexahedra;
 
   /**
+   * List of quadrilaterals
+   * 
+   */
+  ReferenceCounting<Vector<Quadrangle> > __quadrilaterals;
+
+  /**
    * List of tetrahedra.
    * 
    */
@@ -157,6 +163,12 @@ private:
    * 
    */
   void __readHexahedra();
+
+  /**
+   * Read list of quadrilaterals
+   * 
+   */
+  void __readQuadrilaterals();
 
   /**
    * Read list of tetrahedra

@@ -67,7 +67,7 @@ private:
    * 
    */
   template <typename MeshType>
-  void __saveElements();
+  void __saveElements(const MeshType& m);
 
 public:
 

@@ -120,9 +120,6 @@ ConformTransformationQ1Hexahedron::quadratureVertex(const size_t& i) const
 
   ConformTransformationQ1Hexahedron::value(qVertex,X);
 
-  fferr(0) << "\n\n###############################\n";
-  fferr(0) << "LOOKING FOR " << qVertex << " -> " << X << '\n';
-
   return X;
 }
 

@@ -20,6 +20,7 @@
 #include <MeshReader.hpp>
 
 #include <SurfaceMeshOfTriangles.hpp>
+#include <SurfaceMeshOfQuadrangles.hpp>
 
 #include <MeshOfHexahedra.hpp>
 #include <MeshOfTetrahedra.hpp>
@@ -143,6 +144,17 @@ void MeshReader::__readElements()
 
       break;
     }
+    case Quadrilaterals: {
+      size_t numberOfQuadrilaterals = __getInteger();
+
+      __quadrilaterals = new Vector<Quadrangle>(numberOfQuadrilaterals);
+
+      this->__readQuadrilaterals();
+      ffout(4) << "- Number of quadrilaterals: "
+	       << numberOfQuadrilaterals << '\n';
+
+      break;
+    }
     default: {
       fferr(0) << "While reading " << kw.first << "\n";
       std::cerr << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
@@ -174,6 +186,24 @@ void MeshReader::__readHexahedra()
     H[i] = Hexahedron(V[a],V[b],V[c],V[d],V[e],V[f],V[g],V[h], ref);
   }
 }
+
+void MeshReader::__readQuadrilaterals()
+{
+  VerticesSet& V = *__vertices;
+  Vector<Quadrangle>& Q = *__quadrilaterals;
+
+  for (size_t i=0; i < Q.size(); ++i) {
+    const size_t a   = __getInteger() - 1;
+    const size_t b   = __getInteger() - 1;
+    const size_t c   = __getInteger() - 1;
+    const size_t d   = __getInteger() - 1;
+
+    const size_t ref   = __getInteger();
+
+    Q[i] = Quadrangle(V[a], V[b], V[c], V[d], ref);
+  }
+}
+
 
 void MeshReader::__readTetrahedra()
 {
@@ -273,7 +303,11 @@ MeshReader::MeshReader(std::istream& is,
   this->__readElements();
 
   if (__hexahedra != 0) {
-    MeshOfHexahedra* m = new MeshOfHexahedra(__vertices, __hexahedra);
+    MeshOfHexahedra* m
+      = new MeshOfHexahedra(__vertices,
+			    __hexahedra,
+			    new SurfaceMeshOfQuadrangles(__vertices,
+							 __quadrilaterals));
     __mesh = m;
     ffout(4) << "- Number of Hexahedra: " << (*__hexahedra).size() << '\n';
     return;
@@ -292,9 +326,20 @@ MeshReader::MeshReader(std::istream& is,
   }
 
   if (__triangles != 0) {
-    SurfaceMeshOfTriangles* m = new SurfaceMeshOfTriangles(__vertices, __triangles);
+    SurfaceMeshOfTriangles* m
+      = new SurfaceMeshOfTriangles(__vertices,
+				   __triangles);
     __mesh = m;
     ffout(4) << "- Number of Triangles: " << (*__triangles).size() << '\n';
+    return;
+  }
+
+  if (__quadrilaterals != 0) {
+    SurfaceMeshOfQuadrangles* m
+      = new SurfaceMeshOfQuadrangles(__vertices,
+				     __quadrilaterals);
+    __mesh = m;
+    ffout(4) << "- Number of Quadrilaterals: " << (*__quadrilaterals).size() << '\n';
     return;
   }
 }

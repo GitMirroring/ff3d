@@ -472,10 +472,12 @@ __getElement<Tetrahedron>(const MeshOfTetrahedra& m,
   return Tetrahedron(V[i0],V[i1],V[i2],V[i3]);
 }
 
-
 template <typename TypeOfMesh>
 void MeshExpressionTransform::__transform(const Mesh& M)
 {
+  fferr(0) << __FILE__ << ':' << __LINE__
+	   << ": THIS CODE IS NOT AT THE RIGHT PLACE\n";
+  std::exit(1);
   const TypeOfMesh& m = static_cast<const TypeOfMesh&>(M);
 
   typedef typename TypeOfMesh::Transformed NewMeshType;
