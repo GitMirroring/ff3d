@@ -358,7 +358,7 @@ private:
 			  const ObjectToTreat& O1,
 			  const ObjectToTreat& O2);
 
-  void __generateMesh(Structured3DMesh& SMesh,
+  void __generateMesh(const Domain& omega, Structured3DMesh& SMesh,
 		      const Object& object, const size_t& level,
 		      std::stack<ReferenceCounting<ObjectToTreat> >& objectStack);
 
@@ -3147,7 +3147,8 @@ void plotmedit(const size_t& nobject,
 void plothexa(size_t ncase,std::set<const Cell*>& cuttedHexahedra);
 
 void SurfaceMeshGenerator::Internals::
-__generateMesh(Structured3DMesh& SMesh,
+__generateMesh(const Domain& omega,
+	       Structured3DMesh& SMesh,
 	       const Object& object, const size_t& level,
 	       std::stack<ReferenceCounting<ObjectToTreat> >& objectStack)
 {
@@ -3158,7 +3159,7 @@ __generateMesh(Structured3DMesh& SMesh,
     size_t j=0;
     for (Union::const_iterator i = U.begin();
 	 i != U.end(); ++i,++j) {
-      __generateMesh(SMesh,(*(*i)), level+1, objectStack);
+      __generateMesh(omega, SMesh,(*(*i)), level+1, objectStack);
       if (j>0) {
 	// get first object of the intersection
 	ReferenceCounting<ObjectToTreat> O1 = objectStack.top();
@@ -3194,7 +3195,7 @@ __generateMesh(Structured3DMesh& SMesh,
     size_t j=0;
     for(Intersection::const_iterator i = I.begin();
 	i != I.end(); ++i,++j) {
-      __generateMesh(SMesh,(*(*i)), level+1, objectStack);
+      __generateMesh(omega, SMesh,(*(*i)), level+1, objectStack);
       if (j>0) {
 	// get first object of the intersection
 	ReferenceCounting<ObjectToTreat> O1 = objectStack.top();
@@ -3229,7 +3230,7 @@ __generateMesh(Structured3DMesh& SMesh,
   }
   case Shape::not_: {
     const Object& notObject = *(static_cast<const Not&>(*object.shape()).object());
-    __generateMesh(SMesh, notObject,
+    __generateMesh(omega, SMesh, notObject,
 		   level+1, objectStack);
 
     ObjectToTreat& o = (*objectStack.top());
@@ -3250,15 +3251,11 @@ __generateMesh(Structured3DMesh& SMesh,
 
   ObjectToTreat& o = (*objectStack.top());
   if(object.hasReference()) {
-    static size_t ref=1;
+    const size_t ref = omega.reference(object.reference());
     for (size_t i=0; i<(*o.trianglelist).size(); ++i) {
       Triangle& t = (*o.trianglelist)[i];
       t.reference()=ref;
     }
-    ffout(0) << "Reference set to " << ref << '\n';
-    ref++;
-  } else {
-    ffout(0) << "has no reference!\n";
   }
 }
 
@@ -3289,14 +3286,14 @@ __marchingTetrahedra(Structured3DMesh& SMesh,
   \warning Implementation could be improved and function size reduced.
 */
 void SurfaceMeshGenerator::
-generateSurfacicMesh(const Domain& Omega,
+generateSurfacicMesh(const Domain& omega,
 		     SurfaceMeshOfTriangles& s_mesh,
 		     Structured3DMesh& SMesh)
 {
   typedef std::map<TinyVector<3>, Object*> ObjectReferences;
 
-  const Object& object = Omega.object();
-  const Scene& scene = Omega.scene();
+  const Object& object = omega.object();
+  const Scene& scene = omega.scene();
 
   (*__internals).edgesRefVertex.resize(scene.nbObjects());
 
@@ -3305,7 +3302,7 @@ generateSurfacicMesh(const Domain& Omega,
   }
 
   std::stack<ReferenceCounting<SurfaceMeshGenerator::Internals::ObjectToTreat> > objectStack;
-  (*__internals).__generateMesh(SMesh,object, 0, objectStack);
+  (*__internals).__generateMesh(omega, SMesh,object, 0, objectStack);
 
   SurfaceMeshGenerator::Internals::ObjectToTreat& o = (*objectStack.top());
   std::set<int> refset;
