@@ -892,9 +892,6 @@ iftok: IFDEF '(' NAME ')'  {
 
      
 void yyerror(char * s) {
-#ifdef __GNUC__
-#warning DOES NOT WRITE PARSE ERROR ANYMORE!
-#endif // __GNUC_
    throw ErrorHandler("PARSED FILE",povlexer->lineno(),
 		      stringify(s)+"'"+povlexer->YYText()+"' unexpected",
 		      ErrorHandler::normal);
