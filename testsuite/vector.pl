@@ -1,5 +1,23 @@
 #! /usr/bin/perl -w
 
+#  This file is part of ff3d - http://www.freefem.org/ff3d
+
+#  This program is free software; you can redistribute it and/or modify
+#  it under the terms of the GNU General Public License as published by
+#  the Free Software Foundation; either version 2, or (at your option)
+#  any later version.
+
+#  This program is distributed in the hope that it will be useful,
+#  but WITHOUT ANY WARRANTY; without even the implied warranty of
+#  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+#  GNU General Public License for more details.
+
+#  You should have received a copy of the GNU General Public License
+#  along with this program; if not, write to the Free Software Foundation,
+#  Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.  
+
+#  $Id$
+
 # A detailed analysis of all operations on type vector/vertex.
 
 # Currently, vectors and vertices are identical types. When this
@@ -7,19 +25,29 @@
 
 require 'check.ph';
 
-# It is currently (as of 18/7/03) impossible to display the value of
-# one vector with "cout", even by saying "cout << x(vector)". So this
-# test cannot be fully developed yet.
-
 Run(<< 'EOF');
-vector v = (1,2,3);
+
+// vector
+vector v = (1,0,0) + (0,2,0) + (0,0,3);
 cout << "x(v) = " << x(v) << "\n";
 cout << "y(v) = " << y(v) << "\n";
 cout << "z(v) = " << z(v) << "\n";
+
+// vertex
+vertex w = <1,0,0> + <0,2,0> + <0,0,3>;
+cout << "x(w) = " << x(w) << "\n";
+cout << "y(w) = " << y(w) << "\n";
+cout << "z(w) = " << z(w) << "\n";
 EOF
 
-NumCheck('x\v\) = ',1);
-NumCheck('y\v\) = ',2);
-NumCheck('z\v\) = ',3);
+# vector
+NumCheck('x\(v\) = ',1);
+NumCheck('y\(v\) = ',2);
+NumCheck('z\(v\) = ',3);
+
+# vertex
+NumCheck('x\(w\) = ',1);
+NumCheck('y\(w\) = ',2);
+NumCheck('z\(w\) = ',3);
 
 Report();

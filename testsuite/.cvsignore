@@ -1,5 +1,7 @@
 Makefile
 Makefile.in
 ff3d.log
+ini.mesh
+intersection.mesh
 test.ff
 test.pov
