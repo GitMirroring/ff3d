@@ -2,6 +2,7 @@
 # $Id$
 
 noinst_HEADERS	= \
+	BaseDGMDiscretization.hpp \
 	BaseFEMDiscretization.hpp \
 	Boundary.hpp \
 	BoundaryList.hpp \
@@ -28,6 +29,7 @@ noinst_HEADERS	= \
 	Convection.hpp \
 	DegreeOfFreedomSet.hpp \
 	DegreeOfFreedomSetBuilder.hpp \
+	DGMDiscretization.hpp \
 	Dirichlet.hpp \
 	DiscontinuousGalerkinMethod.hpp \
 	Discretization.hpp \
