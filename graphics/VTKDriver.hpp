@@ -64,16 +64,16 @@ private:
   struct Traits {};
 public:
   
-#ifdef HAVE_LIBVTK
+#ifdef HAVE_GUI_LIBS
   void plot(const Mesh& mesh,
 	    ReferenceCounting<UserFunction> u = 0);
-#else // HAVE_LIBVTK
+#else // HAVE_GUI_LIBS
   void plot(const Mesh& mesh,
 	    ReferenceCounting<UserFunction> u = 0)
   {
     fferr(0) << "Warning: cannot call 'plot' function, GUI was not compiled!\n";
   }
-#endif // HAVE_LIBVTK
+#endif // HAVE_GUI_LIBS
 
   VTKDriver()
   {

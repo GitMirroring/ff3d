@@ -19,7 +19,7 @@
 
 #include <config.h>
 
-#ifdef HAVE_LIBVTK
+#ifdef HAVE_GUI_LIBS
 
 #include <MeshOfHexahedra.hpp>
 #include <MeshOfTetrahedra.hpp>
@@ -318,4 +318,4 @@ void VTKDriver::plot(const Mesh& m,
   }
 }
 
-#endif // HAVE_LIBVTK
+#endif // HAVE_GUI_LIBS
