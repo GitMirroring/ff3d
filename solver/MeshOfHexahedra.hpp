@@ -108,6 +108,11 @@ public:
 				 const double& y,
 				 const double& z);
 
+  MeshOfHexahedra::iterator find(const TinyVector<3>& X)
+  {
+    return find(X[0], X[1], X[2]);
+  }
+
 
   //! Writes the mesh to the OpenDX Mesh format
   void plotOpenDX(std::ostream& fmesh,

@@ -102,6 +102,11 @@ public:
 					 const double& y,
 					 const double& z);
 
+  inline Structured3DMesh::iterator find(const TinyVector<3>& X)
+  {
+    return find(X[0],X[1],X[2]);
+  }
+
   CartesianHexahedron* begin()
   {
     return (&__cells[0]);

@@ -138,15 +138,13 @@ const real_t FunctionExpressionFEM::__evaluate(const real_t x,
     fiValues[k] = f[M.vertexNumber((*i)(k))];
   }
 
-  T.invertT(x,y,z,Xhat);
-
   return (wiValues*fiValues);
 }
 
 const real_t FunctionExpressionFEM::value(const real_t x,
 					  const real_t y,
 					  const real_t z)
-{  
+{
   switch ((*(*__mesh).mesh()).type()) {
   case Mesh::cartesianHexahedraMesh: {
     return __evaluate<Structured3DMesh>(x,y,z);
@@ -165,70 +163,88 @@ const real_t FunctionExpressionFEM::value(const real_t x,
   }
 }
 
-const real_t FunctionExpressionFEM::dx(const TinyVector<3>& X,
-				       const size_t i) const
+template <typename MeshType>
+const real_t FunctionExpressionFEM::
+__dx(const double& x,
+     const double& y,
+     const double& z,
+     const FunctionExpressionDx::Direction& d) const
 {
-  Vector<real_t>& f = (*__value);
+  MeshType& M = static_cast<MeshType&>(*(*__mesh).mesh());
 
-  fferr(0) << __FILE__ << ':' << __LINE__
-	   << ": not implemented\n";
-  std::exit(1);
-  /*
-  Structured3DMesh& M
-    = dynamic_cast<Structured3DMesh&>(*(*__mesh).mesh());
+  typename MeshType::iterator i = M.find(x,y,z);
 
-  const Index I = M.cellIndex(X);
-
-  if (!I.isGood()) {
-    return 0.; // Outside of the mesh values of the function are 0.
+  if (i == 0) { // outside of the mesh!
+    return 0;
   }
 
-  ConformTransformationFEMStructuredHexahedra T0(M.cell(I));
-  ConformTransformationFEMStructuredHexahedraJacobian J(T0);
+  typedef typename MeshType::ElementsGeometry CellType;
+  typedef typename FiniteElementTraits<CellType>::Transformation TransformationType;
+  typedef typename FiniteElementTraits<CellType>::JacobianTransformation Jacobian;
+  typedef typename FiniteElementTraits<CellType>::Type FEMType;
 
-  TinyVector<3> Xhat;
-  T0.invertT(X, Xhat);
+  TransformationType T(*i);
+  Jacobian J(T);
 
-  TinyVector<8> dxW;
+  TinyVector<3,real_t> Xhat;
+  if (not(T.invertT(x,y,z,Xhat))) {
+    return 0;
+  }
 
-  switch (i) {
-  case 0: {
-    for (size_t l=0; l<8; ++l) {
-      dxW[l] = Q1FiniteElement::instance().dxW(l,Xhat)
-	* J.invJacobian(0,0);
+  TinyVector<CellType::NumberOfVertices, real_t> DwiValues;
+  TinyVector<CellType::NumberOfVertices, real_t> fiValues;
+
+  switch (d) {
+  case FunctionExpressionDx::x: {
+    for (size_t k = 0; k<CellType::NumberOfVertices; ++k) {
+      DwiValues[k] = FEMType::instance().dxW(k,Xhat);
     }
     break;
   }
-  case 1: {
-    for (size_t l=0; l<8; ++l) {
-      dxW[l] = Q1FiniteElement::instance().dyW(l,Xhat)
-	* J.invJacobian(1,1);
+  case FunctionExpressionDx::y: {
+    for (size_t k = 0; k<CellType::NumberOfVertices; ++k) {
+      DwiValues[k] = FEMType::instance().dyW(k,Xhat);
     }
     break;
   }
-  case 2: {
-    for (size_t l=0; l<8; ++l) {
-      dxW[l] = Q1FiniteElement::instance().dzW(l,Xhat)
-	* J.invJacobian(2,2);
+  case FunctionExpressionDx::z: {
+    for (size_t k = 0; k<CellType::NumberOfVertices; ++k) {
+      DwiValues[k] = FEMType::instance().dzW(k,Xhat);
     }
     break;
   }
   default: {
-    fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
+    fferr(0) << __FILE__ << ':' << __LINE__ << ": "
+	     << "trying to compute unknown derivative\n";
     std::exit(1);
   }
   }
 
-  const Cell& C = M.cell(I);
-
-  real_t dxValue = 0;
-  for(size_t l=0; l<8; ++l) {
-    dxValue += dxW[l]*f[M.number(C(l))];
+  Vector<real_t>& f = (*__value);
+  for (size_t k = 0; k<CellType::NumberOfVertices; ++k) {
+    fiValues[k] = f[M.vertexNumber((*i)(k))];
   }
 
-  return dxValue;
-  */
-  return 0;
+  return (DwiValues*fiValues/J.jacobian(0,0));
+}
+
+const real_t FunctionExpressionFEM::dx(const double& x,
+				       const double& y,
+				       const double& z,
+				       const FunctionExpressionDx::Direction& d) const
+{
+  switch ((*(*__mesh).mesh()).type()) {
+  case Mesh::cartesianHexahedraMesh: {
+    return __dx<Structured3DMesh>(x,y,z,d);
+    break;
+  } 
+  default: {
+    fferr(0) << __FILE__ << ':' << __LINE__
+	     << ": not implemented\n";
+    std::exit(1);
+    return 0;
+  }
+  }
 }
 
 void FunctionExpressionFEM::
@@ -297,102 +313,24 @@ FunctionExpressionFEM::~FunctionExpressionFEM()
 
 ReferenceCounting<FunctionExpression> FunctionExpressionDx::value()
 {
-  if (__isToEvaluate) {
-    return this;
-  } else {
-    return __functionDxi;
-   }
+  return this;
 }
 
-//! \bug fix this function as soon as possible.
 const real_t FunctionExpressionDx::value(const real_t x,
 					 const real_t y,
 					 const real_t z)
 {
-  if (__isToEvaluate) {
-    this->execute();
-    if (__isToEvaluate) { // Should have now been evaluated.
-      fferr(2) << "Cannot evaluate the function no mesh has been found\n";
-      std::exit(1);
-    }
-  }
-  return (*__functionDxi).value(x,y,z);
+  return static_cast<FunctionExpressionFEM&>(*(*__function).value()).dx(x,y,z,__direction);
 }
 
 void FunctionExpressionDx::execute()
 {
   (*__function).execute();
-
-  if (Information::instance().usesMesh()) {
-    ReferenceCounting<MeshExpression> __mesh
-      = Information::instance().getMesh();
-
-    if ((*(*__mesh).mesh()).type() != Mesh::cartesianHexahedraMesh) {
-      fferr(2) << __FILE__ << ':' << __LINE__
-	       <<  ": Partial derivative computation is not implemented\n"
-	       << "\tif mesh is not cartesian\n";
-      std::exit(1);
-    }
-
-    Structured3DMesh& SMesh
-      = dynamic_cast<Structured3DMesh&>(*(*__mesh).mesh());
-
-    Vector<real_t> Values(SMesh.numberOfVertices());
-
-    ConformTransformationQ1StructuredHexahedra T0(*(SMesh.begin()));
-    ConformTransformationQ1StructuredHexahedraJacobian J(T0);
-
-    ReferenceCounting<Structured3DVector<real_t> > v
-      = new Structured3DVector<real_t>(SMesh.shape().shape());
-    (*v)=0;
-
-    Vector<real_t> volumes(SMesh.numberOfVertices());
-
-    for (size_t i=0; i<SMesh.numberOfVertices(); ++i) {
-      const TinyVector<3>& X = SMesh.vertex(i);
-      Values[i] = (*__function).value(X[0], X[1], X[2]);
-    }
-
-    volumes = 0;
-
-    for (Mesh::iterator iCell=SMesh.begin();
-	 iCell!=SMesh.end(); ++iCell) {
-      const CartesianHexahedron& H
-	= dynamic_cast<const CartesianHexahedron&>(*iCell);
-
-      TinyVector<8, size_t> index;
-
-      // Sets the global numbers.
-      for (size_t l=0; l<8; ++l)
-	index[l] = (*(*__mesh).mesh()).vertexNumber(H(l));
-
-      for (size_t i=0; i<8; ++i) {
-	for (size_t l=0; l<8; ++l) {
-	  (*v)[index[i]]
-	    += Q1FiniteElement::instance().dxW(l,i)
-	    * J.invJacobian(0,0) * J.jacobianDet()
-	    * Values[index[l]];
-	}
-	volumes[index[i]] += J.jacobianDet();
-      }
-    }
-
-    for (size_t i=0; i<SMesh.numberOfVertices(); ++i) {
-      (*v)[i] /= volumes[i];
-    }
-
-    ReferenceCounting<Vector<real_t> > v2 = new Vector<real_t>(*v);
-
-    FunctionExpressionFEM* newFunction
-      = new FunctionExpressionFEM(__mesh);
-    (*newFunction).setValue(v2);
-
-    __functionDxi = newFunction;
-
-    //! Function has been built
-    __isToEvaluate = false;
-  } else {
-    __isToEvaluate = true;
+  if ((*(*__function).value()).type() != FunctionExpression::fem) {
+    fferr(0) << "Cannot compute derivative of non FEM functions :-(\n";
+    fferr(0) << "the function " << (*__function) << " is not of that kind\n";
+    fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
+    std::exit(1);
   }
 }
 
@@ -400,10 +338,8 @@ FunctionExpressionDx::
 FunctionExpressionDx(ReferenceCounting<FunctionExpression> function,
 		     FunctionExpressionDx::Direction d)
   : FunctionExpression(FunctionExpression::dx),
-    __isToEvaluate(true),
     __direction(d),
-    __function(function),
-    __functionDxi(0)
+    __function(function)
 {
   ;
 }
@@ -411,10 +347,8 @@ FunctionExpressionDx(ReferenceCounting<FunctionExpression> function,
 FunctionExpressionDx::
 FunctionExpressionDx(const FunctionExpressionDx& f)
   : FunctionExpression(f),
-    __isToEvaluate(f.__isToEvaluate),
     __direction(f.__direction),
-    __function(f.__function),
-    __functionDxi(f.__functionDxi)
+    __function(f.__function)
 {
   ;
 }

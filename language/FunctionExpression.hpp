@@ -319,68 +319,6 @@ public:
   }
 };
 
-#include <Vector.hpp>
-
-class FunctionExpressionFEM
-  : public FunctionExpression
-{
-private:
-  ReferenceCounting<MeshExpression>  __mesh;
-
-  ReferenceCounting<Vector<real_t> > __value;
-
-  ReferenceCounting<FunctionExpression> __function;
-
-  std::ostream& put(std::ostream& os)
-  {
-    os << "FEM Function";
-    return os;
-  }
-
-  template <typename MeshType>
-  const real_t __evaluate(const real_t x,
-			  const real_t y,
-			  const real_t z);
-
-public:
-  const Vector<real_t>& vector() const
-  {
-    return *__value;
-  }
-
-  const real_t value(const size_t i) const
-  {
-    return (*__value)[i];
-  }
-
-  ReferenceCounting<MeshExpression> mesh();
-
-  ReferenceCounting<FunctionExpression> value()
-  {
-    return this;
-  }
-
-  void setValue(ReferenceCounting<Vector<real_t> >);
-
-  const real_t value(const real_t x,
-		     const real_t y,
-		     const real_t z);
-
-  const real_t dx(const TinyVector<3>& X,
-		  const size_t i) const;
-
-  void execute();
-
-  FunctionExpressionFEM(ReferenceCounting<MeshExpression> mesh,
-		       ReferenceCounting<FunctionExpression> r);
-
-  FunctionExpressionFEM(ReferenceCounting<MeshExpression> mesh);
-
-  FunctionExpressionFEM(const FunctionExpressionFEM& r);
-
-  ~FunctionExpressionFEM();
-};
-
 class FunctionExpressionDx
   : public FunctionExpression
 {
@@ -392,17 +330,11 @@ public:
   };
 
 private:
-  //! true while function has not been evaluated
-  bool __isToEvaluate;
-
   //! xi
   FunctionExpressionDx::Direction __direction;
 
   //! The function to derive
   ReferenceCounting<FunctionExpression> __function;
-
-  //! The value of the function
-  ReferenceCounting<FunctionExpression> __functionDxi;
 
   std::ostream& put(std::ostream& os)
   {
@@ -439,6 +371,82 @@ public:
   FunctionExpressionDx(const FunctionExpressionDx& r);
 
   ~FunctionExpressionDx();
+};
+
+#include <Vector.hpp>
+
+class FunctionExpressionFEM
+  : public FunctionExpression
+{
+private:
+  ReferenceCounting<MeshExpression>  __mesh;
+
+  ReferenceCounting<Vector<real_t> > __value;
+
+  ReferenceCounting<FunctionExpression> __function;
+
+  std::ostream& put(std::ostream& os)
+  {
+    os << "FEM Function";
+    return os;
+  }
+
+  template <typename MeshType>
+  const real_t __evaluate(const real_t x,
+			  const real_t y,
+			  const real_t z);
+
+  template <typename MeshType>
+  const real_t __dx(const double& x,
+		    const double& y,
+		    const double& z,
+		    const FunctionExpressionDx::Direction& d) const;
+
+public:
+  const Vector<real_t>& vector() const
+  {
+    return *__value;
+  }
+
+  const real_t value(const size_t i) const
+  {
+    return (*__value)[i];
+  }
+
+  ReferenceCounting<MeshExpression> mesh();
+
+  ReferenceCounting<FunctionExpression> value()
+  {
+    return this;
+  }
+
+  void setValue(ReferenceCounting<Vector<real_t> >);
+
+  const real_t value(const real_t x,
+		     const real_t y,
+		     const real_t z);
+
+  const real_t dx(const double& x,
+		  const double& y,
+		  const double& z,
+		  const FunctionExpressionDx::Direction& d) const;
+
+  const real_t dx(const TinyVector<3>& X,
+		  const FunctionExpressionDx::Direction& d) const
+  {
+    return dx(X[0], X[1], X[2], d);
+  }
+
+  void execute();
+
+  FunctionExpressionFEM(ReferenceCounting<MeshExpression> mesh,
+			ReferenceCounting<FunctionExpression> r);
+
+  FunctionExpressionFEM(ReferenceCounting<MeshExpression> mesh);
+
+  FunctionExpressionFEM(const FunctionExpressionFEM& r);
+
+  ~FunctionExpressionFEM();
 };
 
 class FunctionExpressionVariable

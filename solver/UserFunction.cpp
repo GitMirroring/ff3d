@@ -52,8 +52,10 @@ void UserFunctionLanguage::gradient(TinyVector<3>& gradient,
     const FunctionExpressionFEM& F
       = dynamic_cast<const FunctionExpressionFEM&>(*(*__function).value());
 
-    for (size_t i=0; i<3; ++i)
-      gradient[i] = F.dx(X,i);
+
+    gradient[0] = F.dx(X,FunctionExpressionDx::x);
+    gradient[1] = F.dx(X,FunctionExpressionDx::y);
+    gradient[2] = F.dx(X,FunctionExpressionDx::z);
     break;
   }
   default: {
