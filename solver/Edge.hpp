@@ -24,10 +24,23 @@
 #include <Vertex.hpp>
 #include <utility>
 
-/*! \class Edge
-  This class provides a Edge description.
-  A Edge is defined by 2 vertices and a reference.
+/*!
+  \class Edge
 */
+
+/**
+ * @file   Edge.hpp
+ * @author Stephane Del Pino
+ * @date   Sun Jun 15 20:15:23 2003
+ * 
+ * @brief  This class provides a Edge description.
+ * 
+ * This class provides a Edge description.  A Edge is defined by 2
+ * vertices and a reference.
+ *
+ * @todo This class is really hugly should rework it a lot!
+ */
+
 class Edge
 {
 public:
@@ -35,7 +48,7 @@ public:
     NumberOfVertices = 2
   };
 
-  typedef std::pair<const Vertex*, const Vertex*> Pair;
+  typedef std::pair<Vertex*, Vertex*> Pair;
 private:
   //! An edge is defined by two vertices.
   Edge::Pair vp;
@@ -100,8 +113,8 @@ public:
   Edge(const Vertex& v1, const Vertex& v2, int r=0)
     : ref(r)
   {
-    const Vertex* V1 = (&v1<&v2) ? &v1 : &v2;
-    const Vertex* V2 = (&v1>&v2) ? &v1 : &v2;
+    Vertex* V1 = const_cast<Vertex*>((&v1<&v2) ? &v1 : &v2);
+    Vertex* V2 = const_cast<Vertex*>((&v1>&v2) ? &v1 : &v2);
     vp = Pair(V1, V2);
   }
 
