@@ -14,7 +14,7 @@ AC_PROG_LIBTOOL
 AC_CHECK_COMPILE_OPTS
 
 # Checks for programs.
-AC_PROG_CXX(g++-3.2 g++-3.1 g++-3.0)
+AC_PROG_CXX(g++-3.3 g++-3.2 g++-3.1 g++-3.0)
 AC_PROG_AWK
 AC_PROG_YACC
 AC_PROG_CC
