@@ -20,10 +20,10 @@
 #ifndef METHOD_H
 #define METHOD_H
 
+#include <ReferenceCounting.hpp>
+
 #include <Problem.hpp>
 #include <Solution.hpp>
-
-#include <ReferenceCounting.hpp>
 
 /*!
   \class Method

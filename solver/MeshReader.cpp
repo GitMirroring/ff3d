@@ -433,12 +433,19 @@ MeshReader::MeshReader(std::istream& is,
 
 
   if (__tetrahedra != 0) {
-    MeshOfTetrahedra* m
-      = new MeshOfTetrahedra(__vertices,
-			     __tetrahedra,
-			     new SurfaceMeshOfTriangles(__vertices,
-							__triangles));
-    __mesh = m;
+    if (__triangles!=0) {
+      MeshOfTetrahedra* m
+	= new MeshOfTetrahedra(__vertices,
+			       __tetrahedra,
+			       new SurfaceMeshOfTriangles(__vertices,
+							  __triangles));
+      __mesh = m;
+    } else {
+      MeshOfTetrahedra* m
+	= new MeshOfTetrahedra(__vertices,
+			       __tetrahedra);
+      __mesh = m;
+    }
     ffout(3) << "- Number of Tetrahedra: " << (*__tetrahedra).size() << '\n';
     return;
   }

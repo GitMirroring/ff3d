@@ -22,30 +22,17 @@
 
 #include <Method.hpp>
 
-#include <Problem.hpp>
-
-#include <Solution.hpp>
-
 class DiscontinuousGalerkinMethod
   : public Method
 {
 public:
-  void Discretize (ConstReferenceCounting<Problem> problem)
-  {
-    ;
-  }
+  void Discretize (ConstReferenceCounting<Problem> problem);
 
-  void Compute (Solution& u)
-  {
-    ;
-  }
+  void Compute (Solution& u);
 
   DiscontinuousGalerkinMethod();
 
-  ~DiscontinuousGalerkinMethod()
-  {
-    ;
-  }
+  ~DiscontinuousGalerkinMethod();
 };
 
 #endif // DISCONTINUOUS_GALERKIN_METHOD_HPP
