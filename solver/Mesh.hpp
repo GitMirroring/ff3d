@@ -138,6 +138,9 @@ protected:
       if (position == T_iterator<MeshType, CellType>::End) {
 	__number = __mesh->numberOfCells();
       }
+      if (__iterator->isFictitious()) {
+	++(*this);
+      }
     }
 
     T_iterator(MeshType& m,
