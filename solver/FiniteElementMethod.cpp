@@ -21,7 +21,6 @@
 
 #include <PDESolution.hpp>
 
-#include <PenalizedMatrixFD.hpp>
 #include <PDEProblem.hpp>
 
 #include <Structured3DMesh.hpp>

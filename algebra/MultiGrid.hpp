@@ -18,8 +18,8 @@
 //  $Id$
 
 
-#ifndef _MULTIGRID_HPP_
-#define _MULTIGRID_HPP_
+#ifndef MULTIGRID_HPP
+#define MULTIGRID_HPP
 
 #include <Vector.hpp>
 
@@ -41,7 +41,6 @@
 #include <list>
 
 #include <DegreeOfFreedomSet.hpp>
-#include <PenalizedMatrixFD.hpp>
 
 #include <BoundaryConditionDiscretizationElimination.hpp>
 

@@ -35,7 +35,7 @@ private:
 public:
   typedef enum MethodType{
     penalty,
-    penaltyM,
+    eliminate,
     fatBoundary
   };
 
@@ -61,12 +61,12 @@ public:
   {
     // autodoc: "selects the discretization method"
     EnumParameter<MethodType>* E
-      = new EnumParameter<MethodType>(SolverDriverOptions::penaltyM,"type");
+      = new EnumParameter<MethodType>(SolverDriverOptions::eliminate,"type");
 
     // autodoc: "sets Dirichlet boundary conditions to be computed by penalty"
     (*E).addSwitch("penalty",    SolverDriverOptions::penalty);
     // autodoc: "sets Dirichlet boundary conditions using elimination"
-    (*E).addSwitch("eliminate",   SolverDriverOptions::penaltyM);
+    (*E).addSwitch("eliminate",   SolverDriverOptions::eliminate);
     // autodoc: "sets boundary conditions using FBM (\bf{\Red{not implemented}})"
     (*E).addSwitch("fatBoundary",SolverDriverOptions::fatBoundary);
 

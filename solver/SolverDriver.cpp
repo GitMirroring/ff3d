@@ -21,7 +21,7 @@
 #include <SolverDriver.hpp>
 
 #include <PenalizedFictitousDomain.hpp>
-#include <PenalizedMatrixFD.hpp>
+#include <EliminatedFictitiousDomain.hpp>
 #include <FiniteElementMethod.hpp>
 
 #include <FatBoundary.hpp>
@@ -49,9 +49,9 @@ void SolverDriver::run()
       ffout(2) << "Penalty\n";
       break;
     }
-    case (SolverDriverOptions::penaltyM): {
-      M = new PenalizedMatrixFD(__mesh,
-				__degreeOfFreedomSet);
+    case (SolverDriverOptions::eliminate): {
+      M = new EliminatedFictitiousDomain(__mesh,
+					 __degreeOfFreedomSet);
       ffout(2) << "Elimination\n";
       break;
     }

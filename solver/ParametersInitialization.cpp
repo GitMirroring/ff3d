@@ -24,7 +24,7 @@
 #include <FatBoundaryOptions.hpp>
 #include <MemoryManagerOptions.hpp>
 #include <PenalizedFictitousDomainOptions.hpp>
-#include <PenalizedMatrixFDOptions.hpp>
+#include <EliminatedFictitiousDomainOptions.hpp>
 
 #include <KrylovSolverOptions.hpp>
 
@@ -45,7 +45,7 @@ ParametersInitialization::ParametersInitialization()
   ParameterCenter::instance().subscribe(new FatBoundaryOptions);
   ParameterCenter::instance().subscribe(new MemoryManagerOptions);
   ParameterCenter::instance().subscribe(new PenalizedFictitousDomainOptions);
-  ParameterCenter::instance().subscribe(new PenalizedMatrixFDOptions);
+  ParameterCenter::instance().subscribe(new EliminatedFictitiousDomainOptions);
 
   ParameterCenter::instance().subscribe(new KrylovSolverOptions);
 

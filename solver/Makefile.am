@@ -9,7 +9,7 @@ libffsolve_a_SOURCES	= FatBoundary.cpp \
 	PDESolution.cpp \
 	PDESolver.cpp \
 	PenalizedFictitousDomain.cpp \
-	PenalizedMatrixFD.cpp \
+	EliminatedFictitiousDomain.cpp \
 	FiniteElementMethod.cpp \
 	Structured3DMesh.cpp \
 	MeshOfHexahedra.cpp \
