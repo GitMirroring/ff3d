@@ -166,7 +166,7 @@ public:
 	   const Vertex& v1,
 	   const Vertex& v2,
 	   const size_t reference=0)
-    : Cell(NumberOfVertices, ref)
+    : Cell(NumberOfVertices, reference)
   {
     __vertices[0] = (Vertex*)&v0;
     __vertices[1] = (Vertex*)&v1;
