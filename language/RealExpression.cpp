@@ -29,6 +29,8 @@
 
 #include <Structured3DMesh.hpp>
 #include <MeshOfHexahedra.hpp>
+#include <SurfaceMeshOfTriangles.hpp>
+#include <SurfaceMeshOfQuadrangles.hpp>
 
 #include <Information.hpp>
 
@@ -181,14 +183,22 @@ void RealExpressionIntegrate::execute()
 
   switch (M.type()) {
   case Mesh::cartesianHexahedraMesh: {
-    const Structured3DMesh& m
-      = static_cast<const Structured3DMesh&>(M);
+    const Structured3DMesh& m = static_cast<const Structured3DMesh&>(M);
     integral = __integrate(m,f);
     break;
   }
   case Mesh::hexahedraMesh: {
-    const MeshOfHexahedra& m
-      = static_cast<const MeshOfHexahedra&>(M);
+    const MeshOfHexahedra& m = static_cast<const MeshOfHexahedra&>(M);
+    integral = __integrate(m,f);
+    break;
+  }
+  case Mesh::surfaceMeshTriangles: {
+    const SurfaceMeshOfTriangles& m = static_cast<const SurfaceMeshOfTriangles&>(M);
+    integral = __integrate(m,f);
+    break;
+  }
+  case Mesh::surfaceMeshQuadrangles: {
+    const SurfaceMeshOfQuadrangles& m = static_cast<const SurfaceMeshOfQuadrangles&>(M);
     integral = __integrate(m,f);
     break;
   }
