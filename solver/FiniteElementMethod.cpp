@@ -99,10 +99,8 @@ void FiniteElementMethod::__discretize()
     t.start();
 
     SparseMatrix* aa
-      = new SparseMatrix(__degreeOfFreedomSet.size(),
-			 __degreeOfFreedomSet.numberOfVariables()*27);
-    *aa = static_cast<DoubleHashedMatrix&>(*__A);
-    __A = aa;
+      = new SparseMatrix(static_cast<DoubleHashedMatrix&>(*__A));
+    __A = aa; // now use sparse matrix
 
     t.stop();
     ffout(2) << "Matrix copy: " << t << '\n';

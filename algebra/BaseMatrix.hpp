@@ -35,7 +35,7 @@ public:
 protected:
   BaseMatrix::Type __type;
 
-  const size_t __size;
+  size_t __size;
 
 public:
 
@@ -61,7 +61,7 @@ public:
   }
 
   BaseMatrix(const BaseMatrix::Type t,
-	     const size_t size)
+	     const size_t& size = 0)
     : __type(t),
       __size(size)
   {

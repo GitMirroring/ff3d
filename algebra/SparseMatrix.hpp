@@ -20,8 +20,8 @@
 
 // This class defines a template SparseMatrix class.
 
-#ifndef _SPARSE_MATRIX_HPP_
-#define _SPARSE_MATRIX_HPP_
+#ifndef SPARSE_MATRIX_HPP
+#define SPARSE_MATRIX_HPP
 
 #include <StreamCenter.hpp>
 #include <Vector.hpp>
@@ -40,55 +40,55 @@ class SparseElem
 {
 private:
   //! Element column index
-  int icol;
+  int __column;
   //! The stored value.
-  real_t value;
+  real_t __value;
 public:
 
   //! Access to the \a value.
-  inline real_t& Value()
+  inline real_t& value()
   {
-    return value;
+    return __value;
   }
 
   //! Read-only access to the \a value.
-  inline const real_t& Value() const
+  inline const real_t& value() const
   {
-    return value;
+    return __value;
   }
 
   //! Access to the column number of the element.
-  inline int& Column()
+  inline int& column()
   {
-    return icol;
+    return __column;
   }
 
   //! Read-only access to the column number of the element.
-  inline const int& Column() const
+  inline const int& column() const
   {
-    return icol;
+    return __column;
   }
 
   //! Copies the SparseElem \a SE.
   inline const SparseElem& operator=(const SparseElem& SE)
   {
-    icol = SE.icol;
-    value = SE.value;
+    __column = SE.__column;
+    __value = SE.__value;
     return (*this);
   }
 
   //! Default constructor
   SparseElem()
-    : icol(-1),		//!< Means that the element is not used. 
-      value(0)	        //!< Sould be initialized to 0 to prepare matrix assembling
+    : __column(-1),		//!< Means that the element is not used. 
+      __value(0)	        //!< Sould be initialized to 0 to prepare matrix assembling
   {
     ;
   } 
 
   //! Copy constuctor.
   SparseElem(const SparseElem& SE)
-    : icol(SE.icol),
-      value(SE.value)
+    : __column(SE.__column),
+      __value(SE.__value)
   {
     ;
   }
@@ -120,7 +120,7 @@ public:
   */
   inline SparseElem& operator[](const size_t& i)
   {
-    assert ((i>=0)&&(i<s));
+    assert (i<s);
     return element[i];
   }
 
@@ -129,29 +129,8 @@ public:
   */
   inline const SparseElem& operator[](const size_t& i) const
   {
-    assert ((i>=0)&&(i<s));
+    assert (i<s);
     return element[i];
-  }
-  /*! Orders the line (using column numbers).
-    \remark uses a bull algorithm could be optimized.
-  */
-  void Order()
-  {
-    SparseElem tmpElem;
-    size_t nbElem = 0; //!< The "real" number of elements (store in the line)
-    while( (nbElem<s)
-	   &&
-	   (element[nbElem].Column() != -1))
-      nbElem++;
-
-    for (size_t i=0; i<nbElem-1; ++i)
-      for (size_t j=nbElem-1; j>i; --j) {
-	if (element[j-1].Column() > element[j].Column()) {
-	  tmpElem = element[j];
-	  element[j] = element[j-1];
-	  element [j-1] = tmpElem;
-	}
-      }
   }
 
   //! Read-only access to the size of the line.
@@ -170,7 +149,7 @@ public:
   }
 
   //! Constructs a SparseLine containing \a n elements.
-  SparseLine(size_t n )
+  SparseLine(const size_t& n )
     : s(n)
   {
     element = new SparseElem[s];
@@ -205,17 +184,14 @@ class SparseMatrix
   : public BaseMatrix
 {
 private:
-  //! A priori non zero number of element in each line of the matrix.
-  const size_t nz;
-
   //! SparseLines list
-  SparseLine* line;
+  SparseLine* __line;
 
   const real_t __zero;
   /*! Contains the result of Matrix Vector Product, this trick avoids the
     cost of memory management during conjugate gradient and same methods.
   */
-  mutable Vector<real_t> Au;
+  mutable Vector<real_t> __Au;
 public:
   void getDiagonal(BaseVector& X) const
   {
@@ -236,11 +212,11 @@ public:
   const real_t& operator()(const size_t& i,
 			   const size_t& j) const
   {
-    SparseLine& SL = line[i];
+    SparseLine& SL = __line[i];
     size_t icol;
 
-    for (icol=0; icol<__size; ++icol) {
-      const int& column = SL[icol].Column();
+    for (icol=0; icol<__line[i].size(); ++icol) {
+      const int& column = SL[icol].column();
       if (column == (int)j)
 	break;
       else
@@ -248,64 +224,64 @@ public:
 	  break;
 	}
     }
-    if (icol == __size) {		// means the element was not found
+    if (icol == __line[i].size()) {		// means the element was not found
       return __zero;
     }
-    return (SL[icol].Value());
+    return (SL[icol].value());
   }
 
   //! Read-only access to the SparseLine \a i.
-  const SparseLine& Line(const size_t i) const
+  const SparseLine& line(const size_t i) const
   {
     assert(i<__size);
-    return line[i];
+    return __line[i];
   }
 
   //! Access to the SparseElem (\a i, \a j) of the matrix.
   real_t& operator()(const size_t& i,
 		     const size_t& j)
   {
-    SparseLine& SL = line[i];
+    SparseLine& SL = __line[i];
     size_t icol;
 
-    for (icol=0; icol<nz; ++icol) {
-      const int& column = SL[icol].Column();
+    for (icol=0; icol<__line[i].size(); ++icol) {
+      const int& column = SL[icol].column();
       if (column == (int)j)
 	break;
       else
 	if (column == -1) {
-	  SL[icol].Column() = j;
+	  SL[icol].column() = j;
 	  break;
 	}
     }
-    if (icol == nz) {		// means the element was not found
+    if (icol == __line[i].size()) {		// means the element was not found
       fferr(2) << "Cannot access element (" << i << ',' << j << ")\n";
       fferr(2) << "The line " << i << " contains the following values:("
 	       << __size <<")\n";
-      for(size_t m=0; m<nz; ++m)
-	fferr(2) << SL[m].Column() << ':' << SL[m].Value() << ' ';
+      for(size_t m=0; m<__line[i].size(); ++m)
+	fferr(2) << SL[m].column() << ':' << SL[m].value() << ' ';
       fferr(2) << '\n';
       std::exit(1);
     }
-    return (SL[icol].Value());
+    return (SL[icol].value());
   }
 
   //! matrix vector product.
   const Vector<real_t>& operator*(const Vector<real_t>& V) const
   {
-    Au = 0;
+    __Au = 0;
 
     for (size_t i=0; i<__size; ++i) {
-      const SparseLine& SL = line[i];
+      const SparseLine& SL = __line[i];
       for (size_t j=0; j<SL.size(); ++j) {
-	const int& k = SL[j].Column();
+	const int& k = SL[j].column();
 	if (k!=-1)
-	  Au[i] += SL[j].Value()*V[k];
+	  __Au[i] += SL[j].value()*V[k];
 	else
 	  break;
       }
     }
-    return Au;
+    return __Au;
   }
 
   //! matrix vector product.
@@ -318,65 +294,57 @@ public:
     z = 0;
 
     for (size_t i=0; i<__size; ++i) {
-      const SparseLine& SL = line[i];
+      const SparseLine& SL = __line[i];
       for (size_t j=0; j<SL.size(); ++j) {
-	const int& k = SL[j].Column();
+	const int& k = SL[j].column();
 	if (k!=-1)
-	  z[k] += SL[j].Value()*x[i];
+	  z[k] += SL[j].value()*x[i];
 	else
 	  break;
       }
     }
   }
 
-  void OrderLines()
+  void copyProfile(const SparseMatrix& A)
   {
-    for (size_t i=0; i<__size; ++i)
-      line[i].Order();
-  }
+    __size = A.size();
+    __Au.resize(__size);
 
-
-  /*!
-    This 
-    \todo write a standard interface to allow matrix copies and OPTIMIZE THIS.
-   */
-  SparseMatrix& operator=(const DoubleHashedMatrix& a)
-  {
-    assert (__size == a.numberOfLines());
-    for (size_t i=0; i<a.numberOfLines(); ++i)
-      for (DoubleHashedMatrix::const_iterator browsLine = a.beginOfLine(i);
-	   browsLine != a.endOfLine(i); ++browsLine)
-	{
-	  (*this)(i,browsLine.first()) = browsLine.second();
-	}
-    return *this;
-  }
-
-  /*! Constructs a matrix whose number of line is \a NbLines and number of non
-    zero elements is \a NbNonZero.
-   */
-  SparseMatrix(const size_t& NbLines,
-	       const size_t& NbNonZero)
-    : BaseMatrix(BaseMatrix::sparseMatrix, NbLines),
-      nz(NbNonZero),
-      Au(NbLines)
-  {
-#ifdef __GNUC__
-    line = new SparseLine[__size](nz);
-#else   // __GNUC__
-    line = new SparseLine[__size];
+    __line = new SparseLine[__size];
     for (size_t i=0; i<__size; ++i) {
-      line[i].resize(nz);
+      const SparseLine& Aline = A.line(i);
+      const size_t s = Aline.size();
+      __line[i].resize(s);
     }
-#endif  // __GNUC__
   }
+
+  SparseMatrix(const DoubleHashedMatrix& A)
+    : BaseMatrix(BaseMatrix::sparseMatrix, A.numberOfLines()),
+      __Au(A.numberOfLines())
+  {
+    __line = new SparseLine[__size];
+    for (size_t i=0; i<__size; ++i) {
+      __line[i].resize(A.numberOfLineNonNull(i));
+
+      for (DoubleHashedMatrix::const_iterator browsLine = A.beginOfLine(i);
+	   browsLine != A.endOfLine(i); ++browsLine) {
+	(*this)(i,browsLine.first()) = browsLine.second();
+      }
+    }    
+  };
+
+  SparseMatrix()
+    : BaseMatrix(BaseMatrix::sparseMatrix)
+  {
+    ;
+  };
 
   //! Destructor.
  ~SparseMatrix()
   {
-     delete[] line;
+     delete[] __line;
   }
 };
 
-#endif // _SPARSE_MATRIX_HPP_
+#endif // SPARSE_MATRIX_HPP
 

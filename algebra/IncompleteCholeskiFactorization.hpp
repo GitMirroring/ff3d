@@ -44,7 +44,7 @@ class IncompleteCholeskiFactorization
 {
 private:
   //! Contains the incomplete \f$L^*\f$ matrix..
-  SparseMatrix Lstar;
+  ReferenceCounting<SparseMatrix> __Lstar;
 
   //! The matrix to factorize.
   const SparseMatrix& A;
@@ -62,7 +62,6 @@ public:
 				  const BaseMatrix& AA)
     : Preconditioner (problem,
 		      incompleteCholeskiFactorization),
-      Lstar(AA.size(),27*problem.numberOfUnknown()),
       A(static_cast<const SparseMatrix&>(AA))
   {
     if(AA.type() != BaseMatrix::sparseMatrix) {
@@ -70,6 +69,8 @@ public:
 	       << "\tINCOMPATIBLE matrix type!\n";
       std::exit(1);
     }
+    __Lstar = new SparseMatrix();
+    (*__Lstar).copyProfile(static_cast<const SparseMatrix&>(AA));
   }
 
 
@@ -86,6 +87,7 @@ void IncompleteCholeskiFactorization
 ::Computes(const Vector<real_t>& r ,
 	   Vector<real_t>& z) const
 {
+  const SparseMatrix& Lstar = *__Lstar;
   assert ((Lstar.size() == r.size())&&(Lstar.size() == z.size()));
 
   z = r;
@@ -94,49 +96,50 @@ void IncompleteCholeskiFactorization
   for(size_t i=0; i<z.size(); ++i) {
     real_t sum = z[i];
 
-    const SparseLine& line = Lstar.Line(i);
+    const SparseLine& line = Lstar.line(i);
 
     size_t j = 0;
-    while (line[j].Column()<(int)i) {
-      sum -= line[j].Value() * z[line[j].Column()];
+    while (line[j].column()<(int)i) {
+      sum -= line[j].value() * z[line[j].column()];
       ++j;
     }
-    z[i] = sum/line[j].Value();
+    z[i] = sum/line[j].value();
   }
 
   //! Should use an 'int' if one wants it to be negative ...
   for (int i=z.size()-1; i>=0; --i) {
-    const SparseLine& line = Lstar.Line(i);
+    const SparseLine& line = Lstar.line(i);
 
     size_t j = 0;
-    while (line[j].Column()<i) // Find the diagonal term ...
+    while (line[j].column()<i) // Find the diagonal term ...
       ++j;
 
     int ii = j; // The diagonal index in the SparseLine.
     j++;
 
-    while ((j<line.size())&&(line[j].Column() != -1)) {
-      z[i] -= line[j].Value()*z[line[j].Column()];
+    while ((j<line.size())&&(line[j].column() != -1)) {
+      z[i] -= line[j].value()*z[line[j].column()];
       ++j;
     }
-    z[i] /= line[ii].Value();
+    z[i] /= line[ii].value();
   }
 }
 
 //! Initializes the IncompleteCholeskiFactorization.
 void IncompleteCholeskiFactorization::Init()
 {
+  SparseMatrix& Lstar = *__Lstar;  
   const SparseMatrix& LstarRO = Lstar;
   
   for (size_t i=0; i < A.size(); ++i) {
-    const SparseLine& Lline = Lstar.Line(i);
-    const SparseLine& Aline = A.Line(i);
+    const SparseLine& Lline = Lstar.line(i);
+    const SparseLine& Aline = A.line(i);
     size_t j = 0;
 
     real_t sumLik = 0;
 
-    while ((Lline[j].Column()<(int)i)&&(Lline[j].Column()!=-1)) {
-      sumLik += Lline[j].Value() * Lline[j].Value();
+    while ((Lline[j].column()<(int)i)&&(Lline[j].column()!=-1)) {
+      sumLik += Lline[j].value() * Lline[j].value();
       j++;
     }
 
@@ -152,17 +155,17 @@ void IncompleteCholeskiFactorization::Init()
 
     while(j<Aline.size()) {
       const size_t& I = i;
-      const int& J = Aline[j].Column();
+      const int& J = Aline[j].column();
       if(J == -1)
 	break;
 
       real_t sumLkmLim = 0;
 
       size_t k=0;
-      while (Aline[k].Column()<(int)i) {
-	const size_t& K = Aline[k].Column();
+      while (Aline[k].column()<(int)i) {
+	const size_t& K = Aline[k].column();
 	sumLkmLim
-	  += LstarRO(J,K) * Lline[k].Value();
+	  += LstarRO(J,K) * Lline[k].value();
 	k++;
       }
       
