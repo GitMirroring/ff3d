@@ -1,7 +1,7 @@
 dnl -*- Mode: Autoconf -*- 
 dnl	$Id$	
 
-AC_DEFUN(AC_CHECK_LIBOPTS,
+AC_DEFUN([AC_CHECK_LIBOPTS],
 [
   AC_ARG_ENABLE(
   libopts,
@@ -45,7 +45,7 @@ AC_DEFUN(AC_CHECK_LIBOPTS,
   fi
 ])
 
-AC_DEFUN(AC_CHECK_COMPILE_OPTS,
+AC_DEFUN([AC_CHECK_COMPILE_OPTS],
 [
 
 dnl Checking which definition to use for real_t.
@@ -138,7 +138,7 @@ dnl Check debugging mode for compilation.
 ])
 
 
-AC_DEFUN(AC_CHECK_VTK,
+AC_DEFUN([AC_CHECK_VTK],
 [
   REQUIRED_VTK_MAJOR=4
   REQUIRED_VTK_MINOR=2
@@ -443,7 +443,7 @@ AC_SUBST(QASSISTANTCLIENT_LDADD)
 ])
 
 
-AC_DEFUN(AC_CHECK_GUI,
+AC_DEFUN([AC_CHECK_GUI],
 [
 
   AH_TEMPLATE(HAVE_GUI_LIBS,
