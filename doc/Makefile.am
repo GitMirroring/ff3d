@@ -26,13 +26,13 @@ SUBDIRS		= . doc-tests
 EXTRA_DIST	= freefem3dDoc.tex  freefem3dDocBody.tex \
 		  example1U.eps  scene1.eps example1V.eps \
 		  example1U.pdf  scene1.pdf example1V.pdf \
-		  eclbkbox.sty    
+		  eclbkbox.sty
 
 all: freefem3dDoc.pdf freefem3dDoc.dvi freefem3dDoc.ps
 	make mostlyclean
 
-freefem3dDoc.pdf: freefem3dDoc.tex freefem3dDocBody.tex example1U.pdf  scene1.pdf example1V.pdf 
-freefem3dDoc.ps: freefem3dDoc.tex freefem3dDocBody.tex example1U.eps  scene1.eps example1V.eps 
+freefem3dDoc.pdf: freefem3dDoc.tex parameters.tex freefem3dDocBody.tex example1U.pdf  scene1.pdf example1V.pdf
+freefem3dDoc.ps: freefem3dDoc.tex parameters.tex freefem3dDocBody.tex example1U.eps  scene1.eps example1V.eps
 
 .tex.pdf:
 	make mostlyclean
@@ -51,5 +51,8 @@ freefem3dDoc.ps: freefem3dDoc.tex freefem3dDocBody.tex example1U.eps  scene1.eps
 .tex.ps:
 	dvips `basename $< .tex`.dvi
 
+parameters.tex:
+	cd ..; scripts/listOptions > doc/parameters.tex
+
 MOSTLYCLEANFILES=freefem3dDoc.ind freefem3dDoc.ilg freefem3dDoc.toc freefem3dDoc.log freefem3dDoc.idx freefem3dDoc.aux freefem3dDoc.out
-CLEANFILES=freefem3dDoc.pdf freefem3dDoc.ps freefem3dDoc.dvi
+CLEANFILES=freefem3dDoc.pdf freefem3dDoc.ps freefem3dDoc.dvi parameters.tex
