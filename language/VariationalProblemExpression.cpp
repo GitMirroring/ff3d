@@ -37,6 +37,8 @@
 
 #include <Information.hpp>
 
+#include <BoundaryList.hpp>
+
 class VariationalProblemExpression::AlgebraicPlus
 {
 public:
@@ -55,7 +57,45 @@ public:
   }
 };
 
+void
+VariationalProblemExpression::
+__splitBilinearBoundaryList(const size_t& unknownNumber,
+			    const size_t& testNumber,
+			    UserFunction* alpha,
+			    Boundary* b)
+{
+  BoundaryList& boundaryList = dynamic_cast<BoundaryList&>(*b);
 
+  for (BoundaryList::List::const_iterator i = boundaryList.list().begin();
+       i != boundaryList.list().end(); ++i) {
+    if ((**i).type() == Boundary::list) {
+      this->__splitBilinearBoundaryList(unknown, testNumber, alpha, *i);
+    } else {
+      (*__variationalProblem).add(new VariationalBorderOperatorAlphaUV(unknownNumber,
+								       testNumber,
+								       alpha,
+								       *i));
+    }
+  }
+}
+
+void
+VariationalProblemExpression::
+__splitLinearBoundaryList(const size_t& testNumber,
+			  UserFunction* f,
+			  Boundary* b)
+{
+  BoundaryList& boundaryList = dynamic_cast<BoundaryList&>(*b);
+
+  for (BoundaryList::List::const_iterator i = boundaryList.list().begin();
+       i != boundaryList.list().end(); ++i) {
+    if ((**i).type() == Boundary::list) {
+      this->__splitLinearBoundaryList(testNumber, f, *i);
+    } else {
+      (*__variationalProblem).add(new VariationalBorderOperatorFV(testNumber, f, *i));
+    }
+  }
+}
 
 template <typename AlgebraicOperator>
 void VariationalProblemExpression::
@@ -75,13 +115,15 @@ __internalSetBilinearBC(VariationalFormulaExpression::BilinearOperatorList& bili
       const size_t testNumber = (*__testFunctionList).number(I.testFunction());
 
       ReferenceCounting<BoundaryExpression> boundary = I.border();
-      assert(boundary != 0);
 
-      (*__variationalProblem).add(new VariationalBorderOperatorAlphaUV(unknownNumber,
-								       testNumber,
-								       alpha,
-								       (*boundary).boundary()));
-
+      if ((*(*boundary).boundary()).type() == Boundary::list) {
+	this->__splitBilinearBoundaryList(unknown, testNumber, alpha, (*boundary).boundary());
+      } else {
+	(*__variationalProblem).add(new VariationalBorderOperatorAlphaUV(unknownNumber,
+									 testNumber,
+									 alpha,
+									 (*boundary).boundary()));
+      }
       break;
     }
     default: {
@@ -264,6 +306,22 @@ __internalSetLinear(VariationalFormulaExpression::LinearOperatorList& linearList
   }
 }
 
+void
+VariationalProblemExpression::
+__splitBoundaryList(BoundaryConditionSet& bcSet, PDECondition* pde, Boundary* b)
+{
+  BoundaryList& boundaryList = dynamic_cast<BoundaryList&>(*b);
+
+  for (BoundaryList::List::const_iterator i = boundaryList.list().begin();
+       i != boundaryList.list().end(); ++i) {
+    if ((**i).type() == Boundary::list) {
+      this->__splitBoundaryList(bcSet, pde, *i);
+    } else {
+      bcSet.addBoundaryCondition(new BoundaryCondition(pde, *i));
+    }
+  }
+}
+
 void VariationalProblemExpression::
 execute()
 {
@@ -284,8 +342,16 @@ execute()
 	 i = (*__dirichletList).begin();
        i != (*__dirichletList).end(); ++i) {
     size_t number = (*__unknownList).number((*(*i)).unknown());
+    BoundaryConditionSet& bcSet = (*listOfBCSet[number]);
+    BoundaryCondition& b = *(*(*i)).boundaryCondition();
+    if (b.boundary().type() == Boundary::list) {
+      Boundary* bc = b.boundaryReference();
+      PDECondition* pde = b.pdeConditionReference();
 
-    (*listOfBCSet[number]).addBoundaryCondition((*(*i)).boundaryCondition());
+      this->__splitBoundaryList(bcSet, pde, bc);
+    } else {
+      bcSet.addBoundaryCondition((*(*i)).boundaryCondition());
+    }
   }
 
   // Now Boundary conditions will not change:

@@ -30,6 +30,10 @@
 #include <UnknownListExpression.hpp>
 #include <TestFunctionExpression.hpp>
 
+#include <BoundaryConditionSet.hpp>
+class PDECondition;
+class Boundary;
+
 /**
  * @file   VariationalProblemExpression.hpp
  * @class  VariationalProblemExpression
@@ -76,17 +80,61 @@ private:
   class AlgebraicPlus;
   class AlgebraicMinus;
 
+  /** 
+   * Converts bilinear expression to variationnal form
+   * 
+   * @param bilinearList the bilinear expression
+   * 
+   */
   template <typename AlgebraicOperator>
   void __internalSetBilinear(VariationalFormulaExpression::BilinearOperatorList& bilinearList);
 
+  /** 
+   * Converts linear expression to variationnal form
+   * 
+   * @param bilinearList the linear expression
+   * 
+   */
   template <typename AlgebraicOperator>
   void __internalSetLinear(VariationalFormulaExpression::LinearOperatorList& linearList);
 
+  /** 
+   * Converts bilinear boundary expression to variationnal form
+   * 
+   * @param linearList the bilinear expression
+   * 
+   */
   template <typename AlgebraicOperator>
   void __internalSetBilinearBC(VariationalFormulaExpression::BilinearOperatorList& bilinearList);
 
+  /** 
+   * Converts linear boundary expression to variationnal form
+   * 
+   * @param linearList the bilinear expression
+   * 
+   */
   template <typename AlgebraicOperator>
   void __internalSetLinearBC(VariationalFormulaExpression::LinearOperatorList& linearList);
+
+  void __splitLinearBoundaryList(const size_t& testNumber,
+				 UserFunction* f,
+				 Boundary* b);
+
+  void __splitBilinearBoundaryList(const size_t& unknownNumber,
+				   const size_t& testNumber,
+				   UserFunction* alpha,
+				   Boundary* b);
+
+  /** 
+   * Splits list of boundary conditions (Dirichlet case)
+   * 
+   * @param bcSet the set of boundary condition currently created
+   * @param pde the condition
+   * @param b the boundary
+   */
+  void __splitBoundaryList(BoundaryConditionSet& bcSet,
+			   PDECondition* pde,
+			   Boundary* b);
 
 public:
 

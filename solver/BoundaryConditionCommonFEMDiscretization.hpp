@@ -90,7 +90,7 @@ protected:
 	if (not(s.isAssociatedTo(__mesh))) {
 	  fferr(0) << __FILE__ << ':' << __LINE__
 		   << ": Oops!\nThe mesh of boundary "
-		   << *(i->first) << " is not related to background mesh\n";
+		   << *(i->first) << " is not related to the volume mesh\n";
 	  std::exit(1);
 	}
       }
