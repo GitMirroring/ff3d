@@ -33,6 +33,8 @@
 #include <Expression.hpp>
 #include <Instruction.hpp>
 
+#include <ErrorHandler.hpp>
+
 #include <vector>
 #include <fstream>
 
@@ -50,9 +52,12 @@ void FFThread::launch()
   try {
     this->run();
   }
+  catch(ErrorHandler e) {
+    e.writeErrorMessage();    
+  }
   catch(...) {
+    fferr(0) << "error: Unknown exception caught!\n";
     fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-    std::exit(1);
   }
 }
 
