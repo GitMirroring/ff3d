@@ -1,0 +1,115 @@
+//  This file is part of ff3d - http://www.freefem.org/ff3d
+//  Copyright (C) 2001, 2002, 2003 Stéphane Del Pino
+
+//  This program is free software; you can redistribute it and/or modify
+//  it under the terms of the GNU General Public License as published by
+//  the Free Software Foundation; either version 2, or (at your option)
+//  any later version.
+
+//  This program is distributed in the hope that it will be useful,
+//  but WITHOUT ANY WARRANTY; without even the implied warranty of
+//  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+//  GNU General Public License for more details.
+
+//  You should have received a copy of the GNU General Public License
+//  along with this program; if not, write to the Free Software Foundation,
+//  Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.  
+
+//  $Id$
+
+#include <GUI.hpp>
+#include <qtextedit.h>
+
+#include <qpushbutton.h>
+#include <qapplication.h>
+#include <qslider.h>
+#include <qgrid.h>
+#include <qlabel.h>
+#include <qvgroupbox.h>
+#include <qlayout.h>
+#include <qmenubar.h>
+#include <qpopupmenu.h>
+#include <qtabwidget.h>
+#include <qfiledialog.h>
+
+#include <QGLvtkWindow.hpp>
+
+#include <vtkRenderer.h>
+#include <vtkAxes.h>
+#include <vtkPolyDataMapper.h>
+#include <vtkLODActor.h>
+
+GUI::GUI(int argc, char* argv[])
+  : QApplication(argc, argv)
+{
+#warning Unplugged GUI
+  return;
+  QWidget* mainWidget = new QWidget(0,0);
+
+  QBoxLayout * mainWindow = new QVBoxLayout(mainWidget,5,2,"mainWindow");
+  QMenuBar* menuBar = new QMenuBar(mainWidget,"menubar");
+  mainWindow->addWidget(menuBar);
+  menuBar->setSeparator( QMenuBar::InWindowsStyle );
+  QPopupMenu* popup;
+  popup = new QPopupMenu(mainWidget);
+  popup->insertItem( "&Open", this, SLOT(quit()) );
+  popup->insertItem( "&Save", this, SLOT(quit()) );
+  popup->insertItem( "&Quit", this, SLOT(quit()) );
+  menuBar->insertItem( "&File", popup );
+
+  QTabWidget* tabWidget = new QTabWidget(mainWidget,"tabwidget");
+
+  mainWindow->addWidget(tabWidget);
+
+  QTextEdit* qTextEdit =  new QTextEdit(mainWidget,0);
+  qTextEdit->setFont(QFont("Courier",8));
+  
+  tabWidget->addTab(qTextEdit,"Editor");
+
+  QGrid* box = new QGrid(2,mainWidget,"grid",0);
+  box->layout()->setSpacing( 6 );
+  QVGroupBox*optionsFrame = new QVGroupBox(QString("options"),box,"options");
+  optionsFrame->setMaximumWidth(250);
+  QVBoxLayout* optionsContent = new QVBoxLayout( optionsFrame->layout() );
+  optionsContent->setAlignment( Qt::AlignTop );
+
+  QVGroupBox*graphicFrame = new QVGroupBox(QString("vtk"),box,"graphics");
+  QVBoxLayout* graphicContent = new QVBoxLayout( graphicFrame->layout() );
+  graphicContent->setAlignment( Qt::AlignTop );
+
+  QSizePolicy qSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+  box->setSizePolicy(qSizePolicy);
+
+  QGLvtkWindow* window = new QGLvtkWindow(graphicFrame,"OpenGL Window");
+  graphicContent->insertWidget(1,window);
+
+
+  vtkRenderer *ren1= vtkRenderer::New();
+  ren1->SetBackground( 0.1, 0.2, 0.4 );
+
+  vtkAxes* axes = vtkAxes::New();
+  axes->SymmetricOn();
+  vtkPolyDataMapper* axesMapper = vtkPolyDataMapper::New();
+  axesMapper->SetInput(axes->GetOutput());
+  vtkLODActor *actor = vtkLODActor::New();
+  actor->SetMapper( axesMapper );
+  ren1->AddActor( actor );
+
+  window->addRenderer(ren1);
+  window->setSizePolicy(qSizePolicy);
+
+  tabWidget->addTab(box,"Graphics");
+
+  mainWidget->setGeometry( 0, 0, 640, 480 );
+  mainWidget->show();
+
+  QString s = QFileDialog::getOpenFileName(
+                    "",
+                    "FreeFEM3D (*.ff)",
+                    mainWidget,
+                    "open file dialog",
+                    "Choose a file" );
+
+  this->setMainWidget( mainWidget );
+  this->exec();
+}
