@@ -12,6 +12,7 @@ libffsolve_a_SOURCES	= FatBoundary.cpp \
 	FictitiousDomainMethod.cpp \
 	PenalizedFictitousDomain.cpp \
 	EliminatedFictitiousDomain.cpp \
+	DiscontinuousGalerkinMethod.cpp \
 	FiniteElementMethod.cpp \
 	Structured3DMesh.cpp \
 	MeshOfHexahedra.cpp \

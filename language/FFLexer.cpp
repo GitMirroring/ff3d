@@ -81,6 +81,8 @@ FFLexer::FFLexer(std::istream& In,
 		 std::ostream& Out)
   : Lexer(In,Out)
 {
+  __keyWordList["dg"] = DG;
+
   __keyWordList["x"] = XX;
   __keyWordList["y"] = YY;
   __keyWordList["z"] = ZZ;
