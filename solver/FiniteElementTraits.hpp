@@ -54,6 +54,11 @@ template <>
 class FiniteElementTraits<CartesianHexahedron>
 {
 public:
+
+ enum {
+    NumberOfDOF = 8		/**< DOF means Degrees of Freedom */
+  };
+
   typedef Q1FiniteElement Type;
 
   typedef ConformTransformationQ1CartesianHexahedron
@@ -61,6 +66,9 @@ public:
 
   typedef ConformTransformationQ1CartesianHexahedronJacobian
   JacobianTransformation;
+
+ typedef TinyMatrix<NumberOfDOF,
+		     NumberOfDOF> ElementaryMatrix;
 };
 
 template <>
@@ -78,6 +86,9 @@ public:
 
   typedef ConformTransformationP1TetrahedronJacobian
   JacobianTransformation;
+
+typedef TinyMatrix<NumberOfDOF,
+		     NumberOfDOF> ElementaryMatrix;
 };
 
 template <>

@@ -41,7 +41,7 @@ class Discretization
 public:
   //! The set of discretization types
   enum Type {
-    FEM
+    FEM,DGM
   };
 
 protected:
