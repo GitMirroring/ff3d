@@ -123,8 +123,26 @@ void PenalizedFictitousDomain::Discretize (ConstReferenceCounting<Problem> given
   __problem = (*givenProblem) * u;
   ffout(2) << "done\n";
 
+  Vector<bool> insideVertices(mesh().numberOfVertices());
+
+  const Domain& domain = (*(*givenProblem).domain());
+
+  for (size_t i=0; i<mesh().numberOfVertices(); ++i) {
+    insideVertices[i] = domain.inside(mesh().vertex(i));
+  }
+
   switch (mesh().type()) {
   case Mesh::cartesianHexahedraMesh: {
+    Structured3DMesh& m = static_cast<Structured3DMesh&>(*__mesh);
+    for (size_t i=0; i<m.numberOfCells();++i) {
+      CartesianHexahedron& h = m.cell(i);
+      unsigned numberIn = 0;
+      for (unsigned j=0; j<h.numberOfVertices(); ++j) {
+	numberIn += (insideVertices(m.vertexNumber(h(j))))?1:0;
+      }
+      h.isFictitious() = (numberIn == 0);
+    }
+
     this->__discretize<Structured3DMesh>();
     break;
   }

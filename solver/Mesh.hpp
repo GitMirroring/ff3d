@@ -43,20 +43,120 @@ public:
     surfaceMeshQuadrangles,
   } Type;
 
-public:
-  typedef Cell* iterator;
-  typedef Cell const * const_iterator;
-
-  virtual Cell* begin() = 0;
-
-  virtual Cell const * begin() const = 0;
-  virtual Cell const * end() const = 0;
-
 private:
   //! The type of the mesh
   const Type __type;
 
 protected:
+
+  template <typename MeshType,
+	    typename CellType = typename MeshType::ElementsGeometry>
+  class T_iterator
+  {
+  private:
+    MeshType* __mesh;
+    CellType* __iterator;
+    size_t __number;
+
+  public:
+    typedef enum {
+      Begin,
+      End
+    } Position;
+
+    inline CellType& operator*()
+    {
+      return *__iterator;
+    }
+
+    inline CellType* pointer() const
+    {
+      return __iterator;
+    }
+
+    inline bool end() const
+    {
+      return (__number >= __mesh->numberOfCells());
+    }
+
+    inline bool operator<(const T_iterator<MeshType, CellType>& i) const
+    {
+      return (__number < i.__number);
+    }
+
+    const T_iterator<MeshType, CellType>&
+    operator=(const T_iterator<MeshType, CellType>& i)
+    {
+      __mesh = i.__mesh;
+      __iterator = i.__iterator;
+      __number = i.__number;
+
+      return *this;
+    }
+
+    const T_iterator<MeshType, CellType>&
+    operator=(CellType* iterator)
+    {
+      __iterator = iterator;
+      __number = __mesh->cellNumber(*__iterator);
+
+      return *this;
+    }
+
+    inline T_iterator<MeshType, CellType> operator++(int)
+    {
+      T_iterator<MeshType, CellType> i = *this;
+      ++(*this);
+      return i;
+    }
+
+    inline T_iterator<MeshType, CellType> operator++()
+    {
+      ++__iterator;
+      ++__number;
+
+      if (not(this->end())) {
+	if ((__iterator->isFictitious())) {
+	  return ++(*this);
+	}
+      }
+
+      return *this;
+    }
+
+    T_iterator(MeshType& m,
+	       T_iterator::Position position = T_iterator::Begin)
+      : __mesh(&m),
+	__iterator(& m.cell(0)),
+	__number(0)
+    {
+      if (position == T_iterator<MeshType, CellType>::End) {
+	__number = __mesh->numberOfCells();
+      }
+    }
+
+    T_iterator(MeshType& m,
+	       size_t cellNumber)
+      : __mesh(&m),
+	__iterator(& m.cell(cellNumber)),
+	__number(cellNumber)
+    {
+      ;
+    }
+
+    T_iterator(const T_iterator<MeshType, CellType>& i)
+      : __mesh(i.__mesh),
+	__iterator(i.__iterator),
+	__number(i.__number)
+    {
+      ;
+    }
+
+    ~T_iterator()
+    {
+      ;
+    }
+  };
 
   //! Container for vertices.
   ReferenceCounting<VerticesSet> __verticesSet;

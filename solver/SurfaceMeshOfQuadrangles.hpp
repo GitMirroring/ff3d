@@ -31,9 +31,8 @@ class SurfaceMeshOfQuadrangles
 public:
   typedef Quadrangle ElementsGeometry;
 
-  typedef Quadrangle* iterator;
-
-  typedef Quadrangle const * const_iterator;
+  typedef Mesh::T_iterator<SurfaceMeshOfQuadrangles, Quadrangle> iterator;
+  typedef Mesh::T_iterator<const SurfaceMeshOfQuadrangles, const Quadrangle> const_iterator;
 
 private:
   Vector<Quadrangle> __cells;
@@ -66,21 +65,6 @@ public:
   inline const size_t& numberOfCells() const
   {
     return __cells.size();
-  }
-
-  Quadrangle* begin()
-  {
-    return &(__cells[0]);
-  }
-
-  Quadrangle const * begin() const
-  {
-    return &(__cells[0]);
-  }
-
-  Quadrangle const * end() const
-  {
-    return &(__cells[0])+__cells.size();
   }
 
   SurfaceMeshOfQuadrangles(const size_t theNumberOfCells)

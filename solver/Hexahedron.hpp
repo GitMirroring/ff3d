@@ -46,13 +46,13 @@ public:
 
   typedef Quadrangle BorderType;
 
-  virtual const Cell::Type type() const
+  virtual Cell::Type type() const
   {
     return Cell::hexahedron;
   }
 
   //! Number of Vertices.
-  const size_t numberOfVertices() const
+  size_t numberOfVertices() const
   {
     return NumberOfVertices;
   }

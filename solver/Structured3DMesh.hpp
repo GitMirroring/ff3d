@@ -103,8 +103,8 @@ public:
     return __cells.size();
   }
 
-  typedef CartesianHexahedron* iterator;
-  typedef CartesianHexahedron const * const_iterator;
+  typedef Mesh::T_iterator<Structured3DMesh, CartesianHexahedron> iterator;
+  typedef Mesh::T_iterator<const Structured3DMesh, const CartesianHexahedron> const_iterator;
 
   inline Structured3DMesh::const_iterator find(const double& x,
 					       const double& y,
@@ -113,26 +113,6 @@ public:
   inline Structured3DMesh::const_iterator find(const TinyVector<3>& X) const
   {
     return find(X[0],X[1],X[2]);
-  }
-
-  CartesianHexahedron* begin()
-  {
-    return (&__cells[0]);
-  }
-
-  CartesianHexahedron* end()
-  {
-    return (&__cells[0]+__cells.size());
-  }
-
-  CartesianHexahedron const * begin() const
-  {
-    return (&__cells[0]);
-  }
-
-  CartesianHexahedron const * end() const
-  {
-    return (&__cells[0]+__cells.size());
   }
 
   //! Writes the mesh to the OpenDX Mesh format
@@ -388,7 +368,8 @@ Structured3DMesh::find(const double& x,
   bool foundCell = inside(x,y,z);
 
   if (!foundCell)
-    return 0;
+    return Structured3DMesh::const_iterator(*this,
+					    Structured3DMesh::const_iterator::End);
 
   const real_t& x0 = __verticesShape.a(0);
   const real_t& y0 = __verticesShape.a(1);
@@ -411,7 +392,8 @@ Structured3DMesh::find(const double& x,
     k = (k>nz_1) ? nz_1 : k;
   }
 
-  return &(__cells[__cellShape(i, j, k)]);
+  return Structured3DMesh::const_iterator(*this,
+					  __cellShape(i, j, k));
 }
 
 #endif // _STRUCTURED_3D_MESH_HPP_

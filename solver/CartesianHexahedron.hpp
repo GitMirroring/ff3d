@@ -46,13 +46,13 @@ public:
 
   typedef Quadrangle FacesType;
 
-  virtual const Cell::Type type() const
+  virtual Cell::Type type() const
   {
     return Cell::cartesianHexahedron;
   }
 
   //! Number of Vertices.
-  const size_t numberOfVertices() const
+  size_t numberOfVertices() const
   {
     return NumberOfVertices;
   }

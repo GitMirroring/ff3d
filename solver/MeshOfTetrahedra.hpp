@@ -89,28 +89,8 @@ public:
     return (*__cells).number(h);
   }
 
-  typedef Tetrahedron* iterator;
-  typedef Tetrahedron const * const_iterator;
-
-  Tetrahedron* begin()
-  {
-    return &((*__cells)[0]);
-  }
-
-  Tetrahedron* end()
-  {
-    return (&((*__cells)[0])+(*__cells).size());
-  }
-
-  Tetrahedron const * begin() const
-  {
-    return &((*__cells)[0]);
-  }
-
-  Tetrahedron const * end() const
-  {
-    return (&(*__cells)[0]+(*__cells).size());
-  }
+  typedef Mesh::T_iterator<MeshOfTetrahedra, Tetrahedron> iterator;
+  typedef Mesh::T_iterator<const MeshOfTetrahedra, const Tetrahedron> const_iterator;
 
   void buildLocalizationTools();
 

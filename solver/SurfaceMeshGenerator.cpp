@@ -2915,8 +2915,6 @@ generatesAllSufaceMeshes(const Problem& problem,
   }
 
   if (not(omega.isR3())) {
-    const Scene& scene =omega.scene();
-
     SurfaceMeshOfTriangles omegaMesh;
 
     this->generateSurfacicMesh(omega,
@@ -2929,6 +2927,17 @@ generatesAllSufaceMeshes(const Problem& problem,
 	povRef!= povRefList.end(); ++povRef) {
       const size_t meshReference = omega.reference(povRef->first);
       vrRefMesh[povRef->first] = extractor(meshReference);
+    }
+  } else {
+    if (povRefList.begin() != povRefList.end()) {
+      fferr(0) << '\n';
+      fferr(0) << "The computational domain was not defined using POV-Ray references,\n";
+      fferr(0) << "but you specified the following as boundary conditions\n";
+      for(POVRayReferences::iterator povRef = povRefList.begin();
+	  povRef!= povRefList.end(); ++povRef) {
+	fferr(0) << '\t' << povRef->first << '\n';
+      }
+      std::exit(1);
     }
   }
   // Now we must create the association between bc and surfMeshes

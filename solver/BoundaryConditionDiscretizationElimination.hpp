@@ -190,8 +190,8 @@ private:
 
       typedef typename FEType::Transformation ConformTransformation;
 
-      for (typename SurfaceMeshType::const_iterator icell = surfMesh.begin();
-	   icell != surfMesh.end(); ++icell) {
+      for (typename SurfaceMeshType::const_iterator icell(surfMesh);
+	   not(icell.end()); ++icell) {
 
 	const typename SurfaceMeshType::ElementsGeometry& cell = *icell;
 	const ConformTransformation CT(cell);

@@ -81,7 +81,14 @@ public:
     std::map<TinyVector<3, real_t>, size_t>::const_iterator i
       = __povToReference.find(ref);
     if (i == __povToReference.end()) {
-      fferr(0) << "Reference " << ref << " is not defined in the domain\n";
+      fferr(0) << "\nYou provided the reference " << ref
+	       << " that is not used to define\n";
+	fferr(0) << "your computational domain. The possible references are\n";
+      for (std::map<TinyVector<3, real_t>, size_t>::const_iterator j
+	     = __povToReference.begin();
+	   j != __povToReference.end(); ++j) {
+	fferr(0) << '\t' << j->first << '\n';
+      }
       std::exit(1);
     }
     return (*i).second;

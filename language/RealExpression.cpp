@@ -148,8 +148,8 @@ real_t RealExpressionIntegrate::__integrate(MeshType& M,
 {
   real_t integral=0;
   typedef typename MeshType::ElementsGeometry ElementType;
-  for (typename MeshType::const_iterator iCell=M.begin();
-       iCell != M.end(); ++iCell) {
+  for (typename MeshType::const_iterator iCell(M);
+       not(iCell.end()); ++iCell) {
     const ElementType& E = *iCell;
     typename FiniteElementTraits<ElementType>::Transformation T(E);
 

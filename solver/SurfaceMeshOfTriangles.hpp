@@ -45,8 +45,8 @@ class SurfaceMeshOfTriangles
 public:
   typedef Triangle ElementsGeometry;
 
-  typedef Triangle * iterator;
-  typedef Triangle const * const_iterator;
+  typedef Mesh::T_iterator<SurfaceMeshOfTriangles, Triangle> iterator;
+  typedef Mesh::T_iterator<const SurfaceMeshOfTriangles, const Triangle> const_iterator;
 
 private:
   ReferenceCounting<Vector<Triangle> > __cells;	/**< The set of cells */
@@ -128,40 +128,9 @@ public:
     return (*__cells).size();
   }
 
-
   size_t cellNumber(const Triangle& t) const
   {
     return (*__cells).number(t);
-  }
-
-  /** 
-   * Returns an iterator on the first cell
-   * 
-   * @return begining of the cell set
-   */
-  Triangle* begin()
-  {
-    return &((*__cells)[0]);
-  }
-
-  /** 
-   * Returns a const_iterator on the first cell
-   * 
-   * @return begining of the cell set
-   */
-  Triangle const * begin() const
-  {
-    return &((*__cells)[0]);
-  }
-
-  /** 
-   * Returns an iterator at the end of the set
-   * 
-   * @return end flag
-   */
-  Triangle const * end() const
-  {
-    return &((*__cells)[0])+(*__cells).size();
   }
 
   SurfaceMeshOfTriangles(const size_t theNumberOfCells)

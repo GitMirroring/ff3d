@@ -125,8 +125,8 @@ protected:
 
       const CartesianHexahedron* currentCell = 0;
 
-      for (typename SurfaceMeshType::const_iterator icell = surfaceMesh.begin();
-	   icell != surfaceMesh.end(); ++icell) {
+      for (typename SurfaceMeshType::const_iterator icell(surfaceMesh);
+	   not(icell.end()); ++icell) {
 	const typename SurfaceMeshType::ElementsGeometry& cell = *icell;
 	const ConformTransformation CT(cell);
 
@@ -238,8 +238,8 @@ protected:
 
       const CartesianHexahedron* currentCell = 0;
 
-      for (typename SurfaceMeshType::const_iterator icell = surfaceMesh.begin();
-	   icell != surfaceMesh.end(); ++icell) {
+      for (typename SurfaceMeshType::const_iterator icell(surfaceMesh);
+	   not(icell.end()); ++icell) {
 	const typename SurfaceMeshType::ElementsGeometry& cell = *icell;
 	const ConformTransformation CT(cell);
 
@@ -337,8 +337,8 @@ protected:
 
       AutoPointer<ConformTransformationQ1StructuredHexahedra> pT;
 
-      for (typename SurfaceMeshType::const_iterator icell = surfaceMesh.begin();
-	   icell != surfaceMesh.end(); ++icell) {
+      for (typename SurfaceMeshType::const_iterator icell(surfaceMesh);
+	   not(icell.end()); ++icell) {
 	const typename SurfaceMeshType::ElementsGeometry& cell = *icell;
 	const ConformTransformation CT(cell);
 
@@ -439,8 +439,8 @@ protected:
 
       const CartesianHexahedron* currentCell = 0;
 
-      for (typename SurfaceMeshType::const_iterator icell = surfaceMesh.begin();
-	   icell != surfaceMesh.end(); ++icell) {
+      for (typename SurfaceMeshType::const_iterator icell(surfaceMesh);
+	   not(icell.end()); ++icell) {
 	const typename SurfaceMeshType::ElementsGeometry& cell = *icell;
 	const ConformTransformation CT(cell);
 

@@ -67,7 +67,7 @@ public:
 
     FaceCorrespondance faces;
 
-    for (typename MeshType::const_iterator i=m.begin(); i!= m.end(); ++i) {
+    for (typename MeshType::const_iterator i(m); not(i.end()); ++i) {
       for (size_t l=0; l<Elements::NumberOfNeighbours; ++l) {
 	std::set<size_t> verticesSet;
 	for (size_t k=0; k<BorderType::NumberOfVertices; ++k) {
@@ -79,7 +79,7 @@ public:
 	     n !=  verticesSet.end(); ++n) {
 	  vertices[k++]=*n;
 	}
-	faces[vertices].push_back(ElementFace(i,l));
+	faces[vertices].push_back(ElementFace(i.pointer(),l));
       }
     }
 

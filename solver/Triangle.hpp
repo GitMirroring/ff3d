@@ -78,7 +78,7 @@ public:
    * 
    * @return the number of vertices
    */
-  const size_t numberOfVertices() const
+  size_t numberOfVertices() const
   {
     return NumberOfVertices;
   }
@@ -88,7 +88,7 @@ public:
    * 
    * @return Cell::triangle3d
    */
-  const Cell::Type type() const
+  Cell::Type type() const
   {
     return Cell::triangle3d;
   }

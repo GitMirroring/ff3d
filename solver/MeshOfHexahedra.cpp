@@ -72,7 +72,7 @@ MeshOfHexahedra::const_iterator MeshOfHexahedra::find(const double& x,
 
   size_t cellNumber = (*i).value();
   
-  MeshOfHexahedra::const_iterator h0 = &(this->cell(cellNumber));
+  MeshOfHexahedra::const_iterator h0(*this, cellNumber);
 
   bool found=false;
 
@@ -82,7 +82,7 @@ MeshOfHexahedra::const_iterator MeshOfHexahedra::find(const double& x,
 
   toVisitSet.insert(h0);
   toVisitStack.push(h0);
-  const Hexahedron* h;
+  MeshOfHexahedra::const_iterator h(*this);
   size_t numberOfCell = 1;
   do {
     fferr(0) << "Visiting cell n°" << numberOfCell++ << '\n';
@@ -132,14 +132,15 @@ MeshOfHexahedra::const_iterator MeshOfHexahedra::find(const double& x,
 
       for (size_t k=0; k<6; ++k) {
 	if (neighbours[k]) {
-	  h=(*__connectivity)(cellNumber)[k];
-	  if (h!=0)
+	  h = (*__connectivity)(cellNumber)[k];
+	  if (not(h.end())) {
 	    if (visited.find(h) == visited.end()) {
 	      if (toVisitSet.find(h) == toVisitSet.end()) {
 		toVisitSet.insert(h);
 		toVisitStack.push(h);
 	      }
 	    }
+	  }
 	}
       }
     }

@@ -89,28 +89,8 @@ public:
     return (*__cells).number(h);
   }
 
-  typedef Hexahedron* iterator;
-  typedef Hexahedron const * const_iterator;
-
-  Hexahedron* begin()
-  {
-    return &((*__cells)[0]);
-  }
-
-  Hexahedron* end()
-  {
-    return (&((*__cells)[0])+(*__cells).size());
-  }
-
-  Hexahedron const * begin() const
-  {
-    return &((*__cells)[0]);
-  }
-
-  Hexahedron const * end() const
-  {
-    return (&(*__cells)[0]+(*__cells).size());
-  }
+  typedef Mesh::T_iterator<MeshOfHexahedra, Hexahedron> iterator;
+  typedef Mesh::T_iterator<const MeshOfHexahedra, const Hexahedron> const_iterator;
 
   void buildLocalizationTools();
 

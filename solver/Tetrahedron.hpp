@@ -48,14 +48,14 @@ public:
 
   typedef Triangle BorderType;
 
-  virtual const Cell::Type type() const
+  virtual Cell::Type type() const
   {
     return Cell::tetrahedron;
   }
 
 
   //! Number of Vertices.
-  const size_t numberOfVertices() const
+  size_t numberOfVertices() const
   {
     return NumberOfVertices;
   }

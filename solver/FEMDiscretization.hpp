@@ -102,8 +102,8 @@ public:
 
       DoubleHashedMatrix& A = dynamic_cast<DoubleHashedMatrix&>(__A);
 
-      for(typename MeshType::const_iterator icell=__mesh.begin();
-	  icell != __mesh.end(); ++icell) {
+      for(typename MeshType::const_iterator icell(__mesh);
+	  not(icell.end()); ++icell) {
 	const ElementsGeometry& K = *icell;
 
 	size_t indices[FiniteElement::NumberOfDOF];
@@ -168,8 +168,8 @@ public:
     Vector<real_t>& z = dynamic_cast<Vector<real_t>&>(Z);
     z=0;
 
-    for(typename MeshType::const_iterator icell=__mesh.begin();
-	icell != __mesh.end(); ++icell) {
+    for(typename MeshType::const_iterator icell(__mesh);
+	not(icell.end()); ++icell) {
       const ElementsGeometry& K = *icell;
 
       ConformTransformation T(K);
@@ -217,8 +217,8 @@ public:
     Vector<real_t>& z = dynamic_cast<Vector<real_t>&>(Z);
     z=0;
 
-    for(typename MeshType::const_iterator icell = __mesh.begin();
-	icell != __mesh.end(); ++icell) {
+    for(typename MeshType::const_iterator icell(__mesh);
+	not(icell.end()); ++icell) {
       const ElementsGeometry& K = *icell;
 
       ConformTransformation T(K);
@@ -270,8 +270,8 @@ public:
       const PDESystem& pdeSystem
 	= static_cast<const PDESystem&>(problem());
 
-      for(typename MeshType::const_iterator icell = __mesh.begin();
-	  icell != __mesh.end(); ++icell) {
+      for(typename MeshType::const_iterator icell(__mesh);
+	  not(icell.end()); ++icell) {
 
 	const ElementsGeometry& K = *icell;
 	eVect = 0;
@@ -399,12 +399,13 @@ public:
 
       DoubleHashedMatrix& A = dynamic_cast<DoubleHashedMatrix&>(__A);
 
-      ConformTransformation T0(*(__mesh.begin()));
+      MeshType::iterator icell0(__mesh);
+      ConformTransformation T0(*icell0);
       JacobianTransformation J(T0);
 	generatesElementaryMatrix(__eSet,J);
 
-	for(MeshType::const_iterator icell = __mesh.begin();
-	    icell != __mesh.end(); ++icell) {
+	for(MeshType::const_iterator icell(__mesh);
+	    not(icell.end()); ++icell) {
 	  const ElementsGeometry& K = *icell;
 	  ConformTransformation T(K);
 	  TinyVector<3> massCenter;
@@ -466,13 +467,13 @@ public:
 
     Vector<real_t>& z = dynamic_cast<Vector<real_t>&>(Z);
     z=0;
-
-    ConformTransformation T0(*(__mesh.begin()));
+    MeshType::const_iterator icell(__mesh);
+    ConformTransformation T0(*icell);
     JacobianTransformation J(T0);
     generatesElementaryMatrix(__eSet,J);
 
-    for(MeshType::const_iterator icell=__mesh.begin();
-	icell != __mesh.end(); ++icell) {
+    for(MeshType::const_iterator icell(__mesh);
+	not(icell.end()); ++icell) {
       const ElementsGeometry& K = *icell;
       ConformTransformation T(K);
 
@@ -514,12 +515,13 @@ public:
   {
     Vector<real_t>& z = dynamic_cast<Vector<real_t>&>(Z);
     z=0;
-    ConformTransformation T0(*(__mesh.begin()));
+    MeshType::const_iterator icell0(__mesh);
+    ConformTransformation T0(*icell0);
     JacobianTransformation J(T0);
     generatesElementaryMatrix(__eSet,J);
 
-    for(MeshType::const_iterator icell=__mesh.begin();
-	icell != __mesh.end(); ++icell) {
+    for(MeshType::const_iterator icell(__mesh);
+	not(icell.end()); ++icell) {
       const ElementsGeometry& K = *icell;
       ConformTransformation T(K);
 
@@ -566,8 +568,8 @@ public:
       const PDESystem& pdeSystem
 	= static_cast<const PDESystem&>(problem());
 
-      for(MeshType::const_iterator icell=__mesh.begin();
-	    icell != __mesh.end(); ++icell) {
+      for(MeshType::const_iterator icell(__mesh);
+	    not(icell.end()); ++icell) {
 	const ElementsGeometry& K = *icell;
 	eVect = 0;
 	ConformTransformation T(K);
@@ -613,8 +615,8 @@ public:
 	  const UserFunction& F = fv.f();
 	  const size_t testFunctionNumber = fv.testFunctionNumber();
 
-	  for(MeshType::const_iterator icell=__mesh.begin();
-		icell != __mesh.end(); ++icell) {
+	  for(MeshType::const_iterator icell(__mesh);
+	      not(icell.end()); ++icell) {
 	    const ElementsGeometry& K = *icell;
 	    eVect = 0;
 	    ConformTransformation T(K);
@@ -654,12 +656,13 @@ public:
 
 	  const size_t testFunctionNumber = fv.testFunctionNumber();
 
-	    ConformTransformation T0(*(__mesh.begin()));
-	    JacobianTransformation J(T0);
+	  MeshType::const_iterator icell0(__mesh);
+	  ConformTransformation T0(*icell0);
+	  JacobianTransformation J(T0);
 
-	    TinyMatrix<FiniteElement::NumberOfDOF,
-	      FiniteElement::NumberOfDOF,
-	      TinyVector<3> > eGradV;
+	  TinyMatrix<FiniteElement::NumberOfDOF,
+	    FiniteElement::NumberOfDOF,
+	    TinyVector<3> > eGradV;
 
 	    // Filling the GradV vector
 	    //! \warning this uses the fact that mesh is *cartesian*
@@ -674,8 +677,8 @@ public:
 	      }
 	    }
 
-	    for(MeshType::const_iterator icell=__mesh.begin();
-		icell != __mesh.end(); ++icell) {
+	    for(MeshType::const_iterator icell(__mesh);
+		not(icell.end()); ++icell) {
 	      const ElementsGeometry& K = *icell;
 
 	      TinyVector<FiniteElement::NumberOfDOF,int> index;
@@ -722,8 +725,8 @@ public:
 	      const Structured3DMesh& M2
 		= dynamic_cast<const Structured3DMesh&>(m2);
 
-	      for(Structured3DMesh::const_iterator icell=M2.begin();
-		  icell != M2.end(); ++icell) {
+	      for(Structured3DMesh::const_iterator icell(M2);
+		  not(icell.end()); ++icell) {
 		const ElementsGeometry& K2 = *icell;
 
 		TinyVector<FiniteElement::NumberOfDOF,int> index;
@@ -808,15 +811,16 @@ public:
 	      gValues[i] = G(__mesh.vertex(i));
 	    }
 
-	    ConformTransformation T0(*(__mesh.begin()));
+	    MeshType::const_iterator icell0(__mesh);
+	    ConformTransformation T0(*icell0);
 	    JacobianTransformation J(T0);
 
 	    ElementaryMatrixType edxUV = 0;
 	    generatesElementaryMatrix(PDEOperator::firstorderop,
 				      J, edxUV, fv.number());
 
-	    for(MeshType::const_iterator icell=__mesh.begin();
-		icell != __mesh.end(); ++icell) {
+	    for(MeshType::const_iterator icell(__mesh);
+		not(icell.end()); ++icell) {
 	      const ElementsGeometry& K = *icell;
 
 	      TinyVector<FiniteElement::NumberOfDOF, int> index;

@@ -58,8 +58,8 @@ public:
 
     std::set<size_t> keptCells;
 
-    for (typename MeshType::const_iterator icell = __originalMesh.begin();
-	 icell != __originalMesh.end(); ++icell) {
+    for (typename MeshType::const_iterator icell(__originalMesh);
+	 not(icell.end()); ++icell) {
       const CellType& cell = *icell;
       if (cell.reference()==referenceNumber) {
 	keptCells.insert(__originalMesh.cellNumber(cell));

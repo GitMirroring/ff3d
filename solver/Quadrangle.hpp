@@ -107,7 +107,7 @@ public:
    * 
    * @return 4
    */
-  const size_t numberOfVertices() const
+  size_t numberOfVertices() const
   {
     return 4;
   }
@@ -117,7 +117,7 @@ public:
    * 
    * @return Cell::quadrangle3d
    */
-  virtual const Cell::Type type() const
+  virtual Cell::Type type() const
   {
     return Cell::quadrangle3d;
   }

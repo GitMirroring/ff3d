@@ -37,9 +37,8 @@ void MeshWriter::__saveElements()
 
   __os << m.numberOfCells() << __cr;
 
-  for (typename MeshType::const_iterator i = m.begin();
-       i != m.end(); ++i) {
-    const CellType& c = *i;
+  for (size_t i = 0; i<m.numberOfCells(); ++i) {
+    const CellType& c = m.cell(i);
 
     for (size_t j=0; j<CellType::NumberOfVertices; ++j) {
       __os << m.vertexNumber(c(j))+1 << ' ';
@@ -76,9 +75,8 @@ void MeshWriter::__proceed()
       const SurfaceMeshOfQuadrangles& quadrangleMesh
 	= M.surfaceMeshOfQuadrangles(i);
 
-      for (SurfaceMeshOfQuadrangles::const_iterator j = quadrangleMesh.begin();
-	   j != quadrangleMesh.end(); ++j) {
-	const Cell& C = *j;
+      for (size_t j=0; j<quadrangleMesh.numberOfCells(); ++j) {
+	const Cell& C = quadrangleMesh.cell(j);
 
 	for (size_t k=0; k<C.numberOfVertices(); ++k) {
 	  __os << M.vertexNumber(C(k))+1 << ' ';

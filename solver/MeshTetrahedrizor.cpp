@@ -78,8 +78,8 @@ __build<Structured3DMesh>()
     const SurfaceMeshOfQuadrangles& sq = M.surfaceMeshOfQuadrangles(i);
     faces[i] = new SurfaceMeshOfTriangles(2 * sq.numberOfCells());
     size_t quadrangleNumber = 0;
-    for (SurfaceMeshOfQuadrangles::const_iterator j=sq.begin();
-	 j != sq.end(); ++j) {
+    for (SurfaceMeshOfQuadrangles::const_iterator j=(sq);
+	 not(j.end()); ++j) {
 
       const Quadrangle& Q = *j;
       Triangle T1(Q(0), Q(1), Q(2), Q.reference());
