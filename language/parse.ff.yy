@@ -96,9 +96,6 @@
 #include <OstreamExpression.hpp>
 #include <OstreamExpressionList.hpp>
 
-  //! The variable list.
-  extern VariableList variableList;
-
   //! The set of instructions.
   extern std::vector<ReferenceCounting<Instruction> > iSet;
 %}
