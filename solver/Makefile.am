@@ -29,6 +29,7 @@ noinst_HEADERS	= \
 	DegreeOfFreedomFDMSet.hpp \
 	DegreeOfFreedomSet.hpp \
 	Dirichlet.hpp \
+	DiscontinuousGalerkinMethod.hpp \
 	Discretization.hpp \
 	DiscretizedOperators.hpp \
 	DivMuGrad.hpp \
