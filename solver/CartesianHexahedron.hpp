@@ -63,13 +63,10 @@ public:
     return NumberOfEdges;
   }
 
-  //! equals two CartesianHexahedrons.
-  const CartesianHexahedron& operator=(const CartesianHexahedron& H)
+  //! sets equal to a given CartesianHexahedrons.
+  inline const CartesianHexahedron& operator=(const CartesianHexahedron& H)
   {
-    for (size_t i=0; i<numberOfVertices(); ++i)
-      __vertices[i] = H.__vertices[i];
-
-    __volume = H.__volume;
+    Cell::operator=(H);
     return *this;
   }
 

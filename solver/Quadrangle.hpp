@@ -129,7 +129,7 @@ public:
    * 
    * @return 
    */
-  const Quadrangle& operator=(const Quadrangle& S)
+  inline const Quadrangle& operator=(const Quadrangle& S)
   {
     Cell::operator=(S);
 

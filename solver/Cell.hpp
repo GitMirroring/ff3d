@@ -175,7 +175,7 @@ public:
    * 
    * @return the modified cell
    */
-  const Cell& operator=(const Cell& C)
+  inline const Cell& operator=(const Cell& C)
   {
     __reference = C.__reference;
     __volume = C.__volume;

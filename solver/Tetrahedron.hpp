@@ -66,13 +66,10 @@ public:
     return NumberOfEdges;
   }
 
-  //! equals two Hexahedrons.
-  const Tetrahedron& operator=(const Tetrahedron& T)
+  //! sets equal to a given tetrahedron
+  inline const Tetrahedron& operator=(const Tetrahedron& T)
   {
-    for (size_t i=0; i<NumberOfVertices; ++i)
-      __vertices[i] = T.__vertices[i];
-
-    __volume = T.__volume;
+    Cell::operator=(T);
     return *this;
   }
 

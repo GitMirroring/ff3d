@@ -120,7 +120,7 @@ public:
    * 
    * @return *this
    */
-  const Triangle& operator = (const Triangle& S)
+  inline const Triangle& operator = (const Triangle& S)
   {
     Cell::operator=(S);
     __3Dcell = S.__3Dcell;
