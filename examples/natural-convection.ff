@@ -20,7 +20,7 @@
 // A real-world test case from Stephane Del Pino's PhD Thesis,
 // paragraph 4.2.4: natural convection.
 
-vector n = (10,10,10);
+vector n = (11,11,11);
 vertex A = (0,0,0);
 vertex B = (1,1,1);
 
