@@ -53,6 +53,7 @@ libfflanguage_a_SOURCES=FFLexer.cpp \
 	Vector3Expression.cpp \
 	parse.ff.cc
 
+EXTRA_DIST= parse.ff.yy  parse.pov.yy 
 nodist_libfflanguage_a_SOURCES=parse.ff.cc
 
 CLEANFILES=parse.ff.cc parse.ff.h parse.pov.cc parse.pov.h
