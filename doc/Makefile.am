@@ -23,5 +23,5 @@
 SUFFIXES	= .cpp .hpp .idl .c .h .f .F .o .moc 
 
 SUBDIRS		= . doc-tests
-EXTRA_DIST	= UserManual.tex example1U.epsf freefem3dDocBody.tex example1V.epsf \
+EXTRA_DIST	= example1U.epsf freefem3dDocBody.tex example1V.epsf \
 		  eclbkbox.sty    freefem3dDoc.tex  scene1.epsf
