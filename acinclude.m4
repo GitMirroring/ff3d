@@ -459,11 +459,10 @@ AC_DEFUN([AC_CHECK_GUI],
   AC_REQUIRE([AC_CHECK_QT])
   AC_MSG_CHECKING([for ff3d's Vtk/Qt graphic interface contruction])
 
-  if test x$FOUND_QT=xtrue && test x$FOUND_VTK=xtrue
+  if test x$FOUND_QT = xtrue && test x$FOUND_VTK = xtrue
   then
     CAN_BUILT_GUI=true
   fi
-
 
   AM_CONDITIONAL(BUILT_GUI,test x$CAN_BUILT_GUI = xtrue -a x$ac_gui != xno)
   if test x$CAN_BUILT_GUI = xtrue
