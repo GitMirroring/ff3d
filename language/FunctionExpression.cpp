@@ -1000,22 +1000,62 @@ void FunctionExpressionRead::execute()
     std::exit(1);
   }
 
-  const Mesh& M = (*(*__mesh).mesh());
+  switch ((*__fileDescriptor).type()) {
+  case FileDescriptor::dataExplorer: {
+    const Mesh& M = (*(*__mesh).mesh());
 
-  const size_t numberOfVertices =  M.numberOfVertices();
+    const size_t numberOfVertices =  M.numberOfVertices();
+    
+    ReferenceCounting<Vector<real_t> > v
+      = new Vector<real_t>(numberOfVertices);
 
-  ReferenceCounting<Vector<real_t> > v
-    = new Vector<real_t>(numberOfVertices);
-
-  for (size_t i=0; i<numberOfVertices; ++i) {
-    fin >> (*v)[i];
+    for (size_t i=0; i<numberOfVertices; ++i) {
+      fin >> (*v)[i];
+    }
+    if (fin.bad()) {
+      fferr(0) << "Cannot read all datas in file '" << filename << "'\n'";
+      std::exit(1);
+    }
+    __femFunction = new FunctionExpressionFEM(__mesh);
+    (*__femFunction).setValue(v);
+    break;
   }
-  if (fin.bad()) {
-    fferr(0) << "Cannot read all datas in file '" << filename << "'\n'";
+  case FileDescriptor::medit: {
+    size_t a, b, c, numberOfVertices;
+    fin >> a >> b >> numberOfVertices >> c;
+    const Mesh& M = (*(*__mesh).mesh());
+
+    if ((a!=3)or(b!=1)or(c!=2)) {
+      fferr(0) << "Unknown file descriptor while readinf file '"
+	       << filename << "'\n'";
+      std::exit(1);
+    }
+
+    if (numberOfVertices != M.numberOfVertices()) {
+      fferr(0) << "Number of vertices does not match mesh while reading '"
+	       << filename << "'\n'";
+      std::exit(1);
+    }
+
+    ReferenceCounting<Vector<real_t> > v
+      = new Vector<real_t>(numberOfVertices);
+
+    for (size_t i=0; i<numberOfVertices; ++i) {
+      fin >> (*v)[i];
+    }
+    if (fin.bad()) {
+      fferr(0) << "Cannot read all datas in file '" << filename << "'\n'";
+      std::exit(1);
+    }
+    __femFunction = new FunctionExpressionFEM(__mesh);
+    (*__femFunction).setValue(v);
+    break;
+  }
+  default: {
+    fferr(0) << "Reading this file type is not implemented '" << filename << "'\n'";
     std::exit(1);
   }
-  __femFunction = new FunctionExpressionFEM(__mesh);
-  (*__femFunction).setValue(v);
+  }
 }
 
 FunctionExpressionRead::
