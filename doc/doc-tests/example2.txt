@@ -3,7 +3,7 @@ vertex a = (-1, 1,-1);
 vertex b = ( 1,-1, 1);
 mesh M = structured(n,a,b);
  
-scene S = pov("empty.pov"); // the pov-ray file for the geometry
+scene S = pov("void.pov"); // the pov-ray file for the geometry
 domain O = domain(S);
 
 solve(u) in O by M
