@@ -290,7 +290,8 @@ const int FFLexer::isVariable(const std::string& word)
 	return SURFMESHID;
       }
       case (MeshExpression::transform):
-      case (MeshExpression::read): {
+      case (MeshExpression::read):
+      case (MeshExpression::simplify): {
 	return MESHID;
       }
       case (MeshExpression::tetrahedrize): {
