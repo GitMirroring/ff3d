@@ -1,4 +1,6 @@
 Bugs fixed in 1.0pre7:
+* closed Bugs (see http://savannah.nongnu.org/bugs/?group=ff3d)
+  #11331: libtool.m4 file is now part of the distribution
 * fixed mesh file checking. Bad vertices numbers could lead to
   segmentation fault when dealing with quadrilaterals, tetrahedra or
   hexahedra meshes
