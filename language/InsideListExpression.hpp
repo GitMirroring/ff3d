@@ -33,7 +33,7 @@
 #include <Expression.hpp>
 #include <InsideExpression.hpp>
 
-class Shape;
+class Object;
 class Scene;
 
 class InsideListExpression
@@ -57,7 +57,7 @@ public:
    * 
    * @return a shape.
    */  
-  virtual ReferenceCounting<Shape> shape(const Scene& S) = 0;
+  virtual ReferenceCounting<Object> objects(const Scene& S) = 0;
 
   /** 
    * node constructor
@@ -120,7 +120,7 @@ private:
 
 public:
 
-  ReferenceCounting<Shape> shape(const Scene& S);
+  ReferenceCounting<Object> objects(const Scene& S);
 
   /** 
    * Overloading of Expression::execute()
@@ -195,7 +195,7 @@ private:
   }
 
 public:
-  ReferenceCounting<Shape> shape(const Scene& S);
+  ReferenceCounting<Object> objects(const Scene& S);
 
   /** 
    * Overloading of Expression::execute()
@@ -270,7 +270,7 @@ private:
 
 public:
 
-  ReferenceCounting<Shape> shape(const Scene& S);
+  ReferenceCounting<Object> objects(const Scene& S);
 
   /** 
    * Overloading of Expression::execute()
@@ -338,7 +338,7 @@ private:
   }
 
 public:
-  ReferenceCounting<Shape> shape(const Scene& S);
+  ReferenceCounting<Object> objects(const Scene& S);
 
   /** 
    * Overloading of Expression::execute()

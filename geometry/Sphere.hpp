@@ -55,14 +55,6 @@ public:
   //! Copies the Sphere \a S.
   const Sphere& operator = (const Sphere& S);
 
-  /*!
-    Computes the vector \f$ \overrightarrow{WV} \f$ where \em W the closest
-    point of the surface of the Cube to a given \a \em V and which norm is
-    1. If W is not on an edge or a corner WV is the external normal to the
-    Sphere.
-  */
-  inline const TinyVector<3> normal(const Vertex& V) const;
-
   //! Default constructor.
   Sphere();
 
@@ -83,19 +75,6 @@ public:
 inline const bool Sphere::inShape(const TinyVector<3>& p) const
 {
   return (__center.distance2(p) <= __radius2);
-}
-
-/*!
-  Computes the vector \f$ \overrightarrow{WV} \f$ where \em W the closest
-  point of the surface of the Cube to a given \a \em V and which norm is
-  1. If W is not on an edge or a corner WV is the external normal to the
-  Sphere.
-*/
-inline const TinyVector<3> Sphere::normal(const Vertex& V) const
-{
-  TinyVector<3> N = __center - V;
-  N /= __center.distance(V);
-  return N;
 }
 
 #endif // SPHERE_HPP

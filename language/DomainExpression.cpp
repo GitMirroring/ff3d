@@ -74,7 +74,7 @@ void DomainExpressionSet::execute()
 
   if(__definition != 0) {
     (*__definition).execute();
-    (*__domain).setShape((*__definition).shape(S));
+    (*__domain).setObjects((*__definition).objects(S));
     ffout(2) << '\n' << *__definition << '\n';
   }
   ffout(2) << "done\n";

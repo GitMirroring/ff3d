@@ -27,8 +27,10 @@
 std::ostream& Intersection::put(std::ostream& s) const
 {
   s << "intersection {\n";
-  for (size_t i = 0; i<__shape.size(); i++)
-    s << (*__shape[i]);
+  for (Intersection::const_iterator i = __objects.begin();
+       i != __objects.end(); ++i) {
+    s << (*(*i));
+  }
   for (size_t i=0; i<nbTransform(); i++)
     s << (*__trans[i]).povWrite() << '\n';
   s << "}\n";
@@ -42,17 +44,10 @@ Intersection::Intersection()
   ;
 }
 
-//! Constructs and Intersection using an Object \a O.
-Intersection::Intersection(const Object& O)
-  : Shape(intersection)
-{
-  __shape.push_back(O.shape());
-}
-
 //! Copy constructor.
 Intersection::Intersection(const Intersection& U)
   : Shape(U),
-    __shape(U.__shape)
+    __objects(U.__objects)
 {
   ;
 }

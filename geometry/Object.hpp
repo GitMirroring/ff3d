@@ -42,6 +42,13 @@ private:
   TinyVector<3> __reference;
 
 public:
+  //! Outputs the Shape \a S to the stream \a os.
+  friend std::ostream& operator << (std::ostream& os,
+				    const Object& o)
+  {
+    os << (*o.__shape) << '\n';
+    return os;
+  }
 
   /// Read-only access function to the reference \a ref.
   const TinyVector<3>& reference() const
@@ -74,14 +81,6 @@ public:
     return (*__shape).inside(P);
   }
 
-
-  /** Returns the unary normal to the Ojects's Shape passing by \a V.
-   * \todo REMOVE THIS FUNCTION !
-   */
-  inline const TinyVector<3> normal(const Vertex& V) const
-  {
-    return (*__shape).normal(V);
-  }
 
   /// Constructs an Object using the Shape \a S and the reference \a ref.
   Object(ReferenceCounting<Shape> s, const TinyVector<3>& ref)

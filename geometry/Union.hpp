@@ -25,6 +25,7 @@
 #define UNION_HPP
 
 #include <Object.hpp>
+#include <list>
 
 /*!
   \class Union
@@ -37,8 +38,15 @@ class Union
   : public Shape
 {
 private:
+  typedef std::list<ReferenceCounting<Object> > ObjectList;
+
+public:
+  typedef std::list<ReferenceCounting<Object> >::iterator iterator;
+  typedef std::list<ReferenceCounting<Object> >::const_iterator const_iterator;
+
+private:
   //! The list of Shapes contained in the union.
-  std::vector<ReferenceCounting<Shape> > __shape;
+  ObjectList __objects;
 
   //! Returns \p true if the point \a p is inside the Union.
   inline const bool inShape (const TinyVector<3>& p) const;
@@ -46,46 +54,37 @@ private:
   //! Prints the Union informations using the stream \a s.
   std::ostream& put(std::ostream& s) const;
 
-  /*!
-    Compute the distance to the face of the Union.
-    \warning Not implemented.
-  */
-  inline const TinyVector<3> _distance(const Vertex& V) const
-  {
-    fferr(2) << '\n' << __FILE__ << ':' << __LINE__
-	     << ':' << "Not implemented\n";
-    std::exit(1);
-
-    return V;
-  };
-
 public:
 
-  /*!
-    Computes the vector \f$ \overrightarrow{WV} \f$ where \em W the closest
-    point of the surface of the Union to a given \a \em V and which norm is
-    1. If W is not on an edge or a corner WV is the external normal to the
-    Union.
-  */
-  inline const TinyVector<3> normal(const Vertex& V) const;
+  const const_iterator begin() const
+  {
+    return __objects.begin();
+  }
+
+  iterator begin()
+  {
+    return __objects.begin();
+  }
+
+
+  const const_iterator end() const
+  {
+    return __objects.end();
+  }
+
+  iterator end()
+  {
+    return __objects.end();
+  }
 
   //! Adds the Object \a O inside the Union.
-  inline void AddObject(const Object& O);
-
-  //! Adds the Shape \a S inside the Union.
-  inline void AddObject(ReferenceCounting<Shape> S);
-
-  //! Returns the Number of Objects contained in the Union.
-  inline const size_t NbObjects() const
+  inline void push_back(ReferenceCounting<Object> O)
   {
-    return __shape.size();
+    __objects.push_back(O);
   }
 
   //! Default constructor.
   Union();
-
-  //! Constructs and Union using an Object \a O.
-  Union(const Object& O);
 
   //! Copy constructor.
   Union(const Union& U);
@@ -98,44 +97,18 @@ public:
 
 };
 
-//! Adds the Object \a O inside the Union.
-void Union::AddObject(const Object& O)
-{
-  __shape.push_back(O.shape());
-}
-
-//! Adds the Shape \a S inside the Union.
-void Union::AddObject(ReferenceCounting<Shape> S)
-{
-  __shape.push_back(S);
-}
-
 //! Returns \p true if the point \a p is inside the Union.
 inline const bool Union::inShape (const TinyVector<3>& p) const
 {
-  for (size_t i=0; i<NbObjects(); i++) {
-    if(((*__shape[i]).inside(p))) {
+  for (Union::const_iterator i=__objects.begin();
+       i != __objects.end(); ++i) {
+    if((*(*i)).inside(p)) {
       return true;
     }
   }
 
   return false;
 }
-
-/*!  Computes the vector \f$ \overrightarrow{WV} \f$ where \em W the closest
-  point of the surface of the Union to a given \a \em V and which norm is
-  1. If W is not on an edge or a corner WV is the external normal to the
-  Union.
-  \warning not implemented.
-*/
-inline const TinyVector<3> Union::normal(const Vertex& V) const
-{
-  fferr(2) << __FILE__ << ':' << __LINE__
-	   << ':' << "Not implemented\n";
-  std::exit(1);
-  return V;
-}
-
 
 #endif // UNION_HPP
 

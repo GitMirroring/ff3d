@@ -27,10 +27,13 @@
 std::ostream& Union::put(std::ostream& s) const
 {
   s << "union {\n";
-  for (size_t i = 0; i<__shape.size(); i++)
-    s << *__shape[i];
-  for (size_t i=0; i<nbTransform(); i++)
+  for (Union::const_iterator i = begin();
+       i != end(); ++i) {
+    s << (*(*i));
+  }
+  for (size_t i=0; i<nbTransform(); i++) {
     s << (*__trans[i]).povWrite() << '\n';
+  }
   s << "}\n";
   return s;
 }
@@ -42,17 +45,10 @@ Union::Union()
   ;
 }
 
-//! Constructs and Union using an Object \a O.
-Union::Union(const Object& O)
-  : Shape(union_)
-{
-  __shape.push_back(O.shape());
-}
-
 //! Copy constructor.
 Union::Union(const Union& U)
   : Shape(U),
-    __shape(U.__shape)
+    __objects(U.__objects)
 {
   ;
 }

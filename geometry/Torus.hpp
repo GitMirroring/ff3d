@@ -43,18 +43,6 @@ private:
     }
   }
 
-  /*!
-    Compute the distance to the face of the torus.x
-  */
-  inline const TinyVector<3> _distance(const TinyVector<3>& V) const
-  {
-    fferr(0) << __FILE__ << ':' << __LINE__
-	     << ": not implemented\n";
-    std::exit(1);
-    return V;
-  }
-
-
   //! Prints the Torus informations using the stream \a s.
   std::ostream& put(std::ostream& os) const
   {
@@ -70,20 +58,6 @@ public:
     __radius1 = T.__radius1;
     __radius2 = T.__radius2;
     return *this;
-  }
-
-  /*!
-    Computes the vector \f$ \overrightarrow{WV} \f$ where \em W the closest
-    point of the surface of the Torus to a given \a \em V and which norm is
-    1. If W is not on an edge or a corner WV is the external normal to the
-    Cube.
-  */
-  inline const TinyVector<3> normal(const Vertex& V) const
-  {
-    fferr(0) << __FILE__ << ':' << __LINE__
-	     << ": not implemented\n";
-    std::exit(1);
-    return V;
   }
 
   //! Builds a Cube based on vertices \a a and \a b

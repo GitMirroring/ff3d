@@ -77,17 +77,6 @@ protected:
   */
   virtual std::ostream& put(std::ostream& s) const = 0;
 
-  /*! Returns the distance to the Surface of the object from point \a p.
-    \warning this is not pure virtual since its might be removed.
-   */
-  virtual inline const TinyVector<3> _distance(const TinyVector<3>& p) const
-  {
-    fferr(2) << '\n' << __FILE__ << ':' << __LINE__
-	     << ':' << "Not implemented\n";
-    std::exit(1);
-    return p;
-  }
-
 public:
   //! Returns \p true if the Vertex \a v is inside the Shape.
   const inline bool inside(const Vertex& v) const
@@ -129,25 +118,6 @@ public:
 
   //! Builds the transformations vector using informations stored in \a trans.
   void parseTransform(const parsetrans& trans);
-
-  /*! Computes the distance from the point \a P to the surface of the Shape.
-    \todo Use cont TinyVector<3>& instead of const Vertex& ...
-   */
-  inline const real_t distance(const Vertex& P) const
-  {
-    TinyVector<3> w = P.Vector3();
-
-    for (size_t i=0; i<nbTransform(); i++)
-      w = (*__trans[i]).inverse(w);
- 
-    return Norm(_distance(w));
-  }
-
-  /*! Computes the normal vector to the surface of the Shape passing by the
-    point \a P.
-    \todo Use cont TinyVector<3>& instead of const Vertex& ...
-   */
-  virtual inline const TinyVector<3> normal(const Vertex& V) const = 0;
 
   //! Constructs a Shape for a given type \a T.
   Shape(const ShapeType& T)

@@ -22,6 +22,9 @@
 #define INTERSECTION_HPP
 
 #include <Object.hpp>
+#include <ReferenceCounting.hpp>
+
+#include <list>
 
 /*!  \class Intersection
 
@@ -30,11 +33,19 @@
   \author Stéphane Del Pino.
 */
 
-class Intersection : public Shape
+class Intersection
+  : public Shape
 {
 private:
-  //! The list of Objects contained in the intersection.
-  std::vector<ReferenceCounting<Shape> > __shape;
+  typedef std::list<ReferenceCounting<Object> > ObjectList;
+
+public:
+  typedef std::list<ReferenceCounting<Object> >::iterator iterator;
+  typedef std::list<ReferenceCounting<Object> >::const_iterator const_iterator;
+
+private:
+  //! The list of Shapes contained in the intersection.
+  ObjectList __objects;
 
   //! Returns \p true if the point \a p is inside the Intersection.
   inline const bool inShape (const TinyVector<3>& p) const;
@@ -42,45 +53,37 @@ private:
   //! Prints the Intersection informations using the stream \a s.
   std::ostream& put(std::ostream& s) const;
 
-  /*!
-    Compute the distance to the face of the Intersection.
-    \warning Not implemented.
-  */
-  inline const TinyVector<3> _distance(const Vertex& V) const
-  {
-    fferr(2) << '\n' << __FILE__ << ':' << __LINE__
-	     << ':' << "Not implemented\n";
-    std::exit(1);
-    return V;
-  };
-
 public:
 
-  /*!
-    Computes the vector \f$ \overrightarrow{WV} \f$ where \em W the closest
-    point of the surface of the Intersection to a given \a \em V and which norm is
-    1. If W is not on an edge or a corner WV is the external normal to the
-    Intersection.
-  */
-  inline const TinyVector<3> normal(const Vertex& V) const;
-
-  //! Adds the Object \a O inside the Intersection.
-  inline void AddObject(const Object& O);
-
-  //! Adds the Shape \a S inside the Intersection.
-  inline void AddObject(ReferenceCounting<Shape> S);
-
-  //! Returns the Number of Objects contained in the Intersection.
-  inline const size_t NbObjects() const
+  const const_iterator begin() const
   {
-    return __shape.size();
+    return __objects.begin();
+  }
+
+  iterator begin()
+  {
+    return __objects.begin();
+  }
+
+
+  const const_iterator end() const
+  {
+    return __objects.end();
+  }
+
+  iterator end()
+  {
+    return __objects.end();
+  }
+
+  //! Adds the Object \a O inside the Union.
+  inline void push_back(ReferenceCounting<Object> O)
+  {
+    __objects.push_back(O);
   }
 
   //! Default constructor.
   Intersection();
-
-  //! Constructs and Intersection using an Object \a O.
-  Intersection(const Object& O);
 
   //! Copy constructor.
   Intersection(const Intersection& U);
@@ -93,43 +96,17 @@ public:
 
 };
 
-//! Adds the Object \a O inside the Intersection.
-void Intersection::AddObject(const Object& O)
-{
-  __shape.push_back(O.shape());
-}
-
-//! Adds the Shape \a S inside the Intersection.
-void Intersection::AddObject(ReferenceCounting<Shape> s)
-{
-  __shape.push_back(s);
-}
-
 //! Returns \p true if the point \a p is inside the Intersection.
 inline const bool Intersection::inShape (const TinyVector<3>& p) const
 {
-  for (size_t i=0; i<NbObjects(); i++) {
-    if (!((*__shape[i]).inside(p)))
+  for (Intersection::const_iterator i = __objects.begin();
+       i != __objects.end(); ++i) {
+    if (!(*(*i)).inside(p))
       return false;
   }
 
   return true;
 }
-
-/*!  Computes the vector \f$ \overrightarrow{WV} \f$ where \em W the closest
-  point of the surface of the Intersection to a given \a \em V and which norm is
-  1. If W is not on an edge or a corner WV is the external normal to the
-  Intersection.
-  \warning not implemented.
-*/
-inline const TinyVector<3> Intersection::normal(const Vertex& V) const
-{
-  fferr(2) << __FILE__ << ':' << __LINE__
-	   << ':' << "Not implemented\n";
-  std::exit(1);
-  return V;
-}
-
 
 #endif // INTERSECTION_HPP
 

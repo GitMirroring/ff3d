@@ -23,10 +23,8 @@
 
 class Scene;
 
-#include <vector>
-
 #include <ReferenceCounting.hpp>
-#include <Shape.hpp>
+#include <Object.hpp>
 #include <TinyVector.hpp>
 
 /**
@@ -36,7 +34,7 @@ class Scene;
  * 
  * @brief This class describes a domain of \f$ R^3\f$ which is the
  * defined by the union of the interior and the exterior of sets of
- * Shapes.
+ * Objects.
  * 
  */
 
@@ -49,13 +47,13 @@ private:
    */
   bool __isR3;
 
-  ReferenceCounting<Shape> __shape; /**< The shape of the domain */
+  ReferenceCounting<Object> __objects; /**< The shape of the domain */
 
   const Scene& __scene;
 
   const bool __inShape(const TinyVector<3>& X) const
   {
-    return (*__shape).inside(X);
+    return (*__objects).inside(X);
   }
 
 public:
@@ -65,7 +63,7 @@ public:
   friend std::ostream& operator<<(std::ostream& os,
 				  const Domain& D)
   {
-    os << *D.__shape;
+    os << *D.__objects;
     return os;
   }
 
@@ -93,14 +91,30 @@ public:
   }
 
   /** 
+   * Returns the shape if defined...
+   * 
+   * @return *__objects
+   */
+  const Object& object() const
+  {
+    if (__objects == 0) {
+      fferr(0) << __FILE__ << ':' << __LINE__
+	       << ": Trying to access Object in case of R^3 domain\n";
+      std::exit(1);
+    }
+
+    return (*__objects);
+  }
+
+  /** 
    * Sets the shape of the domain
    * 
-   * @param shape 
+   * @param objects 
    */
-  void setShape(ReferenceCounting<Shape> shape)
+  void setObjects(ReferenceCounting<Object> objects)
   {
     __isR3 = false;
-    __shape = shape;
+    __objects = objects;
   }
 
   /** 
@@ -110,11 +124,11 @@ public:
    */
   Domain(const Scene& S)
     : __isR3(true),
+      __objects(0),
       __scene(S)
   {
     ;
   }
-
 
   /** 
    * Copy constructor
@@ -123,6 +137,7 @@ public:
    */
   Domain(const Domain& D)
     : __isR3(D.__isR3),
+      __objects(D.__objects),
       __scene(D.__scene)
   {
     ;

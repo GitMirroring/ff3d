@@ -36,7 +36,7 @@ class Not
 {
 private:
   //! The Shape on which the \p not is applied.
-  ReferenceCounting<Shape> __shape;
+  ReferenceCounting<Object> __object;
 
   //! Returns \p true is the point \a p is \b not in the Object \a o.
   inline const bool inShape (const TinyVector<3>& p) const;
@@ -44,32 +44,11 @@ private:
   //! Prints the Union informations using the stream \a s.
   std::ostream& put(std::ostream& s) const;
 
-  /*!
-    Compute the distance to the face of the Not.
-    \warning Not implemented.
-  */
-  inline const TinyVector<3> _distance(const Vertex& V) const
-  {
-    fferr(2) << '\n' << __FILE__ << ':' << __LINE__
-	     << ':' << "Not implemented\n";
-    std::exit(1);
-    return TinyVector<3>(0);
-  };
-
 public:
-
-  /*!
-    Computes the vector \f$ \overrightarrow{WV} \f$ where \em W the closest
-    point of the surface of the Not to a given \a \em V and which norm is
-    1. If W is not on an edge or a corner WV is the external normal to the
-    Not.
-  */
-  inline const TinyVector<3> normal(const Vertex& V) const;
-
   //! Constructs the Not for a given Object \a o.
-  Not(ReferenceCounting<Shape> s)
+  Not(ReferenceCounting<Object> s)
     : Shape(not_),
-      __shape(s)
+      __object(s)
   {
     ;
   }
@@ -77,7 +56,7 @@ public:
   //! Copy constructor.
   Not(const Not& N)
     : Shape(N),
-      __shape(N.__shape)
+      __object(N.__object)
   {
     ;
   }
@@ -95,20 +74,8 @@ public:
 */
 inline const bool Not::inShape (const TinyVector<3>& p) const
 {
-  return (! (*__shape).inside(p));
+  return (! (*__object).inside(p));
 }
-
-/*!
-  Computes the vector \f$ \overrightarrow{WV} \f$ where \em W the closest
-  point of the surface of the Not to a given \a \em V and which norm is
-  1. If W is not on an edge or a corner WV is the external normal to the
-  Not.
-*/
-inline const TinyVector<3> Not::normal(const Vertex& V) const
-{
-  return (- (*__shape).normal(V));
-}
-
 
 #endif // _NOT_HPP_
 

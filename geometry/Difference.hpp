@@ -45,27 +45,7 @@ private:
   //! Prints the Difference informations using the stream \a s.
   std::ostream& put(std::ostream& s) const;
 
-  /*!
-    Compute the distance to the face of the Difference.
-    \warning Not implemented.
-  */
-  inline const TinyVector<3> _distance(const Vertex& V) const
-  {
-    fferr(2) << '\n' << __FILE__ << ':' << __LINE__
-	     << ':' << "Not implemented\n";
-    std::exit(1);
-    return V;
-  };
-
 public:
-
-  /*!
-    Computes the vector \f$ \overrightarrow{WV} \f$ where \em W the closest
-    point of the surface of the Difference to a given \a \em V and which norm is
-    1. If W is not on an edge or a corner WV is the external normal to the
-    Difference.
-  */
-  inline const TinyVector<3> normal(const Vertex& V) const;
 
   //! Adds the shape \a O inside the Difference.
   inline void AddObject(const Object& O);
@@ -123,21 +103,6 @@ inline const bool Difference::inShape (const TinyVector<3>& p) const
 
   return inside;
 }
-
-/*!  Computes the vector \f$ \overrightarrow{WV} \f$ where \em W the closest
-  point of the surface of the Difference to a given \a \em V and which norm is
-  1. If W is not on an edge or a corner WV is the external normal to the
-  Difference.
-  \warning not implemented.
-*/
-inline const TinyVector<3> Difference::normal(const Vertex& V) const
-{
-  fferr(2) << __FILE__ << ':' << __LINE__
-	    << ':' << "Not implemented\n";
-  std::exit(1);
-  return V;
-}
-
 
 #endif // DIFFERENCE_HPP
 

@@ -51,12 +51,6 @@ private:
   //! returns true if the point \a p is inside the shape.
   inline const bool inShape(const TinyVector<3>& p) const;
 
-  /*!
-    Compute the distance to the face of the plane.
-    \warning Should verify that it works for poinst inside the Plane.
-  */
-  inline const TinyVector<3> _distance(const TinyVector<3>& V) const;
-
   //! Prints the Plane informations using the stream \a s.
   std::ostream& put(std::ostream& s) const;
 
@@ -64,14 +58,6 @@ public:
 
   //! Copies the Plane \a C.
   const Plane& operator = (const Plane& C);
-
-  /*!
-    Computes the vector \f$ \overrightarrow{WV} \f$ where \em W the closest
-    point of the surface of the Plane to a given \a \em V and which norm is
-    1. If W is not on an edge or a corner WV is the external normal to the
-    Plane.
-  */
-  inline const TinyVector<3> normal(const Vertex& V) const;
 
   //! Builds a Plane based on vertices \a a and \a b
   Plane(const Vertex& normal, const real_t distance);
@@ -97,31 +83,6 @@ inline const bool Plane::inShape(const TinyVector<3>& p) const
     return true;
   else
     return false;
-}
-
-/*!
-  Computes the vector \f$ \overrightarrow{WV} \f$ where \em W the closest
-  point of the surface of the Plane to a given \a \em V and which norm is
-  1. If W is not on an edge or a corner WV is the external normal to the
-  Plane.
-*/
-inline const TinyVector<3> Plane::normal(const Vertex& W) const
-{
-  fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-  std::exit(1);
-  return W;
-}
-
-
-/*!
-  Compute the distance to the face of the plane.
-  \warning Should verify that it works for poinst inside the Plane.
-*/
-inline const TinyVector<3> Plane::_distance(const TinyVector<3>& W) const
-{
-  fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-  std::exit(1);
-  return W;
 }
 
 #endif // PLANE_HPP

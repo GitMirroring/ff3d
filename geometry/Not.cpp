@@ -24,7 +24,7 @@
 std::ostream& Not::put(std::ostream& s) const
 {
   s << "not {\n";
-  s << __shape;
+  s << (*__object);
   for (size_t i=0; i<nbTransform(); i++)
     s << (*__trans[i]).povWrite() << '\n';
   s << "}\n";

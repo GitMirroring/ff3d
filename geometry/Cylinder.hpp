@@ -69,14 +69,6 @@ public:
   //! Copies a Cylinder.
   const Cylinder& operator = (const Cylinder&);
 
-  /*!
-    Computes the vector \f$ \overrightarrow{WV} \f$ where \em W the closest
-    point of the surface of the Cube to a given \a \em V and which norm is
-    1. If W is not on an edge or a corner WV is the external normal to the
-    Cylinder.
-  */
-  inline const TinyVector<3> normal(const Vertex& V) const;
-
   /*! Constructs the Cylinder whose axis is defined \a a and \a b, and of
     radius r
    */
@@ -94,21 +86,6 @@ public:
     ;
   }
 };
-
-/*!
-  Computes the vector \f$ \overrightarrow{WV} \f$ where \em W the closest
-  point of the surface of the Cube to a given \a \em V and which norm is
-  1. If W is not on an edge or a corner WV is the external normal to the
-  Cylinder.
-*/
-inline const TinyVector<3> Cylinder::normal(const Vertex& V) const
-{
-  fferr(2) << __FILE__ << ':' << __LINE__
-	   << ':' << "Not implemented\n";
-  std::exit(1);
-  return V;
-}
-
 
 //! Returns true if the point \a p is inside the Cylinder.
 inline const bool Cylinder::inShape(const TinyVector<3>& v) const

@@ -50,12 +50,6 @@ private:
   //! returns true if the point \a p is inside the shape.
   inline const bool inShape(const TinyVector<3>& p) const;
 
-  /*!
-    Compute the distance to the face of the cone.
-    \warning Should verify that it works for poinst inside the Cone.
-  */
-  inline const TinyVector<3> _distance(const TinyVector<3>& V) const;
-
   //! Prints the Cone informations using the stream \a s.
   std::ostream& put(std::ostream& s) const;
 
@@ -63,14 +57,6 @@ public:
 
   //! Copies the Cone \a C.
   const Cone& operator = (const Cone& C);
-
-  /*!
-    Computes the vector \f$ \overrightarrow{WV} \f$ where \em W the closest
-    point of the surface of the Cone to a given \a \em V and which norm is
-    1. If W is not on an edge or a corner WV is the external normal to the
-    Cone.
-  */
-  inline const TinyVector<3> normal(const Vertex& V) const;
 
   //! Builds a Cone based on vertices \a a and \a b
   Cone(const Vertex& a, const Vertex& b, const real_t r1, real_t r2);
@@ -106,31 +92,6 @@ inline const bool Cone::inShape(const TinyVector<3>& p) const
     return true;
   else
     return false;
-}
-
-/*!
-  Computes the vector \f$ \overrightarrow{WV} \f$ where \em W the closest
-  point of the surface of the Cone to a given \a \em V and which norm is
-  1. If W is not on an edge or a corner WV is the external normal to the
-  Cone.
-*/
-inline const TinyVector<3> Cone::normal(const Vertex& W) const
-{
-  fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-  std::exit(1);
-  return W;
-}
-
-
-/*!
-  Compute the distance to the face of the cone.
-  \warning Should verify that it works for poinst inside the Cone.
-*/
-inline const TinyVector<3> Cone::_distance(const TinyVector<3>& W) const
-{
-  fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-  std::exit(1);
-  return W;
 }
 
 #endif // CONE_HPP

@@ -25,33 +25,33 @@
 #include <Intersection.hpp>
 #include <Not.hpp>
 
-ReferenceCounting<Shape> InsideListExpressionAnd::shape(const Scene& S)
+ReferenceCounting<Object> InsideListExpressionAnd::objects(const Scene& S)
 {
   Intersection* intersection = new Intersection();
 
-  (*intersection).AddObject((*__node1).shape(S));
-  (*intersection).AddObject((*__node2).shape(S));
+  (*intersection).push_back((*__node1).objects(S));
+  (*intersection).push_back((*__node2).objects(S));
 
-  return intersection;
+  return new Object(intersection, TinyVector<3>( 0 ));
 }
 
-ReferenceCounting<Shape> InsideListExpressionOr::shape(const Scene& S)
+ReferenceCounting<Object> InsideListExpressionOr::objects(const Scene& S)
 {
   Union* merge = new Union();
 
-  (*merge).AddObject((*__node1).shape(S));
-  (*merge).AddObject((*__node2).shape(S));
+  (*merge).push_back((*__node1).objects(S));
+  (*merge).push_back((*__node2).objects(S));
 
-  return merge;
+  return new Object(merge, TinyVector<3>( 0 ));
 }
 
 
-ReferenceCounting<Shape> InsideListExpressionNot::shape(const Scene& S)
+ReferenceCounting<Object> InsideListExpressionNot::objects(const Scene& S)
 {
-  return new Not((*__node).shape(S));
+  return new Object(new Not((*__node).objects(S)), TinyVector<3>( 0 ));
 }
 
-ReferenceCounting<Shape> InsideListExpressionLeaf::shape(const Scene& S)
+ReferenceCounting<Object> InsideListExpressionLeaf::objects(const Scene& S)
 {
   Union* merge = new Union();
 
@@ -59,19 +59,19 @@ ReferenceCounting<Shape> InsideListExpressionLeaf::shape(const Scene& S)
 
   for (size_t i = 0; i<S.nbObjects(); ++i) {
     if (S.object(i).reference() == reference) {
-      (*merge).AddObject(S.object(i));
+      (*merge).push_back(new Object(S.object(i)));
     }
   }
 
-  if ((*merge).NbObjects() == 0) {
+  if ((*merge).begin() == (*merge).end()) {
     fferr(0) << "\nNo object has reference " << reference << " in scene\n";
     std::exit(1);
   }
 
   if ((*__leaf).inside()) {
-    return merge;
+    return new Object(merge, reference);
   } else {
-    return new Not(merge);
+    return new Object(new Not(new Object(merge, TinyVector<3>( 0 ))), reference);
   }
 }
 
