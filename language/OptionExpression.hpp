@@ -27,7 +27,7 @@ class OptionExpression
   : public Expression
 {
 private:
-  std::ostream& put(std::ostream& os)
+  std::ostream& put(std::ostream& os) const
   {
     os << *__name << '(' << *__options << ')';
     return os;

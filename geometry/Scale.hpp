@@ -43,10 +43,10 @@ private:
 
 public:
   //! Applies the scale to a vector \a v.
-  TinyVector<3>& operator()(TinyVector<3>& v);
+  TinyVector<3>& operator()(TinyVector<3>& v) const;
 
   //! Applies the inverse scale to a vector \a v.
-  TinyVector<3>& inverse(TinyVector<3>& V);
+  TinyVector<3>& inverse(TinyVector<3>& V) const;
 
   //! Prints scale informations to a std::string.
   std::string povWrite() const;

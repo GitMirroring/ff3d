@@ -66,7 +66,7 @@ BoundaryConditionExpression::~BoundaryConditionExpression()
 
 
 
-std::ostream& BoundaryConditionExpressionDirichlet::put(std::ostream& os)
+std::ostream& BoundaryConditionExpressionDirichlet::put(std::ostream& os) const
 {
   os << "\t\t" << (*__unknown).name() << " = " << (*__g)
      << " on " << (*__boundary) << '\n';
@@ -118,7 +118,7 @@ BoundaryConditionExpressionDirichlet::
 }
 
 
-std::ostream& BoundaryConditionExpressionNeumann::put(std::ostream& os)
+std::ostream& BoundaryConditionExpressionNeumann::put(std::ostream& os) const
 {
   os << "\t\tdnu(" << (*__unknown).name() << ") = "<< (*__g)
      << " on " << (*__boundary) << '\n';
@@ -168,7 +168,7 @@ BoundaryConditionExpressionNeumann::
   ;
 }
 
-std::ostream& BoundaryConditionExpressionFourrier::put(std::ostream& os)
+std::ostream& BoundaryConditionExpressionFourrier::put(std::ostream& os) const
 {
   os << "\t\t" << (*__alpha) << '*' << (*__unknown).name()
      <<" + dnu(" << (*__unknown).name() << ") = " << (*__g)

@@ -81,7 +81,7 @@ class SubOptionExpressionString
 private:
   ReferenceCounting<StringExpression> __value;
 
-  std::ostream& put(std::ostream& os)
+  std::ostream& put(std::ostream& os) const
   {
     os << *__name << "::" << *__value;
     return os;
@@ -112,7 +112,7 @@ class SubOptionExpressionReal
 private:
   ReferenceCounting<RealExpression> __value;
 
-  std::ostream& put(std::ostream& os)
+  std::ostream& put(std::ostream& os) const
   {
     os << *__name << "::" << *__value;
     return os;

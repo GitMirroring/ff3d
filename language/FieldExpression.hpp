@@ -43,7 +43,7 @@ private:
   ReferenceCounting<FunctionExpression> __f2; /**< Second component of the field */
   ReferenceCounting<FunctionExpression> __f3; /**< Third  component of the field */
 
-  std::ostream& put(std::ostream& os);
+  std::ostream& put(std::ostream& os) const;
 
 public:
   FunctionExpression& f1()

@@ -130,7 +130,7 @@ class PDEScalarOperatorExpressionDivMuGrad
 private:
   ReferenceCounting<FunctionExpression> __mu;
 
-  std::ostream& put(std::ostream& os)
+  std::ostream& put(std::ostream& os) const
   {
     os << "div(" << (*__mu) << "*grad(" << (*__unknown).name() << "))";
     return os;
@@ -167,7 +167,7 @@ class PDEScalarOperatorExpressionOrderZero
 private:
   ReferenceCounting<FunctionExpression> __alpha;
 
-  std::ostream& put(std::ostream& os)
+  std::ostream& put(std::ostream& os) const
   {
     os << (*__alpha) << '*' << (*__unknown).name();
     return os;
@@ -204,7 +204,7 @@ class PDEScalarOperatorExpressionOrderOne
 protected:
   ReferenceCounting<FunctionExpression> __nu[3];
 
-  std::ostream& put(std::ostream& os)
+  std::ostream& put(std::ostream& os) const
   {
     const char d[3] = { 'x', 'y', 'z'};
     bool plus = false;
@@ -294,10 +294,10 @@ private:
   FirstOrderSum __diff;
 
 protected:
-  std::ostream& put(std::ostream& os)
+  std::ostream& put(std::ostream& os) const
   {
     bool plus = false;
-    for (FirstOrderSum::iterator i = __sum.begin();
+    for (FirstOrderSum::const_iterator i = __sum.begin();
 	 i != __sum.end(); ++i) {
       if (plus)
 	os << '+';
@@ -305,7 +305,7 @@ protected:
       plus = true;
     }
 
-    for (FirstOrderSum::iterator i = __diff.begin();
+    for (FirstOrderSum::const_iterator i = __diff.begin();
 	 i != __diff.end(); ++i) {
       os << '-' << (*(*i).second);
     }
@@ -397,10 +397,10 @@ private:
 			ReferenceCounting<PDEVectorialOperatorExpressionOrderOne> > FirstOperatorList;
   FirstOperatorList __firstOrderOp;
 
-  std::ostream& put(std::ostream& os)
+  std::ostream& put(std::ostream& os) const
   {
     const char x[3] = {'x', 'y', 'z'};
-    for (FirstOperatorList::iterator i = __firstOrderOp.begin();
+    for (FirstOperatorList::const_iterator i = __firstOrderOp.begin();
 	 i != __firstOrderOp.end(); ++i) {
       os << 'd' << x[(*i).first] << '(' << (*(*i).second) << ')';
     }

@@ -106,22 +106,22 @@ ElementaryMatrixSet(const Problem& problem)
       }
       case VariationalBilinearOperator::alphaDxUDxV: {
 	__secondOrderOperator = true;
-	VariationalAlphaDxUDxVOperator& I
-	  = dynamic_cast<VariationalAlphaDxUDxVOperator&>(*(*i));
+	const VariationalAlphaDxUDxVOperator& I
+	  = static_cast<const VariationalAlphaDxUDxVOperator&>(*(*i));
 	__secondOrderOperatorList(I.i(), I.j()) = true;
 	break;
       }
       case VariationalBilinearOperator::nuUdxV: {
 	__firstOrderOperator = true;
-	VariationalNuUdxVOperator& I
-	  = dynamic_cast<VariationalNuUdxVOperator&>(*(*i));
+	const VariationalNuUdxVOperator& I
+	  = static_cast<const VariationalNuUdxVOperator&>(*(*i));
 	__firstOrderUdxVList[I.number()] = true;
 	break;
       }
       case VariationalBilinearOperator::nuDxUV: {
 	__firstOrderOperator = true;
-	VariationalNuDxUVOperator& I
-	  = dynamic_cast<VariationalNuDxUVOperator&>(*(*i));
+	const VariationalNuDxUVOperator& I
+	  = static_cast<const VariationalNuDxUVOperator&>(*(*i));
 	__firstOrderDxUVList[I.number()] = true;
 	break;
       }

@@ -30,9 +30,9 @@ private:
   typedef std::list<ReferenceCounting<Expression> > ListType;
   ListType __expressions;
 
-  std::ostream & put(std::ostream & os)
+  std::ostream & put(std::ostream & os) const
   {
-    for (ListType::iterator i=__expressions.begin();
+    for (ListType::const_iterator i=__expressions.begin();
 	 i != __expressions.end(); ++i) {
       os << (*(*i));
     }

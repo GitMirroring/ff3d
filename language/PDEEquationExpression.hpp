@@ -37,7 +37,7 @@ protected:
   ReferenceCounting<PDE> __pde;
 
 private:
-  std::ostream& put(std::ostream& os)
+  std::ostream& put(std::ostream& os) const
   {
     os << "\t\t" << (*__pdeOperatorSum) << " = " << (*__secondMember);
     return os;

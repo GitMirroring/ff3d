@@ -41,10 +41,10 @@ private:
 public:
 
   //! Applies the Translation to the vector \a v.
-  TinyVector<3>& operator()(TinyVector<3>& v);
+  TinyVector<3>& operator()(TinyVector<3>& v) const;
 
   //! Applies the inverse Translation to the vector \a v.
-  TinyVector<3>& inverse(TinyVector<3>& v);
+  TinyVector<3>& inverse(TinyVector<3>& v) const;
 
   //! Prints Translation informations to a std::string.
   std::string povWrite() const;

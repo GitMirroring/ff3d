@@ -82,7 +82,7 @@ class IntegratedOperatorExpressionOrderZero
   : public IntegratedOperatorExpression
 {
 private:
-  std::ostream& put(std::ostream& os)
+  std::ostream& put(std::ostream& os) const
   {
     os << *__integratedExpression;
     return os;
@@ -118,7 +118,7 @@ class IntegratedOperatorExpressionGrad
   : public IntegratedOperatorExpression
 {
 private:
-  std::ostream& put(std::ostream& os)
+  std::ostream& put(std::ostream& os) const
   {
     os << "grad(" << *__integratedExpression << ')';
     return os;
@@ -152,7 +152,7 @@ class IntegratedOperatorExpressionDx
   : public IntegratedOperatorExpression
 {
 private:
-  std::ostream& put(std::ostream& os)
+  std::ostream& put(std::ostream& os) const
   {
     os << "dx(" << *__integratedExpression << ')';
     return os;
@@ -186,7 +186,7 @@ class IntegratedOperatorExpressionDy
   : public IntegratedOperatorExpression
 {
 private:
-  std::ostream& put(std::ostream& os)
+  std::ostream& put(std::ostream& os) const
   {
     os << "dy(" << *__integratedExpression << ')';
     return os;
@@ -220,7 +220,7 @@ class IntegratedOperatorExpressionDz
   : public IntegratedOperatorExpression
 {
 private:
-  std::ostream& put(std::ostream& os)
+  std::ostream& put(std::ostream& os) const
   {
     os << "dz(" << *__integratedExpression << ')';
     return os;

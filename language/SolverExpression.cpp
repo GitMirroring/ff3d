@@ -62,7 +62,7 @@ SolverExpression::~SolverExpression()
 }
 
 
-std::ostream& SolverExpressionSolveFDM::put(std::ostream& os)
+std::ostream& SolverExpressionSolveFDM::put(std::ostream& os) const
 {
   os << __FILE__ << ':' << __LINE__ << ": NOT IMPLEMENTED\n";
   return os;
@@ -79,8 +79,8 @@ __setScene(ReferenceCounting<DomainExpression> __domainExp) const
     break;
   }
   case DomainExpression::variable: {
-    DomainExpressionVariable& D
-      = dynamic_cast<DomainExpressionVariable&>(*__domain);
+    const DomainExpressionVariable& D
+      = dynamic_cast<const DomainExpressionVariable&>(*__domain);
     __setScene(D.domainExpression());
     break;
   }
@@ -144,7 +144,7 @@ void SolverExpressionSolveFDM::execute()
   UnknownList UL;
   Mesh& M = (*(*__mesh).mesh());
 
-  for (UnknownListExpression::const_iterator i= (*__unknownList).begin();
+  for (UnknownListExpression::iterator i= (*__unknownList).begin();
        i != (*__unknownList).end(); ++i) {
     (*(*i)).execute();
     UserFunctionLanguage givenU ((*(*i)).value());
@@ -196,8 +196,9 @@ void SolverExpressionSolveFDM::execute()
 
     dynamic_cast<FunctionExpressionFEM&>(*F).setValue(V);
 
-    dynamic_cast<FunctionExpressionVariable&>((*(*u))).execute();
-    (*dynamic_cast<FunctionExpressionVariable&>((*(*u))).variable()) = F;
+    FunctionExpressionVariable& computedU = (*(*u));
+    computedU.execute();
+    (*computedU.variable()) = F;
     ++i;
   }
 
@@ -242,7 +243,7 @@ SolverExpressionSolveFDM::~SolverExpressionSolveFDM()
 }
 
 
-std::ostream& SolverExpressionSolveFEM::put(std::ostream& os)
+std::ostream& SolverExpressionSolveFEM::put(std::ostream& os) const
 {
   os << __FILE__ << ':' << __LINE__ << ": NOT IMPLEMENTED\n";
   return os;
@@ -279,7 +280,7 @@ void SolverExpressionSolveFEM::execute()
   UnknownList UL;
   Mesh& M = dynamic_cast<Mesh&>(*(*__mesh).mesh());
 
-  for (UnknownListExpression::const_iterator i= (*__unknownList).begin();
+  for (UnknownListExpression::iterator i= (*__unknownList).begin();
        i != (*__unknownList).end(); ++i) {
     FunctionExpression& f = (*(*i));
     f.execute();
@@ -345,8 +346,9 @@ void SolverExpressionSolveFEM::execute()
 
     dynamic_cast<FunctionExpressionFEM&>(*F).setValue(V);
 
-    dynamic_cast<FunctionExpressionVariable&>((*(*u))).execute();
-    (*dynamic_cast<FunctionExpressionVariable&>((*(*u))).variable()) = F;
+    FunctionExpressionVariable& computedU = dynamic_cast<FunctionExpressionVariable&>((*(*u)));
+    computedU.execute();
+    (*computedU.variable()) = F;
     ++i;
   }
 

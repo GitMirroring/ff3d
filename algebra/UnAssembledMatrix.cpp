@@ -50,18 +50,18 @@ void UnAssembledMatrix::timesX(const BaseVector& X,
 }
 
 void UnAssembledMatrix::
-setDiscretization(ReferenceCounting<Discretization> discretization)
+setDiscretization(ConstReferenceCounting<Discretization> discretization)
 {
   __discretization = discretization;
 }
 
 void UnAssembledMatrix::
-setBoundaryConditions(ReferenceCounting<BoundaryConditionDiscretization> bcDiscretization)
+setBoundaryConditions(ConstReferenceCounting<BoundaryConditionDiscretization> bcDiscretization)
 {
   __BCDiscretization = bcDiscretization;
 }
 
-UnAssembledMatrix::UnAssembledMatrix(const size_t size)
+UnAssembledMatrix::UnAssembledMatrix(size_t size)
   : BaseMatrix(BaseMatrix::unAssembled, size),
     __discretization(0),
     __BCDiscretization(0)

@@ -22,7 +22,7 @@
 #include <sstream>
 
 //! Applies the scale to a vector \a v.
-TinyVector<3>& Scale::operator()(TinyVector<3>& v)
+TinyVector<3>& Scale::operator()(TinyVector<3>& v) const
 {
   v[0] *= __scale[0];
   v[1] *= __scale[1];
@@ -31,7 +31,7 @@ TinyVector<3>& Scale::operator()(TinyVector<3>& v)
 }
 
 //! Applies the inverse scale to a vector \a v.
-TinyVector<3>& Scale::inverse(TinyVector<3>& v)
+TinyVector<3>& Scale::inverse(TinyVector<3>& v) const
 {
   v[0] /= __scale[0];
   v[1] /= __scale[1];

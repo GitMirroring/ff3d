@@ -87,7 +87,7 @@ class BoundaryConditionExpressionDirichlet
 private:
   ReferenceCounting<FunctionExpression> __g;
 
-  std::ostream& put(std::ostream& os);
+  std::ostream& put(std::ostream& os) const;
 
 public:
   void execute();
@@ -114,7 +114,7 @@ class BoundaryConditionExpressionNeumann
 private:
   ReferenceCounting<FunctionExpression> __g;
 
-  std::ostream& put(std::ostream& os);
+  std::ostream& put(std::ostream& os) const;
 
 public:
   void execute();
@@ -144,7 +144,7 @@ private:
   ReferenceCounting<FunctionExpression> __alpha;
   ReferenceCounting<FunctionExpression> __g;
 
-  std::ostream& put(std::ostream& os);
+  std::ostream& put(std::ostream& os) const;
 
 public:
   void execute();

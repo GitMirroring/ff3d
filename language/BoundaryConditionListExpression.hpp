@@ -83,9 +83,9 @@ private:
   typedef std::list<ReferenceCounting<BoundaryConditionExpression> > BoundaryConditionList;
   BoundaryConditionList __boundaryConditionList;
 
-  std::ostream& put(std::ostream& os)
+  std::ostream& put(std::ostream& os) const
   {
-    for (BoundaryConditionList::iterator i = __boundaryConditionList.begin();
+    for (BoundaryConditionList::const_iterator i = __boundaryConditionList.begin();
 	 i != __boundaryConditionList.end(); ++i)
       os  << (*(*i)) << '\n';
     return os;

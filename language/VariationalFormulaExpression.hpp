@@ -74,10 +74,9 @@ private:
    * 
    * @return os
    */
-  std::ostream& put(std::ostream& os)
+  std::ostream& put(std::ostream& os) const
   {
     os << '\n' << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-
     return os;
   }
 

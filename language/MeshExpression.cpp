@@ -40,7 +40,7 @@
 #include <MeshReader.hpp>
 #include <SurfaceMeshGenerator.hpp>
 
-ReferenceCounting<Mesh> MeshExpression::mesh()
+ReferenceCounting<Mesh> MeshExpression::mesh() const
 {
   assert(__meshType != MeshExpression::undefined);
   return __mesh;
@@ -69,9 +69,9 @@ MeshExpression::~MeshExpression()
 }
 
 
-std::ostream& MeshExpressionStructured::put(std::ostream& os) 
+std::ostream& MeshExpressionStructured::put(std::ostream& os) const
 {
-  Structured3DMesh& smesh = static_cast<Structured3DMesh&>(*__mesh);
+  const Structured3DMesh& smesh = static_cast<const Structured3DMesh&>(*__mesh);
   os << "structured mesh of {(" << smesh.shape().shape().nx() << ','
      << smesh.shape().shape().ny() << ','<< smesh.shape().shape().nz()
      << ");" << smesh.shape().a() << ';' << smesh.shape().b() << '}';
@@ -129,7 +129,7 @@ MeshExpressionStructured::
 
 
 
-std::ostream& MeshExpressionSurface::put(std::ostream& os) 
+std::ostream& MeshExpressionSurface::put(std::ostream& os) const
 {
   fferr(2) << __FILE__ << ':' << __LINE__  << ": Not Implemented\n";
   std::exit(1);
@@ -265,7 +265,7 @@ MeshExpressionVariable::~MeshExpressionVariable()
 }
 
 std::ostream&
-MeshExpressionRead::put(std::ostream& os)
+MeshExpressionRead::put(std::ostream& os) const
 {
   os << "read(medit," << (*__filename).value() << ')';
   return os;
@@ -312,7 +312,7 @@ MeshExpressionRead::~MeshExpressionRead()
 
 std::ostream&
 MeshExpressionSimplify::
-put(std::ostream& os)
+put(std::ostream& os) const
 {
   os << "simplify("
      << (*__originalMesh) << ')';

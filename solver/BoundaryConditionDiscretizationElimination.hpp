@@ -27,7 +27,7 @@ class BoundaryConditionDiscretizationElimination
   : public BoundaryConditionFDMDiscretization<MeshType>
 {
 public:
-  void getDiagonal (BaseVector& Z)
+  void getDiagonal (BaseVector& Z) const
   {
     Vector<real_t>& z = dynamic_cast<Vector<real_t>&>(Z);
 
@@ -47,7 +47,7 @@ public:
   }
 
   void setMatrix (ReferenceCounting<BaseMatrix> givenA,
-		  ReferenceCounting<BaseVector> b)
+		  ReferenceCounting<BaseVector> b) const
   {
     switch((*givenA).type()) {
     case BaseMatrix::doubleHashedMatrix: {
@@ -95,7 +95,7 @@ public:
   }
 
   void setSecondMember (ReferenceCounting<BaseMatrix> givenA,
-			ReferenceCounting<BaseVector> givenB)
+			ReferenceCounting<BaseVector> givenB) const
   {
     Vector<real_t>& b = dynamic_cast<Vector<real_t>&>(*givenB);
     __dirichletValues.resize(__degreeOfFreedomSet.size());
@@ -178,7 +178,7 @@ private:
 
     const size_t __equationNumber;
 
-    BoundaryConditionDiscretizationElimination& __bc;
+    const BoundaryConditionDiscretizationElimination& __bc;
 
   public:
 
@@ -215,7 +215,7 @@ private:
 
     __SetSecondMemberDirichlet(const Dirichlet &D ,
 			       const size_t equationNumber,
-			       BoundaryConditionDiscretizationElimination& bc)
+			       const BoundaryConditionDiscretizationElimination& bc)
       : __dirichlet(D),
 	__equationNumber(equationNumber),
 	__bc(bc)

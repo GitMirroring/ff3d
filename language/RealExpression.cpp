@@ -260,7 +260,7 @@ RealExpressionMax::~RealExpressionMax()
 
 ReferenceCounting<RealExpression> RealExpressionBoolean::value()
 {
-  if((*__booleanExpression).value()) {
+  if((*__booleanExpression).boolValue()) {
     return new RealExpressionValue(1.);
   } else {
     return new RealExpressionValue(0.);

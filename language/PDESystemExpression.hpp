@@ -44,9 +44,9 @@ private:
   typedef std::list<ReferenceCounting<PDEProblemExpression> > SystemList;
   SystemList __system;
 
-  std::ostream& put(std::ostream& os)
+  std::ostream& put(std::ostream& os) const
   {
-    for (SystemList::iterator i = __system.begin(); i!= __system.end();
+    for (SystemList::const_iterator i = __system.begin(); i!= __system.end();
 	 ++i)
       os << (*(*i));
     return os;

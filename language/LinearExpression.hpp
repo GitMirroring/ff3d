@@ -85,7 +85,7 @@ class LinearExpressionElementary
 {
 private:
 
-  std::ostream& put (std::ostream& os)
+  std::ostream& put (std::ostream& os) const
   {
     os << *__integrated;
     return os;
@@ -123,7 +123,7 @@ private:
   ReferenceCounting<FunctionExpression> __function;
 
 
-  std::ostream& put (std::ostream& os)
+  std::ostream& put (std::ostream& os) const
   {
     os << *__function << '*' << *__integrated;
     return os;
@@ -171,7 +171,7 @@ class LinearExpressionElementaryTimesReal
 private:
   ReferenceCounting<RealExpression> __realexp;
 
-  std::ostream& put (std::ostream& os)
+  std::ostream& put (std::ostream& os) const
   {
     os << *__realexp << '*' << *__integrated;
     return os;

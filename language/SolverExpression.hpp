@@ -83,7 +83,7 @@ private:
   ReferenceCounting<SolverOptionsExpression> __solverOptions;
   ReferenceCounting<ProblemExpression> __problemExpression;
 
-  std::ostream& put(std::ostream& os);
+  std::ostream& put(std::ostream& os) const;
 
 public:
   void execute();
@@ -114,7 +114,7 @@ private:
   ReferenceCounting<SolverOptionsExpression> __solverOptions;
   ReferenceCounting<ProblemExpression> __problemExpression;
 
-  std::ostream& put(std::ostream& os);
+  std::ostream& put(std::ostream& os) const;
 
 public:
   void execute();
@@ -136,7 +136,7 @@ class SolverExpressionVariable
 private:
   ReferenceCounting<SolverVariable> __solverVariable;
 
-  std::ostream& put(std::ostream& os)
+  std::ostream& put(std::ostream& os) const
   {
     os << (*__solverVariable).name() << ": " << (*(*__solverVariable).expression());
     return os;
@@ -159,7 +159,7 @@ class SolverExpressionUndefined
   : public SolverExpression
 {
 private:
-  std::ostream& put(std::ostream& os)
+  std::ostream& put(std::ostream& os) const
   {
     os << "undefined solver";
     return os;

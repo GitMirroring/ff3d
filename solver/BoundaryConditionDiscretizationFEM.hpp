@@ -26,19 +26,19 @@ class BoundaryConditionDiscretizationFEM
   : public BoundaryConditionDiscretization
 {
 public:
-  void getDiagonal (BaseVector& X)
+  void getDiagonal (BaseVector& X) const
   {
     ;
   }
 
   void setMatrix (ReferenceCounting<BaseMatrix> A,
-		  ReferenceCounting<BaseVector> b)
+		  ReferenceCounting<BaseVector> b) const
   {
     ;
   }
 
   void setSecondMember (ReferenceCounting<BaseMatrix> A,
-			ReferenceCounting<BaseVector> b)
+			ReferenceCounting<BaseVector> b) const
   {
     ;
   }

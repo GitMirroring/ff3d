@@ -106,7 +106,7 @@ protected:
 
     MatrixType& __A;
 
-    BoundaryConditionFDMDiscretization<MeshType>& __bc;
+    const BoundaryConditionFDMDiscretization<MeshType>& __bc;
 
   public:
 
@@ -183,7 +183,7 @@ protected:
 					      const size_t equationNumber,
 					      const size_t unknownNumber,
 					      MatrixType& A,
-					      BoundaryConditionFDMDiscretization<MeshType>& bc)
+					      const BoundaryConditionFDMDiscretization<MeshType>& bc)
       :__alpha(alpha),
        __equationNumber(equationNumber),
        __unknownNumber(unknownNumber),
@@ -219,7 +219,7 @@ protected:
 
     VectorType& __z;
 
-    BoundaryConditionFDMDiscretization& __bc;
+    const BoundaryConditionFDMDiscretization& __bc;
 
   public:
 
@@ -284,7 +284,7 @@ protected:
     __GetDiagonalNaturalBoundaryConditions(const UserFunction& alpha,
 					   const size_t equationNumber,
 					   VectorType& z,
-					   BoundaryConditionFDMDiscretization& bc)
+					   const BoundaryConditionFDMDiscretization& bc)
       : __alpha(alpha),
 	__equationNumber(equationNumber),
 	__z(z),
@@ -318,7 +318,7 @@ protected:
 
     VectorType& __b;
 
-    BoundaryConditionFDMDiscretization<MeshType>& __bc;
+    const BoundaryConditionFDMDiscretization<MeshType>& __bc;
 
   public:
 
@@ -381,7 +381,7 @@ protected:
     __SetVariationalBoundaryConditionsFV(const UserFunction& g,
 					 const size_t equationNumber,
 					 VectorType& b,
-					 BoundaryConditionFDMDiscretization& bc)
+					 const BoundaryConditionFDMDiscretization& bc)
       : __g(g),
 	__equationNumber(equationNumber),
 	__b(b),
@@ -556,13 +556,13 @@ protected:
 
   template <typename VectorType>
   static void
-  __StandardGetDiagonalVariationalBorderBilinearOperator(BoundaryConditionSurfaceMeshAssociation& __bcMeshAssociation,
-							 BoundaryConditionFDMDiscretization<MeshType>& __bc,
+  __StandardGetDiagonalVariationalBorderBilinearOperator(const BoundaryConditionSurfaceMeshAssociation& __bcMeshAssociation,
+							 const BoundaryConditionFDMDiscretization<MeshType>& __bc,
 							 VectorType& z)
   {
     for (BoundaryConditionSurfaceMeshAssociation
 	   ::BilinearBorderOperatorMeshAssociation
-	   ::iterator i = __bcMeshAssociation.beginOfBilinear();
+	   ::const_iterator i = __bcMeshAssociation.beginOfBilinear();
 	 i != __bcMeshAssociation.endOfBilinear(); ++i) {
 
       switch ((*(*i).first).type()) {
@@ -591,13 +591,13 @@ protected:
 
   template <typename MatrixType>
   static void
-  __StandardVariationalBorderBilinearOperator(BoundaryConditionSurfaceMeshAssociation& __bcMeshAssociation,
-					      BoundaryConditionFDMDiscretization<MeshType>& __bc,
+  __StandardVariationalBorderBilinearOperator(const BoundaryConditionSurfaceMeshAssociation& __bcMeshAssociation,
+					      const BoundaryConditionFDMDiscretization<MeshType>& __bc,
 					      MatrixType& A)
   {
     for (BoundaryConditionSurfaceMeshAssociation
 	   ::BilinearBorderOperatorMeshAssociation
-	   ::iterator i = __bcMeshAssociation.beginOfBilinear();
+	   ::const_iterator i = __bcMeshAssociation.beginOfBilinear();
 	 i != __bcMeshAssociation.endOfBilinear(); ++i) {
 
       switch ((*(*i).first).type()) {
@@ -628,13 +628,13 @@ protected:
 
   template <typename VectorType>
   static void
-  __StandardVariationalBorderLinearOperator(BoundaryConditionSurfaceMeshAssociation& __bcMeshAssociation,
-					    BoundaryConditionFDMDiscretization<MeshType>& __bc,
+  __StandardVariationalBorderLinearOperator(const BoundaryConditionSurfaceMeshAssociation& __bcMeshAssociation,
+					    const BoundaryConditionFDMDiscretization<MeshType>& __bc,
 					    VectorType& b)
   {
     for (BoundaryConditionSurfaceMeshAssociation
 	   ::LinearBorderOperatorMeshAssociation
-	   ::iterator i = __bcMeshAssociation.beginOfLinear();
+	   ::const_iterator i = __bcMeshAssociation.beginOfLinear();
 	 i != __bcMeshAssociation.endOfLinear(); ++i) {
 
       switch ((*(*i).first).type()) {

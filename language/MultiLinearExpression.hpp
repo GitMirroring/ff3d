@@ -58,10 +58,10 @@ private:
   FunctionListType __functionList;
   RealListType __realList;
 
-  std::ostream& put(std::ostream& os)
+  std::ostream& put(std::ostream& os) const
   {
     bool notFirst = false;
-    for (LinearListType::iterator i = __linearList.begin();
+    for (LinearListType::const_iterator i = __linearList.begin();
 	 i != __linearList.end(); ++i) {
       if (notFirst) {
 	os << '*';
@@ -71,7 +71,7 @@ private:
       os << (*(*i));
     }
 
-    for (FunctionListType::iterator i = __functionList.begin();
+    for (FunctionListType::const_iterator i = __functionList.begin();
 	 i != __functionList.end(); ++i) {
       if (notFirst) {
 	os << '*';
@@ -81,7 +81,7 @@ private:
       os << (*(*i));
     }
 
-    for (RealListType::iterator i = __realList.begin();
+    for (RealListType::const_iterator i = __realList.begin();
 	 i != __realList.end(); ++i) {
       if (notFirst) {
 	os << '*';
@@ -664,11 +664,11 @@ private:
   ListType __listPlus;
   ListType __listMinus;
 
-  std::ostream& put(std::ostream& os)
+  std::ostream& put(std::ostream& os) const
   {
     bool first = true;
 
-    for (ListType::iterator i = __listPlus.begin();
+    for (ListType::const_iterator i = __listPlus.begin();
 	 i != __listPlus.end(); ++i) {
       if (!first) {
 	os << '+';
@@ -678,7 +678,7 @@ private:
       os << *(*i);
 
     }
-    for (ListType::iterator i = __listMinus.begin();
+    for (ListType::const_iterator i = __listMinus.begin();
 	 i != __listMinus.end(); ++i) {
       os << '-' << *(*i);
     }

@@ -60,7 +60,7 @@ private:
   MeshExpression::MeshType __meshType;
 
 public:
-  ReferenceCounting<Mesh> mesh();
+  ReferenceCounting<Mesh> mesh() const;
 
   const MeshExpression::MeshType& meshType() const
   {
@@ -90,7 +90,7 @@ private:
   ReferenceCounting<Vector3Expression> __corner1;
   ReferenceCounting<Vector3Expression> __corner2;
 
-  std::ostream& put(std::ostream& os);
+  std::ostream& put(std::ostream& os) const;
 
 public:
   void execute();
@@ -119,7 +119,7 @@ private:
   ReferenceCounting<DomainExpression> __domain;
   ReferenceCounting<MeshExpression> __smesh;
 
-  std::ostream& put(std::ostream& os);
+  std::ostream& put(std::ostream& os) const;
 
 public:
   void execute();
@@ -139,7 +139,7 @@ class MeshExpressionVariable
 private:
   ReferenceCounting<MeshVariable> __meshVariable;
 
-  std::ostream& put(std::ostream& os)
+  std::ostream& put(std::ostream& os) const
   {
     os << (*__meshVariable).name() << ": " << (*(*__meshVariable).expression());
     return os;
@@ -166,7 +166,7 @@ private:
 
   ReferenceCounting<StringExpression> __filename;
 
-  std::ostream& put(std::ostream& os);
+  std::ostream& put(std::ostream& os) const;
 
 public:
   void execute();
@@ -186,7 +186,7 @@ class MeshExpressionSimplify
 private:
   ReferenceCounting<MeshExpression> __originalMesh;
 
-  std::ostream& put(std::ostream& os);
+  std::ostream& put(std::ostream& os) const;
 
 public:
   void execute();
@@ -203,7 +203,7 @@ class MeshExpressionTetrahedrize
   : public MeshExpression
 {
 private:
-  std::ostream& put(std::ostream& os)
+  std::ostream& put(std::ostream& os) const
   {
     os << "tetrahedriez mesh";
     return os;
@@ -225,7 +225,7 @@ class MeshExpressionUndefined
   : public MeshExpression
 {
 private:
-  std::ostream& put(std::ostream& os)
+  std::ostream& put(std::ostream& os) const
   {
     os << "undefined mesh";
     return os;
@@ -250,7 +250,7 @@ class MeshExpressionTransform
   : public MeshExpression
 {
 private:
-  std::ostream& put(std::ostream& os)
+  std::ostream& put(std::ostream& os) const
   {
     os << "transformed mesh";
     return os;

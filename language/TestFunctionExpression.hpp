@@ -32,10 +32,10 @@ private:
   typedef std::list<ReferenceCounting<TestFunctionVariable> > ListType;
   ListType __list;
 
-  std::ostream& put(std::ostream& os)
+  std::ostream& put(std::ostream& os) const
   {
     os << "tests Functions: ";
-    for(ListType::iterator i = __list.begin();
+    for(ListType::const_iterator i = __list.begin();
 	i != __list.end(); ++i) {
       os << (*(*i)).name() << ' ';
     }

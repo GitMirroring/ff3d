@@ -67,7 +67,7 @@ class IntegratedExpressionUnknown
 private:
   ReferenceCounting<FunctionVariable> __variableUnknown;
 
-  std::ostream& put(std::ostream& os)
+  std::ostream& put(std::ostream& os) const
   {
     os << (*__variableUnknown).name();
     return os;
@@ -111,7 +111,7 @@ class IntegratedExpressionTest
 private:
   ReferenceCounting<TestFunctionVariable> __variableTest;
 
-  std::ostream& put(std::ostream& os)
+  std::ostream& put(std::ostream& os) const
   {
     os << (*__variableTest).name();
     return os;
@@ -156,7 +156,7 @@ class IntegratedExpressionFunctionExpression
 private:
   ReferenceCounting<FunctionExpression> __function;
 
-  std::ostream& put(std::ostream& os)
+  std::ostream& put(std::ostream& os) const
   {
     os << (*__function);
     return os;

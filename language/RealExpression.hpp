@@ -35,9 +35,8 @@ protected:
   real_t __realValue;
 
 private:
-  std::ostream& put(std::ostream& os)
+  std::ostream& put(std::ostream& os) const
   {
-    this->execute();
     os << this->realValue();
     return os;
   }
@@ -45,11 +44,24 @@ private:
 public:
   virtual ReferenceCounting<RealExpression> value() = 0;
 
-  /*!
-    Returns the value of the expression.
-    \todo Return type should use traits.
+  /** 
+   * Read only access to the real value
+   * 
+   * @todo Return type should use traits.
+   * @return the value of the expression.
    */
-  inline real_t realValue()
+  inline const real_t& realValue() const
+  {
+    return __realValue;
+  }
+
+  /** 
+   * Access to the real value
+   * 
+   * @todo Return type should use traits.
+   * @return the value of the expression.
+   */
+  inline real_t& realValue()
   {
     return __realValue;
   }

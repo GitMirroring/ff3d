@@ -33,8 +33,8 @@ class UnAssembledMatrix
   : public BaseMatrix
 {
 private:
-  ReferenceCounting<Discretization> __discretization;
-  ReferenceCounting<BoundaryConditionDiscretization> __BCDiscretization;
+  ConstReferenceCounting<Discretization> __discretization;
+  ConstReferenceCounting<BoundaryConditionDiscretization> __BCDiscretization;
 
 public:
   void getDiagonal(BaseVector& X) const;
@@ -45,10 +45,10 @@ public:
   void timesX(const BaseVector& X,
 	      BaseVector& Z) const;
 
-  void setDiscretization(ReferenceCounting<Discretization> discretization);
-  void setBoundaryConditions(ReferenceCounting<BoundaryConditionDiscretization> bcDiscret);
+  void setDiscretization(ConstReferenceCounting<Discretization> discretization);
+  void setBoundaryConditions(ConstReferenceCounting<BoundaryConditionDiscretization> bcDiscret);
 
-  UnAssembledMatrix(const size_t size);
+  UnAssembledMatrix(size_t size);
 
   ~UnAssembledMatrix();
 };

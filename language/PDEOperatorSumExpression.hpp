@@ -40,15 +40,15 @@ protected:
   ReferenceCounting<PDEOperatorExpressionList> __differenceList;
 
 private:
-  std::ostream& put(std::ostream& os)
+  std::ostream& put(std::ostream& os) const
   {
-    for(PDEOperatorExpressionList::iterator i = (*__sumList).begin();
+    for(PDEOperatorExpressionList::const_iterator i = (*__sumList).begin();
 	i != (*__sumList).end(); ++i) {
       if (i != (*__sumList).begin())
 	os << " + ";
       os << (*(*i));
     }
-    for(PDEOperatorExpressionList::iterator i = (*__differenceList).begin();
+    for(PDEOperatorExpressionList::const_iterator i = (*__differenceList).begin();
 	i != (*__differenceList).end(); ++i) {
       os << " - " << (*(*i));
     }

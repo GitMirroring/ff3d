@@ -23,7 +23,7 @@
 #include <sstream>
 
 //! Applies the Translation to the vector \a v.
-TinyVector<3>& Translation::operator()(TinyVector<3>& v)
+TinyVector<3>& Translation::operator()(TinyVector<3>& v) const
 {
   for (int i=0; i<3; i++)
     v[i] += __vect[i];
@@ -32,7 +32,7 @@ TinyVector<3>& Translation::operator()(TinyVector<3>& v)
 }
 
 //! Applies the inverse Translation to the vector \a v.
-TinyVector<3>& Translation::inverse(TinyVector<3>& v)
+TinyVector<3>& Translation::inverse(TinyVector<3>& v) const
 {
   for (int i=0; i<3; i++)
     v[i] -= __vect[i];

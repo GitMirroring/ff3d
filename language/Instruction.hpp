@@ -130,7 +130,7 @@ public:
   void execute()
   {
     (*__booleanExpression).execute();
-    if ((*__booleanExpression).value()) {
+    if ((*__booleanExpression).boolValue()) {
       (*__firstStatement).execute();
     } else {
       (*__secondStatement).execute();
@@ -176,7 +176,7 @@ public:
     do {
       (*__statement).execute();
       (*__booleanExpression).execute();
-    } while ((*__booleanExpression).value());
+    } while ((*__booleanExpression).boolValue());
   }
 
   InstructionDoWhileStatement(ReferenceCounting<Instruction> statement,
@@ -216,7 +216,7 @@ public:
   {
     for ((*__instruction1).execute();
 	 (*__booleanExpression).execute(),
-	   (*__booleanExpression).value();
+	   (*__booleanExpression).boolValue();
 	 (*__instruction2).execute())
       {
 	(*__statement).execute();
@@ -263,7 +263,7 @@ public:
   void execute()
   {
     (*__booleanExpression).execute();
-    while ((*__booleanExpression).value()) {
+    while ((*__booleanExpression).boolValue()) {
       (*__statement).execute();
       (*__booleanExpression).execute();
     }

@@ -48,7 +48,7 @@ protected:
   //! true for vertices supporting Dirichlet.
   mutable Vector<bool> __dirichletList;
 
-  Vector<real_t> __dirichletValues;
+  mutable Vector<real_t> __dirichletValues;
 
 public:
   const bool& dirichlet(const size_t i) const
@@ -61,13 +61,13 @@ public:
     return __dirichletValues[i];
   }
 
-  virtual void getDiagonal (BaseVector& X) = 0;
+  virtual void getDiagonal (BaseVector& X) const = 0;
 
   virtual void setMatrix (ReferenceCounting<BaseMatrix> A,
-			  ReferenceCounting<BaseVector> b) = 0;
+			  ReferenceCounting<BaseVector> b) const = 0;
 
   virtual void setSecondMember (ReferenceCounting<BaseMatrix> A,
-				ReferenceCounting<BaseVector> b) = 0;
+				ReferenceCounting<BaseVector> b) const = 0;
 
   virtual void timesX(const BaseVector& X, BaseVector& Z) const = 0;
 

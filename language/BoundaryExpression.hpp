@@ -74,7 +74,7 @@ class BoundaryExpressionStructured3DMesh
 private:
   bool __faces[6];
 
-  std::ostream& put(std::ostream& os);
+  std::ostream& put(std::ostream& os) const;
 
 public:
   void execute();
@@ -113,7 +113,7 @@ class BoundaryExpressionSurfaceMesh
 private:
   ReferenceCounting<MeshExpression> __surfaceMeshExpression;
 
-  std::ostream& put(std::ostream& os);
+  std::ostream& put(std::ostream& os) const;
 
 public:
   void execute();
@@ -138,7 +138,7 @@ class BoundaryExpressionPOVRay
 private:
   ReferenceCounting<Vector3Expression> __povrayReference;
 
-  std::ostream& put(std::ostream& os);
+  std::ostream& put(std::ostream& os) const;
 
 public:
   void execute();

@@ -60,10 +60,10 @@ public:
   virtual std::string povWrite() const = 0;
 
   //! Applies the Transform to the point \a p.
-  virtual TinyVector<3>& operator()(TinyVector<3>& p) = 0;
+  virtual TinyVector<3>& operator()(TinyVector<3>& p) const = 0;
 
   //! Applies the inverse Transform to the point \a p.
-  virtual TinyVector<3>& inverse(TinyVector<3>& p) = 0;
+  virtual TinyVector<3>& inverse(TinyVector<3>& p) const = 0;
 
   //! Virtual destructor.
   virtual ~Transform()

@@ -62,7 +62,7 @@ PDEProblemExpressionDescription::bcList()
 }
 
 
-std::ostream& PDEProblemExpressionDescription::put(std::ostream& os)
+std::ostream& PDEProblemExpressionDescription::put(std::ostream& os) const
 {
   os << "\n\t\tpde(" << (*__unknown).name() << "):\n";
   os << (*__pdeEquation) << '\n';

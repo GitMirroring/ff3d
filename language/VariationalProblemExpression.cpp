@@ -296,7 +296,7 @@ execute()
     listOfBCSet[i] = new BoundaryConditionSet();
   }
 
-  for (VariationalDirichletListExpression::const_iterator
+  for (VariationalDirichletListExpression::iterator
 	 i = (*__dirichletList).begin();
        i != (*__dirichletList).end(); ++i) {
     size_t number = (*__unknownList).number((*(*i)).unknown());

@@ -29,9 +29,8 @@ class StringExpression
   : public Expression
 {
 private:
-  std::ostream& put(std::ostream& os)
+  std::ostream& put(std::ostream& os) const
   {
-    this->execute();
     os << this->value();
     return os;
   }
@@ -41,7 +40,7 @@ public:
     Returns the value of the expression.
     \todo Return type should use traits.
    */
-  virtual const std::string& value() = 0;
+  virtual const std::string& value() const = 0;
 
   StringExpression(const StringExpression& e)
     : Expression(e)
@@ -68,7 +67,7 @@ private:
   std::string __stringExpressionValue;
 
 public:
-  const std::string& value()
+  const std::string& value() const
   {
     return __stringExpressionValue;
   }
@@ -105,7 +104,7 @@ private:
   ReferenceCounting<StringExpression> __string2;
 
 public:
-  const std::string& value()
+  const std::string& value() const
   {
     return __stringExpressionValue;
   }
@@ -148,7 +147,7 @@ private:
   ReferenceCounting<RealExpression> __realExpression;
 
 public:
-  const std::string& value()
+  const std::string& value() const
   {
     return __stringExpressionValue;
   }
@@ -171,7 +170,7 @@ private:
   real_t __value;
 
 public:
-  const std::string& value();
+  const std::string& value() const;
 
   void execute();
 

@@ -25,7 +25,7 @@
 // A pointer to the lexer.
 extern VariableList variableList;
 
-std::ostream& UnknownListExpressionSet::put(std::ostream& os)
+std::ostream& UnknownListExpressionSet::put(std::ostream& os) const
 {
   os << "List of unknowns\n";
   return os;

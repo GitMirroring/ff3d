@@ -78,7 +78,7 @@ class UnknownListExpressionVariable
 private:
   ReferenceCounting<UnknownListVariable> __unknownlistVariable;
 
-  std::ostream& put(std::ostream& os)
+  std::ostream& put(std::ostream& os) const
   {
     os << (*__unknownlistVariable).name() << ": " << (*(*__unknownlistVariable).expression());
     return os;
@@ -105,7 +105,7 @@ protected:
   listType __list;
 
 private:
-  std::ostream& put(std::ostream& os);
+  std::ostream& put(std::ostream& os) const;
 
 public:
   UnknownListExpressionSet::listType::iterator begin()

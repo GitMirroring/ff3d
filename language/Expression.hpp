@@ -97,7 +97,8 @@ protected:
   }
 
   //! Writes *this to the output os.
-  virtual std::ostream& put(std::ostream& os) = 0;
+  virtual std::ostream& put(std::ostream& os) const = 0;
+
 public:
   //! return the type.
   const Expression::Type& type() const
@@ -111,7 +112,7 @@ public:
   virtual void execute() = 0;
 
   //! this function allows to output expressions.
-  friend std::ostream& operator<< (std::ostream& os, Expression& e)
+  friend std::ostream& operator<< (std::ostream& os, const Expression& e)
   {
     return e.put(os);
   }

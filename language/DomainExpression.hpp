@@ -50,7 +50,7 @@ private:
   const DomainExpression::DomainType __domainType;
 
 public:
-  ReferenceCounting<Domain> domain();
+  ReferenceCounting<Domain> domain() const;
 
   const DomainExpression::DomainType& domainType() const
   {
@@ -80,7 +80,7 @@ private:
 
   ReferenceCounting<InsideListExpression> __definition;
 
-  std::ostream& put(std::ostream& os);
+  std::ostream& put(std::ostream& os) const;
 
 public:
   ReferenceCounting<SceneExpression> scene();
@@ -101,7 +101,7 @@ class DomainExpressionVariable
 private:
   ReferenceCounting<DomainVariable> __domainVariable;
 
-  std::ostream& put(std::ostream& os)
+  std::ostream& put(std::ostream& os) const
   {
     os << (*__domainVariable).name() << ": " << (*(*__domainVariable).expression());
     return os;
@@ -109,7 +109,7 @@ private:
 
 public:
   void execute();
-  ReferenceCounting<DomainExpression> domainExpression();
+  ReferenceCounting<DomainExpression> domainExpression() const;
 
   DomainExpressionVariable(ReferenceCounting<DomainVariable> r);
 
@@ -122,7 +122,7 @@ class DomainExpressionUndefined
   : public DomainExpression
 {
 private:
-  std::ostream& put(std::ostream& os)
+  std::ostream& put(std::ostream& os) const
   {
     os << "undefined domain";
     return os;

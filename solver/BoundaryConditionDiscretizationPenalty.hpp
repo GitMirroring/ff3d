@@ -35,7 +35,7 @@ class BoundaryConditionDiscretizationPenalty
 private:
   const real_t __epsilon;
 public:
-  void getDiagonal (BaseVector& Z)
+  void getDiagonal (BaseVector& Z) const
   {
     Vector<real_t>& z = dynamic_cast<Vector<real_t>&>(Z);
 
@@ -67,7 +67,7 @@ public:
 
 
   void setMatrix (ReferenceCounting<BaseMatrix> givenA,
-		  ReferenceCounting<BaseVector> b)
+		  ReferenceCounting<BaseVector> b) const
   {
     switch((*givenA).type()) {
     case BaseMatrix::doubleHashedMatrix: {
@@ -112,7 +112,7 @@ public:
   }
 
   void setSecondMember (ReferenceCounting<BaseMatrix> givenA,
-			ReferenceCounting<BaseVector> givenB)
+			ReferenceCounting<BaseVector> givenB) const
   {
     Vector<real_t>& b = dynamic_cast<Vector<real_t>&>(*givenB);
 
@@ -197,7 +197,7 @@ private:
 
     MatrixType& __A;
 
-    BoundaryConditionDiscretizationPenalty<MeshType>& __bc;
+    const BoundaryConditionDiscretizationPenalty<MeshType>& __bc;
 
   public:
 
@@ -269,7 +269,7 @@ private:
 					   const size_t& equationNumber,
 					   const real_t& epsilon,
 					   MatrixType& A,
-					   BoundaryConditionDiscretizationPenalty<MeshType>& bc)
+					   const BoundaryConditionDiscretizationPenalty<MeshType>& bc)
       : __dirichlet(D),
 	__equationNumber(equationNumber),
 	__epsilon(epsilon),
@@ -305,7 +305,7 @@ private:
 
     VectorType& __z;
 
-    BoundaryConditionDiscretizationPenalty<MeshType>& __bc;
+    const BoundaryConditionDiscretizationPenalty<MeshType>& __bc;
 
   public:
 
@@ -368,12 +368,11 @@ private:
     __GetDiagonalDirichletBoundaryConditions(const Dirichlet& D,
 					     const size_t equationNumber,
 					     VectorType& z,
-					     BoundaryConditionDiscretizationPenalty& bc)
+					     const BoundaryConditionDiscretizationPenalty& bc)
       : __dirichlet(D),
 	__equationNumber(equationNumber),
 	__z(z),
-	__bc(bc)
-      
+	__bc(bc)      
     {
       ;
     }
@@ -514,7 +513,7 @@ private:
 
     VectorType& __b;
 
-    BoundaryConditionDiscretizationPenalty<MeshType>& __bc;
+    const BoundaryConditionDiscretizationPenalty<MeshType>& __bc;
   
   public:
 
@@ -579,7 +578,7 @@ private:
     __SetSecondMemberDirichlet(const Dirichlet& dirichlet,
 			       const size_t equationNumber,
 			       VectorType& b,
-			       BoundaryConditionDiscretizationPenalty<MeshType>& bc)
+			       const BoundaryConditionDiscretizationPenalty<MeshType>& bc)
       : __dirichlet(dirichlet),
 	__equationNumber(equationNumber),
 	__b(b),

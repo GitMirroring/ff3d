@@ -106,11 +106,11 @@ public:
   typedef CartesianHexahedron* iterator;
   typedef CartesianHexahedron const * const_iterator;
 
-  inline Structured3DMesh::iterator find(const double& x,
-					 const double& y,
-					 const double& z);
+  inline Structured3DMesh::const_iterator find(const double& x,
+					       const double& y,
+					       const double& z) const;
 
-  inline Structured3DMesh::iterator find(const TinyVector<3>& X)
+  inline Structured3DMesh::const_iterator find(const TinyVector<3>& X) const
   {
     return find(X[0],X[1],X[2]);
   }
@@ -392,10 +392,10 @@ inline const Index Structured3DMesh::vertexIndex(const Vertex& V) const
   return I;
 }
 
-inline Structured3DMesh::iterator 
+inline Structured3DMesh::const_iterator 
 Structured3DMesh::find(const double& x,
 		       const double& y,
-		       const double& z)
+		       const double& z) const
 {
   bool foundCell = inside(x,y,z);
 

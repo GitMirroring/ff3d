@@ -34,7 +34,7 @@ POVLexer* povlexer;
 // The parse function
 int povparse();
 
-ReferenceCounting<Scene> SceneExpression::scene()
+ReferenceCounting<Scene> SceneExpression::scene() const
 {
   assert(__sceneType != SceneExpression::undefined);
   return __scene;
@@ -63,7 +63,7 @@ SceneExpression::~SceneExpression()
 }
 
 
-std::ostream& SceneExpressionPOVRay::put(std::ostream& os) 
+std::ostream& SceneExpressionPOVRay::put(std::ostream& os) const
 {
   //  Scene& S = static_cast<Scene&>(*__scene);
   os << '\n' << __FILE__ << ':' << __LINE__ << ": Not implemented\n";

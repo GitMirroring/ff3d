@@ -23,7 +23,7 @@
 #include <sstream>
 
 //! Applies the TransformMatrix to the vector \a v.
-TinyVector<3>& TransformMatrix::operator()(TinyVector<3>& v)
+TinyVector<3>& TransformMatrix::operator()(TinyVector<3>& v) const
 {
   v = __matrix*v;
   v += __translate;
@@ -31,7 +31,7 @@ TinyVector<3>& TransformMatrix::operator()(TinyVector<3>& v)
 }
 
 //! Applies the inverse TransformMatrix to the vector \a v.
-TinyVector<3>& TransformMatrix::inverse(TinyVector<3>& v)
+TinyVector<3>& TransformMatrix::inverse(TinyVector<3>& v) const
 {
   // As 'matrix' is composed of transformMatrixs, and
   // as transformMatrixs are othogonal matrices

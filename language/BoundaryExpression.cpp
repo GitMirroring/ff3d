@@ -54,7 +54,7 @@ BoundaryExpression::~BoundaryExpression()
   ;
 }
 
-std::ostream& BoundaryExpressionSurfaceMesh::put(std::ostream& os)
+std::ostream& BoundaryExpressionSurfaceMesh::put(std::ostream& os) const
 {
   os << "Surface Mesh";
   return os;
@@ -94,7 +94,7 @@ BoundaryExpressionSurfaceMesh::
 }
 
 
-std::ostream& BoundaryExpressionStructured3DMesh::put(std::ostream& os)
+std::ostream& BoundaryExpressionStructured3DMesh::put(std::ostream& os) const
 {
   os << "Structured3DMesh (";
   for (size_t i=0; i<6; ++i)
@@ -113,9 +113,9 @@ void BoundaryExpressionStructured3DMesh::execute()
 }
 
 
-std::ostream& BoundaryExpressionPOVRay::put(std::ostream& os)
+std::ostream& BoundaryExpressionPOVRay::put(std::ostream& os) const
 {
-  os << *__povrayReference;
+  os << (*__povrayReference);
   return os;
 }
 

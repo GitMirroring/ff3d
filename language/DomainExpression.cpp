@@ -23,7 +23,7 @@
 #include <Scene.hpp>
 #include <Domain.hpp>
 
-ReferenceCounting<Domain> DomainExpression::domain()
+ReferenceCounting<Domain> DomainExpression::domain() const
 {
   assert(__domainType != DomainExpression::undefined);
   return __domain;
@@ -52,7 +52,7 @@ DomainExpression::~DomainExpression()
 }
 
 
-std::ostream& DomainExpressionSet::put(std::ostream& os) 
+std::ostream& DomainExpressionSet::put(std::ostream& os) const
 {
   os << __FILE__ << ':' << __LINE__ << ": NOT IMPLEMENTED\n";
   return os;
@@ -107,7 +107,7 @@ DomainExpressionSet::
 }
 
 ReferenceCounting<DomainExpression>
-DomainExpressionVariable::domainExpression()
+DomainExpressionVariable::domainExpression() const
 {
   return (*__domainVariable).expression();
 }

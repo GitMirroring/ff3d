@@ -72,7 +72,7 @@ public:
 
   virtual const real_t value(const real_t x,
 			     const real_t y,
-			     const real_t z) = 0;
+			     const real_t z) const = 0;
 
   FunctionExpression(const FunctionExpression& e)
     : Expression(e),
@@ -101,7 +101,7 @@ class FunctionExpressionValue
   : public FunctionExpression
 {
 private:
-  std::ostream& put(std::ostream& os)
+  std::ostream& put(std::ostream& os) const
   {
     switch(__functionExpressionValue) {
     case FunctionExpressionValue::x: {
@@ -141,7 +141,7 @@ public:
 
   const real_t value(const real_t x,
 		     const real_t y,
-		     const real_t z)
+		     const real_t z) const
   {
     switch(__functionExpressionValue) {
     case FunctionExpressionValue::x: {
@@ -195,7 +195,7 @@ private:
 
   mutable real_t __realValue;
 
-  std::ostream& put(std::ostream& os)
+  std::ostream& put(std::ostream& os) const
   {
     os << __realValue;
     return os;
@@ -214,7 +214,7 @@ public:
 
   const real_t value(const real_t x,
 		     const real_t y,
-		     const real_t z)
+		     const real_t z) const
   {
     return __realValue;
   }
@@ -257,7 +257,7 @@ private:
   ReferenceCounting<FunctionExpression> __functionExpressionY;
   ReferenceCounting<FunctionExpression> __functionExpressionZ;
 
-  std::ostream& put(std::ostream& os)
+  std::ostream& put(std::ostream& os) const
   {
     os << (*__function)
        << '(' << *__functionExpressionX
@@ -274,7 +274,7 @@ public:
 
   const real_t value(const real_t x,
 		     const real_t y,
-		     const real_t z)
+		     const real_t z) const
   {
     const real_t X = (*__functionExpressionX).value(x,y,z);
     const real_t Y = (*__functionExpressionY).value(x,y,z);
@@ -336,7 +336,7 @@ private:
   //! The function to derive
   ReferenceCounting<FunctionExpression> __function;
 
-  std::ostream& put(std::ostream& os)
+  std::ostream& put(std::ostream& os) const
   {
     switch (__direction) {
     case (x): {
@@ -361,7 +361,7 @@ public:
 
   const real_t value(const real_t x,
 		     const real_t y,
-		     const real_t z);
+		     const real_t z) const;
 
   void execute();
 
@@ -385,7 +385,7 @@ private:
 
   ReferenceCounting<FunctionExpression> __function;
 
-  std::ostream& put(std::ostream& os)
+  std::ostream& put(std::ostream& os) const
   {
     os << "FEM Function";
     return os;
@@ -394,7 +394,7 @@ private:
   template <typename MeshType>
   const real_t __evaluate(const real_t x,
 			  const real_t y,
-			  const real_t z);
+			  const real_t z) const;
 
   template <typename MeshType>
   const real_t __dx(const double& x,
@@ -424,7 +424,7 @@ public:
 
   const real_t value(const real_t x,
 		     const real_t y,
-		     const real_t z);
+		     const real_t z) const;
 
   const real_t dx(const double& x,
 		  const double& y,
@@ -453,7 +453,7 @@ class FunctionExpressionVariable
   : public FunctionExpression
 {
 private:
-  std::ostream& put(std::ostream& os)
+  std::ostream& put(std::ostream& os) const
   {
     os << (*__functionExpression);
     return os;
@@ -475,11 +475,13 @@ public:
 
   ReferenceCounting<FunctionExpression> value();
 
-  const ReferenceCounting<FunctionVariable> variable();
+  const ReferenceCounting<FunctionVariable> variable() const;
+
+  ReferenceCounting<FunctionVariable> variable();
 
   const real_t value(const real_t x,
 		     const real_t y,
-		     const real_t z);
+		     const real_t z) const;
 
   void execute();
 
@@ -496,7 +498,7 @@ class FunctionExpressionBinaryOperator
   : public FunctionExpression
 {
 public:
-  std::ostream& put(std::ostream& os)
+  std::ostream& put(std::ostream& os) const
   {
     os << '(' << (*__f1Value) << __b << (*__f2Value) << ')';
     return os;
@@ -524,7 +526,7 @@ public:
 
   const real_t value(const real_t x,
 		     const real_t y,
-		     const real_t z)
+		     const real_t z) const
   {
     real_t d1 = (*__f1Value).value(x,y,z);
     real_t d2 = (*__f2Value).value(x,y,z);
@@ -573,7 +575,7 @@ private:
   UnaryOperator __u;
   ReferenceCounting<FunctionExpression> __r;
 
-  std::ostream& put(std::ostream& os)
+  std::ostream& put(std::ostream& os) const
   {
     os << __u << '(' << (*__r) << ')';
     return os;
@@ -589,7 +591,7 @@ public:
 
   const real_t value(const real_t x,
 		     const real_t y,
-		     const real_t z)
+		     const real_t z) const
   {
     real_t d = (*__r).value(x,y,z);
     return __u(d);
@@ -650,7 +652,7 @@ private:
   //! The obtained function
   ReferenceCounting<MeshExpression> __mesh;
 
-  std::ostream& put(std::ostream& os)
+  std::ostream& put(std::ostream& os) const
   {
     os << "convect(" <<*__convectedFunction << ')';
     return os;
@@ -661,7 +663,7 @@ public:
 
   const real_t value(const real_t x,
 		     const real_t y,
-		     const real_t z);
+		     const real_t z) const;
 
   void execute();
 
@@ -691,7 +693,7 @@ private:
 
   ReferenceCounting<Scene> __scene;
 
-  std::ostream& put(std::ostream& os);
+  std::ostream& put(std::ostream& os) const;
 
 public:
   ReferenceCounting<FunctionExpression> value()
@@ -701,7 +703,7 @@ public:
 
   const real_t value(const real_t x,
 		     const real_t y,
-		     const real_t z);
+		     const real_t z) const;
 
   void execute();
 
@@ -720,7 +722,7 @@ private:
   ReferenceCounting<Structured3DMesh> __structMesh;
   ReferenceCounting<MeshExpression> __mesh;
 
-  std::ostream& put(std::ostream& os);
+  std::ostream& put(std::ostream& os) const;
 
 public:
   ReferenceCounting<FunctionExpression> value()
@@ -730,7 +732,7 @@ public:
 
   const real_t value(const real_t x,
 		     const real_t y,
-		     const real_t z);
+		     const real_t z) const;
 
   void execute();
 
@@ -749,7 +751,7 @@ class FunctionExpressionDomainCharacteristic
 private:
   ReferenceCounting<DomainExpression> __domain;
 
-  std::ostream& put(std::ostream& os);
+  std::ostream& put(std::ostream& os) const;
 
 public:
   ReferenceCounting<FunctionExpression> value()
@@ -759,7 +761,7 @@ public:
 
   const real_t value(const real_t x,
 		     const real_t y,
-		     const real_t z);
+		     const real_t z) const;
 
   void execute();
 
@@ -776,7 +778,7 @@ class FunctionExpressionRead
   : public FunctionExpression
 {
 private:
-  std::ostream& put(std::ostream& os);
+  std::ostream& put(std::ostream& os) const;
 
   ReferenceCounting<FileDescriptor> __fileDescriptor;
 
@@ -791,7 +793,7 @@ public:
 
   const real_t value(const real_t x,
 		     const real_t y,
-		     const real_t z);
+		     const real_t z) const;
 
   void execute();
 
@@ -835,7 +837,7 @@ class FunctionExpressionBooleanValue
 private:
   ReferenceCounting<BooleanExpression> __booleanExpression;
 
-  std::ostream& put(std::ostream & os)
+  std::ostream& put(std::ostream & os) const
   {
     os << "Boolean";
     return os;
@@ -845,7 +847,7 @@ public:
 
   ReferenceCounting<FunctionExpression> value();
 
-  const real_t value(real_t x, real_t y, real_t z);
+  const real_t value(real_t x, real_t y, real_t z) const;
 
   const bool boolean(real_t x, real_t y, real_t z) const;
 
@@ -861,7 +863,7 @@ class FunctionExpressionBooleanCompare
   : public FunctionExpressionBoolean
 {
 private:
-  std::ostream& put(std::ostream & os)
+  std::ostream& put(std::ostream & os) const
   {
     os << "boolop";
     return os;
@@ -886,7 +888,7 @@ public:
     return this;
   }
 
-  const real_t value(real_t x, real_t y, real_t z)
+  const real_t value(real_t x, real_t y, real_t z) const
   {
     return (B((*__f).value(x,y,z), (*__g).value(x,y,z))?1:0);
   }
@@ -917,7 +919,7 @@ class FunctionExpressionBooleanBinaryOperator
   : public FunctionExpressionBoolean
 {
 private:
-  std::ostream& put(std::ostream & os)
+  std::ostream& put(std::ostream & os) const
   {
     os << __FILE__ << ':' << __LINE__ << "NOT IMPLEMENTED\n";
     return os;
@@ -932,7 +934,7 @@ public:
     return this;
   }
 
-  const real_t value(real_t x, real_t y, real_t z)
+  const real_t value(real_t x, real_t y, real_t z) const
   {
     return (boolean(x,y,z))?1.:0.;
   }
@@ -975,7 +977,7 @@ class FunctionExpressionBooleanUnaryOperator
 {
 private:
 
-  std::ostream& put(std::ostream & os)
+  std::ostream& put(std::ostream & os) const
   {
     os << __FILE__ << ':' << __LINE__ << "NOT IMPLEMENTED\n";
     return os;
@@ -990,7 +992,7 @@ public:
     return this;
   }
 
-  const real_t value(real_t x, real_t y, real_t z)
+  const real_t value(real_t x, real_t y, real_t z) const
   {
     return (1-(*__r).value(x,y,z));
   }

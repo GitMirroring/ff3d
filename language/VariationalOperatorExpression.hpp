@@ -336,7 +336,7 @@ public:
    * 
    * @return os
    */
-  std::ostream& put(std::ostream& os)
+  std::ostream& put(std::ostream& os) const
   {
     os << *__mu
        << "*grad(" << (*__unknown).name()
@@ -416,7 +416,7 @@ private:
    * 
    * @return os
    */
-  std::ostream& put(std::ostream& os)
+  std::ostream& put(std::ostream& os) const
   {
     os << *__alpha
        << "*dx[" << __j << ']' << (*__unknown).name()
@@ -544,7 +544,7 @@ private:
    * 
    * @return os
    */
-  std::ostream& put(std::ostream& os)
+  std::ostream& put(std::ostream& os) const
   {
     os << *__nu
        << '*' << (*__unknown).name()
@@ -656,7 +656,7 @@ private:
    * 
    * @return os
    */
-  std::ostream& put(std::ostream& os)
+  std::ostream& put(std::ostream& os) const
   {
     os << *__nu
        << '*' << (*__unknown).name()
@@ -784,7 +784,7 @@ public:
    * 
    * @return os
    */
-  std::ostream& put(std::ostream& os)
+  std::ostream& put(std::ostream& os) const
   {
     os << *__alpha
        << '*' << (*__unknown).name()
@@ -886,7 +886,7 @@ public:
    * 
    * @return os
    */
-  std::ostream& put(std::ostream& os)
+  std::ostream& put(std::ostream& os) const
   {
     os << *__f
        << '*' << (*__testFunction).name();
@@ -993,7 +993,7 @@ public:
    * 
    * @return os
    */
-  std::ostream& put(std::ostream& os)
+  std::ostream& put(std::ostream& os) const
   {
     os << *__f << "*grad("<< *__g
        << ")*grad(" << (*__testFunction).name() << ')';
@@ -1112,7 +1112,7 @@ public:
    * 
    * @return os
    */
-  std::ostream& put(std::ostream& os)
+  std::ostream& put(std::ostream& os) const
   {
     os << *__f << "*dx["<< *__g
        << "]*" << (*__testFunction).name();

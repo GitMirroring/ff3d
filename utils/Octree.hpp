@@ -369,7 +369,7 @@ public:
     }
   };
 
-  iterator begin()
+  iterator begin() const
   {
     iterator i;
     if (__node != 0) {
@@ -382,7 +382,7 @@ public:
     return i;
   }
 
-  iterator end()
+  iterator end() const
   {
     return iterator();
   }
@@ -402,7 +402,7 @@ public:
    * 
    * @return an iterator on the required cell
    */
-  iterator fuzzySearch(const TinyVector<3,real_t>& X)
+  iterator fuzzySearch(const TinyVector<3,real_t>& X) const
   {
     iterator i;
     if(__node == 0) {

@@ -195,13 +195,25 @@ public:
   }
 
   /** 
+   * Gets the begin iterator for the list of bi linear operators
+   * 
+   * @return __bboMeshAssociation.begin()
+   */
+  BoundaryConditionSurfaceMeshAssociation
+  ::BilinearBorderOperatorMeshAssociation
+  ::const_iterator beginOfBilinear() const
+  {
+    return __bboMeshAssociation.begin();
+  }
+
+  /** 
    * Gets the end iterator for the list of bi linear operators
    * 
    * @return __bboMeshAssociation.end()
    */
   BoundaryConditionSurfaceMeshAssociation
   ::BilinearBorderOperatorMeshAssociation
-  ::iterator endOfBilinear()
+  ::const_iterator endOfBilinear() const
   {
     return __bboMeshAssociation.end();
   }
@@ -219,13 +231,25 @@ public:
   }
 
   /** 
+   * Gets the begin iterator for the list of linear operators
+   * 
+   * @return __lboMeshAssociation.begin()
+   */
+  BoundaryConditionSurfaceMeshAssociation
+  ::LinearBorderOperatorMeshAssociation
+  ::const_iterator beginOfLinear() const
+  {
+    return __lboMeshAssociation.begin();
+  }
+
+  /** 
    * Gets the end iterator for the list of linear operators
    * 
    * @return __lboMeshAssociation.end()
    */
   BoundaryConditionSurfaceMeshAssociation
   ::LinearBorderOperatorMeshAssociation
-  ::iterator endOfLinear()
+  ::const_iterator endOfLinear() const
   {
     return __lboMeshAssociation.end();
   }

@@ -50,7 +50,7 @@ private:
    * 
    * @return os
    */
-  std::ostream& put(std::ostream& os)
+  std::ostream& put(std::ostream& os) const
   {
     if (__inside) {
       os << "inside(";

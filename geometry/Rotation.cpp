@@ -23,14 +23,14 @@
 #include <sstream>
 
 //! Applies the Rotation to the vector \a v.
-TinyVector<3>& Rotation::operator()(TinyVector<3>& v)
+TinyVector<3>& Rotation::operator()(TinyVector<3>& v) const
 {
   v = __matrix*v;
   return (v);
 }
 
 //! Applies the inverse Rotation to the vector \a v.
-TinyVector<3>& Rotation::inverse(TinyVector<3>& v)
+TinyVector<3>& Rotation::inverse(TinyVector<3>& v) const
 {
   // As 'matrix' is composed of rotations, and
   // as rotations are othogonal matrices

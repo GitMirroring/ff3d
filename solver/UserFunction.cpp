@@ -47,10 +47,13 @@ const real_t UserFunctionLanguage::operator()(const TinyVector<3>& X) const
 void UserFunctionLanguage::gradient(TinyVector<3>& gradient,
 				    const TinyVector<3>& X) const
 {
-  switch((*(*__function).value()).type()) {
+#warning BAD TRICK TO AVOID CONST PROBLEM
+  FunctionExpression* f = __function;
+
+  switch((*(*f).value()).type()) {
   case (FunctionExpression::fem): {
     const FunctionExpressionFEM& F
-      = dynamic_cast<const FunctionExpressionFEM&>(*(*__function).value());
+      = dynamic_cast<const FunctionExpressionFEM&>(*(*f).value());
 
 
     gradient[0] = F.dx(X,FunctionExpressionDx::x);

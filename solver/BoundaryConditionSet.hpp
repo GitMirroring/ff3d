@@ -52,10 +52,10 @@ public:
   }
 
   //! returns the ith boundary condition.
-  BoundaryCondition& operator[] (const size_t i) const
+  const BoundaryCondition& operator[] (const size_t i) const
   {
     assert(i<__boundaryConditionSet.size());
-    return *__boundaryConditionSet[i];
+    return *(__boundaryConditionSet[i]);
   }
 
   //! writes the ComponentBoundaryConditions.

@@ -46,6 +46,12 @@
 #include <DomainExpression.hpp>
 
 const ReferenceCounting<FunctionVariable>
+FunctionExpressionVariable::variable() const
+{
+  return __functionVariable;
+}
+
+ReferenceCounting<FunctionVariable>
 FunctionExpressionVariable::variable()
 {
   return __functionVariable;
@@ -60,7 +66,7 @@ FunctionExpressionVariable::value()
 const real_t
 FunctionExpressionVariable::value(const real_t x,
 				  const real_t y,
-				  const real_t z)
+				  const real_t z) const
 {
   return (*__functionExpression).value(x,y,z);
 }
@@ -106,7 +112,7 @@ FunctionExpressionFEM::mesh()
 template <typename MeshType> 
 const real_t FunctionExpressionFEM::__evaluate(const real_t x,
 					       const real_t y,
-					       const real_t z)
+					       const real_t z) const
 {
   MeshType& M = static_cast<MeshType&>(*(*__mesh).mesh());
   typename MeshType::const_iterator i = M.find(x,y,z);
@@ -133,7 +139,7 @@ const real_t FunctionExpressionFEM::__evaluate(const real_t x,
     wiValues[k] = FEMType::instance().W(k,Xhat);
   }
 
-  Vector<real_t>& f = (*__value);
+  const Vector<real_t>& f = (*__value);
   for (size_t k = 0; k<CellType::NumberOfVertices; ++k) {
     fiValues[k] = f[M.vertexNumber((*i)(k))];
   }
@@ -143,7 +149,7 @@ const real_t FunctionExpressionFEM::__evaluate(const real_t x,
 
 const real_t FunctionExpressionFEM::value(const real_t x,
 					  const real_t y,
-					  const real_t z)
+					  const real_t z) const
 {
   switch ((*(*__mesh).mesh()).type()) {
   case Mesh::cartesianHexahedraMesh: {
@@ -201,7 +207,7 @@ __dx(const double& x,
     DwValues(2,k) = FEMType::instance().dzW(k,Xhat);
   }
 
-  Vector<real_t>& f = (*__value);
+  const Vector<real_t>& f = (*__value);
   for (size_t k = 0; k<CellType::NumberOfVertices; ++k) {
     fiValues[k] = f[M.vertexNumber((*i)(k))];
   }
@@ -258,9 +264,9 @@ __dx<Structured3DMesh>(const double& x,
 		       const double& z,
 		       const FunctionExpressionDx::Direction& d) const
 {
-  Structured3DMesh& M = static_cast<Structured3DMesh&>(*(*__mesh).mesh());
+  const Structured3DMesh& M = static_cast<const Structured3DMesh&>(*(*__mesh).mesh());
 
-  Structured3DMesh::iterator i = M.find(x,y,z);
+  Structured3DMesh::const_iterator i = M.find(x,y,z);
 
   if (i == 0) { // outside of the mesh!
     return 0;
@@ -315,7 +321,7 @@ __dx<Structured3DMesh>(const double& x,
   }
   }
 
-  Vector<real_t>& f = (*__value);
+  const Vector<real_t>& f = (*__value);
   for (size_t k = 0; k<CellType::NumberOfVertices; ++k) {
     fiValues[k] = f[M.vertexNumber((*i)(k))];
   }
@@ -417,9 +423,12 @@ ReferenceCounting<FunctionExpression> FunctionExpressionDx::value()
 
 const real_t FunctionExpressionDx::value(const real_t x,
 					 const real_t y,
-					 const real_t z)
+					 const real_t z) const
 {
-  return static_cast<FunctionExpressionFEM&>(*(*__function).value()).dx(x,y,z,__direction);
+#warning BAD TRICK TO AVOID CONST PROBLEM
+  FunctionExpression* f = __function;
+
+  return static_cast<const FunctionExpressionFEM&>(*(*f).value()).dx(x,y,z,__direction);
 }
 
 void FunctionExpressionDx::execute()
@@ -458,8 +467,6 @@ FunctionExpressionDx::
   ;
 }
 
-
-
 ReferenceCounting<FunctionExpression>
 FunctionExpressionConvection::value()
 {
@@ -468,16 +475,16 @@ FunctionExpressionConvection::value()
 
 const real_t FunctionExpressionConvection::value(const real_t x,
 						 const real_t y,
-						 const real_t z)
+						 const real_t z) const
 {
   if (__isToEvaluate) {
     fferr(2) << "Cannot evaluate the function no mesh has been found\n";
     std::exit(1);
     return 0;
   } else {
-    FunctionExpression& u0 = (*__v0Function);
-    FunctionExpression& u1 = (*__v1Function);
-    FunctionExpression& u2 = (*__v2Function);
+    const FunctionExpression& u0 = (*__v0Function);
+    const FunctionExpression& u1 = (*__v1Function);
+    const FunctionExpression& u2 = (*__v2Function);
 
     Structured3DMesh& mesh = dynamic_cast<Structured3DMesh&>(*(*__mesh).mesh());
 
@@ -597,7 +604,7 @@ FunctionExpressionConvection::~FunctionExpressionConvection()
 
 
 
-std::ostream& FunctionExpressionCharacteristic::put(std::ostream& os)
+std::ostream& FunctionExpressionCharacteristic::put(std::ostream& os) const
 {
   os << "one(<" << (*__reference).value(0)
      << ',' << (*__reference).value(1)
@@ -607,10 +614,10 @@ std::ostream& FunctionExpressionCharacteristic::put(std::ostream& os)
 
 const real_t FunctionExpressionCharacteristic::value(const real_t x,
 						     const real_t y,
-						     const real_t z)
+						     const real_t z) const
 {
   TinyVector<3> V(x,y,z);
-  for (std::list<Object* >::iterator i = __objects.begin();
+  for (std::list<Object* >::const_iterator i = __objects.begin();
        i != __objects.end(); ++i)
     if ((*(*i)).inside(V))
       return 1;
@@ -667,7 +674,7 @@ FunctionExpressionCharacteristic::
 
 // DOMAIN
 
-std::ostream& FunctionExpressionDomainCharacteristic::put(std::ostream& os)
+std::ostream& FunctionExpressionDomainCharacteristic::put(std::ostream& os) const
 {
   os << "one(<" << (*__domain) << ')';
 
@@ -676,7 +683,7 @@ std::ostream& FunctionExpressionDomainCharacteristic::put(std::ostream& os)
 
 const real_t FunctionExpressionDomainCharacteristic::value(const real_t x,
 							   const real_t y,
-							   const real_t z)
+							   const real_t z) const
 {
   TinyVector<3> X(x,y,z);
 
@@ -716,7 +723,7 @@ FunctionExpressionDomainCharacteristic::
 
 std::ostream&
 FunctionExpressionMeshCharacteristic::
-put(std::ostream& os)
+put(std::ostream& os) const
 {
   os << "one(" << *__mesh <<')';
   return os;
@@ -726,7 +733,7 @@ const real_t
 FunctionExpressionMeshCharacteristic::
 value(const real_t x,
       const real_t y,
-      const real_t z)
+      const real_t z) const
 {
   return (*__structMesh).inside(x,y,z);
 }
@@ -770,7 +777,7 @@ FunctionExpressionMeshCharacteristic::
 
 
 
-std::ostream& FunctionExpressionRead::put(std::ostream& os)
+std::ostream& FunctionExpressionRead::put(std::ostream& os) const
 {
   os << "read(" << (*__fileName).value() << ')';
   return os;
@@ -784,7 +791,7 @@ FunctionExpressionRead::value()
 
 const real_t FunctionExpressionRead::value(const real_t x,
 					   const real_t y,
-					   const real_t z)
+					   const real_t z) const
 {
   return (*__femFunction).value(x,y,z);
 }
@@ -857,9 +864,9 @@ FunctionExpressionBooleanValue::value()
 }
 
 const real_t
-FunctionExpressionBooleanValue::value(real_t x, real_t y, real_t z)
+FunctionExpressionBooleanValue::value(real_t x, real_t y, real_t z) const
 {
-  if((*__booleanExpression).value()) {
+  if((*__booleanExpression).boolValue()) {
     return 1;
   } else {
     return 0;
@@ -869,7 +876,7 @@ FunctionExpressionBooleanValue::value(real_t x, real_t y, real_t z)
 const bool
 FunctionExpressionBooleanValue::boolean(real_t x, real_t y, real_t z) const
 {
-  return ((*__booleanExpression).value());
+  return ((*__booleanExpression).boolValue());
 }
 
 FunctionExpressionBooleanValue::

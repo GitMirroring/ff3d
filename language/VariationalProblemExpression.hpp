@@ -67,7 +67,7 @@ private:
    * 
    * @return os
    */
-  std::ostream& put(std::ostream& os)
+  std::ostream& put(std::ostream& os) const
   {
     os << *__variationalFormula;
     return os;

@@ -68,7 +68,7 @@ class PDEProblemExpressionDescription
   : public PDEProblemExpression
 {
 private:
-  std::ostream& put(std::ostream& os);
+  std::ostream& put(std::ostream& os) const;
 
   ReferenceCounting<FunctionVariable> __unknown;
   ReferenceCounting<PDEEquationExpression> __pdeEquation;
@@ -96,7 +96,7 @@ class PDEProblemExpressionVariable
 private:
   ReferenceCounting<PDEProblemVariable> __pdeproblemVariable;
 
-  std::ostream& put(std::ostream& os)
+  std::ostream& put(std::ostream& os) const
   {
     os << (*__pdeproblemVariable).name() << ": " << (*(*__pdeproblemVariable).expression());
     return os;
@@ -119,7 +119,7 @@ class PDEProblemExpressionUndefined
   : public PDEProblemExpression
 {
 private:
-  std::ostream& put(std::ostream& os)
+  std::ostream& put(std::ostream& os) const
   {
     os << "undefined pdeproblem";
     return os;

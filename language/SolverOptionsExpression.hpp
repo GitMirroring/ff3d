@@ -39,9 +39,9 @@ private:
 
   OptionList __options;
 
-  std::ostream& put(std::ostream& os)
+  std::ostream& put(std::ostream& os) const
   {
-    for(OptionList::iterator i = __options.begin();
+    for(OptionList::const_iterator i = __options.begin();
 	i != __options.end(); ++i) {
       os << (*(*i)) << '\n';
     }

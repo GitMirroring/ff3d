@@ -112,7 +112,7 @@ private:
    * @param os 
    * 
    */
-  std::ostream& put(std::ostream& os)
+  std::ostream& put(std::ostream& os) const
   {
     os << '(' << *__node1 << " and " << *__node2 << ')';
     return os;
@@ -188,7 +188,7 @@ private:
    * @param os 
    * 
    */
-  std::ostream& put(std::ostream& os)
+  std::ostream& put(std::ostream& os) const
   {
     os << '(' << *__node1 << " or " << *__node2 << ')';
     return os;
@@ -262,7 +262,7 @@ private:
    * @param os 
    * 
    */
-  std::ostream& put(std::ostream& os)
+  std::ostream& put(std::ostream& os) const
   {
     os << '!' << *__node;
     return os;
@@ -331,7 +331,7 @@ private:
    * @param os 
    * 
    */
-  std::ostream& put(std::ostream& os)
+  std::ostream& put(std::ostream& os) const
   {
     os << *__leaf;
     return os;

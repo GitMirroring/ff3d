@@ -103,7 +103,7 @@ public:
   inline const ShapeType& type() const;
 
   //! returns the number of Transform applied to the Shape.
-  inline const size_t nbTransform() const;
+  inline size_t nbTransform() const;
 
   //! Adds the transformation \a T to the Shape.
   void setTransform(const Transform& T);
@@ -148,7 +148,7 @@ const Shape::ShapeType& Shape::type() const
 }
 
 //! returns the number of Transform applied to the Shape.
-const size_t Shape::nbTransform() const
+size_t Shape::nbTransform() const
 {
   return __trans.size();
 }

@@ -40,7 +40,7 @@ private:
   ReferenceCounting<MultiLinearExpressionSum> __multiLinearExpression;
   const FormType __formType;
 
-  std::ostream& put(std::ostream& os)
+  std::ostream& put(std::ostream& os) const
   {
     switch(__formType) {
     case oneD: {
@@ -131,11 +131,11 @@ private:
   ListType __listPlus;
   ListType __listMinus;
 
-  std::ostream& put(std::ostream& os)
+  std::ostream& put(std::ostream& os) const
   {
     bool first = true;
 
-    for (ListType::iterator i = __listPlus.begin();
+    for (ListType::const_iterator i = __listPlus.begin();
 	 i != __listPlus.end(); ++i) {
       if (!first) {
 	os << '+';
@@ -145,7 +145,7 @@ private:
       os << *(*i);
     }
 
-    for (ListType::iterator i = __listMinus.begin();
+    for (ListType::const_iterator i = __listMinus.begin();
 	 i != __listMinus.end(); ++i) {
       os << '-' << *(*i);
     }

@@ -80,7 +80,7 @@ class ExpressionBinaryOperator
 {
 public:
   friend std::ostream& operator << (std::ostream& os,
-				    ExpressionBinaryOperator<B, TypeExpression>& bo)
+				    const ExpressionBinaryOperator<B, TypeExpression>& bo)
   {
     bo.put(os);
     return os;
@@ -91,18 +91,23 @@ public:
     return static_cast<B&>(*this);
   }
 
-  std::ostream& put(std::ostream& os)
+  const B& theBinaryOperator() const
+  {
+    return static_cast<const B&>(*this);
+  }
+
+  std::ostream& put(std::ostream& os) const
   {
     theBinaryOperator().put(os);
     return os;
   }
 
-  TypeExpression& operator()(const TypeExpression& a, const TypeExpression& b)
+  const TypeExpression operator()(const TypeExpression& a, const TypeExpression& b) const
   {
     return theBinaryOperator().apply(a,b);
   }
 
-  const real_t operator()(const real_t a, const real_t b)
+  const real_t operator()(const real_t a, const real_t b) const
   {
     return theBinaryOperator().apply(a,b);
   }
@@ -121,18 +126,18 @@ class ExpressionPlus
 				    TypeExpression>
 {
 public:
-  std::ostream& put(std::ostream& os)
+  std::ostream& put(std::ostream& os) const
   {
     os << '+';
     return os;
   }
 
-  TypeExpression& apply(const TypeExpression& a, const TypeExpression& b)
+  const TypeExpression apply(const TypeExpression& a, const TypeExpression& b) const
   {
     return  a+b;
   }
 
-  const real_t apply(const real_t a, const real_t b)
+  const real_t apply(const real_t a, const real_t b) const
   {
     return  a+b;
   }
@@ -151,18 +156,18 @@ class ExpressionMinus
 				    TypeExpression>
 {
 public:
-  std::ostream& put(std::ostream& os)
+  std::ostream& put(std::ostream& os) const
   {
     os << '-';
     return os;
   }
 
-  TypeExpression& apply(const TypeExpression& a, const TypeExpression& b)
+  const TypeExpression apply(const TypeExpression& a, const TypeExpression& b) const
   {
     return  a-b;
   }
 
-  const real_t apply(const real_t a, const real_t b)
+  const real_t apply(const real_t a, const real_t b) const
   {
     return  a-b;
   }
@@ -181,18 +186,18 @@ class ExpressionMultiplies
 				    TypeExpression>
 {
 public:
-  std::ostream& put(std::ostream& os)
+  std::ostream& put(std::ostream& os) const
   {
     os << '*';
     return os;
   }
 
-  TypeExpression& apply(const TypeExpression& a, const TypeExpression& b)
+  const TypeExpression apply(const TypeExpression& a, const TypeExpression& b) const
   {
     return  a*b;
   }
 
-  const real_t apply(const real_t a, const real_t b)
+  const real_t apply(const real_t a, const real_t b) const
   {
     return  a*b;
   }
@@ -211,18 +216,18 @@ class ExpressionDivides
 				    TypeExpression>
 {
 public:
-  std::ostream& put(std::ostream& os)
+  std::ostream& put(std::ostream& os) const
   {
     os << '/';
     return os;
   }
 
-  TypeExpression& apply(const TypeExpression& a, const TypeExpression& b)
+  const TypeExpression apply(const TypeExpression& a, const TypeExpression& b) const
   {
     return  a/b;
   }
 
-  const real_t apply(const real_t a, const real_t b)
+  const real_t apply(const real_t a, const real_t b) const
   {
     return  a/b;
   }
@@ -241,20 +246,20 @@ class ExpressionPower
 				    TypeExpression>
 {
 public:
-  std::ostream& put(std::ostream& os)
+  std::ostream& put(std::ostream& os) const
   {
     os << '^';
     return os;
   }
 
-  TypeExpression& apply(const TypeExpression& a, const TypeExpression& b)
+  const TypeExpression apply(const TypeExpression& a, const TypeExpression& b) const
   {
-    return  std::pow(a,b);
+    return std::pow(a,b);
   }
 
-  const real_t apply(const real_t a, const real_t b)
+  const real_t apply(const real_t a, const real_t b) const
   {
-    return  std::pow(a,b);
+    return std::pow(a,b);
   }
 };
 
@@ -274,7 +279,7 @@ class ExpressionUnaryOperator
 {
 public:
   friend std::ostream& operator << (std::ostream& os,
-			       ExpressionUnaryOperator<U, TypeExpression>& uo)
+				    const ExpressionUnaryOperator<U, TypeExpression>& uo)
   {
     uo.put(os);
     return os;
@@ -285,18 +290,23 @@ public:
     return static_cast<U&>(*this);
   }
 
-  std::ostream& put(std::ostream& os)
+  const U& theUnaryOperator() const
+  {
+    return static_cast<const U&>(*this);
+  }
+
+  std::ostream& put(std::ostream& os) const
   {
     theUnaryOperator().put(os);
     return os;
   }
 
-  TypeExpression& operator()(const TypeExpression& a)
+  const TypeExpression operator()(const TypeExpression& a) const
   {
     return theUnaryOperator().apply(a,b);
   }
 
-  real_t operator()(const real_t a)
+  real_t operator()(const real_t a) const
   {
     return theUnaryOperator().apply(a);
   }
@@ -316,20 +326,20 @@ class ExpressionUnaryMinus
 				   TypeExpression>
 {
 public:
-  std::ostream& put(std::ostream& os)
+  std::ostream& put(std::ostream& os) const
   {
     os << '-';
     return os;
   }
 
-  TypeExpression& apply(const TypeExpression& a)
+  const TypeExpression apply(const TypeExpression& a) const
   {
-    return  -a;
+    return -a;
   }
 
-  const real_t apply(const real_t a)
+  const real_t apply(const real_t a) const
   {
-    return  -a;
+    return -a;
   }
 };
 
@@ -379,19 +389,19 @@ class ExpressionStdFunction
 				   TypeExpression>
 {
 public:
-  std::ostream& put(std::ostream& os)
+  std::ostream& put(std::ostream& os) const
   {
     return functionName<F>(os);
   }
 
-  TypeExpression& apply(const TypeExpression& a)
+  const TypeExpression apply(const TypeExpression& a) const
   {
-    return  F(a);
+    return F(a);
   }
 
-  const real_t apply(const real_t a)
+  const real_t apply(const real_t a) const
   {
-    return  F(a);
+    return F(a);
   }
 };
 

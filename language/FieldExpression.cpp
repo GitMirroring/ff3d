@@ -20,7 +20,7 @@
 #include <FieldExpression.hpp>
 
 std::ostream&  FieldExpression::
-put(std::ostream& os)
+put(std::ostream& os) const
 {
   os << '[' << (*__f1) << ','  << (*__f2) << ','  << (*__f3) << ']' ;
   return os;

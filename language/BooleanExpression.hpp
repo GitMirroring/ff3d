@@ -26,11 +26,13 @@
 class BooleanExpression
   : public Expression
 {
+protected:
+  bool __boolValue;
+
 private:
-  std::ostream& put(std::ostream& os)
+  std::ostream& put(std::ostream& os) const
   {
-    this->execute();
-    os << this->value();
+    os << __boolValue;
     return os;
   }
 
@@ -39,10 +41,14 @@ public:
     Returns the value of the expression.
     \todo Return type should use traits.
    */
-  virtual const bool value() const = 0;
+  const bool boolValue() const
+  {
+    return __boolValue;
+  }
 
   BooleanExpression(const BooleanExpression& e)
-    : Expression(e)
+    : Expression(e),
+      __boolValue(e.__boolValue)
   {
     ;
   }
@@ -62,28 +68,19 @@ public:
 class BooleanExpressionValue
   : public BooleanExpression
 {
-private:
-  bool __booleanExpressionValue;
-
 public:
-  const bool value() const
-  {
-    return __booleanExpressionValue;
-  }
-
   void execute()
   {
     ;
   }
 
-  BooleanExpressionValue(const real_t d)
-    : __booleanExpressionValue(d)
+  BooleanExpressionValue(bool b)
   {
-    ;
+    __boolValue = b;
   }
 
   BooleanExpressionValue(const BooleanExpressionValue& re)
-    : __booleanExpressionValue(re.__booleanExpressionValue)
+    : BooleanExpression(re)
   {
     ;
   }
@@ -102,15 +99,10 @@ private:
   ReferenceCounting<BooleanExpression> __r;
 
 public:
-  const bool value() const
-  {
-   (*__r).execute();
-   return (*F)((*__r).value());
-  }
-
   void execute()
   {
-    ;
+   (*__r).execute();
+   __boolValue = (*F)((*__r).boolValue());
   }
 
   BooleanExpressionUnaryOperator(ReferenceCounting<BooleanExpression> r)
@@ -143,17 +135,14 @@ private:
   real_t __r2Value;
 
 public:
-  const bool value() const
-  {
-    return B(__r1Value, __r2Value);
-  }
-
   void execute()
   {
     (*__r1).execute();
     __r1Value = (*__r1).realValue();
     (*__r2).execute();
     __r2Value = (*__r2).realValue();
+
+    __boolValue = B(__r1Value, __r2Value);
   }
 
   BooleanExpressionCompareOperator(ReferenceCounting<RealExpression> r1,
@@ -190,16 +179,11 @@ private:
   ReferenceCounting<BooleanExpression> __r2;
 
 public:
-  const bool value() const
+  void execute()
   {
     (*__r1).execute();
     (*__r2).execute();
-    return B((*__r1).value(), (*__r2).value());
-  }
-
-  void execute()
-  {
-    ;
+    __boolValue = B((*__r1).boolValue(), (*__r2).boolValue());
   }
 
   BooleanExpressionBinaryOperator(ReferenceCounting<BooleanExpression> r1,

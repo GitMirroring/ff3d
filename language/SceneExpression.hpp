@@ -49,7 +49,7 @@ private:
   SceneExpression::SceneType __sceneType;
 
 public:
-  ReferenceCounting<Scene> scene();
+  ReferenceCounting<Scene> scene() const;
 
   const SceneExpression::SceneType& sceneType() const
   {
@@ -77,7 +77,7 @@ class SceneExpressionPOVRay
 private:
   ReferenceCounting<StringExpression> __filename;
 
-  std::ostream& put(std::ostream& os);
+  std::ostream& put(std::ostream& os) const;
 
 public:
   void execute();
@@ -95,7 +95,7 @@ class SceneExpressionVariable
 private:
   ReferenceCounting<SceneVariable> __sceneVariable;
 
-  std::ostream& put(std::ostream& os)
+  std::ostream& put(std::ostream& os) const
   {
     os << (*__sceneVariable).name() << ": " << (*(*__sceneVariable).expression());
     return os;
@@ -115,7 +115,7 @@ class SceneExpressionUndefined
   : public SceneExpression
 {
 private:
-  std::ostream& put(std::ostream& os)
+  std::ostream& put(std::ostream& os) const
   {
     os << "undefined scene";
     return os;

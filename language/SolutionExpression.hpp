@@ -70,7 +70,7 @@ class SolutionExpressionVariable
 private:
   ReferenceCounting<SolutionVariable> __solutionVariable;
 
-  std::ostream& put(std::ostream& os)
+  std::ostream& put(std::ostream& os) const
   {
     os << (*__solutionVariable).name() << ": " << (*(*__solutionVariable).expression());
     return os;
@@ -82,7 +82,7 @@ public:
     ;
   }
 
-  ReferenceCounting<SolutionVariable> variable()
+  ReferenceCounting<SolutionVariable> variable() const
   {
     return __solutionVariable;
   }
@@ -98,7 +98,7 @@ class SolutionExpressionUndefined
   : public SolutionExpression
 {
 private:
-  std::ostream& put(std::ostream& os)
+  std::ostream& put(std::ostream& os) const
   {
     os << "undefined solution";
     return os;

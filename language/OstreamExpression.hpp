@@ -26,7 +26,7 @@ class OstreamExpression
   : public Expression
 {
 private:
-  std::ostream & put(std::ostream & os)
+  std::ostream & put(std::ostream & os) const
   {
     return os;
   }

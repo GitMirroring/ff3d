@@ -50,9 +50,9 @@ private:
    * 
    * @return os
    */
-  std::ostream& put(std::ostream& os)
+  std::ostream& put(std::ostream& os) const
   {
-    for (ListType::iterator i = __list.begin();
+    for (ListType::const_iterator i = __list.begin();
 	 i != __list.end(); ++i) {
       os << *(*i) << '\n';
     }
