@@ -36,8 +36,8 @@
 \def\eq#1{\Blue{\begin{equation}#1\end{equation}}}
 \def\eqa#1{\Blue{\begin{eqnarray}#1\end{eqnarray}}}
 
-\newenvironment{bequation}{\begin{equation}\color{blue}}{\color{black}\end{equation}}
-\newenvironment{bspliteqn}{\begin{spliteqn}\color{blue}}{\color{black}\end{spliteqn}}
+\newenvironment{bequation} {\begin{equation}\color{blue}}{\color{black}\end{equation}}
+\newenvironment{bspliteqn} {\color{blue}\begin{spliteqn}}{\end{spliteqn}\color{black}}
 \newenvironment{bequation*}{\begin{equation*}\color{blue}}{\color{black}\end{equation*}}
 
 \newcommand{\CodeFichier}[1]{\VerbatimInput[frame=single,rulecolor=\color{blue},label=\texttt{#1},numbers=left]{doc-tests/#1}}

@@ -236,7 +236,7 @@ building for MS-Windows.
 
 \subsubsection{Optional packages}
 
-Up to now, only two packages are optional: \texttt{Autogen} an \texttt{VTK}.
+Up to now, only two packages are optional: \texttt{Autogen} and \texttt{VTK}.
 
 
 \paragraph{\texttt{Autogen}} is a tool designed for generating
@@ -299,13 +299,13 @@ normal. You can now call the \texttt{configure} script.
 
 
 \paragraph{The \texttt{configure}} script uses the standard
-\texttt{configure} options. To get a complete list of type
+\texttt{configure} options. To get the complete list of them, type
 \begin{verbatim}
 ./configure --help
 \end{verbatim}
-at the shell prompt. We will now discuss the {\ff} special
-options. Note that most of \texttt{--enable-} option as an opposite
-\texttt{--disable-} option.
+at the shell prompt. We will now discuss the {\ff} special options.
+Note that most of ``\texttt{--enable-}'' option have an opposite
+``\texttt{--disable-}'' option.
 \begin{description}
 \item[\texttt{--enable-debug}] is used to build a debugging
   version which runs slower but provide. Optimized versions are
@@ -422,8 +422,8 @@ z)\right)
 \end{bequation*}
 whatever the domain $\mathcal{O}$ and its boundary $\partial\mathcal{O}$ are.
 
-\section{\Blue{The Program}}
-\label{sec:bluethe-program}
+\section{\Blue{The Program using PDEs}}
+\label{sec:the-program-pdes}
 
 To solve~(\ref{eq:1}) in the domain $\mathcal{O}$ that is the sphere
 centered in $0$ and whose radius is $0.8$ we can write the following
@@ -719,9 +719,9 @@ cannot use
    we use a \emph{Conjugate Gradient}-like method the solution of the discrete
    problem will converge to the solution of the continuous problem \textbf{in
      $\mathbf{\Omega}$}.
-\end{remark}
+ \end{remark}
 
-The program given in~\ref{sec:bluethe-program} uses this approach.
+The program given in~\ref{sec:the-program-pdes} uses this approach.
 
 \subsection{A second approach}
 
