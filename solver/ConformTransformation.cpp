@@ -17,13 +17,14 @@
 
 //  $Id$
 
+#include <Domain.hpp>
 
 #include <ConformTransformation.hpp>
 #include <UserFunction.hpp>
 #include <QuadratureFormula.hpp>
 
 real_t
-ConformTransformationQ1Hexahedra::integrate(const UserFunction& f) const
+ConformTransformationQ1Hexahedron::integrate(const UserFunction& f) const
 {
   fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
   std::exit(1);
@@ -32,7 +33,7 @@ ConformTransformationQ1Hexahedra::integrate(const UserFunction& f) const
 
 //! Computes Xhat, the point which transformed is (x,y,z)
 bool
-ConformTransformationQ1Hexahedra::invertT(const real_t& x,
+ConformTransformationQ1Hexahedron::invertT(const real_t& x,
 					  const real_t& y,
 					  const real_t& z,
 					  TinyVector<3,real_t>& Xhat) const
@@ -96,19 +97,19 @@ ConformTransformationQ1Hexahedra::invertT(const real_t& x,
 }
 
 size_t
-ConformTransformationQ1Hexahedra::numberOfQuadratureVertices() const
+ConformTransformationQ1Hexahedron::numberOfQuadratureVertices() const
 {
   return QuadratureFormulaQ1Hexahedron::instance().numberOfVertices();
 }
 
 real_t
-ConformTransformationQ1Hexahedra::quadratureWeight(const size_t& i) const
+ConformTransformationQ1Hexahedron::quadratureWeight(const size_t& i) const
 {
   return __H.volume()*QuadratureFormulaQ1Hexahedron::instance().weight(i);
 }
 
 TinyVector<3>
-ConformTransformationQ1Hexahedra::quadratureVertex(const size_t& i) const
+ConformTransformationQ1Hexahedron::quadratureVertex(const size_t& i) const
 {
   TinyVector<3> X;
   
@@ -117,7 +118,7 @@ ConformTransformationQ1Hexahedra::quadratureVertex(const size_t& i) const
 
   const TinyVector<3>& qVertex = integrationVertices[i];
 
-  ConformTransformationQ1Hexahedra::value(qVertex,X);
+  ConformTransformationQ1Hexahedron::value(qVertex,X);
 
   fferr(0) << "\n\n###############################\n";
   fferr(0) << "LOOKING FOR " << qVertex << " -> " << X << '\n';
@@ -162,20 +163,22 @@ ConformTransformationP1Tetrahedron::quadratureVertex(const size_t& i) const
 }
 
 size_t
-ConformTransformationQ1StructuredHexahedra::numberOfQuadratureVertices() const
+ConformTransformationQ1CartesianHexahedron::numberOfQuadratureVertices() const
 {
   return QuadratureFormulaQ1Hexahedron::instance().numberOfVertices();
 }
 
 
 real_t
-ConformTransformationQ1StructuredHexahedra::quadratureWeight(const size_t& i) const
+ConformTransformationQ1CartesianHexahedron::
+quadratureWeight(const size_t& i) const
 {
   return __CH.volume()*QuadratureFormulaQ1Hexahedron::instance().weight(i);
 }
 
 TinyVector<3>
-ConformTransformationQ1StructuredHexahedra::quadratureVertex(const size_t& i) const
+ConformTransformationQ1CartesianHexahedron::
+quadratureVertex(const size_t& i) const
 {
   TinyVector<3> X;
   
@@ -184,10 +187,44 @@ ConformTransformationQ1StructuredHexahedra::quadratureVertex(const size_t& i) co
 
   const TinyVector<3>& qVertex = IntegrationVertices[i];
 
-  ConformTransformationQ1StructuredHexahedra::value(qVertex,X);
+  ConformTransformationQ1CartesianHexahedron::value(qVertex,X);
   return X;
 }
 
+real_t
+ConformTransformationQ1CartesianHexahedron::
+integrateCharacteristic(const Domain& d) const
+{
+  // Here we use order 4 Lobatto quadrature
+
+  TinyVector<4, real_t>  x;
+  x[0] = 0.;
+  x[1] = .27639320225002103036; //(1-sqrt(5)/5)/2.;
+  x[2] = .72360679774997896964; //(1+sqrt(5)/5)/2.;
+  x[3] = 1.;
+
+  TinyVector<4, real_t>  w;
+  w[0] = 1./12.;
+  w[1] = 5./12.;
+  w[2] = 5./12.;
+  w[3] = 1./12.;
+
+  real_t sum = 0;
+  TinyVector<3, real_t> X_hat;
+  TinyVector<3, real_t> X;
+  for (unsigned i=0; i<4; ++i) {
+    X_hat[0] = x[i];
+    for (unsigned j=0; j<4; ++j) {
+      X_hat[1] = x[j];
+      for (unsigned k=0; k<4; ++k) {
+	X_hat[2] = x[k];
+	this->value(X_hat, X);
+	sum += w[i]*w[j]*w[k] * (d.inside(X) ? 1 : 0);
+      }
+    }
+  }
+  return sum;
+}
 
 
 real_t

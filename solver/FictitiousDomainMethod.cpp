@@ -41,6 +41,8 @@
 
 #include <FEMDiscretization.hpp>
 
+#include <ConformTransformation.hpp>
+
 #include <BoundaryConditionDiscretization.hpp>
 
 void FictitiousDomainMethod::Compute(Solution& U)
@@ -77,6 +79,22 @@ void FictitiousDomainMethod::Compute(Solution& U)
 }
 
 
+template <typename ElementGeometry>
+real_t FictitiousDomainMethod::
+__integrateCharacteristicFunction(const ElementGeometry& k, const Domain& d)
+{
+  fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
+  std::exit(1);
+}
+
+template <>
+real_t FictitiousDomainMethod::
+__integrateCharacteristicFunction(const CartesianHexahedron& k, const Domain& d)
+{
+  ConformTransformationQ1CartesianHexahedron T(k);
+  return T.integrateCharacteristic(d);
+}
+
 template <typename MeshType>
 void FictitiousDomainMethod::
 __computesDegreesOfFreedom(ConstReferenceCounting<Problem> givenProblem)
@@ -104,20 +122,35 @@ __computesDegreesOfFreedom(ConstReferenceCounting<Problem> givenProblem)
   correspondance = -1;
 
   for (size_t i=0; i<m.numberOfCells();++i) {
-    typename MeshType::ElementGeometry& h = m.cell(i);
-    h.setFictitious(false); // reset fictitious state!
+    typename MeshType::ElementGeometry& k = m.cell(i);
+    k.setFictitious(false); // reset fictitious state!
 
     unsigned numberIn = 0;
 
+    // Computation of the caracteristic function
     for (unsigned j=0; j<MeshType::ElementGeometry::NumberOfVertices; ++j) {
-      numberIn += (dofVertices(m.vertexNumber(h(j))))?1:0;
+      numberIn += (dofVertices(m.vertexNumber(k(j))))?1:0;
     }
-    kiValues[i] = static_cast<real_t>(numberIn)/static_cast<real_t>(MeshType::ElementGeometry::NumberOfVertices);
-    h.setFictitious(numberIn == 0);
 
-    if (not(h.isFictitious())) {
-      for (unsigned j=0; j<h.numberOfVertices(); ++j) {
-	const size_t n = m.vertexNumber(h(j));
+    switch (numberIn) {
+    case 0: {
+      k.setFictitious(true);
+      kiValues[i] = 0;
+      break;
+    }
+    case MeshType::ElementGeometry::NumberOfVertices: {
+      kiValues[i] = 1;
+      break;
+    }
+    default:{
+      kiValues[i] = __integrateCharacteristicFunction(k, domain);
+    }
+    }
+
+    // reduction of degrees of freedom
+    if (not(k.isFictitious())) {
+      for (unsigned j=0; j<k.numberOfVertices(); ++j) {
+	const size_t n = m.vertexNumber(k(j));
 	if (correspondance[n] == -1) {
 	  correspondance[n] = numberOfUsedVertices;
 	  numberOfUsedVertices++;

@@ -214,7 +214,7 @@ private:
       const Q1FiniteElement& Q1
 	= Q1FiniteElement::instance();
 
-      AutoPointer<ConformTransformationQ1StructuredHexahedra> pT;
+      AutoPointer<ConformTransformationQ1CartesianHexahedron> pT;
 
       const CartesianHexahedron* currentCell = 0;
 
@@ -227,11 +227,11 @@ private:
 	  = static_cast<const CartesianHexahedron&>(cell.mother());
 
 	if(currentCell != &H) {
-	  pT = new ConformTransformationQ1StructuredHexahedra(H);
+	  pT = new ConformTransformationQ1CartesianHexahedron(H);
 	  currentCell = &H;
 	}
 
-	const ConformTransformationQ1StructuredHexahedra& T = *pT;
+	const ConformTransformationQ1CartesianHexahedron& T = *pT;
 
 	for (size_t k=0; k<CT.numberOfQuadratureVertices(); k++) {
 	  TinyVector<3> q = CT.quadratureVertex(k);
@@ -322,7 +322,7 @@ private:
       const Q1FiniteElement& Q1
 	= Q1FiniteElement::instance();
 
-      AutoPointer<ConformTransformationQ1StructuredHexahedra> pT;
+      AutoPointer<ConformTransformationQ1CartesianHexahedron> pT;
 
       const CartesianHexahedron* currentCell = 0;
 
@@ -335,11 +335,11 @@ private:
 	  = static_cast<const CartesianHexahedron&>(cell.mother());
 
 	if(currentCell != &H) {
-	  pT = new ConformTransformationQ1StructuredHexahedra(H);
+	  pT = new ConformTransformationQ1CartesianHexahedron(H);
 	  currentCell = &H;
 	}
 
-	const ConformTransformationQ1StructuredHexahedra& T = *pT;
+	const ConformTransformationQ1CartesianHexahedron& T = *pT;
 
 	for (size_t k=0; k<CT.numberOfQuadratureVertices(); k++) {
 	  TinyVector<3> q = CT.quadratureVertex(k);
@@ -421,7 +421,7 @@ private:
       const Q1FiniteElement& Q1
 	= Q1FiniteElement::instance();
 
-      AutoPointer<ConformTransformationQ1StructuredHexahedra> pT;
+      AutoPointer<ConformTransformationQ1CartesianHexahedron> pT;
 
       const CartesianHexahedron* currentCell = 0;
 
@@ -434,11 +434,11 @@ private:
 	  = static_cast<const CartesianHexahedron&>(cell.mother());
 
 	if(currentCell != &H) {
-	  pT = new ConformTransformationQ1StructuredHexahedra(H);
+	  pT = new ConformTransformationQ1CartesianHexahedron(H);
 	  currentCell = &H;
 	}
 
-	const ConformTransformationQ1StructuredHexahedra& T = *pT;
+	const ConformTransformationQ1CartesianHexahedron& T = *pT;
 
 	for (size_t k=0; k<CT.numberOfQuadratureVertices(); k++) {
 	  TinyVector<3> q = CT.quadratureVertex(k);
@@ -530,7 +530,7 @@ private:
       const Q1FiniteElement& Q1
 	= Q1FiniteElement::instance();
 
-      AutoPointer<ConformTransformationQ1StructuredHexahedra> pT;
+      AutoPointer<ConformTransformationQ1CartesianHexahedron> pT;
 
       const CartesianHexahedron* currentCell = 0;
 
@@ -543,11 +543,11 @@ private:
 	  = static_cast<const CartesianHexahedron&>(cell.mother());
 
 	if(currentCell != &H) {
-	  pT = new ConformTransformationQ1StructuredHexahedra(H);
+	  pT = new ConformTransformationQ1CartesianHexahedron(H);
 	  currentCell = &H;
 	}
 
-	const ConformTransformationQ1StructuredHexahedra T = *pT;
+	const ConformTransformationQ1CartesianHexahedron T = *pT;
 
 	for (size_t k=0; k<CT.numberOfQuadratureVertices(); k++) {
 	  TinyVector<3> q = CT.quadratureVertex(k);

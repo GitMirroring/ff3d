@@ -17,7 +17,6 @@
 
 //  $Id$
 
-
 #ifndef CONFORMTRANSFORMATION_HPP
 #define CONFORMTRANSFORMATION_HPP
 
@@ -38,10 +37,11 @@
 #include <QuadratureFormula.hpp>
 
 class UserFunction;
+class Domain;
 
-class ConformTransformationQ1Hexahedra
+class ConformTransformationQ1Hexahedron
 {
-  friend class ConformTransformationQ1HexahedraJacobian;
+  friend class ConformTransformationQ1HexahedronJacobian;
 
 private:
   const Hexahedron& __H;
@@ -136,9 +136,10 @@ public:
     return invertT(X[0],X[1],X[2], Xhat);
   }
 
-  /*!  Computes the integrale of the function f on an element using
-    the reference element
-  */
+  /*!
+   * Computes the integrale of the function f on an element using the
+   * reference element
+   */
   real_t integrate(const UserFunction& f) const;
 
   size_t numberOfQuadratureVertices() const;
@@ -147,7 +148,7 @@ public:
 
   real_t quadratureWeight(const size_t& i) const;
 
-  ConformTransformationQ1Hexahedra(const Hexahedron& H)
+  ConformTransformationQ1Hexahedron(const Hexahedron& H)
     : __H(H),
       __a(__vertices[0]),
       __b(__vertices[1]),
@@ -176,10 +177,10 @@ public:
   }
 };
 
-class ConformTransformationQ1HexahedraJacobian
+class ConformTransformationQ1HexahedronJacobian
 {
 private:
-  const ConformTransformationQ1Hexahedra& __T;
+  const ConformTransformationQ1Hexahedron& __T;
 
   TinyMatrix<3,3> __jacobian;
   TinyMatrix<3,3> __invJacobian;
@@ -214,7 +215,7 @@ public:
     return __invJacobian(i,j);
   }
 
-  ConformTransformationQ1HexahedraJacobian(const ConformTransformationQ1Hexahedra& T)
+  ConformTransformationQ1HexahedronJacobian(const ConformTransformationQ1Hexahedron& T)
     : __T(T)
   {
     const TinyVector<8, TinyVector<3, real_t> >& IntegrationVertices
@@ -264,10 +265,10 @@ public:
 };
 
 
-class ConformTransformationQ1StructuredHexahedra
+class ConformTransformationQ1CartesianHexahedron
 {
 public:
-  friend class ConformTransformationQ1StructuredHexahedraJacobian;
+  friend class ConformTransformationQ1CartesianHexahedronJacobian;
 
 private:
   const CartesianHexahedron& __CH;
@@ -357,13 +358,19 @@ public:
   */
   real_t integrate(const UserFunction& f) const;
 
+  /*!
+   * Computes the integrale of the characteristic function of a domain
+   * on an element using the reference element
+   */
+  real_t integrateCharacteristic(const Domain& d) const;
+
   size_t numberOfQuadratureVertices() const;
 
   TinyVector<3, real_t> quadratureVertex(const size_t& i) const;
 
   real_t quadratureWeight(const size_t& i) const;
 
-  ConformTransformationQ1StructuredHexahedra(const CartesianHexahedron& H)
+  ConformTransformationQ1CartesianHexahedron(const CartesianHexahedron& H)
     : __CH(H),
       __a(H(0)),
       __h(H(6)-H(0))
@@ -373,13 +380,13 @@ public:
 };
 
 
-class ConformTransformationQ1StructuredHexahedraJacobian
+class ConformTransformationQ1CartesianHexahedronJacobian
 {
 public:
-  typedef ConformTransformationQ1StructuredHexahedra AssociatedTransformation;
+  typedef ConformTransformationQ1CartesianHexahedron AssociatedTransformation;
 
 private:
-  ConformTransformationQ1StructuredHexahedra& __T;
+  ConformTransformationQ1CartesianHexahedron& __T;
 
   TinyMatrix<3,3> __jacobian;
 
@@ -432,7 +439,7 @@ public:
     return __det;
   }
 
-  ConformTransformationQ1StructuredHexahedraJacobian(ConformTransformationQ1StructuredHexahedra& T)
+  ConformTransformationQ1CartesianHexahedronJacobian(ConformTransformationQ1CartesianHexahedron& T)
     : __T(T),
       __jacobian(0),
       __invJacobian(0),

@@ -40,8 +40,8 @@ Hexahedron::Hexahedron(Vertex& x0,
   __vertices[6] = &x6;
   __vertices[7] = &x7;
 
-  ConformTransformationQ1Hexahedra T(*this);
-  ConformTransformationQ1HexahedraJacobian J(T);
+  ConformTransformationQ1Hexahedron T(*this);
+  ConformTransformationQ1HexahedronJacobian J(T);
 
   __volume = J.jacobianDet();
 }

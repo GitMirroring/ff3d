@@ -43,10 +43,10 @@ class FiniteElementTraits<Hexahedron>
 public:
   typedef Q1FiniteElement Type;
 
-  typedef ConformTransformationQ1Hexahedra
+  typedef ConformTransformationQ1Hexahedron
   Transformation;
 
-  typedef ConformTransformationQ1HexahedraJacobian
+  typedef ConformTransformationQ1HexahedronJacobian
   JacobianTransformation;
 };
 
@@ -56,10 +56,10 @@ class FiniteElementTraits<CartesianHexahedron>
 public:
   typedef Q1FiniteElement Type;
 
-  typedef ConformTransformationQ1StructuredHexahedra
+  typedef ConformTransformationQ1CartesianHexahedron
   Transformation;
 
-  typedef ConformTransformationQ1StructuredHexahedraJacobian
+  typedef ConformTransformationQ1CartesianHexahedronJacobian
   JacobianTransformation;
 };
 

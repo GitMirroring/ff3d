@@ -53,7 +53,7 @@ void MeshOfHexahedra::buildLocalizationTools()
 
   for (size_t i = 0; i < this->numberOfCells(); ++i) {
 
-    ConformTransformationQ1Hexahedra T(this->cell(i));
+    ConformTransformationQ1Hexahedron T(this->cell(i));
 
     TinyVector<3,real_t> X;
     T.value(center, X);
@@ -108,7 +108,7 @@ MeshOfHexahedra::const_iterator MeshOfHexahedra::find(const double& x,
     fferr(0) << "Cell is:\n";
     fferr(0) << '\t' << Hmin << '-' << Hmax << '\n';
 
-    ConformTransformationQ1Hexahedra T(H);
+    ConformTransformationQ1Hexahedron T(H);
 
     TinyVector<3, real_t> Xhat;
     TinyVector<6,bool> neighbours = false;
