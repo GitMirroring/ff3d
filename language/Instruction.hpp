@@ -67,7 +67,8 @@ public:
     save,
     none,
 
-    discontinuousGalerkin
+    discontinuousGalerkin,
+    readVectors
   };
 
 private:
@@ -801,12 +802,24 @@ public:
 class InstructionDiscontinuousGalerkin
   : public Instruction
 {
+private:
+  ReferenceCounting<MeshExpression> __mesh;
+  ReferenceCounting<FunctionExpression> __f;
+  ReferenceCounting<FunctionExpression> __mu;
+  ReferenceCounting<FunctionExpression> __u;
 public:
 #warning THIS CLASS IS TEMPORARY
   void execute();
 
-  InstructionDiscontinuousGalerkin()
-    : Instruction(Instruction::discontinuousGalerkin)
+  InstructionDiscontinuousGalerkin(ReferenceCounting<MeshExpression> m,
+				   ReferenceCounting<FunctionExpression> f,
+				   ReferenceCounting<FunctionExpression> mu,
+				   ReferenceCounting<FunctionExpression> u)
+    : Instruction(Instruction::discontinuousGalerkin),
+      __mesh(m),
+      __f(f),
+      __mu(mu),
+      __u(u)
   {
     ;
   }
@@ -893,5 +906,43 @@ public:
     ;
   }
 };
+
+class InstructionReadVectors
+  : public Instruction
+{
+private:
+  ReferenceCounting<StringExpression> __filename;
+  ReferenceCounting<Vector3Variable> __a;
+  ReferenceCounting<Vector3Variable> __b;
+
+public:
+  void execute();
+
+  InstructionReadVectors(ReferenceCounting<StringExpression> filename,
+			 ReferenceCounting<Vector3Variable> a,
+			 ReferenceCounting<Vector3Variable> b)
+    : Instruction(Instruction::readVectors),
+      __filename(filename),
+      __a(a),
+      __b(b)
+  {
+    ;
+  }
+
+  InstructionReadVectors(const InstructionReadVectors& I)
+    : Instruction(I),
+      __filename(I.__filename),
+      __a(I.__a),
+      __b(I.__b)
+  {
+    ;
+  }
+
+  ~InstructionReadVectors()
+  {
+    ;
+  }
+};
+
 
 #endif // INSTRUCTION_HPP

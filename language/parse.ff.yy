@@ -635,9 +635,13 @@ declareSolve:
 ;
 
 otherinst:
-DG ';'
+READ '(' stringexp ',' VARVECTID ',' VARVECTID ')' ';'
 {
-  $$ = new InstructionDiscontinuousGalerkin;
+  $$ = new InstructionReadVectors($3, $5, $7);
+}
+| DG '(' meshexp ',' fdexp ',' fdexp ',' fdexp ')' ';'
+{
+  $$ = new InstructionDiscontinuousGalerkin($3,$5,$7,$9);
 }
 | ostreamexp ofluxexplist ';'
 {

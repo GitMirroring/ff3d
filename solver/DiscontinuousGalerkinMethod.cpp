@@ -55,11 +55,17 @@ real_t mu(const real_t x,const real_t y,const real_t z){return 1.;}
 real_t mass(const real_t x,const real_t y,const real_t z){return 1.;}
 
 
-
 DiscontinuousGalerkinMethod::
-DiscontinuousGalerkinMethod()
+DiscontinuousGalerkinMethod(ReferenceCounting<Mesh> M,
+			    const UserFunction& f,
+			    const UserFunction& mu,
+			    const UserFunction& u)
   :__A(0),
    __b(0),
+   __mesh(M),
+   __f(f),
+   __mu(mu),
+   __u(u),
    __problem(new PDESystem)
 {
   std::string meshfile;

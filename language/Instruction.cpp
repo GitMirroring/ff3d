@@ -439,5 +439,48 @@ void
 InstructionDiscontinuousGalerkin::
 execute()
 {
-  DiscontinuousGalerkinMethod d;
+  (*__mesh).execute();
+  (*__f).execute();
+  (*__mu).execute();
+  (*__u).execute();
+  UserFunctionLanguage f ((*__f).value());
+  UserFunctionLanguage mu ((*__mu).value());
+  UserFunctionLanguage u ((*__u).value());
+
+  DiscontinuousGalerkinMethod d((*__mesh).mesh(),
+				f, mu, u);
+}
+
+void
+InstructionReadVectors::
+execute()
+{
+  (*__filename).execute();
+  std::ifstream fin((*__filename).value());
+  TinyVector<3, real_t> a;
+  TinyVector<3, real_t> b;
+
+  if (not(fin)) {
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "cannot open file \""
+		       +stringify((*__filename).value())
+		       +'\"',
+		       ErrorHandler::normal);
+
+  }
+
+  fin >> a[0] >> a[1] >> a[2]
+      >> b[0] >> b[1] >> b[2];
+
+
+  ffout(0) << "reading " << (*__a).name() << " and "<< (*__b).name()
+	   <<  " from \"" << (*__filename).value() << "\"\n";
+  ffout(0) << '\t' <<  a << "\n\t" << b << '\n';
+
+  (*__a) = new Vector3ExpressionValue(new RealExpressionValue(a[0]),
+				      new RealExpressionValue(a[1]),
+				      new RealExpressionValue(a[2]));
+  (*__b) = new Vector3ExpressionValue(new RealExpressionValue(b[0]),
+				      new RealExpressionValue(b[1]),
+				      new RealExpressionValue(b[2]));
 }

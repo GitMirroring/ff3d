@@ -50,9 +50,13 @@ private:
   ReferenceCounting<BaseMatrix> __A;
   ReferenceCounting<BaseVector> __b;
 
+  ConstReferenceCounting<Problem> __problem;
+
   ReferenceCounting<Mesh> __mesh;
 
-  ConstReferenceCounting<Problem> __problem;
+  const UserFunction& __f;
+  const UserFunction& __mu;
+  const UserFunction& __u;
 
 // 
 
@@ -88,23 +92,10 @@ public:
     return *__mesh;
   }
 
-
-  DiscontinuousGalerkinMethod();
- 
-  // DiscontinuousGalerkinMethod(ReferenceCounting<Mesh> M,
-  // 			       const DegreeOfFreedomDGMSet& dOfFreedom)
-  //     : __mesh(M),
-  //       __degreeOfFreedomSet(dOfFreedom)
-  //   {
-  //     ;
-  //   }
-
-   DiscontinuousGalerkinMethod(ReferenceCounting<Mesh> M)
-    :__mesh(M)
-  {
-    ;
-  }
-
+   DiscontinuousGalerkinMethod(ReferenceCounting<Mesh> M,
+			       const UserFunction& f,
+			       const UserFunction& mu,
+			       const UserFunction& u);
 
  ~DiscontinuousGalerkinMethod();
 
