@@ -2984,7 +2984,7 @@ void plothexa(size_t ncase,std::set<const Cell*>& cuttedHexahedra);
 
 
 void showObject(const Object& object, const size_t& level,
-		std::stack<int> objectStack, const size_t& numero)
+		std::stack<std::string>& objectStack)
 {
   for (size_t i=0; i<level; ++i)
     std::cout << "==";
@@ -2995,16 +2995,24 @@ void showObject(const Object& object, const size_t& level,
     size_t j=0;
     for(Union::const_iterator i = U.begin();
 	i != U.end(); ++i, ++j) {
-      if (j>1) {
+      showObject((*(*i)), level+1, objectStack);
+      if (j>0) {
 	for (size_t l=0; l<level; ++l)
 	  std::cout << "==";
-	std::cout << "Calcule l'union\n";
+
+	std::string u = "union(";
+	std::cerr << "Calcule l'union de " << objectStack.top();
+	u+=objectStack.top();
+	objectStack.pop();
+	u+=" et de ";
+	std::cerr << " et de " << objectStack.top() << '\n';
+	u+=objectStack.top();
+	objectStack.pop();
+
+	u+=")";
+	objectStack.push(u);
       }
-      showObject((*(*i)), level+1, objectStack, numero+1);
     }
-    for (size_t l=0; l<level; ++l)
-      std::cout << "==";
-    std::cout << "Calcule l'union\n";
     break;
   }  case Shape::intersection: {
     const Intersection& I = static_cast<const Intersection&>(*(object.shape()));
@@ -3012,16 +3020,24 @@ void showObject(const Object& object, const size_t& level,
     size_t j=0;
     for(Intersection::const_iterator i = I.begin();
 	i != I.end(); ++i,++j) {
-      if (j>1) {
+      showObject((*(*i)), level+1, objectStack);
+      if (j>0) {
 	for (size_t l=0; l<level; ++l)
 	  std::cout << "==";
-	std::cout << "Calcule l'intersection\n";
+
+	std::string u = "intersection(";
+	std::cerr << "Calcule l'intersection de " << objectStack.top();
+	u+=objectStack.top();
+	objectStack.pop();
+	u+=" et de ";
+	std::cerr << " et de " << objectStack.top() << '\n';
+	u+=objectStack.top();
+	objectStack.pop();
+
+	u+=")";
+	objectStack.push(u);
       }
-      showObject((*(*i)), level+1, objectStack, numero+1);
     }
-    for (size_t l=0; l<level; ++l)
-      std::cout << "==";
-    std::cout << "Calcule l'intersection\n";
     break;
   } case Shape::difference: {
     fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
@@ -3029,10 +3045,11 @@ void showObject(const Object& object, const size_t& level,
   } case Shape::not_: {
     const Not& N = static_cast<const Not&>(*(object.shape()));
     std::cout << "Not:\n";
-    showObject((*N.object()), level+1, objectStack, numero+1);
+    showObject((*N.object()), level+1, objectStack);
     break;
   } default: {
-    std::cout << "Nouvel Objet à traiter: " << numero << '\n';
+    objectStack.push((*object.shape()).typeName());
+    std::cout << "Marching cube sur " << objectStack.top() << '\n';
   }
   }
 }
@@ -3060,9 +3077,8 @@ generateSurfacicMesh(const Object& O,
   const Object& object = Omega.object();
   const Scene& scene = Omega.scene();
 
-  std::stack<int> objectStack;
-  showObject(object, 0, objectStack, 0);
-  //std::exit(1);
+  std::stack<std::string> objectStack;
+  showObject(object, 0, objectStack);
 
   switch (object.shapeType()) {
   case Shape::union_: {
