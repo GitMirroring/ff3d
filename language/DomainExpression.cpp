@@ -66,7 +66,7 @@ DomainExpressionSet::scene()
 
 void DomainExpressionSet::execute()
 {
-  ffout(2) << "Building Domain ... ";
+  ffout(2) << "Building Domain ...\n";
   (*__scene).execute();
   const Scene& S = *(*__scene).scene();
 
@@ -74,10 +74,10 @@ void DomainExpressionSet::execute()
 
   if(__definition != 0) {
     (*__definition).execute();
+    ffout(2) << "\tDomain is: " << *__definition << '\n';
     (*__domain).setObjects((*__definition).objects(S));
-    ffout(2) << '\n' << *__definition << '\n';
   }
-  ffout(2) << "done\n";
+  ffout(2) << "Done\n";
 }
 
 DomainExpressionSet::

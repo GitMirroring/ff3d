@@ -135,7 +135,9 @@ public:
   {
     __isR3 = false;
     __objects = objects;
+    ffout(2) << "\tReference translation (POV-Ray -> FEM)\n";
     this->__buildReferenceAssociation(*__objects);
+    ffout(2) << "\tDone\n";
   }
 
   /** 

@@ -10,7 +10,9 @@ void Domain::__buildReferenceAssociation(const Object& o)
   if (o.hasReference()) {
     const TinyVector<3, real_t>& ref = o.reference();
     if (__povToReference.find(ref) == __povToReference.end()) {
-      __povToReference[ref] = __povToReference.size() + 1;
+      const size_t n = __povToReference.size() + 1;
+      __povToReference[ref] = n;
+      ffout(2) << "\t\t" << ref << " -> " << n << '\n';
     }
   }
 
