@@ -20,13 +20,82 @@
 #include <GUI.hpp>
 #include <qtextedit.h>
 
+#include <qpushbutton.h>
+#include <qapplication.h>
+#include <qslider.h>
+#include <qgrid.h>
+#include <qlabel.h>
+#include <qvgroupbox.h>
+#include <qlayout.h>
+#include <qmenubar.h>
+#include <qpopupmenu.h>
+#include <qtabwidget.h>
+
+#include <QGLvtkWindow.hpp>
+
+#include <vtkRenderer.h>
+#include <vtkAxes.h>
+#include <vtkPolyDataMapper.h>
+#include <vtkLODActor.h>
+
 GUI::GUI(int argc, char* argv[])
   : QApplication(argc, argv)
 {
-//   QTextEdit* qTextEdit =  new QTextEdit(0,0);
-//   qTextEdit->setFont(QFont("Courier",9));
+  QWidget* mainWidget = new QWidget(0,0);
+
+  QBoxLayout * mainWindow = new QVBoxLayout(mainWidget,5,2,"mainWindow");
+  QMenuBar* menuBar = new QMenuBar(mainWidget,"menubar");
+  mainWindow->addWidget(menuBar);
+  menuBar->setSeparator( QMenuBar::InWindowsStyle );
+  QPopupMenu* popup;
+  popup = new QPopupMenu(mainWidget);
+  popup->insertItem( "&Continue", this, SLOT(quit()) );
+  menuBar->insertItem( "&File", popup );
+
+  QTabWidget* tabWidget = new QTabWidget(mainWidget,"tabwidget");
+
+  mainWindow->addWidget(tabWidget);
+
+  QGrid* box = new QGrid(2,mainWidget,"grid",0);
+  box->layout()->setSpacing( 6 );
+  QVGroupBox*optionsFrame = new QVGroupBox(QString("options"),box,"options");
+  optionsFrame->setMaximumWidth(250);
+  QVBoxLayout* optionsContent = new QVBoxLayout( optionsFrame->layout() );
+  optionsContent->setAlignment( Qt::AlignTop );
+
+  QVGroupBox*graphicFrame = new QVGroupBox(QString("vtk"),box,"graphics");
+  QVBoxLayout* graphicContent = new QVBoxLayout( graphicFrame->layout() );
+  graphicContent->setAlignment( Qt::AlignTop );
+
+  QSizePolicy qSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+  box->setSizePolicy(qSizePolicy);
+
+  QGLvtkWindow* window = new QGLvtkWindow(graphicFrame,"OpenGL Window");
+  graphicContent->insertWidget(1,window);
+
+
+  vtkRenderer *ren1= vtkRenderer::New();
+  vtkAxes* axes = vtkAxes::New();
+  vtkPolyDataMapper* axesMapper = vtkPolyDataMapper::New();
+  axesMapper->SetInput(axes->GetOutput());
+  vtkLODActor *actor = vtkLODActor::New();
+  actor->SetMapper( axesMapper );
+  ren1->AddActor( actor );
+
+  window->addRenderer(ren1);
+  window->setSizePolicy(qSizePolicy);
+
+  tabWidget->addTab(box,"Graphics");
+
+
+  QTextEdit* qTextEdit =  new QTextEdit(mainWidget,0);
+  qTextEdit->setFont(QFont("Courier",8));
   
-//   qTextEdit->show();
-//   this->setMainWidget(qTextEdit);
-//   this->exec();
+  tabWidget->addTab(qTextEdit,"Editor");
+
+  mainWidget->setGeometry( 0, 0, 640, 480 );
+  mainWidget->show();
+
+  this->setMainWidget( mainWidget );
+  this->exec();
 }
