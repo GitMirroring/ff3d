@@ -54,11 +54,10 @@ private:
 
   ReferenceCounting<Mesh> __mesh;
 
-  const UserFunction& __f;
-  const UserFunction& __mu;
-  const UserFunction& __u;
-
-// 
+  ReferenceCounting<UserFunction> __f;
+  ReferenceCounting<UserFunction> __mu;
+  ReferenceCounting<UserFunction> __u;
+   
 
 //  ReferenceCounting<DegreeOfFreedomDGMSet> __degreeOfFreedomSet;
 
@@ -76,7 +75,8 @@ public:
 
   void Save(std::string & s,Solution& U);
 
-  //  void SetDegreeOfFreedom(ReferenceCounting<DegreeOfFreedomDGMSet> dOfFreedom)
+  //  void 
+  //SetDegreeOfFreedom(ReferenceCounting<DegreeOfFreedomDGMSet> dOfFreedom)
   //   {
   
   // __degreeOfFreedomSet = dOfFreedom;
@@ -92,10 +92,11 @@ public:
     return *__mesh;
   }
 
-   DiscontinuousGalerkinMethod(ReferenceCounting<Mesh> M,
-			       const UserFunction& f,
-			       const UserFunction& mu,
-			       const UserFunction& u);
+  DiscontinuousGalerkinMethod(ReferenceCounting<Mesh> M,
+			      ReferenceCounting<UserFunction> f,
+			      ReferenceCounting<UserFunction>  mu,
+			      ReferenceCounting<UserFunction> u
+			      );
 
  ~DiscontinuousGalerkinMethod();
 

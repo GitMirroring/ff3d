@@ -88,9 +88,9 @@ public:
   {
     __massop.reset(new MassOperator(Operator));
   }
-  void getRHS(const UserFunction& f)
+  void getRHS(ReferenceCounting< UserFunction> f)
   {
-    __f.reset(new UserFunction(f));
+    __f.reset(f);
   }
 
   /** 

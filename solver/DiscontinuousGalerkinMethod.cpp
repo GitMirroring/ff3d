@@ -50,16 +50,12 @@
 #include <Timer.hpp>
 
 
-real_t f(const real_t x,const real_t y,const real_t z){return 1.;}
-real_t mu(const real_t x,const real_t y,const real_t z){return 1.;}
-real_t mass(const real_t x,const real_t y,const real_t z){return 1.;}
-
-
 DiscontinuousGalerkinMethod::
 DiscontinuousGalerkinMethod(ReferenceCounting<Mesh> M,
-			    const UserFunction& f,
-			    const UserFunction& mu,
-			    const UserFunction& u)
+			    ReferenceCounting<UserFunction> f,
+			    ReferenceCounting<UserFunction>  mu,
+			    ReferenceCounting<UserFunction> u
+			    )
   :__A(0),
    __b(0),
    __mesh(M),
@@ -68,21 +64,6 @@ DiscontinuousGalerkinMethod(ReferenceCounting<Mesh> M,
    __u(u),
    __problem(new PDESystem)
 {
-  std::string meshfile;
-  std::cin>>meshfile;
-  std::string fout("laplacianOnTetramesh");
-  MeshReader mr(meshfile);
-  __mesh = mr.mesh();
-  if (mesh().type()==Mesh::cartesianHexahedraMesh
-      or mesh().type()==Mesh::hexahedraMesh) {
-    TinyVector<3, real_t> a(0,0,0);
-    TinyVector<3, real_t> b(1,1,1);
-    Structured3DMeshShape S(10, 10, 10, a, b);
-    __mesh
-      = new Structured3DMesh(S,
-			     new VerticesCorrespondance(S.numberOfVertices()));
-    fout = std::string("laplacianOnHexamesh");
-  }
 
   DegreeOfFreedomDGMSet::Correspondance
     Cr(1,
@@ -98,7 +79,7 @@ DiscontinuousGalerkinMethod(ReferenceCounting<Mesh> M,
    this->Compute(Sol);
 
 
-   std::string lap(fout.c_str());
+   std::string lap("DGsolution");
    this->Save(lap,Sol); 
   
   
@@ -293,9 +274,9 @@ DiscontinuousGalerkinMethod::
 __discretize(){
 
 
-DivMuGrad divmugrad(new  UserFunction(mu));
-MassOperator massop(new  UserFunction(mass));
-
+  DivMuGrad divmugrad(__mu);
+  MassOperator massop(__u);
+ 
 
   ffout(0) << "Reserving the memory ... \n";
 
@@ -339,7 +320,7 @@ const size_t NumberOfDLinEachElement=
 
  (*DGM).getDivMuGrad(divmugrad);
  (*DGM).getMassOperator(massop);
- (*DGM).getRHS(f);
+ (*DGM).getRHS(__f);
 
  (*DGM).assembleMatrix();
  (*DGM).assembleSecondMember();

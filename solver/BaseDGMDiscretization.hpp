@@ -373,17 +373,22 @@ protected:
       Cellface<CellType> face;
       
       if(t.type() == Cell::triangle3d){
-	Triangle t0(K(face(FaceSide,0)),K(face(FaceSide,1)),K(face(FaceSide,2)));
-	  t=reinterpret_cast<BorderType&>(t0);
+	Triangle t0(K(face(FaceSide,0)),
+		    K(face(FaceSide,1)),
+		    K(face(FaceSide,2)));
+	t=reinterpret_cast<BorderType&>(t0);
       }
       else if(t.type()== Cell::quadrangle3d){
-	Quadrangle q0(K(face(FaceSide,0)),K(face(FaceSide,1)),K(face(FaceSide,2)),K(face(FaceSide,3)));
+	Quadrangle q0(K(face(FaceSide,0)),
+		      K(face(FaceSide,1)),
+		      K(face(FaceSide,2)),
+		      K(face(FaceSide,3)));
 	t=reinterpret_cast<BorderType&>(q0);
       }
       
-     
+      
       TinyVector< 3 > nl=t.Normal();
-
+      
       const CellType* const pKext = __connectivity.cells(K)[FaceSide];
       if(pKext!=0){ nl/=2.;	}
       
