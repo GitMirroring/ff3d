@@ -17,13 +17,13 @@
 
 //  $Id$
 
-#ifndef PENALIZEDMATRIXFD_HPP
-#define PENALIZEDMATRIXFD_HPP
+#ifndef ELIMINATED_FICTITIOUS_DOMAIN_HPP
+#define ELIMINATED_FICTITIOUS_DOMAIN_HPP
 
 #include <BaseMatrix.hpp>
 #include <BaseVector.hpp>
 
-#include <PenalizedMatrixFDOptions.hpp>
+#include <EliminatedFictitiousDomainOptions.hpp>
 #include <GetParameter.hpp>
 
 #include <Solution.hpp>
@@ -37,17 +37,8 @@
 #include <Structured3DMesh.hpp>
 
 class DegreeOfFreedomSet;
-/*!
-  \class PenalizedMatrixFD
-
-  This implements the penality (ON THE MATRIX DIAGONALE) method for Dirichlet
-  boundary conditions.
-
-  \todo comments.
-  \author Stéphane Del Pino
-*/
-
-class PenalizedMatrixFD
+ 
+class EliminatedFictitiousDomain
   : public Method
 {
 private:
@@ -82,19 +73,19 @@ public:
     return (*__mesh);
   }
 
-  PenalizedMatrixFD(ReferenceCounting<Mesh> M,
-		    const DegreeOfFreedomSet& dof)
+  EliminatedFictitiousDomain(ReferenceCounting<Mesh> M,
+			     const DegreeOfFreedomSet& dof)
     : __mesh(M),
       __degreeOfFreedomSet(dof)
   {
     ;
   }
 
-  ~PenalizedMatrixFD()
+  ~EliminatedFictitiousDomain()
   {
     ;
   }
 };
 
-#endif // PENALIZEDMATRIXFD_HPP
+#endif // ELIMINATED_FICTITIOUS_DOMAIN_HPP
 

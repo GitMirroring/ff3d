@@ -20,7 +20,7 @@
 
 #include <PDESolution.hpp>
 
-#include <PenalizedMatrixFD.hpp>
+#include <EliminatedFictitiousDomain.hpp>
 #include <PDEProblem.hpp>
 
 #include <Structured3DMesh.hpp>
@@ -42,7 +42,7 @@
 #include <Timer.hpp>
 
 template <typename MeshType>
-void PenalizedMatrixFD::__discretize()
+void EliminatedFictitiousDomain::__discretize()
 {
   MemoryManager MM;
 
@@ -106,7 +106,7 @@ void PenalizedMatrixFD::__discretize()
   }
 }
 
-void PenalizedMatrixFD::Discretize (ConstReferenceCounting<Problem> givenProblem)
+void EliminatedFictitiousDomain::Discretize (ConstReferenceCounting<Problem> givenProblem)
 {
   ffout(2) << "Adding Characteristic function of the domain to PDEs ... " << std::flush;
   ConstReferenceCounting<UserFunction> u = new OneDomainUserFunction((*givenProblem).domain());
@@ -126,7 +126,7 @@ void PenalizedMatrixFD::Discretize (ConstReferenceCounting<Problem> givenProblem
   }
 }
 
-void PenalizedMatrixFD::Compute (Solution& U)
+void EliminatedFictitiousDomain::Compute (Solution& U)
 {
   PDESolution& u = static_cast<PDESolution&>(U);
 

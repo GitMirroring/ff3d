@@ -17,12 +17,12 @@
 
 //  $Id$
 
-#ifndef _PENALIZED_MATRIX_FD_OPTIONS_HPP_
-#define _PENALIZED_MATRIX_FD_OPTIONS_HPP_
+#ifndef ELIMINATED_FICTITIOUS_DOMAIN_OPTIONS_HPP
+#define ELIMINATED_FICTITIOUS_DOMAIN_OPTIONS_HPP
 
 #include <ParametrizableObject.hpp>
 
-class PenalizedMatrixFDOptions
+class EliminatedFictitiousDomainOptions
   : public ParametrizableObject
 {
 private:
@@ -40,5 +40,5 @@ public:
   }
 };
 
-#endif // _PENALIZED_MATRIX_FD_OPTIONS_HPP_
+#endif // ELIMINATED_FICTITIOUS_DOMAIN_OPTIONS_HPP
 
