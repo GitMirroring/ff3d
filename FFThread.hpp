@@ -20,7 +20,7 @@
 #ifndef FFTHREAD_HPP
 #define FFTHREAD_HPP
 
-#include <string>
+#include <iostream>
 #include <Thread.hpp>
 
 /**
@@ -35,7 +35,13 @@ class FFThread
   : public Thread
 {
 private:
-  std::string __filename;	/**< the filename to process */
+  std::istream& __in;	/**< the stream to process */
+
+  /**
+   * Forbidden copy constructor
+   * 
+   */
+  FFThread(const FFThread&);  
 
 public:
   /** 
@@ -50,7 +56,7 @@ public:
    * @param filename the filename to process
    * 
    */
-  FFThread(const std::string& filename);
+  FFThread(std::istream& fin);
 
   /** 
    * Destructor

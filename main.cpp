@@ -33,6 +33,9 @@
 #include <system.h>
 #include <typeinfo>
 
+#include <string>
+#include <fstream>
+
 #ifdef HAVE_GUI_LIBS
 #include <GUI.hpp>
 
@@ -53,21 +56,6 @@ GUI* gui;
 
 int main (int argc, char *argv[])
 {
-#ifdef HAVE_GUI_LIBS
-#ifdef Q_WS_X11
-  Display* display
-    = XOpenDisplay(getenv( "DISPLAY" ));
-  if (display == 0) {
-    gui = new GUI(argc, argv, false);
-  } else {
-    XCloseDisplay(display); // freeing 1 X11 socket...
-    gui = new GUI(argc, argv, true);
-  }
-#else
-  gui = new GUI(argc, argv);
-#endif
-#endif // HAVE_GUI_LIBS
-
 #ifdef HAVE_LIBOPTS
   {
     int arg_ct = optionProcess( &ff3dOptions, argc, argv );
@@ -87,12 +75,8 @@ int main (int argc, char *argv[])
     StreamCenter::instance().setDebugLevel(level);
   }
 
-  if (argc<1) {
-    ffout(-1) << "usage: " << argv[0] << " filename\n";
-    std::exit(0);
-  }
+  std::string filename(argv[0]);
 
-  FFThread mainThread(argv[0]);
 #else // HAVE_LIBOPTS
 
   if (argc<2) {
@@ -102,8 +86,27 @@ int main (int argc, char *argv[])
 
   StreamCenter::instance().setDebugLevel(3);
 
-  FFThread mainThread(argv[1]);  
+  std::string filename(argv[1]);
+
 #endif // HAVE_LIBOPTS
+
+  std::ifstream fin(filename.c_str());
+  FFThread mainThread(fin);
+
+#ifdef HAVE_GUI_LIBS
+#ifdef Q_WS_X11
+  Display* display
+    = XOpenDisplay(getenv( "DISPLAY" ));
+  if (display == 0) {
+    gui = new GUI(argc, argv, false);
+  } else {
+    XCloseDisplay(display); // freeing 1 X11 socket...
+    gui = new GUI(argc, argv, true);
+  }
+#else // Q_WS_X11
+  gui = new GUI(argc, argv);
+#endif // Q_WS_X11
+#endif // HAVE_GUI_LIBS
 
   mainThread.start();
   mainThread.join();

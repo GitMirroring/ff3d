@@ -56,13 +56,11 @@ void FFThread::run()
   Timer totalTime;
   totalTime.start();
 
-  std::ifstream fin(__filename.c_str());
-
   ParametersInitialization();
 
   ffout(1) << "Parsing the file ...";
   {
-    fflexer = new FFLexer(fin);
+    fflexer = new FFLexer(__in);
     ffparse();
     delete fflexer;
   }
@@ -89,8 +87,8 @@ void FFThread::run()
   ffout(1) << "Thread execution time: " << totalTime << '\n';
 }
 
-FFThread::FFThread(const std::string& filename)
-  : __filename(filename)
+FFThread::FFThread(std::istream& in)
+  : __in(in)
 {
   ;
 }
