@@ -2,8 +2,17 @@ Bugs fixed in 1.0pre7:
 * fixed mesh file checking. Bad vertices numbers could lead to
   segmentation fault when dealing with quadrilaterals, tetrahedra or
   hexahedra meshes
+* improved mesh reading: uses fscanf instead of ifstream. Reading
+  meshes files has been speed-up by a factor at least 10.
 
 New in 1.0pre7:
+* Added 'finemesh' and 'coarsemesh' keywords. These keywords modify
+  the behaviour of ff3d. 'finemesh;' instruction tells ff3d to built
+  precisely intersections of objects when builting surface meshes.
+  This was the previous behaviour. 'coarsemesh;' is now the default
+  behaviour, it leads to non computing triangles intersections. This
+  produces suffisant meshes for fictitious domaine methods and is much
+  stable and faster.
 
 
 Bugs fixed in 1.0pre6:
