@@ -756,9 +756,9 @@ structured3dmeshexp:
 ;
 
 surfacemeshexp:
-  SURFMESH '(' vector3exp ',' domainexp ',' meshexp ')'
+  SURFMESH '(' domainexp ',' meshexp ')'
 {
-  $$ = new MeshExpressionSurface($3,$5,$7);
+  $$ = new MeshExpressionSurface($3,$5);
 }
 ;
 

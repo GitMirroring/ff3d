@@ -141,7 +141,6 @@ std::ostream& MeshExpressionSurface::put(std::ostream& os) const
 
 void MeshExpressionSurface::execute()
 {
-  (*__povObject).execute();
   (*__domain).execute();
   (*__smesh).execute();
 
@@ -161,11 +160,9 @@ void MeshExpressionSurface::execute()
 }
 
 MeshExpressionSurface::
-MeshExpressionSurface(ReferenceCounting<Vector3Expression> povObject,
-		      ReferenceCounting<DomainExpression> domain,
+MeshExpressionSurface(ReferenceCounting<DomainExpression> domain,
 		      ReferenceCounting<MeshExpression> smesh)
   : MeshExpression(0, MeshExpression::surface),
-    __povObject(povObject),
     __domain(domain),
     __smesh(smesh)
 {
@@ -176,7 +173,6 @@ MeshExpressionSurface(ReferenceCounting<Vector3Expression> povObject,
 MeshExpressionSurface::
 MeshExpressionSurface(const MeshExpressionSurface& m)
   : MeshExpression(m),
-    __povObject(m.__povObject),
     __domain(m.__domain),
     __smesh(m.__smesh)
 {

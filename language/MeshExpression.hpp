@@ -117,7 +117,6 @@ class MeshExpressionSurface
   : public MeshExpression
 {
 private:
-  ReferenceCounting<Vector3Expression> __povObject;
   ReferenceCounting<DomainExpression> __domain;
   ReferenceCounting<MeshExpression> __smesh;
 
@@ -126,8 +125,7 @@ private:
 public:
   void execute();
 
-  MeshExpressionSurface(ReferenceCounting<Vector3Expression> povObject,
-			ReferenceCounting<DomainExpression> domain,
+  MeshExpressionSurface(ReferenceCounting<DomainExpression> domain,
 			ReferenceCounting<MeshExpression> smesh);
 
   MeshExpressionSurface(const MeshExpressionSurface& m);
