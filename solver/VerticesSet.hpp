@@ -58,7 +58,7 @@ public:
     return __vertices[i];
   }
 
-  VerticesSet(const size_t s)
+  VerticesSet(const size_t& s)
     : __vertices(s)
   {
     ;
