@@ -61,7 +61,7 @@ void CommandLineParser::__treatOption(const int& optionNumber,
       std::exit(1);  
     }
     argumentNumber++;
-    if (sscanf(__argv[argumentNumber], "%d", &__verbosity) <= 0) {
+    if (sscanf(__arguments[argumentNumber], "%d", &__verbosity) <= 0) {
       this->showHelp();
       fferr(0) << "\nerror: expecting an integer as verbosity argument\n";
       std::exit(1);  
