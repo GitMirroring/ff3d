@@ -218,6 +218,18 @@ public:
     return __ref;
   }
 
+  /** 
+   * 
+   * read-only access to the referenced value
+   * 
+   * @return the referenced value
+   */
+  const ReferencedClass& operator *() const
+  {
+    assert(__ref != 0);
+    return *__ref;
+  }
+
   //! operator=
   const ConstReferenceCounting& operator = (const ReferencedClass& referenced)
   {
@@ -375,6 +387,30 @@ public:
   const size_t number() const
   {
     return RCC.nbRef(*this);
+  }
+
+  /** 
+   * 
+   * read-only access to the referenced value
+   * 
+   * @return the referenced value
+   */
+  const ReferencedClass& operator *() const
+  {
+    assert(__ref != 0);
+    return *__ref;
+  }
+
+  /** 
+   * 
+   * access to the referenced value
+   * 
+   * @return the referenced value
+   */
+  ReferencedClass& operator *()
+  {
+    assert(__ref != 0);
+    return *__ref;
   }
 
   //! Implicit cast to ReferencedClass*
