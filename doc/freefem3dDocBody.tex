@@ -318,6 +318,11 @@ Note that most of ``\texttt{--enable-}'' option have an opposite
   \texttt{VTK} support. This option is automatically enabled if
   \texttt{VTK} is detected --- but can still be deactivated using the
   \texttt{--disable-vtk} option
+\item[\texttt{--enable-libopts}] compiles {\ff} using \texttt{autogen}
+  as a command line option parser. It is automatically activated if
+  the \texttt{libopts} library is found. Using
+  \texttt{--disable-libopts} will force {\ff} to be compiled without
+  command line parsing.
 \item[\texttt{--enable-exec}] permits the use of the \texttt{exec}
   instruction in {\ff} files. It is enabled by default. Since it
   allows execution of external programs within {\ff}, it is a
