@@ -175,8 +175,9 @@ dnl look for vtk in standard pathes
 
   if test x$FOUND_VTK != xtrue
   then
-     AC_MSG_WARN(VTK Version $REQUIRED_VTK_MAJOR.$REQUIRED_VTK_MINOR)
+     AC_MSG_RESULT(no)
   else
+     AC_MSG_RESULT(yes)
      VTK_CXXFLAGS="-I$vtkinclude"
      VTK_LDADD="-lvtkRendering -lvtkGraphics -lvtkImaging -lvtkCommon"
   fi
