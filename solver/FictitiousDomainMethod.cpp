@@ -105,6 +105,8 @@ __computesDegreesOfFreedom(ConstReferenceCounting<Problem> givenProblem)
 
   for (size_t i=0; i<m.numberOfCells();++i) {
     typename MeshType::ElementsGeometry& h = m.cell(i);
+    h.isFictitious() = false; // reset fictitious state!
+
     unsigned numberIn = 0;
 
     for (unsigned j=0; j<MeshType::ElementsGeometry::NumberOfVertices; ++j) {
@@ -127,10 +129,6 @@ __computesDegreesOfFreedom(ConstReferenceCounting<Problem> givenProblem)
   ConstReferenceCounting<UserFunction> u = new FEM0UserFunction(__mesh, kiValues);
   __problem = (*givenProblem) * u;
   ffout(2) << "done\n";
-    
-  for (size_t i=0; i<dofVertices.size(); ++i) {
-    dofVertices[i] = (correspondance[i] != -1);
-  }
 
   __degreeOfFreedomSet = new DegreeOfFreedomFDMSet(__givenDegreeOfFreedomSet.numberOfVariables(),
 						   numberOfUsedVertices,
