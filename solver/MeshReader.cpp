@@ -32,15 +32,14 @@ void MeshReader::__skipComments() {
   char checkComment[2];
   while (fscanf(__ifh,"%1s",checkComment) > 0) {
     if (checkComment[0] == '#') {
-      char * line = NULL;
-      size_t len = 0;
-      int retval = getline(&line,&len,__ifh);
-      assert(retval != EOF);
-      free(line);
+      char c;
+      do {
+	c = fgetc(__ifh);
+      } while(c != '\n');
     } else {
       ungetc(checkComment[0],__ifh);
-      return;
     }
+    return;
   }
 }
 
