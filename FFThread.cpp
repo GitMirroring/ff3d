@@ -21,7 +21,7 @@
 
 #include <StreamCenter.hpp>
 #include <StaticCenter.hpp>
-
+#include <ThreadStaticCenter.hpp>
 #include <Timer.hpp>
 
 #include <ReferenceCounting.hpp>
@@ -51,6 +51,8 @@ VariableList variableList;
 
 void FFThread::run()
 {
+  ThreadStaticCenter threadStaticCenter;
+
   Timer totalTime;
   totalTime.start();
 

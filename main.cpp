@@ -107,6 +107,7 @@ int main (int argc, char *argv[])
 
   mainThread.start();
   mainThread.join();
+
 #ifdef HAVE_GUI_LIBS
   delete gui;
 #endif // HAVE_GUI_LIBS

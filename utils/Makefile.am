@@ -22,6 +22,8 @@ noinst_HEADERS = \
 	StringEquality.hpp \
 	StringParameter.hpp \
 	Thread.hpp \
+	ThreadStaticBase.hpp \
+	ThreadStaticCenter.hpp \
 	Timer.hpp \
 	Types.hpp \
 	Stringify.hpp \
@@ -37,6 +39,7 @@ libffutils_a_SOURCES= \
 	ReferenceCounting.cpp \
 	StaticCenter.cpp \
 	StreamCenter.cpp \
+	ThreadStaticCenter.cpp \
 	ZoneCopy.cpp
 
 SUFFIXES = .cpp .hpp .c .h .f .F .o .moc
