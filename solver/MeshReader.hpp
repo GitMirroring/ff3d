@@ -50,8 +50,10 @@ class MeshReader
   : public MeshGenerator
 {
 private:
+  struct VertexError {};
+
   std::stringstream __is;	/**< The input stream (without comments) */
-  std::string __string;		/**< The file name if appropriate */
+  std::string __fileName;	/**< The file name if appropriate */
 
   /**
    * List of vertices.
@@ -129,6 +131,20 @@ private:
    * @param is 
    */
   void __removeComments(std::istream& is);
+
+  /** 
+   * Checks if a number is a valid vertex number
+   * 
+   * @param i a vertex number
+   */
+  void __checkVertex(const size_t& i);
+
+  /** 
+   * Gets a vertex number
+   * 
+   * @return next integer
+   */
+  size_t __getVertexNumber();
 
   /** 
    * 

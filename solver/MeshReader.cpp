@@ -68,6 +68,21 @@ void MeshReader::__removeComments(std::istream& is)
   }
 }
 
+void MeshReader::__checkVertex(const size_t& n)
+{
+  if ((n == 0) or (n > (*__vertices).numberOfVertices())) {
+    throw MeshReader::VertexError();
+  }
+}
+
+size_t MeshReader::__getVertexNumber()
+{
+  size_t n = this->__getInteger();
+  this->__checkVertex(n);
+
+  return n;
+}
+
 size_t MeshReader::__getInteger()
 {
   size_t i;
@@ -171,19 +186,27 @@ void MeshReader::__readHexahedra()
   VerticesSet& V = *__vertices;
   Vector<Hexahedron>& H = *__hexahedra;
 
-  for (size_t i=0; i<H.size(); ++i) {
-    const size_t a   = __getInteger() - 1;
-    const size_t b   = __getInteger() - 1;
-    const size_t c   = __getInteger() - 1;
-    const size_t d   = __getInteger() - 1;
-    const size_t e   = __getInteger() - 1;
-    const size_t f   = __getInteger() - 1;
-    const size_t g   = __getInteger() - 1;
-    const size_t h   = __getInteger() - 1;
+  size_t i;
+  try {
+    for (size_t i=0; i<H.size(); ++i) {
+      const size_t a   = __getInteger() - 1;
+      const size_t b   = __getInteger() - 1;
+      const size_t c   = __getInteger() - 1;
+      const size_t d   = __getInteger() - 1;
+      const size_t e   = __getInteger() - 1;
+      const size_t f   = __getInteger() - 1;
+      const size_t g   = __getInteger() - 1;
+      const size_t h   = __getInteger() - 1;
 
-    const size_t ref   = __getInteger();
+      const size_t ref   = __getInteger();
 
-    H[i] = Hexahedron(V[a],V[b],V[c],V[d],V[e],V[f],V[g],V[h], ref);
+      H[i] = Hexahedron(V[a],V[b],V[c],V[d],V[e],V[f],V[g],V[h], ref);
+    }
+  }
+  catch (MeshReader::VertexError e) {
+    fferr(0) << "error: reading file \"" << __fileName << "\"\n";
+    fferr(0) << "       invalid vertex number reading hexahedron " << i << "\n";
+    std::exit(1);
   }
 }
 
@@ -192,15 +215,23 @@ void MeshReader::__readQuadrilaterals()
   VerticesSet& V = *__vertices;
   Vector<Quadrangle>& Q = *__quadrilaterals;
 
-  for (size_t i=0; i < Q.size(); ++i) {
-    const size_t a   = __getInteger() - 1;
-    const size_t b   = __getInteger() - 1;
-    const size_t c   = __getInteger() - 1;
-    const size_t d   = __getInteger() - 1;
+  size_t i;
+  try {
+    for (i=0; i < Q.size(); ++i) {
+      const size_t a   = __getInteger() - 1;
+      const size_t b   = __getInteger() - 1;
+      const size_t c   = __getInteger() - 1;
+      const size_t d   = __getInteger() - 1;
 
-    const size_t ref   = __getInteger();
+      const size_t ref   = __getInteger();
 
-    Q[i] = Quadrangle(V[a], V[b], V[c], V[d], ref);
+      Q[i] = Quadrangle(V[a], V[b], V[c], V[d], ref);
+    }
+  }
+  catch (MeshReader::VertexError e) {
+    fferr(0) << "error: reading file \"" << __fileName << "\"\n";
+    fferr(0) << "       invalid vertex number reading quadrilateral " << i << "\n";
+    std::exit(1);
   }
 }
 
@@ -210,15 +241,23 @@ void MeshReader::__readTetrahedra()
   VerticesSet& V = *__vertices;
   Vector<Tetrahedron>& T = *__tetrahedra;
 
-  for (size_t i=0; i<T.size(); ++i) {
-    const size_t a   = __getInteger() - 1;
-    const size_t b   = __getInteger() - 1;
-    const size_t c   = __getInteger() - 1;
-    const size_t d   = __getInteger() - 1;
+  size_t i;
+  try {
+    for (i=0; i<T.size(); ++i) {
+      const size_t a   = __getInteger() - 1;
+      const size_t b   = __getInteger() - 1;
+      const size_t c   = __getInteger() - 1;
+      const size_t d   = __getInteger() - 1;
 
-    const size_t ref   = __getInteger();
+      const size_t ref   = __getInteger();
 
-    T[i] = Tetrahedron(V[a],V[b],V[c],V[d], ref);
+      T[i] = Tetrahedron(V[a],V[b],V[c],V[d], ref);
+    }
+  }
+  catch (MeshReader::VertexError e) {
+    fferr(0) << "error: reading file \"" << __fileName << "\"\n";
+    fferr(0) << "       invalid vertex number reading tetrahedron " << i << "\n";
+    std::exit(1);
   }
 }
 
@@ -226,23 +265,28 @@ void MeshReader::__readTriangles()
 {
   VerticesSet& V = *__vertices;
   Vector<Triangle>& T = *__triangles;
-
-  for (size_t i=0; i<T.size(); ++i) {
-    const size_t a   = __getInteger() - 1;
-    const size_t b   = __getInteger() - 1;
-    const size_t c   = __getInteger() - 1;
-
-    const size_t ref   = __getInteger();
-
-    T[i] = Triangle(V[a],V[b],V[c], ref);
+  size_t i;
+  try {
+    for (i=0; i<T.size(); ++i) {
+      const size_t a = __getVertexNumber() - 1;
+      const size_t b = __getVertexNumber() - 1;
+      const size_t c = __getVertexNumber() - 1;
+      const size_t ref   = __getInteger();
+    
+      T[i] = Triangle(V[a],V[b],V[c], ref);
+    }
+  }
+  catch (MeshReader::VertexError e) {
+    fferr(0) << "error: reading file \"" << __fileName << "\"\n";
+    fferr(0) << "       invalid vertex number reading triangle " << i << "\n";
+    std::exit(1);
   }
 }
-
 
 MeshReader::MeshReader(std::istream& is,
 		       std::string s)
   : MeshGenerator(),
-    __string(s)
+    __fileName(s)
 {
 
   __keywordList["MeshVersionFormatted"]=MeshVersionFormatted;
