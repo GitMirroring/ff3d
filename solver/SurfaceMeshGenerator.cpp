@@ -26,6 +26,7 @@
 
 #include <Union.hpp>
 #include <Intersection.hpp>
+#include <Difference.hpp>
 #include <Not.hpp>
 
 #include <Cube.hpp>
@@ -702,10 +703,6 @@ void SurfaceMeshGenerator::Internals::__constructionFinalMesh(const ObjectToTrea
   
   s_mesh.setNumberOfVertices(ntr);
   ffout(4)<<"nb tot vertices "<<s_mesh.numberOfVertices()<<"\n"<<std::flush;
-  if(s_mesh.numberOfVertices() == 0) {
-	ffout(3)<<"Warning your mesh doesn't exist : it has no vertices\n";
-      std::exit(1);
-  }
   //! copies vertices into the s_mesh.
   int i = 0;
   /* for(size_t v=0 ; v<ntr ; ++v) {
@@ -3012,13 +3009,11 @@ __createSurface(Structured3DMesh& SMesh,
   }
     
   if (verticesListes.size()==0) {
-
-    fferr(2) << __FILE__ << ':' << __LINE__ << ": "
+    fferr(0) << "\nwarning : "
 	     << "meshing object " << S << " a problem occured ...\n"
 	     << "Check that:\n"
 	     << "- the object is not to small compare to the background mesh\n"
 	     << "- the object intersects the background mesh\n\n";
-    std::exit(1);
   }
 
   for (size_t icell=0; icell<SMesh.shape().nx()-1; ++icell) {
@@ -3334,8 +3329,23 @@ __generateMesh(const Domain& omega,
     break;
   }
   case Shape::difference: {
-    fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-    std::exit(1);
+    const Difference& D = static_cast<const Difference&>(*(object.shape()));
+
+    Intersection* I = new Intersection;
+
+    Difference::const_iterator i = D.begin();
+    I->push_back(*i);
+ 
+    Union* U = new Union;
+    ++i;
+    for(; i != D.end(); ++i) {
+      U->push_back(*i);
+    }
+
+    I->push_back(new Object(new Not(new Object(U))));
+    Object o(I);
+    __generateMesh(omega, SMesh, o,
+		   level+1, objectStack);
     break;
   }
   case Shape::not_: {
