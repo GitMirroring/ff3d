@@ -531,7 +531,7 @@ public:
     for (int k=0; k<N-1; k++) {
       int maxLine = k;
       for (int i=k+1; i<N; i++) {
-	maxLine = (lu(i,k)>lu(maxLine,k))?i:maxLine;
+	maxLine = (std::abs(lu(i,k))<std::abs(lu(maxLine,k)))?maxLine:i;
       }
       lu.swapLines(k,maxLine);
       for (int i=k+1; i<N; i++) {
