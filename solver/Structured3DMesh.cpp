@@ -216,41 +216,13 @@ Structured3DMesh::Structured3DMesh(const Structured3DMeshShape& SMShape)
       }
 }
 
-//! Generates references using the domain \a D.
-void Structured3DMesh::createReferences(const Domain& D)
-{
-  for (size_t i=0; i<this->numberOfVertices(); ++i) {
-    /// Reference used for vertex inside Objects.
-    vertex(i).Ref().insideDomain() = D.inside(vertex(i));
-  }
-}
-
 //! Generates references associated to a POVRef ...
-void Structured3DMesh::createReferences(const Domain& D,
-					const TinyVector<3,real_t>& aReference)
+void Structured3DMesh::createReferences(const Shape& S)
 {
-  const Scene& S = D.scene();
-
   for (size_t i=0; i<this->numberOfVertices(); ++i) {
     Vertex& V = vertex(i);
-    V.Ref().resize(S.nbObjects());
-    for (size_t j=0; j<S.nbObjects(); ++j) {
-      if (S.object(j).inside(V)) {
-	V.Ref() = j;//static_cast<int>(listobj[j]-&S.object(0) + 1);
-      }
-    }
-  }
 
-  for (size_t i=0; i<__cells.size(); ++i) {
-    Cell& C = cell(i);
-
-    C.reference() = 1;		// Cell's ref is set to 1
-
-    for (int l=0; l<8; l++)	// if one of the vertices is inside the cell is inside
-      if (!C(l).Ref().isSet()) {
-	C.reference() = 0;
-	break;
-      }
+    V.Ref() = S.inside(V);
   }
 }
 

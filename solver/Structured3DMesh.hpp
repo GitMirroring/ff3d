@@ -227,12 +227,8 @@ public:
    */
   void gnuplot(std::string filename);
 
-  //! Generates references using the domain \a D.
-  void createReferences(const Domain& D);
-
-  //! Generates references associated to a POVRef ...
-  void createReferences(const Domain& D,
-			const TinyVector<3,real_t>& ref);
+  //! Generates references associated to a Shape
+  void createReferences(const Shape& S);
 
   //! Returns \p true if the point \a p is inside the mesh.
   inline bool inside(const real_t& x, const real_t& y, const real_t& z) const
