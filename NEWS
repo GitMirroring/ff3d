@@ -1,3 +1,6 @@
+New in 1.0pre4:
+* Plugged P1 FEM functions derivatives evaluation
+
 New in 1.0pre3:
 * Added examples/ to tarball distribution (at last)
 * Improved documentation generation (pdf and ps)
