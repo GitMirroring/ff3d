@@ -1,5 +1,5 @@
 //  This file is part of ff3d - http://www.freefem.org/ff3d
-//  Copyright (C) 2003 Pascal Havé
+//  Copyright (C) 2004,2005 Stéphane Del Pino
 //
 //  This program is free software; you can redistribute it and/or modify
 //  it under the terms of the GNU General Public License as published by
@@ -22,5 +22,29 @@
 
 void ErrorHandler::writeErrorMessage()
 {
-  fferr(0) << __filename << ':' << __lineNumber << ": " << __errorMessage << '\n';
+  switch(__type) {
+  case asked: {
+    fferr(3) << "\nremark: exit command explicitly called\n";
+  }
+  case normal: {
+    fferr(3) << '\n' << __filename << ':' << __lineNumber
+	     << ":remark: emited the following message\n";
+    fferr(0) << "error: " << __errorMessage << '\n';
+    break;
+  }
+  case unexpected: {
+    fferr(0) << '\n' << __filename << ':' << __lineNumber << ": " << __errorMessage << '\n';
+    fferr(0) << "\nUNEXPECTED ERROR: this should not occure, please report it\n";
+    fferr(0) << "\nBUG REPORT: Please send bug reports to:\n"
+	     << "  ff3d-dev@nongnu.org or freefem@ann.jussieu.fr\n"
+	     << "or better, use the Bug Tracking System:\n"
+	     << "  http://savannah.nongnu.org/bugs/?group=ff3d\n";
+    
+    break;
+  }
+  default: {
+    fferr(0) << __filename << ':' << __lineNumber << ": " << __errorMessage << '\n';
+    fferr(0) << __FILE__ << ':' << __LINE__ << ":remark: not implemented error type!\n";
+  }
+  }
 }
