@@ -101,7 +101,8 @@ public:
   }
 
   //! Scalar product between 2 TinyVectors.
-  inline real_t operator*(const TinyVector<N,real_t>& V) const
+  template <typename T2>
+  inline real_t operator*(const TinyVector<N,T2>& V) const
   {
     assert(typeid(T) == typeid(real_t));
     real_t s=0;
@@ -311,7 +312,8 @@ public:
   }
 
   //! Scalar product between 2 TinyVectors.
-  inline real_t operator*(const TinyVector<3,real_t>& V) const
+  template <typename T2>
+  inline real_t operator*(const TinyVector<3,T2>& V) const
   {
     assert(typeid(T) == typeid(real_t));
     real_t s=0;
