@@ -36,6 +36,11 @@ __build<Structured3DMesh>(const bool& builtLocalizationTools)
   VerticesSet* pVerticesSet = new VerticesSet(*M.verticesSet());
   VerticesSet& verticesSet = *pVerticesSet;
 
+  // copies vertices correspondances
+  VerticesCorrespondance* pCorrespondance
+    = new VerticesCorrespondance(*M.verticesCorrespondance());
+  VerticesCorrespondance& correspondance = *pCorrespondance;
+
   // reserves the space to store the tetrahedra
   Vector<Tetrahedron>* pTetrahedra = new Vector<Tetrahedron>(5*M.numberOfCells());
   Vector<Tetrahedron>& tetrahedra = *pTetrahedra;
@@ -164,6 +169,7 @@ __build<Structured3DMesh>(const bool& builtLocalizationTools)
 
   MeshOfTetrahedra* meshOfTetrahedra
     = new MeshOfTetrahedra(pVerticesSet,
+			   pCorrespondance,
 			   pTetrahedra,
 			   0, // <= Border mesh of triangles
 			   edgesSet,
@@ -210,8 +216,9 @@ MeshTetrahedrizor::motherCells()
     return __motherCells<Structured3DMesh>();
   }
   default: {
-    fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-    std::exit(1);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "not implemented: unexpected mesh type",
+		       ErrorHandler::unexpected);
     return 0;
   }
   }
@@ -222,12 +229,13 @@ MeshTetrahedrizor::run(const bool& builtLocalizationTools)
 {
   switch ((*__input).type()) {
   case Mesh::cartesianHexahedraMesh: {
-    __build<Structured3DMesh>(builtLocalizationTools);
+    this->__build<Structured3DMesh>(builtLocalizationTools);
     break;
   }
   default: {
-    fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-    std::exit(1);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "not implemented: unexpected mesh type",
+		       ErrorHandler::unexpected);
   }
   }
 }

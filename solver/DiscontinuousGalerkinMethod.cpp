@@ -62,17 +62,20 @@ DiscontinuousGalerkinMethod()
    __b(0),
    __problem(new PDESystem)
 {
-  char* meshfile;std::cin>>meshfile;
-  std::ifstream fin(meshfile);
+  std::string meshfile;
+  std::cin>>meshfile;
   std::string fout("laplacianOnTetramesh");
-  MeshReader mr(fin);
+  MeshReader mr(meshfile);
   __mesh = mr.mesh();
-  if( mesh().type()==Mesh::cartesianHexahedraMesh ||mesh().type()==Mesh::hexahedraMesh){
-  TinyVector<3, real_t> a(0,0,0);
-  TinyVector<3, real_t> b(1,1,1);
-  Structured3DMeshShape S(10, 10, 10, a, b);
-  __mesh=new Structured3DMesh(S);
-  fout = std::string("laplacianOnHexamesh");
+  if (mesh().type()==Mesh::cartesianHexahedraMesh
+      or mesh().type()==Mesh::hexahedraMesh) {
+    TinyVector<3, real_t> a(0,0,0);
+    TinyVector<3, real_t> b(1,1,1);
+    Structured3DMeshShape S(10, 10, 10, a, b);
+    __mesh
+      = new Structured3DMesh(S,
+			     new VerticesCorrespondance(S.numberOfVertices()));
+    fout = std::string("laplacianOnHexamesh");
   }
 
   DegreeOfFreedomDGMSet::Correspondance

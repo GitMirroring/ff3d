@@ -49,33 +49,12 @@ void FictitiousDomainMethod::Compute(Solution& U)
 {
   ffout(2) << "Solving the linear system\n";
 
-  KrylovSolver K(*__A, *__b, *__degreeOfFreedomSet,
+  KrylovSolver K(*__A, *__b, __degreeOfFreedomSet,
 		 new Structured3DMeshShape(dynamic_cast<Structured3DMesh&>(mesh()).shape()));
   
   PDESolution& u = static_cast<PDESolution&>(U);
-  Vector<real_t>& values = dynamic_cast<Vector<real_t>&>(u.values());
 
-  for (size_t i=0; i<__givenDegreeOfFreedomSet.numberOfVertices(); ++i) {
-    if ((*__degreeOfFreedomSet).isDOFVertex(i)) {
-      for (size_t j=0; j<__givenDegreeOfFreedomSet.numberOfVariables(); ++j) {
-	(*__u)[(*__degreeOfFreedomSet)(j,i)] = values[__givenDegreeOfFreedomSet(j,i)];
-      }
-    }
-  }
-
-  K.solve(*__u, problem());
-
-  for (size_t i=0; i<__givenDegreeOfFreedomSet.numberOfVertices(); ++i) {
-    if ((*__degreeOfFreedomSet).isDOFVertex(i)) {
-      for (size_t j=0; j<__givenDegreeOfFreedomSet.numberOfVariables(); ++j) {
-	values[__givenDegreeOfFreedomSet(j,i)] = (*__u)[(*__degreeOfFreedomSet)(j,i)];
-      }
-    } else {
-      for (size_t j=0; j<__givenDegreeOfFreedomSet.numberOfVariables(); ++j) {
-	values[__givenDegreeOfFreedomSet(j,i)] = 0;
-      }
-    }
-  }
+  K.solve(u.values(), problem());
 }
 
 
@@ -83,8 +62,9 @@ template <typename CellType>
 real_t FictitiousDomainMethod::
 __integrateCharacteristicFunction(const CellType& k, const Domain& d)
 {
-  fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-  std::exit(1);
+  throw ErrorHandler(__FILE__,__LINE__,
+		     "not implemented",
+		       ErrorHandler::unexpected);
   return 0;
 }
 
@@ -115,12 +95,6 @@ __computesDegreesOfFreedom(ConstReferenceCounting<Problem> givenProblem)
   Vector<real_t> kiValues(mesh().numberOfCells()); // "mean" value of the characteristic function
 
   MeshType& m = static_cast<MeshType&>(*__mesh);
-  size_t numberOfUsedVertices = 0;
-  ReferenceCounting<DegreeOfFreedomFDMSet::Correspondance> pCorrespondance
-    = new DegreeOfFreedomFDMSet::Correspondance(mesh().numberOfVertices());
-
-  DegreeOfFreedomFDMSet::Correspondance& correspondance = *pCorrespondance;
-  correspondance = -1;
 
   for (size_t i=0; i<m.numberOfCells();++i) {
     typename MeshType::CellType& k = m.cell(i);
@@ -147,27 +121,13 @@ __computesDegreesOfFreedom(ConstReferenceCounting<Problem> givenProblem)
       kiValues[i] = __integrateCharacteristicFunction(k, domain);
     }
     }
-
-    // reduction of degrees of freedom
-    if (not(k.isFictitious())) {
-      for (unsigned j=0; j<k.numberOfVertices(); ++j) {
-	const size_t n = m.vertexNumber(k(j));
-	if (correspondance[n] == -1) {
-	  correspondance[n] = numberOfUsedVertices;
-	  numberOfUsedVertices++;
-	}
-      }
-    }
   }
 
   ConstReferenceCounting<UserFunction> u = new FEM0UserFunction(__mesh, kiValues);
   __problem = (*givenProblem) * u;
   ffout(2) << "done\n";
 
-  __degreeOfFreedomSet = new DegreeOfFreedomFDMSet(__givenDegreeOfFreedomSet.numberOfVariables(),
-						   numberOfUsedVertices,
-						   pCorrespondance);
-  ffout(0) << "Using "<< numberOfUsedVertices << " vertices over "
+  ffout(0) << "Using "<< this->__degreeOfFreedomSet.numberOfUsedVertices() << " vertices over "
 	   << mesh().numberOfVertices() << " available!\n";
 }
 
@@ -180,9 +140,9 @@ computesDegreesOfFreedom(ConstReferenceCounting<Problem> givenProblem)
     break;
   }
   default: {
-    fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-    fferr(0) << "this mesh type is not supported by FDM penalty\n";
-    std::exit(1);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "mesh type not supported by FDM",
+		       ErrorHandler::normal);
   }
   }
 }
@@ -195,20 +155,18 @@ void FictitiousDomainMethod::__discretize()
 
   bool performAssembling =MM.ReserveMatrix(__A,
 					   problem().numberOfUnknown(),
-					   (*__degreeOfFreedomSet).size());
+					   __degreeOfFreedomSet.size());
 
   MM.ReserveVector(__b,
 		   problem().numberOfUnknown(), 
-		   (*__degreeOfFreedomSet).size());
-
-  __u = new Vector<real_t>((*__degreeOfFreedomSet).size());
+		   __degreeOfFreedomSet.size());
 
   ffout(2) << "Discretizing the PDE Problem ... ";
 
   ReferenceCounting<FEMDiscretization<MeshType> > FEM
     = new FEMDiscretization<MeshType>(problem(),
 				      dynamic_cast<MeshType&>(*__mesh),
-				      *__A,*__b, (*__degreeOfFreedomSet));
+				      *__A,*__b, __degreeOfFreedomSet);
 
   if (performAssembling) {
     (*FEM).assembleMatrix();
@@ -258,9 +216,9 @@ void FictitiousDomainMethod::Discretize(ConstReferenceCounting<Problem> givenPro
     break;
   }
   default: {
-    fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-    fferr(0) << "this mesh type is not supported by FDM penalty\n";
-    std::exit(1);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "this mesh type is not supported by FDM",
+		       ErrorHandler::normal);
   }
   }
 }

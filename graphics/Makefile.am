@@ -1,13 +1,39 @@
 # -*- Mode: makefile  -*-
 # $Id$
 
-noinst_HEADERS	= VTKDriver.hpp 
+if BUILT_GUI
+AM_CXXFLAGS=@QT_CXXFLAGS@ @VTK_CXXFLAGS@
 
 noinst_LIBRARIES = libffgraphics.a
 
-if LIBVTK
-VTKSOURCES=
+GUISOURCES= \
+	EditorWindow.cpp \
+	GUI.cpp\
+	QGLvtkWindow.cpp \
+	QRealSpinBox.cpp \
+	moc_ContourWidget.cpp \
+	moc_EditorWindow.cpp \
+	moc_QGLvtkWindow.cpp \
+	moc_QRealSpinBox.cpp \
+	VTKDriver.cpp
+
+moc_%.cpp: %.hpp
+	$(MOC) $< -o $@
+
+CLEANFILES=moc_*
+
+noinst_HEADERS	= \
+	ContourWidget.hpp \
+	EditorWindow.hpp \
+	FFSyntaxHighlighter.hpp \
+	GUI.hpp \
+	QGLvtkWindow.hpp \
+	QRealSpinBox.hpp \
+	VTKDriver.hpp \
+	fileopen.xpm \
+	fileprint.xpm \
+	filesave.xpm
+
+libffgraphics_a_SOURCES=$(GUISOURCES)
+
 endif
-
-libffgraphics_a_SOURCES=VTKDriver.cpp $(VTKSOURCES)
-

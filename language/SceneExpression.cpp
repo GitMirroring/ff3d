@@ -81,8 +81,9 @@ void SceneExpressionPOVRay::execute()
 
   std::ifstream POVin(filename.c_str());
   if (not(POVin)) {
-    fferr(0) << "error: cannot open file '" << filename << "'\n";
-    std::exit(1);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "error: cannot open file '"+stringify(filename)+"'",
+		       ErrorHandler::normal);
   }
 
   /**********************************************************************

@@ -17,6 +17,7 @@
 
 //  $Id$
 
+#include <Information.hpp>
 #include <SurfaceMeshGenerator.hpp>
 
 #include <MeshOfTetrahedra.hpp>
@@ -53,116 +54,6 @@
 #include <set>
 #include <iostream>
 #include <stack>
-
-
-#warning A RETIRER
-// // ---------------8<---------------------8<----------------------
-// #include <VTKDriver.hpp>
-
-// #include <vtkPointData.h>
-// #include <vtkCellData.h>
-// #include <vtkLODActor.h>
-// #include <vtkRenderer.h>
-// #include <vtkPolyDataMapper.h>
-// #include <vtkRenderWindow.h>
-// #include <vtkRenderWindowInteractor.h>
-// #include <vtkTriangle.h>
-// #include <vtkQuad.h>
-// #include <vtkHexahedron.h>
-// #include <vtkTetra.h>
-// #include <vtkUnstructuredGrid.h>
-// #include <vtkDataSetMapper.h>
-// #include <vtkDataSetToPolyDataFilter.h>
-// #include <vtkDoubleArray.h>
-// void DebugPlot(const std::set<const Cell*>& tetra)
-// {
-//   typedef const std::set<const Cell*> Tetra;
-//   typedef std::map<const Vertex*, size_t> VerticesSet;
-//   VerticesSet verticesSet;
-//   size_t nv = 0;
-//   for (Tetra::const_iterator i = tetra.begin();
-//        i != tetra.end(); ++i) {
-//     for (int n=0; n<4; ++n) {
-//       const Vertex* pV = &((**i)(n));
-//       if (verticesSet.find(pV) == verticesSet.end()) {
-// 	verticesSet[pV] = nv;
-// 	nv++;
-//       }
-//     }
-//   }
-
-//   vtkPoints* vertices = vtkPoints::New();
-//   vertices->SetNumberOfPoints(nv);
-
-//   // Creates vertices list
-//   for (VerticesSet::const_iterator i = verticesSet.begin();
-//        i != verticesSet.end(); ++i) {
-//     const Vertex& X = (*i->first);
-//     const size_t n = i->second;
-//     vertices->InsertPoint(n,X[0],X[1],X[2]);
-//   }
-
-//   vtkTetra* cell = vtkTetra::New();
-//   vtkUnstructuredGrid* grid = vtkUnstructuredGrid::New();
-//   grid->Allocate(tetra.size(), 1);
-
-//   for (Tetra::const_iterator i = tetra.begin();
-//        i != tetra.end(); ++i) {
-//     const Cell& K = **i;
-//     for (size_t j=0; j<4; ++j) {
-//       cell->GetPointIds()->SetId(j,verticesSet[& K(j)]);
-//     }
-//     grid->InsertNextCell(cell->GetCellType(),
-// 			 cell->GetPointIds());
-//   }
-//   grid->SetPoints(vertices);
-
-//   vtkDataSetMapper* mapper = vtkDataSetMapper::New();
-//   mapper->SetInput(grid);
-
-//   // create an actor to represent the cone. The actor coordinates rendering of
-//   // the graphics primitives for a mapper. We set this actor's mapper to be
-//   // coneMapper which we created above.
-//   //
-//   vtkLODActor *anActor = vtkLODActor::New();
-//   anActor->SetMapper( mapper );
-//   anActor->SetNumberOfCloudPoints(1000);
-
-//   // Create the Renderer and assign actors to it. A renderer is like a
-//   // viewport. It is part or all of a window on the screen and it is
-//   // responsible for drawing the actors it has.  We also set the background
-//   // color here
-//   //
-//   vtkRenderer *ren1= vtkRenderer::New();
-//   ren1->AddActor( anActor );
-//   ren1->SetBackground( 0.1, 0.2, 0.4 );
-
-//   //
-//   // Finally we create the render window which will show up on the screen
-//   // We put our renderer into the render window using AddRenderer. We also
-//   // set the size to be 300 pixels by 300
-//   //
-//   vtkRenderWindow *renWin = vtkRenderWindow::New();
-//   renWin->AddRenderer( ren1 );
-//   renWin->SetSize( 300, 300 );
-
-//   vtkRenderWindowInteractor* iren = vtkRenderWindowInteractor::New();
-//   iren->SetRenderWindow(renWin);
-
-//   // now we loop over 360 degreeees and render the cone each time
-//   //
-//   // render the image
-//   renWin->Render();
-//   iren->Start();
-
-//   grid->Delete();
-//   vertices->Delete();
-// }
-// // ---------------8<---------------------8<----------------------
-
-
-
-
 
 
 inline double SDet(const Vertex & V1, const Vertex & V2, const Vertex & V3) {
@@ -516,6 +407,8 @@ private:
   void __generateMesh(const Domain& omega, const Object& object, const size_t& level,
 		      std::stack<ReferenceCounting<MeshedObject> >& objectStack);
 
+  void __generateCoarseMesh(const Domain& omega, const Object& object);
+
   void __setMotherCells(SurfaceMeshOfTriangles& surfmesh);
 
   ReferenceCounting<Vector<Triangle> >
@@ -721,11 +614,12 @@ __operationBoolean(MeshedObject& O0,
 
   std::set<const Cell*> toTreatHexahedra;
 
-  std::set_intersection (hexaList1.begin(), hexaList1.end(),
-			 hexaList2.begin(), hexaList2.end(),
-			 inserter(toTreatHexahedra, toTreatHexahedra.begin()));
-
-  ffout(4)<<"nb hexa to treat "<<toTreatHexahedra.size()<<"\n";
+  if (not(Information::instance().coarseMesh())) {
+    std::set_intersection (hexaList1.begin(), hexaList1.end(),
+			   hexaList2.begin(), hexaList2.end(),
+			   inserter(toTreatHexahedra, toTreatHexahedra.begin()));
+    ffout(4)<<"nb hexa to treat "<<toTreatHexahedra.size()<<"\n";
+  }
   
   __calculateIntersection<booleanTest>(O0,O1,O2, toTreatHexahedra);
 }
@@ -3156,8 +3050,9 @@ __createSurface(MeshedObject& O,
 	cellListObject.push_front(&T);
       }
     } else {
-      ffout(4)<<"------jobDone false\n";
-      std::exit(1);
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "jobDone false",
+			 ErrorHandler::unexpected);
     }
     localTriangleList.clear();
   }
@@ -3200,157 +3095,171 @@ __generateMesh(const Domain& omega,
 	       const Object& object, const size_t& level,
 	       std::stack<ReferenceCounting<MeshedObject> >& objectStack)
 {
-  switch ((*object.shape()).type()) {
-  case Shape::union_: {
-    const Union& U = static_cast<const Union&>(*(object.shape()));
-
-    size_t j=0;
-    ObjectTransformer objectTransformer(U.transformationsList());
-    for (Union::const_iterator i = U.begin();
-	 i != U.end(); ++i,++j) {
-      ReferenceCounting<Object> s = objectTransformer(*(*i));
-      __generateMesh(omega, *s, level+1, objectStack);
-      if (j>0) {
-	// get first object of the intersection
-	ReferenceCounting<MeshedObject> O1 = objectStack.top();
-	objectStack.pop();
-
-	// get second object of the intersection
-	ReferenceCounting<MeshedObject> O2 = objectStack.top();
-	objectStack.pop();
-
-	ReferenceCounting<MeshedObject> O0 = new MeshedObject();
-	__operationBoolean<UnionTest>(*O0,*O1, *O2);
-
-	// Set shape function
-	if (j == 1) { // create an union shape
-	  Union* u = new Union();
-	  u->push_back(new Object((*O1).shapeReference()));
-	  u->push_back(new Object((*O2).shapeReference()));
-	  (*O0).setShape(u);
-	} else { //use the union shape contained in O2
-	  Union& u = dynamic_cast<Union&>(*(*O2).shapeReference());
-	  u.push_back(new Object((*O1).shapeReference()));
-	  (*O0).setShape((*O2).shapeReference());
-	}
-
-	objectStack.push(O0);
-      }
-    }
-    break;
-  }
-  case Shape::intersection: {
-    const Intersection& I = static_cast<const Intersection&>(*(object.shape()));
-
-    size_t j=0;
-    ObjectTransformer objectTransformer(I.transformationsList());
-    for(Intersection::const_iterator i = I.begin();
-	i != I.end(); ++i,++j) {
-      ReferenceCounting<Object> s = objectTransformer(*(*i));
-      __generateMesh(omega, *s, level+1, objectStack);
-      if (j>0) {
-	// get first object of the intersection
-	ReferenceCounting<MeshedObject> O1 = objectStack.top();
-	objectStack.pop();
-
-	// get second object of the intersection
-	ReferenceCounting<MeshedObject> O2 = objectStack.top();
-	objectStack.pop();
-
-	ReferenceCounting<MeshedObject> O0 = new MeshedObject();
-	__operationBoolean<IntersectionTest>(*O0,*O1, *O2);
-
-	if (j == 1) { // create an intersection shape
-	  Intersection* newI = new Intersection();
-	  newI->push_back(new Object((*O1).shapeReference()));
-	  newI->push_back(new Object((*O2).shapeReference()));
-	  (*O0).setShape(newI);
-	} else { //use the intersection shape contained in O2
-	  Intersection& newI = dynamic_cast<Intersection&>(*(*O2).shapeReference());
-	  newI.push_back(new Object((*O1).shapeReference()));
-	  (*O0).setShape((*O2).shapeReference());
-	}
-	objectStack.push(O0);
-      }
-    }
-    break;
-  }
-  case Shape::difference: {
-    const Difference& D = static_cast<const Difference&>(*(object.shape()));
-
-    ObjectTransformer objectTransformer(D.transformationsList());
-    Intersection* I = new Intersection;
-
-    Difference::const_iterator i = D.begin();
-    ReferenceCounting<Object> s = objectTransformer(*(*i));
-    I->push_back(s);
- 
-    Union* U = new Union;
-    ++i;
-    for(; i != D.end(); ++i) {
-      s = objectTransformer(*(*i));
-      U->push_back(s);
-    }
-
-    I->push_back(new Object(new Not(new Object(U))));
-    Object o(I);
-    __generateMesh(omega,  o, level+1, objectStack);
-    break;
-  }
-  case Shape::not_: {
-    const Object& notObject = *(static_cast<const Not&>(*object.shape()).object());
-
-    __generateMesh(omega, notObject, level+1, objectStack);
-
-    MeshedObject& o = (*objectStack.top());
-    ReferenceCounting<Shape> s = o.shapeReference();
-    o.setShape(new Not(new Object(s)));
-
-    break;
-  }
-  case Shape::cube: {
-    const Cube& c = static_cast<const Cube&>(*object.shape());
-    Intersection* I = new Intersection;
-    for (size_t i=0; i<6; ++i) {
-      I->push_back(new Object(new Plane(c, i)));
-    }
-
-    Object o(I);
-    __generateMesh(omega, o, level+1, objectStack);
-    break;
-  }
-  case Shape::cylinder: {
-    const Cylinder& c = static_cast<const Cylinder&>(*object.shape());
-    Intersection* I = new Intersection;
-    I->push_back(new Object(new InfiniteCylinder(c)));
-    I->push_back(new Object(new Plane(c, 0)));
-    I->push_back(new Object(new Plane(c, 1)));
-
-    Object o(I);
-    __generateMesh(omega, o, level+1, objectStack);
-    break;
-  }
-  case Shape::cone: {
-    const Cone& c = static_cast<const Cone&>(*object.shape());
-    Intersection* I = new Intersection;
-    I->push_back(new Object(new InfiniteCone(c)));
-    I->push_back(new Object(new Plane(c, 0)));
-    I->push_back(new Object(new Plane(c, 1)));
-
-    Object o(I);
-    __generateMesh(omega, o, level+1, objectStack);
-    break;
-  }
-  default: {
+  if(Information::instance().coarseMesh() and object.hasReference()) {
     ReferenceCounting<MeshedObject> o = new MeshedObject();
     (*o).setShape(object.shape());
     __marchingTetrahedra(*o);
 
     objectStack.push(o);
     ffout(4) << "Marching cube sur " << objectStack.top() << '\n';
-  }
-  }
+  } else {
+    switch ((*object.shape()).type()) {
+    case Shape::union_: {
+      const Union& U = static_cast<const Union&>(*(object.shape()));
 
+      size_t j=0;
+      ObjectTransformer objectTransformer(U.transformationsList());
+      for (Union::const_iterator i = U.begin();
+	   i != U.end(); ++i,++j) {
+	ReferenceCounting<Object> s = objectTransformer(*(*i));
+	__generateMesh(omega, *s, level+1, objectStack);
+	if (j>0) {
+	  // get first object of the intersection
+	  ReferenceCounting<MeshedObject> O1 = objectStack.top();
+	  objectStack.pop();
+
+	  // get second object of the intersection
+	  ReferenceCounting<MeshedObject> O2 = objectStack.top();
+	  objectStack.pop();
+
+	  ReferenceCounting<MeshedObject> O0 = new MeshedObject();
+	  __operationBoolean<UnionTest>(*O0,*O1, *O2);
+
+	  // Set shape function
+	  if (j == 1) { // create an union shape
+	    Union* u = new Union();
+	    u->push_back(new Object((*O1).shapeReference()));
+	    u->push_back(new Object((*O2).shapeReference()));
+	    (*O0).setShape(u);
+	  } else { //use the union shape contained in O2
+	    Union& u = dynamic_cast<Union&>(*(*O2).shapeReference());
+	    u.push_back(new Object((*O1).shapeReference()));
+	    (*O0).setShape((*O2).shapeReference());
+	  }
+
+	  objectStack.push(O0);
+	}
+      }
+      break;
+    }
+    case Shape::intersection: {
+      const Intersection& I = static_cast<const Intersection&>(*(object.shape()));
+
+      size_t j=0;
+      ObjectTransformer objectTransformer(I.transformationsList());
+      for(Intersection::const_iterator i = I.begin();
+	  i != I.end(); ++i,++j) {
+	ReferenceCounting<Object> s = objectTransformer(*(*i));
+	__generateMesh(omega, *s, level+1, objectStack);
+	if (j>0) {
+	  // get first object of the intersection
+	  ReferenceCounting<MeshedObject> O1 = objectStack.top();
+	  objectStack.pop();
+
+	  // get second object of the intersection
+	  ReferenceCounting<MeshedObject> O2 = objectStack.top();
+	  objectStack.pop();
+
+	  ReferenceCounting<MeshedObject> O0 = new MeshedObject();
+	  __operationBoolean<IntersectionTest>(*O0,*O1, *O2);
+
+	  if (j == 1) { // create an intersection shape
+	    Intersection* newI = new Intersection();
+	    newI->push_back(new Object((*O1).shapeReference()));
+	    newI->push_back(new Object((*O2).shapeReference()));
+	    (*O0).setShape(newI);
+	  } else { //use the intersection shape contained in O2
+	    Intersection& newI = dynamic_cast<Intersection&>(*(*O2).shapeReference());
+	    newI.push_back(new Object((*O1).shapeReference()));
+	    (*O0).setShape((*O2).shapeReference());
+	  }
+	  objectStack.push(O0);
+	}
+      }
+      break;
+    }
+    case Shape::difference: {
+      const Difference& D = static_cast<const Difference&>(*(object.shape()));
+
+      ObjectTransformer objectTransformer(D.transformationsList());
+      Intersection* I = new Intersection;
+
+      Difference::const_iterator i = D.begin();
+      ReferenceCounting<Object> s = objectTransformer(*(*i));
+      I->push_back(s);
+ 
+      Union* U = new Union;
+      ++i;
+      for(; i != D.end(); ++i) {
+	s = objectTransformer(*(*i));
+	U->push_back(s);
+      }
+
+      I->push_back(new Object(new Not(new Object(U))));
+      Object o(I);
+      __generateMesh(omega,  o, level+1, objectStack);
+      break;
+    }
+    case Shape::not_: {
+      const Object& notObject = *(static_cast<const Not&>(*object.shape()).object());
+
+      __generateMesh(omega, notObject, level+1, objectStack);
+
+      MeshedObject& o = (*objectStack.top());
+      ReferenceCounting<Shape> s = o.shapeReference();
+      o.setShape(new Not(new Object(s)));
+
+      break;
+    }
+    case Shape::cube: {
+      if (not(Information::instance().coarseMesh())) {
+	const Cube& c = static_cast<const Cube&>(*object.shape());
+	Intersection* I = new Intersection;
+	for (size_t i=0; i<6; ++i) {
+	  I->push_back(new Object(new Plane(c, i)));
+	}
+
+	Object o(I);
+	__generateMesh(omega, o, level+1, objectStack);
+	break;
+      }
+    }
+    case Shape::cylinder: {
+      if (not(Information::instance().coarseMesh())) {
+	const Cylinder& c = static_cast<const Cylinder&>(*object.shape());
+	Intersection* I = new Intersection;
+	I->push_back(new Object(new InfiniteCylinder(c)));
+	I->push_back(new Object(new Plane(c, 0)));
+	I->push_back(new Object(new Plane(c, 1)));
+
+	Object o(I);
+	__generateMesh(omega, o, level+1, objectStack);
+	break;
+      }
+    }
+    case Shape::cone: {
+      if (not(Information::instance().coarseMesh())) {
+	const Cone& c = static_cast<const Cone&>(*object.shape());
+	Intersection* I = new Intersection;
+	I->push_back(new Object(new InfiniteCone(c)));
+	I->push_back(new Object(new Plane(c, 0)));
+	I->push_back(new Object(new Plane(c, 1)));
+
+	Object o(I);
+	__generateMesh(omega, o, level+1, objectStack);
+	break;
+      }
+    }
+    default: {
+      ReferenceCounting<MeshedObject> o = new MeshedObject();
+      (*o).setShape(object.shape());
+      __marchingTetrahedra(*o);
+
+      objectStack.push(o);
+      ffout(4) << "Marching cube sur " << objectStack.top() << '\n';
+    }
+    }
+  }
   MeshedObject& o = (*objectStack.top());
   if(object.hasReference()) {
     const size_t ref = omega.reference(object.reference());
@@ -3394,9 +3303,9 @@ generateSurfacicMesh(const Domain& omega,
     break;
   }
   default: {
-    fferr(0) << __FILE__ << ':' << __LINE__ << ": Only cartesian structured 3d mesh are allowed\n";
-    fferr(0) << " for surface mesh generation. Others are not already supported\n";
-    std::exit(1);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "only cartesian meshes are supported for surface mesh generation",
+		       ErrorHandler::unexpected);
   }
   }
 
@@ -3424,10 +3333,10 @@ generateSurfacicMesh(const Domain& omega,
     builder.generates(Connectivity<MeshOfTetrahedra>::CellToEdges);
   }
 
-
   const Object& object = omega.object();
-  const Scene& scene = omega.scene();
-  //(*__internals).edgesRefVertex.resize(scene.nbObjects());
+
+//   const Scene& scene = omega.scene();
+//   (*__internals).edgesRefVertex.resize(scene.nbObjects());
   (*__internals).edgesRefVertex.resize(2);
 
   for(size_t no=0 ; no<2/*scene.nbObjects()*/ ; ++no) {
@@ -3435,6 +3344,7 @@ generateSurfacicMesh(const Domain& omega,
   }
 
   std::stack<ReferenceCounting<SurfaceMeshGenerator::Internals::MeshedObject> > objectStack;
+
   (*__internals).__generateMesh(omega, object, 0, objectStack);
 
   SurfaceMeshGenerator::Internals::MeshedObject& o = (*objectStack.top());
@@ -3453,29 +3363,6 @@ generateSurfacicMesh(const Domain& omega,
   (*__internals).__setMotherCells(s_mesh);
 
   s_mesh.setBackgroundMesh(&M);
-
-/*#warning _________________________________A ENLEVER_________
-  Connectivity<Triangle> connect(s_mesh.numberOfCells());
-  ConnectivityBuilder<SurfaceMeshOfTriangles> C(s_mesh,connect);
-  size_t compt=0;
-  for(size_t i=0 ; i<s_mesh.numberOfCells() ; ++i) {
-    const Triangle& T=s_mesh.cell(i);
-    TinyVector<3,const Triangle*> V=connect(s_mesh.cellNumber(T));
-    for(size_t j=0 ; j<3 ; ++j) {
-      if(V[j]==0) {
-	//ffout(4)<<"attention un des voisins n'existe pas\n";
-	++compt;
-      }
-    }
-  }
-  ffout(4)<<"****************************il manque "<<compt<<" sommets\n";*/
-  /////////////////////////////////////////////////////////////////////////////
-
-  int n0=0, n1=0;
-
-#warning REMOVE THIS CALL
-  std::set<const Cell*> toTreatHexahedra;
-  plotmedit(scene.nbObjects(), s_mesh, toTreatHexahedra, n0, n1);
 }
 
 SurfaceMeshGenerator::SurfaceMeshGenerator()
@@ -3487,91 +3374,4 @@ SurfaceMeshGenerator::SurfaceMeshGenerator()
 SurfaceMeshGenerator::~SurfaceMeshGenerator()
 {
   ;
-}
-
-void plothexa(size_t ncase,std::set<const Cell*>& cuttedHexahedra) {
-  char* cccc="hhhhhhhhhhhhh";
-  if(ncase==0) {
-    cccc="meshed1.mesh";
-  }
-  else if(ncase==1) {
-    cccc="meshed2.mesh";
-  }
-  else {
-    cccc="meshed3.mesh";
-  }
-  std::ofstream sortie3(cccc);
-  sortie3<<"MeshVersionFormatted 1"<<" \n";
-  sortie3<<" \n";
-  sortie3<<"Dimension"<<" \n";
-  sortie3<<"3"<<" \n";
-  sortie3<<" \n";
-  sortie3<<"Vertices"<<" \n";
-  sortie3<<8*cuttedHexahedra.size()<<" \n";
-  for (std::set<const Cell*>::iterator i = cuttedHexahedra.begin();
-       i != cuttedHexahedra.end(); ++i) {
-    const CartesianHexahedron& H = static_cast<const CartesianHexahedron&>(*(*i));
-    for (size_t j=0; j<8; ++j)
-      {
-	sortie3<<H(j)[0]<<" "<<H(j)[1]<<" "<<H(j)[2]<<" 0"<<" \n";
-      }
-  }
-  sortie3<<" \n";
-
-  sortie3<<"End"<<" \n"; 
-}
-
-    
-
-
-void plotmedit(const size_t& nobject,
-	       const SurfaceMeshOfTriangles& s_mesh,
-	       std::set<const Cell*>& toTreatHexahedra,
-	       size_t n0,size_t n1)
-{
-  // **********************************************************************
-
-  std::ofstream sortie("intersection.mesh");
-     
-  sortie<<"MeshVersionFormatted 1"<<" \n";
-  sortie<<" \n";
-  sortie<<"Dimension"<<" \n";
-  sortie<<"3"<<" \n";
-  sortie<<" \n";
-  sortie<<"Vertices"<<" \n";
-  sortie<<8*toTreatHexahedra.size()/*+3*s_mesh.numberOfCells()*/+s_mesh.numberOfVertices()<<" \n";
-  for (std::set<const Cell*>::iterator i = toTreatHexahedra.begin();
-       i != toTreatHexahedra.end(); ++i) {
-    const CartesianHexahedron& H = static_cast<const CartesianHexahedron&>(*(*i));
-    for (size_t j=0; j<8; ++j) {
-      sortie<<H(j)[0]<<" "<<H(j)[1]<<" "<<H(j)[2]<<" 0"<<" \n";
-    }
-  }
-  for(size_t i=0;i<s_mesh.numberOfVertices();++i) {
-    sortie<<s_mesh.vertex(i)[0]<<" "<<s_mesh.vertex(i)[1]<<" "<<s_mesh.vertex(i)[2]<<" 0"<<" \n";
-  }
-
-  sortie<<" \n";
-  sortie<<"Triangles"<<"\n";
-  sortie<<s_mesh.numberOfCells()<<"\n";
-  ffout(4)<<"fin ecriture vertex\n";
-  for (size_t i=0; i<s_mesh.numberOfCells(); ++i) {
-    const Triangle& T = s_mesh.cell(i);
-    // ffout(4)<<s_mesh.vertexNumber(T(0))<<" "<<s_mesh.vertexNumber(T(1))<<" "<<s_mesh.//vertexNumber(T(2))<<"\n";
-    sortie<<s_mesh.vertexNumber(T(0))+8*toTreatHexahedra.size()+1<<" "<<s_mesh.vertexNumber(T(1))+8*toTreatHexahedra.size()+1<<" "<<s_mesh.vertexNumber(T(2))+8*toTreatHexahedra.size()+1;
-    
-    // sortie<<3*i+1+8*toTreatHexahedra.size()<<" "<<3*i+2+8*toTreatHexahedra.size()<<" //"<<3*i+3+8*toTreatHexahedra.size();//<<" "<<1<<"\n";
-    //     if(i<n0)
-    //       sortie<<" 1"<<"\n";
-    //     else if(i<n1)
-    //       sortie<<" 2"<<"\n";
-    //     else
-    //       sortie<<" 4"<<"\n";
-    sortie << " " << T.reference() << '\n';
-  }
-  ffout(4)<<"fin ecriture triangles\n";
-  sortie<<" \n";
-
-  sortie<<"End"<<" \n";
-  ffout(4)<<"fin ecriture intersection.mesh\n";
 }

@@ -19,8 +19,8 @@
 
 // This class allow 3D Structured Mesh management.
 
-#ifndef  _STRUCTURED_3D_MESH_HPP_
-#define  _STRUCTURED_3D_MESH_HPP_
+#ifndef  STRUCTURED_3D_MESH_HPP
+#define  STRUCTURED_3D_MESH_HPP
 
 #include <Mesh.hpp>
 
@@ -123,10 +123,6 @@ public:
   {
     return find(X[0],X[1],X[2]);
   }
-
-  //! Writes the mesh to the OpenDX Mesh format
-  void plotOpenDX(std::ostream& fmesh,
-		  const std::string& CR) const;
 
   //! Access to the shape of the mesh.
   const Structured3DMeshShape& shape()const
@@ -258,7 +254,8 @@ public:
     two opposed corners of the mesh, and the edges of the mesh are parallel to
     the axis.
    */
-  Structured3DMesh(const Structured3DMeshShape& s3dM);
+  Structured3DMesh(const Structured3DMeshShape& s3dM,
+		   ReferenceCounting<VerticesCorrespondance> correspondance);
 
 };
 
@@ -422,5 +419,4 @@ Structured3DMesh::find(const double& x,
 					  __cellShape(i, j, k));
 }
 
-#endif // _STRUCTURED_3D_MESH_HPP_
-
+#endif // STRUCTURED_3D_MESH_HPP

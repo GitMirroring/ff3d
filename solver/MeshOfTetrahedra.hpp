@@ -135,14 +135,6 @@ public:
 					const double& y,
 					const double& z) const;
 
-  //! Writes the mesh to the OpenDX Mesh format
-  void plotOpenDX(std::ostream& fmesh,
-		  const std::string& CR) const
-  {
-    fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-    std::exit(1);
-  }
-
   /** 
    * Access to the cell \a i of the mesh.
    * 
@@ -205,12 +197,14 @@ public:
    * tetrahedra and a given border mesh. Connectivity is computed.
    * 
    * @param vertices given vertices
+   * @param correspondances "real" vertices numbers
    * @param tetrahedra given tetrahedra
    * @param triangles a surface mesh
    * @param edges the set of edges
    * @param builtLocalizations tells to built or not the localization tools (octree, element to element connectivity,...)
    */
   MeshOfTetrahedra(ReferenceCounting<VerticesSet> vertices,
+		   ReferenceCounting<VerticesCorrespondance> correspondances,
 		   ReferenceCounting<Vector<Tetrahedron> > tetrahedra,
 		   ReferenceCounting<BorderMeshType> triangles = 0,
 		   ReferenceCounting<EdgesSet> edges = new EdgesSet(0),
@@ -218,6 +212,7 @@ public:
     : Mesh(Mesh::tetrahedraMesh,
 	   Mesh::volume,
 	   vertices,
+	   correspondances,
 	   edges),
       __cells(tetrahedra),
       __surfaceMesh(triangles),

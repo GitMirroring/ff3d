@@ -53,6 +53,9 @@
 
 #include <POVLexer.hpp>
 
+#include <ErrorHandler.hpp>
+#include <Stringify.hpp>
+
  extern std::vector<std::string> path;       // include files paths
  bool execute = true;
 
@@ -888,15 +891,11 @@ iftok: IFDEF '(' NAME ')'  {
      %%
 
      
-	     void yyerror(char * str) {
-#ifdef __GNUC__
-#warning DOES NOT WRITE PARSE ERROR ANYMORE!
-#endif // __GNUC_
-	       std::cerr << "line " << povlexer->lineno()
-			 << ": " << str << " \""
-			 << povlexer->YYText() << "\"\n";
-	       std::exit(1);
-	     }
+void yyerror(char * s) {
+   throw ErrorHandler("PARSED FILE",povlexer->lineno(),
+		      stringify(s)+"'"+povlexer->YYText()+"' unexpected",
+		      ErrorHandler::compilation);
+}
 void declarevar (char* name, char* val) {
   bool found = false;
   int varnum = 0;

@@ -18,8 +18,8 @@
 //  $Id$
 
 
-#ifndef _BOUNDARY_CONDITION_DISCRETIZATION_PENALTY_HPP_
-#define _BOUNDARY_CONDITION_DISCRETIZATION_PENALTY_HPP_
+#ifndef BOUNDARY_CONDITION_DISCRETIZATION_PENALTY_HPP
+#define BOUNDARY_CONDITION_DISCRETIZATION_PENALTY_HPP
 
 #include <BoundaryConditionFDMDiscretization.hpp>
 
@@ -27,6 +27,9 @@
 #include <SurfaceMesh.hpp>
 
 #include <UnAssembledMatrix.hpp>
+
+#include <ErrorHandler.hpp>
+
 
 template<typename MeshType>
 class BoundaryConditionDiscretizationPenalty
@@ -114,15 +117,15 @@ public:
 
       break;
     }
-
     case BaseMatrix::unAssembled: {
       UnAssembledMatrix& A = dynamic_cast<UnAssembledMatrix&>(*givenA);
       A.setBoundaryConditions(this);
       break;
     }
     default: {
-      fferr(2) << __FILE__ << ':' << __LINE__ << ":Not Implemented\n";
-      std::exit(1);
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "unexpected matrix type",
+			 ErrorHandler::unexpected);
     }
     }
   }
@@ -621,5 +624,5 @@ private:
 
 };
 
-#endif // _BOUNDARY_CONDITION_DISCRETIZATION_PENALTY_HPP_
+#endif // BOUNDARY_CONDITION_DISCRETIZATION_PENALTY_HPP
 

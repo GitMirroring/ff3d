@@ -37,7 +37,8 @@ class VariationalLinearOperator
 public:
   enum Type {
     FV,
-    FdxGV
+    FdxGV,
+    FgradGgradV
   };
 
 private:

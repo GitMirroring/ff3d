@@ -167,16 +167,15 @@ public:
 	::__StandardDirichletBorderBilinearOperator(*this, A);
       break;
     }
-
     case BaseMatrix::unAssembled: {
       UnAssembledMatrix& A = dynamic_cast<UnAssembledMatrix&>(*givenA);
       A.setBoundaryConditions(this);
       break;
     }
-
     default: {
-      fferr(0) << __FILE__ << ':' << __LINE__ << ":Not Implemented\n";
-      std::exit(1);
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "unexpected matrix type",
+			 ErrorHandler::unexpected);
     }
     }
   }

@@ -28,6 +28,10 @@
 
 void FatBoundary::Discretize (ConstReferenceCounting<Problem> Pb)
 {
+  throw ErrorHandler(__FILE__,__LINE__,
+		     "FBM is not implemented yet ",
+		     ErrorHandler::unexpected);
+
   //! Sets the problem.
   __problem = Pb;
 
@@ -43,9 +47,7 @@ void FatBoundary::Discretize (ConstReferenceCounting<Problem> Pb)
 
   ffout(2) << "Discretizing the PDE Problem ... ";
 
-  fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-  std::exit(1);
-  DegreeOfFreedomSet __degreeOfFreedomSet(0,0);
+  DegreeOfFreedomSet __degreeOfFreedomSet(0,0,0);
   FEMDiscretization<Structured3DMesh>
     FEM(problem(), mesh(), *__A, *__b, __degreeOfFreedomSet);
 

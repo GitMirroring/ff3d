@@ -92,8 +92,9 @@ void Shape::setTransform(const Transform& T)
     break;
   }
   default:
-    fferr(2) << "Bad Transform\n";
-    std::exit(1);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "not implemented",
+		       ErrorHandler::unexpected);
   }
 }
 
@@ -138,8 +139,9 @@ void Shape::parseTransform(const parsetrans& trans)
       break;
     }
     default: {
-      fferr(2) << "Unknown transformation\n";
-      std::exit(1);
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "unknown transformation",
+			 ErrorHandler::unexpected);
     }
     }
   }

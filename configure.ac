@@ -1,12 +1,14 @@
 # Process this file with autoconf to produce a configure script.
-AC_INIT(freefem3d, 1.0-dg, stephane.delpino@math.jussieu.fr)
+AC_INIT([freefem3d], [1.0-dg], [stephane.delpino@math.jussieu.fr])
 AC_COPYRIGHT(gpl)
 AC_CONFIG_SRCDIR([config.h.in])
 #AC_CONFIG_HEADER([config.h])
 
+AC_CONFIG_MACRO_DIR(m4)
+
 AM_INIT_AUTOMAKE
 dnl create a config.h file (Automake will add -DHAVE_CONFIG_H)
-AM_CONFIG_HEADER(config.h)
+AC_CONFIG_HEADERS([config.h])
 
 AC_PROG_LIBTOOL
 
@@ -23,13 +25,12 @@ AC_PROG_INSTALL
 AC_PROG_LN_S
 AC_PROG_MAKE_SET
 
-# Checks for autogen options mecanism.
-AC_CHECK_LIBOPTS
-# Checks for VTK
-AC_CHECK_LIBVTK
+# Checks for Graphic interface tools
+AC_CHECK_GUI
+# Checks for Pthread presence
+ACX_PTHREAD
 
 # Checks for header files.
-AC_FUNC_ALLOCA
 AC_HEADER_DIRENT
 AC_HEADER_STDC
 AC_HEADER_MAJOR
@@ -49,8 +50,6 @@ AC_CHECK_MEMBERS([struct stat.st_blksize])
 
 # Checks for library functions.
 AC_FUNC_ERROR_AT_LINE
-AC_FUNC_MALLOC
-#AC_FUNC_REALLOC
 AC_CHECK_FUNCS([floor])
 AC_CHECK_FUNCS([memchr])
 AC_CHECK_FUNCS([memset])
@@ -68,6 +67,5 @@ AC_CONFIG_FILES([Makefile
                  utils/Makefile
 		 examples/Makefile
 		 doc/Makefile
-		 doc/doc-tests/Makefile
- 		 checkopt.def])
+		 doc/doc-tests/Makefile])
 AC_OUTPUT

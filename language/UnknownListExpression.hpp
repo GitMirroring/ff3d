@@ -17,15 +17,18 @@
 
 //  $Id$
 
-#ifndef _UNKNOWNLIST_EXPRESSION_HPP_
-#define _UNKNOWNLIST_EXPRESSION_HPP_
-
-#include <list>
+#ifndef UNKNOWNLIST_EXPRESSION_HPP
+#define UNKNOWNLIST_EXPRESSION_HPP
 
 #include <Expression.hpp>
 #include <Variable.hpp>
 
 #include <FunctionExpression.hpp>
+
+#include <Stringify.hpp>
+#include <ErrorHandler.hpp>
+
+#include <list>
 
 /*!
   \class UnknownlistExpression
@@ -136,8 +139,13 @@ public:
       }
       ++n;
     }
-    fferr(2) << (*f).name() << " is not a variable of the unkown list.\n";
-    std::exit(1);
+
+    const std::string errorMsg
+      = stringify((*f).name())+" is not a variable of the unkown list";
+
+    throw ErrorHandler(__FILE__,__LINE__,
+		       errorMsg,
+		       ErrorHandler::normal);
     return 0;
   }
 
@@ -151,8 +159,12 @@ public:
     for (listType::const_iterator i =  __list.begin();
 	 i != __list.end(); ++i) {
       if (*i == u) {
-	fferr(2) << '\n' << *u << " has been declared twice in unknown list\n";
-	std::exit(1);
+	const std::string errorMsg
+	  = stringify(*u)+" has been declared twice in unknown list";
+
+	throw ErrorHandler(__FILE__,__LINE__,
+			   errorMsg,
+			   ErrorHandler::normal);
       }
     }
     __list.push_back(u);
@@ -188,5 +200,5 @@ public:
   }
 };
 
-#endif // _UNKNOWNLIST_EXPRESSION_HPP_
+#endif // UNKNOWNLIST_EXPRESSION_HPP
 

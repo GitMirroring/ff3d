@@ -129,14 +129,6 @@ public:
     return find(X[0], X[1], X[2]);
   }
 
-  //! Writes the mesh to the OpenDX Mesh format
-  void plotOpenDX(std::ostream& fmesh,
-		  const std::string& CR) const
-  {
-    fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-    std::exit(1);
-  }
-
   /** 
    * Access to the Cell \a i of the mesh.
    * 
@@ -206,18 +198,21 @@ public:
    * Hexahedra mesh constructor
    * 
    * @param vertices a set of vertices
+   * @param correspondances "real" vertices numbers
    * @param hexahedra the hexahedra
    * @param surfmesh the surface mesh
    * @param edges a set of edges
    * 
    */
   MeshOfHexahedra(ReferenceCounting<VerticesSet> vertices,
+		  ReferenceCounting<VerticesCorrespondance> correspondances,
 		  ReferenceCounting<Vector<Hexahedron> > hexahedra,
 		  ReferenceCounting<BorderMeshType> surfmesh,
 		  ReferenceCounting<EdgesSet> edges = new EdgesSet(0))
     : Mesh(Mesh::hexahedraMesh,
 	   Mesh::volume,
 	   vertices,
+	   correspondances,
 	   edges),
       __cells(hexahedra),
       __surfaceMesh(surfmesh),
@@ -230,16 +225,19 @@ public:
    * With this constructor, border has to be built
    * 
    * @param vertices a set of vertices
+   * @param correspondances "real" vertices numbers
    * @param hexahedra the hexahedra
    * @param edges a set of edges
    * 
    */
   MeshOfHexahedra(ReferenceCounting<VerticesSet> vertices,
+		  ReferenceCounting<VerticesCorrespondance> correspondances,
 		  ReferenceCounting<Vector<Hexahedron> > hexahedra,
 		  ReferenceCounting<EdgesSet> edges = new EdgesSet(0))
     : Mesh(Mesh::hexahedraMesh,
 	   Mesh::volume,
 	   vertices,
+	   correspondances,
 	   edges),
       __cells(hexahedra),
       __connectivity(*this)

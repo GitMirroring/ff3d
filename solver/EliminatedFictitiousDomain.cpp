@@ -27,7 +27,7 @@ EliminatedFictitiousDomain::__discretizeBoundaryConditions()
   BoundaryConditionDiscretizationElimination<MeshType>* bcDiscretization
     = new BoundaryConditionDiscretizationElimination<MeshType>(problem(),
 							       dynamic_cast<MeshType&>(mesh()),
-							       (*__degreeOfFreedomSet));
+							       __degreeOfFreedomSet);
   (*bcDiscretization).associatesMeshesToBoundaryConditions();
   return bcDiscretization;
 }
@@ -41,9 +41,9 @@ EliminatedFictitiousDomain::discretizeBoundaryConditions()
     break;
   }
   default: {
-    fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-    fferr(0) << "this mesh type is not supported by FDM penalty\n";
-    std::exit(1);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "this mesh type is not supported by FDM penalty",
+		       ErrorHandler::normal);
     return 0;
   }
   }

@@ -37,11 +37,7 @@
  * This template class is specialized for allowed mesh types
  */
 template <typename MeshType>
-class Convection
-  : public UserFunction
-{
-};
-
+class Convection : public UserFunction {};
 
 /**
  * @class  Convection<Structured3DMesh>
@@ -75,52 +71,79 @@ public:
   //! Ealuates the convected function at position \a X.
   real_t operator()(const TinyVector<3>& X) const
   {
-    TinyVector<3> X0 = X;
-    TinyVector<3> X1;
-    TinyVector<3> X2;
+    Structured3DMesh::const_iterator h = __mesh.find(X[0], X[1], X[2]);
+    if (h.end()) return 0; // we are outside the mesh
 
+    TinyVector<3, real_t> X0 = X;
+
+    TinyVector<3, real_t> Xhat0;
+    {
+      ConformTransformationQ1CartesianHexahedron T0(*h);
+      T0.invertT(X0, Xhat0);
+    }
+
+    const Connectivity<Structured3DMesh>& connectivity = __mesh.connectivity();
     real_t dt0 = __deltaT;
+
     do {
-      const real_t UX = std::abs(__u0(X));
-      const real_t UY = std::abs(__u1(X));
-      const real_t UZ = std::abs(__u2(X));
+      const CartesianHexahedron& H = (*h);
+      ConformTransformationQ1CartesianHexahedron T(H);
 
-      real_t dt1 = dt0;
+      T.value(Xhat0,X0);
 
-      dt0 = (UX*dt0>__mesh.shape().hx()) ? __mesh.shape().hx()/UX : dt0;
-      dt0 = (UY*dt0>__mesh.shape().hy()) ? __mesh.shape().hy()/UY : dt0;
-      dt0 = (UZ*dt0>__mesh.shape().hz()) ? __mesh.shape().hz()/UZ : dt0;
+      TinyVector<3, real_t> X1;
+      X1[0] = X0[0]-__u0(X0)*dt0;
+      X1[1] = X0[1]-__u1(X0)*dt0;
+      X1[2] = X0[2]-__u2(X0)*dt0;
 
-      dt1 -= dt0;
+      TinyVector<3, real_t> Xhat1;
+      T.invertT(X1, Xhat1);
+      if((   Xhat1[0] >= 0)
+	 and(Xhat1[1] >= 0)
+	 and(Xhat1[2] >= 0)
+	 and(Xhat1[0] <= 1)
+	 and(Xhat1[1] <= 1)
+	 and(Xhat1[2] <= 1)) {
+	dt0 = 0;
+	X0 = X1;
+      } else {
 
-      X1[0] = -__u0(X0)*dt0;
-      X1[1] = -__u1(X0)*dt0;
-      X1[2] = -__u2(X0)*dt0;
+	TinyVector<3, real_t> deltaX = Xhat1-Xhat0;
+	
+	// Get the planes which are required to compute intersection
+	TinyVector<3, real_t> x0 = 0;
+	for (size_t i=0; i<3; ++i) {
+	  if (deltaX[i]>0) x0[i] = 1;
+	}
 
-      /*!
-	Crank Nicolson (second order):
-	\par Take the velocity value at middle point.
-      */
-      /*    X2 = X0 + X1;
-	    X2 /= 2.;
+	// Computes the linear abcisse required to reach faces
+	TinyVector<3, real_t> coef = std::numeric_limits<real_t>::max();
+	for (size_t i=0; i<3; ++i) {
+	  if (std::abs(deltaX[i])>0) {
+	    coef[i] = (x0[i]-Xhat0[i])/deltaX[i];
+	  }
+	}
 
-	    X1[0] = -u0(X2)*dt0;
-	    X1[1] = -u1(X2)*dt0;
-	    X1[2] = -u2(X2)*dt0;
-      */
-      dt0 = dt1;
-      X0 += X1;
+	size_t minimumCoefficentNumber = 0;
+	for (size_t i=1; i<3; ++i) {
+	  minimumCoefficentNumber
+	    = (coef[minimumCoefficentNumber]<coef[i])?minimumCoefficentNumber:i;
+	}
 
-      if(not(__mesh.inside(X0))) {
-	// Going outside of the mesh.
-	// implements dirichlet boundary conditions.
-	X0[0] = (X0[0]>__mesh.shape().a(0)) ? X0[0] : __mesh.shape().a(0);
-	X0[1] = (X0[1]>__mesh.shape().a(1)) ? X0[1] : __mesh.shape().a(1);
-	X0[2] = (X0[2]>__mesh.shape().a(2)) ? X0[2] : __mesh.shape().a(2);
-	X0[0] = (X0[0]<__mesh.shape().b(0)) ? X0[0] : __mesh.shape().b(0);
-	X0[1] = (X0[1]<__mesh.shape().b(1)) ? X0[1] : __mesh.shape().b(1);
-	X0[2] = (X0[2]<__mesh.shape().b(2)) ? X0[2] : __mesh.shape().b(2);
-	break;
+	const size_t outGoingFace
+	  = 2*minimumCoefficentNumber
+	  + ((deltaX[minimumCoefficentNumber]>0)?1:0);
+
+	const real_t dt = dt0*coef[minimumCoefficentNumber];
+	dt0-=dt;
+
+	// X0 is not updated. We compute the value of Xhat0 in the next cell
+	// This make the periodic boundary conditions valid
+	Xhat0 += coef[minimumCoefficentNumber] * deltaX;
+	Xhat0[minimumCoefficentNumber] = 1-x0[minimumCoefficentNumber];
+
+	h = connectivity.cells(*h)[outGoingFace];
+	if (h.end()) { dt0=0; } // takes the value on the border when going outside
       }
     } while (dt0>0);
     return __v(X0);

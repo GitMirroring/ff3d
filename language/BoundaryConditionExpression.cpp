@@ -29,6 +29,9 @@
 #include <UnknownListExpression.hpp>
 #include <Information.hpp>
 
+#include <Stringify.hpp>
+#include <ErrorHandler.hpp>
+
 ReferenceCounting<BoundaryCondition>
 BoundaryConditionExpression::boundaryCondition()
 {
@@ -222,4 +225,3 @@ BoundaryConditionExpressionFourrier::~BoundaryConditionExpressionFourrier()
 {
   ;
 }
-

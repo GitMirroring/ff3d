@@ -66,8 +66,9 @@ void KrylovSolverDim(BaseVector& u,
   }
   case KrylovSolverOptions::multiGrid: {
     if (meshShape == 0) {
-      fferr(0) << "Cartesian 3D mesh is requiered to use multigrid precond\n";
-      std::exit(1);
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "Cartesian 3D mesh is mandatory to use multigrid precond",
+			 ErrorHandler::normal);
     }
     P = new MultiGrid(problem,
 		      static_cast<const SparseMatrix&>(A),
@@ -76,9 +77,9 @@ void KrylovSolverDim(BaseVector& u,
     break;
   }
   default: {
-    fferr(2) << '\n' << __FILE__ << ':' << __LINE__
-	     << ':' << "Not implemented\n";
-    std::exit(1);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "unexpected preconditioner type",
+		       ErrorHandler::unexpected);
   }
   }
 
@@ -117,16 +118,15 @@ void KrylovSolverDim(BaseVector& u,
 //     IterativeLUFactorization<1,real,real_t>(static_cast<const Vector<real_t>&>(b),
 // 					      static_cast<SparseMatrix<real_t>&>(A),
 // 					      static_cast<Vector<real_t>&>(u));
-    fferr(2) << '\n' << __FILE__ << ':' << __LINE__
-	     << ':' << "Not implemented\n";
-    std::exit(1);
-
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "not implemented",
+		       ErrorHandler::unexpected);
     break;
   }
   default: {
-    fferr(2) << '\n' << __FILE__ << ':' << __LINE__
-	     << ':' << "Not implemented\n";
-    std::exit(1);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "unexpected preconditioner type",
+		       ErrorHandler::unexpected);
   }
   }
 }

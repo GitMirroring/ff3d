@@ -134,9 +134,11 @@ void BoundaryExpressionReferences::execute()
     ReferenceCounting<RealExpression> ref = *i;
     const double value = (*ref).realValue();
     if ((value<0) or (value != int(value))) {
-      fferr(0) << value << " is not a correct boundary reference\n";
-      fferr(0) << "Boundary references must be positive integers.\n";
-      std::exit(0);
+      throw ErrorHandler(__FILE__,__LINE__,
+			 stringify(value)
+			 +" is not a correct boundary reference\n"
+			 +"Boundary references must be positive integers",
+			 ErrorHandler::normal);
     }
     b->add(static_cast<size_t>(value));
   }

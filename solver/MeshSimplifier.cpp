@@ -672,12 +672,9 @@ void MeshSimplifier::Internals<CellType>::__deleteTriangle(size_t nTr,
       // ffout(4)<<"on rajoute l'edge "<<eadd.first<<" "<<eadd.second<<" de longueur "<<
       //Norm(*eadd.first - *eadd.second)<<"\n";
     } else {
-      //ffout(4)<<eadd.first<<" "<<eadd.second<<" de longueur "<<
-      //Norm(*eadd.first - *eadd.second)<<"\n";
-      //ffout(4)<<"edge existe deja!! que faire?? on inverse les points\n";
-      ffout(4)<<"la on a un vrai pbs!!!\n";
-      std::exit(4);
-
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "oops! should never have reached that point",
+			 ErrorHandler::unexpected);
     }
   }
 }
@@ -884,8 +881,9 @@ void MeshSimplifier::__proceed(const MeshType& givenMesh)
 		= (__internals).edgeElements.find(static_cast<Edge::Pair>(en));
 
 	      if(not(enElements!=(__internals).edgeElements.end())) {
-		ffout(4)<<"$$$$$$$$$$$$$$ inverser les points\n";
-		std::exit(2);
+		throw ErrorHandler(__FILE__,__LINE__,
+				   "invert vertices",
+				   ErrorHandler::unexpected);
 	      }
 	      //pour tous les elements associes a l'edge
 	      //ffout(4)<<"voici l'edge qu'on traite "<<&en(0)<<" "<<&en(1)<<" "<<
@@ -986,8 +984,9 @@ void MeshSimplifier::__proceed(const MeshType& givenMesh)
 	break;
       }
       default: {
-	fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-	std::exit(1);
+	throw ErrorHandler(__FILE__,__LINE__,
+			   "not implemented",
+			   ErrorHandler::unexpected);
       }
       }
     }
@@ -1007,7 +1006,12 @@ void MeshSimplifier::__proceed(const MeshType& givenMesh)
     ++n;
   }
 
-  __mesh = new MeshType(vertices, cells);
+  ReferenceCounting<VerticesCorrespondance> correspondance
+    = new VerticesCorrespondance((*vertices).numberOfVertices());
+
+  __mesh = new MeshType(vertices,
+			correspondance,
+			cells);
 }
 
 
@@ -1021,8 +1025,9 @@ MeshSimplifier::MeshSimplifier(ReferenceCounting<Mesh> originalMesh)
     break;
   }
   default: {
-    fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-    std::exit(1);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "unexpected mesh type",
+		       ErrorHandler::unexpected);
   }
   }
 }

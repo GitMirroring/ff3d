@@ -17,8 +17,8 @@
 
 //  $Id$
 
-#ifndef _INSTRUCTION_HPP_
-#define _INSTRUCTION_HPP_
+#ifndef INSTRUCTION_HPP
+#define INSTRUCTION_HPP
 
 #include <list>
 #include <string>
@@ -31,6 +31,8 @@
 
 #include <FileDescriptor.hpp>
 #include <FieldExpression.hpp>
+
+#include <ErrorHandler.hpp>
 
 /**
  * @file   Instruction.hpp
@@ -50,6 +52,7 @@ public:
     whileStatement,
     forStatement,
     exitStatement,
+    coarseMesh,
 
     declaration,
     affectation,
@@ -825,10 +828,13 @@ public:
   {
     if (__realExpression != 0) {
       (*__realExpression).execute();
-      int i = static_cast<int>((*__realExpression).realValue());
-      std::exit(i);
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "exit called (argument ignored)",
+			 ErrorHandler::asked);
     }
-    std::exit(0);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "exit called",
+		       ErrorHandler::asked);
   }
 
   InstructionExit()
@@ -859,5 +865,33 @@ public:
 };
 
 
-#endif // _INSTRUCTION_HPP_
+class InstructionCoarseMesh
+  : public Instruction
+{
+private:
+  bool __coarseMesh;
 
+public:
+  void execute();
+
+  InstructionCoarseMesh(const bool& fm)
+    : Instruction(Instruction::coarseMesh),
+      __coarseMesh(fm)
+  {
+    ;
+  }
+
+  InstructionCoarseMesh(const InstructionCoarseMesh& I)
+    : Instruction(I),
+      __coarseMesh(I.__coarseMesh)
+  {
+    ;
+  }
+
+  ~InstructionCoarseMesh()
+  {
+    ;
+  }
+};
+
+#endif // INSTRUCTION_HPP

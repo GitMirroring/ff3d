@@ -25,8 +25,8 @@
  * @author Stéphane Del Pino
  * @date   Wed Nov  6 00:50:42 2002
  * 
- * @brief  This class is the template for classes embedding a static member
- * 
+ * @brief This class is the template for classes embedding a static
+ * member
  * 
  */
 

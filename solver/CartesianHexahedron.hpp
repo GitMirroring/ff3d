@@ -51,6 +51,25 @@ public:
     return Cell::cartesianHexahedron;
   }
 
+  /** 
+   * computes local coordinates in the current hexahedron related to a
+   * given \a X position, in the basis of the reference element.
+   * 
+   * @param X Cartesian coordinates
+   * @param lambda local coordinates
+   *
+   */
+  void getLocalCoordinates(const TinyVector<3, real_t>& X,
+			   TinyVector<3, real_t>& lambda) const
+  {
+    const TinyVector<3>& a = *__vertices[0];
+    const TinyVector<3>& b = *__vertices[6];
+    lambda = X-a;
+    for (size_t i=0; i<3; ++i) {
+      lambda[i] /= b[i]-a[i];
+    }
+  }
+
   //! Number of Vertices.
   size_t numberOfVertices() const
   {

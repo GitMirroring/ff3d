@@ -25,6 +25,8 @@
 
 #include <SurfaceMesh.hpp>
 
+#include <ErrorHandler.hpp>
+
 class SurfaceMeshOfQuadrangles
   : public SurfaceMesh
 {
@@ -43,9 +45,10 @@ public:
   //! Returns \p true if the point \a p is inside the mesh.
   inline bool inside(const real_t& x, const real_t& y, const real_t& z) const
   {
-    fferr(0) << "Trying to find 3d point on a surface mesh\n";
-    std::exit(1);
-    return true;
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "Trying to find 3d point on a surface mesh",
+		       ErrorHandler::normal);
+    return false;
   }
 
   //! Returns \p true if the point \a p is inside the mesh.
@@ -57,12 +60,6 @@ public:
   void computesFictitiousCells() const
   {
     this->__computesFictitiousCells<Quadrangle>(*__cells);
-  }
-
-  void plotOpenDX(std::ostream& os, const std::string& s) const
-  {
-    fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-    std::exit(1);
   }
 
   Quadrangle& cell(size_t i)
@@ -100,9 +97,11 @@ public:
   }
 
   SurfaceMeshOfQuadrangles(ReferenceCounting<VerticesSet> vertices,
+			   ReferenceCounting<VerticesCorrespondance> correspondances,
 			   ReferenceCounting<Vector<Quadrangle> > quadrangles)
     : SurfaceMesh(Mesh::surfaceMeshQuadrangles,
-		  vertices),
+		  vertices,
+		  correspondances),
       __cells(quadrangles)
   {
     ;

@@ -23,6 +23,9 @@
 #include <ReferenceCounting.hpp>
 #include <CellDuplicator.hpp>
 
+#include <ErrorHandler.hpp>
+
+#include <sstream>
 #include <set>
 
 /**
@@ -96,13 +99,16 @@ public:
     }
 
     if (keptCells.size() == 0) {
-      fferr(0) << "No cell has reference that matches (";
+      std::stringstream errorMsg;
+      errorMsg << "no cell has reference that matches (";
       for (std::set<size_t>::const_iterator i = referencesSet.begin();
 	   i != referencesSet.end(); ++i) {
-	fferr(0) << *i << ',';
+	errorMsg << *i << ',';
       }
-      fferr(0) << "\b)!\n";
-      std::exit(1);
+      errorMsg << "\b)!" << std::ends;
+      throw ErrorHandler(__FILE__,__LINE__,
+			 errorMsg.str(),
+			 ErrorHandler::unexpected);
     }
 
     ReferenceCounting<Vector<CellType> > pCellList
@@ -117,7 +123,9 @@ public:
       cellList[n] = cell;
     }
 
-    MeshType* m = new MeshType(__originalMesh.__verticesSet, pCellList);
+    MeshType* m = new MeshType(__originalMesh.__verticesSet,
+			       __originalMesh.__verticesCorrespondance,
+			       pCellList);
 
     CopyBackgroundMesh<MeshType>::copy(__originalMesh, m);
 

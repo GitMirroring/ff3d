@@ -17,43 +17,41 @@
 
 //  $Id$
 
-#ifndef MESHREADER_HPP
-#define MESHREADER_HPP
+#ifndef MESH_READER_HPP
+#define MESH_READER_HPP
 
 #include <MeshGenerator.hpp>
-#include <istream>
-#include <string>
-#include <sstream>
 
 #include <ReferenceCounting.hpp>
+#include <Vector.hpp>
 
 #include <VerticesSet.hpp>
 
-#include <Vector.hpp>
 #include <Vertex.hpp>
-
 #include <Hexahedron.hpp>
 #include <Tetrahedron.hpp>
 #include <Triangle.hpp>
 
-#include <set>
+#include <Stringify.hpp>
+#include <ErrorHandler.hpp>
+
+#include <string>
+#include <cstdio>
 
 /**
  * @file   MeshReader.hpp
- * @author Stéphane Del Pino
- * @date   Sun Dec 15 17:45:02 2002
+ * @author Pascal Havé
+ * @date   Sun Nov 28 15 17:32:00 2004
  * 
- * @brief  Reads mesh from file in the 'mesh' format
+ * @brief  Main class for all *FormatReader
  * 
  */
 
 class MeshReader
   : public MeshGenerator
 {
-private:
-  struct VertexError {};
-
-  std::stringstream __is;	/**< The input stream (without comments) */
+protected:
+  FILE * __ifh;                 /**< File handle of open file */
   std::string __fileName;	/**< The file name if appropriate */
 
   /**
@@ -86,144 +84,65 @@ private:
    */
   ReferenceCounting<Vector<Triangle> > __triangles;
 
-  /**
-   * List of allowed keyword in mesh file
-   * 
-   */
-  enum KeywordType {
-    EndOfFile,
-    Unknown,
-    MeshVersionFormatted,
-    MeshDimension,
-    Vertices,
-    Triangles,
-    Quadrilaterals,
-    Tetrahedra,
-    Hexahedra,
-    Normals,
-    Tangents,
-    Corners,
-    Edges,
-    Ridges
-  };
-
-  /**
-   * List of known keywords
-   * 
-   */
-  typedef std::map<std::string, int> KeywordList;
-
-  KeywordList __keywordList;	/**< The keyword list */
-
-  /**
-   * Type for keyword
-   * 
-   */
-  typedef std::pair<std::string, int> Keyword;
-
   /** 
-   * Reads the next keyword and returns its token
+   * Copy constructor is forbidden
    * 
-   * @return KeywordToken
+   * @param M 
    */
-  MeshReader::Keyword __nextKeyword();
-
-  /** 
-   * Removes all comments from input.
-   * 
-   * @param is 
-   */
-  inline void __removeComments(std::istream& is);
-
-  /** 
-   * Checks if a number is a valid vertex number
-   * 
-   * @param i a vertex number
-   */
-  inline void __checkVertex(const size_t& i);
-
-  /** 
-   * Gets a vertex number
-   * 
-   * @return next integer
-   */
-  inline size_t __getVertexNumber();
-
-  /** 
-   * Tries to read next integer (unsigned)
-   * 
-   * @return next integer
-   */
-  inline size_t __getInteger();
+  MeshReader(const MeshReader& M);
 
   /** 
    * Tries to read next real
    * 
    * @return next real
    */
-  inline real_t __getReal();
-
-  /** 
-   * get list of vertices
-   * 
-   */
-  void __getVertices();
-
-  /**
-   * Read list of vertices
-   * 
-   */
-  void __readVertices();
-
-  /**
-   * Read list of hexahedra
-   * 
-   */
-  void __readHexahedra();
-
-  /**
-   * Read list of quadrilaterals
-   * 
-   */
-  void __readQuadrilaterals();
-
-  /**
-   * Read list of tetrahedra
-   * 
-   */
-  void __readTetrahedra();
-
-  /**
-   * Read list of triangles
-   * 
-   */
-  void __readTriangles();
-
-  /**
-   * Read list of vertices
-   * 
-   */
-  void __readElements();
-
-  /** 
-   * Copy constructor is forbidden
-   * 
-   * @param M 
-   */
-  MeshReader(const MeshReader& M)
+  inline real_t __getReal()
   {
-    ;
+    real_t r;
+    int retval = fscanf(__ifh,"%le",&r);
+    if (retval <= 0) {
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "reading mesh '"+__fileName+"': expected real not found",
+			 ErrorHandler::normal);
+      return 0;
+    }
+    return r;
   }
 
   /** 
-   * Common interface for writing references
+   * Tries to read next integer
    * 
-   * @param references the set of computed references
-   * @param objectName the type of refernces
+   * @return next integer
    */
-  void __writeReferences(const std::set<size_t>& references,
-			 std::string objectName);
+  inline int __getInteger()
+  {
+    int i;
+    int retval = fscanf(__ifh,"%d",&i);
+    if (retval <= 0) {
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "reading mesh '"+__fileName+"': expected integer not found",
+			 ErrorHandler::normal);
+      return 0;
+    }
+    return i;
+  }
+
+  /** 
+   * This function is called when lists are filled to build __mesh
+   * 
+   */
+  virtual void __createMesh();
+
 public:
+
+  class Error
+  { 
+  private:
+    const std::string __message;
+  public:
+    Error(const std::string & message) : __message(message) { }
+    const std::string & message() const { return __message; }
+  };
 
   /** 
    * Access to the read mesh
@@ -239,20 +158,15 @@ public:
   /** 
    * Constructor
    * 
-   * @param is the input stream
-   * @param s  the string containing the filename
+   * @param s the filename
    */
-  MeshReader(std::istream& is,
-	     std::string s = "");
+  MeshReader(const std::string & s);
 
   /** 
    * Destructor
    * 
    */
-  ~MeshReader()
-  {
-    ;
-  }
+  virtual ~MeshReader();
 };
 
-#endif // MESHREADER_HPP
+#endif // MESH_READER_HPP

@@ -25,6 +25,9 @@
 
 #include <EmbededFunctions.hpp>
 
+#include <Stringify.hpp>
+#include <ErrorHandler.hpp>
+
 #include <list>
 
 class MultiLinearExpression
@@ -43,6 +46,7 @@ public:
     UdxV,
     UV,
     gradV,
+    gradFgradV,
     dxV,
     V,
     dxFV
@@ -144,13 +148,15 @@ public:
 	break;
       }
       case (LinearExpression::elementaryTimesFunctionOperator): {
-	fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-	std::exit(1);
+	throw ErrorHandler(__FILE__,__LINE__,
+			   "not implemented",
+			   ErrorHandler::unexpected);
 	break;
       }
       default: {
-	fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-	std::exit(1);
+	throw ErrorHandler(__FILE__,__LINE__,
+			   "not implemented",
+			   ErrorHandler::unexpected);
       }
       }
     }
@@ -375,8 +381,9 @@ public:
 	break;
       }
       default: {
-	fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-	std::exit(1);
+	throw ErrorHandler(__FILE__,__LINE__,
+			   "not implemented",
+			   ErrorHandler::unexpected);
       }
       }
       break;
@@ -399,8 +406,9 @@ public:
 	      break;
 	    }
 	    default: {
-	      fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-	      std::exit(1);
+	      throw ErrorHandler(__FILE__,__LINE__,
+				 "not implemented",
+				 ErrorHandler::unexpected);
 	    }
 	    }
 	    break;
@@ -422,8 +430,9 @@ public:
 	      break;
 	    }
 	    default: {
-	      fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-	      std::exit(1);
+	      throw ErrorHandler(__FILE__,__LINE__,
+				 "not implemented",
+				 ErrorHandler::unexpected);
 	    }
 	    }
 	    break;
@@ -444,29 +453,35 @@ public:
 	      break;
 	    }
 	    default: {
-	      fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-	      std::exit(1);
+	      throw ErrorHandler(__FILE__,__LINE__,
+				 "not implemented",
+				 ErrorHandler::unexpected);
 	    }
 	    }
 	    break;
 	  }
 	  default: {
-	    fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-	    std::exit(1);
+	    throw ErrorHandler(__FILE__,__LINE__,
+			       "not implemented",
+			       ErrorHandler::unexpected);
 	  }
 	  }
 	} else {
 	  switch (function) {
 	  case IntegratedOperatorExpression::gradient: {
 	    switch (test) {
+	    case IntegratedOperatorExpression::gradient: {
+	      t = gradFgradV;
+	      break;
+	    }
 	    case IntegratedOperatorExpression::orderZero:
-	    case IntegratedOperatorExpression::gradient:
 	    case IntegratedOperatorExpression::dx:
 	    case IntegratedOperatorExpression::dy:
 	    case IntegratedOperatorExpression::dz:
 	    default: {
-	      fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-	      std::exit(1);
+	      throw ErrorHandler(__FILE__,__LINE__,
+				 "not implemented",
+				 ErrorHandler::unexpected);
 	    }
 	    }
 	    break;
@@ -483,20 +498,23 @@ public:
 	    case IntegratedOperatorExpression::dx:
 	    case IntegratedOperatorExpression::dy:
 	    case IntegratedOperatorExpression::dz: {
-	      fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-	      std::exit(1);
+	      throw ErrorHandler(__FILE__,__LINE__,
+				 "not implemented",
+				 ErrorHandler::unexpected);
 	      break;
 	    }
 	    default: {
-	      fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-	      std::exit(1);
+	      throw ErrorHandler(__FILE__,__LINE__,
+				 "not implemented",
+				 ErrorHandler::unexpected);
 	    }
 	    }
 	    break;
 	  }
 	  default: {
-	    fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-	    std::exit(1);
+	    throw ErrorHandler(__FILE__,__LINE__,
+			       "not implemented",
+			       ErrorHandler::unexpected);
 	  }
 	  }
 	}
@@ -504,8 +522,9 @@ public:
       break;
     }
     default: {
-      fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-      std::exit(1);
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "not implemented",
+			 ErrorHandler::unexpected);
     }
     }
     return t;
@@ -519,9 +538,13 @@ public:
     case 1: {
       IntegratedExpression& I=*(*(*(*i)).integrated()).integratedExpression();
       if (I.integratedExpressionType() != IntegratedExpression::testFunction) {
-	fferr(2) << "\nError defining " << *this << '\n';
-	fferr(2) << "1-linear operator should be defined using test functions\n";
-	std::exit(1);
+	const std::string errorMsg
+	  = "error defining "+stringify(*this)+"\n"
+	  "1-linear operator should be defined using test functions";
+
+	throw ErrorHandler(__FILE__,__LINE__,
+			   errorMsg,
+			   ErrorHandler::normal);
       } else {
 	return linear;
       }
@@ -532,8 +555,9 @@ public:
       break;
     }
     default: {
-      fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-      std::exit(1);
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "not implemented",
+			 ErrorHandler::unexpected);
     }
     }
 
@@ -544,10 +568,13 @@ public:
   {
     if (__linearList.size() > 2) {
       this->execute();
-      fferr(2) << '\n' << *this << " is "
-	       << __linearList.size()
-	       <<"-linear.\nCan discretize at most 2-linear expressions\n";
-      std::exit(1);
+      const std::string errorMsg
+	= stringify(*this)+" is "+stringify(__linearList.size())
+	  +"-linear.\ncan discretize at most 2-linear expressions\n";
+
+      throw ErrorHandler(__FILE__,__LINE__,
+			 errorMsg,
+			 ErrorHandler::normal);
     } else if (__linearList.size() == 2) {
       LinearListType::iterator i = __linearList.begin();
       IntegratedExpression::IType itype
@@ -557,9 +584,13 @@ public:
 	= (*(*(*(*i)).integrated()).integratedExpression()).integratedExpressionType();
       if (itype == jtype) {
 	this->execute();
-	fferr(2) << '\n' << *this << " is non linear\n";
-	fferr(2) << "Cannot discretize non linear operators\n";
-	std::exit(1);
+	const std::string errorMsg 
+	  = stringify(*this)+" is non linear\n"
+	  +"Cannot discretize non linear operators\n";
+
+	throw ErrorHandler(__FILE__,__LINE__,
+			   errorMsg,
+			   ErrorHandler::normal);
       }
     }
   }

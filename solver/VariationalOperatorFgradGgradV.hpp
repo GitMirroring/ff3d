@@ -29,7 +29,7 @@
  * @author Stephane Del Pino
  * @date   Sun Jun  2 21:55:49 2002
  * 
- * @brief  \f$ l(v) = \int fv \f$
+ * @brief  \f$ l(v) = \int \nabla f\cdot \nabla v \f$
  * 
  */
 class VariationalOperatorFgradGgradV

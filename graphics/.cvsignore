@@ -4,4 +4,5 @@
 .libs
 Makefile
 Makefile.in
+moc_*
 semantic.cache

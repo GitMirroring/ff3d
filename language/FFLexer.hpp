@@ -57,6 +57,8 @@ private:
   //! This contains the list of kewords used for options management
   IdentifierSet __optionsKeyWords;
 public:
+  static void define(KeyWordList& kw);
+
   //! Allow to change the variable name.
   void changeVariable(ReferenceCounting<Variable> V);
 

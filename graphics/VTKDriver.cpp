@@ -19,7 +19,7 @@
 
 #include <config.h>
 
-#ifdef HAVE_LIBVTK
+#ifdef HAVE_GUI_LIBS
 
 #include <MeshOfHexahedra.hpp>
 #include <MeshOfTetrahedra.hpp>
@@ -28,14 +28,32 @@
 #include <SurfaceMeshOfTriangles.hpp>
 #include <SurfaceMeshOfQuadrangles.hpp>
 
+#include <RunningOptions.hpp>
+
+#include <qpushbutton.h>
+#include <qapplication.h>
+#include <qslider.h>
+#include <qgrid.h>
+#include <qlabel.h>
+#include <qvgroupbox.h>
+#include <qlayout.h>
+#include <qmenubar.h>
+#include <qpopupmenu.h>
+
+#include <QGLvtkWindow.hpp>
+
 #include <VTKDriver.hpp>
 
+#include <vtkProperty.h>
 #include <vtkPointData.h>
+#include <vtkContourFilter.h>
 #include <vtkCellData.h>
 #include <vtkLODActor.h>
 #include <vtkRenderer.h>
+#include <vtkStructuredGridOutlineFilter.h>
 #include <vtkPolyDataMapper.h>
 #include <vtkRenderWindow.h>
+#include <vtkXOpenGLRenderWindow.h>
 #include <vtkRenderWindowInteractor.h>
 #include <vtkTriangle.h>
 #include <vtkQuad.h>
@@ -45,6 +63,13 @@
 #include <vtkDataSetMapper.h>
 #include <vtkDataSetToPolyDataFilter.h>
 #include <vtkDoubleArray.h>
+
+
+#include <ContourWidget.hpp>
+
+#include <GUI.hpp>
+
+extern GUI* gui;
 
 vtkDoubleArray* VTKDriver::__getValues(const Mesh& m,
 				       ReferenceCounting<UserFunction> pU)
@@ -151,17 +176,46 @@ void VTKDriver::__plot(const MeshType& m,
   // into graphics primitives. We connect the output of the cone souece 
   // to the input of this mapper 
 
+//   vtkStructuredGridOutlineFilter* outlineFilter = vtkStructuredGridOutlineFilter::New();
+//   outlineFilter->SetInput(grid);
+
   vtkDataSetMapper* mapper = vtkDataSetMapper::New();
   mapper->SetInput(grid);
   mapper->SetScalarRange(values->GetRange());
+
+  // contour
+  vtkContourFilter* contour = vtkContourFilter::New();
+  contour->SetInput(grid);
+
+  contour->SetNumberOfContours(1);
+//   contour->GenerateValues(10,
+// 			  0.95*values->GetRange()[0]+0.05*values->GetRange()[1],
+// 			  0.05*values->GetRange()[0]+0.95*values->GetRange()[1]);
+  contour->SetValue(0,
+		    0.95*values->GetRange()[0]+0.05*values->GetRange()[1]);
+  contour->UseScalarTreeOn();
+
+  vtkPolyDataMapper* mapper2 = vtkPolyDataMapper::New();
+  mapper2->SetInput(contour->GetOutput());
+  mapper2->SetScalarRange(values->GetRange());
 
   // create an actor to represent the cone. The actor coordinates rendering of
   // the graphics primitives for a mapper. We set this actor's mapper to be
   // coneMapper which we created above.
   //
-  vtkLODActor *anActor = vtkLODActor::New();
-  anActor->SetMapper( mapper );
-  anActor->SetNumberOfCloudPoints(1000);
+
+  vtkLODActor *actor1 = vtkLODActor::New();
+  actor1->SetMapper( mapper );
+  actor1->GetProperty()->SetEdgeColor (1,1,1);
+  actor1->GetProperty()->EdgeVisibilityOn();
+  actor1->GetProperty()->SetRepresentationToWireframe();
+  actor1->GetProperty()->SetOpacity(0.2);
+  actor1->GetProperty()->SetColor(1,1,1);
+  actor1->SetNumberOfCloudPoints(1000);
+
+  vtkLODActor *actor2 = vtkLODActor::New();
+  actor2->SetMapper( mapper2 );
+  actor2->SetNumberOfCloudPoints(1000);
 
   // Create the Renderer and assign actors to it. A renderer is like a
   // viewport. It is part or all of a window on the screen and it is
@@ -169,26 +223,55 @@ void VTKDriver::__plot(const MeshType& m,
   // color here
   //
   vtkRenderer *ren1= vtkRenderer::New();
-  ren1->AddActor( anActor );
+  ren1->AddActor( actor1 );
+  ren1->AddActor( actor2 );
   ren1->SetBackground( 0.1, 0.2, 0.4 );
 
-  //
-  // Finally we create the render window which will show up on the screen
-  // We put our renderer into the render window using AddRenderer. We also
-  // set the size to be 300 pixels by 300
-  //
-  vtkRenderWindow *renWin = vtkRenderWindow::New();
-  renWin->AddRenderer( ren1 );
-  renWin->SetSize( 300, 300 );
+  QWidget* mainWidget = new QWidget(0,0);
 
-  vtkRenderWindowInteractor* iren = vtkRenderWindowInteractor::New();
-  iren->SetRenderWindow(renWin);
+  QBoxLayout * mainWindow = new QVBoxLayout(mainWidget,5,2,"mainWindow");
+  QMenuBar* menuBar = new QMenuBar(mainWidget,"menubar");
+  mainWindow->addWidget(menuBar);
+  menuBar->setSeparator( QMenuBar::InWindowsStyle );
+  QPopupMenu* popup;
+  popup = new QPopupMenu(mainWidget);
+  popup->insertItem( "&Continue", gui, SLOT(quit()) );
+  menuBar->insertItem( "&File", popup );
 
-  // now we loop over 360 degreeees and render the cone each time
-  //
-  // render the image
-  renWin->Render();
-  iren->Start();
+  QGrid* box = new QGrid(2,mainWidget,"grid",0);
+  box->layout()->setSpacing( 6 );
+  QVGroupBox*optionsFrame = new QVGroupBox(QString("options"),box,"options");
+  optionsFrame->setMaximumWidth(250);
+  QVBoxLayout* optionsContent = new QVBoxLayout( optionsFrame->layout() );
+  optionsContent->setAlignment( Qt::AlignTop );
+
+  ContourWidget* contourWidget;
+  contourWidget = new ContourWidget(optionsFrame, "contour");
+  contourWidget->show();
+  optionsContent->addWidget(contourWidget);
+
+  QVGroupBox*graphicFrame = new QVGroupBox(QString("vtk"),box,"graphics");
+  QVBoxLayout* graphicContent = new QVBoxLayout( graphicFrame->layout() );
+  graphicContent->setAlignment( Qt::AlignTop );
+
+  mainWidget->setGeometry( 0, 0, 640, 480 );
+  box->show();
+  box->setMinimumSize(320,200);
+  QSizePolicy qSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+  box->setSizePolicy(qSizePolicy);
+  mainWindow->addWidget(box);
+
+  QGLvtkWindow* window = new QGLvtkWindow(graphicFrame,"OpenGL Window");
+  graphicContent->insertWidget(1,window);
+
+  window->addRenderer(ren1);
+  window->setSizePolicy(qSizePolicy);
+
+  contourWidget->set(window, contour, values);
+
+  mainWidget->show();
+  gui->setMainWidget( mainWidget );
+  gui->exec();
 
   values->Delete();
   grid->Delete();
@@ -198,6 +281,14 @@ void VTKDriver::__plot(const MeshType& m,
 void VTKDriver::plot(const Mesh& m,
 		     ReferenceCounting<UserFunction> u)
 {
+  if (not(RunningOptions::instance().useGUI())) {
+    if (not(RunningOptions::instance().haveDisplay())) {
+      fferr(0) << "warning: could not open DISPLAY, not processing plot()\n";
+    } else {
+      fferr(0) << "warning: not processing plot() when using '-nw' option\n";
+    }
+    return;
+  }
   switch (m.type()) {
   case Mesh::hexahedraMesh: {
     this->__plot(dynamic_cast<const MeshOfHexahedra&>(m), u);
@@ -220,10 +311,11 @@ void VTKDriver::plot(const Mesh& m,
     break;
   }
   default: {
-    fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-    std::exit(1);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "unknown mesh type",
+		       ErrorHandler::unexpected);
   }
   }
 }
 
-#endif // HAVE_LIBVTK
+#endif // HAVE_GUI_LIBS

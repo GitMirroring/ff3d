@@ -49,12 +49,17 @@ ReferenceCounting<Parameter> ParameterCenter::getParameter(const char* address)
     ReferenceCounting<Parameter> p = (*(*object).second).get((*iName).c_str());
     return p;
   } else {
-    fferr(2) << "No option of the name " << *iName << '\n';
-    fferr(2) << "availables options are:\n";
+    std::stringstream errorMsg;
+    errorMsg << "no option named " << *iName << '\n'
+	     << "availables options are:";
     for(object = __parametersSet.begin();
-	object !=  __parametersSet.end(); ++object)
-      fferr(2) << (*object).first <<'\n';
-    std::exit(1);
+	object !=  __parametersSet.end(); ++object) {
+      errorMsg << (*object).first << std::ends;
+    }
+
+    throw ErrorHandler(__FILE__,__LINE__,
+		       errorMsg.str(),
+		       ErrorHandler::normal);
     return 0;
   }
 }
@@ -68,8 +73,9 @@ void ParameterCenter::get(const char * address, real_t& d)
     break;
   }
   default: {
-    fferr(2) << __FILE__ << ':' <<__LINE__ << ":Ooops the parameter is not of the expected type...\n";
-    std::exit(1);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "wrong parameter type reading "+stringify(address),
+		       ErrorHandler::normal);
   }
   }
 }
@@ -83,8 +89,9 @@ void ParameterCenter::get(const char * address, int& integer)
     break;
   }
   default: {
-    fferr(2) << "Ooops the parameter is not of the expected type...\n";
-    std::exit(1);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "wrong parameter type reading "+stringify(address),
+		       ErrorHandler::normal);
   }
   }
 }
@@ -98,8 +105,9 @@ void ParameterCenter::get(const char * address, std::string& aString)
     break;
   }
   default: {
-    fferr(2) << __FILE__ << ':' <<__LINE__ << ":Ooops the parameter is not of the expected type...\n";
-    std::exit(1);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "wrong parameter type reading "+stringify(address),
+		       ErrorHandler::normal);
   }
   }
 }

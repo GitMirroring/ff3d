@@ -78,10 +78,31 @@ run(const bool& builtLocalizationTools)
   VerticesSet* pVerticesSet = new VerticesSet(keptVerticesNumbers.size());
   VerticesSet& verticesSet = *pVerticesSet;
 
+  VerticesCorrespondance* pCorrespondances
+    = new VerticesCorrespondance(keptVerticesNumbers.size());
+  VerticesCorrespondance& correspondances = *pCorrespondances;
+
+  // renumbers vertices correspondances
+  std::map<size_t, size_t> keptCorrespondances;
+  for (KeptVerticesNumbers::const_iterator i = keptVerticesNumbers.begin();
+       i != keptVerticesNumbers.end(); ++i) {
+    keptCorrespondances[fullMesh.correspondance(i->first)] = 0;
+  }
+
+  {
+    size_t n = 0;
+    for (std::map<size_t, size_t>::iterator i = keptCorrespondances.begin();
+	 i != keptCorrespondances.end(); ++i) {
+      i->second = n;
+      n++;
+    }
+  }
+
   // Copies usefull vertices
   for (KeptVerticesNumbers::const_iterator i = keptVerticesNumbers.begin();
        i != keptVerticesNumbers.end(); ++i) {
     verticesSet[i->second] = fullMesh.vertex(i->first);
+    correspondances[i->second] = keptVerticesNumbers[fullMesh.correspondance(i->first)];
   }
 
   Vector<Tetrahedron>* pTetrahedra
@@ -103,6 +124,7 @@ run(const bool& builtLocalizationTools)
   }
   MeshOfTetrahedra* meshOfTetrahedra
     = new MeshOfTetrahedra(pVerticesSet,
+			   pCorrespondances,
 			   pTetrahedra,
 			   0, // <= Border mesh of triangles
 			   0, // <= edges set not saved

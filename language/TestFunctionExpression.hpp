@@ -20,10 +20,13 @@
 #ifndef TEST_FUNCTION_EXPRESSION_HPP
 #define TEST_FUNCTION_EXPRESSION_HPP
 
-#include<list>
-
 #include <Expression.hpp>
 #include <Variable.hpp>
+
+#include <Stringify.hpp>
+#include <ErrorHandler.hpp>
+
+#include<list>
 
 class TestFunctionExpressionList
   : public Expression
@@ -64,8 +67,14 @@ public:
       }
       ++n;
     }
-    fferr(2) << (*f).name() << " is not a variable of the test function list.\n";
-    std::exit(1);
+
+    const std::string errorMsg
+      = stringify((*f).name())+" is not a variable of the test function list";
+
+    throw ErrorHandler(__FILE__,__LINE__,
+		       errorMsg,
+		       ErrorHandler::normal);
+
     return 0;
   }
 

@@ -18,10 +18,14 @@
 //  $Id$
 
 
-#ifndef _DOUBLE_PARAMETER_HPP_
-#define _DOUBLE_PARAMETER_HPP_
+#ifndef DOUBLE_PARAMETER_HPP
+#define DOUBLE_PARAMETER_HPP
 
 #include <Parameter.hpp>
+
+#include <Stringify.hpp>
+#include <ErrorHandler.hpp>
+
 /*!
   class DoubleParameter
   This is the base describes Double Parameters.
@@ -60,8 +64,10 @@ public:
 
   void set(const char* c)
   {
-    fferr(2) << "cannot assignate the string \'" << c << "\' to a real_t parameter\n";
-    std::exit(1);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "cannot assignate the string '"+stringify(c)
+		       +"' to a real_t parameter\n",
+		       ErrorHandler::normal);
   }
 
   operator real_t&()
@@ -106,6 +112,4 @@ public:
   }
 };
 
-
-#endif // _DOUBLE_PARAMETER_HPP_
-
+#endif // DOUBLE_PARAMETER_HPP

@@ -3,7 +3,6 @@
 
 noinst_HEADERS	= \
 	BaseFEMDiscretization.hpp \
-	BaseDGMDiscretization.hpp \
 	Boundary.hpp \
 	BoundaryList.hpp \
 	BoundaryCondition.hpp \
@@ -27,9 +26,8 @@ noinst_HEADERS	= \
 	Connectivity.hpp \
 	ConnectivityBuilder.hpp \
 	Convection.hpp \
-	DegreeOfFreedomFDMSet.hpp \
 	DegreeOfFreedomSet.hpp \
-	DGMDiscretization.hpp \
+	DegreeOfFreedomSetBuilder.hpp \
 	Dirichlet.hpp \
 	DiscontinuousGalerkinMethod.hpp \
 	Discretization.hpp \
@@ -49,6 +47,7 @@ noinst_HEADERS	= \
 	FiniteElementTraits.hpp \
 	FirstOrderOperator.hpp \
 	Fourrier.hpp \
+	GmshFormatReader.hpp \
 	Hexahedron.hpp \
 	Index.hpp \
 	KrylovSolver.hpp \
@@ -64,7 +63,9 @@ noinst_HEADERS	= \
 	MeshGenerator.hpp \
 	MeshOfHexahedra.hpp \
 	MeshOfTetrahedra.hpp \
+	MeshPeriodizer.hpp \
 	MeshReader.hpp \
+	MeshFormatReader.hpp \
 	MeshSimplifier.hpp \
 	MeshTetrahedrizor.hpp \
 	MeshWriter.hpp \
@@ -80,7 +81,6 @@ noinst_HEADERS	= \
 	PDESolver.hpp \
 	PDESystem.hpp \
 	POVRayReferences.hpp \
-	ParametersInitialization.hpp \
 	PenalizedFictitousDomain.hpp \
 	PenalizedFictitousDomainOptions.hpp \
 	Problem.hpp \
@@ -113,14 +113,16 @@ noinst_HEADERS	= \
 	VariationalOperator.hpp \
 	VariationalOperatorAlphaDxUDxV.hpp \
 	VariationalOperatorAlphaUV.hpp \
-	VariationalOperatorFV.hpp \
 	VariationalOperatorFdxGV.hpp \
+	VariationalOperatorFgradGgradV.hpp \
+	VariationalOperatorFV.hpp \
 	VariationalOperatorMuGradUGradV.hpp \
 	VariationalOperatorNuDxUV.hpp \
 	VariationalOperatorNuUdxV.hpp \
 	VariationalProblem.hpp \
 	VectorialPDEOperator.hpp \
 	Vertex.hpp \
+	VerticesCorrespondance.hpp \
 	VerticesSet.hpp \
 	connected_triangle.hpp \
 	triangulation.hpp \
@@ -129,47 +131,50 @@ noinst_HEADERS	= \
 noinst_LIBRARIES = libffsolve.a
 
 libffsolve_a_SOURCES = \
-	FatBoundary.cpp \
-	Method.cpp \
-	ParametersInitialization.cpp \
-	PDESolution.cpp \
-	PDESolver.cpp \
-	FictitiousDomainMethod.cpp \
-	PenalizedFictitousDomain.cpp \
-	EliminatedFictitiousDomain.cpp \
-	DiscontinuousGalerkinMethod.cpp \
-	FiniteElementMethod.cpp \
-	Structured3DMesh.cpp \
-	MeshOfHexahedra.cpp \
-	MeshOfTetrahedra.cpp \
-	ConnectivityBuilder.cpp \
-	Cell.cpp \
-	Domain.cpp \
-	Hexahedron.cpp \
-	Vertex.cpp \
-	Convection.cpp \
-	Edge.cpp \
-	QuadratureFormula.cpp \
-	SolverDriver.cpp \
-	Tetrahedron.cpp \
-	Q1FiniteElement.cpp \
-	P1FiniteElement.cpp \
-	ElementaryMatrixSet.cpp \
-	UserFunction.cpp \
-	DiscretizedOperators.cpp \
-	ConformTransformation.cpp \
 	BoundarySurfaceMesh.cpp \
 	BoundaryConditionDiscretizationElimination.cpp \
 	BoundaryConditionDiscretizationPenalty.cpp \
+	Cell.cpp \
+	ConformTransformation.cpp \
+	ConnectivityBuilder.cpp \
+	Convection.cpp \
+	DegreeOfFreedomSetBuilder.cpp \
+	DiscontinuousGalerkinMethod.cpp \
+	DiscretizedOperators.cpp \
+	Domain.cpp \
+	Edge.cpp \
+	ElementaryMatrixSet.cpp \
+	EliminatedFictitiousDomain.cpp \
+	FatBoundary.cpp \
+	FictitiousDomainMethod.cpp \
+	FiniteElementMethod.cpp \
+	GmshFormatReader.cpp \
+	Hexahedron.cpp \
+	KrylovSolver.cpp \
+	MatrixManagement.cpp \
 	MeshDomainTetrahedrizor.cpp \
-	MeshWriter.cpp \
+	MeshFormatReader.cpp \
+	MeshOfHexahedra.cpp \
+	MeshOfTetrahedra.cpp \
+	MeshPeriodizer.cpp \
 	MeshReader.cpp \
 	MeshSimplifier.cpp \
 	MeshTetrahedrizor.cpp \
+	MeshWriter.cpp \
+	Method.cpp \
+	P1FiniteElement.cpp \
+	PDESolution.cpp \
+	PDESolver.cpp \
+	PenalizedFictitousDomain.cpp \
+	Q1FiniteElement.cpp \
+	QuadratureFormula.cpp \
+	SolverDriver.cpp \
+	Structured3DMesh.cpp \
 	SurfaceMeshGenerator.cpp \
-	MatrixManagement.cpp \
-	KrylovSolver.cpp \
-	triangulation.cpp    
+	Tetrahedron.cpp \
+	triangulation.cpp \
+	UserFunction.cpp \
+	Vertex.cpp
 
 SUFFIXES = .cpp .hpp .c .h .f .F .o .moc
 

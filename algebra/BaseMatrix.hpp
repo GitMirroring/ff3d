@@ -21,7 +21,7 @@
 #define BASEMATRIX_HPP
 
 #include <BaseVector.hpp>
-#include <system.h>
+#include <cstddef>
 
 class BaseMatrix
 {

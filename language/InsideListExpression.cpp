@@ -70,8 +70,9 @@ ReferenceCounting<Object> InsideListExpressionLeaf::objects(const Scene& S)
   }
 
   if (numberOfLeafObjects==0) {
-    fferr(0) << "\nNo object has reference " << reference << " in scene\n";
-    std::exit(1);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "no object has reference "+stringify(reference)+" in scene",
+		       ErrorHandler::normal);
   }
 
   ReferenceCounting<Shape> leaves;

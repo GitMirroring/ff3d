@@ -20,10 +20,23 @@
 #ifndef FILE_DESCRIPTOR_HPP
 #define FILE_DESCRIPTOR_HPP
 
+#include <ErrorHandler.hpp>
+
+/**
+ * @file   FileDescriptor.hpp
+ * @author Stephane Del Pino
+ * @date   Fri Dec 31 11:04:10 2004
+ * 
+ * @brief  defines file descriptor
+ * 
+ */
+
 class FileDescriptor
 {
 public:
   enum FormatType {
+    gmsh,
+    mesh,
     medit,
     dataExplorer
   };
@@ -37,6 +50,12 @@ public:
 
   static FileDescriptor::FormatType formatType(const char* c)
   {
+    if (std::strcmp(c,"gmsh") == 0) {
+      return FileDescriptor::gmsh;
+    }
+    if (std::strcmp(c,"mesh") == 0) {
+      return FileDescriptor::mesh;
+    }
     if (std::strcmp(c,"medit") == 0) {
       return FileDescriptor::medit;
     }
@@ -44,8 +63,9 @@ public:
       return FileDescriptor::dataExplorer;
     }
 
-    fferr(2) << c << ": Unknown File Type\n";
-    std::exit(1);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "Unknown File Type",
+		       ErrorHandler::unexpected);
     return FileDescriptor::dataExplorer;
   }
 
@@ -63,9 +83,9 @@ public:
     if (std::strcmp(c,"binary") == 0) {
       return FileDescriptor::Binary;
     }
-
-    fferr(2) << c << ": Unknown File Type\n";
-    std::exit(1);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "unknown file type",
+		       ErrorHandler::unexpected);
     return FileDescriptor::Unix;
   }
 
@@ -110,8 +130,9 @@ public:
       break;
     }
     default: {
-      fferr(2) << __FILE__ << ':' << __LINE__ << ": unknown file type\n";
-      std::exit(1);
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "unknown file type",
+			 ErrorHandler::unexpected);
     }
     }
     return CR;
@@ -135,6 +156,23 @@ public:
   ~FileDescriptor()
   {
     ;
+  }
+
+  std::string toString() const 
+  {
+    switch (__formatType) {
+    case gmsh:
+      return "gmsh";
+    case mesh:
+      return "mesh";
+    case medit:
+      return "medit";
+    case dataExplorer:
+      return "opendx";
+    default:
+      assert(false); // never occurs except if a keyword has been forgot
+      return "error";
+    }
   }
 };
 

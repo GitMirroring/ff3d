@@ -169,9 +169,9 @@ real_t FunctionExpressionFEM::value(const real_t& x,
     break;
   } 
   default: {
-    fferr(0) << __FILE__ << ':' << __LINE__
-	     << ": not implemented\n";
-    std::exit(1);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "unexepected mesh type",
+		       ErrorHandler::unexpected);
     return 0;
   }
   }
@@ -257,9 +257,9 @@ __dx(const double& x,
     return result[2];
   }
   default: {
-    fferr(0) << __FILE__ << ':' << __LINE__ << ": "
-	     << "trying to compute unknown derivative\n";
-    std::exit(1);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "unknown derivative",
+		       ErrorHandler::unexpected);
     return 0;
   }
   }
@@ -323,9 +323,9 @@ __dx<Structured3DMesh>(const double& x,
     break;
   }
   default: {
-    fferr(0) << __FILE__ << ':' << __LINE__ << ": "
-	     << "trying to compute unknown derivative\n";
-    std::exit(1);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "unknown derivative",
+		       ErrorHandler::unexpected);
   }
   }
 
@@ -356,9 +356,9 @@ real_t FunctionExpressionFEM::dx(const double& x,
     break;
   } 
   default: {
-    fferr(0) << __FILE__ << ':' << __LINE__
-	     << ": not implemented\n";
-    std::exit(1);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "unexpected mesh type",
+		       ErrorHandler::unexpected);
     return 0;
   }
   }
@@ -447,10 +447,16 @@ void FunctionExpressionDx::execute()
 {
   (*__function).execute();
   if ((*(*__function).value()).type() != FunctionExpression::fem) {
-    fferr(0) << "Cannot compute derivative of non FEM functions :-(\n";
-    fferr(0) << "the function " << (*__function) << " is not of that kind\n";
-    fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-    std::exit(1);
+
+    std::stringstream errorMsg;
+
+    errorMsg << "cannot compute derivative of non FEM functions :-(\n";
+    errorMsg << "the function " << (*__function) << " is not of that kind"
+	     << std::ends;
+
+    throw ErrorHandler(__FILE__,__LINE__,
+		       errorMsg.str(),
+		       ErrorHandler::normal);
   }
 }
 
@@ -490,8 +496,9 @@ real_t FunctionExpressionConvection::value(const real_t& x,
 					   const real_t& z) const
 {
   if (__isToEvaluate) {
-    fferr(0) << "\nerror: cannot evaluate the convection function: no mesh has been found\n";
-    std::exit(1);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "cannot evaluate the function: no mesh found",
+		       ErrorHandler::normal);
     return 0;
   } else {
     return (*__convectionOperator)(x,y,z);
@@ -542,8 +549,9 @@ void FunctionExpressionConvection::execute()
       break;
     }
     default: {
-      fferr(0) << __FILE__ << ':' << __LINE__ << ": Convection is not implemented for this kind of mesh\n";
-      std::exit(1);
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "convection is not implemented for this kind of mesh",
+			 ErrorHandler::unexpected);
     }
     }
 
@@ -637,8 +645,10 @@ void FunctionExpressionCharacteristic::execute()
   }
 
   if (__objects.size() == 0) {
-    fferr(2) << "\nerror: no object in the Scene has reference " << r << '\n';
-    std::exit(1);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "error: no object in the Scene has reference "
+		       +stringify(r),
+		       ErrorHandler::normal);
   }
 }
 
@@ -743,9 +753,9 @@ value(const real_t& x,
     break;
   } 
   default: {
-    fferr(0) << __FILE__ << ':' << __LINE__
-	     << ": References are not implemented for this kind of mesh\n";
-    std::exit(1);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "references are not implemented for this kind of mesh",
+		       ErrorHandler::unexpected);
     return 0;
   }
   }
@@ -937,8 +947,9 @@ execute()
   if ((*(*__meshExpression).mesh()).family() == Mesh::volume) {
     __mesh = &(*(*__meshExpression).mesh());
   } else {
-    fferr(2) << "Cannot get characteristic function of none volume meshes\n";
-    std::exit(1);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "cannot get characteristic function of none volume meshes",
+		       ErrorHandler::normal);
   }
 }
 
@@ -996,11 +1007,12 @@ void FunctionExpressionRead::execute()
 
   std::ifstream fin(filename.c_str());
   if (not(fin)) {
-    fferr(0) << "error: cannot open file '" << filename << "'\n";
-    std::exit(1);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "error: cannot open file '"+filename+"'",
+		       ErrorHandler::normal);
   }
 
-  switch ((*__fileDescriptor).type()) {
+  switch ((*__fileDescriptor).format()) {
   case FileDescriptor::dataExplorer: {
     const Mesh& M = (*(*__mesh).mesh());
 
@@ -1013,8 +1025,9 @@ void FunctionExpressionRead::execute()
       fin >> (*v)[i];
     }
     if (fin.bad()) {
-      fferr(0) << "Cannot read all datas in file '" << filename << "'\n'";
-      std::exit(1);
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "Cannot read all datas in file '"+filename+"'",
+			 ErrorHandler::normal);
     }
     __femFunction = new FunctionExpressionFEM(__mesh);
     (*__femFunction).setValue(v);
@@ -1026,15 +1039,16 @@ void FunctionExpressionRead::execute()
     const Mesh& M = (*(*__mesh).mesh());
 
     if ((a!=3)or(b!=1)or(c!=2)) {
-      fferr(0) << "Unknown file descriptor while readinf file '"
-	       << filename << "'\n'";
-      std::exit(1);
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "Unknown file descriptor while reading file '"+filename+"'",
+			 ErrorHandler::normal);
     }
 
     if (numberOfVertices != M.numberOfVertices()) {
-      fferr(0) << "Number of vertices does not match mesh while reading '"
-	       << filename << "'\n'";
-      std::exit(1);
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "Number of vertices does not match mesh while reading '"
+			 +filename+"'",
+			 ErrorHandler::normal);
     }
 
     ReferenceCounting<Vector<real_t> > v
@@ -1044,16 +1058,18 @@ void FunctionExpressionRead::execute()
       fin >> (*v)[i];
     }
     if (fin.bad()) {
-      fferr(0) << "Cannot read all datas in file '" << filename << "'\n'";
-      std::exit(1);
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "cannot read all datas in file '"+filename+"'",
+			 ErrorHandler::normal);
     }
     __femFunction = new FunctionExpressionFEM(__mesh);
     (*__femFunction).setValue(v);
     break;
   }
   default: {
-    fferr(0) << "Reading this file type is not implemented '" << filename << "'\n'";
-    std::exit(1);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "unknown file type",
+		       ErrorHandler::normal);
   }
   }
 }

@@ -17,8 +17,8 @@
 
 //  $Id$
 
-#ifndef _INFORMATION_HPP_
-#define _INFORMATION_HPP_
+#ifndef INFORMATION_HPP
+#define INFORMATION_HPP
 
 #include <ReferenceCounting.hpp>
 class MeshExpression;
@@ -27,25 +27,34 @@ class UnknownListExpression;
 
 #include <stack>
 #include <StaticBase.hpp>
-/*!
-  \class Information
 
-  \author Stephane Del Pino
-*/
+/**
+ * @file   Information.hpp
+ * @author Stephane Del Pino
+ * @date   Sun Nov 28 15:07:51 2004
+ * 
+ * @brief Contains informations related to ff3d's behaviour
+ * 
+ * 
+ */
 
 class Information
   : public StaticBase<Information>
 {
 private:
   typedef StaticBase<Information> Mother;
-  //! if not NULL contains the mesh which is used in the instruction
+  /// if not NULL contains the mesh which is used in the instruction
   std::stack<ReferenceCounting<MeshExpression> > __mesh;
 
-  //! the last defined scene.
+  /// the last defined scene.
   ReferenceCounting<Scene> __scene;
 
-  //! The current Unknown list.
+  /// The current Unknown list.
   ReferenceCounting<UnknownListExpression> __unknownListExpression;
+
+  /// Choose which algorithm is used for surface mesh generation. If
+  /// true, does not use mesh intersection algorithm.
+  bool __coarseMesh;
 
 public:
   ReferenceCounting<MeshExpression> getMesh();
@@ -72,6 +81,10 @@ public:
 
   const bool usesScene() const;
 
+  void setCoarseMesh(const bool& b);
+
+  const bool& coarseMesh() const;
+
   Information();
 
   Information(const Information& I);
@@ -79,5 +92,4 @@ public:
   ~Information();
 };
 
-#endif // _INFORMATION_HPP_
-
+#endif // INFORMATION_HPP

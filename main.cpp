@@ -27,134 +27,73 @@
   \author Stéphane Del Pino
 */
 
-#include <system.h>
+#include <FFThread.hpp>
 
 #include <StaticCenter.hpp>
+#include <RunningOptions.hpp>
 
 #include <StreamCenter.hpp>
-#include <ParameterCenter.hpp>
+#include <cstddef>
 
+#include <string>
 #include <fstream>
 
-#include <vector>
+#ifdef HAVE_GUI_LIBS
+#include <GUI.hpp>
 
-#include <ParametersInitialization.hpp>
-#include <FFLexer.hpp>
-
-#include <ReferenceCounting.hpp>
-
-#include <RealExpression.hpp>
-
-#include <Expression.hpp>
-#include <Instruction.hpp>
-
-#include <Timer.hpp>
-
-#include <typeinfo>
+GUI* gui = 0;
+#endif // HAVE_GUI_LIBS
 
 #include <iostream>
 
-#ifdef HAVE_LIBOPTS
-#include <getopt.h>
-#include "system.h"
-#include "checkopt.h"
-#endif // HAVE_LIBOPTS
+#include <CommandLineParser.hpp>
 
-// The lexer pointer.
-Lexer* fflexer;
-
-// The parser function.
-int ffparse();
+#ifdef Q_WS_X11
+#include <X11/Xlib.h>
+#endif // Q_WS_X11
 
 // The static center (everything is there :-)
 static StaticCenter staticCenter;
 
-std::vector<ReferenceCounting<Instruction> > iSet;
-VariableList variableList;
-
 int main (int argc, char *argv[])
 {
-  Timer totalTime;
-  totalTime.start();
 
-#ifdef HAVE_LIBOPTS
-  {
-    int arg_ct = optionProcess( &ff3dOptions, argc, argv );
-    argc -= arg_ct;
-    argv += arg_ct;
+#ifdef HAVE_GUI_LIBS
+#ifdef Q_WS_X11
+  Display* display
+    = XOpenDisplay(getenv( "DISPLAY" ));
+  if (display != 0) {
+    XCloseDisplay(display); // freeing 1 X11 socket...
+    RunningOptions::instance().setDisplay(true);
+  }
+#else // Q_WS_X11
+  // When not running X11, always have Display
+  RunningOptions::instance().setDisplay(true);
+#endif // Q_WS_X11
+#endif // HAVE_GUI_LIBS
 
-    if (argc != 1) {
-      USAGE(1);
-    }
+#warning FORCED DEACTIVATED GUI
+  RunningOptions::instance().setDisplay(false);
 
-    int level = OPT_VALUE_VERBOSITY;
+  CommandLineParser arguments(argc, argv);
 
-    if (HAVE_OPT(QUIET)) {
-      level = 0;
-    }
+  StreamCenter::instance().setDebugLevel(arguments.verbosityLevel());
 
-    StreamCenter::instance().setDebugLevel(level);
+#ifdef HAVE_GUI_LIBS
+  gui = new GUI(argc, argv);
+#endif // HAVE_GUI_LIBS
+
+  if (not(RunningOptions::instance().useGUI())) {
+    std::ifstream fin(arguments.filename().c_str());
+    FFThread mainThread(fin);
+
+    mainThread.launch();
+    mainThread.end();
   }
 
-  if (argc<1) {
-    ffout(-1) << "usage: " << argv[0] << " filename\n";
-    std::exit(0);
-  }
-
-  std::ifstream fin(argv[0]);
-
-  if (!fin) {
-    ffout(-1) << argv[0] << ": No such file or directory\n";
-    std::exit(1);
-  }
-
-#else // HAVE_LIBOPTS
-
-  if (argc<2) {
-    ffout(-1) << "usage: " << argv[0] << " filename\n";
-    std::exit(0);
-  }
-
-  StreamCenter::instance().setDebugLevel(3);
-
-  std::ifstream fin(argv[1]);
-
-  if (!fin) {
-    ffout(-1) << argv[1] << ": No such file or directory\n";
-    std::exit(1);
-  }
-  
-#endif // HAVE_LIBOPTS
-
-  ParametersInitialization();
-
-  ffout(1) << "Parsing the file ...";
-  {
-    fflexer = new FFLexer(fin);
-    ffparse();
-    delete fflexer;
-  }
-  ffout(1) << " done\n";
-
-#ifdef HAVE_LIBOPTS
-  if (!HAVE_OPT(PARSE_ONLY)) {
-#endif // HAVE_LIBOPTS
-    ffout(1) << "Treating data\n";
-    for (std::vector<ReferenceCounting<Instruction> >::iterator i = iSet.begin();
-	 i != iSet.end(); ++i)
-      {
-	(*(*i)).execute();
-      }
-    ffout(1) << "done\n";
-#ifdef HAVE_LIBOPTS
-  }
-#endif // HAVE_LIBOPTS
-
-  iSet.clear();
-  variableList.clear();
-
-  totalTime.stop();
-  ffout(1) << "Execution time: " << totalTime << '\n';
+#ifdef HAVE_GUI_LIBS
+  if (gui != 0) delete gui;
+#endif // HAVE_GUI_LIBS
 
   return 0;
 }

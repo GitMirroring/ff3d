@@ -39,6 +39,8 @@
 #include <Structured3DMesh.hpp>
 #include <Information.hpp>
 
+#include <DegreeOfFreedomSetBuilder.hpp>
+
 #include <ParameterCenter.hpp>
 
 SolverExpression::SolverExpression(const SolverExpression& e)
@@ -85,13 +87,14 @@ __setScene(ReferenceCounting<DomainExpression> __domainExp) const
     break;
   }
   case DomainExpression::undefined: {
-    fferr(2) << "\nThe domain is still undefined\n";
-    std::exit(1);
-    break;
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "undefined domain",
+		       ErrorHandler::normal);
   }
   default: {
-    fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-    std::exit(1);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "unexpected domain type",
+		       ErrorHandler::unexpected);
   }
   }
 }
@@ -127,8 +130,9 @@ void SolverExpressionSolveFDM::execute()
     break;
   }
   default: {
-    fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-    std::exit(1);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "unexpected problem type",
+		       ErrorHandler::unexpected);
   }
   }
 
@@ -136,8 +140,13 @@ void SolverExpressionSolveFDM::execute()
   ffout(2) << "\tunknowns: " << (*__unknownList) << '\n';
   ffout(2) << "\tProblem: " << (*__problemExpression) << '\n';
 
-  DegreeOfFreedomSet degreeOfFreedomSet((*__unknownList).size(),
-					(*(*__mesh).mesh()).numberOfVertices());
+  DegreeOfFreedomSetBuilder dofBuilder((*__unknownList).size(),
+				       *(*__mesh).mesh(),
+				       *(*__domain).domain());
+
+  const DegreeOfFreedomSet& degreeOfFreedomSet
+    = dofBuilder.degreeOfFreedomSet();
+
   PDESolution u(degreeOfFreedomSet);
 
   typedef std::vector<ReferenceCounting<FEMUserFunction> > UnknownList;
@@ -164,8 +173,9 @@ void SolverExpressionSolveFDM::execute()
     break;
   }
   default: {
-    fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-    std::exit(1);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "unexpected problem type",
+		       ErrorHandler::unexpected);
   }
   }
 
@@ -272,8 +282,12 @@ void SolverExpressionSolveFEM::execute()
   ffout(2) << "\tunknowns: " << (*__unknownList) << '\n';
   ffout(2) << "\tProblem: " << (*__problemExpression) << '\n';
 
-  DegreeOfFreedomSet degreeOfFreedomSet((*__unknownList).size(),
-					(*(*__mesh).mesh()).numberOfVertices());
+  DegreeOfFreedomSetBuilder dofBuilder((*__unknownList).size(),
+				       (*(*__mesh).mesh()));
+
+  const DegreeOfFreedomSet& degreeOfFreedomSet
+    = dofBuilder.degreeOfFreedomSet();
+
   PDESolution u(degreeOfFreedomSet);
 
   typedef std::vector<ReferenceCounting<FEMUserFunction> > UnknownList;
@@ -314,8 +328,9 @@ void SolverExpressionSolveFEM::execute()
     break;
   }
   default: {
-    fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-    std::exit(1);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "unexpected problem type",
+		       ErrorHandler::unexpected);
   }
   }
 

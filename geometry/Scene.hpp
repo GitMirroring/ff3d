@@ -19,18 +19,18 @@
 
 
 
-#ifndef _SCENE_HPP_
-#define _SCENE_HPP_
-
-#ifdef __GNUG__
-#pragma interface
-#endif // __GNUG__
+#ifndef SCENE_HPP
+#define SCENE_HPP
 
 #include <Object.hpp>
 #include <Index.hpp>
 
-#include <map>
 #include <StreamCenter.hpp>
+
+#include <Stringify.hpp>
+#include <ErrorHandler.hpp>
+
+#include <map>
 
 /**
  * @file   Scene.hpp
@@ -126,8 +126,9 @@ public:
   {
     ReferenceMap::const_iterator i = __references.find(t);
     if (i == __references.end()) {
-      fferr(2) << '\n' << t << " reference has not been found\n";
-      std::exit(1);
+      throw ErrorHandler(__FILE__,__LINE__,
+			 stringify(t)+" reference has not been found",
+			 ErrorHandler::normal);
     }
     return (*i).second;
   }
@@ -155,5 +156,4 @@ public:
   }
 };
 
-#endif // _SCENE_HPP_
-
+#endif // SCENE_HPP

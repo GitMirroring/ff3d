@@ -34,6 +34,7 @@
 
 #include <VariationalOperatorFV.hpp>
 #include <VariationalOperatorFdxGV.hpp>
+#include <VariationalOperatorFgradGgradV.hpp>
 
 #include <Information.hpp>
 
@@ -127,8 +128,10 @@ __internalSetBilinearBC(VariationalFormulaExpression::BilinearOperatorList& bili
       break;
     }
     default: {
-      fferr(2) << __FILE__ << ':' << __LINE__ << ": Border operator not implemented\n";
-      std::exit(1);
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "unexpected boundary operator type",
+			 ErrorHandler::unexpected);
+
     }
     }
   }
@@ -226,8 +229,9 @@ __internalSetBilinear(VariationalFormulaExpression::BilinearOperatorList& biline
       break;
     }
     default: {
-      fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-      std::exit(1);
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "unexpected operator type",
+			 ErrorHandler::unexpected);
     }
     }
   }
@@ -261,8 +265,9 @@ __internalSetLinearBC(VariationalFormulaExpression::LinearOperatorList& linearLi
       break;
     }
     default: {
-      fferr(0) << __FILE__ << ':' << __LINE__ << ": border operator not implemented\n";
-      std::exit(1);
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "unexpected operator type",
+			 ErrorHandler::unexpected);
     }
     }
   }
@@ -303,9 +308,24 @@ __internalSetLinear(VariationalFormulaExpression::LinearOperatorList& linearList
 
       break;
     }
+    case VariationalLinearOperatorExpression::FgradGgradV: {
+      VariationalFgradGgradVExpression& I
+	= dynamic_cast<VariationalFgradGgradVExpression&>(*(*i));
+
+      I.execute();
+
+      const size_t testNumber = (*__testFunctionList).number(I.testFunction());
+      ReferenceCounting<UserFunction> f = AlgebraicOperator::convert(I.f());
+      ReferenceCounting<UserFunction> g = new UserFunctionLanguage(I.g());
+
+      (*__variationalProblem).add(new VariationalOperatorFgradGgradV(testNumber,f,g));
+
+      break;
+    }
     default: {
-      fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-      std::exit(1);
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "unexpected operator type",
+			 ErrorHandler::unexpected);
     }
     }
   }
