@@ -351,6 +351,10 @@ real_t FunctionExpressionFEM::dx(const double& x,
     return __dx<MeshOfHexahedra>(x,y,z,d);
     break;
   } 
+  case Mesh::tetrahedraMesh: {
+    return __dx<MeshOfTetrahedra>(x,y,z,d);
+    break;
+  } 
   default: {
     fferr(0) << __FILE__ << ':' << __LINE__
 	     << ": not implemented\n";
