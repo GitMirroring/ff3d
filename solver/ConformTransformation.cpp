@@ -44,7 +44,7 @@ ConformTransformationQ1Hexahedra::invertT(const real_t& x,
   TinyVector<3,real_t> X;
   TinyVector<3,real_t> f;
   TinyVector<3> delta;
-  const size_t maxiter = 10;
+  const size_t maxiter = 100;
   size_t niter = 0;
 
   do {
@@ -53,6 +53,7 @@ ConformTransformationQ1Hexahedra::invertT(const real_t& x,
     f[0] -= x;
     f[1] -= y;
     f[2] -= z;
+    fferr(0) << "f[" << niter << "] = " << f << '\n';
 
     // Evaluation of the Jacobian 
     TinyMatrix<3,3,real_t> J;
@@ -72,10 +73,12 @@ ConformTransformationQ1Hexahedra::invertT(const real_t& x,
 
     Xhat -= delta;
     
-    if (niter>maxiter) {
+    if ((niter>maxiter)or(Norm(delta)>2)) {
+      fferr(0) << "false: " <<  Xhat << '\n';
       return false;
     }
   } while(Norm(delta)>1E-5);
+  fferr(3) << "found " << Xhat << '\n';
   return true;
 }
 
@@ -100,6 +103,8 @@ ConformTransformationQ1Hexahedra::quadratureVertex(const int i) const
     = QuadratureFormulaQ1Hexahedra3D::instance().vertices();
 
   const TinyVector<3>& qVertex = IntegrationVertices[i];
+
+  fferr(3) << "looking for " << qVertex << '\n';
 
   ConformTransformationQ1Hexahedra::value(qVertex,X);
   return X;
