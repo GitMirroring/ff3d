@@ -8,7 +8,7 @@ BoundaryPOVRay.hpp BoundaryReferences.hpp BoundarySurfaceMesh.hpp CartesianHexah
 Cell.hpp CellByEdges.hpp CellDuplicator.hpp ComponentBoundaryConditions.hpp \
 ConformTransformation.hpp Connectivity.hpp ConnectivityBuilder.hpp Convection.hpp \
 DegreeOfFreedomFDMSet.hpp DegreeOfFreedomSet.hpp Dirichlet.hpp Discretization.hpp \
-DiscretizedOperators.hpp DivMuGrad.hpp Domain.hpp Edge.hpp \
+DiscretizedOperators.hpp DivMuGrad.hpp Domain.hpp Edge.hpp EdgesSet.hpp \
 ElementaryMatrixSet.hpp EliminatedFictitiousDomain.hpp EliminatedFictitiousDomainOptions.hpp FEMDiscretization.hpp \
 FatBoundary.hpp FatBoundaryOptions.hpp FictitiousDomainMethod.hpp FiniteElementMethod.hpp \
 FiniteElementTraits.hpp FirstOrderOperator.hpp Fourrier.hpp Hexahedron.hpp \
