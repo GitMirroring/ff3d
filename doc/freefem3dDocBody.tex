@@ -13,7 +13,7 @@ required to input the partial differential equations which describe
 your problem.
 
 Based on our experience with \texttt{FreeFEM 3.4, FreeFEM+, FreeFEM++}
-we have found that the best way to describe a problem is through a
+we believe that the best way to describe a problem is through a
 language adapted to partial differential equations (PDE).  Thus for
 each problem one needs to write a program and submit it to {\ff} which
 will compile it and run it, and/or report bugs.  Therefore it is
@@ -45,32 +45,49 @@ in windows one needs to install an X11 package (such as Xfree86) and
 
 \section{\Blue{Configurations}}
 
-This software requires 64 Megabyte of RAM at least and runs on the
+This software requires 64 Megabytes of RAM at least and runs on the
 following machines:
 
 \begin{itemize}
 \item Macintosh with MacOS X 10.1 or later;
 \item PC compatible with Windows (any version using \texttt{cygwin});
-\item and Linux (and others UNIX)
+\item and GNU/Linux (and others Unix systems)
 \end{itemize}
+
+Note that \emph{compilation} of the program requires nearly 500
+Megabytes of memory.
 
 \section{\Blue{Contacts}}
 
+Their are several ways for contacting {\ff}'s team. The first is to join
+directly one of its member, but it should be preferred to use the
+appropriated mailing lists and report bugs using the BTS --- all of
+those features being hosted by the Savannah project.
+
 \subsection{{\ff}'s team}
 
+{\ff}'s team is composed of the following members:
+
 \begin{itemize}
-\item Project Director: Olivier Pironneau [\URL{Olivier.Pironneau@math.jussieu.fr}],
-\item Main author: St\'ephane Del Pino [\URL{Stephane.DelPino@math.jussieu.fr}]
-\item Mesh improvement: C\'ecile Dobrzynski [\URL{dobrzynski@ann.jussieu.fr}]
-\item Contributor: Pascal Hav\'e [\URL{have@ann.jussieu.fr}]
-\item Contributor and Packager: Christophe Prud'homme [\URL{prudhomm@debian.org}]
+\item Project Director:
+  \\ Olivier Pironneau \URL{<mailto:Olivier.Pironneau@math.jussieu.fr>},
+\item Main author:
+  \\ St\'ephane Del~Pino \URL{<mailto:Stephane.DelPino@math.jussieu.fr>},
+\item Mesh improvements:
+  \\ C\'ecile Dobrzynski \URL{<mailto:dobrzynski@ann.jussieu.fr>},
+\item Contributor:
+  \\ Pascal Hav\'e \URL{<mailto:Pascal.Have@math.jussieu.fr>},
+\item Contributor and Debian Packager:
+  \\ Christophe Prud'homme \URL{<mailto:prudhomm@debian.org>}.
 \end{itemize}
 
 \subsection{Project pages}
 
-{\ff} in cyberspace is hosted by \URL{http://www.freefem.org}. More
-precisely one can found its web page at
-\URL{http://www.freefem.org/ff3d/}.
+Being a member of the \texttt{FreeFEM} softwares family {\ff} was
+developed at \emph{Laboratoire Jacques-Louis Lions} of the University
+of Paris~VI. {\ff} is hosted by the common
+\URL{http://www.freefem.org}. The link that can be used to access
+directly to the project page is \URL{http://www.freefem.org/ff3d}.
 
 Since {\ff} is a \emph{free} software it is developed transparently:
 every one can access its source code using \texttt{cvs}. We have
@@ -84,36 +101,13 @@ chosen to use Savannah as a project development tool: it provides to
 \end{itemize}
 {\ff}'s Savannah page is
 \URL{http://savannah.nongnu.org/projects/ff3d/}. All relevant
-information to use Savannah and {\ff} may be found there. Here is just
-a reminder.
+information to use Savannah and {\ff} may be found there.
 
-
-\paragraph{cvs} allows you to keep your source code version up to
-date. It also provides the possibility to retrieve old versions of the
-code just specifying the date.
-
-To checkout the code enter the following  commands.
-\begin{verbatim}
-cvs -d:pserver:anoncvs@subversions.gnu.org:/cvsroot/ff3d login
-\end{verbatim}
-Enter an empty password at this point and then type
-\begin{verbatim}
-cvs -z3 -d:pserver:anoncvs@subversions.gnu.org:/cvsroot/ff3d co ff3d
-\end{verbatim}
-And you have the code!
-
-Now, each time you want to synchronize with the latest version, go in
-the {\ff} directory and enter
-\begin{verbatim}
-cvs -z3 update
-\end{verbatim}
-See \URL{\ff's cvs page} for more details.
-
-
-\paragraph{Mailing lists} are also hosted by Savannah. Four mailing
-lists are available:
+\subsubsection{Mailing-lists}
+Four mailing-lists are hosted by Savannah:
 \begin{itemize}
-\item \texttt{ff3d-users}: for {\ff}'s usage related questions;
+\item \texttt{ff3d-users}: for {\ff}'s usage related questions or
+  suggestions;
 \item \texttt{ff3d-dev}: for developers discussions. BTS messages are
   copied there;
 \item \texttt{ff3d-cvs}: a read-only list that logs \texttt{cvs}
@@ -121,67 +115,156 @@ lists are available:
 \item \texttt{ff3d-announce}: a read-only low traffic list, used to
   announce {\ff}'s related events...
 \end{itemize}
-One may subscribe to any of those lists.
+It is recommended to subscribe to \texttt{ff3d-users} and \texttt{ff3d-announce}.
 
 
-\paragraph{BTS} (the Bug Tracking System) is the best place to report
-bug or wishes. One may obviously consider also the use of the mailing
-lists for that but, doing so, developers will keep a trace and poster
-will be automatically informed of any change related to his request,
-or see what priority has been assigned to it\ldots
+\subsubsection{The Bug Tracking System}
+
+The BTS is the best place to report bugs or wishes. Using it,
+developers will keep a trace and poster will be automatically informed
+of any change related to his request, or see what priority has been
+assigned to it\ldots
+
+\section{\Red{Requirements and Installation}}
+
+
+\subsection{Requirements}
+\label{sec:requirements}
+
+If you only want to use a pre-compiled version of {\ff}, you will only
+have to install the pre-processing and post-processing tools, which
+are optionally:
+\begin{itemize}
+\item the \texttt{POV-Ray} package (\URL{http://www.povray.org}) which
+  will help you in preparing your geometry,
+\item \texttt{OpenDX} that is a very powerful and opensource
+  visualization package. Its main drawback may be its complexity ---
+  to fix ideas, it uses the same pipeline approach as AVS (see
+  \URL{http://www.opendx.org}).
+\item An alternative visualization software is \texttt{medit}. It is
+  free to download and to use. It was written by P.~\textsc{Frey} and
+  can be get at \textbf{REFERENCE HERE}
+\end{itemize}
+
+\subsection{Getting the sources}
+\label{sec:getting-the-sources}
+
+Since {\ff} is developed under the terms of the General Public
+Licence, it is possible to download, modify and even redistribute its
+sources\footnote{Note that \textbf{binary-only} distributions are
+  forbidden!}.
+
+There are two ways of downloading the sources. 
+
+\subsubsection{Archive files}
+
+The first way consists in getting an archive file from the web site at
+\begin{quote}
+  \URL{http://www.freefem.org/ff3d/sources.html}.
+\end{quote}
+Both \texttt{zip}-like and \texttt{tar.gz}-like archives are provided.
+Their contents are strictly the same!
+
+After you unpacked the downloaded archive, a new directory called {\ff3d},
+containing the sources will be created.
+
+\subsubsection{Using the \texttt{cvs} repository}
+
+This second way is probably the best if you want to recompile your own
+version. \texttt{Cvs} allows you to keep your source code version up
+to date, it means that after any bug-fix version you just download
+automatically the modifications. It also provides the possibility to
+retrieve old versions of the code just specifying a date. Moreover it
+is possible to download the development version of the code.
+
+In what follows, we will only describe the Unix-like procedure, users
+of \texttt{WinCVS} should adapt easily it.
+
+Before giving minimalist hints that will help you to download the
+\texttt{cvs} source tree, we have to insist on some special Savannah's
+configuration. To improve security Savannah's hackers have chosen to
+allow only \texttt{SSHv2} access to their servers. You have to ensure
+that your \texttt{CVS\_RSH} variable is set to \texttt{ssh}. Using a
+Bourn-like shell (\texttt{sh}, \texttt{ksh}, \texttt{bash},
+\texttt{zsh}\ldots) use the instruction:
+\begin{verbatim}
+export CVS_RSH=ssh
+\end{verbatim}
+If you run a C-like shell:
+\begin{verbatim}
+setenv CVS_RSH ssh
+\end{verbatim}
+Since you will need this to be set \emph{before} executing \emph{each}
+\texttt{cvs} command, it is recommended that you set it once for all
+in the appropriate shell start-up file. Reading \texttt{cvs}
+documentation may be a useful help: check its web site at
+\URL{http://www.cvshome.org} to get more information.
+
+Let us now recall the basic \texttt{cvs} commands that will allow you
+to maintain your own \texttt{cvs} tree synchronized.
+
+Checking-out the code is required only once. You will have to do it
+to get your first copy of the sources. Executing
+\begin{verbatim}
+cvs -d :ext:anoncvs@savannah.gnu.org:/cvsroot/ff3d co ff3d
+\end{verbatim}
+will create a \texttt{ff3d} directory containing the current
+development version of the package.
+
+Keeping {\ff} up to date will only require the command:
+\begin{verbatim}
+cvs -z3 update
+\end{verbatim}
+See \URL{http://savannah.nongnu.org/cvs/?group=ff3d} for more details.
+
+\subsection{Building the code}
+\label{sec:building-code}
 
 
 
-\subsection{Numerical Analysis}
+\subsection{Getting pre-complied binaries}
+\label{sec:getting-binaries}
 
-If you wish to know more about the Finite Element Method you may consult
-\cite{BLOP}.  For the fictitious domain method, you may consult \cite{??}.
-For {\pov} see \URL{http://www.povray.org} and the web site for {\dx} is
-\URL{http://www.opendx.org}.
+Binary files for common architectures and systems can be downloaded at
+\begin{quote}
+  \URL{http://www.freefem.org/ff3d/binaries.html}.
+\end{quote}
 
-\section{\Blue{Source codes}}
-\URL{http://www.freefem.org} contains the source files, examples and exec
-files for Macintosh OS X, Windows PC and Linux/Unix machines.
-
-Some makefiles are given too. Recompilation of source files is easy on ANSI
-compliant C++ compilers.
-
-GNU C++ compiler \Blue{g++-3.0} (use of \Blue{g++-2.95} is no more supported).
-
-We have made extensive use of templates so other compilers may work if they
-conform to the latest standard of the C++ language (which is not the case of
-Visual C++ for instance).
 
 \section{\Blue{Legal conditions}}
 \subsection{Warning}
-{\ff} is a scientific product to help you solve Partial Differential Equations
-in 3 dimensions; it assumes a basic knowledge and understanding of the Finite
-Element Method and of the Operating System used. It is also necessary to read
-carefully this documentation to understand the possibilities and limitations
-of this product. The authors are not responsible for any errors or damage due
-to wrong results.
+{\ff} is a scientific product to help you solve Partial Differential
+Equations in 3 dimensions; it assumes a basic knowledge and
+understanding of the Finite Element Method and of the Operating System
+used. It is also necessary to read carefully this documentation to
+understand the possibilities and limitations of this product. The
+authors are \textbf{not responsible} for any errors or damages due to
+wrong results.
 
-\subsection{Freeware}
-{\ff} is a freeware. It is handed out on an ``as is'' basis. The authors
-exclude any and all implied warranties, including warranties of
-merchantabilities and fitness for a particular purpose. Anyone is allowed to
-use it, except for commercial purpose within another software. It is illegal
-to use part of the source code to develop another product without the
-authorization of the authors. The banner in each source code file cannot be
-removed from any distributable copy.
+\subsection{GNU Genaral Public Licence}
 
-
-\chapter{\Red{Installation}}
-
-\section{\Blue{On a PC running windows}}
-Download {\pov}
-\\
-Download {\ff}
-\\
-Run the examples
-\\
-Download {\medit} or other graphic package.
-\newpage
+It is in its name: \texttt{FreeFEM3D} is a \emph{free software}.
+It is distributed under the GNU GPL guidelines as said here:
+\begin{quotation}
+  \em
+  This program is free software; you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation; either version 2, or (at your option)
+  any later version.
+  
+  This program is distributed in the hope that it will be useful, but
+  WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+  General Public License for more details.
+  
+  You should have received a copy of the GNU General Public License
+  along with this program; if not, write to the Free Software
+  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA
+  02111-1307, USA.
+\end{quotation}
+The exact terms of this licence can alternatively be consult online at
+GNU project official web site:
+\URL{http://www.gnu.org/copyleft/gpl.html}.
 
 \chapter{\Red{An overview of {\ff}.}}
 
@@ -364,10 +447,8 @@ Which is
 \begin{bequation*}
    \left\{
      \begin{array}[l]{l}
-       \mathbf{1}_\mathcal{O}v - \nabla\cdot(\mathbf{1}_\mathcal{O}\nabla v) +
-       \mathbf{1}_\mathcal{O}u
-       = (3\pi^2+1)\mathbf{1}_\mathcal{O}v_{\mathrm{exact}}
-       + \mathbf{1}_\mathcal{O}u_{\mathrm{exact}}\\
+       v - \nabla\cdot\nabla v + u
+       = (3\pi^2+1)v_{\mathrm{exact}} + u_{\mathrm{exact}} \mbox{ in } \mathcal{O}.\\
        \mbox{with } v=v_{\mathrm{exact}} \mbox{ on } \partial\mathcal{O}.
      \end{array}
    \right.
