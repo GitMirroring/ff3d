@@ -1,7 +1,7 @@
 # -*- Mode: makefile  -*-
 # $Id$
 
-noinst_HEADERS	= BaseFEMDiscretization.hpp Boundary.hpp BoundaryCondition.hpp BoundaryConditionCommonFEMDiscretization.hpp \
+noinst_HEADERS	= BaseFEMDiscretization.hpp Boundary.hpp BoundaryList.hpp BoundaryCondition.hpp BoundaryConditionCommonFEMDiscretization.hpp \
 BoundaryConditionDiscretization.hpp BoundaryConditionDiscretizationElimination.hpp BoundaryConditionDiscretizationFEM.hpp BoundaryConditionDiscretizationPenalty.hpp \
 BoundaryConditionFDMDiscretization.hpp BoundaryConditionSet.hpp BoundaryConditionSurfaceMeshAssociation.hpp BoundaryMeshAssociation.hpp \
 BoundaryPOVRay.hpp BoundaryReferences.hpp BoundarySurfaceMesh.hpp CartesianHexahedron.hpp \
