@@ -198,7 +198,7 @@ void InstructionSaveFunction::execute()
       } // if not continues the standard method
     }
     default: {
-      FunctionExpression& f = *(*__function).value();
+      FunctionExpression& f = (*__function);
       for (size_t i=0; i<mesh.numberOfVertices(); ++i) {
 	const TinyVector<3>& X = mesh.vertex(i);
 	fsol << f.value(X[0], X[1], X[2]) << CR;
