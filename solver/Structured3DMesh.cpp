@@ -27,8 +27,6 @@
 #include <Structured3DMesh.hpp>
 #include <Scene.hpp>
 
-#include <VTKDriver.hpp>
-
 //! Writes the mesh to the OpenDX Mesh format
 void Structured3DMesh::plotOpenDX(std::ostream& fmsh, const std::string& CR) const
 {
@@ -231,9 +229,6 @@ Structured3DMesh::Structured3DMesh(const Structured3DMeshShape& SMShape)
   }
   __surfaceMesh = new SurfaceMeshOfQuadrangles(__verticesSet, pQuadrangles);
   (*__surfaceMesh).setBackgroundMesh(this);
-  std::cerr << "plotting\n";
-  VTKDriver d;
-  d.plotMesh(*__surfaceMesh);
 }
 
 //! Generates references associated to a POVRef ...
