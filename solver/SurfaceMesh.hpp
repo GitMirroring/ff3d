@@ -25,7 +25,17 @@
 class SurfaceMesh
   : public Mesh
 {
+protected:
+  template <typename CellType>
+  void __computesFictitiousCells(Vector<CellType>& cells)
+  {
+    for (size_t i=0; i<cells.size(); ++i) {
+      cells[i].isFictitious() = cells[i].mother().isFictitious();
+    }
+  }
+
 public:
+  virtual void computesFictitiousCells() = 0;
 
   SurfaceMesh(const Mesh::Type t)
     : Mesh(t, 0)

@@ -52,6 +52,11 @@ private:
   ReferenceCounting<Vector<Triangle> > __cells;	/**< The set of cells */
 
 public:
+  void computesFictitiousCells()
+  {
+    this->__computesFictitiousCells<Triangle>(*__cells);
+  }
+
   /** 
    * Plots the mesh in the OpenDX format
    * 

@@ -38,6 +38,10 @@ private:
   Vector<Quadrangle> __cells;
 
 public:
+  void computesFictitiousCells()
+  {
+    this->__computesFictitiousCells<Quadrangle>(__cells);
+  }
 
   void plotOpenDX(std::ostream& os, const std::string& s) const
   {
