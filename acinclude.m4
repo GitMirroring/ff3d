@@ -126,8 +126,8 @@ dnl Check debugging mode for compilation.
   ], [ac_use_debug_code="no"])
 
   AC_ARG_ENABLE(
-  opt,
-  AC_HELP_STRING([--enable-opt],[creates optimized code (default=no)]),
+  optimize,
+  AC_HELP_STRING([--enable-optimize],[creates optimized code (default=no)]),
   [
    if test $enableval = "no";
      then ac_use_opt_code="no"
@@ -137,7 +137,7 @@ dnl Check debugging mode for compilation.
 
   if test $ac_use_debug_code = "yes" -a $ac_use_opt_code = "yes"
   then
-    AC_MSG_ERROR(Cannot use --enable-debug and --enable-opt at the same time!)
+    AC_MSG_ERROR(Cannot use --enable-debug and --enable-optimize together!)
   fi
 
   if test $ac_use_debug_code = "yes"
