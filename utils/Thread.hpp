@@ -33,6 +33,8 @@
 #define THREAD_HPP
 
 #include <cassert>
+#include <cstddef>
+
 #include <config.h>
 
 //! Virtual Runnable Function
@@ -81,9 +83,6 @@ class Thread
 {
 protected:
   pthread_t thread;		/**< The thread struture */
-
-public:
-  typedef size_t Id;		/**< Defines Thread Id */
 
 public:
   /** 
@@ -153,9 +152,9 @@ public:
    * Gets the Id of the Thread
    * 
    */
-  inline Id getId() const
+  inline const pthread_t& getId() const
   {
-    return reinterpret_cast<Id>(thread);
+    return thread;
   }
 
   /** 
