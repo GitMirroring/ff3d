@@ -443,9 +443,14 @@ execute()
   (*__f).execute();
   (*__mu).execute();
   (*__u).execute();
-  UserFunctionLanguage f ((*__f).value());
-  UserFunctionLanguage mu ((*__mu).value());
-  UserFunctionLanguage u ((*__u).value());
+
+  ReferenceCounting<UserFunction> 
+    f(new UserFunctionLanguage ((*__f).value()));
+  ReferenceCounting<UserFunction> 
+    mu(new UserFunctionLanguage ((*__mu).value()));
+  ReferenceCounting<UserFunction> 
+    u(new UserFunctionLanguage ((*__u).value()));
+
 
   DiscontinuousGalerkinMethod d((*__mesh).mesh(),
 				f, mu, u);
