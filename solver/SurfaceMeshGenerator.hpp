@@ -43,8 +43,8 @@ class SurfaceMeshGenerator
 {
 private:
   class Internals;
-
   ReferenceCounting<Internals> __internals;
+
 public:
 
   void SurfaceMeshGenerator::
@@ -52,7 +52,7 @@ public:
 			   BoundaryConditionSurfaceMeshAssociation& bcMeshAssociation,
 			   Mesh& M);
 
-  void generateSurfacicMesh(const Shape& S,
+  void generateSurfacicMesh(const Object& O,
 			    const Domain& Omega,
 			    SurfaceMeshOfTriangles& s_mesh,
 			    Structured3DMesh& Mesh,

@@ -30,6 +30,10 @@
 #include <Structured3DMesh.hpp>
 
 #include <Scene.hpp>
+
+#include <Union.hpp>
+#include <Intersection.hpp>
+
 #include <Problem.hpp>
 
 #include <Mesh.hpp>
@@ -301,24 +305,6 @@ __createTriangles(const Shape& S,
       }
     }
 
-
-    for (EdgePairList::iterator t = localTriangleList.begin();
-	 t != localTriangleList.end(); ++t) {
-      size_t nbInside = 0;
-      for (size_t k =0; k<3; ++k) {
-	std::map<Edge::Pair, size_t>::iterator eRef
-	  = edgesRef.find((*t)[k]);
-	if ((*eRef).second == 1)
-	  nbInside ++;
-      }
-      if (nbInside == 3) {
-	ffout(3) << "yaduboulo\n";
-	triangleList.push_front(*t);
-      } else {
-	ffout(3) << "cava " << nbInside  << '\n';
-      }
-    }
-
     for (EdgePairList::iterator t = localTriangleList.begin();
 	 t != localTriangleList.end(); ++t) {
       triangleList.push_front(*t);
@@ -371,15 +357,15 @@ generatesAllSufaceMeshes(const Problem& problem,
 
   dynamic_cast<Structured3DMesh&>(M).createReferences(Omega);
 
-  const Scene& S =Omega.scene();
+  const Scene& scene =Omega.scene();
 
   std::set<Reference::Representation> referencesList;
   for(POVRayReferences::iterator povRef = povRefList.begin();
       povRef!= povRefList.end(); ++povRef) {
     Reference::Representation ref;
-    ref.resize(S.nbObjects());
-    for (size_t i=0; i<S.nbObjects(); ++i) {
-      const Object& O = S.object(i);
+    ref.resize(scene.nbObjects());
+    for (size_t i=0; i<scene.nbObjects(); ++i) {
+      const Object& O = scene.object(i);
       if (O.reference() == povRef->first) {
 	dynamic_cast<Structured3DMesh&>(M).createReferences(Omega,O.reference());
       }
@@ -389,19 +375,19 @@ generatesAllSufaceMeshes(const Problem& problem,
 
   for(POVRayReferences::iterator povRef = povRefList.begin();
       povRef!= povRefList.end(); ++povRef) {
-    for (size_t i=0; i<S.nbObjects(); ++i) {
-      const Object& O = S.object(i);
+    for (size_t i=0; i<scene.nbObjects(); ++i) {
+      const Object& O = scene.object(i);
       if (O.reference() == povRef->first) {
 
 	SurfaceMeshOfTriangles* surfMesh
 	  = new SurfaceMeshOfTriangles;
 
 	Reference::Representation ref;
-	ref.resize(S.nbObjects());
+	ref.resize(scene.nbObjects());
 
 	ref[i] = true;
 
-	this->generateSurfacicMesh(*(O.shape()),
+	this->generateSurfacicMesh(O,
 				   Omega,
 				   *surfMesh,
 				   dynamic_cast<Structured3DMesh&>(M),
@@ -556,13 +542,47 @@ void plot2(const SurfaceMeshOfTriangles& s,
   */
 void
 SurfaceMeshGenerator::
-generateSurfacicMesh(const Shape& S,
+generateSurfacicMesh(const Object& O,
 		     const Domain& Omega,
 		     SurfaceMeshOfTriangles& s_mesh,
 		     Structured3DMesh& SMesh,
 		     const Reference::Representation& ref,
 		     const std::set<Reference::Representation>& referencesList)
 {
+  const Shape& S = *(O.shape());
+
+  typedef std::map<TinyVector<3>, Object*,
+                   SurfaceMeshGenerator::Internals::__ltv> ObjectReferences;
+
+  ObjectReferences otherReferences;
+
+  const Object& object = Omega.object();
+  const Scene& scene = Omega.scene();
+
+
+  switch (object.shapeType()) {
+  case Shape::union_: {
+    const Union& U = static_cast<const Union&>(*(object.shape()));
+    for(Union::const_iterator i = U.begin();
+	i != U.end(); ++i) {
+      otherReferences[(*(*i)).reference()] = *i;
+    }
+    break;
+  }  case Shape::intersection: {
+    const Intersection& I = static_cast<const Intersection&>(*(object.shape()));
+    for(Intersection::const_iterator i = I.begin();
+	i != I.end(); ++i) {
+      otherReferences[(*(*i)).reference()] = *i;
+    }
+    break;
+  }
+  default: {    fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
+    std::exit(1);
+  }
+  }
+
+  otherReferences.erase(O.reference());
+
   for (size_t i = 0; i<SMesh.nbEdges(); i++) {
     Edge& e = SMesh.edge(i);
 #warning THIS TEST IS NOT ENOUGH! THINK TO THE BORDER!
@@ -889,15 +909,27 @@ generateSurfacicMesh(const Shape& S,
 	}
       }
 
-  (*__internals).triangleList.clear();
-  (*__internals).verticesList.clear();
+//   (*__internals).triangleList.clear();
+//   (*__internals).verticesList.clear();
 
 
-  (*__internals).__createTriangles(S, ref);
+//   (*__internals).__createTriangles(S, ref);
 
+//   for(ObjectReferences::iterator i = otherReferences.begin();
+//       i != otherReferences.end(); ++i) {
+//     for(size_t n = 0; n<scene.nbObjects(); ++n) {
+//       Reference::Representation otherRef;
+//       otherRef.resize(scene.nbObjects());
+
+//       if (scene.object(n).reference() == ((*i).first)) {
+// 	otherRef[n] = true;
+// 	(*__internals).__createTriangles(*(scene.object(n).shape()),
+// 					 otherRef);
+//       }
+//     }
+//   }
 
   s_mesh.setNumberOfVertices((*__internals).verticesList.size());
-  s_mesh.setNumberOfCells((*__internals).triangleList.size());
 
   //! copies vertices into the s_mesh.
   int i = 0;
@@ -911,12 +943,14 @@ generateSurfacicMesh(const Shape& S,
     i++;
   }
 
-  std::set<const Cell*> toTreatHexahedra;
-  std::set_difference (cuttedHexahedra.begin(), cuttedHexahedra.end(),
-		       meshedHexahedra.begin(), meshedHexahedra.end(),
-		       inserter(toTreatHexahedra, toTreatHexahedra.begin()));
+//   std::set<const Cell*> toTreatHexahedra;
+//   std::set_difference (cuttedHexahedra.begin(), cuttedHexahedra.end(),
+// 		       meshedHexahedra.begin(), meshedHexahedra.end(),
+// 		       inserter(toTreatHexahedra, toTreatHexahedra.begin()));
   
   i = 0;
+
+  s_mesh.setNumberOfCells((*__internals).triangleList.size());
 
   SurfaceMeshGenerator::Internals::MotherCellList::iterator motherCell
     = (*__internals).cellList.begin();
@@ -932,7 +966,6 @@ generateSurfacicMesh(const Shape& S,
     s_mesh.cell(i) = Triangle(V0,V1,V2);
 #warning SHOULD USE BC NUMBER (ie OBJECT NUMBER IN SCENE INSTEAD)
 
-
     s_mesh.cell(i).reference() = 1;
     s_mesh.cell(i).setMother(*motherCell);
 
@@ -940,7 +973,7 @@ generateSurfacicMesh(const Shape& S,
     motherCell++;
   }
 
-//    plot2(s_mesh, toTreatHexahedra, SMesh);
+  //   plot2(s_mesh, toTreatHexahedra, SMesh);
 }
 
 
@@ -1091,7 +1124,7 @@ SurfaceMeshGenerator::~SurfaceMeshGenerator()
 //   // responsible for drawing the actors it has.  We also set the background
 //   // color here
 //   //
-//   ren1->AddActor( anActor1 );
+//   //  ren1->AddActor( anActor1 );
 //   ren1->AddActor( anActor2 );
 //   ren1->SetBackground( 0.1, 0.2, 0.4 );
 
