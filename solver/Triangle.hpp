@@ -33,7 +33,6 @@
  * 
  * @brief  Describes triangles in 3D
  * 
- * @todo use numberOfEdges() in constructor instead of 3 when compiler allows it.
  */
 
 class Triangle
@@ -139,6 +138,19 @@ public:
       __3Dcell(0)
   {
     ;
+  }
+
+  /** 
+   * Access to the ith edge of the triangle
+   * 
+   * @param i the number of the Edge
+   * 
+   * @return the ith edge of the triangle
+   */
+  Edge edge(size_t i) const
+  {
+    assert(i<NumberOfVertices);
+    return Edge(*__vertices[(i+1)%3], *__vertices[(i+2)%3]);
   }
 
   /** 
