@@ -9,7 +9,7 @@ require 'check.ph';
 
 # It is currently (as of 18/7/03) impossible to display the value of
 # one vector with "cout", even by saying "cout << x(vector)". So this
-# test cannot be fully developed as yet.
+# test cannot be fully developed yet.
 
 Run(<< 'EOF');
 vector v = (1,2,3);

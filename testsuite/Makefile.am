@@ -18,7 +18,18 @@ TESTS=\
 	vector.pl \
 	functions.pl \
 	R3functions.pl \
+	box.pl \
+	sphere.pl \
+	cylinder.pl \
+	translate.pl \
+	object.pl \
+	union.pl \
+	unions.pl \
+	intersection.pl \
+	intersections.pl \
+	difference.pl \
+	differences.pl \
 	mesh.pl \
 	q1function.pl
 
-CLEANFILES=test.ff
+CLEANFILES=test.ff *.pov

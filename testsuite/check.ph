@@ -7,6 +7,16 @@ $errors = 0;
 # ff3d execution trace
 $output = '';
 
+# Creates a file with the given filename and contents
+
+sub WriteFile{
+    my($name,$contents) = @_;
+
+    open FILE,"> $name";
+    print FILE $contents;
+    close FILE;
+}
+
 # Runs ff3d on the program given as parameter
 
 sub Run{
@@ -23,11 +33,12 @@ sub Run{
 }
 
 # Checks that one expected result (expressed as a regexp) is present
-# in $output.
+# in $output. Regexp matches use the /m modifier so that ^ and $
+# identify to he extremities of one line.
 
-sub Check{
+sub LineCheck{
     my ($expect) = @_;
-    if($output !~ /$expect/){
+    if($output !~ /$expect/m){
 	print "*** Error: \"$expect\" not found\n";
 	$errors += 1;
     }
@@ -83,6 +94,37 @@ sub Report{
 	print $output;
 	print "*** $errors error(s)\n";
 	die;
+    }
+}
+
+# Builds the given povray scene, read it in ff3d and checks wether the
+# given signature is ok.
+
+sub SceneCheck{
+    my ($povray,$signature)  =@_;
+    WriteFile('test.pov',$povray);
+
+    # Builds a ff3d script that loads the scene in and checks its
+    # indicator function on points spread evenly on a unit cube (from
+    # (-1,-1,-1) to (1,1,1)).
+
+    my $script = "scene S = pov(\"test.pov\");\n";
+    for(my $x = -1;$x <= 1;$x++){
+	for(my $y = -1;$y <= 1;$y++){
+	    for(my $z = -1;$z <= 1;$z++){
+		$script .= "cout << $x << \",\" << $y << \",\" << $z;\n"
+		    ."cout << \":\" << one(<1,0,0>)($x,$y,$z) << \"\\n\";\n\n";
+	    }
+	}
+    }
+
+    Run($script);
+
+    # Tests all lines in the signature separately, just to make error
+    # reports more precise.
+    my @sig = split /\n/,$signature;
+    foreach my $line (@sig){
+	LineCheck('^'.$line.'$');
     }
 }
 

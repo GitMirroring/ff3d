@@ -12,7 +12,7 @@ cout << "e = " << e << "\n";
 cout << "e - exp(a) = " << e - exp(a) << "\n";
 EOF
 
-Check('a = 1');
+LineCheck('a = 1');
 NumCheck('e = ',2.71828);
 NumCheck('e - exp\(a\) = ',0,1e-4);
 

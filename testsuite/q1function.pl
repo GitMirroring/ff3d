@@ -7,6 +7,6 @@ require 'check.ph';
 Run(<< 'EOF');
 EOF
 
-# Not implemented yet!
+### Not implemented yet!
 
 Report();
