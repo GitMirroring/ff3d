@@ -17,6 +17,7 @@ config.log
 config.status
 config.sub
 configure
+doxygen.warnings
 ff3d
 ff3d.log
 ff3d.lsm
