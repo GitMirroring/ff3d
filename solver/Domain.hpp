@@ -66,6 +66,16 @@ private:
   }
 
 public:
+  /** 
+   * Returns true if the considered domain is \f$\setR^3\f$
+   * 
+   * @return true if \f$\Omega=\setR^3\f$
+   */
+  const bool& isR3() const
+  {
+    return __isR3;
+  }
+
   size_t reference(const TinyVector<3, real_t>& ref) const
   {
     std::map<TinyVector<3, real_t>, size_t>::const_iterator i

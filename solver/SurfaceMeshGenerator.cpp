@@ -2914,22 +2914,23 @@ generatesAllSufaceMeshes(const Problem& problem,
     }
   }
 
-  const Scene& scene =omega.scene();
+  if (not(omega.isR3())) {
+    const Scene& scene =omega.scene();
 
-  SurfaceMeshOfTriangles omegaMesh;
+    SurfaceMeshOfTriangles omegaMesh;
 
-  this->generateSurfacicMesh(omega,
-			     omegaMesh,
-			     dynamic_cast<Structured3DMesh&>(M));
+    this->generateSurfacicMesh(omega,
+			       omegaMesh,
+			       dynamic_cast<Structured3DMesh&>(M));
 
-  MeshExtractor<SurfaceMeshOfTriangles> extractor(omegaMesh);
+    MeshExtractor<SurfaceMeshOfTriangles> extractor(omegaMesh);
 
-  for(POVRayReferences::iterator povRef = povRefList.begin();
-      povRef!= povRefList.end(); ++povRef) {
-    const size_t meshReference = omega.reference(povRef->first);
-    vrRefMesh[povRef->first] = extractor(meshReference);
+    for(POVRayReferences::iterator povRef = povRefList.begin();
+	povRef!= povRefList.end(); ++povRef) {
+      const size_t meshReference = omega.reference(povRef->first);
+      vrRefMesh[povRef->first] = extractor(meshReference);
+    }
   }
-
   // Now we must create the association between bc and surfMeshes
 
   // This map contains the association between bc and the surface meshes it
@@ -2951,7 +2952,7 @@ generatesAllSufaceMeshes(const Problem& problem,
 	  Structured3DMesh& SMesh = dynamic_cast<Structured3DMesh&>(M);
 	  if(bs.structMesh(k)) {
 	    bcMeshAssociation.addPDEBoundaryConditionAndMesh(i,&BC,&SMesh.surfaceMeshOfQuadrangles(k));
-	  }
+	    }
 	}
 	break;
       }

@@ -151,10 +151,15 @@ void MeshExpressionSurface::execute()
   SurfaceMeshOfTriangles& surfaceMesh
     = dynamic_cast<SurfaceMeshOfTriangles&>(*__mesh);
 
-  Domain& Omega = (*(*__domain).domain());
+  Domain& omega = (*(*__domain).domain());
+
+  if(omega.isR3()) {
+    fferr(0) << "You are trying to mesh a domain which is equal to R3!\n";
+    std::exit(1);
+  }
 
   SurfaceMeshGenerator S;
-  S.generateSurfacicMesh(Omega,
+  S.generateSurfacicMesh(omega,
 			 surfaceMesh,
 			 SMesh);
 }
