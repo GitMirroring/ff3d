@@ -8,7 +8,7 @@ InfiniteCylinder(const Cylinder& c)
     __unaryVector(c.__unaryVector),
     __radius2(c.__radius2)
 {
-  ;
+  this->setTransformationsList(c.transformationsList());
 }
 
 InfiniteCylinder::
