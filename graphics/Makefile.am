@@ -6,13 +6,15 @@ noinst_LIBRARIES = libffgraphics.a
 if BUILT_GUI
 AM_CXXFLAGS=@QT_CXXFLAGS@ @VTK_CXXFLAGS@
 
-GUISOURCES=\
+GUISOURCES= \
+	EditorWindow.cpp \
+	GUI.cpp\
 	QGLvtkWindow.cpp \
-	moc_QGLvtkWindow.cpp \
-	moc_ContourWidget.cpp \
 	QRealSpinBox.cpp \
-	moc_QRealSpinBox.cpp \
-	GUI.cpp
+	moc_ContourWidget.cpp \
+	moc_EditorWindow.cpp \
+	moc_QGLvtkWindow.cpp \
+	moc_QRealSpinBox.cpp
 
 moc_%.cpp: %.hpp
 	$(MOC) $< -o $@
