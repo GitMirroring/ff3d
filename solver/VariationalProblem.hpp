@@ -221,14 +221,16 @@ public:
   {
     VariationalProblem* newVariationalProblem = new VariationalProblem(*this);
 
+    newVariationalProblem->__bilinearOperatorList.clear();
     for (BilinearOperatorListType::const_iterator i = __bilinearOperatorList.begin(); 
 	 i != __bilinearOperatorList.end(); ++i) {
-      newVariationalProblem->__bilinearOperatorList.push_back((*(*i))* u);
+      newVariationalProblem->__bilinearOperatorList.push_back((**i) * u);
     }
 
+    newVariationalProblem->__linearOperatorList.clear();
     for (LinearOperatorListType::const_iterator i = __linearOperatorList.begin(); 
 	 i != __linearOperatorList.end(); ++i) {
-      newVariationalProblem->__linearOperatorList.push_back((*(*i))* u);
+      newVariationalProblem->__linearOperatorList.push_back((**i) * u);
     }
 
     return newVariationalProblem;
