@@ -72,7 +72,7 @@ public:
    * Destructor
    * 
    */
-  ~MeshGenerator()
+  virtual ~MeshGenerator()
   {
     ;
   }
