@@ -21,9 +21,11 @@
 #ifndef _TIMER_HPP_
 #define _TIMER_HPP_
 
+#ifndef __MINGW32__
 #include <sys/time.h>  // std::time()
 #include <unistd.h>    // std::sysconf()
 #include <sys/times.h> // std::times()
+#endif // __MINGW32__
 
 #include <iostream>
 
@@ -44,6 +46,7 @@
 class Timer
 {
 private:
+#ifndef __MINGW32__
   real_t __startTimeCPU;
   real_t __stopTimeCPU;
 
@@ -61,45 +64,56 @@ private:
     times(&tp);
     return static_cast<real_t>(tp.tms_utime)/_CLK_TCK;
   }
+#endif // __MINGW32__
 
 public:
   void start()
   {
+#ifndef __MINGW32__
     assert(!__started);
     __started=true;
     __stopped=false;
     __startTime = std::time(NULL);
     __startTimeCPU = __cpuTime();
+#endif // __MINGW32__
   }
 
   void stop()
   {
+#ifndef __MINGW32__
     assert(__started);
     __started=false;
     __stopped=true;
 
     __stopTime = std::time(NULL);
     __stopTimeCPU = __cpuTime();
+#endif // __MINGW32__
   }
 
   friend std::ostream& operator << (std::ostream& os, const Timer& T)
   {
+#ifndef __MINGW32__
     if (!T.__stopped) {
       os << "Timer not stopped\n";
       return os;
     }
     os << "Time: " << std::difftime(T.__stopTime, T.__startTime) << 's'
        << "\tCPU Time: " << T.__stopTimeCPU - T.__startTimeCPU << 's';
+#else // __MINGW32__
+    os << "Time: not implemented under windows\n";
+#endif // __MINGW32__
     return os;
   }
 
   Timer()
+#ifndef __MINGW32__
     : __startTimeCPU(0),
       __stopTimeCPU(0),
       __startTime(0),
       __stopTime(0),
       __started(false),
       __stopped(false)
+#endif // __MINGW32__
   {
     ;
   }

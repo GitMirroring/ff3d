@@ -94,7 +94,11 @@ public:
       break;
     }
     case (FileDescriptor::Dos): {
+#ifndef __MINGW32__
       CR = "\r\n";
+#else // __MINGW32__
+      CR = "\n";
+#endif // __MINGW32__
       break;
     }
     case (FileDescriptor::Mac): {
