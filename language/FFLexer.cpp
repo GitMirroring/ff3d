@@ -93,6 +93,7 @@ FFLexer::FFLexer(std::istream& In,
   __keyWordList["tetrahedrize"] = TETRAHEDRIZE;
   __keyWordList["transform"] = TRANSFORM;
   __keyWordList["simplify"] = SIMPLIFY;
+  __keyWordList["extract"] = EXTRACT;
 
  // Those two keywords are equivalent!
   __keyWordList["vector"] = VECTOR;
@@ -290,7 +291,8 @@ int FFLexer::isVariable(const std::string& word)
       }
       case (MeshExpression::transform):
       case (MeshExpression::read):
-      case (MeshExpression::simplify): {
+      case (MeshExpression::simplify):
+      case (MeshExpression::extract): {
 	return MESHID;
       }
       case (MeshExpression::tetrahedrize): {

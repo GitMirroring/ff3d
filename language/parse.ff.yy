@@ -286,7 +286,7 @@
 %type <expression> ofluxexp
 %type <ostreamExpressionList> ofluxexplist
 
-%token TRANSFORM SIMPLIFY
+%token TRANSFORM SIMPLIFY EXTRACT
 
 %token XX "x"
 %token YY "y"
@@ -733,6 +733,10 @@ meshexp:
 | TETRAHEDRIZE '(' meshexp ')'
 {
   $$ = new MeshExpressionTetrahedrize($3);
+}
+| EXTRACT '(' meshexp ')'
+{
+  $$ = new MeshExpressionExtract($3);
 }
 | TRANSFORM '(' meshexp ',' fieldexp ')'
 {

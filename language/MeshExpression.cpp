@@ -38,6 +38,8 @@
 #include <MeshTetrahedrizor.hpp>
 #include <MeshSimplifier.hpp>
 #include <MeshReader.hpp>
+#include <MeshExtractor.hpp>
+
 #include <SurfaceMeshGenerator.hpp>
 
 ReferenceCounting<Mesh> MeshExpression::mesh() const
@@ -146,67 +148,15 @@ void MeshExpressionSurface::execute()
 
   Structured3DMesh& SMesh
     = dynamic_cast<Structured3DMesh&>(*(*__smesh).mesh());
-  SurfaceMeshOfTriangles& surfMesh
+  SurfaceMeshOfTriangles& surfaceMesh
     = dynamic_cast<SurfaceMeshOfTriangles&>(*__mesh);
 
   Domain& Omega = (*(*__domain).domain());
 
-  TinyVector<3> povObject;
-  for (size_t i=0; i<3; ++i)
-    povObject[i] = (*__povObject).value(i);
-
-  Scene* pS;
-
-#warning Clean-up
-  switch ((*__domain).domainType()) {
-  case DomainExpression::variable: {
-    DomainExpressionVariable& d = static_cast<DomainExpressionVariable&>(*__domain);
-    if ((*d.domainExpression()).domainType() != DomainExpression::set) {
-      fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-      std::exit(1);
-    }
-    DomainExpressionSet& ds= dynamic_cast<DomainExpressionSet&>(*d.domainExpression());
-    pS = (*ds.scene()).scene();
-    break;
-  }
-  case DomainExpression::set: {
-    pS = (*static_cast<DomainExpressionSet&>(*__domain).scene()).scene();
-    break;
-  }
-  default: {
-    fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-    std::exit(1);
-  }
-  }
-
-  Scene& S = *pS;
-
-  fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-  std::exit(1);
-//   Union U;
-
-//   for (size_t i=0; i<S.nbObjects(); ++i) {
-//     const Object& O = S.object(i);
-//     if (O.reference() == povObject) {
-//       U.AddObject(O);
-//       ref[i] = true;
-//     }
-//   }
-//   if (U.NbObjects() > 0) {
-//       SMesh.createReferences(Omega);
-//       SMesh.createReferences(Omega,povObject);
-
-//       SurfaceMeshGenerator S;
-//       S.generateSurfacicMesh(U,
-// 			     Omega
-// 			     surfMesh,
-// 			     SMesh,
-// 			     ref);
-//   } else {
-//     fferr(2) << "\nObject reference " << povObject
-// 	     << " not found\n";
-//     std::exit(1);
-//   }
+  SurfaceMeshGenerator S;
+  S.generateSurfacicMesh(Omega,
+			 surfaceMesh,
+			 SMesh);
 }
 
 MeshExpressionSurface::
@@ -346,6 +296,70 @@ MeshExpressionSimplify(const MeshExpressionSimplify& e)
 
 MeshExpressionSimplify::
 ~MeshExpressionSimplify()
+{
+  ;
+}
+
+
+std::ostream&
+MeshExpressionExtract::
+put(std::ostream& os) const
+{
+  os << "extract("
+     << (*__originalMesh) << ')';
+  return os;
+}
+
+void
+MeshExpressionExtract::
+execute()
+{
+  (*__originalMesh).execute();
+
+  switch ((*(*__originalMesh).mesh()).type()) {
+  case Mesh::cartesianHexahedraMesh: {
+    break;
+  }
+  case Mesh::hexahedraMesh: {
+    break;
+  }
+  case Mesh::tetrahedraMesh: {
+    break;
+  }
+  case Mesh::surfaceMeshTriangles: {
+    MeshExtractor<SurfaceMeshOfTriangles>
+      extractor(dynamic_cast<const SurfaceMeshOfTriangles&>(*(*__originalMesh).mesh()));
+    __mesh = extractor(1);
+    break;
+  }
+  case Mesh::surfaceMeshQuadrangles: {
+    break;
+  }
+  default: {
+    fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
+    std::exit(1);
+  }
+  }
+}
+
+MeshExpressionExtract::
+MeshExpressionExtract(ReferenceCounting<MeshExpression> me)
+  : MeshExpression(0, MeshExpression::extract),
+    __originalMesh(me)
+{
+  ;
+}
+
+MeshExpressionExtract::
+MeshExpressionExtract(const MeshExpressionExtract& e)
+  : MeshExpression(e),
+    __originalMesh(e.__originalMesh)
+{
+  ;
+}
+
+MeshExpressionExtract::
+~MeshExpressionExtract()
 {
   ;
 }

@@ -17,8 +17,8 @@
 
 //  $Id$
 
-#ifndef _MESH_EXPRESSION_HPP_
-#define _MESH_EXPRESSION_HPP_
+#ifndef MESH_EXPRESSION_HPP
+#define MESH_EXPRESSION_HPP
 
 #include <Expression.hpp>
 #include <Vector3Expression.hpp>
@@ -47,6 +47,7 @@ public:
   enum MeshType {
     read,
     simplify,
+    extract,
     tetrahedrize,
     structured,
     surface,
@@ -196,6 +197,24 @@ public:
   MeshExpressionSimplify(const MeshExpressionSimplify& e);
 
   ~MeshExpressionSimplify();
+};
+
+class MeshExpressionExtract
+  : public MeshExpression
+{
+private:
+  ReferenceCounting<MeshExpression> __originalMesh;
+
+  std::ostream& put(std::ostream& os) const;
+
+public:
+  void execute();
+
+  MeshExpressionExtract(ReferenceCounting<MeshExpression>);
+
+  MeshExpressionExtract(const MeshExpressionExtract& e);
+
+  ~MeshExpressionExtract();
 };
 
 
