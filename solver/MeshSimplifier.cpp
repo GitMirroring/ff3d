@@ -27,13 +27,43 @@
 template <typename MeshType>
 void MeshSimplifier::__proceed(const MeshType& m)
 {
-  Connectivity<typename MeshType::ElementsGeometry>
-    connectivity(m.numberOfCells());
+  typedef typename MeshType::ElementsGeometry ElementType;
+
+  Connectivity<ElementType> connectivity(m.numberOfCells());
+
+  Vector<size_t> references(m.numberOfCells());
+  references = 0;
+
+  std::set<size_t> toRemove;	 /**< This element is to remove */
 
   ConnectivityBuilder<MeshType> connectivityBuilder(m, connectivity);
+  for (size_t i=0; i<m.numberOfCells(); ++i) {
+    for (size_t j=0; j<ElementType::NumberOfNeighbours; ++j) {
+      if (m.cell(i).volume() < 0.2* (*connectivity(i)[j]).volume()) {
+	references[i] = 1;
+	toRemove.insert(i);
+      }
+    }
+  }
 
-  fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-  std::exit(1);
+  ReferenceCounting<VerticesSet> vertices
+    = new VerticesSet(m.numberOfVertices());
+  for (size_t i=0; i<m.numberOfVertices(); ++i) {
+    (*vertices)[i] = m.vertex(i);
+  }
+
+  ReferenceCounting<Vector<ElementType> > cells
+    = new Vector<ElementType>(m.numberOfCells());
+
+  for (size_t i=0; i<m.numberOfCells(); ++i) {
+    const ElementType& C = m.cell(i);
+    (*cells)(i) = Triangle((*vertices)[m.vertexNumber(C(0))],
+			   (*vertices)[m.vertexNumber(C(1))],
+			   (*vertices)[m.vertexNumber(C(2))],
+			   references[i]);
+  }
+
+  __mesh = new MeshType(vertices, cells);
 }
 
 MeshSimplifier::MeshSimplifier(ReferenceCounting<Mesh> originalMesh)
