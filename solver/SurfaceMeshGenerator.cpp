@@ -303,7 +303,8 @@ private:
 							const Triangle*& currentTriangle,
 							const Cell* cell);
 
-  void __putEdgeRef(const Triangle*& currentTriangle,
+  void __putEdgeRef(const Triangle*& Tmesh,
+		    const Triangle*& T,
 		    const size_t numobject,
 		    const ObjectToTreat& O1,
 		    const ObjectToTreat& O2);
@@ -1331,6 +1332,7 @@ __createCase1(int ncase,
 	ffout(4)<<V0<<"\n";
 	ffout(4)<<V1<<"\n";
 	ffout(4)<<V2<<"\n";
+	ffout(4)<<edgesCut<<"\n";
       }
     } else {
       if(edgesCut[1]==1) {
@@ -1338,10 +1340,14 @@ __createCase1(int ncase,
 	ffout(4)<<V0<<"\n";
 	ffout(4)<<V1<<"\n";
 	ffout(4)<<V2<<"\n";
-	ffout(4)<<ncase<<"\n";
-	ffout(4)<<__determinateNumber(vertexNum[1],pointsIntersection)<<"\n";
+	ffout(4)<<edgesCut<<"\n";
       } else {
-	ffout(4) <<"pbs 111\n";
+	 // if(edgesCut==0) {
+	   //  __addTriangle(Triangle(V0,V1,V2,K.reference()),cell,triangleListIntersectionNew);
+	  //} else {
+	      ffout(4) <<"pbs 111\n";
+	      ffout(4)<<edgesCut<<"\n";
+	  //}
       }
     }
     break;
@@ -1459,6 +1465,7 @@ __createCase2(int ncase,
 	ffout(4)<<V0<<"\n";
 	ffout(4)<<V1<<"\n";
 	ffout(4)<<V2<<"\n";
+	ffout(4)<<edgesCut2<<"\n";
       }
     }
     break;
@@ -1764,33 +1771,62 @@ __putRefByFront(const size_t numobject,
     objectNumber=1;
   size_t nbcell=surfmesh.numberOfCells();
   //initialize the front
+  ffout(4)<<"taille de totreatHexahedra = "<<toTreatHexahedra.size()<<"\n";
   size_t i=0;
   while(i<nbcell) {
     const Triangle* T=&(surfmesh.cell(i));
     const Cell* cell=&((*T).mother());
     if(toTreatHexahedra.find(cell)!=toTreatHexahedra.end()
-       and (*edgesRefVertex[numobject])[&(*T)(0)]+
-       (*edgesRefVertex[numobject])[&(*T)(1)]+
-       (*edgesRefVertex[numobject])[&(*T)(2)]!=0) {
+       /*and ((*edgesRefVertex[numobject])[&(*T)(0)]!=0
+      or (*edgesRefVertex[numobject])[&(*T)(1)]!=0
+      or (*edgesRefVertex[numobject])[&(*T)(2)]!=0)*/) {
       front.push_front(T);
       const Triangle*& TT=(*listOfTriangleMeshFront.find(T)).second;
       // on traite le triangle du front
-      __putEdgeRef(TT,numobject,O1,O2);
+      __putEdgeRef(T,TT,numobject,O1,O2);
     }
     ++i;
   }
   
   size_t iter=0;
   ffout(0)<<"taille initial du front ="<<front.size()<<"\n";
+  //if(front.size()==0)
+      ffout(0)<<"ref de surfmesh = "<<surfmesh.cell(0).reference()<<"\n";
   //put reference by front
+  size_t erase=0;
   while(front.size()!=0 and iter<nbcell) {
     std::list<const Triangle*>::iterator er=front.begin() ;
     for(std::list<const Triangle*>::iterator jt0=front.begin() ;
 	jt0!=front.end() ; ++jt0) {
-      if(jt0!=front.begin())
+      if(jt0!=front.begin() and erase==1)
 	er=front.erase(er);
       er=jt0;
+      erase=0;
       const Triangle* T=*jt0;
+      const Triangle*& TTo=(*listOfTriangleMeshFront.find(T)).second;
+      const Vertex& Vo0 = (*TTo)(0);
+      const Vertex& Vo1 = (*TTo)(1);
+      const Vertex& Vo2 = (*TTo)(2);
+      TriangleCut Kneigho(Vo0,Vo1,Vo2,numobject,objectNumber);
+      const Cell* cello=&((*TTo).mother());
+      Kneigho.edgecut =__determinateEdgeCut(numobject,O1,O2,TTo,cello);
+      TinyVector<2,int> edgeo0=Kneigho.edgecut[0];
+      TinyVector<2,int> edgeo1=Kneigho.edgecut[1];
+      TinyVector<2,int> edgeo2=Kneigho.edgecut[2];
+      //__putEdgeRef(T,TTo,numobject,O1,O2);
+      size_t& refo0=(*edgesRefVertex[numobject])[&(*T)(0)];
+      size_t& refo1=(*edgesRefVertex[numobject])[&(*T)(1)];
+      size_t& refo2=(*edgesRefVertex[numobject])[&(*T)(2)];
+           
+      if((refo0+refo1+refo2!=0 and refo0+refo1+refo2!=6 and edgeo0+edgeo1+edgeo2==0)
+	 /*or (edgeo0[0]==1 and refo0+refo1!=2 and refo0+refo1+refo2!=0)
+	 or (edgeo1[0]==1 and refo0+refo2!=2 and refo0+refo1+refo2!=0)
+	 or (edgeo2[0]==1 and refo2+refo1!=2 and refo0+refo1+refo2!=0)*/) {
+	  ffout(4)<<"chouette on garde\n";
+	  erase=0;
+      } else {
+	  erase=1;
+      }
       TinyVector<3,const Triangle*> V=connect(surfmesh.cellNumber(*T));
       
       for(size_t j=0 ; j<3 ; ++j) {
@@ -1798,9 +1834,9 @@ __putRefByFront(const size_t numobject,
 	if(V[j]!=0){
 	  const Triangle* triangle=V[j];
 	  const Triangle*& TT=(*listOfTriangleMeshFront.find(triangle)).second;
-	  const Vertex& V0 = (*T)(0);
-	  const Vertex& V1 = (*T)(1);
-	  const Vertex& V2 = (*T)(2);
+	  const Vertex& V0 = (*TT)(0);
+	  const Vertex& V1 = (*TT)(1);
+	  const Vertex& V2 = (*TT)(2);
 	  TriangleCut Kneigh(V0,V1,V2,numobject,objectNumber);
 	  const Cell* cell=&((*TT).mother());
 	  Kneigh.edgecut =__determinateEdgeCut(numobject,O1,O2,TT,cell);
@@ -1808,26 +1844,42 @@ __putRefByFront(const size_t numobject,
 	  size_t& ref1=(*edgesRefVertex[numobject])[&(*triangle)(1)];
 	  size_t& ref2=(*edgesRefVertex[numobject])[&(*triangle)(2)];
 	  
-	  if(!(ref0==2 and ref1==2 and ref2==2)) {
+	  if(ref0+ref1+ref2!=6) {
 	    //ffout(0)<<"le voisin n'est pas de ref 2\n";
 	    //ffout(0)<<"avt "<<ref0<<" "<<ref1<<" "<<ref2<<"\n";
+	    size_t test=0;
 	    TinyVector<2,int> edge0=Kneigh.edgecut[0];
 	    TinyVector<2,int> edge1=Kneigh.edgecut[1];
 	    TinyVector<2,int> edge2=Kneigh.edgecut[2];
-	    if(ref0+ref1==2 and edge0[0]==0) {
+	    if(edge0+edge1+edge2==0 and ref0+ref1+ref2!=0 and ref0+ref1+ref2!=6) {
+		ref0=2;
+		ref1=2;
+		ref2=2;
+		test=1;
+	    } else {
+	    if(ref0+ref1==2 and edge0==0) {
+	      test=1;
 	      ref0=2;
 	      ref1=2;
+	    } else if(edge0[0]==1 and ref0+ref1!=2 and ref0+ref1+ref2!=0){
+		//test=1;
 	    }
-	    if(ref0+ref2==2 and edge1[0]==0) {
+	    if(ref0+ref2==2 and edge1==0) {
+	      test=1;
 	      ref0=2;
 	      ref2=2;
+	    } else if(edge1[0]==1 and ref0+ref2!=2 and ref0+ref1+ref2!=0){
+		//test=1;
 	    }
-	    if(ref2+ref1==2 and edge2[0]==0) {
+	    if(ref2+ref1==2 and edge2==0) {
+	      test=1;
 	      ref2=2;
 	      ref1=2;
+	    } else if(edge2[0]==1 and ref2+ref1!=2 and ref0+ref1+ref2!=0){
+		//test=1;
 	    }
-	    if(ref0+ref1+ref2==6 or edge0[0]+edge1[0]+edge2[0]==1) {
-	      //ffout(0)<<"on rajoute le triangle au front\n";
+	    }
+	    if(test==1/*ref0+ref1+ref2==6 */or edge0[0]+edge1[0]+edge2[0]==1) {
 	      front.push_front(triangle);
 	    }
 	    //ffout(0)<<ref0<<" "<<ref1<<" "<<ref2<<"\n";
@@ -1835,7 +1887,8 @@ __putRefByFront(const size_t numobject,
 	}
       }
     }
-    er=front.erase(er);
+    if(erase==1 and front.size()==1)
+	er=front.erase(er);
     ++iter;
     ffout(0)<<"taille du front = "<<front.size()<<" "<<iter<<" "<<nbcell<<"\n";
   }
@@ -1843,7 +1896,8 @@ __putRefByFront(const size_t numobject,
 }
 
 void SurfaceMeshGenerator::Internals::
-__putEdgeRef(const Triangle*& T,
+__putEdgeRef(const Triangle*& Tmesh,
+	     const Triangle*& T,
 	     const size_t numobject,
 	     const ObjectToTreat& O1,
 	     const ObjectToTreat& O2 )
@@ -1854,22 +1908,22 @@ __putEdgeRef(const Triangle*& T,
     TinyVector<3,TinyVector<2,int> > edgecut;
     const Cell* cell=&((*T).mother());
     edgecut =__determinateEdgeCut(numobject,O1,O2,T,cell);
-    size_t& ref0=(*edgesRefVertex[numobject])[&(*T)(0)];
-    size_t& ref1=(*edgesRefVertex[numobject])[&(*T)(1)];
-    size_t& ref2=(*edgesRefVertex[numobject])[&(*T)(2)];
+    size_t& ref0=(*edgesRefVertex[numobject])[&(*Tmesh)(0)];
+    size_t& ref1=(*edgesRefVertex[numobject])[&(*Tmesh)(1)];
+    size_t& ref2=(*edgesRefVertex[numobject])[&(*Tmesh)(2)];
     if(!(ref0==2 and ref1==2 and ref2==2)) {
 	TinyVector<2,int> edge0=edgecut[0];
 	TinyVector<2,int> edge1=edgecut[1];
 	TinyVector<2,int> edge2=edgecut[2];
-	if(ref0+ref1==2 and edge0[0]==0) {
+	if(ref0+ref1==2 and edge0==0) {
 	    ref0=2;
 	    ref1=2;
 	}
-	if(ref0+ref2==2 and edge1[0]==0) {
+	if(ref0+ref2==2 and edge1==0) {
 	    ref0=2;
 	    ref2=2;
 	}
-	if(ref2+ref1==2 and edge2[0]==0) {
+	if(ref2+ref1==2 and edge2==0) {
 	    ref2=2;
 	    ref1=2;
 	}
@@ -2290,7 +2344,6 @@ __createTrianglesIntersection(const size_t numobject,
 		       toTreatHexahedra.begin(), toTreatHexahedra.end(),
 		       inserter(hexaListIn, hexaListIn.begin()));
   
-  
   for (std::set<const Cell*>::iterator icell = hexaListIn.begin(); icell != hexaListIn.end(); ++icell) {
     Cell& C = const_cast<Cell&>(*(*icell));
     for (size_t i=0; i<C.numberOfVertices(); ++i) {
@@ -2316,19 +2369,15 @@ __createTrianglesIntersection(const size_t numobject,
 	Triangle& T = (*(*jt0));
 	for (size_t n=0; n<3; ++n) {
 	  (*edgesRefVertex[numobject])[&T(n)]=ref;
+	    //put ref 2 for points of surfmesh
+	    const Vertex* P0=(*listOfVertexMesh.find(&T(n))).second;
+	    (*edgesRefVertex[numobject])[P0]=ref;
 	}
 
 	if((*edgesRefVertex[numobject])[&T(0)]==2
 	   and (*edgesRefVertex[numobject])[&T(1)]==2
 	   and (*edgesRefVertex[numobject])[&T(2)]==2) {
 	  __addTriangle(T, &T.mother(),triangleListIntersectionNew);
-	    //put ref 2 for points of surfmesh
-	    const Vertex* P0=(*listOfVertexMesh.find(&T(0))).second;
-	    const Vertex* P1=(*listOfVertexMesh.find(&T(1))).second;
-	    const Vertex* P2=(*listOfVertexMesh.find(&T(2))).second;
-	    (*edgesRefVertex[numobject])[P0]=2;
-	    (*edgesRefVertex[numobject])[P1]=2;
-	    (*edgesRefVertex[numobject])[P2]=2;
 	}
       }
     }
@@ -2372,7 +2421,12 @@ __createTrianglesIntersection(const size_t numobject,
 	    K.isInTriangle[k]=0;
 	}
 	}
-	
+	if((*edgesRefVertex[numobject])[&K(0)]+ (*edgesRefVertex[numobject])[&K(1)]+ (*edgesRefVertex[numobject])[&K(2)]!=0 and
+    (*edgesRefVertex[numobject])[&K(0)]+ (*edgesRefVertex[numobject])[&K(1)]+ (*edgesRefVertex[numobject])[&K(2)]!=6
+    and  K.edgecut[0]+ K.edgecut[1]+ K.edgecut[2]==0) {
+
+	    ffout(4)<<"cas pbssssss\n";
+	}
 	
 ///////////////////////creation des triangles//////////////////////////////
 	size_t numberVertexInDomain=K.isInTriangle[0]+K.isInTriangle[1]+K.isInTriangle[2];
@@ -2479,6 +2533,9 @@ __createTrianglesIntersection(const size_t numobject,
 	  break;  
 	} 
 	case 1: {
+	    if(K.edgecut[0]+K.edgecut[1]+K.edgecut[2]==0) {
+		ffout(4)<<"pbbbbbbbbbbbbbbb\n";
+	    }
 	  if(K.edgecut[0][0]+K.edgecut[1][0]+K.edgecut[2][0]==3) {
 	    if(K.pointsIntersection[0][0]!=K.pointsIntersection[1][0]
 	       and K.pointsIntersection[1][0]!=K.pointsIntersection[2][0]
