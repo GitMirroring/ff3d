@@ -45,6 +45,8 @@
 #include <HexahedronByEdges.hpp>
 #include <TetrahedronByEdges.hpp>
 
+#include <WorkingMesh.hpp>
+
 #include <TinyMatrix.hpp>
 
 #include <triangulation.hpp>
@@ -418,10 +420,7 @@ private:
 
   ReferenceCounting<Vector<Triangle> >
   __marchingTetrahedra(const Structured3DMesh& SMesh,
-		       ObjectToTreat& O,
-		       // 		       const Shape& S,
-		       // 		       const size_t& ref,
-		       size_t nobject);
+		       ObjectToTreat& O);
     
   /// @todo FUNCTION TO REMOVE
   static void __getIntersectionReferences(const Intersection& I,
@@ -441,7 +440,29 @@ class SurfaceMeshGenerator::Internals::ObjectToTreat
 private:
   ReferenceCounting<Shape> __shape;
 
+  WorkingMesh __workingMesh;
+
 public :
+  /** 
+   * The working mesh
+   * 
+   * @return __workingMesh
+   */
+  WorkingMesh& mesh()
+  {
+    return __workingMesh;
+  }
+
+  /** 
+   * Read only access to the working mesh
+   * 
+   * @return __workingMesh
+   */
+  const WorkingMesh& mesh() const
+  {
+    return __workingMesh;
+  }
+
   void setShape(const ReferenceCounting<Shape> s)
   {
     __shape = s;
@@ -467,32 +488,22 @@ public :
   ReferenceCounting<Vector<Triangle> > trianglelist;
   ReferenceCounting<Vector<Vertex*> > verticeslist;
   ReferenceCounting< MapCellTriangle > hexalist;
-  
-  const ObjectToTreat& operator=(const ObjectToTreat& O)
-  {
-    __shape = O.__shape;
-    trianglelist = O.trianglelist;
-    verticeslist = O.verticeslist;
-    hexalist = O.hexalist;
 
-    return *this;
-  }
-
+private:  
+  // Copying objects is forbidden
+  const ObjectToTreat& operator=(const ObjectToTreat& O); 
+  ObjectToTreat(const ObjectToTreat& O);
+public:
   //constructor
   ObjectToTreat()
   {
     ;
   }
 
-  ObjectToTreat(const ObjectToTreat& O)
-    : __shape(O.__shape),
-      trianglelist(O.trianglelist),
-      verticeslist(O.verticeslist),
-      hexalist(O.hexalist)
-  {
-    ;
-  }
-
+  /** 
+   * Destructor
+   *
+   */
   ~ObjectToTreat()
   {
     ;
@@ -3405,7 +3416,7 @@ __generateMesh(const Domain& omega,
   default: {
     ReferenceCounting<ObjectToTreat> o = new ObjectToTreat();
     (*o).setShape(object.shape());
-    __marchingTetrahedra(SMesh, *o, 0);
+    __marchingTetrahedra(SMesh, *o);
 
     objectStack.push(o);
     ffout(4) << "Marching cube sur " << objectStack.top() << '\n';
@@ -3425,8 +3436,7 @@ __generateMesh(const Domain& omega,
 ReferenceCounting<Vector<Triangle> >
 SurfaceMeshGenerator::Internals::
 __marchingTetrahedra(const Structured3DMesh& mesh,
-		     ObjectToTreat& O,
-		     size_t nobject)
+		     ObjectToTreat& O)
 {
   ffout(3) << "Marching cube ..." << std::flush;
   EdgePairList triangleListes;
