@@ -535,10 +535,9 @@ iftok: IFDEF '(' NAME ')'  {
 		   if ($<trans.ref>5[3] == 0) { // means the object is not transparent
 		     BoolOp = BoolOpStack.top(); // revert to previous context
 		     BoolOpStack.pop();
-		     Union* u = new Union(OpStack.top()[0]); // There will be at least
-		                                            // One object in Union
-		     for (size_t i=1; i<OpStack.top().size(); i++)
-		       (*u).AddObject(OpStack.top()[i]);
+		     Union* u = new Union();
+		     for (size_t i=0; i<OpStack.top().size(); i++)
+		       (*u).push_back(new Object(OpStack.top()[i]));
 		     OpStack.pop();
 
 		     parsetrans& transformations = $5;
@@ -569,10 +568,10 @@ iftok: IFDEF '(' NAME ')'  {
 		   if ($<trans.ref>5[3] == 0) { // means the object is not transparent
 		     BoolOp = BoolOpStack.top(); // revert to previous context
 		     BoolOpStack.pop();
-		     Intersection* I = new Intersection(OpStack.top()[0]); // There will be at least
-		                                                       // One object in Union
-		     for (size_t i=1; i<OpStack.top().size(); i++)
-		       (*I).AddObject(OpStack.top()[i]);
+		     Intersection* I = new Intersection();
+
+		     for (size_t i=0; i<OpStack.top().size(); i++)
+		       (*I).push_back(new Object(OpStack.top()[i]));
 		     OpStack.pop();
 
 		     parsetrans& transformations = $5;
@@ -641,9 +640,9 @@ iftok: IFDEF '(' NAME ')'  {
 
 		     BoolOp = BoolOpStack.top(); // revert to previous context
 		     BoolOpStack.pop();
-		     Union* u = new Union(OpStack.top()[0]); 
-		     for (size_t i=1; i<OpStack.top().size(); i++)
-		       (*u).AddObject(OpStack.top()[i]);
+		     Union* u = new Union(); 
+		     for (size_t i=0; i<OpStack.top().size(); i++)
+		       (*u).push_back(new Object(OpStack.top()[i]));
 		     OpStack.pop();
 
 		     parsetrans& transformations = $5;
