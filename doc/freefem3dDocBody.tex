@@ -1,7 +1,7 @@
 \chapter{\Red{Generalities}}
 
-\texttt{FreeFEM3D} (aka {\ff}) stands for ``\emph{FREE Finite
-  Element Method in 3~Dimensions''}.
+{\ff} (aka \texttt{ff3d}) stands for ``\emph{FREE Finite Element
+  Method in 3~Dimensions''}.
 
 This software will assist you in solving problems which are modeled by
 partial differential equations.  As the name indicates it is free,
@@ -35,13 +35,14 @@ this {\ff} relies on another program to define the geometry: \pov.
 {\pov} is an image synthesis software which is also free and also runs on a
 number of operating systems. You will need to learn to use {\pov} to use {\ff}.
 
-Finally 3d graphics to display the solution of PDEs is also a formidable
-problem and so {\ff} produces output files which can be visualized with {\medit}
-(a simple package written by Pascal Frey) and {\dx} (data explorer), IBM's
-display software.  While {\medit} runs in Windows, Mac OS and Unix (so long as
-\texttt{openGL} is installed), {\dx} is really a unix package and so to run it
-in windows one needs to install an X11 package (such as Xfree86) and
-\texttt{cygwin}.
+Finally 3D graphics to display the solution of PDEs is also a
+formidable problem and so {\ff} produces output files which can be
+visualized with {\medit} (a simple package written by Pascal
+\textsc{Frey}) and {\dx} (data explorer), IBM's display software.
+While {\medit} runs in Windows, Mac OS and Unix (so long as
+\texttt{OpenGL} is installed), {\dx} is really a unix package and so
+to run it in windows one needs to install an X11 package (such as
+Xfree86) and \texttt{cygwin}.
 
 \section{\Blue{Configurations}}
 
@@ -85,9 +86,10 @@ those features being hosted by the Savannah project.
 
 Being a member of the \texttt{FreeFEM} softwares family {\ff} was
 developed at \emph{Laboratoire Jacques-Louis Lions} of the University
-of Paris~VI. {\ff} is hosted by the common
-\URL{http://www.freefem.org}. The link that can be used to access
-directly to the project page is \URL{http://www.freefem.org/ff3d}.
+of Paris~VI. \texttt{FreeFEM3D} is hosted at the \texttt{FreeFEM} head
+quarter: \URL{http://www.freefem.org}. The link that can be used to
+access directly to the project page is
+\URL{http://www.freefem.org/ff3d}.
 
 Since {\ff} is a \emph{free} software it is developed transparently:
 every one can access its source code using \texttt{cvs}. We have
@@ -137,13 +139,16 @@ are optionally:
 \begin{itemize}
 \item the \texttt{POV-Ray} package (\URL{http://www.povray.org}) which
   will help you in preparing your geometry,
-\item \texttt{OpenDX} that is a very powerful and opensource
-  visualization package. Its main drawback may be its complexity ---
-  to fix ideas, it uses the same pipeline approach as AVS (see
+\item {\dx} that is a very powerful and opensource visualization
+  package. Its main drawback may be its complexity --- to fix ideas,
+  it uses the same pipeline approach as AVS (check full information at
   \URL{http://www.opendx.org}).
 \item An alternative visualization software is \texttt{medit}. It is
   free to download and to use. It was written by P.~\textsc{Frey} and
-  can be get at \textbf{REFERENCE HERE}
+  can be get at:
+  \begin{quotation}
+    \URL{http://www-rocq1.inria.fr/gamma/medit/medit.html}.
+\end{quotation}
 \end{itemize}
 
 \subsection{Getting the sources}
@@ -165,7 +170,7 @@ The first way consists in getting an archive file from the web site at
 Both \texttt{zip}-like and \texttt{tar.gz}-like archives are provided.
 Their contents are strictly the same!
 
-After you unpacked the downloaded archive, a new directory called {\ff3d},
+After you unpacked the downloaded archive, a new directory called {\ff},
 containing the sources will be created.
 
 \subsubsection{Using the \texttt{cvs} repository}
@@ -201,7 +206,7 @@ documentation may be a useful help: check its web site at
 \URL{http://www.cvshome.org} to get more information.
 
 Let us now recall the basic \texttt{cvs} commands that will allow you
-to maintain your own \texttt{cvs} tree synchronized.
+to maintain your own \texttt{cvs}-tree synchronized.
 
 Checking-out the code is required only once. You will have to do it
 to get your first copy of the sources. Executing
@@ -220,7 +225,8 @@ See \URL{http://savannah.nongnu.org/cvs/?group=ff3d} for more details.
 \subsection{Building the code}
 \label{sec:building-code}
 
-
+{\ff} needs several tools to be built. Some of them are optional,
+others are just essential.
 
 \subsection{Getting pre-complied binaries}
 \label{sec:getting-binaries}
@@ -331,15 +337,14 @@ Lets go through the example:
 %
 Those four lines define \texttt{n}, \texttt{a} and \texttt{b} as $\setR^3$
 elements and the \emph{double precision number} \texttt{pi} as $\pi$.
-These will be used later to define a box from the two points a and b meshed
-by an $(n_x,n_y,n_z)$ uniform finite difference grid.
-\CodeFichierLignes{example1.txt}{5}{6}
-The \emph{scene} \texttt{Sc} is defined using the {\pov} description contained
-in the file \texttt{example1.pov}. No path being given here, the file must 
-be in the
-default directory, the same as
-  \texttt{example1.txt}. Note also that {\cpp}-like commentaries can be used.
-\CodeFichierLignes{example1.txt}{7}{8}
+These will be used later to define a box from the two points a and b
+meshed by an $(n_x,n_y,n_z)$ uniform finite difference grid.
+\CodeFichierLignes{example1.txt}{5}{6} The \emph{scene} \texttt{Sc} is
+defined using the {\pov} description contained in the file
+\texttt{ex\-am\-ple1.pov}. Since no path was given here, the file must
+be in the current directory, the same that contains
+\texttt{example1.txt}. Note also that {\cpp}-like commentaries can be
+used. \CodeFichierLignes{example1.txt}{7}{8}
 
 Here we construct the structured mesh \texttt{M} using $20\times20\times20$
 vertices in each direction (this is given by the value of \texttt{n}).
@@ -435,7 +440,7 @@ Then,
 \CodeFichierLignes{example1.txt}{22}{23}
 
 defines the \emph{Dirichlet} boundary conditions associated to the
-unknown $u$~: $u=u_{\mathrm{exact}}\mbox{ on }\partial\mathcal{O}$, where
+unknown $u$~: $u=u_{\mathrm{exact}}$ on $\partial\mathcal{O}$, where
 $\partial\mathcal{O}$ is the boundary of objects which \emph{rgb color} is
 \texttt{<1,0,0>} (red).
 
@@ -1240,7 +1245,8 @@ gives informations to the solver ass to which
 
 \begin{remark}
   The \texttt{unknown}s computed by the \texttt{solver} can be used
-  later as any \texttt{femfunction}s (whatever they were before).
+  later as if they were decalred as \texttt{femfunction}s of the
+  solving mesh (whatever they were before).
 \end{remark}
 
 \begin{remark}

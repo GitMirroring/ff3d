@@ -3,7 +3,7 @@ vertex a = (-1,-1,-1);
 vertex b = ( 1, 1, 1);
 double pi = 4*atan(1);
  
-scene Sc = pov("example1.pov"); // the pov-ray file for the geometry
+scene Sc = pov("example1.pov"); // POV-Ray geometry file
 
 mesh M = structured(n,a,b);
 
