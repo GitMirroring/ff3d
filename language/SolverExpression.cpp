@@ -39,6 +39,8 @@
 #include <Structured3DMesh.hpp>
 #include <Information.hpp>
 
+#include <DegreeOfFreedomSetBuilder.hpp>
+
 #include <ParameterCenter.hpp>
 
 SolverExpression::SolverExpression(const SolverExpression& e)
@@ -138,8 +140,13 @@ void SolverExpressionSolveFDM::execute()
   ffout(2) << "\tunknowns: " << (*__unknownList) << '\n';
   ffout(2) << "\tProblem: " << (*__problemExpression) << '\n';
 
-  DegreeOfFreedomSet degreeOfFreedomSet((*__unknownList).size(),
-					(*(*__mesh).mesh()).numberOfVertices());
+  DegreeOfFreedomSetBuilder dofBuilder((*__unknownList).size(),
+				       *(*__mesh).mesh(),
+				       *(*__domain).domain());
+
+  const DegreeOfFreedomSet& degreeOfFreedomSet
+    = dofBuilder.degreeOfFreedomSet();
+
   PDESolution u(degreeOfFreedomSet);
 
   typedef std::vector<ReferenceCounting<FEMUserFunction> > UnknownList;
@@ -275,8 +282,12 @@ void SolverExpressionSolveFEM::execute()
   ffout(2) << "\tunknowns: " << (*__unknownList) << '\n';
   ffout(2) << "\tProblem: " << (*__problemExpression) << '\n';
 
-  DegreeOfFreedomSet degreeOfFreedomSet((*__unknownList).size(),
-					(*(*__mesh).mesh()).numberOfVertices());
+  DegreeOfFreedomSetBuilder dofBuilder((*__unknownList).size(),
+				       (*(*__mesh).mesh()));
+
+  const DegreeOfFreedomSet& degreeOfFreedomSet
+    = dofBuilder.degreeOfFreedomSet();
+
   PDESolution u(degreeOfFreedomSet);
 
   typedef std::vector<ReferenceCounting<FEMUserFunction> > UnknownList;
