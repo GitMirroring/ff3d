@@ -23,6 +23,7 @@
 #include <MeshOfTetrahedra.hpp>
 #include <MeshOfHexahedra.hpp>
 
+template <>
 void ConnectivityBuilder<MeshOfHexahedra>::__setFaces()
 {
   __face[0][0] = 4;
@@ -56,6 +57,7 @@ void ConnectivityBuilder<MeshOfHexahedra>::__setFaces()
   __face[5][3] = 4;
 }
 
+template <>
 void ConnectivityBuilder<MeshOfHexahedra>::__setEdges()
 {
   __edge[ 0][0] = 0;
@@ -95,6 +97,7 @@ void ConnectivityBuilder<MeshOfHexahedra>::__setEdges()
   __edge[11][1] = 7;
 }
 
+template <>
 void ConnectivityBuilder<Structured3DMesh>::__setFaces()
 {
   __face[0][0] = 4;
@@ -128,6 +131,7 @@ void ConnectivityBuilder<Structured3DMesh>::__setFaces()
   __face[5][3] = 4;
 }
 
+template <>
 void ConnectivityBuilder<Structured3DMesh>::__setEdges()
 {
   __edge[ 0][0] = 0;
@@ -167,6 +171,7 @@ void ConnectivityBuilder<Structured3DMesh>::__setEdges()
   __edge[11][1] = 7;
 }
 
+template <>
 void ConnectivityBuilder<MeshOfTetrahedra>::__setFaces()
 {
   __face[0][0] = 1;
@@ -186,6 +191,7 @@ void ConnectivityBuilder<MeshOfTetrahedra>::__setFaces()
   __face[3][2] = 0;
 }
 
+template <>
 void ConnectivityBuilder<MeshOfTetrahedra>::__setEdges()
 {
   __edge[0][0] = 0;
@@ -207,7 +213,7 @@ void ConnectivityBuilder<MeshOfTetrahedra>::__setEdges()
   __edge[5][1] = 3;
 }
 
-
+template <>
 void ConnectivityBuilder<SurfaceMeshOfTriangles>::__setFaces()
 {
   __face[0][0] = 1;
@@ -220,6 +226,7 @@ void ConnectivityBuilder<SurfaceMeshOfTriangles>::__setFaces()
   __face[2][1] = 1;
 }
 
+template <>
 void ConnectivityBuilder<SurfaceMeshOfTriangles>::__setEdges()
 {
   __edge[0][0] = 0;
