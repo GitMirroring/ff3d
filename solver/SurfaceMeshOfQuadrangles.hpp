@@ -29,7 +29,7 @@ class SurfaceMeshOfQuadrangles
   : public SurfaceMesh
 {
 public:
-  typedef Quadrangle ElementGeometry;
+  typedef Quadrangle CellType;
 
   typedef struct {} BorderMeshType; /**< BorderMeshType is not defined  */
 
