@@ -42,13 +42,13 @@ public:
   }
 
   /** 
-   * Constructor
+   * Constructor of the \f$ \int \alpha u v \$ term
    * 
-   * @param unknownNumber 
-   * @param testFunctionNumber 
-   * @param alpha 
+   * @param unknownNumber the number of the unknown
+   * @param testFunctionNumber the number of the test function
+   * @param alpha \f$ \alpha \$
+   * @param border the border where to compute the integral
    * 
-   * @return 
    */
   VariationalBorderOperatorAlphaUV(const size_t unknownNumber,
 				   const size_t testFunctionNumber,

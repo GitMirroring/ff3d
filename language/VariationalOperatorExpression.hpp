@@ -45,11 +45,11 @@ class VariationalBilinearOperatorExpression
 {
 public:
   enum OperatorType {
-    mugradUgradV,		/**< \int grad(u)*grad(v) */
-    alphaDxUDxV,		/**< second order operator */
-    nuDxUV,			/**< first order operator */
-    nuUdxV,			/**< transposed first order operator */
-    alphaUV,			/**< order zero operator */
+    mugradUgradV,		/**< \f$ \int \mu \nabla u \nabla v \f$ */
+    alphaDxUDxV,		/**< \f$ \int \nabla u A \nabla v \f$ */
+    nuDxUV,			/**< \f$ \int \nu \partial_{x_i} u v \f$ */
+    nuUdxV,			/**< \f$ \int \nu u \partial_{x_i} v \f$ */
+    alphaUV,			/**< \f$ \int \alpha u v \f$ */
   };
 
 private:
@@ -141,6 +141,7 @@ public:
    * Constructor
    * 
    * @param type type of operator 
+   * @param border the border where to compute this term
    * @param u unknown function
    * @param t test function
    */
@@ -185,8 +186,8 @@ class VariationalLinearOperatorExpression
 public:
   enum OperatorType {
     FV,				/**< \f$\int fv\f$ */
-    FdxGV,			/**< \f$ \int f\partial_i gv \f$ */
-    FgradGgradV			/**< \f$\int g\nabla f\nabla v\f$ */
+    FdxGV,			/**< \f$ \int f\partial_{x_i} g v \f$ */
+    FgradGgradV			/**< \f$\int f\nabla g\cdot\nabla v\f$ */
   };
 
 private:
@@ -262,11 +263,10 @@ public:
    * Constructor
    * 
    * @param type type of operator 
-   * @param u unknown function
    * @param t test function
+   * @param border the border where the variational linear operator is defined
    */
-  VariationalLinearOperatorExpression(VariationalLinearOperatorExpression::OperatorType
-				      type,
+  VariationalLinearOperatorExpression(VariationalLinearOperatorExpression::OperatorType type,
 				      ReferenceCounting<BoundaryExpression> border,
 				      ReferenceCounting<TestFunctionVariable> t)
     : Expression(Expression::variationalBilinearOperator),
@@ -350,6 +350,7 @@ public:
    * @param mu \f$\mu\f$, the viscosity
    * @param u  unknown function
    * @param t  test function
+   * @param border the border where to compute the integral
    * 
    */
   VariationalMuGradUGradVExpression(ReferenceCounting<FunctionExpression> mu,
@@ -397,17 +398,17 @@ public:
  * @author Stephane Del Pino
  * @date   Tue May 28 15:43:26 2002
  * 
- * @brief  \f$\alpha \partial_j u\partial_i v\f$ operator
+ * @brief  \f$\alpha \partial{x_j} u\partial_{x_i} v\f$ operator
  * 
- * \f$\alpha \partial_j u\partial_i v\f$
+ * \f$\alpha \partial_{x_j} u\partial{x_i} v\f$
  */
 class VariationalAlphaDxUDxVExpression
   : public VariationalBilinearOperatorExpression
 {
 private:
   ReferenceCounting<FunctionExpression> __alpha; /**< \f$\alpha\f$*/
-  size_t __i;			/**< the \f$ i\f$ in \f$\partial_i\f$ */
-  size_t __j;			/**< the \f$ j\f$ in \f$\partial_j\f$  */
+  size_t __i;			/**< the \f$ i\f$ in \f$\partial_{x_i}\f$ */
+  size_t __j;			/**< the \f$ j\f$ in \f$\partial_{x_j}\f$  */
 
   /** 
    * put function overloading
@@ -468,23 +469,26 @@ public:
   }
 
   /** 
-   * Constructor
+   * Constructor of the type \f$ \alpha \partial_{x_i} u \partial_{x_j} v\f$
    * 
-   * @param nu \f$\nu\f$
-   * @param u  unknown function
-   * @param t  test function
+   * @param alpha \f$ \alpha \f$
+   * @param i \f$ \partial_{x_i} \f$
+   * @param j \f$ \partial_{x_j} \f$
+   * @param u unknown function
+   * @param v test function
+   * @param border the border where to compute this term if required.
    * 
    */
   VariationalAlphaDxUDxVExpression(ReferenceCounting<FunctionExpression> alpha,
 				   const size_t i,
 				   const size_t j,
 				   ReferenceCounting<FunctionVariable> u,
-				   ReferenceCounting<TestFunctionVariable> t,
+				   ReferenceCounting<TestFunctionVariable> v,
 				   ReferenceCounting<BoundaryExpression> border = 0)
     : VariationalBilinearOperatorExpression(VariationalBilinearOperatorExpression::
 					    alphaDxUDxV,
 					    border,
-					    u, t),
+					    u, v),
       __alpha(alpha),
       __i(i),
       __j(j)
@@ -526,16 +530,16 @@ public:
  * @author Stephane Del Pino
  * @date   Tue May 28 15:43:26 2002
  * 
- * @brief  \f$\nu u\partial_i v\f$ operator
+ * @brief  \f$\nu u\partial_{x_i} v\f$ operator
  * 
- * \f$\nu u\partial_i v\f$
+ * \f$\nu u\partial_{x_i} v\f$
  */
 class VariationalNuUdxVExpression
   : public VariationalBilinearOperatorExpression
 {
 private:
   ReferenceCounting<FunctionExpression> __nu; /**< \f$\nu\f$*/
-  size_t __number;		/**< the \f$ i\f$ in \f$\partial_i\f$ */
+  size_t __number;		/**< the \f$ i\f$ in \f$\partial_{x_i}\f$ */
 
   /** 
    * put function overloading
@@ -590,6 +594,7 @@ public:
    * @param nu \f$\nu\f$
    * @param u  unknown function
    * @param t  test function
+   * @param border the border where to compute the integral
    * 
    */
   VariationalNuUdxVExpression(ReferenceCounting<FunctionExpression> nu,
@@ -638,16 +643,16 @@ public:
  * @author Stephane Del Pino
  * @date   Tue May 28 15:43:26 2002
  * 
- * @brief  \f$\nu u\partial_i v\f$ operator
+ * @brief  \f$\nu u\partial_{x_i} v\f$ operator
  * 
- * \f$\nu u\partial_i v\f$
+ * \f$\nu u\partial_{x_i} v\f$
  */
 class VariationalNuDxUVExpression
   : public VariationalBilinearOperatorExpression
 {
 private:
   ReferenceCounting<FunctionExpression> __nu; /**< \f$\nu\f$*/
-  size_t __number;		/**< the \f$ i\f$ in \f$\partial_i\f$ */
+  size_t __number;		/**< the \f$ i\f$ in \f$\partial_{x_i}\f$ */
 
   /** 
    * put function overloading
@@ -702,6 +707,7 @@ public:
    * @param nu \f$\nu\f$
    * @param u  unknown function
    * @param t  test function
+   * @param border the border where to compute the integral
    * 
    */
   VariationalNuDxUVExpression(ReferenceCounting<FunctionExpression> nu,
@@ -796,17 +802,18 @@ public:
    * Constructor
    * 
    * @param alpha \f$\alpha\f$, the mass coeffiecient
-   * @param u  unknown function
-   * @param t  test function
-   * 
+   * @param u unknown function
+   * @param v test function
+   * @param border the border where to compute the integral if required.
+   *
    */
   VariationalAlphaUVExpression(ReferenceCounting<FunctionExpression> alpha,
 			       ReferenceCounting<FunctionVariable> u,
-			       ReferenceCounting<TestFunctionVariable> t,
+			       ReferenceCounting<TestFunctionVariable> v,
 			       ReferenceCounting<BoundaryExpression> border = 0)
     : VariationalBilinearOperatorExpression(VariationalBilinearOperatorExpression::alphaUV,
 					    border,
-					    u, t),
+					    u, v),
       __alpha(alpha)
   {
     ;
@@ -882,7 +889,7 @@ public:
   /** 
    * put function overloading
    * 
-   * @param os 
+   * @param os the input (modified) stream
    * 
    * @return os
    */
@@ -989,7 +996,7 @@ public:
   /** 
    * put function overloading
    * 
-   * @param os 
+   * @param os the input (modified) stream
    * 
    * @return os
    */
@@ -1051,7 +1058,7 @@ public:
  * @author Stephane Del Pino
  * @date   Sun Jun 23 19:51:48 2002
  * 
- * @brief  \f$ b(v) = \int f\partial_i g v \f$
+ * @brief  \f$ b(v) = \int f\partial_{x_i} g v \f$
  * 
  */
 
@@ -1061,7 +1068,7 @@ class VariationalFdxGVExpression
 private:
   ReferenceCounting<FunctionExpression> __f; /**< \f$ f\f$*/
   ReferenceCounting<FunctionExpression> __g; /**< \f$ g\f$*/
-  const size_t __number;	/**< \f$ i \f$ in \f$\partial_i\f$ */
+  const size_t __number;	/**< \f$ i \f$ in \f$\partial_{x_i}\f$ */
 public:
   /** 
    * Access to __number
@@ -1108,7 +1115,7 @@ public:
   /** 
    * put function overloading
    * 
-   * @param os 
+   * @param os the input (modified) stream
    * 
    * @return os
    */

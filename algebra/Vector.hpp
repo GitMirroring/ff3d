@@ -47,7 +47,7 @@ class Vector
   : public BaseVector
 {
 public:
-  //! \typedef T ValueType Used to be able to access to T using \a typename.
+  //! T ValueType Used to be able to access to T using \a typename.
   typedef T ValueType;
 protected:
   //! The number of elements of the vector.
@@ -319,7 +319,7 @@ class Vector<T*>
   : public BaseVector
 {
 public:
-  //! \typedef T ValueType Used to be able to access to T using \a typename.
+  //! T ValueType Used to be able to access to T using \a typename.
   typedef T* ValueType;
 protected:
   //! The number of elements of the vector.

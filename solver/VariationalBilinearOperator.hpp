@@ -77,6 +77,7 @@ public:
   /** 
    * Constructor
    * 
+   * @param t the type of the variational bilinear border operator
    * @param unknownNumber the unknown number
    * @param testFunctionNumber the test function number
    * 

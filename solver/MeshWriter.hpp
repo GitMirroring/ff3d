@@ -52,7 +52,7 @@ private:
   /** 
    * Copy constructor is forbiden
    * 
-   * @param MeshWriter 
+   * @param m the initial MeshWriter
    */
   MeshWriter(const MeshWriter& m)
     : __os(m.__os),

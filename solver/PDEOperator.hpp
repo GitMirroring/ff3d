@@ -26,13 +26,16 @@
 
 #include <string>
 
-/*!
-  \class PDEOperator
-
-  The class \t PDEOperator is the base class for PDE Operators.
-
-  \author Stéphane Del Pino
+/**
+ * @file   PDEOperator.hpp
+ * @author Stéphane Del Pino
+ * @date   Mon Jun  9 23:22:45 2003
+ * 
+ * @brief  base PDE operators class
+ * 
+ * The class PDEOperator is the base class for PDE Operators.
  */
+
 class UserFunction;
 class PDEOperator
 {

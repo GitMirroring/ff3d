@@ -191,8 +191,8 @@ public:
   /** 
    * Constructor
    * 
-   * @param is 
-   * 
+   * @param is the input stream
+   * @param s  the string containing the filename
    */
   MeshReader(std::istream& is,
 	     std::string s = "");

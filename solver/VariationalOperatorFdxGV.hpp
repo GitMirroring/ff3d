@@ -29,7 +29,7 @@ class VariationalOperatorFdxGV
 private:
   ReferenceCounting<UserFunction> __f; /**< the \f$ f\f$ function */
   ReferenceCounting<UserFunction> __g; /**< the \f$ g\f$ function */
-  const size_t __number;	/**< The \f$ i \f$ in \f$\partial_i\f$  */
+  const size_t __i;	/**< The \f$ i \f$ in \f$\partial_{x_i}\f$  */
 public:
   /** 
    * 
@@ -55,26 +55,27 @@ public:
 
   const size_t& number() const
   {
-    return __number;
+    return __i;
   }
 
   /** 
    * Constructor
    * 
-   * @param testFunctionNumber 
-   * @param f 
-   * @param g 
+   * @param testFunctionNumber the test function number
+   * @param f the given \f$ f \f$ function
+   * @param g the given \f$ g \f$ function
+   * @param i the index in \int f \partial_{x_i} g \f$
    * 
    */
   VariationalOperatorFdxGV(const size_t testFunctionNumber,
 			   ReferenceCounting<UserFunction> f,
 			   ReferenceCounting<UserFunction> g,
-			   const size_t number)
+			   const size_t i)
     : VariationalLinearOperator(VariationalLinearOperator::FdxGV,
 				testFunctionNumber),
       __f(f),
       __g(g),
-      __number(number)
+      __i(i)
   {
     ;
   }
@@ -89,7 +90,7 @@ public:
     : VariationalLinearOperator(V),
       __f(V.__f),
       __g(V.__g),
-      __number(V.__number)
+      __i(V.__i)
   {
     ;
   }

@@ -156,15 +156,16 @@ public:
   /** 
    * Constructs a triangle using 3 vertices.
    * 
-   * @param v0 
-   * @param v1 
-   * @param v2 
-   * 
+   * @param v0 first vertex
+   * @param v1 second vertex
+   * @param v2 third vertex
+   * @param reference the reference of the triangle (default is 0)
+   *
    */
   Triangle(const Vertex& v0,
 	   const Vertex& v1,
 	   const Vertex& v2,
-	   const size_t ref=0)
+	   const size_t reference=0)
     : Cell(NumberOfVertices, ref)
   {
     __vertices[0] = (Vertex*)&v0;

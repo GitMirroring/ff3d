@@ -25,7 +25,7 @@
 /*!
   \class MassOperator
 
-  The class \t MassOperator describes partial differencial operators of order
+  The class MassOperator describes partial differencial operators of order
   0: \f$ \alpha\cdot \f$ where \f$ \alpha \f$ where 
   \f$
   \begin{array}{ll}

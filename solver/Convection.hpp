@@ -25,7 +25,7 @@
 #include <Structured3DMesh.hpp>
 
 /*!
-  Implementes \f$ (\frac{\partial}{dt} + u\cdot\nabla)(\cdot) \f$,
+  Implementes \f$ (\frac{\partial}{\partial t} + u\cdot\nabla)(\cdot) \f$,
   where \f$u(x)\in R^3 \f$,
   using the characterics-galerkin method.
 

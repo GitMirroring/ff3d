@@ -27,7 +27,7 @@
  * @author Stephane Del Pino
  * @date   Sun Jun 23 13:48:04 2002
  * 
- * @brief  \f$ a(u,v) = \int\nu u\partial_i v\f$
+ * @brief  \f$ a(u,v) = \int\nu u\partial_{x_i} v\f$
  * 
  * 
  */
@@ -62,7 +62,7 @@ public:
    * @param unknownNumber 
    * @param testFunctionNumber 
    * @param nu \f$\nu\f$
-   * @param number the \f$ i\f$ in \f$\partial_i\f$
+   * @param number the \f$ i\f$ in \f$\partial_{x_i}\f$
    * 
    * @return 
    */

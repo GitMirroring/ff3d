@@ -17,25 +17,26 @@
 
 //  $Id$
 
-
-
-#ifndef _SECOND_ORDER_OP_
-#define _SECOND_ORDER_OP_
+#ifndef SECOND_ORDER_OPERATOR_HPP
+#define SECOND_ORDER_OPERATOR_HPP
 
 #include <TinyMatrix.hpp>
 #include <PDEOperator.hpp>
-/*!
-  \class SecondOrderOperator
 
-  The class \t SecondOrderOperator describes second order partial differencial
-  operators: \f$ \nabla\cdot A \nabla \f$ where \f$ A \f$ is a \f$ 3\times 3
-  \f$ function matrix.
-  
-  \par example:
-  if \f$ A = I \f$, the operator is the Laplacian.
-
-  \author Stéphane Del Pino
+/**
+ * @file   SecondOrderOperator.hpp
+ * @author Stéphane Del Pino
+ * @date   Mon Jun  9 23:27:51 2003
+ * 
+ * @brief  second order partial differencial operators
+ * 
+ * The class SecondOrderOperator describes second order partial
+ * differencial operators: \f$ \nabla\cdot A \nabla \f$ where \f$ A
+ * \f$ is a \f$ 3\times 3 \f$ matrix of functions.
+ *
+ * \par example: if \f$ A = I \f$, the operator is the Laplacian.
  */
+
 class SecondOrderOperator
   : public PDEOperator
 {
@@ -118,5 +119,4 @@ public:
   }
 };
 
-#endif // _SECOND_ORDER_OP_
-
+#endif // SECOND_ORDER_OPERATOR_HPP

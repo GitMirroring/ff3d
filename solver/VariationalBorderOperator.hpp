@@ -67,6 +67,7 @@ public:
    * Copy constructor
    * 
    * @param number number of the test function
+   * @param boundary the boundary where the variational border operator is defined
    */
   VariationalBorderOperator(const size_t number,
 			    ReferenceCounting<Boundary> boundary)

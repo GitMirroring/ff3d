@@ -49,10 +49,11 @@ public:
   }
 
   /** 
-   * Constructor
+   * Constructor of the term \f$ \int f v \f$
    * 
    * @param testFunctionNumber test function number
    * @param f the function \f$ f\f$
+   * @param border the border where to compute the integral
    * 
    */
   VariationalBorderOperatorFV(const size_t testFunctionNumber,

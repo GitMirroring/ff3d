@@ -18,7 +18,7 @@
 //  $Id$
 
 /**
- * @file   TrapFPE.c
+ * @file   trapFPE.c
  * @author Pascal Have
  * @date   Tue Feb 25 20:03:22 2003
  * 

@@ -25,7 +25,7 @@
 /*!
   \class FirstOrderOperator
 
-  The class \t FirstOrderOp describes first order partial differencial
+  The class FirstOrderOp describes first order partial differencial
   operators: \f$ \nu\cdot\nabla \f$ where \f$ \nu \f$ is a dimension 3
   function vector.
   

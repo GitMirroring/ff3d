@@ -58,9 +58,9 @@ public:
   /** 
    * Constructor
    * 
-   * @param t 
-   * @param testFunctionNumber 
-   * 
+   * @param t the type of linear variational operator
+   * @param testFunctionNumber the test function number
+   * @param boundary the boundary where the linear operator is defined
    */
   VariationalLinearBorderOperator(VariationalLinearBorderOperator::Type t,
 				  const size_t testFunctionNumber,

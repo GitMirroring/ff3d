@@ -27,7 +27,7 @@
  * @author Stephane Del Pino
  * @date   Sun Jun 23 18:02:04 2002
  * 
- * @brief  \f$ a(u,v) = \int\alpha\partial_j u \partial_i v \f$
+ * @brief  \f$ a(u,v) = \int\alpha\partial_{x_j} u \partial_{x_i} v \f$
  * 
  * 
  */
@@ -38,8 +38,8 @@ class VariationalAlphaDxUDxVOperator
 private:
   ReferenceCounting<UserFunction> __alpha; /**< \f$\alpha\f$ */
 
-  const size_t __i;		/**< \f$ i \f$ in \f$\partial_i\f$ */
-  const size_t __j;		/**< \f$ j \f$ in \f$\partial_j\f$ */
+  const size_t __i;		/**< \f$ i \f$ in \f$\partial_{x_i}\f$ */
+  const size_t __j;		/**< \f$ j \f$ in \f$\partial_{x_j}\f$ */
 public:
   /** 
    * Access to *__alpha

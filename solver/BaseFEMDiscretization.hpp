@@ -153,7 +153,7 @@ protected:
   /** 
    * Generates an elementary matrix for a given operator in an
    * element. The row and column number can be specified when operator
-   * is not scalar: \f$ \partial x_i(w_l)\partial x_j(w_k)\f$ for instance.
+   * is not scalar: \f$ \partial_{x_i}(w_l)\partial_{x_j}(w_k)\f$ for instance.
    * 
    * @param operatorType type of the operator
    * @param J jacobian of the transformation

@@ -114,7 +114,8 @@ public:
   /** 
    * Constructor
    * 
-   * @param omega the domain
+   * @param t the type of the problem
+   * @param omega a pointer to the domain where the problem is posed
    */
   Problem(Problem::Type t,
 	  ReferenceCounting<Domain> omega)

@@ -151,13 +151,15 @@ public:
   }
 
   /** 
-   * Constructor
+   * Constructor: the quadrangle is defined by 4 vertices
    * 
-   * @param V0 
-   * @param V1 
-   * @param V2 
-   * @param V3 
-   * 
+   * @param V0 first vertex
+   * @param V1 second vertex
+   * @param V2 third vertex
+   * @param V3 fourth vertex
+   * @param a3Dcell a pointer to the 3D cell that contains this quadrangle as a face
+   * @param reference the reference of this quadrangle (default is 0)
+   *
    */
   Quadrangle(const Vertex& V0,
 	     const Vertex& V1,

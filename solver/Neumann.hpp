@@ -32,7 +32,7 @@
   \class Neumann
 
    This class sets Neumann boundary conditions
-   $A \nabla u\cdot n = g $ on $\gamma$.
+   \f$ A \nabla u\cdot n = g \f$ on \f$ \gamma \f$.
 
    where \f$ A \f$ is the matrix associated to the operator
    \f$ \nabla\cdot A\nabla \f$ and \f$ n \f$ the normal to 
