@@ -28,8 +28,6 @@
 
 #include <SurfaceMeshOfTriangles.hpp>
 
-#include <MeshTetrahedrizor.hpp>
-
 #include <Domain.hpp>
 #include <Scene.hpp>
 
@@ -37,6 +35,8 @@
 
 #include <Union.hpp>
 
+#include <MeshTetrahedrizor.hpp>
+#include <MeshSimplifier.hpp>
 #include <MeshReader.hpp>
 #include <SurfaceMeshGenerator.hpp>
 
@@ -323,8 +323,9 @@ void
 MeshExpressionSimplify::
 execute()
 {
-  fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-  std::exit(1);
+  (*__originalMesh).execute();
+  MeshSimplifier M((*__originalMesh).mesh());
+  __mesh = M.mesh();
 }
 
 MeshExpressionSimplify::
