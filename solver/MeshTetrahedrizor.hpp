@@ -23,13 +23,23 @@
 #include <MeshGenerator.hpp>
 #include <Tetrahedron.hpp>
 
+/**
+ * @file   MeshTetrahedrizor.hpp
+ * @author Stephane Del Pino
+ * @date   Sat Sep  4 20:22:47 2004
+ * 
+ * @brief Transforms a given mesh in a tetrahedral mesh
+ * 
+ * 
+ */
+
 class MeshTetrahedrizor
   : public MeshGenerator
 {
 public:
   typedef Vector<const Cell*> CellMapping;
   
-private:
+protected:
   ConstReferenceCounting<Mesh> __input; /**< given mesh */
 
   /** 
@@ -50,12 +60,16 @@ private:
   ReferenceCounting<CellMapping>
   __motherCells();
 
+private:
   /** 
    * Copy constructor is forbiden. There is no use to copy this kind
    * of object
    * 
+   * @param M a given MeshTetrahedrizor
+   * 
    */
   MeshTetrahedrizor(const MeshTetrahedrizor& M);
+
 public:
 
   /** 
@@ -64,7 +78,7 @@ public:
    * @param builtLocalizationTools tells to build or not the localization tools
    * 
    */
-  void run(const bool& builtLocalizationTools = true);
+  virtual void run(const bool& builtLocalizationTools = true);
 
   /** 
    * Computes and returns a cell mapping between the original mesh and
@@ -89,7 +103,7 @@ public:
     ;
   }
 
-  ~MeshTetrahedrizor()
+  virtual ~MeshTetrahedrizor()
   {
     ;
   }

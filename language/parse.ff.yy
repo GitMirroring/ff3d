@@ -771,6 +771,10 @@ meshexp:
 {
   $$ = new MeshExpressionTetrahedrize($3);
 }
+| TETRAHEDRIZE '(' domainexp ',' meshexp ')'
+{
+  $$ = new MeshExpressionTetrahedrizeDomain($5, $3);
+}
 | EXTRACT '(' meshexp ',' realexp ')'
 {
   $$ = new MeshExpressionExtract($3, $5);

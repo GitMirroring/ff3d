@@ -36,6 +36,7 @@
 
 #include <Union.hpp>
 
+#include <MeshDomainTetrahedrizor.hpp>
 #include <MeshTetrahedrizor.hpp>
 #include <MeshSimplifier.hpp>
 #include <MeshReader.hpp>
@@ -396,13 +397,13 @@ MeshExpressionTetrahedrize::execute()
 {
   (*__inputMesh).execute();
   ffout(3) << "Converting to tetrahedra "
-	   << (*__inputMesh);
+	   << (*__inputMesh) << '\n';
   MeshTetrahedrizor mt((*__inputMesh).mesh());
 
   mt.run();
 
   __mesh = mt.mesh();
-  ffout(3) << "\ndone\n";
+  ffout(3) << "Converting to tetrahedra done\n";
 }
 
 MeshExpressionTetrahedrize::
@@ -426,6 +427,53 @@ MeshExpressionTetrahedrize::
 {
   ;
 }
+
+
+
+
+void
+MeshExpressionTetrahedrizeDomain
+::execute()
+{
+  (*__inputMesh).execute();
+  (*__domain).execute();
+  ffout(3) << "Building domain tetrahedral mesh\n";
+  MeshDomainTetrahedrizor mt((*__inputMesh).mesh(),
+			     (*__domain).domain());
+
+  mt.run();
+
+  __mesh = mt.mesh();
+  ffout(3) << "Building domain tetrahedral mesh: done\n";
+}
+
+MeshExpressionTetrahedrizeDomain::
+MeshExpressionTetrahedrizeDomain(ReferenceCounting<MeshExpression> m,
+				 ReferenceCounting<DomainExpression> d)
+  : MeshExpression(0,MeshExpression::tetrahedrizeDomain),
+    __inputMesh(m),
+    __domain(d)
+{
+  ;
+}
+
+MeshExpressionTetrahedrizeDomain::
+MeshExpressionTetrahedrizeDomain(const MeshExpressionTetrahedrizeDomain& m)
+  : MeshExpression(m),
+    __inputMesh(m.__inputMesh),
+    __domain(m.__domain)
+{
+  ;
+}
+
+MeshExpressionTetrahedrizeDomain::
+~MeshExpressionTetrahedrizeDomain()
+{
+  ;
+}
+
+
+
 
 template <typename CellType,
 	  typename MeshType>
