@@ -31,6 +31,9 @@
 #include <qpopupmenu.h>
 #include <qtabwidget.h>
 #include <qfiledialog.h>
+#include <qfile.h>
+#include <qtextstream.h>
+#include <qmainwindow.h>
 
 #include <QGLvtkWindow.hpp>
 
@@ -44,7 +47,9 @@ GUI::GUI(int argc, char* argv[])
 {
 #warning Unplugged GUI
   return;
-  QWidget* mainWidget = new QWidget(0,0);
+
+  QMainWindow* mw = new QMainWindow(0,0);
+  QWidget* mainWidget = new QWidget(mw,0);
 
   QBoxLayout * mainWindow = new QVBoxLayout(mainWidget,5,2,"mainWindow");
   QMenuBar* menuBar = new QMenuBar(mainWidget,"menubar");
@@ -62,7 +67,7 @@ GUI::GUI(int argc, char* argv[])
   mainWindow->addWidget(tabWidget);
 
   QTextEdit* qTextEdit =  new QTextEdit(mainWidget,0);
-  qTextEdit->setFont(QFont("Courier",8));
+  qTextEdit->setFont(QFont("Courier"));
   
   tabWidget->addTab(qTextEdit,"Editor");
 
@@ -101,15 +106,22 @@ GUI::GUI(int argc, char* argv[])
   tabWidget->addTab(box,"Graphics");
 
   mainWidget->setGeometry( 0, 0, 640, 480 );
-  mainWidget->show();
+  mw->setCentralWidget(mainWidget);
+  mw->show();
 
-  QString s = QFileDialog::getOpenFileName(
-                    "",
-                    "FreeFEM3D (*.ff)",
-                    mainWidget,
-                    "open file dialog",
-                    "Choose a file" );
+  QString fileName
+    = QFileDialog::getOpenFileName("",
+				   "FreeFEM3D (*.ff)",
+				   mainWidget,
+				   "open file dialog",
+				   "Choose a file" );
 
-  this->setMainWidget( mainWidget );
+  QFile file( fileName ); // Read the text from a file
+  if ( file.open( IO_ReadWrite ) ) {
+    QTextStream stream( &file );
+    qTextEdit->setText( stream.read() );
+  }
+
+  this->setMainWidget( mw );
   this->exec();
 }
