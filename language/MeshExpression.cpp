@@ -39,8 +39,11 @@
 #include <MeshDomainTetrahedrizor.hpp>
 #include <MeshTetrahedrizor.hpp>
 #include <MeshSimplifier.hpp>
+
 #include <MeshReader.hpp>
 #include <MeshFormatReader.hpp>
+#include <GmshFormatReader.hpp>
+
 #include <MeshExtractor.hpp>
 
 #include <SurfaceMeshGenerator.hpp>
@@ -238,6 +241,9 @@ void MeshExpressionRead::execute()
     switch ((*__fileDescriptor).format()) {
     case FileDescriptor::medit:
       M = new MeshFormatReader(filename);
+      break;
+    case FileDescriptor::gmsh:
+      M = new GmshFormatReader(filename);
       break;
     default:
       throw MeshReader::Error("no support for reading '"+(*__fileDescriptor).toString()+"' format");

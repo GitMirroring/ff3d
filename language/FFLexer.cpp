@@ -152,7 +152,7 @@ void FFLexer::define(Lexer::KeyWordList& kw)
   kw["exec"] = EXEC;
 
   kw["pov"] = POV;
-  kw["msh"]  = FILEFORMAT;
+  kw["gmsh"]   = FILEFORMAT;
   kw["medit"]  = FILEFORMAT;
   kw["opendx"] = FILEFORMAT;
 

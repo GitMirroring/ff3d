@@ -17,8 +17,8 @@
 
 //  $Id$
 
-#ifndef MESHFORMATREADER_HPP
-#define MESHFORMATREADER_HPP
+#ifndef MESH_FORMAT_READER_HPP
+#define MESH_FORMAT_READER_HPP
 
 #include <MeshReader.hpp>
 #include <string>
@@ -204,12 +204,9 @@ private:
   /** 
    * Copy constructor is forbidden
    * 
-   * @param M 
+   * @param M a given MeshFormatReader
    */
-  MeshFormatReader(const MeshFormatReader& M) : MeshReader(M)
-  {
-    ;
-  }
+  MeshFormatReader(const MeshFormatReader& M);
 
   /** 
    * Common interface for writing references
@@ -238,4 +235,4 @@ public:
   }
 };
 
-#endif // MESHFORMATREADER_HPP
+#endif // MESH_FORMAT_READER_HPP

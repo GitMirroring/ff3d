@@ -46,6 +46,7 @@ noinst_HEADERS	= \
 	FiniteElementTraits.hpp \
 	FirstOrderOperator.hpp \
 	Fourrier.hpp \
+	GmshFormatReader.hpp \
 	Hexahedron.hpp \
 	Index.hpp \
 	KrylovSolver.hpp \
@@ -126,46 +127,47 @@ noinst_HEADERS	= \
 noinst_LIBRARIES = libffsolve.a
 
 libffsolve_a_SOURCES = \
-	FatBoundary.cpp \
-	Method.cpp \
-	PDESolution.cpp \
-	PDESolver.cpp \
-	FictitiousDomainMethod.cpp \
-	PenalizedFictitousDomain.cpp \
-	EliminatedFictitiousDomain.cpp \
-	FiniteElementMethod.cpp \
-	Structured3DMesh.cpp \
-	MeshOfHexahedra.cpp \
-	MeshOfTetrahedra.cpp \
-	ConnectivityBuilder.cpp \
-	Cell.cpp \
-	Domain.cpp \
-	Hexahedron.cpp \
-	Vertex.cpp \
-	Convection.cpp \
-	Edge.cpp \
-	QuadratureFormula.cpp \
-	SolverDriver.cpp \
-	Tetrahedron.cpp \
-	Q1FiniteElement.cpp \
-	P1FiniteElement.cpp \
-	ElementaryMatrixSet.cpp \
-	UserFunction.cpp \
-	DiscretizedOperators.cpp \
-	ConformTransformation.cpp \
 	BoundarySurfaceMesh.cpp \
 	BoundaryConditionDiscretizationElimination.cpp \
 	BoundaryConditionDiscretizationPenalty.cpp \
+	Cell.cpp \
+	ConformTransformation.cpp \
+	ConnectivityBuilder.cpp \
+	Convection.cpp \
+	DiscretizedOperators.cpp \
+	Domain.cpp \
+	Edge.cpp \
+	ElementaryMatrixSet.cpp \
+	EliminatedFictitiousDomain.cpp \
+	FatBoundary.cpp \
+	FictitiousDomainMethod.cpp \
+	FiniteElementMethod.cpp \
+	GmshFormatReader.cpp \
+	Hexahedron.cpp \
+	KrylovSolver.cpp \
+	MatrixManagement.cpp \
 	MeshDomainTetrahedrizor.cpp \
-	MeshWriter.cpp \
-	MeshReader.cpp \
 	MeshFormatReader.cpp \
+	MeshOfHexahedra.cpp \
+	MeshOfTetrahedra.cpp \
+	MeshReader.cpp \
 	MeshSimplifier.cpp \
 	MeshTetrahedrizor.cpp \
+	MeshWriter.cpp \
+	Method.cpp \
+	P1FiniteElement.cpp \
+	PDESolution.cpp \
+	PDESolver.cpp \
+	PenalizedFictitousDomain.cpp \
+	Q1FiniteElement.cpp \
+	QuadratureFormula.cpp \
+	SolverDriver.cpp \
+	Structured3DMesh.cpp \
 	SurfaceMeshGenerator.cpp \
-	MatrixManagement.cpp \
-	KrylovSolver.cpp \
-	triangulation.cpp
+	Tetrahedron.cpp \
+	triangulation.cpp \
+	UserFunction.cpp \
+	Vertex.cpp
 
 SUFFIXES = .cpp .hpp .c .h .f .F .o .moc
 

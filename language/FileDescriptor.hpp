@@ -24,7 +24,7 @@ class FileDescriptor
 {
 public:
   enum FormatType {
-    msh,
+    gmsh,
     mesh,
     medit,
     dataExplorer
@@ -39,8 +39,8 @@ public:
 
   static FileDescriptor::FormatType formatType(const char* c)
   {
-    if (std::strcmp(c,"msh") == 0) {
-      return FileDescriptor::msh;
+    if (std::strcmp(c,"gmsh") == 0) {
+      return FileDescriptor::gmsh;
     }
     if (std::strcmp(c,"mesh") == 0) {
       return FileDescriptor::mesh;
@@ -148,8 +148,8 @@ public:
   std::string toString() const 
   {
     switch (__formatType) {
-    case msh:
-      return "msh";
+    case gmsh:
+      return "gmsh";
     case mesh:
       return "mesh";
     case medit:
