@@ -58,6 +58,17 @@ public:
     __reference.resize(i);
   }
 
+  inline const size_t size() const
+  {
+    return __reference.size();
+  }
+
+  void set(const Representation& r)
+  {
+    assert(r.size() == __reference.size());
+    __reference = r;
+  }
+
   const bool isSet() const
   {
     for(Representation::const_iterator i = __reference.begin();
