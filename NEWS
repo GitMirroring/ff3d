@@ -1,4 +1,7 @@
 New in 1.0pre4:
+* --enable-opt became --enable-optimize in configure script
+* Fixed boundary and surface mesh association for variationnal
+  formulae.
 * Plugged P1 FEM functions derivatives evaluation
 
 New in 1.0pre3:
