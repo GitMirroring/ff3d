@@ -23,8 +23,6 @@
 #include <UnknownListExpression.hpp>
 #include <Scene.hpp>
 
-Information* StaticBase<Information>::__pInstance;
-
 ReferenceCounting<MeshExpression> Information::getMesh()
 {
   assert(!__mesh.empty());

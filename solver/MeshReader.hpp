@@ -36,13 +36,14 @@
 #include <Tetrahedron.hpp>
 #include <Triangle.hpp>
 
+#include <set>
+
 /**
  * @file   MeshReader.hpp
  * @author Stéphane Del Pino
  * @date   Sun Dec 15 17:45:02 2002
  * 
- * @brief  Reads mesh from file
- * 
+ * @brief  Reads mesh from file in the 'mesh' format
  * 
  */
 
@@ -50,8 +51,10 @@ class MeshReader
   : public MeshGenerator
 {
 private:
+  struct VertexError {};
+
   std::stringstream __is;	/**< The input stream (without comments) */
-  std::string __string;		/**< The file name if appropriate */
+  std::string __fileName;	/**< The file name if appropriate */
 
   /**
    * List of vertices.
@@ -66,6 +69,12 @@ private:
   ReferenceCounting<Vector<Hexahedron> > __hexahedra;
 
   /**
+   * List of quadrilaterals
+   * 
+   */
+  ReferenceCounting<Vector<Quadrangle> > __quadrilaterals;
+
+  /**
    * List of tetrahedra.
    * 
    */
@@ -78,8 +87,8 @@ private:
   ReferenceCounting<Vector<Triangle> > __triangles;
 
   /**
-   * 
    * List of allowed keyword in mesh file
+   * 
    */
   enum KeywordType {
     EndOfFile,
@@ -92,7 +101,10 @@ private:
     Tetrahedra,
     Hexahedra,
     Normals,
-    Tangents
+    Tangents,
+    Corners,
+    Edges,
+    Ridges
   };
 
   /**
@@ -112,7 +124,6 @@ private:
   /** 
    * Reads the next keyword and returns its token
    * 
-   * 
    * @return KeywordToken
    */
   MeshReader::Keyword __nextKeyword();
@@ -122,23 +133,35 @@ private:
    * 
    * @param is 
    */
-  void __removeComments(std::istream& is);
+  inline void __removeComments(std::istream& is);
 
   /** 
+   * Checks if a number is a valid vertex number
    * 
+   * @param i a vertex number
+   */
+  inline void __checkVertex(const size_t& i);
+
+  /** 
+   * Gets a vertex number
+   * 
+   * @return next integer
+   */
+  inline size_t __getVertexNumber();
+
+  /** 
    * Tries to read next integer (unsigned)
    * 
    * @return next integer
    */
-  size_t __getInteger();
+  inline size_t __getInteger();
 
   /** 
-   * 
    * Tries to read next real
    * 
    * @return next real
    */
-  real_t __getReal();
+  inline real_t __getReal();
 
   /** 
    * get list of vertices
@@ -157,6 +180,12 @@ private:
    * 
    */
   void __readHexahedra();
+
+  /**
+   * Read list of quadrilaterals
+   * 
+   */
+  void __readQuadrilaterals();
 
   /**
    * Read list of tetrahedra
@@ -180,14 +209,20 @@ private:
    * Copy constructor is forbidden
    * 
    * @param M 
-   * 
    */
   MeshReader(const MeshReader& M)
   {
     ;
   }
 
-
+  /** 
+   * Common interface for writing references
+   * 
+   * @param references the set of computed references
+   * @param ojectName the type of refernces
+   */
+  void __writeReferences(const std::set<size_t>& references,
+			 std::string objectName);
 public:
 
   /** 

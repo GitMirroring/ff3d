@@ -28,6 +28,9 @@
 #include <TinyVector.hpp>
 #include <FileDescriptor.hpp>
 
+#include <EmbededFunctions.hpp>
+#include <UserFunction.hpp>
+
 class Scene;
 
 #include <vector>
@@ -42,7 +45,8 @@ public:
     constant,
     fem,
     dx,
-    meshReferences,
+    meshElementsReferences,
+    meshVerticesReferences,
     composed,
     variable,
     binaryOperator,
@@ -624,8 +628,6 @@ public:
   }
 };
 
-
-
 class FunctionExpressionConvection
   : public FunctionExpression
 {
@@ -653,6 +655,15 @@ private:
 
   //! The obtained function
   ReferenceCounting<MeshExpression> __mesh;
+
+  //! The convection operator
+  ReferenceCounting<UserFunction> __convectionOperator;
+
+  //! converted functions
+  ReferenceCounting<UserFunction> __v0UserFunction;
+  ReferenceCounting<UserFunction> __v1UserFunction;
+  ReferenceCounting<UserFunction> __v2UserFunction;
+  ReferenceCounting<UserFunction> __convectedUserFunction;
 
   std::ostream& put(std::ostream& os) const
   {
@@ -752,12 +763,20 @@ public:
   class ReferencesSet
   {
     friend class FunctionExpressionMeshReferences;
-  private:
+
+  public:
     typedef std::vector<std::pair<ReferenceCounting<RealExpression>,
 				  ReferenceCounting<FunctionExpression> > >
     FunctionReferences;
 
+  private:
     FunctionReferences __functionReferences;
+
+  public:
+    FunctionReferences& functionReferences()
+    {
+      return __functionReferences;
+    }
 
     friend std::ostream& operator << (std::ostream& os, const ReferencesSet& r)
     {
@@ -780,7 +799,6 @@ public:
       }
     }
 
-  public:
     void add(ReferenceCounting<RealExpression> ref,
 	     ReferenceCounting<FunctionExpression> function)
     {
@@ -805,11 +823,26 @@ public:
     }
   };
 
-private:
+protected:
   ReferenceCounting<MeshExpression> __mesh;
   ReferenceCounting<ReferencesSet> __referenceSet;
 
   std::map<size_t, ReferenceCounting<FunctionExpression> > __functionReferences;
+
+public:
+  FunctionExpressionMeshReferences(ReferenceCounting<MeshExpression> mesh,
+				   ReferenceCounting<ReferencesSet> ref,
+				   FunctionExpression::FunctionType t);
+
+  FunctionExpressionMeshReferences(const FunctionExpressionMeshReferences& f);
+
+  virtual ~FunctionExpressionMeshReferences();
+};
+
+class FunctionExpressionMeshElementsReferences
+  : public FunctionExpressionMeshReferences
+{
+private:
   std::ostream& put(std::ostream& os) const;
 
   template <typename MeshType>
@@ -828,12 +861,37 @@ public:
 
   void execute();
 
-  FunctionExpressionMeshReferences(ReferenceCounting<MeshExpression> mesh,
-				   ReferenceCounting<ReferencesSet> ref);
+  FunctionExpressionMeshElementsReferences(ReferenceCounting<MeshExpression> mesh,
+					   ReferenceCounting<ReferencesSet> ref);
 
-  FunctionExpressionMeshReferences(const FunctionExpressionMeshReferences& f);
+  FunctionExpressionMeshElementsReferences(const FunctionExpressionMeshElementsReferences& f);
 
-  ~FunctionExpressionMeshReferences();
+  ~FunctionExpressionMeshElementsReferences();
+};
+
+class FunctionExpressionMeshVerticesReferences
+  : public FunctionExpressionMeshReferences
+{
+private:
+  ReferenceCounting<FunctionExpressionFEM> __femFunction;
+
+  std::ostream& put(std::ostream& os) const;
+
+public:
+  ReferenceCounting<FunctionExpression> value();
+
+  real_t value(const real_t& x,
+	       const real_t& y,
+	       const real_t& z) const;
+
+  void execute();
+
+  FunctionExpressionMeshVerticesReferences(ReferenceCounting<MeshExpression> mesh,
+					   ReferenceCounting<ReferencesSet> ref);
+
+  FunctionExpressionMeshVerticesReferences(const FunctionExpressionMeshVerticesReferences& f);
+
+  ~FunctionExpressionMeshVerticesReferences();
 };
 
 class DomainExpression;
@@ -963,7 +1021,9 @@ class FunctionExpressionBooleanCompare
 private:
   std::ostream& put(std::ostream & os) const
   {
-    os << "boolop";
+    os << (*__f);
+    operatorName<B>(os);
+    os << (*__g);
     return os;
   }
 
@@ -1023,7 +1083,9 @@ class FunctionExpressionBooleanBinaryOperator
 private:
   std::ostream& put(std::ostream & os) const
   {
-    os << __FILE__ << ':' << __LINE__ << "NOT IMPLEMENTED\n";
+    os << '(' << (*__r1) << ')';
+    binaryBooleanName<B>(os);
+    os << '('  << (*__r2) << ')';
     return os;
   }
 
@@ -1085,7 +1147,8 @@ private:
 
   std::ostream& put(std::ostream & os) const
   {
-    os << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
+    unaryBooleanName<F>(os);
+    os << '(' << (*__r) << ')';
     return os;
   }
 

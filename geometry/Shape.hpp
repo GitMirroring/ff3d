@@ -54,9 +54,12 @@ public:
     union_,    
     difference,
     intersection,
-    not_
+    not_,
+    infiniteCylinder,
+    infiniteCone
   };
 
+  typedef std::vector<ConstReferenceCounting<Transform> > TransformationsList;
 
 protected:
 
@@ -67,10 +70,10 @@ protected:
       This is a vector of pointers on Transformation. Many transformations
       can be applied on one shape.
    */
-  std::vector<ReferenceCounting<Transform> > __trans;
+  TransformationsList __trans;
 
   //! Returns true if TinyVector<3> v is IN the PRIMITIVE shape.
-  virtual const bool inShape(const TinyVector<3>& v) const = 0;
+  virtual bool inShape(const TinyVector<3, real_t>& v) const = 0;
 
   /*! Return overloaded output.
     \todo remove this method and make operator << virtual.
@@ -78,6 +81,25 @@ protected:
   virtual std::ostream& put(std::ostream& s) const = 0;
 
 public:
+  /** 
+   * read only Access to the transformation lists
+   * 
+   * @return __trans
+   */
+  const TransformationsList& transformationsList() const
+  {
+    return __trans;
+  }
+
+  /** 
+   * sets the transformation list
+   * 
+   */
+  void setTransformationsList(const TransformationsList& l)
+  {
+    __trans = l;
+  }
+
   //! Returns \p true if the point \a p is inside the Shape.
   const inline bool inside(const TinyVector<3>& v) const
   {

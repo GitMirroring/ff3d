@@ -243,8 +243,8 @@ public:
 
     __ref = &referenced;
 #ifndef NDEBUG
-    RCC.log << __ref << ':' << number() << ": create operator=(T&) ConstReferenceCounting on "
-	    << typeid(__ref).name() << '\n';
+    fflog(4) << __ref << ':' << number() << ": create operator=(T&) ConstReferenceCounting on "
+	     << typeid(__ref).name() << '\n';
 #endif // NDEBUG
     RCC.addReference(*this);
 

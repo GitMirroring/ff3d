@@ -33,10 +33,23 @@ class Q1FiniteElement
   : public StaticBase<Q1FiniteElement>,
     public LagrangianFiniteElement<8, 8, Q1FiniteElement>
 {
+private:
+  static TinyVector<3, real_t> __massCenter; /**< mass center of the reference element */
+
 public:
   enum {
-    numberOfDegreesOfFreedom = 8		/**< DOF means Degrees of Freedom */
+    numberOfDegreesOfFreedom = 8 /**< DOF means Degrees of Freedom */
   };
+
+  /** 
+   * returns the mass center of the reference element
+   * 
+   * @return __massCenter
+   */
+  static const TinyVector<3, real_t>& massCenter()
+  {
+    return __massCenter;
+  }
 
   /** 
    * Computes a hat function at a given point

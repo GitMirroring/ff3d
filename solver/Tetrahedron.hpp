@@ -30,10 +30,10 @@
  * 
  * 
  */
-
-
 #include <Cell.hpp>
 #include <Triangle.hpp>
+
+#include <TinyMatrix.hpp>
 
 class Tetrahedron
   : public Cell
@@ -53,6 +53,36 @@ public:
     return Cell::tetrahedron;
   }
 
+  /** 
+   * computes barycentric coordinates in the current tetrahedron
+   * related to a given \a X position.
+   * 
+   * @param X Cartesian coordinates
+   * @param lambda barycentric coordinates
+   *
+   * @todo This could be optimized
+   */
+  inline void getBarycentricCoordinates(const TinyVector<3, real_t>& X,
+					TinyVector<4, real_t>& lambda) const
+  {
+    TinyVector<4, real_t> X2;
+    for (size_t i=0; i<3; ++i) X2[i] = X[i];
+    X2[3] = 1;
+
+    TinyMatrix<4, 4, real_t> M = 0;
+    for (size_t i=0; i<4; ++i) {
+      const Vertex& V = (*this)(i);
+      for (size_t j=0; j<3; ++j) {
+	M(j, i) = V[j];
+      }
+    }
+
+    for (size_t i=0; i<4; ++i) {
+      M(3,i) = 1;
+    }
+
+    lambda = X2/M;
+  }
 
   //! Number of Vertices.
   size_t numberOfVertices() const

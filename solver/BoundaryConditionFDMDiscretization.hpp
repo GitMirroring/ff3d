@@ -49,16 +49,16 @@ private:
 public:
   void associatesMeshesToBoundaryConditions()
   {
-    BoundaryMeshAssociation bma(__problem, __mesh);
+    BoundaryMeshAssociation bma(this->__problem, this->__mesh);
 
     if (bma.hasPOVReferences()) {
-      const Domain& omega = *(__problem).domain();
+      const Domain& omega = *(this->__problem).domain();
       SurfaceMeshOfTriangles omegaMesh;
 
       ffout(3) << "Generating Surface Meshes\n";
       
       SurfaceMeshGenerator S;
-      S.generateSurfacicMesh(omega, __mesh, omegaMesh);
+      S.generateSurfacicMesh(omega, this->__mesh, omegaMesh);
       bma.setPOVMeshes(omega, omegaMesh);
     }
     this->__checkBoundaryMeshAssociation(bma);

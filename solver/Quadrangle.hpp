@@ -165,10 +165,8 @@ public:
 	     const Vertex& V1,
 	     const Vertex& V2,
 	     const Vertex& V3,
-	     const Cell* a3Dcell,
 	     const size_t reference=0)
-    : Cell(NumberOfVertices, reference),
-      __3Dcell(a3Dcell)
+    : Cell(NumberOfVertices, reference)
   {
     __vertices[0] = (Vertex*)&V0;
     __vertices[1] = (Vertex*)&V1;

@@ -20,8 +20,6 @@
 #include <StreamCenter.hpp>
 #include <fstream>
 
-StreamCenter* StaticBase<StreamCenter>::__pInstance;
-
 //! Null stream.
 class StreamCenter__NullStream : public std::streambuf {};
 
@@ -33,8 +31,9 @@ StreamCenter::StreamCenter()
     __err(&std::cerr)
 {
   if (not(*__log)) {
-    fferr(0) << "warning: cannot open 'ff3d.log'\n" ;
+    // fferr() function is not already available, must use std::cerr
+    std::cerr << "warning: cannot open 'ff3d.log'\n";
+    delete __log;
+    __log = &__nullStream;
   }
 }
-
-

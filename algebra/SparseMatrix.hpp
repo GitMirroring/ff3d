@@ -188,6 +188,7 @@ private:
   SparseLine* __line;
 
   const real_t __zero;
+
   /*! Contains the result of Matrix Vector Product, this trick avoids the
     cost of memory management during conjugate gradient and same methods.
   */
@@ -320,6 +321,7 @@ public:
 
   SparseMatrix(const DoubleHashedMatrix& A)
     : BaseMatrix(BaseMatrix::sparseMatrix, A.numberOfLines()),
+      __zero(0),
       __Au(A.numberOfLines())
   {
     __line = new SparseLine[__size];
@@ -334,7 +336,8 @@ public:
   };
 
   SparseMatrix()
-    : BaseMatrix(BaseMatrix::sparseMatrix)
+    : BaseMatrix(BaseMatrix::sparseMatrix),
+      __zero(0)
   {
     ;
   };

@@ -5,11 +5,12 @@ LIBOPTSOURCES=xmalloc.c system.h aclocal.m4 checkopt.c
 LIBOPTSLDADD=-lopts
 
 BUILT_SOURCES=checkopt.c checkopt.h
-CLEANFILES=checkopt.c checkopt.h
+CLEANFILES=checkopt.c checkopt.h ff3d-opts.menu ff3d.info ff3d.1 ff3d-opts.texi
+
 
 checkopt.o: checkopt.c
 checkopt.c checkopt.h: checkopt.def
-	autogen -L/usr/share/autogen checkopt.def
+	autogen -DLEVEL=section -L/usr/share/autogen checkopt.def
 endif
 
 if LIBVTK
@@ -32,7 +33,7 @@ ff3d_LDADD =  \
 	graphics/libffgraphics.a \
 	$(LIBOPTSLDADD) $(LIBVTKLDADD)
 
-EXTRA_DIST=ff3d.lsm.in ff3d.spec.in checkopt.def #ff3d.1 manpage.tpl
+EXTRA_DIST=Makefile.dist ff3d.lsm.in ff3d.spec.in checkopt.def # ff3d.1  manpage.tpl
 
 #  if you write a self-test script named `chk', uncomment the
 #  following and add `chk' to the EXTRA_DIST list
@@ -46,18 +47,20 @@ ff3d.info: checkopt.def
 	-makeinfo --no-split --force  $(srcdir)/ff3d.texinfo
 
 info_TEXINFOS = ff3d.texinfo
-ff3d_TEXINFOS	= ff3d-opts.texi
+#ff3d_TEXINFOS = ff3d-opts.texi
 
 #  install the man page
 man_MANS=ff3d.1
 
 
 SUBDIRS  = \
+	scripts \
 	algebra \
 	geometry \
 	graphics \
 	language \
 	solver \
-	utils
-
+	utils \
+	examples \
+	doc
 

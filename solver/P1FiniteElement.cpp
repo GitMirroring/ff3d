@@ -19,7 +19,7 @@
 
 #include <P1FiniteElement.hpp>
 
-P1FiniteElement* StaticBase<P1FiniteElement>::__pInstance;
+TinyVector<3, real_t> P1FiniteElement::__massCenter(0.25, 0.25, 0.25);
 
 real_t
 P1FiniteElement::W(const size_t& i, const TinyVector<3>& X) const

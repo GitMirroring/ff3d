@@ -55,7 +55,7 @@ public:
   typedef
   typename MeshType::ElementGeometry
   ElementType;			/**< Geometry of the finite
-				   elenment */
+				     element */
 
   typedef
   typename FiniteElementTraits<ElementType>::Type
@@ -90,7 +90,7 @@ protected:
 	if (not(s.isAssociatedTo(__mesh))) {
 	  fferr(0) << __FILE__ << ':' << __LINE__
 		   << ": Oops!\nThe mesh of boundary "
-		   << *(i->first) << " is not related to background mesh\n";
+		   << *(i->first) << " is not related to the volume mesh\n";
 	  std::exit(1);
 	}
       }
@@ -170,7 +170,7 @@ public:
   //! Here comes the template structures
 protected:
   template <typename MatrixType>
-  friend class __SetVariationalBoundaryConditionsAlphaUV
+  class __SetVariationalBoundaryConditionsAlphaUV
   {
   private:
     const UserFunction& __alpha;
@@ -332,7 +332,7 @@ protected:
       ;
     }
 
-    __SetSecondMemberDirichlet(__SetSecondMemberDirichlet& s)
+    __SetSecondMemberDirichlet(const __SetSecondMemberDirichlet& s)
       : __dirichlet(s.__dirichlet),
 	__equationNumber(s.__equationNumber),
 	__bc(s.__bc)
@@ -347,7 +347,7 @@ protected:
   };
 
   template <typename VectorType>
-  friend class __GetDiagonalNaturalBoundaryConditions
+  class __GetDiagonalNaturalBoundaryConditions
   {
   private:
     const UserFunction& __alpha;
@@ -431,7 +431,7 @@ protected:
       ;
     }
 
-    __GetDiagonalNaturalBoundaryConditions(__GetDiagonalNaturalBoundaryConditions& G)
+    __GetDiagonalNaturalBoundaryConditions(const __GetDiagonalNaturalBoundaryConditions& G)
       : __alpha(G.__alpha),
 	__equationNumber(G.__equationNumber),
 	__z(G.__z),
@@ -447,7 +447,7 @@ protected:
   };
 
   template <typename VectorType>
-  friend class __SetVariationalBoundaryConditionsFV
+  class __SetVariationalBoundaryConditionsFV
   {
   private:
     const UserFunction& __g;
@@ -546,7 +546,7 @@ protected:
   };
 
   template <typename VectorType>
-  friend class __VariationalBoundaryConditionsAlphaUVTimesX
+  class __VariationalBoundaryConditionsAlphaUVTimesX
   {
   private:
     const UserFunction& __alpha;
@@ -715,10 +715,10 @@ protected:
 
 	BoundaryConditionCommonFEMDiscretization<MeshType>
 	  ::__meshWrapper(surfMesh,
-			  BoundaryConditionCommonFEMDiscretization<MeshType>
-			  ::__GetDiagonalNaturalBoundaryConditions<VectorType> (V.alpha(),
-										V.testFunctionNumber(), z,
-										__bc));
+			  typename BoundaryConditionCommonFEMDiscretization<MeshType>
+			  ::template __GetDiagonalNaturalBoundaryConditions<VectorType> (V.alpha(),
+											 V.testFunctionNumber(), z,
+											 __bc));
 	break;
       }
       default: {
@@ -762,12 +762,12 @@ protected:
 
 	BoundaryConditionCommonFEMDiscretization<MeshType>
 	  ::__meshWrapper(surfMesh,
-			  BoundaryConditionCommonFEMDiscretization<MeshType>
-			  ::__SetVariationalBoundaryConditionsAlphaUV<MatrixType> (V.alpha(),
-										   V.testFunctionNumber(),
-										   V.unknownNumber(),
-										   A,
-										   __bc));
+			  typename BoundaryConditionCommonFEMDiscretization<MeshType>
+			  ::template __SetVariationalBoundaryConditionsAlphaUV<MatrixType> (V.alpha(),
+											    V.testFunctionNumber(),
+											    V.unknownNumber(),
+											    A,
+											    __bc));
 	break;
       }
       default: {
@@ -822,10 +822,10 @@ protected:
 
 	BoundaryConditionCommonFEMDiscretization<MeshType>
 	  ::__meshWrapper(surfMesh,
-			  BoundaryConditionCommonFEMDiscretization<MeshType>
-			  ::__SetVariationalBoundaryConditionsFV<VectorType> (V.f(),
-									      V.testFunctionNumber(), b,
-									      __bc));
+			  typename BoundaryConditionCommonFEMDiscretization<MeshType>
+			  ::template __SetVariationalBoundaryConditionsFV<VectorType> (V.f(),
+										       V.testFunctionNumber(), b,
+										       __bc));
 	break;
       }
       default: {
@@ -859,7 +859,7 @@ protected:
 
 	BoundaryConditionCommonFEMDiscretization<MeshType>
 	  ::__meshWrapper(surfMesh,
-			  BoundaryConditionCommonFEMDiscretization<MeshType>
+			  typename BoundaryConditionCommonFEMDiscretization<MeshType>
 			  ::__SetSecondMemberDirichlet(D, i, bc));
       }
     }

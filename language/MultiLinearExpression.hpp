@@ -45,8 +45,7 @@ public:
     gradV,
     dxV,
     V,
-    dxFV,
-    gradFgradV
+    dxFV
   };
 
   typedef std::list<ReferenceCounting<LinearExpression> > LinearListType;
@@ -460,22 +459,11 @@ public:
 	  switch (function) {
 	  case IntegratedOperatorExpression::gradient: {
 	    switch (test) {
-	    case IntegratedOperatorExpression::orderZero: {
-	      fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-	      std::exit(1);
-	      break;
-	    }
-	    case IntegratedOperatorExpression::gradient: {
-	      t=gradFgradV;
-	      break;
-	    }
+	    case IntegratedOperatorExpression::orderZero:
+	    case IntegratedOperatorExpression::gradient:
 	    case IntegratedOperatorExpression::dx:
 	    case IntegratedOperatorExpression::dy:
-	    case IntegratedOperatorExpression::dz: {
-	      fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-	      std::exit(1);
-	      break;
-	    }
+	    case IntegratedOperatorExpression::dz:
 	    default: {
 	      fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
 	      std::exit(1);

@@ -26,7 +26,16 @@
 
 #include <Union.hpp>
 #include <Intersection.hpp>
+#include <Difference.hpp>
 #include <Not.hpp>
+
+#include <Cube.hpp>
+#include <Plane.hpp>
+#include <Cylinder.hpp>
+#include <InfiniteCylinder.hpp>
+#include <Cone.hpp>
+#include <InfiniteCone.hpp>
+#include <ObjectTransformer.hpp>
 
 #include <Mesh.hpp>
 #include <ConnectivityBuilder.hpp>
@@ -35,8 +44,6 @@
 
 #include <HexahedronByEdges.hpp>
 #include <TetrahedronByEdges.hpp>
-
-#include <MeshExtractor.hpp>
 
 #include <TinyMatrix.hpp>
 
@@ -695,10 +702,6 @@ void SurfaceMeshGenerator::Internals::__constructionFinalMesh(const ObjectToTrea
   
   s_mesh.setNumberOfVertices(ntr);
   ffout(4)<<"nb tot vertices "<<s_mesh.numberOfVertices()<<"\n"<<std::flush;
-  if(s_mesh.numberOfVertices() == 0) {
-	ffout(3)<<"Warning your mesh doesn't exist : it has no vertices\n";
-      std::exit(1);
-  }
   //! copies vertices into the s_mesh.
   int i = 0;
   /* for(size_t v=0 ; v<ntr ; ++v) {
@@ -742,8 +745,6 @@ void SurfaceMeshGenerator::Internals::__constructionFinalMesh(const ObjectToTrea
       it2=listOfVertexMesh.find(&T(2));
     const Vertex& V2=*((*it2).second);
     s_mesh.cell(i) = Triangle(V0,V1,V2, T.reference());
-#warning SHOULD USE BC NUMBER (ie OBJECT NUMBER IN SCENE INSTEAD)
-    //    s_mesh.cell(i).reference() = 1;
     s_mesh.cell(i).setMother(&T.mother());
     listOfTriangleMeshFront[&s_mesh.cell(i)]=&T;
     i++;
@@ -1843,9 +1844,10 @@ __addPoints(const Vertex*& Pcut,
 void SurfaceMeshGenerator::Internals::
 __addList(const TriangleCut& K)
 {
-    
-    size_t numberInEdges=K.edgecut[0][0]+K.edgecut[1][0]+K.edgecut[2][0]
-    +K.edgecut[0][1]+K.edgecut[1][1]+K.edgecut[2][1];
+
+// sdp: not used?    
+//     size_t numberInEdges=K.edgecut[0][0]+K.edgecut[1][0]+K.edgecut[2][0]
+//     +K.edgecut[0][1]+K.edgecut[1][1]+K.edgecut[2][1];
     size_t nbInter=vertexInTriangles.size();
     //ffout(4)<<"nb Inter avt = "<<nbInter<<"\n";
     //if(vertexVectTriangles.size()!=0) {
@@ -2237,7 +2239,7 @@ __createTriangle(const TriangleCut& K,const Cell* cell,
 		 std::vector<Triangle>& triangleListIntersectionNew,
 		 std::vector<const Vertex*>& points,
 		 std::vector<Vertex>& pointstrian) {
-    static int toto=0;
+//     static int toto=0;
     size_t taille=points.size();
     Triangulation trgen;
     Triangulation::CurveVertex envVertex(taille+1);
@@ -2463,7 +2465,7 @@ __create2SD(const TriangleCut& K,const Cell* cell,
   for(unsigned ie=1;ie<taille;++ie) {
     const Vertex* Pcut=points[ie];
     //ffout(4)<<*Pcut<<"\n";
-    const Vertex& Pcutplan=pointstrian[ie];
+//     const Vertex& Pcutplan=pointstrian[ie];
     if(Pcut==P[0]) {
       __addPoints(Pcut,stopcut,pointslist1,pointslist2);
       if(stopcut==3) {
@@ -3006,13 +3008,11 @@ __createSurface(Structured3DMesh& SMesh,
   }
     
   if (verticesListes.size()==0) {
-
-    fferr(2) << __FILE__ << ':' << __LINE__ << ": "
+    fferr(0) << "\nwarning : "
 	     << "meshing object " << S << " a problem occured ...\n"
 	     << "Check that:\n"
 	     << "- the object is not to small compare to the background mesh\n"
 	     << "- the object intersects the background mesh\n\n";
-    std::exit(1);
   }
 
   for (size_t icell=0; icell<SMesh.shape().nx()-1; ++icell) {
@@ -3261,9 +3261,11 @@ __generateMesh(const Domain& omega,
     const Union& U = static_cast<const Union&>(*(object.shape()));
 
     size_t j=0;
+    ObjectTransformer objectTransformer(U.transformationsList());
     for (Union::const_iterator i = U.begin();
 	 i != U.end(); ++i,++j) {
-      __generateMesh(omega, SMesh,(*(*i)), level+1, objectStack);
+      ReferenceCounting<Object> s = objectTransformer(*(*i));
+      __generateMesh(omega, SMesh, *s, level+1, objectStack);
       if (j>0) {
 	// get first object of the intersection
 	ReferenceCounting<ObjectToTreat> O1 = objectStack.top();
@@ -3297,9 +3299,11 @@ __generateMesh(const Domain& omega,
     const Intersection& I = static_cast<const Intersection&>(*(object.shape()));
 
     size_t j=0;
+    ObjectTransformer objectTransformer(I.transformationsList());
     for(Intersection::const_iterator i = I.begin();
 	i != I.end(); ++i,++j) {
-      __generateMesh(omega, SMesh,(*(*i)), level+1, objectStack);
+      ReferenceCounting<Object> s = objectTransformer(*(*i));
+      __generateMesh(omega, SMesh, *s, level+1, objectStack);
       if (j>0) {
 	// get first object of the intersection
 	ReferenceCounting<ObjectToTreat> O1 = objectStack.top();
@@ -3328,12 +3332,31 @@ __generateMesh(const Domain& omega,
     break;
   }
   case Shape::difference: {
-    fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-    std::exit(1);
+    const Difference& D = static_cast<const Difference&>(*(object.shape()));
+
+    ObjectTransformer objectTransformer(D.transformationsList());
+    Intersection* I = new Intersection;
+
+    Difference::const_iterator i = D.begin();
+    ReferenceCounting<Object> s = objectTransformer(*(*i));
+    I->push_back(s);
+ 
+    Union* U = new Union;
+    ++i;
+    for(; i != D.end(); ++i) {
+      s = objectTransformer(*(*i));
+      U->push_back(s);
+    }
+
+    I->push_back(new Object(new Not(new Object(U))));
+    Object o(I);
+    __generateMesh(omega, SMesh, o,
+		   level+1, objectStack);
     break;
   }
   case Shape::not_: {
     const Object& notObject = *(static_cast<const Not&>(*object.shape()).object());
+
     __generateMesh(omega, SMesh, notObject,
 		   level+1, objectStack);
 
@@ -3341,6 +3364,42 @@ __generateMesh(const Domain& omega,
     ReferenceCounting<Shape> s = o.shape();
     o.setShape(new Not(new Object(s)));
 
+    break;
+  }
+  case Shape::cube: {
+    const Cube& c = static_cast<const Cube&>(*object.shape());
+    Intersection* I = new Intersection;
+    for (size_t i=0; i<6; ++i) {
+      I->push_back(new Object(new Plane(c, i)));
+    }
+
+    Object o(I);
+    __generateMesh(omega, SMesh, o,
+		   level+1, objectStack);
+    break;
+  }
+  case Shape::cylinder: {
+    const Cylinder& c = static_cast<const Cylinder&>(*object.shape());
+    Intersection* I = new Intersection;
+    I->push_back(new Object(new InfiniteCylinder(c)));
+    I->push_back(new Object(new Plane(c, 0)));
+    I->push_back(new Object(new Plane(c, 1)));
+
+    Object o(I);
+    __generateMesh(omega, SMesh, o,
+		   level+1, objectStack);
+    break;
+  }
+  case Shape::cone: {
+    const Cone& c = static_cast<const Cone&>(*object.shape());
+    Intersection* I = new Intersection;
+    I->push_back(new Object(new InfiniteCone(c)));
+    I->push_back(new Object(new Plane(c, 0)));
+    I->push_back(new Object(new Plane(c, 1)));
+
+    Object o(I);
+    __generateMesh(omega, SMesh, o,
+		   level+1, objectStack);
     break;
   }
   default: {

@@ -32,7 +32,11 @@ void MeshOfHexahedra::buildLocalizationTools()
   }
 
   __connectivity = new Connectivity<Hexahedron>(this->numberOfCells());
-  ConnectivityBuilder<MeshOfHexahedra> (*this, *__connectivity);
+  ConnectivityBuilder<MeshOfHexahedra> (*this, *__connectivity, __surfaceMesh);
+
+  if (__surfaceMesh != 0) {
+    (*__surfaceMesh).setBackgroundMesh(this);
+  }
 
   // getting bounding box size
   __a = (this->vertex(0));

@@ -116,6 +116,7 @@ FFLexer::FFLexer(std::istream& In,
   __keyWordList["not"] = NOT;
   __keyWordList["and"] = AND;
   __keyWordList["or"] = OR;
+  __keyWordList["xor"] = XOR;
 
   __keyWordList["solve"] = SOLVE;
 
@@ -170,6 +171,8 @@ FFLexer::FFLexer(std::istream& In,
 
   __keyWordList["one"] = ONE;
   __keyWordList["reference"] = REFERENCE;
+  __keyWordList["vertices"] = VERTICES;
+  __keyWordList["elements"] = ELEMENTS;
 
   __keyWordList["exp"] = EXP;
   __keyWordList["log"] = LOG;

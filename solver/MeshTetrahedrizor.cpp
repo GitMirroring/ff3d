@@ -91,12 +91,11 @@ __build<Structured3DMesh>()
 //     }
 //   }
 
-//   MeshOfTetrahedra* meshOfTetrahedra
-//     = new MeshOfTetrahedra(M.verticesSet(),
-// 			   __tetrahedra,
-// 			   faces);
+  MeshOfTetrahedra* meshOfTetrahedra
+    = new MeshOfTetrahedra(M.verticesSet(),
+			   __tetrahedra);
 
-//   __mesh = meshOfTetrahedra;
+  __mesh = meshOfTetrahedra;
   std::cerr << __FILE__ << ':' << __LINE__ << ": WARNING implemention incomplete\n";
 }
 

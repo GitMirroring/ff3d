@@ -49,7 +49,7 @@ private:
   ObjectList __objects;
 
   //! Returns \p true if the point \a p is inside the Difference.
-  inline const bool inShape (const TinyVector<3>& p) const;
+  inline bool inShape (const TinyVector<3, real_t>& p) const;
 
   //! Prints the Difference informations using the stream \a s.
   std::ostream& put(std::ostream& s) const;
@@ -110,10 +110,9 @@ void Difference::push_back(const ReferenceCounting<Object>& o)
 }
 
 //! Returns \p true if the point \a p is inside the Difference.
-inline const bool Difference::inShape (const TinyVector<3>& p) const
+inline bool Difference::inShape (const TinyVector<3, real_t>& p) const
 {
   assert(__objects.begin() != __objects.end());
-
   const_iterator i = __objects.begin();
 
   if (not((*(*i)).inside(p))) {
@@ -122,9 +121,7 @@ inline const bool Difference::inShape (const TinyVector<3>& p) const
   ++i;
 
   for (; i != __objects.end(); i++) {
-    if((*(*i)).inside(p)) {
-      return false;
-    }
+    if((*(*i)).inside(p)) return false;
   }
 
   return true;

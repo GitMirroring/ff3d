@@ -85,4 +85,6 @@ public:
   }
 };
 
+template <typename EmbeddingClass> EmbeddingClass* StaticBase<EmbeddingClass>::__pInstance;
+
 #endif // STATIC_BASE_HPP

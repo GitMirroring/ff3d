@@ -85,6 +85,7 @@ __integrateCharacteristicFunction(const ElementGeometry& k, const Domain& d)
 {
   fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
   std::exit(1);
+  return 0;
 }
 
 template <>

@@ -1,6 +1,6 @@
-\documentclass[11pt,a4paper, twoside, draft]{book}
+\documentclass[11pt,a4paper, twoside]{book}
 \usepackage{graphicx}
-%\usepackage[pdftex,colorlinks]{hyperref}
+\usepackage[colorlinks=true,a4paper=true, nativepdf=true, dvips=true, ps2pdf=true]{hyperref}
 \usepackage{color}
 \usepackage{colordvi}
 \usepackage{amsmath}
@@ -8,9 +8,14 @@
 \usepackage{mathenv}
 \usepackage{fancyvrb}
 \usepackage{eclbkbox}
+\usepackage{makeidx}
+
 \usepackage[osfeqnnum]{mathpazo}
+\usepackage[mathcal]{euler}
+
+\usepackage[chapter]{tocbibind}
 % pour eviter les probleme dans les url ne marche pas
-\catcode`\:=12%
+% \catcode`\:=12%
 
 \topmargin -1.54cm
 \evensidemargin -0.5cm
@@ -22,7 +27,7 @@
 \newtheorem{algorithm}{\textbf{Algorithm}}
 \newtheorem{proposition}{\textbf{Proposition}}
 \def\bu{\Green{$\bullet$ }}
-\def\URL#1{\Blue{\texttt{#1}}}
+\def\URL#1{\href{#1}{\texttt{#1}}}
 \def\eq#1{\[\Red{#1}\]}
 \def\neq#1#2{\begin{equation}\label{#2}\Blue{#1}\end{equation}}
 \def\hin{\hbox{ in }}
@@ -36,8 +41,8 @@
 \def\eq#1{\Blue{\begin{equation}#1\end{equation}}}
 \def\eqa#1{\Blue{\begin{eqnarray}#1\end{eqnarray}}}
 
-\newenvironment{bequation}{\begin{equation}\color{blue}}{\color{black}\end{equation}}
-\newenvironment{bspliteqn}{\begin{spliteqn}\color{blue}}{\color{black}\end{spliteqn}}
+\newenvironment{bequation} {\begin{equation}\color{blue}}{\color{black}\end{equation}}
+\newenvironment{bspliteqn} {\color{blue}\begin{spliteqn}}{\end{spliteqn}\color{black}}
 \newenvironment{bequation*}{\begin{equation*}\color{blue}}{\color{black}\end{equation*}}
 
 \newcommand{\CodeFichier}[1]{\VerbatimInput[frame=single,rulecolor=\color{blue},label=\texttt{#1},numbers=left]{doc-tests/#1}}
@@ -64,15 +69,31 @@ C{\kern-.0em\lower+.4ex\hbox{$^{\text{\sl\sffamily ++}}$}}}}
 \textsc{Pironneau}} \\
   \Blue{\bf http://www.freefem.org}}
 
-\date{Version 1.0-pre2 (\today)}
+\date{Version 1.0pre5 (\today)}
+
+\makeindex
 
 \begin{document}
 %------------
+
+
+
 \pagenumbering{roman}
 \maketitle \tableofcontents
 \newpage
+
+\chapter*{Acknowledgements}
+\label{sec:aknowledgements}
+\begin{quotation}
+\noindent  We want here to address special thanks to Robert \textsc{Li} and
+  Alban \textsc{Pages} for there interest, remarks and encouragements.
+\end{quotation}
+
 \pagenumbering{arabic}
 \input{freefem3dDocBody.tex}
+
+\printindex
+%%\input{freefem3dDoc.ind}
 
 \end{document}
 

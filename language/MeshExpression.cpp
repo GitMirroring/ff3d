@@ -46,23 +46,23 @@
 
 ReferenceCounting<Mesh> MeshExpression::mesh() const
 {
-  assert(__meshType != MeshExpression::undefined);
+  assert(__typeOfMesh != MeshExpression::undefined);
   return __mesh;
 }
 
 MeshExpression::MeshExpression(const MeshExpression& e)
   : Expression(e),
     __mesh(e.__mesh),
-    __meshType(e.__meshType)
+    __typeOfMesh(e.__typeOfMesh)
 {
   ;
 }
 
 MeshExpression::MeshExpression(ReferenceCounting<Mesh> mesh,
-			       const MeshExpression::MeshType& t)
+			       const MeshExpression::TypeOfMesh& t)
   : Expression(Expression::mesh),
     __mesh(mesh),
-    __meshType(t)
+    __typeOfMesh(t)
 {
   ;
 }
@@ -427,9 +427,10 @@ MeshExpressionTetrahedrize::
   ;
 }
 
-template <typename ElementGeometry, typename TypeOfMesh>
+template <typename ElementGeometry,
+	  typename MeshType>
 ElementGeometry MeshExpressionTransform::
-__getElement(const TypeOfMesh& M,
+__getElement(const MeshType& M,
 	     VerticesSet& V,
 	     size_t numberOfCell)
 {
@@ -472,13 +473,15 @@ __getElement<Tetrahedron>(const MeshOfTetrahedra& m,
   return Tetrahedron(V[i0],V[i1],V[i2],V[i3]);
 }
 
-
-template <typename TypeOfMesh>
+template <typename MeshType>
 void MeshExpressionTransform::__transform(const Mesh& M)
 {
-  const TypeOfMesh& m = static_cast<const TypeOfMesh&>(M);
+  fferr(0) << __FILE__ << ':' << __LINE__
+	   << ": THIS CODE IS NOT AT THE RIGHT PLACE\n";
+  std::exit(1);
+  const MeshType& m = static_cast<const MeshType&>(M);
 
-  typedef typename TypeOfMesh::Transformed NewMeshType;
+  typedef typename MeshType::Transformed NewMeshType;
   typedef typename NewMeshType::ElementGeometry ElementGeometry;
 
   ReferenceCounting<VerticesSet> v = new VerticesSet(m.numberOfVertices());

@@ -48,7 +48,7 @@ private:
   ObjectList __objects;
 
   //! Returns \p true if the point \a p is inside the Intersection.
-  inline const bool inShape (const TinyVector<3>& p) const;
+  inline bool inShape (const TinyVector<3, real_t>& p) const;
 
   //! Prints the Intersection informations using the stream \a s.
   std::ostream& put(std::ostream& s) const;
@@ -97,12 +97,13 @@ public:
 };
 
 //! Returns \p true if the point \a p is inside the Intersection.
-inline const bool Intersection::inShape (const TinyVector<3>& p) const
+inline bool Intersection::inShape (const TinyVector<3, real_t>& p) const
 {
   for (Intersection::const_iterator i = __objects.begin();
        i != __objects.end(); ++i) {
-    if (!(*(*i)).inside(p))
+    if (!(*(*i)).inside(p)) {
       return false;
+    }
   }
 
   return true;

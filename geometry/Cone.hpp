@@ -36,11 +36,14 @@ class Cone
   : public Shape
 {
 private:
+  friend class InfiniteCone;
+  friend class Plane;
+
   //! Two faces centers of the cone:
   Vertex __center1;
   Vertex __center2; 
 
-  TinyVector<3> __axisVector;
+  TinyVector<3, real_t> __axisVector;
   real_t __height;
 
   //! The two radius of the cone:
@@ -48,7 +51,7 @@ private:
   real_t __radius2;
 
   //! returns true if the point \a p is inside the shape.
-  inline const bool inShape(const TinyVector<3>& p) const;
+  inline bool inShape(const TinyVector<3, real_t>& p) const;
 
   //! Prints the Cone informations using the stream \a s.
   std::ostream& put(std::ostream& s) const;
@@ -75,7 +78,7 @@ public:
 };
 
 //! Returns true if the point \a p is inside the Cone.
-inline const bool Cone::inShape(const TinyVector<3>& p) const
+inline bool Cone::inShape(const TinyVector<3, real_t>& p) const
 {
   TinyVector<3> c1p = p - __center1;
 
@@ -86,12 +89,9 @@ inline const bool Cone::inShape(const TinyVector<3>& p) const
   if (alpha>__height)
     return false;
 
-  const real_t h = std::sqrt(c1p*c1p - alpha*alpha);
+  const real_t h2 = c1p*c1p - alpha*alpha;
 
-  if (h<std::abs(alpha/__height*__radius2 + (1-alpha/__height)*__radius1))
-    return true;
-  else
-    return false;
+  return (h2<std::pow(alpha/__height*__radius2 + (1-alpha/__height)*__radius1, 2));
 }
 
 #endif // CONE_HPP

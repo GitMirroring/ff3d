@@ -46,7 +46,7 @@ private:
   real_t __radius2;
 
   //! Returns \p true if the point \a P is inside the Sphere.
-  inline const bool inShape(const TinyVector<3>& P) const;
+  inline bool inShape(const TinyVector<3, real_t>& P) const;
 
   //! Prints the Sphere informations using the stream \a s.
   std::ostream& put(std::ostream& s) const;
@@ -72,7 +72,7 @@ public:
 };
 
 //! Returns true if the point \a p is inside the Sphere.
-inline const bool Sphere::inShape(const TinyVector<3>& p) const
+inline bool Sphere::inShape(const TinyVector<3, real_t>& p) const
 {
   return (__center.distance2(p) <= __radius2);
 }

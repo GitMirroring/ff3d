@@ -94,30 +94,30 @@ public:
     ffout(2) << "Assembling matrix\n";
     t.start();
   
-    switch ((__A).type()) {
+    switch ((this->__A).type()) {
     case BaseMatrix::doubleHashedMatrix: {
 
-      DoubleHashedMatrix& A = dynamic_cast<DoubleHashedMatrix&>(__A);
+      DoubleHashedMatrix& A = dynamic_cast<DoubleHashedMatrix&>(this->__A);
 
-      for(typename MeshType::const_iterator icell(__mesh);
+      for(typename MeshType::const_iterator icell(this->__mesh);
 	  not(icell.end()); ++icell) {
 	const ElementGeometry& K = *icell;
 
 	size_t indices[FiniteElement::numberOfDegreesOfFreedom];
 	for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
-	  indices[l] = __mesh.vertexNumber(K(l));
+	  indices[l] = this->__mesh.vertexNumber(K(l));
 	}
 
 	ConformTransformation T(K);
 	JacobianTransformation J(T);
-	generatesElementaryMatrix(__eSet,J);
+	generatesElementaryMatrix(this->__eSet,J);
 
 	TinyVector<3> massCenter;
-	T.value(0.5,0.5,0.5, massCenter);
+	T.value(FiniteElement::massCenter(), massCenter);
 
 	for(typename DiscretizedOperators<ElementaryMatrixType>
-	      ::iterator iOperator = __discretizedOperators.begin();
-	    iOperator != __discretizedOperators.end(); ++iOperator) {
+	      ::iterator iOperator = this->__discretizedOperators.begin();
+	    iOperator != this->__discretizedOperators.end(); ++iOperator) {
 	  const real_t coef = ((*iOperator).second)(massCenter);
 
 	  const ElementaryMatrixType& elementaryMatrix
@@ -137,7 +137,7 @@ public:
       break;
     }
     case BaseMatrix::unAssembled: {
-      UnAssembledMatrix& A = dynamic_cast<UnAssembledMatrix&>(__A);
+      UnAssembledMatrix& A = dynamic_cast<UnAssembledMatrix&>(this->__A);
       A.setDiscretization(this);
       break;
     }
@@ -165,27 +165,27 @@ public:
     Vector<real_t>& z = dynamic_cast<Vector<real_t>&>(Z);
     z=0;
 
-    for(typename MeshType::const_iterator icell(__mesh);
+    for(typename MeshType::const_iterator icell(this->__mesh);
 	not(icell.end()); ++icell) {
       const ElementGeometry& K = *icell;
 
       ConformTransformation T(K);
       JacobianTransformation J(T);
-      generatesElementaryMatrix(__eSet,J);
+      generatesElementaryMatrix(this->__eSet,J);
 
       size_t indices[FiniteElement::numberOfDegreesOfFreedom];
       for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
-	indices[l] = __mesh.vertexNumber(K(l));
+	indices[l] = this->__mesh.vertexNumber(K(l));
       }
 
       TinyVector<3> massCenter;
-      T.value(0.5,0.5,0.5,massCenter);
+      T.value(FiniteElement::massCenter(), massCenter);
 
-      for (size_t i=0; i<problem().numberOfUnknown(); ++i) {
+      for (size_t i=0; i<this->problem().numberOfUnknown(); ++i) {
 
 	for(typename DiscretizedOperators<ElementaryMatrixType>
-	      ::iterator iOperator = __discretizedOperators.begin();
-	    iOperator != __discretizedOperators.end(); ++iOperator) {
+	      ::iterator iOperator = this->__discretizedOperators.begin();
+	    iOperator != this->__discretizedOperators.end(); ++iOperator) {
 	  const real_t coef = ((*iOperator).second)(massCenter);
 	  const ElementaryMatrixType& elementaryMatrix
 	    = (*(*iOperator).first);
@@ -214,27 +214,27 @@ public:
     Vector<real_t>& z = dynamic_cast<Vector<real_t>&>(Z);
     z=0;
 
-    for(typename MeshType::const_iterator icell(__mesh);
+    for(typename MeshType::const_iterator icell(this->__mesh);
 	not(icell.end()); ++icell) {
       const ElementGeometry& K = *icell;
 
       ConformTransformation T(K);
       JacobianTransformation J(T);
-      generatesElementaryMatrix(__eSet,J);
+      generatesElementaryMatrix(this->__eSet,J);
 
       size_t indices[FiniteElement::numberOfDegreesOfFreedom];
       for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
-	indices[l] = __mesh.vertexNumber(K(l));
+	indices[l] = this->__mesh.vertexNumber(K(l));
       }
 
       TinyVector<3> massCenter;
-      T.value(0.5,0.5,0.5,massCenter);
+      T.value(FiniteElement::massCenter(), massCenter);
 
-      for (size_t i=0; i<problem().numberOfUnknown(); ++i) {
+      for (size_t i=0; i<this->problem().numberOfUnknown(); ++i) {
 
 	for(typename DiscretizedOperators<ElementaryMatrixType>
-	      ::iterator iOperator = __discretizedOperators.begin();
-	    iOperator != __discretizedOperators.end(); ++iOperator) {
+	      ::iterator iOperator = this->__discretizedOperators.begin();
+	    iOperator != this->__discretizedOperators.end(); ++iOperator) {
 	  const real_t coef = ((*iOperator).second)(massCenter);
 
 	  const ElementaryMatrixType& elementaryMatrix
@@ -242,7 +242,8 @@ public:
 
 	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++) {
 	    const size_t I // Index of Ith value
-	      = __degreeOfFreedomSet(((*iOperator).second).i(), indices[l]);
+	      = this->__degreeOfFreedomSet(((*iOperator).second).i(),
+					   indices[l]);
 	    z[I] += coef*elementaryMatrix(l,l);
 	  }
 	}
@@ -259,15 +260,15 @@ public:
     ffout(2) << "Assembling Second Member\n";
     //! The elementary vector
     ElementaryVectorType eVect;
-    Vector<real_t>& b = (static_cast<Vector<real_t>&>(__b));
+    Vector<real_t>& b = (static_cast<Vector<real_t>&>(this->__b));
     b = 0;
 
-    switch(problem().type()) {
+    switch(this->problem().type()) {
     case Problem::pdeProblem: {
       const PDESystem& pdeSystem
-	= static_cast<const PDESystem&>(problem());
+	= static_cast<const PDESystem&>(this->problem());
 
-      for(typename MeshType::const_iterator icell(__mesh);
+      for(typename MeshType::const_iterator icell(this->__mesh);
 	  not(icell.end()); ++icell) {
 	const ElementGeometry& K = *icell;
 	eVect = 0;
@@ -278,10 +279,10 @@ public:
 
 	for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
 	  quadrature[l] = T.quadratureVertex(l);
-	  index[l] = __mesh.vertexNumber(K(l));
+	  index[l] = this->__mesh.vertexNumber(K(l));
 	}
 
-	for (size_t i=0; i<problem().numberOfUnknown(); ++i) {
+	for (size_t i=0; i<this->problem().numberOfUnknown(); ++i) {
 	  ElementaryVectorType f;
 	  const UserFunction& F = pdeSystem.secondMember(i);
 
@@ -299,8 +300,106 @@ public:
       break;
     }
     case Problem::variationalProblem: {
-      fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-      std::exit(1);
+      const VariationalProblem& variationalProblem
+	=  dynamic_cast<const VariationalProblem&>(this->problem());
+
+      for (VariationalProblem::linearOperatorConst_iterator i
+	     = variationalProblem.beginLinearOperator();
+	   i != variationalProblem.endLinearOperator(); ++i) {
+	switch ((*(*i)).type()) {
+	case VariationalLinearOperator::FV: {
+	  const VariationalOperatorFV& fv
+	    = dynamic_cast<const VariationalOperatorFV&>(*(*i));
+
+	  const UserFunction& F = fv.f();
+	  const size_t testFunctionNumber = fv.testFunctionNumber();
+
+	  for(typename MeshType::const_iterator icell(this->__mesh);
+	      not(icell.end()); ++icell) {
+	    const ElementGeometry& K = *icell;
+	    eVect = 0;
+	    ConformTransformation T(K);
+	    JacobianTransformation J(T);
+	    TinyVector<FiniteElement::numberOfDegreesOfFreedom,int> index;
+	    TinyVector<FiniteElement::numberOfDegreesOfFreedom,TinyVector<3> > quadrature;
+
+	    for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
+	      quadrature[l] = T.quadratureVertex(l);
+	      index[l] = this->__mesh.vertexNumber(K(l));
+	    }
+
+	    ElementaryVectorType f;
+
+	    for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l)
+	      f[l] = F(quadrature[l]);
+
+	    generatesElementaryVector(eVect,J,f);
+
+	    for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
+	      const size_t dof = __degreeOfFreedomSet(testFunctionNumber,index[l]);
+	      b[dof] += eVect[l]*J.jacobianDet();
+	    }
+	  }
+	  break;
+	}
+	case VariationalLinearOperator::FdxGV: {
+	  const VariationalOperatorFdxGV& fv
+	    = dynamic_cast<const VariationalOperatorFdxGV&>(*(*i));
+
+	  const UserFunction& F = fv.f();
+	  const UserFunction& G = fv.g();
+	  const size_t testFunctionNumber = fv.testFunctionNumber();
+
+	  Vector<real_t> gValues (this->__mesh.numberOfVertices());
+
+	  for (size_t i=0; i<this->__mesh.numberOfVertices(); ++i) {
+	    gValues[i] = G(this->__mesh.vertex(i));
+	  }
+
+	  typename MeshType::const_iterator icell0(this->__mesh);
+	  ConformTransformation T0(*icell0);
+	  JacobianTransformation J(T0);
+
+	  ElementaryMatrixType edxUV = 0;
+	  generatesElementaryMatrix(PDEOperator::firstorderop,
+				    J, edxUV, fv.number());
+
+	  for (typename MeshType::const_iterator icell(this->__mesh);
+	       not(icell.end()); ++icell) {
+	    const ElementGeometry& K = *icell;
+
+	    TinyVector<FiniteElement::numberOfDegreesOfFreedom, int> index;
+	    TinyVector<FiniteElement::numberOfDegreesOfFreedom, TinyVector<3> > quadrature;
+
+	    ConformTransformation T(K);
+
+	    TinyVector<3> massCenter;
+	    T.value(FiniteElement::massCenter(), massCenter);
+
+	    const real_t fValue = F(massCenter);
+
+	    for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
+	      quadrature[l] = T.quadratureVertex(l);
+	      index[l] = this->__mesh.vertexNumber(K(l));
+	    }
+
+	    for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
+	      const size_t dof
+		= __degreeOfFreedomSet(testFunctionNumber,index[l]);
+
+	      for (size_t m=0; m<FiniteElement::numberOfDegreesOfFreedom; ++m) {
+		b[dof] += edxUV(l,m)*gValues[index[m]]*fValue;
+	      }
+	    }
+	  }
+	  break;
+	}
+	default: {
+	  fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
+	  std::exit(1);
+	}
+	}
+      }
       break;
     }
     default: {
@@ -402,7 +501,7 @@ public:
 	  const ElementGeometry& K = *icell;
 	  ConformTransformation T(K);
 	  TinyVector<3> massCenter;
-	  T.value(0.5,0.5,0.5, massCenter);
+	  T.value(FiniteElement::massCenter(), massCenter);
 
 	  size_t indices[FiniteElement::numberOfDegreesOfFreedom];
 	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
@@ -476,7 +575,7 @@ public:
       }
 
       TinyVector<3> massCenter;
-      T.value(0.5,0.5,0.5,massCenter);
+      T.value(FiniteElement::massCenter(), massCenter);
 
       for(DiscretizedOperators<ElementaryMatrixType>
 	    ::iterator iOperator = __discretizedOperators.begin();
@@ -524,7 +623,7 @@ public:
       }
 
       TinyVector<3> massCenter;
-      T.value(0.5,0.5,0.5,massCenter);
+      T.value(FiniteElement::massCenter(), massCenter);
 
       for (size_t i=0; i<problem().numberOfUnknown(); ++i) {
 
@@ -636,229 +735,74 @@ public:
 	  }
 	  break;
 	}
-	case VariationalLinearOperator::FgradGgradV: {
-	  Vector<real_t> tmp(b.size());
-	  tmp = 0;
-
-	  const VariationalOperatorFgradGgradV& fv
-	    = dynamic_cast<const VariationalOperatorFgradGgradV&>(*(*i));
+	case VariationalLinearOperator::FdxGV: {
+	  const VariationalOperatorFdxGV& fv
+	    = dynamic_cast<const VariationalOperatorFdxGV&>(*(*i));
 
 	  const UserFunction& F = fv.f();
-	  const UserFunctionLanguage& G = 
-	    dynamic_cast<const UserFunctionLanguage&>(fv.g());
-
+	  const UserFunction& G = fv.g();
 	  const size_t testFunctionNumber = fv.testFunctionNumber();
+
+	  Vector<real_t> gValues (__mesh.numberOfVertices());
+
+	  for (size_t i=0; i<__mesh.numberOfVertices(); ++i) {
+	    gValues[i] = G(__mesh.vertex(i));
+	  }
 
 	  MeshType::const_iterator icell0(__mesh);
 	  ConformTransformation T0(*icell0);
 	  JacobianTransformation J(T0);
 
-	  TinyMatrix<FiniteElement::numberOfDegreesOfFreedom,
-	    FiniteElement::numberOfDegreesOfFreedom,
-	    TinyVector<3> > eGradV;
+	  ElementaryMatrixType edxUV = 0;
+	  generatesElementaryMatrix(PDEOperator::firstorderop,
+				    J, edxUV, fv.number());
 
-	    // Filling the GradV vector
-	    //! \warning this uses the fact that mesh is *cartesian*
-	    for (size_t i=0; i<FiniteElement::numberOfDegreesOfFreedom; ++i) {
-	      for (size_t j=0; j<FiniteElement::numberOfDegreesOfFreedom; ++j) {
-		eGradV(i,j)[0] = FiniteElement::instance().dxW(i,j)
-		  * J.invJacobian(0,0);
-		eGradV(i,j)[1] = FiniteElement::instance().dyW(i,j)
-		  * J.invJacobian(1,1);
-		eGradV(i,j)[2] = FiniteElement::instance().dzW(i,j)
-		  * J.invJacobian(2,2);
-	      }
+	  for(MeshType::const_iterator icell(__mesh);
+	      not(icell.end()); ++icell) {
+	    const ElementGeometry& K = *icell;
+
+	    TinyVector<FiniteElement::numberOfDegreesOfFreedom, int> index;
+	    TinyVector<FiniteElement::numberOfDegreesOfFreedom, TinyVector<3> > quadrature;
+
+	    ConformTransformation T(K);
+
+	    TinyVector<3> massCenter;
+	    T.value(FiniteElement::massCenter(), massCenter);
+
+	    const real_t fValue = F(massCenter);
+
+	    for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
+	      quadrature[l] = T.quadratureVertex(l);
+	      index[l] = __mesh.vertexNumber(K(l));
 	    }
 
-	    for(MeshType::const_iterator icell(__mesh);
-		not(icell.end()); ++icell) {
-	      const ElementGeometry& K = *icell;
+	    for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
+	      const size_t dof
+		= __degreeOfFreedomSet(testFunctionNumber,index[l]);
 
-	      TinyVector<FiniteElement::numberOfDegreesOfFreedom,int> index;
-	      TinyVector<FiniteElement::numberOfDegreesOfFreedom,TinyVector<3> > quadrature;
-
-	      ConformTransformation T(K);
-
-	      TinyVector<3> massCenter;
-	      T.value(0.5,0.5,0.5,massCenter);
-
-	      const real_t fValue = F(massCenter);
-
-	      TinyVector<FiniteElement::numberOfDegreesOfFreedom, TinyVector<3> > gradG;
-
-	      for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
-		quadrature[l] = T.quadratureVertex(l);
-		index[l] = __mesh.vertexNumber(K(l));
-		G.gradient(gradG[l], quadrature[l]);
-	      }
-
-	      for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
-		const size_t dof
-		  = __degreeOfFreedomSet(testFunctionNumber,index[l]);
-
-		for (size_t m=0; m<FiniteElement::numberOfDegreesOfFreedom; ++m) {
-		  tmp[dof] +=
-		    eGradV(l,m)*gradG[m]*fValue*J.jacobianDet()
-		    / (1.*FiniteElement::numberOfDegreesOfFreedom);
-		}
+	      for (size_t m=0; m<FiniteElement::numberOfDegreesOfFreedom; ++m) {
+		b[dof] += edxUV(l,m)*gValues[index[m]]*fValue;
 	      }
 	    }
-#warning Awfull
-	    switch((*const_cast<UserFunctionLanguage&>(G).functionExpression().value()).type()) {
-	    case (FunctionExpression::fem): {
-	      FunctionExpressionFEM& fe
-		= dynamic_cast<FunctionExpressionFEM&>(*const_cast<UserFunctionLanguage&>(G).functionExpression().value());
-
-	      const Mesh& m2 = (*(*fe.mesh()).mesh());
-	      if (m2.type() != Mesh::cartesianHexahedraMesh) {
-		fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-		std::exit(1);
-	      }
-
-	      const Structured3DMesh& M2
-		= dynamic_cast<const Structured3DMesh&>(m2);
-
-	      for(Structured3DMesh::const_iterator icell(M2);
-		  not(icell.end()); ++icell) {
-		const ElementGeometry& K2 = *icell;
-
-		TinyVector<FiniteElement::numberOfDegreesOfFreedom,int> index;
-		TinyVector<FiniteElement::numberOfDegreesOfFreedom,TinyVector<3> > quadrature;
-
-		ConformTransformation T2(K2);
-
-		TinyVector<3> massCenter;
-		T2.value(0.5,0.5,0.5,massCenter);
-
-		const real_t fValue = F(massCenter);
-
-		TinyVector<FiniteElement::numberOfDegreesOfFreedom, TinyVector<3> > gradG;
-
-		for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
-		  quadrature[l] = T2.quadratureVertex(l);
-		  G.gradient(gradG[l], quadrature[l]);
-		}
-
-		typedef std::map<size_t, const ElementGeometry*> CellList;
-		CellList cellList;
-		for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
-		  Index I = __mesh.cellIndex(quadrature[l]);
-		  if (I.isGood()) {
-		    const ElementGeometry& K
-		      = __mesh.cell(I);
-		    cellList[l]=&K;
-		  }
-		}
-		for (CellList::iterator h = cellList.begin();
-		     h != cellList.end(); ++h) {
-		  const ElementGeometry& K = *(h->second);
-		  ConformTransformation T(K);
-		  JacobianTransformation J(T);
-		  const size_t m = h->first;
-
-		  TinyVector<3> Xhat;
-		  T.invertT(quadrature[m],Xhat);
-
-		  for (size_t l = 0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
-		    index[l] = __mesh.vertexNumber(K(l));
-		    TinyVector<3> gradV;
-
-		    gradV[0] = FiniteElement::instance().dxW(l,Xhat)
-		      * J.invJacobian(0,0);
-		    gradV[1] = FiniteElement::instance().dyW(l,Xhat)
-		      * J.invJacobian(1,1);
-		    gradV[2] = FiniteElement::instance().dzW(l,Xhat)
-		      * J.invJacobian(2,2);
-
-		    const size_t dof
-		      = __degreeOfFreedomSet(testFunctionNumber,index[l]);
-
-		    tmp[dof] +=
-		      K2.volume()*gradG[m]*gradV*fValue
-		      / (1.*FiniteElement::numberOfDegreesOfFreedom);
-		  }
-		}
-	      }
-	      break;
-	    }
-	    default: {
-	      fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-	      std::exit(1);
-	    }
-	    }
-
-	    b += 0.5*tmp;
-	    break;
 	  }
-	  case VariationalLinearOperator::FdxGV: {
-	    const VariationalOperatorFdxGV& fv
-	      = dynamic_cast<const VariationalOperatorFdxGV&>(*(*i));
-
-	    const UserFunction& F = fv.f();
-	    const UserFunction& G = fv.g();
-	    const size_t testFunctionNumber = fv.testFunctionNumber();
-
-	    Vector<real_t> gValues (__mesh.numberOfVertices());
-
-	    for (size_t i=0; i<__mesh.numberOfVertices(); ++i) {
-	      gValues[i] = G(__mesh.vertex(i));
-	    }
-
-	    MeshType::const_iterator icell0(__mesh);
-	    ConformTransformation T0(*icell0);
-	    JacobianTransformation J(T0);
-
-	    ElementaryMatrixType edxUV = 0;
-	    generatesElementaryMatrix(PDEOperator::firstorderop,
-				      J, edxUV, fv.number());
-
-	    for(MeshType::const_iterator icell(__mesh);
-		not(icell.end()); ++icell) {
-	      const ElementGeometry& K = *icell;
-
-	      TinyVector<FiniteElement::numberOfDegreesOfFreedom, int> index;
-	      TinyVector<FiniteElement::numberOfDegreesOfFreedom, TinyVector<3> > quadrature;
-
-	      ConformTransformation T(K);
-
-	      TinyVector<3> massCenter;
-	      T.value(0.5,0.5,0.5,massCenter);
-
-	      const real_t fValue = F(massCenter);
-
-	      for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
-		quadrature[l] = T.quadratureVertex(l);
-		index[l] = __mesh.vertexNumber(K(l));
-	      }
-
-	      for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
-		const size_t dof
-		  = __degreeOfFreedomSet(testFunctionNumber,index[l]);
-
-		for (size_t m=0; m<FiniteElement::numberOfDegreesOfFreedom; ++m) {
-		  b[dof] += edxUV(l,m)*gValues[index[m]]*fValue;
-		}
-	      }
-	    }
-	    break;
-	  }
-	  default: {
-	    fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-	    std::exit(1);
-	  }
-	  }
+	  break;
 	}
-	break;
+	default: {
+	  fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
+	  std::exit(1);
+	}
+	}
       }
-      default: {
-	fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-	std::exit(1);
-      }
-      }
+      break;
+    }
+    default: {
+      fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
+      std::exit(1);
+    }
+    }
   }
 
 public:
-
   /** 
    * Constructor of the discretization
    * 

@@ -34,9 +34,9 @@ ConformTransformationQ1Hexahedron::integrate(const UserFunction& f) const
 //! Computes Xhat, the point which transformed is (x,y,z)
 bool
 ConformTransformationQ1Hexahedron::invertT(const real_t& x,
-					  const real_t& y,
-					  const real_t& z,
-					  TinyVector<3,real_t>& Xhat) const
+					   const real_t& y,
+					   const real_t& z,
+					   TinyVector<3,real_t>& Xhat) const
 {
   // initialization
   for(size_t i=0; i<3; ++i)
@@ -119,9 +119,6 @@ ConformTransformationQ1Hexahedron::quadratureVertex(const size_t& i) const
   const TinyVector<3>& qVertex = integrationVertices[i];
 
   ConformTransformationQ1Hexahedron::value(qVertex,X);
-
-  fferr(0) << "\n\n###############################\n";
-  fferr(0) << "LOOKING FOR " << qVertex << " -> " << X << '\n';
 
   return X;
 }

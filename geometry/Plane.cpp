@@ -22,6 +22,9 @@
 // from the Shape class.
 
 #include <Plane.hpp>
+#include <Cylinder.hpp>
+#include <Cone.hpp>
+#include <Cube.hpp>
 
 //! copies a the Plane \a C.
 const Plane&  Plane::operator = (const Plane& P)
@@ -35,17 +38,120 @@ const Plane&  Plane::operator = (const Plane& P)
 
 //! Default constructor.
 Plane::Plane()
-  : Shape(plane)
+  : Shape(Shape::plane)
 {
   ;
 }
 
+Plane::Plane(const Cube& c,
+	     const size_t& faceNumber)
+  : Shape(Shape::plane)
+{
+  switch(faceNumber) {
+  case 0: {
+    __unitNormal = __normal = TinyVector<3, real_t>(-1,0,0);
+    __distance = -c.lowerCorner(0);
+    __origine = __distance*__unitNormal;
+    break;
+  }
+  case 1: {
+    __unitNormal = __normal = TinyVector<3, real_t>(0,-1,0);
+    __distance = -c.lowerCorner(1);
+    __origine = __distance*__unitNormal;
+    break;
+  }
+  case 2: {
+    __unitNormal = __normal = TinyVector<3, real_t>(0,0,-1);
+    __distance = -c.lowerCorner(2);
+    __origine = __distance*__unitNormal;
+    break;
+  }
+  case 3: {
+    __unitNormal = __normal = TinyVector<3, real_t>(1,0,0);
+    __distance = c.higherCorner(0);
+    __origine = __distance*__unitNormal;
+    break;
+  }
+  case 4: {
+    __unitNormal = __normal = TinyVector<3, real_t>(0,1,0);
+    __distance = c.higherCorner(1);
+    __origine = __distance*__unitNormal;
+    break;
+  }
+  case 5: {
+    __unitNormal = __normal = TinyVector<3, real_t>(0,0,1);
+    __distance = c.higherCorner(2);
+    __origine = __distance*__unitNormal;
+    break;
+  }
+  default: {
+    fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
+    std::exit(1);
+  }
+  }
+  this->setTransformationsList(c.transformationsList());
+}
+
+Plane::Plane(const Cylinder& c,
+	     const size_t& faceNumber)
+  : Shape(Shape::plane)
+{
+  switch(faceNumber) {
+  case 0: {
+    TinyVector<3, real_t> x = c.__c1 - c.__center;
+    __unitNormal = __normal = (1./Norm(x)) * x;
+    __origine = c.__c1;
+    __distance = __unitNormal*__origine;
+    break;
+  }
+  case 1: {
+    TinyVector<3, real_t> x = c.__c2 - c.__center;
+    __unitNormal = __normal = (1./Norm(x)) * x;
+    __origine = c.__c2;
+    __distance = __unitNormal*__origine;
+    break;
+  }
+  default: {
+    fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
+    std::exit(1);
+  }
+  }
+  this->setTransformationsList(c.transformationsList());
+}
+
+
+Plane::Plane(const Cone& c,
+	     const size_t& faceNumber)
+  : Shape(Shape::plane)
+{
+  switch(faceNumber) {
+  case 0: {
+    TinyVector<3, real_t> x = c.__center1 - c.__center2;
+    __unitNormal = __normal = (1./Norm(x)) * x;
+    __origine = c.__center1;
+    __distance = __unitNormal*__origine;
+    break;
+  }
+  case 1: {
+    TinyVector<3, real_t> x = c.__center2 - c.__center1;
+    __unitNormal = __normal = (1./Norm(x)) * x;
+    __origine = c.__center2;
+    __distance = __unitNormal*__origine;
+    break;
+  }
+  default: {
+    fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
+    std::exit(1);
+  }
+  }
+  this->setTransformationsList(c.transformationsList());
+}
 /*!
   Builds a Plane based on vertices \a a and \a b.
   The edges of the Plane are parallel to the axis.
 */
 Plane::Plane(const Vertex& normal,
-	   const real_t distance)
+	     const real_t& distance)
   : Shape(plane),
     __normal(normal),
     __distance(distance),
@@ -54,6 +160,7 @@ Plane::Plane(const Vertex& normal,
 {
   ;
 }
+
 
 //! Copy constructor.
 Plane::Plane(const Plane& P)
