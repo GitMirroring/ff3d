@@ -50,6 +50,7 @@
 #include <TetrahedronByEdges.hpp>
 
 #include <set>
+#include <iostream>
 
 class SurfaceMeshGenerator::Internals
 {
@@ -64,7 +65,7 @@ private:
 	return true;
       if (s1[1]<s2[1])
 	return true;
-      if (s1[1]<s2[1])
+      if (s1[2]<s2[2])
 	return true;
       return false;
     }
@@ -86,14 +87,15 @@ private:
   //! list of cut edges and intersection vertex.
   std::map<Edge::Pair, size_t> edgesRef;
 
-  EdgePairList triangleList;
+  std::vector<ReferenceCounting<EdgePairList> > triangleListes;
+
   EdgePairList localTriangleList;
 
   //! This list is used to provide an orientation to the Surfacic Elements.
   std::list<TinyVector<3> > InsideVertexList;
 
   //! list of cut edges and intersection vertex.
-  VerticesList verticesList;
+  std::vector<ReferenceCounting<VerticesList> > verticesListes;
 
   HexaTetraAssociation hexaTetraAssociation;
 
@@ -104,7 +106,7 @@ private:
 			    const Shape& S);
 
   void __createTriangles(const Shape& S,
-			 const Reference::Representation& ref);
+			 const Reference::Representation& ref,const int objectNumber);
 
   void __setBoundaryType(const Boundary& B,
 			 POVRayReferences& vrRefList,
@@ -186,7 +188,7 @@ __splitEdge(const Edge& e,
 
 void SurfaceMeshGenerator::Internals::
 __createTriangles(const Shape& S,
-		  const Reference::Representation& ref)
+		  const Reference::Representation& ref,const int objectNumber)
 {
   for(SurfaceMeshGenerator::Internals::HexaTetraAssociation::iterator i
 	= hexaTetraAssociation.begin();
@@ -232,7 +234,7 @@ __createTriangles(const Shape& S,
 
 	//! Stores the Edges on which the vertex will be computed.
 	for (size_t i=0; i<cutEdges.size(); ++i)
-	  verticesList[*cutEdges[i]] =  new Vertex(Internals::__splitEdge(*cutEdges[i], ref, S));
+	  (*verticesListes[objectNumber])[*cutEdges[i]] =  new Vertex(Internals::__splitEdge(*cutEdges[i], ref, S));
 	break;
       }
       case 4: {
@@ -274,7 +276,7 @@ __createTriangles(const Shape& S,
 	  }
 
 	for (size_t i=0; i<4; ++i) {
-	  verticesList[*cutEdges[i]] =  new Vertex(__splitEdge(*cutEdges[i], ref, S));
+	  (*verticesListes[objectNumber])[*cutEdges[i]] =  new Vertex(__splitEdge(*cutEdges[i], ref, S));
 	}
 
 	//! Addes a triangle to the list.
@@ -307,7 +309,7 @@ __createTriangles(const Shape& S,
 
     for (EdgePairList::iterator t = localTriangleList.begin();
 	 t != localTriangleList.end(); ++t) {
-      triangleList.push_front(*t);
+	(*triangleListes[objectNumber]).push_front(*t);
     }
 
     localTriangleList.clear();
@@ -532,6 +534,8 @@ void plot(const SurfaceMeshOfTriangles& s,
 void plot2(const SurfaceMeshOfTriangles& s,
 	  std::set<const Cell*>& hlist,
 	  Structured3DMesh& SMesh);
+void plotmedit(const SurfaceMeshOfTriangles& s_mesh,std::set<const Cell*>& toTreatHexahedra,size_t nobj);
+void Bary(Vertex& P,TinyVector<3>& P0,TinyVector<3>& V12,TinyVector<3>& V02);
 
 
 
@@ -582,14 +586,25 @@ generateSurfacicMesh(const Object& O,
   }
 
   otherReferences.erase(O.reference());
+  size_t nobject = scene.nbObjects();
+std::cout<<"nb object "<<nobject<<"\n";
+  (*__internals).verticesListes.resize(nobject);
+  (*__internals).triangleListes.resize(nobject);
 
+   for(int no=0 ; no<nobject ; ++no)
+  {
+     (*__internals).triangleListes[no]= new SurfaceMeshGenerator::Internals::EdgePairList;
+     (*__internals).verticesListes[no]= new SurfaceMeshGenerator::Internals::VerticesList;
+  }
+
+  
   for (size_t i = 0; i<SMesh.nbEdges(); i++) {
     Edge& e = SMesh.edge(i);
 #warning THIS TEST IS NOT ENOUGH! THINK TO THE BORDER!
     if((e(0).Ref().insideDomain() xor e(1).Ref().insideDomain()) 
        and ((e(0).Ref().isSet(ref)) xor (e(1).Ref().isSet(ref))))
       {
-	(*__internals).verticesList[e] = new Vertex((*__internals).__splitEdge(e, ref, S));
+	(*(*__internals).verticesListes[0])[e] = new Vertex((*__internals).__splitEdge(e, ref, S));
 	(*__internals).edgesRef[e] = 1;
       }
   }
@@ -600,7 +615,7 @@ generateSurfacicMesh(const Object& O,
   /// a triangulation has been generated inside the hexahedron
   std::set<const Cell*> meshedHexahedra;
 
-  if ((*__internals).verticesList.size()==0) {
+  if ((*(*__internals).verticesListes[0]).size()==0) {
     fferr(2) << __FILE__ << ':' << __LINE__ << ": "
 	     << "meshing object " << S << " a problem occured ...\n"
 	     << "Check that:\n"
@@ -643,7 +658,7 @@ generateSurfacicMesh(const Object& O,
 
 	for (size_t l=0; l<H.numberOfEdges(); l++) {
 	  Edge& e = H.edge(l);
-	  if ((*__internals).verticesList.count(e) > 0) {
+	  if ((*(*__internals).verticesListes[0]).count(e) > 0) {
 	    intersected = true;
 	    cuttedHexahedra.insert(&currentCell);
 	    break;
@@ -812,7 +827,7 @@ generateSurfacicMesh(const Object& O,
 
 	      //! Stores the Edges on which the vertex will be computed.
 	      for (size_t i=0; i<cutEdges.size(); ++i) {
-		(*__internals).verticesList[*cutEdges[i]]
+		(*(*__internals).verticesListes[0])[*cutEdges[i]]
 		  =  new Vertex((*__internals).__splitEdge(*cutEdges[i], ref, S));
 		(*__internals).edgesRef[*cutEdges[i]] = 1;
 	      }
@@ -858,7 +873,7 @@ generateSurfacicMesh(const Object& O,
 		}
 
 	      for (size_t i=0; i<4; ++i) {
-		(*__internals).verticesList[*cutEdges[i]]
+		(*(*__internals).verticesListes[0])[*cutEdges[i]]
 		  =  new Vertex((*__internals).__splitEdge(*cutEdges[i], ref, S));
 		(*__internals).edgesRef[*cutEdges[i]] = 1;
 	      }
@@ -896,7 +911,7 @@ generateSurfacicMesh(const Object& O,
 	    for (SurfaceMeshGenerator::Internals::EdgePairList::iterator t
 		   = (*__internals).localTriangleList.begin();
 		 t != (*__internals).localTriangleList.end(); ++t) {
-	      (*__internals).triangleList.push_front(*t);
+	       (*(*__internals).triangleListes[0]).push_front(*t);
 	    }
 	  } else {
 	    (*__internals).hexaTetraAssociation[&currentCell]
@@ -909,71 +924,169 @@ generateSurfacicMesh(const Object& O,
 	}
       }
 
-//   (*__internals).triangleList.clear();
-//   (*__internals).verticesList.clear();
+//   (*(*__internals).triangleListes[0]).clear();
+ //  (*(*__internals).verticesListes[0]).clear();
 
 
-//   (*__internals).__createTriangles(S, ref);
+//   (*__internals).__createTriangles(S, ref,0);
+   
+//   size_t nobj= (*(*__internals).triangleListes[0]).size();
+//std::cout<<"nb tr objet1 "<<nobj<<" \n";
 
+//   size_t num=0;
 //   for(ObjectReferences::iterator i = otherReferences.begin();
 //       i != otherReferences.end(); ++i) {
+//       num+=1;
 //     for(size_t n = 0; n<scene.nbObjects(); ++n) {
 //       Reference::Representation otherRef;
-//       otherRef.resize(scene.nbObjects());
+ //      otherRef.resize(scene.nbObjects());
+//
+ //      if (scene.object(n).reference() == ((*i).first)) {
+ //	otherRef[n] = true;
+ //	(*__internals).__createTriangles(*(scene.object(n).shape()),
+ //					 otherRef,num);
+ //      }
+ //    }
+ // }
 
-//       if (scene.object(n).reference() == ((*i).first)) {
-// 	otherRef[n] = true;
-// 	(*__internals).__createTriangles(*(scene.object(n).shape()),
-// 					 otherRef);
-//       }
-//     }
-//   }
+ //   std::cout<<"nb tr objet2 "<<(*(*__internals).verticesListes[1]).size()<<" \n";
+ // size_t nobjother=(*(*__internals).triangleListes[1]).size();
 
-  s_mesh.setNumberOfVertices((*__internals).verticesList.size());
+  size_t ntr=0;
+  for(size_t n = 0; n<scene.nbObjects(); ++n)
+      ntr+=(*(*__internals).verticesListes[n]).size();
+
+  s_mesh.setNumberOfVertices(ntr);
 
   //! copies vertices into the s_mesh.
   int i = 0;
-  for(SurfaceMeshGenerator::Internals::VerticesList::iterator splitVertex
-	=  (*__internals).verticesList.begin();
-      splitVertex != (*__internals).verticesList.end(); ++splitVertex) {
-
-    s_mesh.vertex(i) = (*(*splitVertex).second);
-    delete (*splitVertex).second;
-    (*splitVertex).second = &s_mesh.vertex(i);
-    i++;
+  for(size_t n = 0; n<scene.nbObjects(); ++n)
+  {
+      for(SurfaceMeshGenerator::Internals::VerticesList::iterator splitVertex
+	  =  (*(*__internals).verticesListes[n]).begin();
+	  splitVertex != (*(*__internals).verticesListes[n]).end(); ++splitVertex)
+      {
+	  s_mesh.vertex(i) = (*(*splitVertex).second);
+	  delete (*splitVertex).second;
+	  (*splitVertex).second = &s_mesh.vertex(i);
+	  i++;
+      }
   }
 
-//   std::set<const Cell*> toTreatHexahedra;
-//   std::set_difference (cuttedHexahedra.begin(), cuttedHexahedra.end(),
-// 		       meshedHexahedra.begin(), meshedHexahedra.end(),
-// 		       inserter(toTreatHexahedra, toTreatHexahedra.begin()));
-  
-  i = 0;
 
-  s_mesh.setNumberOfCells((*__internals).triangleList.size());
+  //std::set<const Cell*> toTreatHexahedra;
+   //std::set_difference (cuttedHexahedra.begin(), cuttedHexahedra.end(),
+ //		       meshedHexahedra.begin(), meshedHexahedra.end(),
+ //		       inserter(toTreatHexahedra, toTreatHexahedra.begin()));
+//*******************************************************************************
+ /* for(SurfaceMeshGenerator::Internals::EdgePairList::iterator currentTriangle
+      = (*(*__internals).triangleListes[0]).begin();
+      currentTriangle != (*(*__internals).triangleListes[0]).end();
+      ++currentTriangle)
+  {
+      Vertex& V0 = *((*(*__internals).verticesListes[0])[(*currentTriangle)[0]]);
+      Vertex& V1 = *((*(*__internals).verticesListes[0])[(*currentTriangle)[1]]);
+      Vertex& V2 = *((*(*__internals).verticesListes[0])[(*currentTriangle)[2]]);
+
+      //equation of the plan
+      TinyVector<3>  V01,V12,V02;
+      V01=V1.Vector3()-V0.Vector3();
+      V12=V2.Vector3()-V1.Vector3();
+      V02=V2.Vector3()-V0.Vector3();
+      TinyVector<3> coeff;
+      coeff=V01^V02;
+
+      real_t d=-(coeff[0]*V0[0]+coeff[1]*V0[1]+coeff[2]*V0[2]);
+      std::cout<<"--------------------------------------------------------------\n";
+      for(SurfaceMeshGenerator::Internals::EdgePairList::iterator currentTriangle
+	  = (*(*__internals).triangleListes[1]).begin();
+	  currentTriangle != (*(*__internals).triangleListes[1]).end();
+	  ++currentTriangle)
+      {
+ //         std::cout<<"*************************\n";
+	  Vertex& Vo0 = *((*(*__internals).verticesListes[1])[(*currentTriangle)[0]]);
+	  Vertex& Vo1 = *((*(*__internals).verticesListes[1])[(*currentTriangle)[1]]);
+	  Vertex& Vo2 = *((*(*__internals).verticesListes[1])[(*currentTriangle)[2]]);
+
+	  
+	  real_t pscalar,k;
+	  {
+	      Vertex P;
+	      TinyVector<3> Vo01;
+	      Vo01=Vo1.Vector3()-Vo0.Vector3();
+	      pscalar=coeff*Vo01;
+	      if(pscalar>1e-8)
+	      {
+		  k=-(coeff[0]*Vo0[0]+coeff[1]*Vo0[1]+coeff[2]*Vo0[2]+d)/pscalar;
+		  P=Vo0+k*Vo01;
+		  TinyVector<3> P0=P.Vector3()-V2.Vector3();
+//std::cout<<"verif "<<coeff[0]*P.Vector3()[0]+coeff[1]*P.Vector3()[1]+coeff[2]*P.Vector3()[2]+d<<"\n";
+		  Bary(P,P0,V12,V02);
+	      }
+	  }
+	  {
+	      Vertex P;
+	      TinyVector<3> Vo02;
+	      Vo02=Vo2.Vector3()-Vo0.Vector3();
+	      pscalar=coeff*Vo02;
+
+	      if(pscalar>1e-8)
+	      {
+		  k=-(coeff[0]*Vo0[0]+coeff[1]*Vo0[1]+coeff[2]*Vo0[2]+d)/pscalar;
+		  P=Vo0+k*Vo02;
+		  TinyVector<3> P0=P.Vector3()-V2.Vector3();
+		  Bary(P,P0,V12,V02);
+	      }
+	  }
+	  {
+	      Vertex P;
+	      TinyVector<3> Vo12;
+	      Vo12=Vo2.Vector3()-Vo1.Vector3();
+	      pscalar=coeff*Vo12;
+	      if(pscalar>1e-8)
+	      {
+		  k=-(coeff[0]*Vo1[0]+coeff[1]*Vo1[1]+coeff[2]*Vo1[2]+d)/pscalar;
+		  Vertex P;
+		  P=Vo1+k*Vo12;
+		  TinyVector<3> P0=P.Vector3()-V2.Vector3();
+		  Bary(P,P0,V12,V02);
+	      }
+	  }
+      }
+  }*/
+
+  i = 0;
+  size_t ncell=0;
+  for(size_t n = 0; n<scene.nbObjects(); ++n)
+      ncell+=(*(*__internals).triangleListes[n]).size();
+
+  s_mesh.setNumberOfCells(ncell);
 
   SurfaceMeshGenerator::Internals::MotherCellList::iterator motherCell
     = (*__internals).cellList.begin();
 
-  for(SurfaceMeshGenerator::Internals::EdgePairList::iterator currentTriangle
-	= (*__internals).triangleList.begin();
-      currentTriangle != (*__internals).triangleList.end();
-      ++currentTriangle) {
-    Vertex& V0 = *((*__internals).verticesList[(*currentTriangle)[0]]);
-    Vertex& V1 = *((*__internals).verticesList[(*currentTriangle)[1]]);
-    Vertex& V2 = *((*__internals).verticesList[(*currentTriangle)[2]]);
+  for(size_t n = 0; n<scene.nbObjects(); ++n)
+  {
+      for(SurfaceMeshGenerator::Internals::EdgePairList::iterator currentTriangle
+	  = (*(*__internals).triangleListes[n]).begin();
+	  currentTriangle != (*(*__internals).triangleListes[n]).end();
+	  ++currentTriangle)
+      {
+	  Vertex& V0 = *((*(*__internals).verticesListes[n])[(*currentTriangle)[0]]);
+	  Vertex& V1 = *((*(*__internals).verticesListes[n])[(*currentTriangle)[1]]);
+	  Vertex& V2 = *((*(*__internals).verticesListes[n])[(*currentTriangle)[2]]);
 
-    s_mesh.cell(i) = Triangle(V0,V1,V2);
+	  s_mesh.cell(i) = Triangle(V0,V1,V2);
 #warning SHOULD USE BC NUMBER (ie OBJECT NUMBER IN SCENE INSTEAD)
-
-    s_mesh.cell(i).reference() = 1;
-    s_mesh.cell(i).setMother(*motherCell);
-
-    i++;
-    motherCell++;
+	  s_mesh.cell(i).reference() = 1;
+	  s_mesh.cell(i).setMother(*motherCell);
+	  i++;
+	  motherCell++;
+      }
   }
 
-  //   plot2(s_mesh, toTreatHexahedra, SMesh);
+ // plotmedit(s_mesh,toTreatHexahedra,nobj);
+ //    plot2(s_mesh, toTreatHexahedra, SMesh);
 }
 
 
@@ -990,166 +1103,304 @@ SurfaceMeshGenerator::~SurfaceMeshGenerator()
 }
 
 
-// #include <vtkPolyDataMapper.h>
-// #include <vtkRenderWindow.h>
-// #include <vtkRenderWindowInteractor.h>
-// #include <vtkTriangle.h>
-// #include <vtkHexahedron.h>
-// #include <vtkTetra.h>
-// #include <vtkUnstructuredGrid.h>
-// #include <vtkDataSetMapper.h>
-// #include <vtkDataSetToPolyDataFilter.h>
-// #include <vtkDoubleArray.h>
+void Bary(Vertex& P,TinyVector<3>& P0,TinyVector<3>& V12,TinyVector<3>& V02)
+{
+    TinyMatrix<2,2> mat;
+    real_t det=V02[0]*V12[1]-V02[1]*V12[0];
+    size_t compt=0;
+    real_t eps=-1e-10;
+    if(det!=0.)
+    {
+	det=1./det;
+	mat(0,0)=-det*V12[1];
+	mat(1,0)=det*V02[1];
+	mat(1,1)=-det*V02[0];
+	mat(0,1)=det*V12[0];
+	TinyVector<2> bary,secondmb;
+	secondmb[0]=P0[0];
+	secondmb[1]=P0[1];
+	bary=mat*secondmb;
+	if(bary[0]>=eps && bary[1]>=eps && (1.-bary[0]-bary[1])>=eps)
+	    compt+=1;
+    }
+    else
+	compt+=1;
+    {
+	det=V02[1]*V12[2]-V02[2]*V12[1];
+	if(det!=0.)
+	{
+	    det=1./det;
+	    mat(0,0)=-det*V12[2];
+	    mat(1,0)=det*V02[2];
+	    mat(1,1)=-det*V02[1];
+	    mat(0,1)=det*V12[1];
+	    TinyVector<2> bary,secondmb;
+	    secondmb[0]=P0[1];
+	    secondmb[1]=P0[2];
+	    bary=mat*secondmb;
+	    if(bary[0]>=eps && bary[1]>=eps && (1-bary[0]-bary[1])>=eps)
+		compt+=1;
+	}
+	else
+	    compt+=1;
+	{
+	    det=V02[0]*V12[2]-V02[2]*V12[0];
+	    if(det!=0.)
+	    {
+		det=1./det;
+		mat(0,0)=-V12[2]*det;
+		mat(1,0)=V02[2]*det;
+		mat(1,1)=-V02[0]*det;
+		mat(0,1)=V12[0]*det;
+		TinyVector<2> bary,secondmb;
+		secondmb[0]=P0[0];
+		secondmb[1]=P0[2];
+		bary=mat*secondmb;
+
+		if(bary[0]>=eps && bary[1]>=eps && (1-bary[0]-bary[1])>=eps)
+		{
+		    compt+=1;
+		}
+	    }
+	    else
+		compt+=1;
+	}
+    }
+    if(compt==3)
+std::cout<<P.Vector3()[0]<<" "<<P.Vector3()[1]<<" "<<P.Vector3()[2]<<" 3 point intersection \n";
+
+}
+
+
+void plotmedit(const SurfaceMeshOfTriangles& s_mesh,std::set<const Cell*>& toTreatHexahedra,size_t nobj)
+{
+
+    //**********************************************************************
+     
+
+      std::ofstream sortie("intersection.mesh");
+       
+      sortie<<"MeshVersionFormatted 1"<<" \n";
+      sortie<<" \n";
+      sortie<<"Dimension"<<" \n";
+      sortie<<"3"<<" \n";
+      sortie<<" \n";
+      sortie<<"Vertices"<<" \n";
+      sortie<<8*toTreatHexahedra.size()+s_mesh.numberOfVertices()<<" \n";
+    for (std::set<const Cell*>::iterator i = toTreatHexahedra.begin();
+    i != toTreatHexahedra.end(); ++i)
+{
+	const CartesianHexahedron& H = static_cast<const CartesianHexahedron&>(*(*i));
+	for (size_t j=0; j<8; ++j)
+	{
+	    sortie<<H(j)[0]<<" "<<H(j)[1]<<" "<<H(j)[2]<<" 0"<<" \n";
+	}
+}
+      for(int i=0;i<s_mesh.numberOfVertices();++i)
+      {
+	  sortie<<s_mesh.vertex(i)[0]<<" "<<s_mesh.vertex(i)[1]<<" "<<s_mesh.vertex(i)[2]<<" 0"<<" \n";
+      }
+
+//       for (size_t i=0; i<s_mesh.numberOfCells(); ++i)
+//       {
+//	   const Triangle& T = s_mesh.cell(i);
+//	   sortie<<T(0)[0]<<" "<<T(0)[1]<<" "<<T(0)[2]<<" 0"<<" \n";
+//	   sortie<<T(1)[0]<<" "<<T(1)[1]<<" "<<T(1)[2]<<" 0"<<" \n";
+//	   sortie<<T(2)[0]<<" "<<T(2)[1]<<" "<<T(2)[2]<<" 0"<<" \n";
+//
+//       }
+      sortie<<" \n";
+      sortie<<"Triangles"<<"\n";
+      sortie<<s_mesh.numberOfCells()<<"\n";
+
+      for (size_t i=0; i<s_mesh.numberOfCells(); ++i)
+      {
+	  const Triangle& T = s_mesh.cell(i);
+	  sortie<<s_mesh.vertexNumber(T(0))+8*toTreatHexahedra.size()+1<<" "<<s_mesh.vertexNumber(T(1))+8*toTreatHexahedra.size()+1<<" "<<s_mesh.vertexNumber(T(2))+8*toTreatHexahedra.size()+1;
+	 //  sortie<<3*i+1+8*toTreatHexahedra.size()<<" "<<3*i+2+8*toTreatHexahedra.size()<<" "<<3*i+3+8*toTreatHexahedra.size();
+	  if(i<(nobj))
+	    sortie<<" 1"<<"\n";
+	else
+	    sortie<<" 2"<<"\n";
+      }
+      sortie<<" \n";
+      sortie<<"Hexahedra"<<"\n";
+    sortie<<toTreatHexahedra.size()<<" \n";
+
+    /*  for (std::set<const Cell*>::iterator i = toTreatHexahedra.begin();
+    i != toTreatHexahedra.end(); ++i)
+{
+	const CartesianHexahedron& H = static_cast<const CartesianHexahedron&>(*(*i));
+	for(size_t j=0; j<8; ++j)
+	    sortie<<SMesh.vertexNumber(H(j))<<" \n";
+}*/
+for(int i=0;i<toTreatHexahedra.size();i++)
+sortie<<8*i+1<<" "<<8*i+2<<" "<<8*i+3<<" "<<8*i+4<<" "<<8*i+5<<" "<<8*i+6<<" "<<8*i+7<<" "<<8*i+8<<" 2"<<"\n";
+    sortie<<"End"<<" \n";
+
+  }
+
+
+/* #include <vtkPolyDataMapper.h>
+ #include <vtkRenderWindow.h>
+ #include <vtkRenderWindowInteractor.h>
+ #include <vtkTriangle.h>
+ #include <vtkHexahedron.h>
+ #include <vtkTetra.h>
+ #include <vtkUnstructuredGrid.h>
+ #include <vtkDataSetMapper.h>
+ #include <vtkDataSetToPolyDataFilter.h>
+ #include <vtkDoubleArray.h>
 
 
 
-// void plot2(const SurfaceMeshOfTriangles& s,
-// 	   std::set<const Cell*>& hlist,
-// 	   Structured3DMesh& m)
-// {
-//   vtkRenderer *ren1= vtkRenderer::New();
+ void plot2(const SurfaceMeshOfTriangles& s,
+ 	   std::set<const Cell*>& hlist,
+ 	   Structured3DMesh& m)
+ {
+   vtkRenderer *ren1= vtkRenderer::New();
 
-//   vtkActor *anActor1 = vtkActor::New();
-//   vtkActor *anActor2 = vtkActor::New();
+   vtkActor *anActor1 = vtkActor::New();
+   vtkActor *anActor2 = vtkActor::New();
 
-//   {
-//   vtkPoints* vertices = vtkPoints::New();
+   {
+   vtkPoints* vertices = vtkPoints::New();
 
-//   vertices->SetNumberOfPoints(m.numberOfVertices());
+   vertices->SetNumberOfPoints(m.numberOfVertices());
 
-//   for (size_t i=0; i<m.numberOfVertices(); ++i) {
-//     const Vertex& X = m.vertex(i);
-//     vertices->InsertPoint(i,X[0],X[1],X[2]);
-//   }
+   for (size_t i=0; i<m.numberOfVertices(); ++i) {
+     const Vertex& X = m.vertex(i);
+     vertices->InsertPoint(i,X[0],X[1],X[2]);
+   }
 
-//   vtkHexahedron* hexahedron = vtkHexahedron::New();
+   vtkHexahedron* hexahedron = vtkHexahedron::New();
 
-//   vtkUnstructuredGrid* anHexahedraGrid = vtkUnstructuredGrid::New();
-//   anHexahedraGrid->Allocate(m.numberOfCells(),1);
+   vtkUnstructuredGrid* anHexahedraGrid = vtkUnstructuredGrid::New();
+   anHexahedraGrid->Allocate(m.numberOfCells(),1);
 
-//   for (std::set<const Cell*>::iterator i = hlist.begin();
-//        i != hlist.end(); ++i) {
-//     const CartesianHexahedron& H = static_cast<const CartesianHexahedron&>(*(*i));
-//     for (size_t j=0; j<8; ++j)
-//       hexahedron->GetPointIds()->SetId(j,m.vertexNumber(H(j)));
+   for (std::set<const Cell*>::iterator i = hlist.begin();
+        i != hlist.end(); ++i) {
+     const CartesianHexahedron& H = static_cast<const CartesianHexahedron&>(*(*i));
+     for (size_t j=0; j<8; ++j)
+       hexahedron->GetPointIds()->SetId(j,m.vertexNumber(H(j)));
 
-//     anHexahedraGrid->InsertNextCell(hexahedron->GetCellType(),
-// 				    hexahedron->GetPointIds());
-//   }
+     anHexahedraGrid->InsertNextCell(hexahedron->GetCellType(),
+ 				    hexahedron->GetPointIds());
+   }
 
-//   anHexahedraGrid->SetPoints(vertices);
+   anHexahedraGrid->SetPoints(vertices);
 
-//   vtkDoubleArray* values = vtkDoubleArray::New();
-//   values->Resize(m.numberOfVertices());
-//   for (size_t i=0; i<m.numberOfVertices(); ++i) {
-//     values->InsertNextValue(1);
-//   }
+   vtkDoubleArray* values = vtkDoubleArray::New();
+   values->Resize(m.numberOfVertices());
+   for (size_t i=0; i<m.numberOfVertices(); ++i) {
+     values->InsertNextValue(1);
+   }
 
-//   anHexahedraGrid->GetPointData()->SetScalars(values);
+   anHexahedraGrid->GetPointData()->SetScalars(values);
 
-//   // We create an instance of vtkPolyDataMapper to map the polygonal data 
-//   // into graphics primitives. We connect the output of the cone souece 
-//   // to the input of this mapper 
+   // We create an instance of vtkPolyDataMapper to map the polygonal data 
+   // into graphics primitives. We connect the output of the cone souece 
+   // to the input of this mapper 
 
-//   vtkDataSetMapper* mapper = vtkDataSetMapper::New();
-//   mapper->SetInput(anHexahedraGrid);
+   vtkDataSetMapper* mapper = vtkDataSetMapper::New();
+   mapper->SetInput(anHexahedraGrid);
 
-//   // create an actor to represent the cone. The actor coordinates rendering of
-//   // the graphics primitives for a mapper. We set this actor's mapper to be
-//   // coneMapper which we created above.
-//   //
+   // create an actor to represent the cone. The actor coordinates rendering of
+   // the graphics primitives for a mapper. We set this actor's mapper to be
+   // coneMapper which we created above.
+   //
 
-//   vtkProperty* prop = vtkProperty::New();
-//   prop->SetRepresentationToWireframe();
+   vtkProperty* prop = vtkProperty::New();
+   prop->SetRepresentationToWireframe();
 
-//   anActor1->SetMapper( mapper );
-//   anActor1->SetProperty(prop);
+   anActor1->SetMapper( mapper );
+   anActor1->SetProperty(prop);
 
-//   }
-
-
-//   {
-//  vtkPoints* vertices = vtkPoints::New();
-
-//   vertices->SetNumberOfPoints(s.numberOfVertices());
-
-//   for (size_t i=0; i<s.numberOfVertices(); ++i) {
-//     const Vertex& X = s.vertex(i);
-//     vertices->InsertPoint(i,X[0],X[1],X[2]);
-//   }
-
-//   vtkTriangle* triangle = vtkTriangle::New();
-
-//   vtkUnstructuredGrid* aTriangleGrid = vtkUnstructuredGrid::New();
-//   aTriangleGrid->Allocate(s.numberOfCells(),1);
-
-//   for (size_t i=0; i<s.numberOfCells(); ++i) {
-//     const Triangle& T = s.cell(i);
-//     triangle->GetPointIds()->SetId(0,s.vertexNumber(T(0)));
-//     triangle->GetPointIds()->SetId(1,s.vertexNumber(T(1)));
-//     triangle->GetPointIds()->SetId(2,s.vertexNumber(T(2)));
-
-//     aTriangleGrid->InsertNextCell(triangle->GetCellType(),
-// 				  triangle->GetPointIds());
-//   }
-
-//   aTriangleGrid->SetPoints(vertices);
-
-//   vtkDoubleArray* values = vtkDoubleArray::New();
-//   values->Resize(s.numberOfVertices());
-//   for (size_t i=0; i<s.numberOfVertices(); ++i) {
-//     values->InsertNextValue(0);
-//   }
-
-//   aTriangleGrid->GetPointData()->SetScalars(values);
-
-//   // We create an instance of vtkPolyDataMapper to map the polygonal data 
-//   // into graphics primitives. We connect the output of the cone souece 
-//   // to the input of this mapper 
-
-//   vtkDataSetMapper* mapper = vtkDataSetMapper::New();
-//   mapper->SetInput(aTriangleGrid);
+   }
 
 
-//   // create an actor to represent the cone. The actor coordinates rendering of
-//   // the graphics primitives for a mapper. We set this actor's mapper to be
-//   // coneMapper which we created above.
-//   //
-//   anActor2->SetMapper( mapper );
+   {
+  vtkPoints* vertices = vtkPoints::New();
 
-//   }
+   vertices->SetNumberOfPoints(s.numberOfVertices());
 
-//   // Create the Renderer and assign actors to it. A renderer is like a
-//   // viewport. It is part or all of a window on the screen and it is
-//   // responsible for drawing the actors it has.  We also set the background
-//   // color here
-//   //
-//   //  ren1->AddActor( anActor1 );
-//   ren1->AddActor( anActor2 );
-//   ren1->SetBackground( 0.1, 0.2, 0.4 );
+   for (size_t i=0; i<s.numberOfVertices(); ++i) {
+     const Vertex& X = s.vertex(i);
+     vertices->InsertPoint(i,X[0],X[1],X[2]);
+   }
 
-//   //
-//   // Finally we create the render window which will show up on the screen
-//   // We put our renderer into the render window using AddRenderer. We also
-//   // set the size to be 300 pixels by 300
-//   //
-//   vtkRenderWindow *renWin = vtkRenderWindow::New();
-//   renWin->AddRenderer( ren1 );
-//   renWin->SetSize( 300, 300 );
+   vtkTriangle* triangle = vtkTriangle::New();
 
-//   vtkRenderWindowInteractor* iren = vtkRenderWindowInteractor::New();
-//   iren->SetRenderWindow(renWin);
+   vtkUnstructuredGrid* aTriangleGrid = vtkUnstructuredGrid::New();
+   aTriangleGrid->Allocate(s.numberOfCells(),1);
 
-//   // now we loop over 360 degreeees and render the cone each time
-//   //
-//   // render the image
-//   renWin->Render();
-//   iren->Start();
-//   //
-//   // Free up any objects we created
-//   //
-// //   cone->Delete();
-// //   coneMapper->Delete();
-// //   coneActor->Delete();
-// //   ren1->Delete();
-// }
+   for (size_t i=0; i<s.numberOfCells(); ++i) {
+     const Triangle& T = s.cell(i);
+     triangle->GetPointIds()->SetId(0,s.vertexNumber(T(0)));
+     triangle->GetPointIds()->SetId(1,s.vertexNumber(T(1)));
+     triangle->GetPointIds()->SetId(2,s.vertexNumber(T(2)));
+
+     aTriangleGrid->InsertNextCell(triangle->GetCellType(),
+ 				  triangle->GetPointIds());
+   }
+
+   aTriangleGrid->SetPoints(vertices);
+
+   vtkDoubleArray* values = vtkDoubleArray::New();
+   values->Resize(s.numberOfVertices());
+   for (size_t i=0; i<s.numberOfVertices(); ++i) {
+     values->InsertNextValue(0);
+   }
+
+   aTriangleGrid->GetPointData()->SetScalars(values);
+
+   // We create an instance of vtkPolyDataMapper to map the polygonal data 
+   // into graphics primitives. We connect the output of the cone souece 
+   // to the input of this mapper 
+
+   vtkDataSetMapper* mapper = vtkDataSetMapper::New();
+   mapper->SetInput(aTriangleGrid);
+
+
+   // create an actor to represent the cone. The actor coordinates rendering of
+   // the graphics primitives for a mapper. We set this actor's mapper to be
+   // coneMapper which we created above.
+   //
+   anActor2->SetMapper( mapper );
+
+   }
+
+   // Create the Renderer and assign actors to it. A renderer is like a
+   // viewport. It is part or all of a window on the screen and it is
+   // responsible for drawing the actors it has.  We also set the background
+   // color here
+   //
+   //  ren1->AddActor( anActor1 );
+   ren1->AddActor( anActor2 );
+   ren1->SetBackground( 0.1, 0.2, 0.4 );
+
+   //
+   // Finally we create the render window which will show up on the screen
+   // We put our renderer into the render window using AddRenderer. We also
+   // set the size to be 300 pixels by 300
+   //
+   vtkRenderWindow *renWin = vtkRenderWindow::New();
+   renWin->AddRenderer( ren1 );
+   renWin->SetSize( 300, 300 );
+
+   vtkRenderWindowInteractor* iren = vtkRenderWindowInteractor::New();
+   iren->SetRenderWindow(renWin);
+
+   // now we loop over 360 degreeees and render the cone each time
+   //
+   // render the image
+   renWin->Render();
+   iren->Start();
+   //
+   // Free up any objects we created
+   //
+ //   cone->Delete();
+ //   coneMapper->Delete();
+ //   coneActor->Delete();
+ //   ren1->Delete();
+ }*/
