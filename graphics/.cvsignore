@@ -4,4 +4,7 @@
 .libs
 Makefile
 Makefile.in
+moc_ContourWidget.cpp
+moc_QGLvtkWindow.cpp
+moc_QRealSpinBox.cpp
 semantic.cache
