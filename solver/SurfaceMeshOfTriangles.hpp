@@ -108,13 +108,13 @@ public:
   }
 
   /** 
-   * Reserves storage for \a n SurfElem.
-   * 
-   * @param n 
+   * Reserves storage for \a n surface elements.
+   * @note the content is lost!
+   * @param n number of elements
    */
   inline void setNumberOfCells(const int n)
   {
-    (*__cells).resize(n);
+    __cells = new Vector<Triangle>(n);
   }
 
   /** 
