@@ -37,7 +37,7 @@ template<typename CellType>
 class Connectivity
 {
 public:
-  typedef TinyVector<CellType::NumberOfFaces, CellType*> Type;
+  typedef TinyVector<CellType::NumberOfNeighbours, const CellType*> Type;
 
 private:
   Vector<Connectivity<CellType>::Type> __connections;

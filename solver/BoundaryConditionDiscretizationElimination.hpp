@@ -185,7 +185,7 @@ private:
     template <typename SurfaceMeshType>
     void eval(const SurfaceMeshType& surfMesh) const
     {
-      typedef FiniteElementTraits<typename SurfaceMeshType::ElementType>
+      typedef FiniteElementTraits<typename SurfaceMeshType::ElementsGeometry>
 	FEType;
 
       typedef typename FEType::Transformation ConformTransformation;
@@ -193,7 +193,7 @@ private:
       for (typename SurfaceMeshType::const_iterator icell = surfMesh.begin();
 	   icell != surfMesh.end(); ++icell) {
 
-	const typename SurfaceMeshType::ElementType& cell = *icell;
+	const typename SurfaceMeshType::ElementsGeometry& cell = *icell;
 	const ConformTransformation CT(cell);
 
 	for (size_t k=0; k<CT.numberOfQuadratureVertices(); k++) {

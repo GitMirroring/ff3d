@@ -32,10 +32,10 @@ class ConnectivityBuilder
 {
 private:
   typedef typename MeshType::ElementsGeometry Elements;
-  typedef typename Elements::FacesType FaceType;
+  typedef typename Elements::BorderType BorderType;
 
-  typedef TinyVector<FaceType::NumberOfVertices,size_t> VerticesList;
-  typedef std::pair<Elements*,size_t> ElementFace;
+  typedef TinyVector<BorderType::NumberOfVertices,size_t> VerticesList;
+  typedef std::pair<const Elements*,size_t> ElementFace;
 
   struct compareTinyVectors
   {
@@ -54,23 +54,23 @@ private:
   typedef std::map<VerticesList,std::list<ElementFace>,
 		   compareTinyVectors> FaceCorrespondance;
 
-  TinyVector<Elements::NumberOfFaces,
-	     TinyVector<FaceType::NumberOfVertices,size_t> > __face;
+  TinyVector<Elements::NumberOfNeighbours,
+	     TinyVector<BorderType::NumberOfVertices,size_t> > __face;
 
   void setFaces();
 
 public:
-  ConnectivityBuilder(MeshType& m,
+  ConnectivityBuilder(const MeshType& m,
 		      Connectivity<Elements>& connectivity)
   {
     this->setFaces();
 
     FaceCorrespondance faces;
 
-    for (typename MeshType::iterator i=m.begin(); i!= m.end(); ++i) {
-      for (size_t l=0; l<Elements::NumberOfFaces; ++l) {
+    for (typename MeshType::const_iterator i=m.begin(); i!= m.end(); ++i) {
+      for (size_t l=0; l<Elements::NumberOfNeighbours; ++l) {
 	std::set<size_t> verticesSet;
-	for (size_t k=0; k<FaceType::NumberOfVertices; ++k) {
+	for (size_t k=0; k<BorderType::NumberOfVertices; ++k) {
 	  verticesSet.insert(m.vertexNumber((*i)(__face[l][k])));
 	}
 	size_t k=0; 

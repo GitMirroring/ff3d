@@ -38,9 +38,10 @@ class CartesianHexahedron
 {
 public:
   enum {
-    NumberOfVertices = 8,	/**< number of vertices */
-    NumberOfFaces    = 6,	/**< number of faces */
-    NumberOfEdges    = 12	/**< number of edges */
+    NumberOfVertices   = 8,	/**< number of vertices */
+    NumberOfNeighbours = 6,	/**< number of neighbours */
+    NumberOfFaces      = 6,	/**< number of faces */
+    NumberOfEdges      = 12	/**< number of edges */
   };
 
   typedef Quadrangle FacesType;

@@ -204,7 +204,7 @@ private:
     template <typename SurfaceMeshType>
     void eval(const SurfaceMeshType& surfMesh) const
     {
-      typedef FiniteElementTraits<typename SurfaceMeshType::ElementType>
+      typedef FiniteElementTraits<typename SurfaceMeshType::ElementsGeometry>
 	FEType;
 
       typedef typename FEType::Transformation ConformTransformation;
@@ -218,7 +218,7 @@ private:
 
       for (typename SurfaceMeshType::const_iterator icell = surfMesh.begin();
 	   icell != surfMesh.end(); ++icell) {
-	const typename SurfaceMeshType::ElementType& cell = *icell;
+	const typename SurfaceMeshType::ElementsGeometry& cell = *icell;
 	const ConformTransformation CT(cell);
 
 	const CartesianHexahedron& H
@@ -312,7 +312,7 @@ private:
     template <typename SurfaceMeshType>
     void eval(const SurfaceMeshType& surfaceMesh) const
     {
-      typedef FiniteElementTraits<typename SurfaceMeshType::ElementType>
+      typedef FiniteElementTraits<typename SurfaceMeshType::ElementsGeometry>
 	FEType;
 
       typedef typename FEType::Transformation ConformTransformation;
@@ -326,7 +326,7 @@ private:
 
       for (typename SurfaceMeshType::const_iterator icell = surfaceMesh.begin();
 	   icell != surfaceMesh.end(); ++icell) {
-	const typename SurfaceMeshType::ElementType& cell = *icell;
+	const typename SurfaceMeshType::ElementsGeometry& cell = *icell;
 	const ConformTransformation CT(cell);
 
 	const CartesianHexahedron& H
@@ -412,7 +412,7 @@ private:
     template <typename SurfaceMeshType>
     void eval(const SurfaceMeshType& surfaceMesh) const
     {
-      typedef FiniteElementTraits<typename SurfaceMeshType::ElementType>
+      typedef FiniteElementTraits<typename SurfaceMeshType::ElementsGeometry>
 	FEType;
 
       typedef typename FEType::Transformation ConformTransformation;
@@ -426,7 +426,7 @@ private:
 
       for (typename SurfaceMeshType::const_iterator icell = surfaceMesh.begin();
 	   icell != surfaceMesh.end(); ++icell) {
-	const typename SurfaceMeshType::ElementType& cell = *icell;
+	const typename SurfaceMeshType::ElementsGeometry& cell = *icell;
 	const ConformTransformation CT(cell);
 
 	const CartesianHexahedron& H
@@ -521,7 +521,7 @@ private:
     template <typename SurfaceMeshType>
     void eval(const SurfaceMeshType& surfaceMesh) const
     {
-      typedef FiniteElementTraits<typename SurfaceMeshType::ElementType>
+      typedef FiniteElementTraits<typename SurfaceMeshType::ElementsGeometry>
 	FEType;
 
       typedef typename FEType::Transformation ConformTransformation;
@@ -535,7 +535,7 @@ private:
 
       for (typename SurfaceMeshType::const_iterator icell = surfaceMesh.begin();
 	   icell != surfaceMesh.end(); ++icell) {
-	const typename SurfaceMeshType::ElementType& cell = *icell;
+	const typename SurfaceMeshType::ElementsGeometry& cell = *icell;
 	const ConformTransformation CT(cell);
 
 	const CartesianHexahedron& H
