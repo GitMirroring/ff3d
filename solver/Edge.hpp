@@ -51,6 +51,11 @@ private:
   size_t __reference;		/**< the reference of the edge */
 
 public:
+  real_t lenght() const
+  {
+    return Norm(*__verticesPair.first - *__verticesPair.second);
+  }
+
   /** 
    * Read-only access to the reference of the edge
    * 
@@ -145,6 +150,28 @@ public:
   inline operator const Pair&() const
   {
     return __verticesPair;
+  }
+
+  /** 
+   * find first common vertex
+   * 
+   * @param e a given edge
+   * 
+   * @return common vertex of two edges, 0 is none.
+   */
+  Vertex* firstCommonVertex(const Edge::Pair& e) const
+  {
+    if ((__verticesPair.first == e.first)
+	or (__verticesPair.first == e.second)) {
+      return __verticesPair.first;
+    }
+
+    if ((__verticesPair.second == e.first)
+	or (__verticesPair.second == e.second)) {
+      return __verticesPair.second;
+    }
+
+    return 0;
   }
 
   /** 

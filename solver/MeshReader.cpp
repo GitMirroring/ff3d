@@ -275,8 +275,10 @@ MeshReader::MeshReader(std::istream& is,
   if (__hexahedra != 0) {
     MeshOfHexahedra* m = new MeshOfHexahedra(__vertices, __hexahedra);
     __mesh = m;
+    ffout(4) << "- Number of Hexahedra: " << (*__hexahedra).size() << '\n';
     return;
   }
+
 
   if (__tetrahedra != 0) {
     MeshOfTetrahedra* m
@@ -285,12 +287,14 @@ MeshReader::MeshReader(std::istream& is,
 			     new SurfaceMeshOfTriangles(__vertices,
 							__triangles));
     __mesh = m;
+    ffout(4) << "- Number of Tetrahedra: " << (*__tetrahedra).size() << '\n';
     return;
   }
 
   if (__triangles != 0) {
     SurfaceMeshOfTriangles* m = new SurfaceMeshOfTriangles(__vertices, __triangles);
     __mesh = m;
+    ffout(4) << "- Number of Triangles: " << (*__triangles).size() << '\n';
     return;
   }
 }

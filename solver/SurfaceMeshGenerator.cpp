@@ -3502,11 +3502,7 @@ void plothexa(size_t ncase,std::set<const Cell*>& cuttedHexahedra) {
       }
   }
   sortie3<<" \n";
-  sortie3<<"Hexahedra"<<"\n";
-  sortie3<<cuttedHexahedra.size()<<" \n";
 
-  for(size_t i=0;i<cuttedHexahedra.size();i++)
-    sortie3<<8*i+1<<" "<<8*i+2<<" "<<8*i+3<<" "<<8*i+4<<" "<<8*i+5<<" "<<8*i+6<<" "<<8*i+7<<" "<<8*i+8<<" 3"<<"\n";
   sortie3<<"End"<<" \n"; 
 }
 
@@ -3560,11 +3556,7 @@ void plotmedit(const size_t& nobject,
   }
   ffout(4)<<"fin ecriture triangles\n";
   sortie<<" \n";
-  sortie<<"Hexahedra"<<"\n";
-  sortie<<toTreatHexahedra.size()<<" \n";
 
-  for(size_t i=0;i<toTreatHexahedra.size();i++)
-    sortie<<8*i+1<<" "<<8*i+2<<" "<<8*i+3<<" "<<8*i+4<<" "<<8*i+5<<" "<<8*i+6<<" "<<8*i+7<<" "<<8*i+8<<" 3"<<"\n";
   sortie<<"End"<<" \n";
   ffout(4)<<"fin ecriture intersection.mesh\n";
 }

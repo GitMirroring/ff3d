@@ -68,24 +68,23 @@ void MeshSimplifier::__proceed(const MeshType& givenMesh)
 
   for (size_t i=0; i<givenMesh.numberOfCells(); ++i) {
     const ElementType& C = givenMesh.cell(i);
-    intermediateCells.insert(new Triangle((*vertices)[givenMesh.vertexNumber(C(0))],
-					  (*vertices)[givenMesh.vertexNumber(C(1))],
-					  (*vertices)[givenMesh.vertexNumber(C(2))]));
+    Triangle* T = new Triangle((*vertices)[givenMesh.vertexNumber(C(0))],
+			       (*vertices)[givenMesh.vertexNumber(C(1))],
+			       (*vertices)[givenMesh.vertexNumber(C(2))],
+			       C.reference());
+    T->setMother(& C.mother());
+    intermediateCells.insert(T);
   }
 
   /// This defines associations of edges to elements
-  typedef std::map<Edge::Pair, std::list<ElementType*>, MeshSimplifier::Internals::ltv > EdgeElements;
+  typedef std::map<Edge::Pair, std::set<ElementType*>, MeshSimplifier::Internals::ltv > EdgeElements;
   EdgeElements edgeElements;
-
-  /// This defines associations of vertices to edges
-  typedef std::map<size_t, std::set<Edge::Pair> > VertexEdges;
-  VertexEdges vertexEdges;
 
   for (typename IntermediateCells::iterator i = intermediateCells.begin();
        i != intermediateCells.end(); ++i) {
     for (size_t j=0; j<ElementType::NumberOfEdges; ++j) {
       Edge e = (*(*i)).edge(j);
-      (edgeElements[e]).push_back(*i);
+      (edgeElements[e]).insert(*i);
     }
   }
 
@@ -102,82 +101,89 @@ void MeshSimplifier::__proceed(const MeshType& givenMesh)
     }
   }
 
+  /// This defines associations of vertices to edges
+  typedef std::map<size_t, std::set<Edge::Pair> > VertexEdges;
+  VertexEdges vertexEdges;
+
+
   for(typename EdgeElements::iterator i = edgeElements.begin();
       i != edgeElements.end(); ++i) {
     vertexEdges[(*vertices).number(*((*i).first).first) ].insert((*i).first);
     vertexEdges[(*vertices).number(*((*i).first).second)].insert((*i).first);
   }
 
-  const size_t numberOfEdges = edgeElements.size();
-
-  typedef std::map<real_t, Edge::Pair> EdgeSizes;
-  EdgeSizes edgeSizes;
-
-  real_t maxSize = 0.;
-  for(typename EdgeElements::iterator i = edgeElements.begin();
-      i != edgeElements.end(); ++i) {
+  for (typename EdgeElements::iterator i = edgeElements.begin();
+       i != edgeElements.end(); ++i) {
     const Edge::Pair& e = (*i).first;
-    const real_t norm = Norm(*(e.first)-*(e.second));
-    edgeSizes[norm] = (*i).first;
-    maxSize = std::max(norm, maxSize);
-  }
+    const real_t lenght = Norm(*e.first - *e.second);
+    if (lenght < 1E-6) {
+      std::set<ElementType*>& triangleList = (*i).second;
+      switch (triangleList.size()) {
+      case 1: {
+	Triangle& T = *(*triangleList.begin());
+	const Cell* Tmother = &T.mother();
+	Vertex* commonPoint = 0;
+	Vertex* otherPoint = 0;
 
-  // Edge collapsing
-  for (typename EdgeSizes::iterator i = edgeSizes.begin();
-       (*i).first < 0.1*maxSize; ++i) {
-    if (edgeElements.find((*i).second) != edgeElements.end()) {
-
-      TinyVector<ElementType::NumberOfVertices, const Vertex*> newVertices;
-
-      Vertex* v0 = ((*i).second).first;
-      Vertex* v1 = ((*i).second).second;
-
-      size_t v1Number = (*vertices).number(*v1);
-
-      std::set<ElementType*>& trianglesToModify = vertexTriangles[v1];
-
-      fferr(0) << "Points: " << v0 << ':' << v1 << '\n';
-
-      for(typename std::list<ElementType*>::iterator
-	    j = edgeElements[(*i).second].begin();
-	  j != edgeElements[(*i).second].end(); ++j) {
-	for (size_t n=0; n<3; ++n) {
-	  const Edge& E = (*(*j)).edge(n);
-	  if (edgeElements.find(E) != edgeElements.end())
-	    edgeElements.erase(E);
-	}
-	intermediateCells.erase(*j);
-	trianglesToModify.erase(*j);
-      }
-
-      for (typename std::set<ElementType*>::iterator tt = trianglesToModify.begin();
-	   tt != trianglesToModify.end(); ++tt) {
-	fferr(0) << "before: " << &(*(*tt))(0) << ':' << &(*(*tt))(1) << ':' << &(*(*tt))(2) << '\n';
-	(*tt)->replace(v1, v0);
-	fferr(0) << "after : " << &(*(*tt))(0) << ':' << &(*(*tt))(1) << ':' << &(*(*tt))(2) << '\n';
-	for (size_t l=0; l<3; ++l) {
-	  if (&(*(*tt))(l) != v0) {
-	    fferr(3) << "=";
-	    Edge newEdge((*(*tt))(l), *v0);
-	    edgeElements[newEdge].push_back(*tt);
+	for (unsigned n = 0; n<ElementType::NumberOfEdges; ++n) {
+	  Edge en = T.edge(n);
+	  if (not(e == static_cast<Edge::Pair>(en))) {
+	    commonPoint = en.firstCommonVertex(e);
+	    otherPoint = e.first == commonPoint ? e.second : e.first;
+	    break;
 	  }
 	}
-	fferr(0) << '\n';
-      }
 
-    // clean the vertex to edge correspondance
-//       std::set<Edge::Pair>& v1Edges = vertexEdges[v1Number];
-//       for (std::set<Edge::Pair>::iterator e = v1Edges.begin();
-// 	   e != v1Edges.end(); ++e) {
-// 	edgeElements.erase((*e));
-//       }
-      vertexEdges.erase(v1Number);
+	bool testMother = true;
+	bool deleteCommonPoint = true;
+	for (unsigned n = 0; n<ElementType::NumberOfEdges; ++n) {
+	  Edge en = T.edge(n);
+	  if (not(e == static_cast<Edge::Pair>(en))) {
+	    typename EdgeElements::iterator enElements
+	      = edgeElements.find(static_cast<Edge::Pair>(en));
+	    for(typename std::set<ElementType*>::iterator j
+		  = (*enElements).second.begin();
+		j != (*enElements).second.end(); ++j) {
+	      if (*j != &T) {
+		if (testMother) {
+		  const Cell* mother = &(*j)->mother();
+		  if (Tmother==mother) {
+		    (*j)->replace(commonPoint, otherPoint);
+		  } else {
+		    deleteCommonPoint = false;
+		    (*j)->replace(otherPoint, commonPoint);
+		  }
+#warning enlever T et retablir les correspondances
+		  testMother = false;
+		} else {
+		  if (deleteCommonPoint) {
+		    (*j)->replace(commonPoint, otherPoint);
+		  } else {
+		    (*j)->replace(otherPoint, commonPoint);
+		  }
+		}
+	      }
+	    }
+	  }
+	}
+	break;
+      }
+      case 2: {
+// 	for (typename std::set<ElementType*>::iterator j = triangleList.begin();
+// 	     j != triangleList.end(); ++j) {
+// 	  ffout(0) << *j << ' ';
+// 	}
+	break;
+      }
+      default: {
+	fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
+	std::exit(1);
+      }
+      }
     }
-    // clean-up the list!
-    edgeSizes.erase(i);
-    fferr(0) << "----\n";
   }
 
+  // The end
   ReferenceCounting<Vector<ElementType> > cells
     = new Vector<ElementType>(intermediateCells.size());
 
