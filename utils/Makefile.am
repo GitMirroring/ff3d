@@ -18,6 +18,7 @@ noinst_HEADERS = \
 	ParametersInitialization.hpp \
 	ParametrizableObject.hpp \
 	ReferenceCounting.hpp \
+	RunningOptions.hpp \
 	StaticBase.hpp \
 	StaticCenter.hpp \
 	StreamCenter.hpp \

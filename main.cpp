@@ -29,9 +29,11 @@
 
 #include <FFThread.hpp>
 
+#include <StaticCenter.hpp>
+#include <RunningOptions.hpp>
+
 #include <StreamCenter.hpp>
 #include <cstddef>
-#include <typeinfo>
 
 #include <string>
 #include <fstream>
@@ -50,9 +52,11 @@ GUI* gui = 0;
 #include <X11/Xlib.h>
 #endif // Q_WS_X11
 
+// The static center (everything is there :-)
+static StaticCenter staticCenter;
+
 int main (int argc, char *argv[])
 {
-  bool hasDisplay = false;
 
 #ifdef HAVE_GUI_LIBS
 #ifdef Q_WS_X11
@@ -60,21 +64,23 @@ int main (int argc, char *argv[])
     = XOpenDisplay(getenv( "DISPLAY" ));
   if (display != 0) {
     XCloseDisplay(display); // freeing 1 X11 socket...
-    hasDisplay = true;
+    RunningOptions::instance().setDisplay(true);
   }
 #else // Q_WS_X11
-  hasDisplay = true;
+  // When not running X11, always have Display
+  RunningOptions::instance().setDisplay(true);
 #endif // Q_WS_X11
 #endif // HAVE_GUI_LIBS
 
-  CommandLineParser arguments(argc, argv, hasDisplay);
+  CommandLineParser arguments(argc, argv);
 
   StreamCenter::instance().setDebugLevel(arguments.verbosityLevel());
 
 #ifdef HAVE_GUI_LIBS
-  gui = new GUI(argc, argv, arguments.useGUI());
+  gui = new GUI(argc, argv);
 #endif // HAVE_GUI_LIBS
-  if (not(arguments.useGUI())) {
+
+  if (not(RunningOptions::instance().useGUI())) {
     std::ifstream fin(arguments.filename().c_str());
     FFThread mainThread(fin);
 

@@ -28,6 +28,8 @@
 #include <SurfaceMeshOfTriangles.hpp>
 #include <SurfaceMeshOfQuadrangles.hpp>
 
+#include <RunningOptions.hpp>
+
 #include <qpushbutton.h>
 #include <qapplication.h>
 #include <qslider.h>
@@ -67,10 +69,7 @@
 
 #include <GUI.hpp>
 
-
 extern GUI* gui;
-
-
 
 vtkDoubleArray* VTKDriver::__getValues(const Mesh& m,
 				       ReferenceCounting<UserFunction> pU)
@@ -270,10 +269,6 @@ void VTKDriver::__plot(const MeshType& m,
 
   contourWidget->set(window, contour, values);
 
-//   QLabel* pixmapLabel = new QLabel( frame, "pixmapLabel" );
-//   pixmapLabel->setText("Viens");
-//   frameContent->addWidget( pixmapLabel );
-
   mainWidget->show();
   gui->setMainWidget( mainWidget );
   gui->exec();
@@ -286,6 +281,14 @@ void VTKDriver::__plot(const MeshType& m,
 void VTKDriver::plot(const Mesh& m,
 		     ReferenceCounting<UserFunction> u)
 {
+  if (not(RunningOptions::instance().useGUI())) {
+    if (not(RunningOptions::instance().haveDisplay())) {
+      fferr(0) << "warning: could not open DISPLAY, not processing plot()\n";
+    } else {
+      fferr(0) << "warning: not processing plot() when using '-nw' option\n";
+    }
+    return;
+  }
   switch (m.type()) {
   case Mesh::hexahedraMesh: {
     this->__plot(dynamic_cast<const MeshOfHexahedra&>(m), u);

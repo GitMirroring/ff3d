@@ -31,6 +31,8 @@
 
 #include <ParameterCenter.hpp>
 
+#include <RunningOptions.hpp>
+
 bool StaticCenter::__instanciated(false);
 
 StaticCenter::StaticCenter()
@@ -43,6 +45,7 @@ StaticCenter::StaticCenter()
   /// utils
   StreamCenter::create();
   ReferenceCountingCenter::create();
+  RunningOptions::create();
 
   /// Language utils
   Information::create();
@@ -78,6 +81,7 @@ StaticCenter::~StaticCenter()
   Information::destroy();
 
   /// utils
+  RunningOptions::destroy();
   ReferenceCountingCenter::destroy();
   StreamCenter::destroy();
 }

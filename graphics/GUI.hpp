@@ -44,7 +44,7 @@ public:
    * @param argv the arguments
    * 
    */
-  GUI(int argc, char* argv[], bool hasDisplay);
+  GUI(int argc, char* argv[]);
 
   /** 
    * Destructor

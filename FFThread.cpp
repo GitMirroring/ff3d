@@ -20,7 +20,6 @@
 #include <FFThread.hpp>
 
 #include <StreamCenter.hpp>
-#include <StaticCenter.hpp>
 #include <ThreadStaticCenter.hpp>
 #include <Timer.hpp>
 
@@ -36,9 +35,6 @@
 
 #include <vector>
 #include <fstream>
-
-// The static center (everything is there :-)
-static StaticCenter staticCenter;
 
 // The lexer pointer.
 Lexer* fflexer;

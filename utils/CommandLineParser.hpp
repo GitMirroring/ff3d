@@ -60,8 +60,6 @@ private:
 
   int __verbosity;		/**< ff3d's verbosity */
 
-  bool __useGUI;		/**< indicates if GUI is to be used */
-
   std::string __filename;	/**< name of the file to treat */
 
   /** 
@@ -128,16 +126,6 @@ public:
   void showCredits() const;
 
   /** 
-   * indicates if ff3d's GUI is to be used
-   * 
-   * @return true if GUI is requested and available
-   */
-  bool useGUI() const
-  {
-    return __useGUI;
-  }
-
-  /** 
    * Checks file name presence
    * 
    * @return true if a filename was specified
@@ -174,8 +162,7 @@ public:
    * @param argv arguments table
    */
   CommandLineParser(int argc,
-		    char** argv,
-		    const bool& hasGUI);
+		    char** argv);
 
   /** 
    * Destructor

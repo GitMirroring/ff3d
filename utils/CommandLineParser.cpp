@@ -21,6 +21,7 @@
 #include <CommandLineOption.hpp>
 
 #include <StreamCenter.hpp>
+#include <RunningOptions.hpp>
 
 #include <config.h>
 
@@ -50,7 +51,7 @@ void CommandLineParser::__treatOption(const int& optionNumber,
     break;
   }
   case CommandLineParser::noWindow: {
-    __useGUI = false;
+    RunningOptions::instance().setGUI(false);
     break;
   }
   case CommandLineParser::verbosity: {
@@ -248,12 +249,10 @@ void CommandLineParser::__parse()
 
 CommandLineParser::
 CommandLineParser(int argc,
-		  char** argv,
-		  const bool& hasGUI)
+		  char** argv)
   :__argc(argc),
    __argv(argv),
-   __verbosity(3),
-   __useGUI(hasGUI)
+   __verbosity(3)
 {
   // options initialization.
   __options.push_back(new CommandLineOption(CommandLineParser::version,
@@ -295,7 +294,7 @@ CommandLineParser(int argc,
   // Proceeding now to parsing
   this->__parse();
 
-  if (not(__useGUI)) {
+  if (not(RunningOptions::instance().useGUI())) {
     if (not(this->hasFilename())) {
       this->showHelp();
       fferr(0) << "\nerror: when no GUI is used, filename is mandatory\n";

@@ -47,89 +47,79 @@
 
 #include <EditorWindow.hpp>
 
-GUI::GUI(int argc, char* argv[], bool hasDisplay)
-  : QApplication(argc, argv, hasDisplay)
-{
-#warning Unplugged GUI
-  return;
+#include <RunningOptions.hpp>
 
-  if (hasDisplay) {
+GUI::GUI(int argc, char* argv[])
+  : QApplication(argc, argv, RunningOptions::instance().useGUI())
+{
+  if (RunningOptions::instance().useGUI()) {
     QMainWindow* mw = new EditorWindow();
 
-//   QMenuBar* menuBar = mw->menuBar();
+    QMenuBar* menuBar = mw->menuBar();
 
-//   menuBar->setSeparator( QMenuBar::InWindowsStyle );
-//   QPopupMenu* popup;
-//   popup = new QPopupMenu(mw);
-//   popup->insertItem( "&Open", this, SLOT(quit()) );
-//   popup->insertItem( "&Save", this, SLOT(quit()) );
-//   popup->insertItem( "&Quit", this, SLOT(quit()) );
-//   menuBar->insertItem( "&File", popup );
+    menuBar->setSeparator( QMenuBar::InWindowsStyle );
+    QPopupMenu* popup;
+    popup = new QPopupMenu(mw);
+    popup->insertItem( "&Open", this, SLOT(quit()) );
+    popup->insertItem( "&Save", this, SLOT(quit()) );
+    popup->insertItem( "&Quit", this, SLOT(quit()) );
+    menuBar->insertItem( "&File", popup );
 
-//   QTabWidget* tabWidget = new QTabWidget(mw,"tabwidget");
+    QTabWidget* tabWidget = new QTabWidget(mw,"tabwidget");
 
-//   mw->setCentralWidget(tabWidget);
+    mw->setCentralWidget(tabWidget);
 
-//   QTextEdit* qTextEdit =  new QTextEdit(tabWidget,0);
-//   qTextEdit->setFont(QFont("Courier"));
+    QTextEdit* qTextEdit =  new QTextEdit(tabWidget,0);
+    qTextEdit->setFont(QFont("Courier"));
   
-//   tabWidget->addTab(qTextEdit,"Editor");
+    tabWidget->addTab(qTextEdit,"Editor");
 
-//   QGrid* box = new QGrid(2,mw,"grid",0);
-//   box->layout()->setSpacing( 6 );
-//   QVGroupBox*optionsFrame = new QVGroupBox(QString("options"),box,"options");
-//   optionsFrame->setMaximumWidth(250);
-//   QVBoxLayout* optionsContent = new QVBoxLayout( optionsFrame->layout() );
-//   optionsContent->setAlignment( Qt::AlignTop );
+    QGrid* box = new QGrid(2,mw,"grid",0);
+    box->layout()->setSpacing( 6 );
+    QVGroupBox*optionsFrame = new QVGroupBox(QString("options"),box,"options");
+    optionsFrame->setMaximumWidth(250);
+    QVBoxLayout* optionsContent = new QVBoxLayout( optionsFrame->layout() );
+    optionsContent->setAlignment( Qt::AlignTop );
 
-//   QVGroupBox*graphicFrame = new QVGroupBox(QString("vtk"),box,"graphics");
-//   QVBoxLayout* graphicContent = new QVBoxLayout( graphicFrame->layout() );
-//   graphicContent->setAlignment( Qt::AlignTop );
+    QVGroupBox*graphicFrame = new QVGroupBox(QString("vtk"),box,"graphics");
+    QVBoxLayout* graphicContent = new QVBoxLayout( graphicFrame->layout() );
+    graphicContent->setAlignment( Qt::AlignTop );
 
-//   QSizePolicy qSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
-//   box->setSizePolicy(qSizePolicy);
+    QSizePolicy qSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+    box->setSizePolicy(qSizePolicy);
 
-//   QGLvtkWindow* window = new QGLvtkWindow(graphicFrame,"OpenGL Window");
-//   graphicContent->insertWidget(1,window);
+    QGLvtkWindow* window = new QGLvtkWindow(graphicFrame,"OpenGL Window");
+    graphicContent->insertWidget(1,window);
 
 
-//   vtkRenderer *ren1= vtkRenderer::New();
-//   ren1->SetBackground( 0.1, 0.2, 0.4 );
+    vtkRenderer *ren1= vtkRenderer::New();
+    ren1->SetBackground( 0.1, 0.2, 0.4 );
 
-//   vtkAxes* axes = vtkAxes::New();
-//   axes->SymmetricOn();
-//   vtkPolyDataMapper* axesMapper = vtkPolyDataMapper::New();
-//   axesMapper->SetInput(axes->GetOutput());
-//   vtkLODActor *actor = vtkLODActor::New();
-//   actor->SetMapper( axesMapper );
-//   ren1->AddActor( actor );
+    vtkAxes* axes = vtkAxes::New();
+    axes->SymmetricOn();
+    vtkPolyDataMapper* axesMapper = vtkPolyDataMapper::New();
+    axesMapper->SetInput(axes->GetOutput());
+    vtkLODActor *actor = vtkLODActor::New();
+    actor->SetMapper( axesMapper );
+    ren1->AddActor( actor );
 
-//   window->addRenderer(ren1);
-//   window->setSizePolicy(qSizePolicy);
+    window->addRenderer(ren1);
+    window->setSizePolicy(qSizePolicy);
 
-//   tabWidget->addTab(box,"Graphics");
+    tabWidget->addTab(box,"Graphics");
 
-//   mw->setGeometry( 0, 0, 800, 600 );
-//   mw->show();
-
-// //   QString fileName
-// //     = QFileDialog::getOpenFileName("",
-// // 				   "FreeFEM3D (*.ff)",
-// // 				   mw,
-// // 				   "open file dialog",
-// // 				   "Choose a file" );
-
-// //   QFile file( fileName ); // Read the text from a file
-// //   if ( file.open( IO_ReadWrite ) ) {
-// //     QTextStream stream( &file );
-// //     qTextEdit->setText( stream.read() );
-// //   }
-
+    mw->setGeometry( 0, 0, 800, 600 );
     mw->show();
+
     mw->statusBar()->message( "Ready", 2000 );
+
     this->setMainWidget( mw );
     this->exec();
   } else {
-    fferr(0) << "Warning: Cannot open DISPLAY, falling back to text mode\n";
+    if (RunningOptions::instance().haveDisplay()) {
+      fferr(0) << "Warning: falling back to text mode as requested\n";
+    } else {
+      fferr(0) << "Warning: Cannot open DISPLAY, falling back to text mode\n";
+    }
   }
 }
