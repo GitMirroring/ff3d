@@ -1085,7 +1085,7 @@ private:
 
   std::ostream& put(std::ostream & os) const
   {
-    os << __FILE__ << ':' << __LINE__ << "NOT IMPLEMENTED\n";
+    os << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
     return os;
   }
 

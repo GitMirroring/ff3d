@@ -49,6 +49,7 @@ POVLexer::POVLexer(std::istream& In,
   __keyWordList["scale"] = TRANSF;
   __keyWordList["translate"] = TRANSF;
   __keyWordList["matrix"] = MATRIXTRANSF;
+  __keyWordList["inverse"] = INVERSE;
 
   // Objects.
   __keyWordList["sphere"] = SPHERE;

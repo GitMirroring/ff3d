@@ -101,7 +101,7 @@
 %token <val> NUM
 %token STRING KEYWORD
 %token SPHERE BOX CYLINDER CONE PLANE TORUS
-%token UNION INTERSECTION DIFFERENCE OBJECT
+%token UNION INTERSECTION DIFFERENCE OBJECT INVERSE
 %token <str> NAME
 %token DECLARE
 %token <str> TRANSF MATRIXTRANSF
@@ -267,6 +267,7 @@ iftok: IFDEF '(' NAME ')'  {
 		  if (execute) {
 		    $<trans.number>$ = 0;
 		    $<trans.hasRef>$ = false;
+		    $<trans.inverse>$ = false;
 		    for (size_t i=0; i<4; ++i)
 		      $<trans.ref>$[i] = 0;
 		  }
@@ -295,8 +296,10 @@ iftok: IFDEF '(' NAME ')'  {
 		      for (int i=0; i<3; i++)
 			delete[] $<trans.vect>1[i];
 		    }
+		    $<trans.inverse>$ = $<trans.inverse>1;
 
 		    $<trans.hasRef>$ = true;
+
 		    for (size_t i=0; i<4; ++i)
 		      $<trans.ref>$[i] = $<vect4>2[i];
 		  }
@@ -339,6 +342,7 @@ iftok: IFDEF '(' NAME ')'  {
 		    }
 
 		    $<trans.hasRef>$ = $<trans.hasRef>1;
+		    $<trans.inverse>$ = $<trans.inverse>1;
 		    for (size_t i=0; i<4; ++i)
 		      $<trans.ref>$[i] = $<trans.ref>1[i];
 
@@ -364,6 +368,27 @@ iftok: IFDEF '(' NAME ')'  {
               | modifier MATRIXTRANSF matrix
                 {
 		  if (execute) {
+		    $<trans.number>$ = $<trans.number>1;
+		    $<trans.type>$ = new TransType[($<trans.number>$)];
+		    $<trans.vect>$[0] = new real_t[($<trans.number>$)];
+		    $<trans.vect>$[1] = new real_t[($<trans.number>$)];
+		    $<trans.vect>$[2] = new real_t[($<trans.number>$)];
+
+		    /* copy old modifier values */
+		    for (int i=0; i<$<trans.number>1; i++) {
+		      $<trans.type>$[i] = $<trans.type>1[i];
+		      $$.vect[0][i] = $1.vect[0][i];
+		      $$.vect[1][i] = $1.vect[1][i];
+		      $$.vect[2][i] = $1.vect[2][i];
+		    }
+		    if ($<trans.number>1 > 0) {
+		      delete[] $<trans.type>1; /* deallocate memory if needed */
+		      for (int i=0; i<3; i++)
+			delete[] $<trans.vect>1[i];
+		    }
+		    $<trans.inverse>$ = $<trans.inverse>1;
+		    $<trans.hasRef>$ = $<trans.hasRef>1;
+
 		    for (size_t i=0; i<12; ++i)
 		      $<trans.mat>$[i] = $<mat>3[i];
 
@@ -372,6 +397,32 @@ iftok: IFDEF '(' NAME ')'  {
 
  		    $<trans.number>$=0;
  		  }
+		}
+              | modifier INVERSE
+                {
+		  if (execute) {
+		    $<trans.number>$ = $<trans.number>1;
+		    $<trans.type>$ = new TransType[($<trans.number>$)];
+		    $<trans.vect>$[0] = new real_t[($<trans.number>$)];
+		    $<trans.vect>$[1] = new real_t[($<trans.number>$)];
+		    $<trans.vect>$[2] = new real_t[($<trans.number>$)];
+
+		    /* copy old modifier values */
+		    for (int i=0; i<$<trans.number>1; i++) {
+		      $<trans.type>$[i] = $<trans.type>1[i];
+		      $$.vect[0][i] = $1.vect[0][i];
+		      $$.vect[1][i] = $1.vect[1][i];
+		      $$.vect[2][i] = $1.vect[2][i];
+		    }
+		    if ($<trans.number>1 > 0) {
+		      delete[] $<trans.type>1; /* deallocate memory if needed */
+		      for (int i=0; i<3; i++)
+			delete[] $<trans.vect>1[i];
+		    }
+		    $<trans.hasRef>$ = $<trans.hasRef>1;
+
+		    $<trans.inverse>$ = not($<trans.inverse>1);
+ 		  }		  
 		}
      ;
 
@@ -384,8 +435,12 @@ iftok: IFDEF '(' NAME ')'  {
 		      real_t& r = $5;
 		      parsetrans& transformations = $6;
 
-		      Sphere* s = new Sphere(c,r);
+		      Shape* s = new Sphere(c,r);
 		      (*s).parseTransform(transformations);
+
+		      if ($<trans.inverse>6) {
+			s = new Not(new Object(s));
+		      }
 
 		      Object O(s);
 		      if ($<trans.hasRef>6) {
@@ -411,10 +466,14 @@ iftok: IFDEF '(' NAME ')'  {
 		      real_t& r2 = $5;
 		      parsetrans& transformations = $6;
 
-		      Torus* t = new Torus(r1,r2);
-		      (*t).parseTransform(transformations);
+		      Shape* s = new Torus(r1,r2);
+		      (*s).parseTransform(transformations);
 
-		      Object O(t);
+		      if ($<trans.inverse>6) {
+			s = new Not(new Object(s));
+		      }
+
+		      Object O(s);
  		      if ($<trans.hasRef>6) {
 			O.setReference(TinyVector<3>($<trans.ref>6[0],
 						     $<trans.ref>6[1],
@@ -437,10 +496,14 @@ iftok: IFDEF '(' NAME ')'  {
 		    if ($<trans.ref>6[3] == 0) { // means the object is not transparent
 		      parsetrans& transformations = $6;
 
-		      Cube* c = new Cube(a,b);
-		      (*c).parseTransform(transformations);
+		      Shape* s = new Cube(a,b);
+		      (*s).parseTransform(transformations);
 
-		      Object O(c);
+		      if ($<trans.inverse>6) {
+			s = new Not(new Object(s));
+		      }
+
+		      Object O(s);
 		      if ($<trans.hasRef>6) {
 			O.setReference(TinyVector<3>($<trans.ref>6[0],
 						     $<trans.ref>6[1],
@@ -467,10 +530,14 @@ iftok: IFDEF '(' NAME ')'  {
 		      real_t radius = $7;
 		      parsetrans& transformations = $8;
 
-		      Cylinder* c = new Cylinder(a,b,radius);
-		      (*c).parseTransform(transformations);
+		      Shape* s = new Cylinder(a,b,radius);
+		      (*s).parseTransform(transformations);
 
-		      Object O(c);
+		      if ($<trans.inverse>8) {
+			s = new Not(new Object(s));
+		      }
+
+		      Object O(s);
 		      if ($<trans.hasRef>8) {
 			O.setReference( TinyVector<3>($<trans.ref>8[0],
 						      $<trans.ref>8[1],
@@ -496,10 +563,14 @@ iftok: IFDEF '(' NAME ')'  {
 		      real_t radius2 = $9;
 		      parsetrans& transformations = $10;
 
-		      Cone* c = new Cone(a,b,radius1, radius2);
-		      (*c).parseTransform(transformations);
+		      Shape* s = new Cone(a,b,radius1, radius2);
+		      (*s).parseTransform(transformations);
 
-		      Object O(c);
+		      if ($<trans.inverse>8) {
+			s = new Not(new Object(s));
+		      }
+
+		      Object O(s);
 		      if ($<trans.hasRef>10) {
 			O.setReference( TinyVector<3>($<trans.ref>10[0],
 						      $<trans.ref>10[1],
@@ -524,10 +595,14 @@ iftok: IFDEF '(' NAME ')'  {
 		      real_t& r = $5;
 		      parsetrans& transformations = $6;
 
-		      Plane* p = new Plane(c,r);
-		      (*p).parseTransform(transformations);
+		      Shape* s = new Plane(c,r);
+		      (*s).parseTransform(transformations);
 
-		      Object O(p);
+		      if ($<trans.inverse>6) {
+			s = new Not(new Object(s));
+		      }
+
+		      Object O(s);
 		      if ($<trans.hasRef>6) {
 			O.setReference( TinyVector<3>($<trans.ref>6[0],
 						      $<trans.ref>6[1],
