@@ -21,6 +21,8 @@
 #include <BooleanExpression.hpp>
 
 #include <FunctionExpression.hpp>
+#include <Vector3Expression.hpp>
+
 #include <MeshExpression.hpp>
 
 #include <Variable.hpp>
@@ -104,6 +106,19 @@ RealExpressionFunctionEvaluate (ReferenceCounting<FunctionExpression> f,
   __xx[2]=0;
 }
 
+
+RealExpressionFunctionEvaluate::
+RealExpressionFunctionEvaluate (ReferenceCounting<FunctionExpression> f,
+				ReferenceCounting<Vector3Expression> v)
+  : __realFunction(f),
+    __x((*v).component(0)),
+    __y((*v).component(1)),
+    __z((*v).component(2))
+{
+  for (size_t i=0; i<3; ++i)
+    __xx[i]=0;
+}
+
 RealExpressionFunctionEvaluate::
 RealExpressionFunctionEvaluate(const RealExpressionFunctionEvaluate& e)
   : __realFunction(e.__realFunction),
@@ -111,9 +126,8 @@ RealExpressionFunctionEvaluate(const RealExpressionFunctionEvaluate& e)
     __y(e.__y),
     __z(e.__z)
 {
-  __xx[0]=0;
-  __xx[1]=0;
-  __xx[2]=0;
+  for (size_t i=0; i<3; ++i)
+    __xx[i]=0;
 }
 
 RealExpressionFunctionEvaluate::~RealExpressionFunctionEvaluate()

@@ -23,6 +23,8 @@
 #include <Expression.hpp>
 #include <RealExpression.hpp>
 
+#include <EmbededFunctions.hpp>
+
 #include <cmath>
 #include <cassert>
 
@@ -39,11 +41,17 @@ private:
   }
 
 public:
-  /*!
-    Returns the value of the expression.
-    \todo Return type should use traits.
+  /**
+   * Returns the value of the expression.
+   * \todo Return type should use traits.
    */
   virtual const real_t value(size_t i) const = 0;
+
+  /**
+   * Returns the value of the expression.
+   * \todo Return type should use traits.
+   */
+  virtual ReferenceCounting<RealExpression> component(size_t i) const = 0;
 
   Vector3Expression(const Vector3Expression& e)
     : Expression(e)
@@ -83,6 +91,24 @@ public:
       return (*__v1).realValue();
     case 2:
       return (*__v2).realValue();
+    default: {
+      fferr(2) << "Not implemented\n";
+      std::exit(1);
+    }
+    }
+    return 0;
+  }
+
+  ReferenceCounting<RealExpression> component(size_t i) const
+  {
+    assert (i<3);
+    switch (i) {
+    case 0:
+      return __v0;
+    case 1:
+      return __v1;
+    case 2:
+      return __v2;
     default: {
       fferr(2) << "Not implemented\n";
       std::exit(1);
@@ -133,19 +159,13 @@ public:
   const real_t value(size_t i) const
   {
     assert (i<3);
-    switch (i) {
-    case 0:
-      return ((*__vector).value(0) * (*__scalar).realValue());
-    case 1:
-      return ((*__vector).value(1) * (*__scalar).realValue());
-    case 2:
-      return ((*__vector).value(2) * (*__scalar).realValue());
-    default: {
-      fferr(2) << __FILE__ << ':' << __LINE__ << ":Not Implemented\n";
-      std::exit(1);
-    }
-    }
-    return 0;
+    return ((*__vector).value(i) * (*__scalar).realValue());
+  }
+
+  ReferenceCounting<RealExpression> component(size_t i) const
+  {
+    assert (i<3);
+    return new RealExpressionBinaryOperator<product>((*__vector).component(i),__scalar);
   }
 
   void execute()
@@ -155,7 +175,7 @@ public:
   }
 
   Vector3ExpressionTimesScalar(ReferenceCounting<Vector3Expression> v,
-			 ReferenceCounting<RealExpression> s)
+			       ReferenceCounting<RealExpression> s)
     : __vector(v),
       __scalar(s)
   {
@@ -186,6 +206,8 @@ private:
 public:
   const real_t value(size_t i) const;
 
+  ReferenceCounting<RealExpression> component(size_t i) const;
+
   void execute();
 
   Vector3ExpressionVariable(ReferenceCounting<Vector3Variable> r);
@@ -209,6 +231,11 @@ public:
   const real_t value(size_t i) const
   {
     return B((*__r1).value(i), (*__r2).value(i));
+  }
+
+  ReferenceCounting<RealExpression> component(size_t i) const
+  {
+    return new RealExpressionBinaryOperator<B>((*__r1).component(i), (*__r2).component(i));
   }
 
   void execute()

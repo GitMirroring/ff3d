@@ -155,6 +155,8 @@ public:
 };
 
 class FunctionExpression;
+class Vector3Expression;
+
 class RealExpressionFunctionEvaluate
   : public RealExpression
 {
@@ -175,6 +177,9 @@ public:
 				 ReferenceCounting<RealExpression> x,
 				 ReferenceCounting<RealExpression> y,
 				 ReferenceCounting<RealExpression> z);
+
+  RealExpressionFunctionEvaluate(ReferenceCounting<FunctionExpression> f,
+				 ReferenceCounting<Vector3Expression> v);
 
   RealExpressionFunctionEvaluate(const RealExpressionFunctionEvaluate& e);
 

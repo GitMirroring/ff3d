@@ -1849,6 +1849,10 @@ realexp:
 {
   $$ = new RealExpressionVariable($1);
 }
+| functionexp '(' vector3exp ')'
+{
+  $$ = new RealExpressionFunctionEvaluate($1, $3);
+}
 | functionexp '(' realexp ',' realexp ',' realexp ')'
 {
   $$ = new RealExpressionFunctionEvaluate($1, $3, $5, $7);
@@ -1876,7 +1880,7 @@ realexp:
 }
 | realexp '*' realexp
 {
-  $$ = new RealExpressionBinaryOperator<product>($1,$3);;
+  $$ = new RealExpressionBinaryOperator<product>($1,$3);
 }
 | realexp '/' realexp
 {
