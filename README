@@ -53,6 +53,7 @@ You need g++ version 3., autoconf, libtools and bison
 
 On MacOSX, we recommend to install fink
 
+-- 
 Comments are welcome.
 
 	- Stéphane Del Pino <Stephane.DelPino@math.jussieu.fr>
