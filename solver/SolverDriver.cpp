@@ -75,7 +75,7 @@ void SolverDriver::run()
 
   PDESolver S (__p, M, u);
 
-  ffout(2) << "Sloving ...\n";
+  ffout(2) << "Solving ...\n";
   S.Solve();
 }
 

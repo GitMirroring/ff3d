@@ -57,6 +57,7 @@ SUBDIRS  = \
 	graphics \
 	language \
 	solver \
+	testsuite \
 	utils
 
 
