@@ -3095,163 +3095,171 @@ __generateMesh(const Domain& omega,
 	       const Object& object, const size_t& level,
 	       std::stack<ReferenceCounting<MeshedObject> >& objectStack)
 {
-  switch ((*object.shape()).type()) {
-  case Shape::union_: {
-    const Union& U = static_cast<const Union&>(*(object.shape()));
-
-    size_t j=0;
-    ObjectTransformer objectTransformer(U.transformationsList());
-    for (Union::const_iterator i = U.begin();
-	 i != U.end(); ++i,++j) {
-      ReferenceCounting<Object> s = objectTransformer(*(*i));
-      __generateMesh(omega, *s, level+1, objectStack);
-      if (j>0) {
-	// get first object of the intersection
-	ReferenceCounting<MeshedObject> O1 = objectStack.top();
-	objectStack.pop();
-
-	// get second object of the intersection
-	ReferenceCounting<MeshedObject> O2 = objectStack.top();
-	objectStack.pop();
-
-	ReferenceCounting<MeshedObject> O0 = new MeshedObject();
-	__operationBoolean<UnionTest>(*O0,*O1, *O2);
-
-	// Set shape function
-	if (j == 1) { // create an union shape
-	  Union* u = new Union();
-	  u->push_back(new Object((*O1).shapeReference()));
-	  u->push_back(new Object((*O2).shapeReference()));
-	  (*O0).setShape(u);
-	} else { //use the union shape contained in O2
-	  Union& u = dynamic_cast<Union&>(*(*O2).shapeReference());
-	  u.push_back(new Object((*O1).shapeReference()));
-	  (*O0).setShape((*O2).shapeReference());
-	}
-
-	objectStack.push(O0);
-      }
-    }
-    break;
-  }
-  case Shape::intersection: {
-    const Intersection& I = static_cast<const Intersection&>(*(object.shape()));
-
-    size_t j=0;
-    ObjectTransformer objectTransformer(I.transformationsList());
-    for(Intersection::const_iterator i = I.begin();
-	i != I.end(); ++i,++j) {
-      ReferenceCounting<Object> s = objectTransformer(*(*i));
-      __generateMesh(omega, *s, level+1, objectStack);
-      if (j>0) {
-	// get first object of the intersection
-	ReferenceCounting<MeshedObject> O1 = objectStack.top();
-	objectStack.pop();
-
-	// get second object of the intersection
-	ReferenceCounting<MeshedObject> O2 = objectStack.top();
-	objectStack.pop();
-
-	ReferenceCounting<MeshedObject> O0 = new MeshedObject();
-	__operationBoolean<IntersectionTest>(*O0,*O1, *O2);
-
-	if (j == 1) { // create an intersection shape
-	  Intersection* newI = new Intersection();
-	  newI->push_back(new Object((*O1).shapeReference()));
-	  newI->push_back(new Object((*O2).shapeReference()));
-	  (*O0).setShape(newI);
-	} else { //use the intersection shape contained in O2
-	  Intersection& newI = dynamic_cast<Intersection&>(*(*O2).shapeReference());
-	  newI.push_back(new Object((*O1).shapeReference()));
-	  (*O0).setShape((*O2).shapeReference());
-	}
-	objectStack.push(O0);
-      }
-    }
-    break;
-  }
-  case Shape::difference: {
-    const Difference& D = static_cast<const Difference&>(*(object.shape()));
-
-    ObjectTransformer objectTransformer(D.transformationsList());
-    Intersection* I = new Intersection;
-
-    Difference::const_iterator i = D.begin();
-    ReferenceCounting<Object> s = objectTransformer(*(*i));
-    I->push_back(s);
- 
-    Union* U = new Union;
-    ++i;
-    for(; i != D.end(); ++i) {
-      s = objectTransformer(*(*i));
-      U->push_back(s);
-    }
-
-    I->push_back(new Object(new Not(new Object(U))));
-    Object o(I);
-    __generateMesh(omega,  o, level+1, objectStack);
-    break;
-  }
-  case Shape::not_: {
-    const Object& notObject = *(static_cast<const Not&>(*object.shape()).object());
-
-    __generateMesh(omega, notObject, level+1, objectStack);
-
-    MeshedObject& o = (*objectStack.top());
-    ReferenceCounting<Shape> s = o.shapeReference();
-    o.setShape(new Not(new Object(s)));
-
-    break;
-  }
-  case Shape::cube: {
-    if (not(Information::instance().coarseMesh())) {
-      const Cube& c = static_cast<const Cube&>(*object.shape());
-      Intersection* I = new Intersection;
-      for (size_t i=0; i<6; ++i) {
-	I->push_back(new Object(new Plane(c, i)));
-      }
-
-      Object o(I);
-      __generateMesh(omega, o, level+1, objectStack);
-      break;
-    }
-  }
-  case Shape::cylinder: {
-    if (not(Information::instance().coarseMesh())) {
-      const Cylinder& c = static_cast<const Cylinder&>(*object.shape());
-      Intersection* I = new Intersection;
-      I->push_back(new Object(new InfiniteCylinder(c)));
-      I->push_back(new Object(new Plane(c, 0)));
-      I->push_back(new Object(new Plane(c, 1)));
-
-      Object o(I);
-      __generateMesh(omega, o, level+1, objectStack);
-      break;
-    }
-  }
-  case Shape::cone: {
-    if (not(Information::instance().coarseMesh())) {
-      const Cone& c = static_cast<const Cone&>(*object.shape());
-      Intersection* I = new Intersection;
-      I->push_back(new Object(new InfiniteCone(c)));
-      I->push_back(new Object(new Plane(c, 0)));
-      I->push_back(new Object(new Plane(c, 1)));
-
-      Object o(I);
-      __generateMesh(omega, o, level+1, objectStack);
-      break;
-    }
-  }
-  default: {
+  if(Information::instance().coarseMesh() and object.hasReference()) {
     ReferenceCounting<MeshedObject> o = new MeshedObject();
     (*o).setShape(object.shape());
     __marchingTetrahedra(*o);
 
     objectStack.push(o);
     ffout(4) << "Marching cube sur " << objectStack.top() << '\n';
-  }
-  }
+  } else {
+    switch ((*object.shape()).type()) {
+    case Shape::union_: {
+      const Union& U = static_cast<const Union&>(*(object.shape()));
 
+      size_t j=0;
+      ObjectTransformer objectTransformer(U.transformationsList());
+      for (Union::const_iterator i = U.begin();
+	   i != U.end(); ++i,++j) {
+	ReferenceCounting<Object> s = objectTransformer(*(*i));
+	__generateMesh(omega, *s, level+1, objectStack);
+	if (j>0) {
+	  // get first object of the intersection
+	  ReferenceCounting<MeshedObject> O1 = objectStack.top();
+	  objectStack.pop();
+
+	  // get second object of the intersection
+	  ReferenceCounting<MeshedObject> O2 = objectStack.top();
+	  objectStack.pop();
+
+	  ReferenceCounting<MeshedObject> O0 = new MeshedObject();
+	  __operationBoolean<UnionTest>(*O0,*O1, *O2);
+
+	  // Set shape function
+	  if (j == 1) { // create an union shape
+	    Union* u = new Union();
+	    u->push_back(new Object((*O1).shapeReference()));
+	    u->push_back(new Object((*O2).shapeReference()));
+	    (*O0).setShape(u);
+	  } else { //use the union shape contained in O2
+	    Union& u = dynamic_cast<Union&>(*(*O2).shapeReference());
+	    u.push_back(new Object((*O1).shapeReference()));
+	    (*O0).setShape((*O2).shapeReference());
+	  }
+
+	  objectStack.push(O0);
+	}
+      }
+      break;
+    }
+    case Shape::intersection: {
+      const Intersection& I = static_cast<const Intersection&>(*(object.shape()));
+
+      size_t j=0;
+      ObjectTransformer objectTransformer(I.transformationsList());
+      for(Intersection::const_iterator i = I.begin();
+	  i != I.end(); ++i,++j) {
+	ReferenceCounting<Object> s = objectTransformer(*(*i));
+	__generateMesh(omega, *s, level+1, objectStack);
+	if (j>0) {
+	  // get first object of the intersection
+	  ReferenceCounting<MeshedObject> O1 = objectStack.top();
+	  objectStack.pop();
+
+	  // get second object of the intersection
+	  ReferenceCounting<MeshedObject> O2 = objectStack.top();
+	  objectStack.pop();
+
+	  ReferenceCounting<MeshedObject> O0 = new MeshedObject();
+	  __operationBoolean<IntersectionTest>(*O0,*O1, *O2);
+
+	  if (j == 1) { // create an intersection shape
+	    Intersection* newI = new Intersection();
+	    newI->push_back(new Object((*O1).shapeReference()));
+	    newI->push_back(new Object((*O2).shapeReference()));
+	    (*O0).setShape(newI);
+	  } else { //use the intersection shape contained in O2
+	    Intersection& newI = dynamic_cast<Intersection&>(*(*O2).shapeReference());
+	    newI.push_back(new Object((*O1).shapeReference()));
+	    (*O0).setShape((*O2).shapeReference());
+	  }
+	  objectStack.push(O0);
+	}
+      }
+      break;
+    }
+    case Shape::difference: {
+      const Difference& D = static_cast<const Difference&>(*(object.shape()));
+
+      ObjectTransformer objectTransformer(D.transformationsList());
+      Intersection* I = new Intersection;
+
+      Difference::const_iterator i = D.begin();
+      ReferenceCounting<Object> s = objectTransformer(*(*i));
+      I->push_back(s);
+ 
+      Union* U = new Union;
+      ++i;
+      for(; i != D.end(); ++i) {
+	s = objectTransformer(*(*i));
+	U->push_back(s);
+      }
+
+      I->push_back(new Object(new Not(new Object(U))));
+      Object o(I);
+      __generateMesh(omega,  o, level+1, objectStack);
+      break;
+    }
+    case Shape::not_: {
+      const Object& notObject = *(static_cast<const Not&>(*object.shape()).object());
+
+      __generateMesh(omega, notObject, level+1, objectStack);
+
+      MeshedObject& o = (*objectStack.top());
+      ReferenceCounting<Shape> s = o.shapeReference();
+      o.setShape(new Not(new Object(s)));
+
+      break;
+    }
+    case Shape::cube: {
+      if (not(Information::instance().coarseMesh())) {
+	const Cube& c = static_cast<const Cube&>(*object.shape());
+	Intersection* I = new Intersection;
+	for (size_t i=0; i<6; ++i) {
+	  I->push_back(new Object(new Plane(c, i)));
+	}
+
+	Object o(I);
+	__generateMesh(omega, o, level+1, objectStack);
+	break;
+      }
+    }
+    case Shape::cylinder: {
+      if (not(Information::instance().coarseMesh())) {
+	const Cylinder& c = static_cast<const Cylinder&>(*object.shape());
+	Intersection* I = new Intersection;
+	I->push_back(new Object(new InfiniteCylinder(c)));
+	I->push_back(new Object(new Plane(c, 0)));
+	I->push_back(new Object(new Plane(c, 1)));
+
+	Object o(I);
+	__generateMesh(omega, o, level+1, objectStack);
+	break;
+      }
+    }
+    case Shape::cone: {
+      if (not(Information::instance().coarseMesh())) {
+	const Cone& c = static_cast<const Cone&>(*object.shape());
+	Intersection* I = new Intersection;
+	I->push_back(new Object(new InfiniteCone(c)));
+	I->push_back(new Object(new Plane(c, 0)));
+	I->push_back(new Object(new Plane(c, 1)));
+
+	Object o(I);
+	__generateMesh(omega, o, level+1, objectStack);
+	break;
+      }
+    }
+    default: {
+      ReferenceCounting<MeshedObject> o = new MeshedObject();
+      (*o).setShape(object.shape());
+      __marchingTetrahedra(*o);
+
+      objectStack.push(o);
+      ffout(4) << "Marching cube sur " << objectStack.top() << '\n';
+    }
+    }
+  }
   MeshedObject& o = (*objectStack.top());
   if(object.hasReference()) {
     const size_t ref = omega.reference(object.reference());
