@@ -60,7 +60,8 @@ private:
 
   template <typename MeshType>
   void __discretize();
-
+  template <typename MeshType>
+  void __save(std::string & s,Solution& U);
 public:
   void Discretize (ConstReferenceCounting<Problem> problem);
   
