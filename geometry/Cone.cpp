@@ -51,7 +51,7 @@ Cone::Cone(const Vertex& a, const Vertex& b,
   : Shape(cone),
     __center1(a),
     __center2(b),
-    __axisVector(b.Vector3()-a.Vector3()),
+    __axisVector(b-a),
     __height(Norm(__axisVector)),
     __radius1(r1),
     __radius2(r2)

@@ -21,6 +21,10 @@
 #ifndef CONFORMTRANSFORMATION_HPP
 #define CONFORMTRANSFORMATION_HPP
 
+#include <TinyVector.hpp>
+#include <TinyMatrix.hpp>
+
+#include <Vertex.hpp>
 #include <Cell.hpp>
 
 #include <Hexahedron.hpp>
@@ -147,17 +151,17 @@ public:
   {
     TinyVector<8,TinyVector<3, real_t> > jCoefs;
 
-    jCoefs[0]=H(0).Vector3();
-    jCoefs[1]=H(1).Vector3() - jCoefs[0];
-    jCoefs[2]=H(3).Vector3() - jCoefs[0];
-    jCoefs[3]=H(4).Vector3() - jCoefs[0];
-    jCoefs[4]=H(2).Vector3() + jCoefs[0] - H(1).Vector3() - H(3).Vector3();
-    jCoefs[5]=H(5).Vector3() + jCoefs[0] - H(1).Vector3() - H(4).Vector3();
-    jCoefs[6]=H(7).Vector3() + jCoefs[0] - H(3).Vector3() - H(4).Vector3();
+    jCoefs[0]=H(0);
+    jCoefs[1]=H(1) - jCoefs[0];
+    jCoefs[2]=H(3) - jCoefs[0];
+    jCoefs[3]=H(4) - jCoefs[0];
+    jCoefs[4]=H(2) + jCoefs[0] - H(1) - H(3);
+    jCoefs[5]=H(5) + jCoefs[0] - H(1) - H(4);
+    jCoefs[6]=H(7) + jCoefs[0] - H(3) - H(4);
     jCoefs[7]
-      = H(1).Vector3() - jCoefs[0] - H(2).Vector3() + H(3).Vector3()
-      + H(4).Vector3() - H(5).Vector3()
-      + H(6).Vector3() - H(7).Vector3();
+      = H(1) - jCoefs[0] - H(2) + H(3)
+      + H(4) - H(5)
+      + H(6) - H(7);
 
     __vertices = jCoefs;
   }
@@ -352,8 +356,8 @@ public:
 
   ConformTransformationQ1StructuredHexahedra(const CartesianHexahedron& H)
     : __CH(H),
-      __a(H(0).Vector3()),
-      __h(H(6).Vector3()-H(0).Vector3())
+      __a(H(0)),
+      __h(H(6)-H(0))
   {
     ;
   }
@@ -495,9 +499,9 @@ public:
 
   ConformTransformationP1Triangle(const Triangle& T)
     : __T(T),
-      __a(T(0).Vector3()),
-      __b_a(T(1).Vector3()-T(0).Vector3()),
-      __c_a(T(2).Vector3()-T(0).Vector3())
+      __a(T(0)),
+      __b_a(T(1)-T(0)),
+      __c_a(T(2)-T(0))
   {
     ;
   }
@@ -634,10 +638,10 @@ public:
 
   ConformTransformationQ1Quadrangle(const Quadrangle& Q)
     : __Q(Q),
-      __a(Q(0).Vector3()),
-      __b_a(Q(1).Vector3()-Q(0).Vector3()),
-      __d_a(Q(3).Vector3()-Q(0).Vector3()),
-      __ca_b_d(Q(2).Vector3()-__b_a-Q(3).Vector3())
+      __a(Q(0)),
+      __b_a(Q(1)-Q(0)),
+      __d_a(Q(3)-Q(0)),
+      __ca_b_d(Q(2)-__b_a-Q(3))
   {
     ;
   }

@@ -311,14 +311,6 @@ inline const CartesianHexahedron& Structured3DMesh::cell(const Index& I) const
   return (__cells[__cellShape(I[0], I[1], I[2])]);
 }
 
-/*! Returns the Index of the Cell contaning the Vertex \a V if none, returns
-  error!
-*/
-inline const Index Structured3DMesh::cellIndex(const Vertex& V) const
-{
-  return cellIndex(V.Vector3());
-}
-
 /*! Returns the Index of the Cell contaning the point \a P if none, returns
   error!
 */
@@ -363,9 +355,9 @@ inline const Index Structured3DMesh::cellIndex(const TinyVector<3>& V) const
 */
 inline const Index Structured3DMesh::vertexIndex(const Vertex& V) const
 {
-  const real_t& x = V.X();
-  const real_t& y = V.Y();
-  const real_t& z = V.Z();
+  const real_t& x = V.x();
+  const real_t& y = V.y();
+  const real_t& z = V.z();
 
   const real_t& x0 = __verticesShape.a(0);
   const real_t& y0 = __verticesShape.a(1);

@@ -46,18 +46,18 @@ Cube::Cube()
 Cube::Cube(const Vertex& a, const Vertex& b)
   : Shape(cube)
 {
-  const real_t& x0 = std::min (a.X(), b.X());
-  const real_t& x1 = std::max (a.X(), b.X());
-  const real_t& y0 = std::min (a.Y(), b.Y());
-  const real_t& y1 = std::max (a.Y(), b.Y());
-  const real_t& z0 = std::min (a.Z(), b.Z());
-  const real_t& z1 = std::max (a.Z(), b.Z());
-  __lower.X() = x0;
-  __lower.Y() = y0;
-  __lower.Z() = z0;
-  __higher.X() = x1;
-  __higher.Y() = y1;
-  __higher.Z() = z1;
+  const real_t& x0 = std::min (a.x(), b.x());
+  const real_t& x1 = std::max (a.x(), b.x());
+  const real_t& y0 = std::min (a.y(), b.y());
+  const real_t& y1 = std::max (a.y(), b.y());
+  const real_t& z0 = std::min (a.z(), b.z());
+  const real_t& z1 = std::max (a.z(), b.z());
+  __lower.x() = x0;
+  __lower.y() = y0;
+  __lower.z() = z0;
+  __higher.x() = x1;
+  __higher.y() = y1;
+  __higher.z() = z1;
 }
 
 //! Copy constructor.

@@ -35,9 +35,9 @@ MeshWriter::__proceed()
   __os << "Vertices " << (*__mesh).numberOfVertices() << __cr;
 
   for (size_t i=0; i<(*__mesh).numberOfVertices(); ++i) {
-    const TinyVector<3>& X = (*__mesh).vertex(i).Vector3();
+    const TinyVector<3>& X = (*__mesh).vertex(i);
     __os << X[0] << ' ' <<  X[1] << ' ' << X[2]
-	 << ' ' << (*__mesh).vertex(i).Ref() << __cr;
+	 << ' ' << (*__mesh).vertex(i).reference() << __cr;
   }
 
   switch ((*__mesh).type()) {

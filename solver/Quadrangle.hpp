@@ -88,10 +88,10 @@ public:
     // IN This Function We Assume That The 4 Vertices Are Aligned.
     // Could be better to use the mean value ...
 
-    const TinyVector<3>& v0 = (__vertices[0])->Vector3();
-    const TinyVector<3>& v1 = (__vertices[1])->Vector3();
-    //    const Vertex& v2 = *(__vertices[2]);
-    const TinyVector<3>& v3 = (__vertices[3])->Vector3();
+    const TinyVector<3>& v0 = *(__vertices[0]);
+    const TinyVector<3>& v1 = *(__vertices[1]);
+    //    const TinyVector<3>& v2 = *(__vertices[2]);
+    const TinyVector<3>& v3 = *(__vertices[3]);
 
     const TinyVector<3> A(v1-v0);
     const TinyVector<3> B(v3-v0);
@@ -175,10 +175,10 @@ public:
     __vertices[2] = (Vertex*)&V2;
     __vertices[3] = (Vertex*)&V3;
 
-    const TinyVector<3>& v0 = (__vertices[0])->Vector3();
-    const TinyVector<3>& v1 = (__vertices[1])->Vector3();
-    const TinyVector<3>& v2 = (__vertices[2])->Vector3();
-    const TinyVector<3>& v3 = (__vertices[3])->Vector3();
+    const TinyVector<3>& v0 = *(__vertices[0]);
+    const TinyVector<3>& v1 = *(__vertices[1]);
+    const TinyVector<3>& v2 = *(__vertices[2]);
+    const TinyVector<3>& v3 = *(__vertices[3]);
 
     const TinyVector<3> A(v1-v0);
     const TinyVector<3> B(v3-v0);

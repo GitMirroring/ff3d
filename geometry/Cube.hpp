@@ -73,12 +73,12 @@ public:
 //! Returns true if the point \a p is inside the Cube.
 inline const bool Cube::inShape(const TinyVector<3>& p) const
 {
-  return ((p[0] <= __higher.X()) && 
-	  (p[1] <= __higher.Y()) && 
-	  (p[2] <= __higher.Z()) &&
-	  (p[0] >= __lower.X())  && 
-	  (p[1] >= __lower.Y())  && 
-	  (p[2] >= __lower.Z()));
+  return ((p[0] <= __higher.x()) && 
+	  (p[1] <= __higher.y()) && 
+	  (p[2] <= __higher.z()) &&
+	  (p[0] >= __lower.x())  && 
+	  (p[1] >= __lower.y())  && 
+	  (p[2] >= __lower.z()));
 }
 
 #endif // CUBE_HPP

@@ -443,7 +443,7 @@ iftok: IFDEF '(' NAME ')'  {
 			pScene->add(O);
 		      }
 		    } else {
-		      SB = SceneBox(a.Vector3(), b.Vector3());
+		      SB = SceneBox(a, b);
 		    }
 		  }
 		}

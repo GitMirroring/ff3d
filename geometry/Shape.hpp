@@ -81,7 +81,7 @@ public:
   //! Returns \p true if the Vertex \a v is inside the Shape.
   const inline bool inside(const Vertex& v) const
   {
-    const TinyVector<3>& w = v.Vector3();
+    const TinyVector<3>& w = v;
     return (inside(w));
   }
 

@@ -54,13 +54,13 @@ Cylinder::Cylinder()
 Cylinder::Cylinder(const Vertex& a, const Vertex& b, const real_t& r)
   : Shape(cylinder),
     __c1(a), __c2(b),
-    __center(Vertex((a.X()+b.X())/2, (a.Y()+b.Y())/2, (a.Z()+b.Z())/2)),
+    __center(Vertex((a.x()+b.x())/2, (a.y()+b.y())/2, (a.z()+b.z())/2)),
     __radius (r),
     __radius2(r*r),
     __half_height(__center.distance(__c1)),
-    __u((b.X()-a.X())/(2*__half_height),
-	(b.Y()-a.Y())/(2*__half_height),
-	(b.Z()-a.Z())/(2*__half_height))
+    __u((b.x()-a.x())/(2*__half_height),
+	(b.y()-a.y())/(2*__half_height),
+	(b.z()-a.z())/(2*__half_height))
 {
   ;
 }

@@ -99,8 +99,8 @@ public:
     __vertices[6] = &x6;
     __vertices[7] = &x7;
 
-    const TinyVector<3>& a = __vertices[0]->Vector3();
-    const TinyVector<3>& b = __vertices[6]->Vector3();
+    const TinyVector<3>& a = *__vertices[0];
+    const TinyVector<3>& b = *__vertices[6];
 
     const real_t hx = b[0] - a[0];
     const real_t hy = b[1] - a[1];

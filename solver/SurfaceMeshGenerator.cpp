@@ -101,7 +101,7 @@ private:
     static bool compute(const Cell& C)
     {
       for (size_t i=0; i<C.numberOfVertices(); ++i) {
-	if(C(i).Ref()==0)
+	if(C(i).reference()==0)
 	  return false;
       }
       return true;
@@ -113,7 +113,7 @@ private:
     static bool compute(const Cell& C)
     {
       for (size_t i=0; i<C.numberOfVertices(); ++i) {
-	if(C(i).Ref()==2) {
+	if(C(i).reference()==2) {
 	  return false;
 	}
       }
@@ -514,7 +514,7 @@ __splitEdge(const Edge& e,
   int out = -1;		// same thing for outside
 
   for (int j=0; j<2; j++) {
-    if (e(j).Ref() != 1) {
+    if (e(j).reference() != 1) {
       out = j;
     } else {
       in = j;
@@ -525,15 +525,15 @@ __splitEdge(const Edge& e,
 
   TinyVector<3> vi = e(in);
   TinyVector<3> vo = e(out);
-  TinyVector<3> vs = (vi+vo)/2;
+  TinyVector<3> vs = 0.5*(vi+vo);
 
   for (int l = 0; l<20; l++) { // 3% error after 5 iterations.
     if(S.inside(vs)) {
       vi = vs;
-      vs = (vo+vi)/2;
+      vs = 0.5*(vo+vi);
     } else {
       vo = vs;
-      vs = (vo+vi)/2;
+      vs = 0.5*(vo+vi);
     }
   }
 
@@ -611,7 +611,7 @@ __createCutEdges(const Scene& scene,
 	otherRef.resize(scene.nbObjects());
 	if (scene.object(n).reference() == ((*i).first)) {
 	  otherRef[n] = true;
-	  if (e(0).Ref() != e(1).Ref()) {
+	  if (e(0).reference() != e(1).reference()) {
 	    (*cutEdges[num]).push_back(&e);
 	  }
 	}
@@ -957,9 +957,9 @@ __InTriangle(const Vertex& P,
 {
   compt=0;
   TinyVector<3,TinyVector<3,real_t> >  triangleVector;
-  triangleVector[0]=-(*V[2]).Vector3() + (*V[0]).Vector3();
-  triangleVector[1]= -(*V[2]).Vector3() + (*V[1]).Vector3();
-  triangleVector[2]=P.Vector3()-(*V[2]).Vector3();
+  triangleVector[0]= -(*V[2]) + (*V[0]);
+  triangleVector[1]= -(*V[2]) + (*V[1]);
+  triangleVector[2]= P - (*V[2]);
   TinyVector<2,size_t>  num;
 				
   num[0]=0;
@@ -982,13 +982,13 @@ TinyVector<4, real_t>  SurfaceMeshGenerator::Internals::
 __EquationPlan(const TinyVector<3,const Vertex *> & V){
 
     //equation of plan
-  TinyVector<3> V01=(*V[1]).Vector3()-(*V[0]).Vector3();
-  TinyVector<3> V12=(*V[2]).Vector3()-(*V[1]).Vector3();
-  TinyVector<3> V02=(*V[2]).Vector3()-(*V[0]).Vector3();
+  TinyVector<3> V01=(*V[1])-(*V[0]);
+  TinyVector<3> V12=(*V[2])-(*V[1]);
+  TinyVector<3> V02=(*V[2])-(*V[0]);
 
   TinyVector<3> coeffo;
   coeffo=V01^V02;
-  real_t d2 = -(coeffo*(*V[0]).Vector3());
+  real_t d2 = -(coeffo*(*V[0]));
 
   TinyVector<4> coeff;
   coeff[0]=coeffo[0];
@@ -1019,24 +1019,24 @@ __DeterminatePoint(const size_t& ncase,
   coeff[2]=coeffo[2];
   real_t d=coeffo[3];
 
-  TinyVector<3> Vo01 = (*Vo1).Vector3() - (*Vo0).Vector3();
-  TinyVector<3> V01 = (*V[1]).Vector3() - (*V[0]).Vector3();
-  TinyVector<3> V12 = (*V[2]).Vector3() - (*V[1]).Vector3();
-  TinyVector<3> V02 = (*V[2]).Vector3() - (*V[0]).Vector3();
+  TinyVector<3> Vo01 = (*Vo1) - (*Vo0);
+  TinyVector<3> V01 = (*V[1]) - (*V[0]);
+  TinyVector<3> V12 = (*V[2]) - (*V[1]);
+  TinyVector<3> V02 = (*V[2]) - (*V[0]);
     
   real_t norm1=Norm(Vo01);
   pscalar=coeff*Vo01;
   num=0;
   if(std::abs(pscalar)>1e-10) {
-    k=-(coeff*(*Vo0).Vector3()+d)/pscalar;
+    k=-(coeff*(*Vo0)+d)/pscalar;
     P=(*Vo0)+k*Vo01;
 	
-    TinyVector<3> V0P=P.Vector3()-(*V[0]).Vector3();
-    TinyVector<3> V1P=P.Vector3()-(*V[1]).Vector3();
-    TinyVector<3> V2P=P.Vector3()-(*V[2]).Vector3();
+    TinyVector<3> V0P=P-(*V[0]);
+    TinyVector<3> V1P=P-(*V[1]);
+    TinyVector<3> V2P=P-(*V[2]);
 
-    real_t norm2=Norm(P.Vector3()-(*Vo0).Vector3());
-    real_t norm3=Norm(P.Vector3()-(*Vo1).Vector3());
+    real_t norm2=Norm(P-(*Vo0));
+    real_t norm3=Norm(P-(*Vo1));
     real_t inV01=Norm(V01^V0P);
     real_t inV12=Norm(V12^V1P);
     real_t inV02=Norm(V02^V2P);
@@ -1053,32 +1053,32 @@ __DeterminatePoint(const size_t& ncase,
 	    } else
 	      if(listVertexIntersectionNew.find(pV)==listVertexIntersectionNew.end()
 		 and listVertexIntersectionNew.find(pV2)==listVertexIntersectionNew.end()) {
-		listVertexIntersectionNew[pV][0]=new Vertex (P.Vector3());
-		listVertexIntersectionNew[pV][1]=new Vertex (P.Vector3());
+		listVertexIntersectionNew[pV][0]=new Vertex (P);
+		listVertexIntersectionNew[pV][1]=new Vertex (P);
 		Pinter.addPoint(listVertexIntersectionNew[pV][0]);
 	      } else {
 		if(listVertexIntersectionNew.find(pV)!=listVertexIntersectionNew.end()) {
-		  if(Norm((*(*listVertexIntersectionNew.find(pV)).second[0]).Vector3()
-			  -P.Vector3())<1e-6) {
+		  if(Norm((*(*listVertexIntersectionNew.find(pV)).second[0])
+			  -P)<1e-6) {
 		    Pinter.addPoint((*listVertexIntersectionNew.find(pV)).second[0]);
 		  } else
-		    if(Norm((*(*listVertexIntersectionNew.find(pV)).second[1]).Vector3()
-			    -P.Vector3())<1e-6) {
+		    if(Norm((*(*listVertexIntersectionNew.find(pV)).second[1])
+			    -P)<1e-6) {
 		      Pinter.addPoint((*listVertexIntersectionNew.find(pV)).second[1]);
 		    } else {
-		      listVertexIntersectionNew[pV][1]=new Vertex (P.Vector3());
+		      listVertexIntersectionNew[pV][1]=new Vertex (P);
 		      Pinter.addPoint(listVertexIntersectionNew[pV][1]);
 		    }
 		} else {
-		  if(Norm((*(*listVertexIntersectionNew.find(pV2)).second[0]).Vector3()
-			  -P.Vector3())<1e-6) {
+		  if(Norm((*(*listVertexIntersectionNew.find(pV2)).second[0])
+			  -P)<1e-6) {
 		    Pinter.addPoint((*listVertexIntersectionNew.find(pV2)).second[0]);
 		  } else
-		    if(Norm((*(*listVertexIntersectionNew.find(pV2)).second[1]).Vector3()
-			    -P.Vector3())<1e-6) {
+		    if(Norm((*(*listVertexIntersectionNew.find(pV2)).second[1])
+			    -P)<1e-6) {
 		      Pinter.addPoint((*listVertexIntersectionNew.find(pV2)).second[1]);
 		    } else {
-		      listVertexIntersectionNew[pV2][1]=new Vertex (P.Vector3());
+		      listVertexIntersectionNew[pV2][1]=new Vertex (P);
 		      Pinter.addPoint(listVertexIntersectionNew[pV2][1]);
 		    }
 		}
@@ -1090,8 +1090,8 @@ __DeterminatePoint(const size_t& ncase,
 	  __InTriangle(P,V,num);
 	  if(num==3) {
 	    //ffout(0)<<"ajout du point cas 2\n";
-	    //ffout(0)<<P.Vector3()[0]<<" "<<P.Vector3()[1]<<" "<<P.Vector3()[2]<<" \n";
-	    //listVertexIntersectionNew.push_back(new Vertex (P.Vector3()));
+	    //ffout(0)<<P[0]<<" "<<P[1]<<" "<<P[2]<<" \n";
+	    //listVertexIntersectionNew.push_back(new Vertex (P));
 	    PIntersection PIn;
 	    if(!(norm2>epsilon)) {
 	      Pinter.addPoint(Vo0);
@@ -1101,33 +1101,33 @@ __DeterminatePoint(const size_t& ncase,
 	      } else {
 		if(listVertexIntersectionNew.find(pV)==listVertexIntersectionNew.end()
 		   and listVertexIntersectionNew.find(pV2)==listVertexIntersectionNew.end()) {
-		  listVertexIntersectionNew[pV][0]=new Vertex (P.Vector3());
-		  listVertexIntersectionNew[pV][1]=new Vertex (P.Vector3());
+		  listVertexIntersectionNew[pV][0]=new Vertex (P);
+		  listVertexIntersectionNew[pV][1]=new Vertex (P);
 		  Pinter.addPoint(listVertexIntersectionNew[pV][0]);
 		} else {
 		  if(listVertexIntersectionNew.find(pV)!=listVertexIntersectionNew.end()) {
-		    if(Norm((*(*listVertexIntersectionNew.find(pV)).second[0]).Vector3()
-			    -P.Vector3())<1e-6) {
+		    if(Norm((*(*listVertexIntersectionNew.find(pV)).second[0])
+			    -P)<1e-6) {
 		      Pinter.addPoint((*listVertexIntersectionNew.find(pV)).second[0]);
 		    } else {
-		      if(Norm((*(*listVertexIntersectionNew.find(pV)).second[1]).Vector3()
-			      -P.Vector3())<1e-6) {
+		      if(Norm((*(*listVertexIntersectionNew.find(pV)).second[1])
+			      -P)<1e-6) {
 			Pinter.addPoint((*listVertexIntersectionNew.find(pV)).second[1]);
 		      } else {
-			listVertexIntersectionNew[pV][1]=new Vertex (P.Vector3());
+			listVertexIntersectionNew[pV][1]=new Vertex (P);
 			Pinter.addPoint(listVertexIntersectionNew[pV][1]);
 		      }
 		    }
 		  } else {
-		    if(Norm((*(*listVertexIntersectionNew.find(pV2)).second[0]).Vector3()
-			    -P.Vector3())<1e-6) {
+		    if(Norm((*(*listVertexIntersectionNew.find(pV2)).second[0])
+			    -P)<1e-6) {
 		      Pinter.addPoint((*listVertexIntersectionNew.find(pV2)).second[0]);
 		    } else {
-		      if(Norm((*(*listVertexIntersectionNew.find(pV2)).second[1]).Vector3()
-			      -P.Vector3())<1e-6) {
+		      if(Norm((*(*listVertexIntersectionNew.find(pV2)).second[1])
+			      -P)<1e-6) {
 			Pinter.addPoint((*listVertexIntersectionNew.find(pV2)).second[1]);
 		      } else {
-			listVertexIntersectionNew[pV2][1]=new Vertex (P.Vector3());
+			listVertexIntersectionNew[pV2][1]=new Vertex (P);
 			Pinter.addPoint(listVertexIntersectionNew[pV2][1]);
 		      }
 		    }
@@ -1185,8 +1185,8 @@ __inout(const size_t& numobject,
 
   if(refVertex0+refVertex1==4 and edgeCut==1) {
     ffout(1)<<"warning edge ref 2 cut \n";
-    ffout(1)<<(*V0).Vector3()[0]<<" "<<(*V0).Vector3()[1]<<" "<<(*V0).Vector3()[2]<<" \n";
-    ffout(1)<<(*V1).Vector3()[0]<<" "<<(*V1).Vector3()[1]<<" "<<(*V1).Vector3()[2]<<" \n";
+    ffout(1)<<(*V0)[0]<<" "<<(*V0)[1]<<" "<<(*V0)[2]<<" \n";
+    ffout(1)<<(*V1)[0]<<" "<<(*V1)[1]<<" "<<(*V1)[2]<<" \n";
     refVertex0=0;
     refVertex1=0;
   } else {
@@ -1241,12 +1241,12 @@ __createPointIntersection(const size_t& numobject,const size_t& objectNumber,
       const Vertex& Vo2 = To(2);
       const Vertex& P=*(pairTriangleToIntersectionPoints[pTriangle].listofPoints[i]);
 	    
-      real_t Vo01=Norm(Vo1.Vector3()-Vo0.Vector3());
-      real_t Vo12=Norm(Vo2.Vector3()-Vo1.Vector3());
-      real_t Vo02=Norm(Vo2.Vector3()-Vo0.Vector3());
-      real_t norm0=Norm(P.Vector3()-Vo0.Vector3());
-      real_t norm1=Norm(P.Vector3()-Vo1.Vector3());
-      real_t norm2=Norm(P.Vector3()-Vo2.Vector3());
+      real_t Vo01=Norm(Vo1-Vo0);
+      real_t Vo12=Norm(Vo2-Vo1);
+      real_t Vo02=Norm(Vo2-Vo0);
+      real_t norm0=Norm(P-Vo0);
+      real_t norm1=Norm(P-Vo1);
+      real_t norm2=Norm(P-Vo2);
       //for filter points
       //real_t eps=1e-10;
       if(/*norm0>eps and norm1>eps and*/ std::abs((norm0+norm1)-Vo01)<epsilon) {
@@ -1353,16 +1353,16 @@ __createCase1(int ncase,
 	__addTriangle(A,B,C,cell);
       } else {
 	ffout(0) <<"pbs 10\n"<<std::flush;
-	ffout(0)<<V0.Vector3()<<"\n";
-	ffout(0)<<V1.Vector3()<<"\n";
-	ffout(0)<<V2.Vector3()<<"\n";
+	ffout(0)<<V0<<"\n";
+	ffout(0)<<V1<<"\n";
+	ffout(0)<<V2<<"\n";
       }
     } else {
       if(edgesCut[1]==1) {
 	ffout(0)<<"pbs 11\n"<<std::flush;
-	ffout(0)<<V0.Vector3()<<"\n";
-	ffout(0)<<V1.Vector3()<<"\n";
-	ffout(0)<<V2.Vector3()<<"\n";
+	ffout(0)<<V0<<"\n";
+	ffout(0)<<V1<<"\n";
+	ffout(0)<<V2<<"\n";
 	ffout(0)<<ncase<<"\n";
 	ffout(0)<<__determinateNumber(vertexNum[1],pointsIntersection)<<"\n";
       } else {
@@ -1382,9 +1382,9 @@ __createCase1(int ncase,
 	__addTriangle(A,D,C,cell);
       } else {
 	ffout(0)<<"-------- warning trou in 0\n"<<std::flush;
-	ffout(0)<<V0.Vector3()<<"\n";
-	ffout(0)<<V1.Vector3()<<"\n";
-	ffout(0)<<V2.Vector3()<<"\n";
+	ffout(0)<<V0<<"\n";
+	ffout(0)<<V1<<"\n";
+	ffout(0)<<V2<<"\n";
 	__addTriangle(A,B,D,cell);
       }
     } else {
@@ -1403,9 +1403,9 @@ __createCase1(int ncase,
     //a faire si plus d' 1 point d'intersection pas dans le triangle
     ffout(0) << numberPointsInterior<<" be careful 1\n"<<std::flush;
     //POUR STEPH :  peut generer des tr plats
-     // ffout(0)<<V0.Vector3()<<"\n";
-     // ffout(0)<<V1.Vector3()<<"\n";
-     // ffout(0)<<V2.Vector3()<<"\n";
+     // ffout(0)<<V0<<"\n";
+     // ffout(0)<<V1<<"\n";
+     // ffout(0)<<V2<<"\n";
     __createByEdges(K,cell);
   }
   }
@@ -1477,9 +1477,9 @@ __createCase2(int ncase,
 	__addTriangle(A,B,C,cell);
       } else {
 	ffout(0) <<"pbs 21\n"<<std::flush;
-	ffout(0)<<V0.Vector3()<<"\n";
-	ffout(0)<<V1.Vector3()<<"\n";
-	ffout(0)<<V2.Vector3()<<"\n";
+	ffout(0)<<V0<<"\n";
+	ffout(0)<<V1<<"\n";
+	ffout(0)<<V2<<"\n";
       }
     }
     break;
@@ -1513,9 +1513,9 @@ __createCase2(int ncase,
   default: {
     //POUR STEPH :  peut generer des tr plats
     ffout(0) << numberPointsInterior <<"be careful 2\n"<<std::flush;
-    //     ffout(0)<<V0.Vector3()<<"\n";
-    //   ffout(0)<<V1.Vector3()<<"\n";
-    // ffout(0)<<V2.Vector3()<<"\n";
+    //     ffout(0)<<V0<<"\n";
+    //   ffout(0)<<V1<<"\n";
+    // ffout(0)<<V2<<"\n";
     TinyVector<10,const Vertex*> P,Ptemp;
     size_t i=0;
     for(std::map<const Vertex*,const Vertex*>::const_iterator it=pointsInterior.begin();
@@ -1537,9 +1537,9 @@ __createCase2(int ncase,
 	size_t size=numberPointsInterior+1;
 	for(size_t boucle=0 ; boucle<numberPointsInterior-1 ; ++boucle) {
 	  size_t num=1;
-	  real_t norm=Norm((*P[0]).Vector3()-(*P[1]).Vector3());
+	  real_t norm=Norm((*P[0])-(*P[1]));
 	  for(size_t i=2 ; i<size ; ++i) {
-	    real_t normtemp=Norm((*P[0]).Vector3()-(*P[i]).Vector3());
+	    real_t normtemp=Norm((*P[0])-(*P[i]));
 	    if(normtemp<=norm) {
 	      norm=normtemp;
 	      Ptemp[i-1]=P[num];
@@ -2169,7 +2169,7 @@ __createTrianglesIntersection(const size_t numobject,
   for (std::set<const Cell*>::iterator icell = hexaListIn.begin(); icell != hexaListIn.end(); ++icell) {
     Cell& C = const_cast<Cell&>(*(*icell));
     for (size_t i=0; i<C.numberOfVertices(); ++i) {
-      C(i).Ref() = ((*O1.shape()).inside(C(i))?1:0)
+      C(i).reference() = ((*O1.shape()).inside(C(i))?1:0)
 	+ ((*O2.shape()).inside(C(i))?1:0);
     }
 
@@ -2266,9 +2266,9 @@ __createTrianglesIntersection(const size_t numobject,
 	  TinyVector<3> B(-0.0263158, 0.319152, -0.187573);
 	  TinyVector<3> C(0.0315867, 0.179403, -0.0627097);
 	  real_t ee=1e-5;
-	  if((Norm(V0.Vector3()-A)<=ee or Norm(V1.Vector3()-A)<=ee or Norm(V2.Vector3()-A)<=ee)
-	  and (Norm(V0.Vector3()-B)<=ee or Norm(V1.Vector3()-B)<=ee or Norm(V2.Vector3()-B)<=ee)
-	  and (Norm(V0.Vector3()-C)<=ee or Norm(V1.Vector3()-C)<=ee or Norm(V2.Vector3()-C)<=ee)) {
+	  if((Norm(V0-A)<=ee or Norm(V1-A)<=ee or Norm(V2-A)<=ee)
+	  and (Norm(V0-B)<=ee or Norm(V1-B)<=ee or Norm(V2-B)<=ee)
+	  and (Norm(V0-C)<=ee or Norm(V1-C)<=ee or Norm(V2-C)<=ee)) {
 	  ffout(0)<<"*****************\n";
 	  ffout(0)<<V0<<"\n";
 	  ffout(0)<<V1<<"\n";
@@ -2458,10 +2458,10 @@ __createTriangleSurface(VerticesList& verticesListes,
     std::vector<TinyVector<3> > V(cutEdges.size());
     for(size_t i=0; i<cutEdges.size(); ++i) {
       const Edge& e = *cutEdges[i];
-      if(e(0).Ref() == 1) {
-	V[i] = (e(0).Vector3() - e(1).Vector3());
+      if(e(0).reference() == 1) {
+	V[i] = (e(0) - e(1));
       } else {
-	V[i] = (e(1).Vector3() - e(0).Vector3());
+	V[i] = (e(1) - e(0));
       }
     }
 
@@ -2502,10 +2502,10 @@ __createTriangleSurface(VerticesList& verticesListes,
     std::map<Edge::Pair, const Edge*>::iterator currentCutEdge=cutEdgesMap.begin();
     for (size_t i=0; i<V.size(); ++i) {
       const Edge& e = *(*currentCutEdge).second;
-      if(e(0).Ref() == 1) {
-	V[i] = (e(0).Vector3() - e(1).Vector3());
+      if(e(0).reference() == 1) {
+	V[i] = (e(0) - e(1));
       }	else {
-	V[i] = (e(1).Vector3() - e(0).Vector3());
+	V[i] = (e(1) - e(0));
       }
       ++currentCutEdge;
     }
@@ -2574,7 +2574,7 @@ __createSurface(Structured3DMesh& SMesh,
   for (size_t i = 0; i<SMesh.nbEdges(); i++) {
     Edge& e = SMesh.edge(i);
 #warning THIS TEST IS NOT ENOUGH! THINK TO THE BORDER!
-    if(e(0).Ref() != e(1).Ref()) {
+    if(e(0).reference() != e(1).reference()) {
       verticesListes[e] = new Vertex(__splitEdge(e, S));
       edgesRef[e] = 1;
     }
@@ -2670,8 +2670,8 @@ __createSurface(Structured3DMesh& SMesh,
 		*(currentAddedEdge) = Edge(currentCell(TverticesList[i1]),
 					   currentCell(TverticesList[i2+1]));
 		Edge& e = (*currentAddedEdge);
-		if (e(0).Ref() != e(1).Ref()) {
-		  e.Ref() = 1;
+		if (e(0).reference() != e(1).reference()) {
+		  e.reference() = 1;
 		  edgesRef[e] = 1;
 		}
 		currentAddedEdge++;

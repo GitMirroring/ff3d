@@ -101,9 +101,9 @@ public:
    */
   const inline TinyVector<3> Normal() const
   {
-    const TinyVector<3>& v0 = (__vertices[0])->Vector3();
-    const TinyVector<3>& v1 = (__vertices[1])->Vector3();
-    const TinyVector<3>& v2 = (__vertices[2])->Vector3();
+    const TinyVector<3>& v0 = *(__vertices[0]);
+    const TinyVector<3>& v1 = *(__vertices[1]);
+    const TinyVector<3>& v2 = *(__vertices[2]);
 
     const TinyVector<3> A(v1-v0);
     const TinyVector<3> B(v2-v0);
@@ -173,9 +173,9 @@ public:
     __vertices[2] = (Vertex*)&v2;
 
     /// Now computes the volume (area) of the triangle
-    const TinyVector<3>& X0 = (__vertices[0])->Vector3();
-    const TinyVector<3>& X1 = (__vertices[1])->Vector3();
-    const TinyVector<3>& X2 = (__vertices[2])->Vector3();
+    const TinyVector<3>& X0 = *(__vertices[0]);
+    const TinyVector<3>& X1 = *(__vertices[1]);
+    const TinyVector<3>& X2 = *(__vertices[2]);
 
     const TinyVector<3> A(X1-X0);
     const TinyVector<3> B(X2-X0);

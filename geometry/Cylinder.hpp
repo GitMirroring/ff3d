@@ -90,9 +90,9 @@ public:
 //! Returns true if the point \a p is inside the Cylinder.
 inline const bool Cylinder::inShape(const TinyVector<3>& v) const
 {
-  TinyVector<3> x(v[0] - __center.X(),
-		  v[1] - __center.Y(),
-		  v[2] - __center.Z());
+  TinyVector<3> x(v[0] - __center.x(),
+		  v[1] - __center.y(),
+		  v[2] - __center.z());
 
   real_t ux = __u * x;
   TinyVector<3> normal (x - (ux * __u));

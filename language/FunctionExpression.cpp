@@ -373,7 +373,7 @@ void FunctionExpressionFEM::execute()
     Vector<real_t>& V = (*__value);
 #warning OPTIMIZE HERE
     for (size_t i=0; i<M.numberOfVertices(); ++i) {
-      const TinyVector<3>& x = M.vertex(i).Vector3();
+      const TinyVector<3>& x = M.vertex(i);
       V[i] = (*__function).value(x[0],x[1],x[2]);
     }
     // function has now been evaluated.

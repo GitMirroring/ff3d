@@ -31,9 +31,9 @@ Tetrahedron::Tetrahedron(Vertex& x0,
   __vertices[2] = &x2;
   __vertices[3] = &x3;
 
-  TinyVector<3> A = x1.Vector3() - x0.Vector3();
-  TinyVector<3> B = x2.Vector3() - x0.Vector3();
-  TinyVector<3> C = x3.Vector3() - x0.Vector3();
+  TinyVector<3> A = x1 - x0;
+  TinyVector<3> B = x2 - x0;
+  TinyVector<3> C = x3 - x0;
 
   __volume = 1./6.*((A^B)*C);
 }

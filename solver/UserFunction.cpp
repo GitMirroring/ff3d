@@ -157,7 +157,7 @@ FEMUserFunction::FEMUserFunction(ReferenceCounting<Mesh> pmesh, const UserFuncti
     __values((*__mesh).numberOfVertices())
 {
   for (size_t i=0; i<__values.size(); i++) {
-    const TinyVector<3>& X = (*__mesh).vertex(i).Vector3();
+    const TinyVector<3>& X = (*__mesh).vertex(i);
     __values[i] = F(X);
   }
 }

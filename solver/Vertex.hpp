@@ -23,11 +23,9 @@
 #define VERTEX_HPP
 
 #include <TinyVector.hpp>
-#include <TinyMatrix.hpp>
+#include <StreamCenter.hpp>
 
 #include <cassert>
-
-#include <StreamCenter.hpp>
 
 /**
  * @file   Vertex.hpp
@@ -36,252 +34,237 @@
  * 
  * @brief  Vertices management
  * 
- * @warning Check ReferenceCounting cost
  */
 
 class Vertex
+  : public TinyVector<3, real_t>
 {
  private:
-  //! The Vertex coordinates.
-  TinyVector<3> __x;
+  size_t __reference;		/**< The reference of the vertex */
 
-  //! The Vertex reference.
-  size_t __reference;
  public:
-  /*! Read-only acces to TinyVector<3> of coordinates.
-    \todo Change the name of this member.
+  /** 
+   * Compares two vertices. Result is false if vertices are not the
+   * same variable in memory.
+   * 
+   * @param V the vertex to compare with
+   * 
+   * @return true if the two vertices are the \b same
    */
-  inline const TinyVector<3>& Vector3() const
-  {
-    return __x;
-  }
-
-  /*! Acces to TinyVector<3> of coordinates.
-    \todo Change the name of this member.
-  */
-  inline TinyVector<3>& Vector3()
-  {
-    return __x;
-  }
-
-  //! Acces to the coordinate \a i.
-  inline real_t& operator[](const int& i)
-  {
-    return __x[i];
-  }
-
-  //! Read-only acces to the coordinate \a i.
-  inline const real_t& operator[](const int& i) const
-  {
-    return __x[i];
-  }
-
-  /*! Compares to the Vertex \a V.
-    \returns \p true if the two vertices \b are the same (got same address).
-  */
   inline const bool operator == (const Vertex& V) const
   {
     return (&V == this);
   }
 
-  //! Affectes the Vertex \a V.
+  /** 
+   * Sets the vertex equal to a given one
+   * 
+   * @param V the model vertex
+   * 
+   * @return the modified \f$ U := V \f$ vertex
+   */
   inline const Vertex& operator = (const Vertex& V)
   {
-    for (int i=0; i<3; i++)
-      __x[i] = V.__x[i];
+    TinyVector<3, real_t>::operator = (V);
     __reference = V.__reference;
     return (*this);
   }
 
-  /*! Computes the Vertex which coordinates are the sum of two vertices
-    coordinates.
-    \warning should use \p TinyVector<3>'s operator +=.
+  /** 
+   * Access to the first coordinate of the vertex
+   * 
+   * 
+   * @return \$f U_1 \$
    */
-  inline Vertex operator + (const Vertex& V) const
+  inline real_t& x()
   {
-    Vertex W(*this);
-    for (int i=0; i<3; i++)
-      W.__x[i] += V.__x[i];
-    return W;
+    return (*this)[0];
   }
 
-  /*! Computes the Vertex which coordinates which is the result of translation
-    along the \p TinyVector<3> \a V.
-    \warning should use \p TinyVector<3>'s operator +=.
+  /** 
+   * Access to the second coordinate of the vertex
+   * 
+   * 
+   * @return \$f U_2 \$
    */
-  inline Vertex operator + (const TinyVector<3>& V) const
+  inline real_t& y()
   {
-    Vertex W(*this);
-    for (int i=0; i<3; i++)
-      W.__x[i] += V[i];
-    return W;
+    return (*this)[1];
   }
 
-  /*! Computes the Vertex which coordinates which is the result of translation
-    along the \p TinyVector<3>  -\a V.
-    \warning should use \p TinyVector<3>'s operator -=.
+
+  /** 
+   * Access to the third coordinate of the vertex
+   * 
+   * 
+   * @return \$f U_3 \$
    */
-  inline Vertex operator - (const TinyVector<3>& V) const
+  inline real_t& z()
   {
-    Vertex W(*this);
-    for (int i=0; i<3; i++)
-      W.__x[i] -= V[i];
-    return W;
+    return (*this)[2];
   }
 
-  //! Access to the first coordinate of the Vertex.
-  inline real_t& X()
+  /** 
+   * Read-only access to the first coordinate of the vertex
+   * 
+   * 
+   * @return \$f U_1 \$
+   */
+  inline const real_t& x() const
   {
-    return __x[0];
+    return (*this)[0];
   }
 
-  //! Access to the second coordinate of the Vertex.
-  inline real_t& Y()
+  /** 
+   * Read-only access to the second coordinate of the vertex
+   * 
+   * 
+   * @return \$f U_2 \$
+   */
+  inline const real_t& y() const
   {
-    return __x[1];
+    return (*this)[1];
   }
 
-  //! Access to the third coordinate of the Vertex.
-  inline real_t& Z()
+  /** 
+   * Read-only access to the third coordinate of the vertex
+   * 
+   * 
+   * @return \$f U_3 \$
+   */
+  inline const real_t& z() const
   {
-    return __x[2];
+    return (*this)[2];
   }
 
-  //! Read-only access to the first coordinate of the Vertex.
-  inline const real_t& X() const
-  {
-    return __x[0];
-  }
-
-  //! Read-only access to the second coordinate of the Vertex.
-  inline const real_t& Y() const
-  {
-    return __x[1];
-  }
-
-  //! Read-only access to the third coordinate of the Vertex.
-  inline const real_t& Z() const
-  {
-    return __x[2];
-  }
-
-  //! Access to the reference of the Vertex.
-  inline size_t& Ref()
+  /** 
+   * Access to the reference of the vertex
+   * 
+   * 
+   * @return the reference
+   */
+  inline size_t& reference()
   {
     return __reference;
   }
 
-  //! Read-only access to the reference of the Vertex.
-  inline const size_t& Ref() const
+  /** 
+   * Read-only access to the reference of the vertex
+   * 
+   * 
+   * @return the reference
+   */
+  inline const size_t& reference() const
   {
     return __reference;
   }
 
-  /*! Constructs the Vertex whose coordinates are (\a X, \a Y, \a Z)
-    and without precising references
+  /** 
+   * Default constructor. Coordinates and references are set to 0
+   * 
    */
   Vertex()
-    : __x(0,0,0),
+    : TinyVector<3, real_t>(0,0,0),
       __reference(0)
   {
     ;
   }
 
-  /*! Constructs the Vertex whose coordinates are (\a X, \a Y, \a Z)
-    and without precising references
-   */
-  Vertex(const real_t& X, const real_t& Y, const real_t& Z)
-    : __x(X,Y,Z),
-      __reference(0)
-  {
-    ;
-  }
-
-  /*! Constructs the Vertex whose coordinates are (\a X, \a Y, \a Z) and whose
-    reference is \a Ref.
+  /** 
+   * Constructor
+   * 
+   * @param X first coordinate
+   * @param Y second coordinate
+   * @param Z third coordinate
+   * @param reference the reference
+   * 
+   * @note reference is optionnal, if omitted it is 0
    */
   Vertex(const real_t& X, const real_t& Y, const real_t& Z,
-	 const size_t& reference)
-    : __x(X,Y,Z),
-      __reference(reference)
+	 const size_t& ref = 0)
+    : TinyVector<3, real_t>(X,Y,Z),
+      __reference(ref)
   {
     ;
   }
 
-  /*! Constructs the Vertex whose coordinates are given using the \p
-    TinyVector<3> \a X without precising references
+  /** 
+   * Constructor
+   * 
+   * @param V coordinates
+   * @param reference the reference
+   * 
+   * @note reference is optionnal, if omitted it is 0
    */
-  Vertex(const TinyVector<3> X)
-    : __x(X),
-      __reference(0)
+  Vertex(const TinyVector<3, real_t>& V,
+	 const size_t& ref=0)
+    : TinyVector<3, real_t>(V),
+      __reference(ref)
   {
     ;
   }
 
-  /*! Constructs the Vertex whose coordinates are given using the \p
-    TinyVector<3> \a X and whose reference is \a Ref.
+  /** 
+   * Copy constructor
+   * 
+   * @param V a given vertex
+   * 
    */
-  Vertex(const TinyVector<3> X,
-	 const size_t& reference)
-    : __x(X),
-      __reference(reference)
-  {
-    ;
-  }
-
-  //! Copy constructor.
   Vertex(const Vertex& V)
-    : __x(V.__x),
+    : TinyVector<3, real_t>(V),
       __reference(V.__reference)
   {
     ;
   }
 
-  //! Destructor.
+  /** 
+   * Destructor
+   * 
+   */
   ~Vertex()
   {
     ;
   }
 
-  //! Computes the Euclidean distance to the Vertex \a v.
-  inline const real_t distance(const Vertex& v) const
-  {
-    return std::sqrt((v.X()-X())*(v.X()-X())
-		     +(v.Y()-Y())*(v.Y()-Y())
-		     +(v.Z()-Z())*(v.Z()-Z()));
-  }
-
-  //! Computes the square to the Euclidean distance to the Vertex \a v.
-  inline const real_t distance2(const Vertex& v) const
-  {
-    return ((v.X()-X())*(v.X()-X())
-	    +(v.Y()-Y())*(v.Y()-Y())
-	    +(v.Z()-Z())*(v.Z()-Z()));
-  }
-
-  //! Computes the square to the Euclidean distance to the TinyVector<3> \a v.
-  inline const real_t distance2(const TinyVector<3>& v) const
-  {
-    return ((v[0]-X())*(v[0]-X())
-	    +(v[1]-Y())*(v[1]-Y())
-	    +(v[2]-Z())*(v[2]-Z()));
-  }
-  /*! Computes TinyMatrix<3,3> Vertex product.
-    \todo remove this from the class since it has no sens in term of Vertex.
+  /** 
+   * Computes the of the distance to another point
+   * 
+   * @param V the point to compute the distance with
+   * 
+   * @return \f$ ||U-V||^2 \f$
    */
-  friend Vertex operator*(const TinyMatrix<3,3>& M, const Vertex& V)
+  inline const real_t distance(const TinyVector<3, real_t>& V) const
   {
-    Vertex W;
-    for (int i=0; i<3; i++)
-      for (int j=0; j<3; j++) {
-	W[i] += M(i,j) * V[j];
-      }
-    return W;
+    return std::sqrt((V[0]-x())*(V[0]-x())
+		     +(V[1]-y())*(V[1]-y())
+		     +(V[2]-z())*(V[2]-z()));
   }
 
-  //! Prints the Vertex \a v to the \p std::ostream \a os.
+  /** 
+   * Computes the \b square of the distance to another point
+   * 
+   * @param V the vertex to compute the distance with
+   * 
+   * @return \f$ ||U-V||^2 \f$
+   */
+  inline real_t distance2(const TinyVector<3, real_t>& V) const
+  {
+    return ((V[0]-x())*(V[0]-x())
+	    +(V[1]-y())*(V[1]-y())
+	    +(V[2]-z())*(V[2]-z()));
+  }
+
+
+  /** 
+   * Prints a given vertex to a stream
+   * 
+   * @param os the given stream
+   * @param V the vertex 
+   * 
+   * @return the modified stream
+   */
   friend std::ostream& operator<< (std::ostream& os,
-				   const Vertex& v);
+				   const Vertex& V);
 };
 
 

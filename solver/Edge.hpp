@@ -24,10 +24,6 @@
 #include <Vertex.hpp>
 #include <utility>
 
-/*!
-  \class Edge
-*/
-
 /**
  * @file   Edge.hpp
  * @author Stephane Del Pino
@@ -35,7 +31,7 @@
  * 
  * @brief  This class provides a Edge description.
  * 
- * This class provides a Edge description.  A Edge is defined by 2
+ * This class provides edge description.  An edge is defined by two
  * vertices and a reference.
  *
  * @todo This class is really hugly should rework it a lot!
@@ -50,133 +46,183 @@ public:
 
   typedef std::pair<Vertex*, Vertex*> Pair;
 private:
-  //! An edge is defined by two vertices.
-  Edge::Pair vp;
+  Edge::Pair __verticesPair;	/**< the two vertices defining the edge */
 
-  //! reference of the Edge.
-  int ref;
+  size_t __reference;		/**< the reference of the edge */
 
 public:
-  //! Returns the reference of the edge.
-  const int& Ref() const
+  /** 
+   * Read-only access to the reference of the edge
+   * 
+   * 
+   * @return the reference
+   */
+  const size_t& reference() const
   {
-    return ref;
+    return __reference;
   }
 
-  //! Returns the reference of the edge.
-  int& Ref()
+  /** 
+   * Access to the reference of the edge
+   * 
+   * 
+   * @return the reference
+   */
+  size_t& reference()
   {
-    return ref;
+    return __reference;
   }
 
-  //! Returns a Edge Vertex
-  inline const Vertex& operator() (int i) const;
+  /** 
+   * Access to the ith vertex of the edge
+   * 
+   * 
+   * @return the ith vertex
+   */
+  inline const Vertex& operator() (const size_t& i) const
+  {
+    assert (i<2);
+    switch(i) {
+    case 0:
+      return *(__verticesPair.first);
+    case 1:
+      return *(__verticesPair.second);
+    }
+    return *(__verticesPair.first); // Never reached
+  }
 
-  //! Returns true if edges have *only* same *vertices*
-  inline const bool operator==(const Edge& e) const;
+  /** 
+   * Returns true if edges have \b only same \b vertices
+   * 
+   * @param e another edge
+   * 
+   * @return true if vertices are the same
+   */
+  inline bool operator==(const Edge& e) const
+  {
+    return (__verticesPair==e.__verticesPair);
+  }
 
-  //! Tries to implement a sort of order for edges (using the address of vertices)
-  inline const bool operator< (const Edge& e) const;
+  /** 
+   * Sets an order for edges
+   * 
+   * @param e a given edge
+   * 
+   * @return true is the edge is sort before the given one
+   */
+  inline bool operator<(const Edge& e) const
+  {
+    return (__verticesPair<e.__verticesPair);
+  }
 
-  //! Copies the Edge \a e.
-  inline const Edge& operator= (const Edge& e);
+  /** 
+   * Sets the current edge to a given one
+   * 
+   * @param e a given edge
+   * 
+   * @return \f$ e := e' \f$
+   */
+  inline const Edge& operator=(const Edge& e)
+  {
+    __verticesPair = e.__verticesPair;
+    __reference = e.__reference;
+
+    return *this;
+  }
 
   //! Cast to a Edge::Pair
-  inline operator Pair()
+  inline operator Pair&()
   {
-    return vp;
+    return __verticesPair;
   }
 
-  //!  Cast to a const Edge::Pair
-  inline operator Pair() const
+  /** 
+   * Automatic cast to a Edge::Pair
+   * 
+   * 
+   * @return the vertices pair
+   */
+  inline operator const Pair&() const
   {
-    return vp;
+    return __verticesPair;
   }
 
-  //! Default constructor.
+  /** 
+   * Default constructor
+   *
+   * @note do no initialization 
+   */
   Edge()
   {
     ;
   }
 
-  //! Copy constructor.
+  /** 
+   * Copy constructor
+   * 
+   * @param E a given edge
+   */
   Edge(const Edge& E)
-    : vp(E.vp),
-      ref(E.ref)
+    : __verticesPair(E.__verticesPair),
+      __reference(E.__reference)
   {
     ;
   }
 
-  /*!  Constructs an Edge using the vertices \a v1 and \a v2 and a given
-    reference \a ref. If this last argument is not given ref is 0.
-  */
-  Edge(const Vertex& v1, const Vertex& v2, int r=0)
-    : ref(r)
+  /** 
+   * Constructs an edge using two vertices
+   * 
+   * @param v1 the first vertex
+   * @param v2 the second vertex
+   * @param ref a given reference
+   *
+   * @note if reference is not provided, it is set to 0
+   * @note vertices are sorted to optimization purpose
+   * @warning const_cast usage is not good for design
+   */
+  Edge(const Vertex& v1, const Vertex& v2,
+       const size_t& ref=0)
+    : __reference(ref)
   {
     Vertex* V1 = const_cast<Vertex*>((&v1<&v2) ? &v1 : &v2);
     Vertex* V2 = const_cast<Vertex*>((&v1>&v2) ? &v1 : &v2);
-    vp = Pair(V1, V2);
+    __verticesPair = Pair(V1, V2);
   }
 
-  /*!  Constructs an Edge using the Edge::Pair \a VP and a given
-    reference \a ref. If this last argument is not given ref is 0.
-    \warning the Edge::Pair ordering is not test assuming that it is correct.
-  */
-  Edge(const Edge::Pair& VP, int r=0)
-    : vp(VP),
-      ref(r)
+  /** 
+   * Constructs an edge using a pair of vertices and a given reference
+   * 
+   * @param vp the pair of vertices
+   * @param ref the givene reference
+   */
+  Edge(const Edge::Pair& VP,
+       const size_t& ref=0)
+    : __verticesPair(VP),
+      __reference(ref)
   {
     ;
   }
 
-  //! Destructor.
+  /** 
+   * The destructor
+   * 
+   */
   ~Edge()
   {
     ;
   }
 
-  //! Outputs the Edge \a e using the stream \a os.
+  /** 
+   * Prints the edge to a given stream
+   * 
+   * @param os the given stream
+   * @param e the edge to print
+   * 
+   * @return the modified stream
+   */
   friend std::ostream& operator << (std::ostream& os,
 				    const Edge& e);
 };
-
-//! Returns a Edge Vertex
-inline const Vertex& Edge::operator () (int i) const
-{
-  assert ((i>=0)&&(i<2));
-  switch(i) {
-  case 0:
-    return *(vp.first);
-  case 1:
-    return *(vp.second);
-  }
-  return *(vp.first); // Never reached
-}
-
-/*! Just use vertices pointers for comparison because same edge can be isued
- from 2 different cells.
-*/
-inline const bool Edge::operator==(const Edge& e) const
-{
-  return (vp==e.vp);
-}
-
-/*! use the address of Vertices to define an order in edges ... The purpose of
-  this method is to be able to remove same edges from a list.
-*/
-inline const bool Edge::operator< (const Edge& e) const
-{
-  return (vp<e.vp);
-}
-
-//! Copies the Edge \a e.
-inline const Edge& Edge::operator=(const Edge& e)
-{
-  vp = e.vp;
-  ref = e.ref;
-
-  return *this;
-}
 
 #endif // LINE_HPP
 

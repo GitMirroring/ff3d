@@ -77,7 +77,7 @@ public:
 //! Returns true if the point \a p is inside the Cone.
 inline const bool Cone::inShape(const TinyVector<3>& p) const
 {
-  TinyVector<3> c1p = p - __center1.Vector3();
+  TinyVector<3> c1p = p - __center1;
 
   const real_t alpha = __axisVector*c1p / __height;
 

@@ -70,9 +70,9 @@ Structured3DMesh::Structured3DMesh(const Structured3DMeshShape& SMShape)
 	real_t wk0 = static_cast<real_t>(k) / static_cast<real_t>(nz_1);
 	real_t wk1 = static_cast<real_t>(nz_1-k)/static_cast<real_t>(nz_1);
 	Vertex& v = vertex(i,j,k);
-	v.X() = wi0 * __verticesShape.b(0) + wi1 * __verticesShape.a(0);
-	v.Y() = wj0 * __verticesShape.b(1) + wj1 * __verticesShape.a(1);
-	v.Z() = wk0 * __verticesShape.b(2) + wk1 * __verticesShape.a(2);
+	v.x() = wi0 * __verticesShape.b(0) + wi1 * __verticesShape.a(0);
+	v.y() = wj0 * __verticesShape.b(1) + wj1 * __verticesShape.a(1);
+	v.z() = wk0 * __verticesShape.b(2) + wk1 * __verticesShape.a(2);
       }
     }
   }
@@ -222,7 +222,7 @@ void Structured3DMesh::createReferences(const Shape& S)
   for (size_t i=0; i<this->numberOfVertices(); ++i) {
     Vertex& V = vertex(i);
 
-    V.Ref() = S.inside(V);
+    V.reference() = S.inside(V);
   }
 }
 

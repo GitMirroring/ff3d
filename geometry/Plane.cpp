@@ -49,7 +49,7 @@ Plane::Plane(const Vertex& normal,
   : Shape(plane),
     __normal(normal),
     __distance(distance),
-    __unitNormal(1./Norm(__normal)*__normal.Vector3()),
+    __unitNormal(1./Norm(__normal)*__normal),
     __origine(distance*__unitNormal)
 {
   ;

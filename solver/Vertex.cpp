@@ -19,13 +19,18 @@
 
 #include <Vertex.hpp>
 
-/*! Prints the Vertex \a v to the \p std::ostream \a os.
-  \remark Uses \p POV-Ray style.
+/** 
+ * Prints a given vertex to a stream
+ * 
+ * @param os the given stream
+ * @param V the vertex 
+ * 
+ * @return the modified stream
  */
 std::ostream& operator << (std::ostream& os,
-			   const Vertex& v)
+			   const Vertex& V)
 {
-  os << '<' << v.__x[0] << ", " << v.__x[1] << ", " << v.__x[2] << '>';
+  os << '<' << V.x() << ", " << V.y() << ", " << V.z() << '>';
   return os;
 }
 

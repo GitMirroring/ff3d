@@ -117,35 +117,65 @@ void MeshSimplifier::__proceed(const MeshType& givenMesh)
   for(typename EdgeElements::iterator i = edgeElements.begin();
       i != edgeElements.end(); ++i) {
     const Edge::Pair& e = (*i).first;
-    const real_t norm = Norm(e.first->Vector3()-e.second->Vector3());
+    const real_t norm = Norm(*(e.first)-*(e.second));
     edgeSizes[norm] = (*i).first;
     maxSize = std::max(norm, maxSize);
   }
 
   // Edge collapsing
   for (typename EdgeSizes::iterator i = edgeSizes.begin();
-       (*i).first < 0.5*maxSize; ++i) {
+       (*i).first < 0.1*maxSize; ++i) {
+    if (edgeElements.find((*i).second) != edgeElements.end()) {
 
-    TinyVector<ElementType::NumberOfVertices, const Vertex*> newVertices;
+      TinyVector<ElementType::NumberOfVertices, const Vertex*> newVertices;
 
-    Vertex* v0 = ((*i).second).first;
-    Vertex* v1 = ((*i).second).second;
+      Vertex* v0 = ((*i).second).first;
+      Vertex* v1 = ((*i).second).second;
 
-    size_t v0Number = (*vertices).number(*v0);
+      size_t v1Number = (*vertices).number(*v1);
 
-    std::set<ElementType*>& trianglesToModify = vertexTriangles[v1];
-    
-    for(typename std::list<ElementType*>::iterator
-	  j = edgeElements[(*i).second].begin();
-	j != edgeElements[(*i).second].end(); ++j) {
-      intermediateCells.erase(*j);
-      trianglesToModify.erase(*j);
+      std::set<ElementType*>& trianglesToModify = vertexTriangles[v1];
+
+      fferr(0) << "Points: " << v0 << ':' << v1 << '\n';
+
+      for(typename std::list<ElementType*>::iterator
+	    j = edgeElements[(*i).second].begin();
+	  j != edgeElements[(*i).second].end(); ++j) {
+	for (size_t n=0; n<3; ++n) {
+	  const Edge& E = (*(*j)).edge(n);
+	  if (edgeElements.find(E) != edgeElements.end())
+	    edgeElements.erase(E);
+	}
+	intermediateCells.erase(*j);
+	trianglesToModify.erase(*j);
+      }
+
+      for (typename std::set<ElementType*>::iterator tt = trianglesToModify.begin();
+	   tt != trianglesToModify.end(); ++tt) {
+	fferr(0) << "before: " << &(*(*tt))(0) << ':' << &(*(*tt))(1) << ':' << &(*(*tt))(2) << '\n';
+	(*tt)->replace(v1, v0);
+	fferr(0) << "after : " << &(*(*tt))(0) << ':' << &(*(*tt))(1) << ':' << &(*(*tt))(2) << '\n';
+	for (size_t l=0; l<3; ++l) {
+	  if (&(*(*tt))(l) != v0) {
+	    fferr(3) << "=";
+	    Edge newEdge((*(*tt))(l), *v0);
+	    edgeElements[newEdge].push_back(*tt);
+	  }
+	}
+	fferr(0) << '\n';
+      }
+
+    // clean the vertex to edge correspondance
+//       std::set<Edge::Pair>& v1Edges = vertexEdges[v1Number];
+//       for (std::set<Edge::Pair>::iterator e = v1Edges.begin();
+// 	   e != v1Edges.end(); ++e) {
+// 	edgeElements.erase((*e));
+//       }
+      vertexEdges.erase(v1Number);
     }
-
-    for (typename std::set<ElementType*>::iterator tt = trianglesToModify.begin();
-	 tt != trianglesToModify.end(); ++tt) {
-      (*tt)->replace(v1, v0);
-    }
+    // clean-up the list!
+    edgeSizes.erase(i);
+    fferr(0) << "----\n";
   }
 
   ReferenceCounting<Vector<ElementType> > cells

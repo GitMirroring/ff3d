@@ -173,7 +173,7 @@ void InstructionSaveFunction::execute()
     }
 
     for (size_t i=0; i<mesh.numberOfVertices(); ++i) {
-      const TinyVector<3>& X = mesh.vertex(i).Vector3();
+      const TinyVector<3>& X = mesh.vertex(i);
       fout << (*__function).value(X[0], X[1], X[2]) << CR;
     }
     break;
@@ -200,7 +200,7 @@ void InstructionSaveFunction::execute()
     default: {
       FunctionExpression& f = *(*__function).value();
       for (size_t i=0; i<mesh.numberOfVertices(); ++i) {
-	const TinyVector<3>& X = mesh.vertex(i).Vector3();
+	const TinyVector<3>& X = mesh.vertex(i);
 	fsol << f.value(X[0], X[1], X[2]) << CR;
       }
     }
@@ -264,7 +264,7 @@ void InstructionSaveField::execute()
 //     }
 
 //     for (size_t i=0; i<mesh.numberOfVertices(); ++i) {
-//       const TinyVector<3>& X = mesh.vertex(i).Vector3();
+//       const TinyVector<3>& X = mesh.vertex(i);
 //       fout << (*__function).value(X[0], X[1], X[2]) << CR;
 //     }
 //     break;
@@ -277,7 +277,7 @@ void InstructionSaveField::execute()
     fsol << "3 3 " << mesh.numberOfVertices() << " 2" << CR;
 
     for (size_t i=0; i<mesh.numberOfVertices(); ++i) {
-      const TinyVector<3>& X = mesh.vertex(i).Vector3();
+      const TinyVector<3>& X = mesh.vertex(i);
       fsol << (*__field).f1().value(X[0], X[1], X[2]) << ' '
 	   << (*__field).f2().value(X[0], X[1], X[2]) << ' '
 	   << (*__field).f3().value(X[0], X[1], X[2]) << CR;

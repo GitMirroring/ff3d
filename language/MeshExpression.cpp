@@ -454,7 +454,7 @@ void MeshExpressionTransform::__transform(const Mesh& M)
     vertices[i][0] = f1.value(X[0],X[1],X[2]);
     vertices[i][1] = f2.value(X[0],X[1],X[2]);
     vertices[i][2] = f3.value(X[0],X[1],X[2]);
-    vertices[i].Ref() = X.Ref();
+    vertices[i].reference() = X.reference();
   }
 
   ReferenceCounting<Vector<ElementsGeometry> > elements

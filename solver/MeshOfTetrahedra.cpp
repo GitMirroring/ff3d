@@ -35,7 +35,7 @@ void MeshOfTetrahedra::buildLocalizationTools()
   ConnectivityBuilder<MeshOfTetrahedra> (*this, *__connectivity);
 
   // getting bounding box size
-  __a = (this->vertex(0)).Vector3();
+  __a = (this->vertex(0));
   __b = __a;
   for (size_t i=1; i<this->numberOfVertices(); ++i) {
     Vertex& x = this->vertex(i);
