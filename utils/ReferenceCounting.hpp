@@ -30,6 +30,7 @@
 
 #include <map>
 #include <iomanip>
+#include <cassert>
 
 #include <StreamCenter.hpp>
 
