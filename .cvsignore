@@ -9,6 +9,8 @@ autom4te.cache
 checkopt.c
 checkopt.def
 checkopt.h
+checkopt.menu
+checkopt.texi
 config
 config.cache
 config.h
@@ -44,4 +46,5 @@ libtool
 src
 stamp-h
 stamp-h1
+testy2mb
 tmp*
