@@ -57,6 +57,21 @@ public:
   }
 
   /** 
+   * "Multiplies" the operator by a function
+   * 
+   * @param u the given function
+   * 
+   * @return the new operator
+   */
+  ReferenceCounting<VariationalBilinearOperator>
+  operator * (ConstReferenceCounting<UserFunction> u) const
+  {
+    VariationalNuDxUVOperator* newOperator = new VariationalNuDxUVOperator(*this);
+    (*newOperator).__nu = new MulUserFunction(__nu, u);
+    return newOperator;
+  }
+
+  /** 
    * Constructor
    * 
    * @param unknownNumber 

@@ -75,6 +75,16 @@ public:
   }
 
   /** 
+   * "Multiplies" the bilinear operator by some function
+   * 
+   * @param u the given function
+   * 
+   * @return the new VariationalBilinearOperator
+   */
+  virtual ReferenceCounting<VariationalBilinearOperator>
+  operator * (ConstReferenceCounting<UserFunction> u) const = 0;
+
+  /** 
    * Constructor
    * 
    * @param t the type of the variational bilinear border operator

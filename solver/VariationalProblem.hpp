@@ -46,18 +46,18 @@ class VariationalProblem
   : public Problem
 {
 private:
-  typedef std::list <ReferenceCounting<VariationalBilinearOperator> >
+  typedef std::list <ConstReferenceCounting<VariationalBilinearOperator> >
   BilinearOperatorListType;
 
   BilinearOperatorListType __bilinearOperatorList; /**< list of bilinear operators */
 
-  typedef std::list <ReferenceCounting<VariationalLinearOperator> >
+  typedef std::list <ConstReferenceCounting<VariationalLinearOperator> >
   LinearOperatorListType;
 
   LinearOperatorListType __linearOperatorList; /**< list of linear operators */
 
 
-  typedef std::list <ReferenceCounting<VariationalBilinearBorderOperator> >
+  typedef std::list <ConstReferenceCounting<VariationalBilinearBorderOperator> >
   BilinearBorderOperatorListType;
 
   BilinearBorderOperatorListType
@@ -65,7 +65,7 @@ private:
 				   operators living on the border for
 				   natural BC as an example */
 
-  typedef std::list <ReferenceCounting<VariationalLinearBorderOperator> >
+  typedef std::list <ConstReferenceCounting<VariationalLinearBorderOperator> >
   LinearBorderOperatorListType;
 
   LinearBorderOperatorListType
@@ -73,7 +73,7 @@ private:
 				 ie operators living on the border for
 				 natural BC for example */
   
-  std::vector<ReferenceCounting<BoundaryConditionSet> >
+  std::vector<ConstReferenceCounting<BoundaryConditionSet> >
   __bc;				/**< list of dirichlet conditions */
 
 public:
@@ -209,12 +209,29 @@ public:
     return __linearBorderOperatorList.end();
   }
 
-
+  /** 
+   * Returns the problem given by the "product" of a function u in the
+   * variational forms
+   * 
+   * @param u the given function
+   * 
+   * @return the modified problem
+   */
   ReferenceCounting<Problem> operator * (ConstReferenceCounting<UserFunction> u) const
   {
-    fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-    std::exit(1);
-    return const_cast<VariationalProblem*>(this);
+    VariationalProblem* newVariationalProblem = new VariationalProblem(*this);
+
+    for (BilinearOperatorListType::const_iterator i = __bilinearOperatorList.begin(); 
+	 i != __bilinearOperatorList.end(); ++i) {
+      newVariationalProblem->__bilinearOperatorList.push_back((*(*i))* u);
+    }
+
+    for (LinearOperatorListType::const_iterator i = __linearOperatorList.begin(); 
+	 i != __linearOperatorList.end(); ++i) {
+      newVariationalProblem->__linearOperatorList.push_back((*(*i))* u);
+    }
+
+    return newVariationalProblem;
   }
 
   /** 
@@ -286,7 +303,7 @@ public:
    * 
    * @param v Boundary condition sets
    */
-  VariationalProblem(std::vector<ReferenceCounting<BoundaryConditionSet> > bc)
+  VariationalProblem(std::vector<ConstReferenceCounting<BoundaryConditionSet> > bc)
     : Problem(Problem::variationalProblem, 0),
       __bc(bc)
   {

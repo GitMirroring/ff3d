@@ -304,7 +304,14 @@ execute()
     (*listOfBCSet[number]).addBoundaryCondition((*(*i)).boundaryCondition());
   }
 
-  __variationalProblem =  new VariationalProblem(listOfBCSet);
+  // Now Boundary conditions will not change:
+  std::vector<ConstReferenceCounting<BoundaryConditionSet> > listOfConstBCSet;
+  listOfConstBCSet.resize(listOfBCSet.size());
+  for (size_t i=0; i<listOfBCSet.size(); ++i) {
+    listOfConstBCSet[i] = listOfBCSet[i];
+  }
+
+  __variationalProblem =  new VariationalProblem(listOfConstBCSet);
 
   __internalSetBilinear<AlgebraicPlus>((*__variationalFormula).__bilinearPlus);
   __internalSetBilinear<AlgebraicMinus>((*__variationalFormula).__bilinearMinus);

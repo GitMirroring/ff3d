@@ -64,6 +64,21 @@ public:
   }
 
   /** 
+   * "Multiplies" the operator by a function
+   * 
+   * @param u the given function
+   * 
+   * @return the new operator
+   */
+  ReferenceCounting<VariationalLinearOperator>
+  operator * (ConstReferenceCounting<UserFunction> u) const
+  {
+    VariationalOperatorFgradGgradV* newOperator = new VariationalOperatorFgradGgradV(*this);
+    (*newOperator).__f = new MulUserFunction(__f, u);
+    return newOperator;
+  }
+
+  /** 
    * Constructor
    * 
    * @param testFunctionNumber 

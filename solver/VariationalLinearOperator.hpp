@@ -58,6 +58,16 @@ public:
   }
 
   /** 
+   * "Multiplies" the linear operator by some function
+   * 
+   * @param u the given function
+   * 
+   * @return the new VariationalLinearOperator
+   */
+  virtual ReferenceCounting<VariationalLinearOperator>
+  operator * (ConstReferenceCounting<UserFunction> u) const = 0;
+
+  /** 
    * Constructor
    * 
    * @param t 

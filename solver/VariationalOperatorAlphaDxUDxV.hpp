@@ -98,6 +98,20 @@ public:
     ;
   }
 
+  /** 
+   * "Multiplies" the operator by a function
+   * 
+   * @param u the given function
+   * 
+   * @return the new operator
+   */
+  ReferenceCounting<VariationalBilinearOperator>
+  operator * (ConstReferenceCounting<UserFunction> u) const
+  {
+    VariationalAlphaDxUDxVOperator* newOperator = new VariationalAlphaDxUDxVOperator(*this);
+    (*newOperator).__alpha = new MulUserFunction(__alpha, u);
+    return newOperator;
+  }
 
   /** 
    * Copy Constructor
