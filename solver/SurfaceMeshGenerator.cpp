@@ -3398,7 +3398,7 @@ generateSurfacicMesh(const Domain& omega,
   (*__internals).__constructionFinalMesh((*objectStack.top()),
 					 s_mesh);
 
-  #warning _________________________________A ENLEVER_________
+/*  #warning _________________________________A ENLEVER_________
   Connectivity<Triangle> connect(s_mesh.numberOfCells());
   ConnectivityBuilder<SurfaceMeshOfTriangles> C(s_mesh,connect);
   size_t compt=0;
@@ -3412,7 +3412,7 @@ generateSurfacicMesh(const Domain& omega,
 	  }
       }
   }
-  ffout(4)<<"****************************il manque "<<compt<<" sommets\n";
+  ffout(4)<<"****************************il manque "<<compt<<" sommets\n";*/
   /////////////////////////////////////////////////////////////////////////////
 
   int n0=0, n1=0;
