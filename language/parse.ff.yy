@@ -615,6 +615,10 @@ affectation:
 {
   $$ = new InstructionAffectation<DomainExpression, DomainVariable>($1,$3);
 }
+| VARSCENEID '=' sceneexp
+{
+  $$ = new InstructionAffectation<SceneExpression, SceneVariable>($1,$3);
+}
 ;
 
 declareSolve:
