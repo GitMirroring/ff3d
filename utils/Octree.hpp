@@ -26,9 +26,10 @@
 template <typename Content>
 class Octree
 {
-private:
-
+public:
   class iterator;
+
+private:
   class __SubTree;
 
   class __Node
@@ -269,7 +270,6 @@ private:
   real_t __size;		/**< half size of the box */
 
 public:
-
   class iterator
   {
   public:

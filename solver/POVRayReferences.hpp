@@ -84,7 +84,7 @@ public:
     return __povreferences.end();
   }
 
-  inline Builtins::data_type&
+  inline Builtins::mapped_type&
   operator[](const Builtins::key_type& k)
   {
     return __povreferences[k];

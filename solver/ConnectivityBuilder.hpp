@@ -87,20 +87,20 @@ public:
 
     for (typename FaceCorrespondance::iterator i = faces.begin();
 	 i != faces.end(); ++i) {
-      typename FaceCorrespondance::data_type& faceList
+      typename FaceCorrespondance::mapped_type& faceList
 	= (*i).second;
 
       switch (faceList.size()) {
       case 1: {
-	typename FaceCorrespondance::data_type::iterator j
+	typename FaceCorrespondance::mapped_type::iterator j
 	  = (*i).second.begin();
 	// Ensure that the face is 0
 	connectivity(m.cellNumber(*(*j).first))[(*j).second] = 0;
 	break;
       }
       case 2: {
-	typename FaceCorrespondance::data_type::iterator j1 = (*i).second.begin();
-	typename FaceCorrespondance::data_type::iterator j2 = j1;
+	typename FaceCorrespondance::mapped_type::iterator j1 = (*i).second.begin();
+	typename FaceCorrespondance::mapped_type::iterator j2 = j1;
 	j2++;
 
 	connectivity(m.cellNumber(*(*j1).first))[(*j1).second] = (*j2).first;
