@@ -1,2 +1,8 @@
 New in 1.0.0pre2:
 * ff3d is distcheck clean now (prudhomm@debian.org)
+* closed Bugs (see http://savannah.nongnu.org/bugs/?group=ff3d)
+  #6932: "Not enough precise evaluation of domain intersection"
+  #6933: "File presence not tested"
+  #7461: "add 'inverse' keyword"
+  #7482: "Sparse matrix initialization"
+  #7545: "Not implemented output for boolean functions"
