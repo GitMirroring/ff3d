@@ -2013,7 +2013,7 @@ __createList(const TriangleCut& K,
 	real_t norm1=Norm(*A-*P[1]);
 	if(norm1<norm0) {
 	  ffout(4)<<"--------------- cas inverse\n";
-	  //P[0]=P[1];
+	  P[0]=P[1];
 	}
       }
     }
@@ -2556,6 +2556,11 @@ __createGeneral(const TriangleCut& K,const Cell* cell,
 	}
     } else if(K.isInTriangle[0]+K.isInTriangle[1]+K.isInTriangle[2]==3) {
 	ffout(4)<<"----------------- cas 3 in\n";
+	ffout(4)<<"place "<<place<<"\n";
+	ffout(4)<<K(0)<<"\n";
+	ffout(4)<<K(1)<<"\n";
+	ffout(4)<<K(2)<<"\n";
+	
 	size_t number=K.edgecut[0][0]+K.edgecut[1][0]+K.edgecut[2][0];
 	if(number==1) {
 	    TinyVector<2,const Vertex*> P;
@@ -2603,6 +2608,7 @@ __createGeneral(const TriangleCut& K,const Cell* cell,
 		    }
 		}
 	    }
+	    
 	    //on  rajoute le 3e sommets
 	    size_t in2=0;
 	    if(in+in1==1) {
@@ -2620,7 +2626,17 @@ __createGeneral(const TriangleCut& K,const Cell* cell,
 	    } else {
 		pointslist2.push_back(P[1]);
 	    }
-		
+
+	    //verif des listes
+     ffout(4)<<"taille de list1 = "<<pointslist1.size()<<"\n";
+     for(unsigned ie=0;ie<pointslist1.size();++ie) {
+         ffout(4)<<*pointslist1[ie]<<"\n";
+     }
+     ffout(4)<<"taille de list2 = "<<pointslist2.size()<<"\n";
+     for(unsigned ie=0;ie<pointslist2.size();++ie) {
+         ffout(4)<<*pointslist2[ie]<<"\n";
+     }
+	    
 	    //on cree les 2 maillages
 	    if(pointslist1.size()>=3) {
 		 std::vector<Vertex> pointslist1plan(pointslist1.size());
