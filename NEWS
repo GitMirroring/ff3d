@@ -1,15 +1,24 @@
+Bugs fixed in 1.0pre5:
+*
+
+New in 1.0pre5:
+*
+
+
 New in 1.0pre4:
 * --enable-opt became --enable-optimize in configure script
 * Fixed boundary and surface mesh association for variationnal
   formulae.
 * Plugged P1 FEM functions derivatives evaluation
 
+
 New in 1.0pre3:
 * Added examples/ to tarball distribution (at last)
 * Improved documentation generation (pdf and ps)
 * Improved mesh reader (no more crash with Ridges, Edges and Corners)
 * convection operator is now implemented for Tetrahedral meshes.
 
+
 New in 1.0pre2:
 * ff3d is distcheck clean now (prudhomm@debian.org)
 * closed Bugs (see http://savannah.nongnu.org/bugs/?group=ff3d)
