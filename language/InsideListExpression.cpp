@@ -53,25 +53,34 @@ ReferenceCounting<Object> InsideListExpressionNot::objects(const Scene& S)
 
 ReferenceCounting<Object> InsideListExpressionLeaf::objects(const Scene& S)
 {
-  Union* merge = new Union();
+  ReferenceCounting<Union> merge = new Union();
 
   TinyVector<3> reference = (*__leaf).reference();
 
+  size_t numberOfLeafObjects = 0;
   for (size_t i = 0; i<S.nbObjects(); ++i) {
     if (S.object(i).reference() == reference) {
       (*merge).push_back(new Object(S.object(i)));
+      numberOfLeafObjects++;
     }
   }
 
-  if ((*merge).begin() == (*merge).end()) {
+  if (numberOfLeafObjects==0) {
     fferr(0) << "\nNo object has reference " << reference << " in scene\n";
     std::exit(1);
   }
 
+  ReferenceCounting<Shape> leaves;
+  if(numberOfLeafObjects == 1) { // leaf is just one object
+    leaves = (*(*(*merge).begin())).shape();
+  } else { // leaves are an union
+    leaves = merge;
+  }
+
   if ((*__leaf).inside()) {
-    return new Object(merge, reference);
+    return new Object(leaves, reference);
   } else {
-    return new Object(new Not(new Object(merge, TinyVector<3>( 0 ))), reference);
+    return new Object(new Not(new Object(leaves, TinyVector<3>( 0 ))), reference);
   }
 }
 
