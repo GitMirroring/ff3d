@@ -1,5 +1,6 @@
 \chapter{\Red{Generalities}}
 
+\index{method}
 {\ff} (aka \texttt{ff3d}) stands for ``\emph{FREE Finite Element
   Method in 3~Dimensions''}.
 
@@ -71,15 +72,15 @@ those features being hosted by the Savannah project.
 
 \begin{itemize}
 \item Project Director:
-  \\ Olivier Pironneau \URL{<mailto:Olivier.Pironneau@math.jussieu.fr>},
+  \\ Olivier Pironneau \URL{mailto:Olivier.Pironneau@math.jussieu.fr},
 \item Main author:
-  \\ St\'ephane Del~Pino \URL{<mailto:Stephane.DelPino@math.jussieu.fr>},
+  \\ St\'ephane Del~Pino \URL{mailto:Stephane.DelPino@math.jussieu.fr},
 \item Mesh improvements:
-  \\ C\'ecile Dobrzynski \URL{<mailto:dobrzynski@ann.jussieu.fr>},
+  \\ C\'ecile Dobrzynski \URL{mailto:dobrzynski@ann.jussieu.fr},
 \item Contributor:
-  \\ Pascal Hav\'e \URL{<mailto:Pascal.Have@math.jussieu.fr>},
+  \\ Pascal Hav\'e \URL{mailto:Pascal.Have@math.jussieu.fr},
 \item Contributor and Debian Packager:
-  \\ Christophe Prud'homme \URL{<mailto:prudhomm@debian.org>}.
+  \\ Christophe Prud'homme \URL{mailto:prudhomm@debian.org}.
 \end{itemize}
 
 \subsection{Project pages}
@@ -307,9 +308,12 @@ at the shell prompt. We will now discuss the {\ff} special options.
 Note that most of ``\texttt{--enable-}'' option have an opposite
 ``\texttt{--disable-}'' option.
 \begin{description}
-\item[\texttt{--enable-debug}] is used to build a debugging
-  version which runs slower but provide. Optimized versions are
+\item[\texttt{--enable-debug}] is used to build a debugging version
+  which runs slower but provide. A standard optimized version is
   generated if this option is omitted.
+\item[\texttt{--enable-opt}] generates an even more optimized version
+  (using none standard g++ options). This option conflicts with the
+  \texttt{--enable-debug} option.
 \item[\texttt{--enable-vtk}] allows the generation of the code with
   \texttt{VTK} support. This option is automatically enabled if
   \texttt{VTK} is detected --- but can still be deactivated using the
@@ -1880,8 +1884,6 @@ are given at table~\ref{tab:built-in-var-operator}.
    \end{center}
 \end{table}
 
-OP->SD et div?????????????????
-
 Note that using variational formula, one can discretize $\int\partial_{x_i}uv$
 or $\int u\partial_{x_i}v$ while only $\int\partial_{x_i}uv$ is used in 
 PDEs (see
@@ -2128,7 +2130,6 @@ Since the geometry is very simple here one has to create an empty
 The PDE is specified by
 \CodeFichierLignes{example2.txt}{9}{15}
 The last line is used to save the data in the file \texttt{"u.dat"}.
-
 
 % Local Variables:
 % TeX-master: "freefem3dDoc"

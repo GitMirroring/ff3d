@@ -1,6 +1,6 @@
 \documentclass[11pt,a4paper, twoside, draft]{book}
 \usepackage{graphicx}
-%\usepackage[pdftex,colorlinks]{hyperref}
+\usepackage[colorlinks=true,a4paper=true, nativepdf=true, dvips=true, ps2pdf=true]{hyperref}
 \usepackage{color}
 \usepackage{colordvi}
 \usepackage{amsmath}
@@ -8,9 +8,11 @@
 \usepackage{mathenv}
 \usepackage{fancyvrb}
 \usepackage{eclbkbox}
+
 \usepackage[osfeqnnum]{mathpazo}
+\usepackage[chapter]{tocbibind}
 % pour eviter les probleme dans les url ne marche pas
-\catcode`\:=12%
+% \catcode`\:=12%
 
 \topmargin -1.54cm
 \evensidemargin -0.5cm
@@ -22,7 +24,7 @@
 \newtheorem{algorithm}{\textbf{Algorithm}}
 \newtheorem{proposition}{\textbf{Proposition}}
 \def\bu{\Green{$\bullet$ }}
-\def\URL#1{\Blue{\texttt{#1}}}
+\def\URL#1{\href{#1}{\texttt{#1}}}
 \def\eq#1{\[\Red{#1}\]}
 \def\neq#1#2{\begin{equation}\label{#2}\Blue{#1}\end{equation}}
 \def\hin{\hbox{ in }}
@@ -66,13 +68,28 @@ C{\kern-.0em\lower+.4ex\hbox{$^{\text{\sl\sffamily ++}}$}}}}
 
 \date{Version 1.0-pre2 (\today)}
 
+\makeindex
+
 \begin{document}
 %------------
+
+
+
 \pagenumbering{roman}
 \maketitle \tableofcontents
 \newpage
+
+\chapter*{Acknowledgements}
+\label{sec:aknowledgements}
+\begin{quotation}
+\noindent  We want here to address special thanks to Robert \textsc{Li} and
+  Alban \textsc{Pages} for there interest, remarks and encouragements.
+\end{quotation}
+
 \pagenumbering{arabic}
 \input{freefem3dDocBody.tex}
+
+\input{freefem3dDoc.ind}
 
 \end{document}
 
