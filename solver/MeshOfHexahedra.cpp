@@ -71,7 +71,8 @@ MeshOfHexahedra::const_iterator MeshOfHexahedra::find(const double& x,
   Octree<size_t>::iterator i = (*__octree).fuzzySearch(X);
 
   size_t cellNumber = (*i).value();
-  Hexahedron* h0 = &((*__cells)[cellNumber]);
+  
+  MeshOfHexahedra::const_iterator h0 = &(this->cell(cellNumber));
 
   bool found=false;
 
