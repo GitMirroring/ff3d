@@ -8,6 +8,8 @@ libffgeometry_a_SOURCES	= Shape.cpp \
 	Cube.cpp \
 	Cone.cpp \
 	Cylinder.cpp \
+	InfiniteCone.cpp \
+	InfiniteCylinder.cpp \
 	Plane.cpp \
 	Union.cpp \
 	Intersection.cpp \

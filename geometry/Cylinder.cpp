@@ -35,7 +35,7 @@ const Cylinder&  Cylinder::operator = (const Cylinder& C)
   __radius = C.__radius;
   __radius2 = C.__radius2;
   __half_height = C.__half_height;
-  __u = C.__u;
+  __unaryVector = C.__unaryVector;
 
   __trans = C.__trans;
 
@@ -51,16 +51,15 @@ Cylinder::Cylinder()
 
 
 //! Constructs the Cylinder whose axis is defined \a a and \a b, and of radius \a r
-Cylinder::Cylinder(const Vertex& a, const Vertex& b, const real_t& r)
+Cylinder::Cylinder(const TinyVector<3, real_t>& a,
+		   const TinyVector<3, real_t>& b, const real_t& r)
   : Shape(cylinder),
     __c1(a), __c2(b),
-    __center(Vertex((a.x()+b.x())/2, (a.y()+b.y())/2, (a.z()+b.z())/2)),
+    __center(0.5*(a+b)),
     __radius (r),
     __radius2(r*r),
-    __half_height(__center.distance(__c1)),
-    __u((b.x()-a.x())/(2*__half_height),
-	(b.y()-a.y())/(2*__half_height),
-	(b.z()-a.z())/(2*__half_height))
+    __half_height(Norm(__center - __c1)),
+    __unaryVector(1./(2.*__half_height)*(b-a))
 {
   ;
 }
@@ -74,7 +73,7 @@ Cylinder::Cylinder(const Cylinder& C)
     __radius(C.__radius),
     __radius2(C.__radius2),
     __half_height(C.__half_height),
-    __u(C.__u)
+    __unaryVector(C.__unaryVector)
 {
   ;
 }

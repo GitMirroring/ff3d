@@ -44,12 +44,21 @@ private:
   Vertex __lower, __higher; 
 
   //! returns true if the point \a p is inside the shape.
-  inline const bool inShape(const TinyVector<3>& p) const;
+  inline bool inShape(const TinyVector<3, real_t>& p) const;
 
   //! Prints the Cube informations using the stream \a s.
   std::ostream& put(std::ostream& s) const;
 
 public:
+  const real_t& lowerCorner(const size_t& i) const
+  {
+    return __lower[i];
+  }
+
+  const real_t& higherCorner(const size_t& i) const
+  {
+    return __higher[i];
+  }
 
   //! Copies the Cube \a C.
   const Cube& operator = (const Cube& C);
@@ -71,13 +80,13 @@ public:
 };
 
 //! Returns true if the point \a p is inside the Cube.
-inline const bool Cube::inShape(const TinyVector<3>& p) const
+inline bool Cube::inShape(const TinyVector<3>& p) const
 {
-  return ((p[0] <= __higher.x()) && 
-	  (p[1] <= __higher.y()) && 
-	  (p[2] <= __higher.z()) &&
-	  (p[0] >= __lower.x())  && 
-	  (p[1] >= __lower.y())  && 
+  return ((p[0] <= __higher.x()) and
+	  (p[1] <= __higher.y()) and
+	  (p[2] <= __higher.z()) and
+	  (p[0] >= __lower.x())  and
+	  (p[1] >= __lower.y())  and
 	  (p[2] >= __lower.z()));
 }
 

@@ -28,7 +28,7 @@ private:
   real_t __radius2;
 
   //! returns true if the point \a p is inside the shape.
-  inline const bool inShape(const TinyVector<3>& p) const
+  inline bool inShape(const TinyVector<3, real_t>& p) const
   {
     const real_t d2 = p[0]*p[0]+p[2]*p[2];
     if (d2 != 0) {

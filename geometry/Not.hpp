@@ -39,7 +39,7 @@ private:
   ReferenceCounting<Object> __object;
 
   //! Returns \p true is the point \a p is \b not in the Object \a o.
-  inline const bool inShape (const TinyVector<3>& p) const;
+  inline bool inShape (const TinyVector<3, real_t>& p) const;
 
   //! Prints the Union informations using the stream \a s.
   std::ostream& put(std::ostream& s) const;
@@ -77,7 +77,7 @@ public:
 /*! Returns \p true if the point \a p is inside the Not (ie: if the point \a p
   is \b not inside the Shape \p __shape).
 */
-inline const bool Not::inShape (const TinyVector<3>& p) const
+inline bool Not::inShape (const TinyVector<3, real_t>& p) const
 {
   return (! (*__object).inside(p));
 }

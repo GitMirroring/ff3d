@@ -24,24 +24,32 @@
 #define CYLINDER_HPP
 
 #include <Shape.hpp>
-class Vector3D;
-/*!
-  \class Cylinder
-  This is the class which defines a Virtual Reality Cylinder.
 
-  \author Stéphane Del Pino.
-*/
-class Cylinder : public Shape
+/**
+ * @file   Cylinder.hpp
+ * @author Stephane Del Pino
+ * @date   Sat Feb  7 17:13:00 2004
+ * 
+ * @brief  This is the class which defines POV-Ray's cylinder.
+ * 
+ * 
+ */
+
+class Cylinder
+  : public Shape
 {
 private:
+  friend class InfiniteCylinder;
+  friend class Plane;
+
   //! The center of the upper face.
-  Vertex __c1;
+  TinyVector<3, real_t> __c1;
 
   //! The center of the lower face
-  Vertex __c2;
+  TinyVector<3, real_t> __c2;
 
   //! This vertex is usefull to determine the space inside the Cylinder
-  Vertex __center;
+  TinyVector<3, real_t> __center;
 
   //! The radius of the Cylinder.
   real_t __radius;
@@ -57,10 +65,10 @@ private:
   real_t __half_height;
 
  //! The unary vector along the \a c1 \a c2 axis.
-  TinyVector<3> __u;
+  TinyVector<3, real_t> __unaryVector;
 
   //! Returns true if the point \a p is inside the Cylinder.
-  inline const bool inShape(const TinyVector<3>& p) const;
+  inline bool inShape(const TinyVector<3, real_t>& p) const;
 
   //! Prints the definition of the Cylinder in the stream \a s.
   std::ostream& put(std::ostream& s) const;
@@ -72,7 +80,9 @@ public:
   /*! Constructs the Cylinder whose axis is defined \a a and \a b, and of
     radius r
    */
-  Cylinder(const Vertex& a, const Vertex& b, const real_t& r);
+  Cylinder(const TinyVector<3, real_t>& a,
+	   const TinyVector<3, real_t>& b,
+	   const real_t& r);
 
   //! Default constructor.
   Cylinder();
@@ -88,14 +98,12 @@ public:
 };
 
 //! Returns true if the point \a p is inside the Cylinder.
-inline const bool Cylinder::inShape(const TinyVector<3>& v) const
+inline bool Cylinder::inShape(const TinyVector<3>& v) const
 {
-  TinyVector<3> x(v[0] - __center.x(),
-		  v[1] - __center.y(),
-		  v[2] - __center.z());
+  TinyVector<3, real_t> x = v-__center;
 
-  real_t ux = __u * x;
-  TinyVector<3> normal (x - (ux * __u));
+  real_t ux = __unaryVector * x;
+  TinyVector<3, real_t> normal (x - (ux * __unaryVector));
   return ((std::abs(ux) < __half_height) && (normal * normal < __radius2));
 }
 

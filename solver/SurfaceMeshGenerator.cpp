@@ -28,6 +28,13 @@
 #include <Intersection.hpp>
 #include <Not.hpp>
 
+#include <Cube.hpp>
+#include <Plane.hpp>
+#include <Cylinder.hpp>
+#include <InfiniteCylinder.hpp>
+#include <Cone.hpp>
+#include <InfiniteCone.hpp>
+
 #include <Mesh.hpp>
 #include <ConnectivityBuilder.hpp>
 #include <Connectivity.hpp>
@@ -742,8 +749,6 @@ void SurfaceMeshGenerator::Internals::__constructionFinalMesh(const ObjectToTrea
       it2=listOfVertexMesh.find(&T(2));
     const Vertex& V2=*((*it2).second);
     s_mesh.cell(i) = Triangle(V0,V1,V2, T.reference());
-#warning SHOULD USE BC NUMBER (ie OBJECT NUMBER IN SCENE INSTEAD)
-    //    s_mesh.cell(i).reference() = 1;
     s_mesh.cell(i).setMother(&T.mother());
     listOfTriangleMeshFront[&s_mesh.cell(i)]=&T;
     i++;
@@ -1843,9 +1848,10 @@ __addPoints(const Vertex*& Pcut,
 void SurfaceMeshGenerator::Internals::
 __addList(const TriangleCut& K)
 {
-    
-    size_t numberInEdges=K.edgecut[0][0]+K.edgecut[1][0]+K.edgecut[2][0]
-    +K.edgecut[0][1]+K.edgecut[1][1]+K.edgecut[2][1];
+
+// sdp: not used?    
+//     size_t numberInEdges=K.edgecut[0][0]+K.edgecut[1][0]+K.edgecut[2][0]
+//     +K.edgecut[0][1]+K.edgecut[1][1]+K.edgecut[2][1];
     size_t nbInter=vertexInTriangles.size();
     //ffout(4)<<"nb Inter avt = "<<nbInter<<"\n";
     //if(vertexVectTriangles.size()!=0) {
@@ -2237,7 +2243,7 @@ __createTriangle(const TriangleCut& K,const Cell* cell,
 		 std::vector<Triangle>& triangleListIntersectionNew,
 		 std::vector<const Vertex*>& points,
 		 std::vector<Vertex>& pointstrian) {
-    static int toto=0;
+//     static int toto=0;
     size_t taille=points.size();
     Triangulation trgen;
     Triangulation::CurveVertex envVertex(taille+1);
@@ -2463,7 +2469,7 @@ __create2SD(const TriangleCut& K,const Cell* cell,
   for(unsigned ie=1;ie<taille;++ie) {
     const Vertex* Pcut=points[ie];
     //ffout(4)<<*Pcut<<"\n";
-    const Vertex& Pcutplan=pointstrian[ie];
+//     const Vertex& Pcutplan=pointstrian[ie];
     if(Pcut==P[0]) {
       __addPoints(Pcut,stopcut,pointslist1,pointslist2);
       if(stopcut==3) {
@@ -3341,6 +3347,42 @@ __generateMesh(const Domain& omega,
     ReferenceCounting<Shape> s = o.shape();
     o.setShape(new Not(new Object(s)));
 
+    break;
+  }
+  case Shape::cube: {
+    const Cube& c = static_cast<const Cube&>(*object.shape());
+    Intersection* I = new Intersection;
+    for (size_t i=0; i<6; ++i) {
+      I->push_back(new Object(new Plane(c, i)));
+    }
+
+    Object o(I);
+    __generateMesh(omega, SMesh, o,
+		   level+1, objectStack);
+    break;
+  }
+  case Shape::cylinder: {
+    const Cylinder& c = static_cast<const Cylinder&>(*object.shape());
+    Intersection* I = new Intersection;
+    I->push_back(new Object(new InfiniteCylinder(c)));
+    I->push_back(new Object(new Plane(c, 0)));
+    I->push_back(new Object(new Plane(c, 1)));
+
+    Object o(I);
+    __generateMesh(omega, SMesh, o,
+		   level+1, objectStack);
+    break;
+  }
+  case Shape::cone: {
+    const Cone& c = static_cast<const Cone&>(*object.shape());
+    Intersection* I = new Intersection;
+    I->push_back(new Object(new InfiniteCone(c)));
+    I->push_back(new Object(new Plane(c, 0)));
+    I->push_back(new Object(new Plane(c, 1)));
+
+    Object o(I);
+    __generateMesh(omega, SMesh, o,
+		   level+1, objectStack);
     break;
   }
   default: {
