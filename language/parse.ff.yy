@@ -205,7 +205,7 @@
 %token <realVariable> VARREALID "real_t variable"
 %token <vector3Variable> VARVECTID "vector variable"
 %token <functionVariable> VARFNCTID "function variable"
-%token <meshVariable> MESHID STRUCT3DMESHID SURFMESHID TETRAHEDRAMESHID
+%token <meshVariable> MESHID STRUCT3DMESHID SURFMESHID TETRAHEDRAMESHID TRANSFORM
 %token <sceneVariable> VARSCENEID "scene variable"
 %token <domainVariable> VARDOMAINID "domain variable"
 %token <unknownVariable> VARUNKNOWNID "unkown variable"
@@ -731,6 +731,10 @@ meshexp:
 | TETRAHEDRIZE '(' meshexp ')'
 {
   $$ = new MeshExpressionTetrahedrize($3);
+}
+| TRANSFORM '(' meshexp ',' fieldexp ')'
+{
+  $$ = new MeshExpressionTransform($3, $5);
 }
 ;
 

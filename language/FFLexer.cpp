@@ -91,6 +91,7 @@ FFLexer::FFLexer(std::istream& In,
   __keyWordList["structured"] = STRUCTMESH;
   __keyWordList["surface"] = SURFMESH;
   __keyWordList["tetrahedrize"] = TETRAHEDRIZE;
+  __keyWordList["transform"] = TRANSFORM;
 
  // Those two keywords are equivalent!
   __keyWordList["vector"] = VECTOR;
@@ -287,6 +288,7 @@ const int FFLexer::isVariable(const std::string& word)
       case (MeshExpression::surface): {
 	return SURFMESHID;
       }
+      case (MeshExpression::transform):
       case (MeshExpression::read): {
 	return MESHID;
       }

@@ -27,6 +27,7 @@
 #include <Variable.hpp>
 
 #include <FileDescriptor.hpp>
+#include <FieldExpression.hpp>
 
 /*!
   \class MeshExpression
@@ -50,6 +51,7 @@ public:
     surface,
     undefined,
     unstructured,
+    transform,
     variable
   };
 
@@ -189,8 +191,6 @@ private:
   ReferenceCounting<MeshExpression> __inputMesh;
 
 public:
-  ReferenceCounting<MeshExpression> mesh();
-
   void execute();
 
   MeshExpressionTetrahedrize(ReferenceCounting<MeshExpression> m);
@@ -222,6 +222,42 @@ public:
   MeshExpressionUndefined(const MeshExpressionUndefined& m);
 
   ~MeshExpressionUndefined();
+};
+
+class VerticesSet;
+class MeshExpressionTransform
+  : public MeshExpression
+{
+private:
+  std::ostream& put(std::ostream& os)
+  {
+    os << "transformed mesh";
+    return os;
+  }
+
+  ReferenceCounting<MeshExpression> __inputMesh;
+
+  ReferenceCounting<FieldExpression> __transformationField;
+
+  // Proceed to mesh transformation
+  template <typename TypeOfMesh>
+  void __transform(const Mesh& m);
+
+  // Associates new cell to __inputMesh's one
+  template <typename ElementsGeometry, typename TypeOfMesh>
+  ElementsGeometry __getElement(const TypeOfMesh& M,
+				VerticesSet& V,
+				size_t numberOfCell);
+public:
+
+  void execute();
+
+  MeshExpressionTransform(ReferenceCounting<MeshExpression> m,
+			  ReferenceCounting<FieldExpression> f);
+
+  MeshExpressionTransform(const MeshExpressionTransform& m);
+
+  ~MeshExpressionTransform();
 };
 
 #endif // _MESH_EXPRESSION_HPP_

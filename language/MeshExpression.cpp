@@ -21,7 +21,11 @@
 #include <Variable.hpp>
 
 #include <Mesh.hpp>
+
+#include <MeshOfHexahedra.hpp>
+#include <MeshOfTetrahedra.hpp>
 #include <Structured3DMesh.hpp>
+
 #include <SurfaceMeshOfTriangles.hpp>
 
 #include <MeshTetrahedrizor.hpp>
@@ -307,13 +311,6 @@ MeshExpressionRead::~MeshExpressionRead()
 }
 
 
-ReferenceCounting<MeshExpression>
-MeshExpressionTetrahedrize::mesh()
-{
-  fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-  std::exit(1);
-}
-
 void
 MeshExpressionTetrahedrize::execute()
 {
@@ -349,6 +346,136 @@ MeshExpressionTetrahedrize::
 {
   ;
 }
+
+template <typename ElementsGeometry, typename TypeOfMesh>
+ElementsGeometry MeshExpressionTransform::
+__getElement(const TypeOfMesh& M,
+	     VerticesSet& V,
+	     size_t numberOfCell)
+{
+  fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
+  std::exit(1);
+}
+
+template <>
+Hexahedron MeshExpressionTransform::
+__getElement<Hexahedron>(const Structured3DMesh& m,
+			 VerticesSet& V,
+			 size_t i)
+{
+  const CartesianHexahedron& H = m.cell(i);
+  const size_t i0 = m.vertexNumber(H(0));
+  const size_t i1 = m.vertexNumber(H(1));
+  const size_t i2 = m.vertexNumber(H(2));
+  const size_t i3 = m.vertexNumber(H(3));
+  const size_t i4 = m.vertexNumber(H(4));
+  const size_t i5 = m.vertexNumber(H(5));
+  const size_t i6 = m.vertexNumber(H(6));
+  const size_t i7 = m.vertexNumber(H(7));
+
+  return Hexahedron(V[i0],V[i1],V[i2],V[i3],
+		    V[i4],V[i5],V[i6],V[i7]);
+}
+
+template <>
+Tetrahedron MeshExpressionTransform::
+__getElement<Tetrahedron>(const MeshOfTetrahedra& m,
+			 VerticesSet& V,
+			 size_t i)
+{
+  const Tetrahedron& T = m.cell(i);
+  const size_t i0 = m.vertexNumber(T(0));
+  const size_t i1 = m.vertexNumber(T(1));
+  const size_t i2 = m.vertexNumber(T(2));
+  const size_t i3 = m.vertexNumber(T(3));
+
+  return Tetrahedron(V[i0],V[i1],V[i2],V[i3]);
+}
+
+
+template <typename TypeOfMesh>
+void MeshExpressionTransform::__transform(const Mesh& M)
+{
+  const TypeOfMesh& m = static_cast<const TypeOfMesh&>(M);
+
+  typedef typename TypeOfMesh::Transformed NewMeshType;
+  typedef typename NewMeshType::ElementsGeometry ElementsGeometry;
+
+  ReferenceCounting<VerticesSet> v = new VerticesSet(m.numberOfVertices());
+
+  VerticesSet& vertices = *v;
+  FunctionExpression& f1 = (*__transformationField).f1();
+  FunctionExpression& f2 = (*__transformationField).f2();
+  FunctionExpression& f3 = (*__transformationField).f3();
+
+  for (size_t i=0; i<m.numberOfVertices(); ++i) {
+    const Vertex& X = m.vertex(i);
+    vertices[i][0] = f1.value(X[0],X[1],X[2]);
+    vertices[i][1] = f2.value(X[0],X[1],X[2]);
+    vertices[i][2] = f3.value(X[0],X[1],X[2]);
+    vertices[i].Ref() = X.Ref();
+  }
+
+  ReferenceCounting<Vector<ElementsGeometry> > elements
+    = new Vector<ElementsGeometry>(m.numberOfCells());
+
+
+  for (size_t i=0; i<m.numberOfCells(); ++i) {
+    (*elements)[i] = __getElement<ElementsGeometry>(m, vertices, i);
+  }
+
+  __mesh = new NewMeshType(v, elements);
+}
+
+
+void
+MeshExpressionTransform::execute()
+{
+  (*__inputMesh).execute();
+  (*__transformationField).execute();
+
+  const Mesh& M = (*(*__inputMesh).mesh());
+  switch (M.type()) {
+  case Mesh::cartesianHexahedraMesh: {
+    this->__transform<Structured3DMesh>(M);
+    break;
+  }
+  case Mesh::tetrahedraMesh: {
+    this->__transform<MeshOfTetrahedra>(M);
+    break;
+  }
+  default: {
+    fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
+    std::exit(1);
+  }
+  }
+}
+
+MeshExpressionTransform::
+MeshExpressionTransform(ReferenceCounting<MeshExpression> m,
+			ReferenceCounting<FieldExpression> f)
+  : MeshExpression(0,MeshExpression::transform),
+    __inputMesh(m),
+    __transformationField(f)
+{
+  ;
+}
+
+MeshExpressionTransform::
+MeshExpressionTransform(const MeshExpressionTransform& m)
+  : MeshExpression(m),
+    __inputMesh(m.__inputMesh),
+    __transformationField(m.__transformationField)
+{
+  ;
+}
+
+MeshExpressionTransform::
+~MeshExpressionTransform()
+{
+  ;
+}
+
 
 MeshExpressionUndefined::MeshExpressionUndefined()
   : MeshExpression(0, MeshExpression::undefined)
