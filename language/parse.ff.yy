@@ -101,7 +101,7 @@
   extern VariableList variableList;
 
   //! The set of instructions.
-  extern std::vector<ConstReferenceCounting<Instruction> > iSet;
+  extern std::vector<ReferenceCounting<Instruction> > iSet;
 %}
 
 %union {
