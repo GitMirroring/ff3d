@@ -29,7 +29,8 @@
 #include <VTKDriver.hpp>
 
 #include <vtkPointData.h>
-#include <vtkActor.h>
+#include <vtkCellData.h>
+#include <vtkLODActor.h>
 #include <vtkRenderer.h>
 #include <vtkPolyDataMapper.h>
 #include <vtkRenderWindow.h>
@@ -90,8 +91,9 @@ void VTKDriver::__plotMesh(const MeshOfTetrahedra& m)
   // the graphics primitives for a mapper. We set this actor's mapper to be
   // coneMapper which we created above.
   //
-  vtkActor *anActor = vtkActor::New();
+  vtkLODActor *anActor = vtkLODActor::New();
   anActor->SetMapper( mapper );
+  anActor->SetNumberOfCloudPoints(1000);
 
   // Create the Renderer and assign actors to it. A renderer is like a
   // viewport. It is part or all of a window on the screen and it is
@@ -176,8 +178,9 @@ void VTKDriver::__plotMesh(const MeshOfHexahedra& m)
   // the graphics primitives for a mapper. We set this actor's mapper to be
   // coneMapper which we created above.
   //
-  vtkActor *anActor = vtkActor::New();
+  vtkLODActor *anActor = vtkLODActor::New();
   anActor->SetMapper( mapper );
+  anActor->SetNumberOfCloudPoints(1000);
 
   // Create the Renderer and assign actors to it. A renderer is like a
   // viewport. It is part or all of a window on the screen and it is
@@ -244,12 +247,12 @@ void VTKDriver::__plotMesh(const SurfaceMeshOfTriangles& s)
   aTriangleGrid->SetPoints(vertices);
 
   vtkDoubleArray* values = vtkDoubleArray::New();
-  values->Resize(s.numberOfVertices());
-  for (size_t i=0; i<s.numberOfVertices(); ++i) {
-    values->InsertNextValue(s.vertex(i)[0]);
+  values->Resize(s.numberOfCells());
+  for (size_t i=0; i<s.numberOfCells(); ++i) {
+    values->InsertNextValue(s.cell(i).reference());
   }
 
-  aTriangleGrid->GetPointData()->SetScalars(values);
+  aTriangleGrid->GetCellData()->SetScalars(values);
 
   // We create an instance of vtkPolyDataMapper to map the polygonal data 
   // into graphics primitives. We connect the output of the cone souece 
@@ -263,8 +266,10 @@ void VTKDriver::__plotMesh(const SurfaceMeshOfTriangles& s)
   // the graphics primitives for a mapper. We set this actor's mapper to be
   // coneMapper which we created above.
   //
-  vtkActor *anActor = vtkActor::New();
+  vtkLODActor *anActor = vtkLODActor::New();
   anActor->SetMapper( mapper );
+  anActor->SetNumberOfCloudPoints(10000);
+
 
   // Create the Renderer and assign actors to it. A renderer is like a
   // viewport. It is part or all of a window on the screen and it is
