@@ -89,6 +89,19 @@ void MeshSimplifier::__proceed(const MeshType& givenMesh)
     }
   }
 
+  typedef std::map<const Vertex*, std::set<Triangle*> > VertexTriangles;
+  VertexTriangles vertexTriangles;
+
+  for (typename IntermediateCells::const_iterator i = intermediateCells.begin();
+       i != intermediateCells.end(); ++i) {
+    ElementType* const & pT = (*i);
+    const ElementType& t = *pT;
+
+    for (size_t n = 0; n < ElementType::NumberOfVertices; ++n) {
+      (vertexTriangles[&(t(n))]).insert(pT);
+    }
+  }
+
   for(typename EdgeElements::iterator i = edgeElements.begin();
       i != edgeElements.end(); ++i) {
     vertexEdges[(*vertices).number(*((*i).first).first) ].insert((*i).first);
@@ -109,25 +122,29 @@ void MeshSimplifier::__proceed(const MeshType& givenMesh)
     maxSize = std::max(norm, maxSize);
   }
 
-
   // Edge collapsing
   for (typename EdgeSizes::iterator i = edgeSizes.begin();
-       (*i).first < 0.25*maxSize; ++i) {
+       (*i).first < 0.5*maxSize; ++i) {
+
     TinyVector<ElementType::NumberOfVertices, const Vertex*> newVertices;
 
-    const Vertex* v0 = ((*i).second).first;
-    const Vertex* v1 = ((*i).second).second;
-
-    for (size_t n=0; n<ElementType::NumberOfVertices; ++n) {
-      // WRITE COLLAPSING ELEMENTS HERE.
-    }
+    Vertex* v0 = ((*i).second).first;
+    Vertex* v1 = ((*i).second).second;
 
     size_t v0Number = (*vertices).number(*v0);
+
+    std::set<ElementType*>& trianglesToModify = vertexTriangles[v1];
     
     for(typename std::list<ElementType*>::iterator
 	  j = edgeElements[(*i).second].begin();
 	j != edgeElements[(*i).second].end(); ++j) {
       intermediateCells.erase(*j);
+      trianglesToModify.erase(*j);
+    }
+
+    for (typename std::set<ElementType*>::iterator tt = trianglesToModify.begin();
+	 tt != trianglesToModify.end(); ++tt) {
+      (*tt)->replace(v1, v0);
     }
   }
 
