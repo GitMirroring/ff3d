@@ -262,9 +262,9 @@ private:
 							const Triangle*& currentTriangle,
 							const Cell* cell);
 
-  TinyVector<3,size_t> __putEdgeRef(const size_t& ncase,
-				    const Triangle& currentTriangle,
-				    TriangleCut& K);
+  TinyVector<3,size_t>& __putEdgeRef(const size_t& ncase,
+				     const Triangle& currentTriangle,
+				     TriangleCut& K);
 
   void __createListTriangle(const TriangleCut& K,
 			    const Cell* cell);
@@ -1235,31 +1235,34 @@ __determinateCase(const int& ncase,
 		  TinyVector<3,int>& pp)
 {
   const TinyVector<3,TinyVector<2,int> >& tt2=K.edgecut;
-  if(ncase==0) {
+  switch(ncase) {    
+  case 0: {
     tt[0]=tt2[0][0];
     tt[1]=tt2[1][0];
     tt[2]=tt2[2][0];
     pp[0]=0;
     pp[1]=1;
     pp[2]=2;
-  } else {
-    if(ncase==1) {
-      tt[0]=tt2[0][0];
-      tt[1]=tt2[2][0];
-      tt[2]=tt2[1][0];
-      pp[0]=0;
-      pp[1]=2;
-      pp[2]=1;
-    } else {
-      if(ncase==2) {
-	tt[0]=tt2[1][0];
-	tt[1]=tt2[2][0];
-	tt[2]=tt2[0][0];
-	pp[0]=1;
-	pp[1]=2;
-	// CECILE: est-il normal que pp[2] ne soit pas défini ?
-      }
-    }
+    break;
+  }
+  case 1: {
+    tt[0]=tt2[0][0];
+    tt[1]=tt2[2][0];
+    tt[2]=tt2[1][0];
+    pp[0]=0;
+    pp[1]=2;
+    pp[2]=1;
+    break;
+  }
+  case 2: {
+    tt[0]=tt2[1][0];
+    tt[1]=tt2[2][0];
+    tt[2]=tt2[0][0];
+    pp[0]=1;
+    pp[1]=2;
+    // CECILE: est-il normal que pp[2] ne soit pas défini ?
+    break;
+  }
   }
 }
 
@@ -1282,7 +1285,8 @@ __createCase1(int ncase,
 
   __determinateCase(ncase,K,tt,pp);
 
-  if(numberin==0) {
+  switch (numberin) {
+  case 0: {
     if(tt[0]==1) {
       const Vertex& B=__determinateNumber(pp[0],pointsint);
       if(tt[1]==1) {
@@ -1301,112 +1305,115 @@ __createCase1(int ncase,
 	ffout(0) <<"pbs 111\n";
       }
     }
-  } else {
-    if(numberin==1) {
-      std::map<const Vertex*,const Vertex*>::const_iterator it=pointsin.begin();
-      const Vertex&  D=*((*it).second);
-      if(tt[0]==1) {
-	const Vertex& B=__determinateNumber(pp[0],pointsint);
-	if(tt[1]==1) {
-	  const Vertex& C=__determinateNumber(pp[1],pointsint);
-	  __addTriangle(A,B,D,cell);
-	  __addTriangle(A,D,C,cell);
-	} else {
-	  ffout(0)<<"-------- warning trou in 0\n"<<std::flush;
-	  ffout(0)<<V0.Vector3()<<"\n";
-	  ffout(0)<<V1.Vector3()<<"\n";
-	  ffout(0)<<V2.Vector3()<<"\n";
-	  __addTriangle(A,B,D,cell);
-	}
+    break;
+  } 
+  case 1: {
+    std::map<const Vertex*,const Vertex*>::const_iterator it=pointsin.begin();
+    const Vertex&  D=*((*it).second);
+    if(tt[0]==1) {
+      const Vertex& B=__determinateNumber(pp[0],pointsint);
+      if(tt[1]==1) {
+	const Vertex& C=__determinateNumber(pp[1],pointsint);
+	__addTriangle(A,B,D,cell);
+	__addTriangle(A,D,C,cell);
       } else {
-	if(tt[1]==1) {
-	  ffout(0)<<"-------- warning trou in\n"<<std::flush;
-	  const Vertex& B=__determinateNumber(pp[1],pointsint);
-	  __addTriangle(A,B,D,cell);
-	} else {
-	  ffout(0) <<"pbs 1\n"<<std::flush;
-	}
+	ffout(0)<<"-------- warning trou in 0\n"<<std::flush;
+	ffout(0)<<V0.Vector3()<<"\n";
+	ffout(0)<<V1.Vector3()<<"\n";
+	ffout(0)<<V2.Vector3()<<"\n";
+	__addTriangle(A,B,D,cell);
       }
     } else {
-#warning is it true?
-      //a faire si plus d' 1 point d'intersection pas dans le triangle
-      ffout(0) << numberin<<" be careful 1\n"<<std::flush;
-      //POUR STEPH :  peut generer des tr plats
-      //  ffout(0)<<V0.Vector3()<<"\n";
-      //ffout(0)<<V1.Vector3()<<"\n";
-      //ffout(0)<<V2.Vector3()<<"\n";
-      TinyVector<10,const Vertex*> P,Ptemp;
-      size_t i=0;
-      for(std::map<const Vertex*,const Vertex*>::const_iterator it=pointsin.begin();
-	  it!=pointsin.end() ; ++it) {
-	P[i+1]=(*it).second;
-	++i;
+      if(tt[1]==1) {
+	ffout(0)<<"-------- warning trou in\n"<<std::flush;
+	const Vertex& B=__determinateNumber(pp[1],pointsint);
+	__addTriangle(A,B,D,cell);
+      } else {
+	ffout(0) <<"pbs 1\n"<<std::flush;
       }
+    }
+    break;
+  }
+  default: {
+#warning is it true?
+    //a faire si plus d' 1 point d'intersection pas dans le triangle
+    ffout(0) << numberin<<" be careful 1\n"<<std::flush;
+    //POUR STEPH :  peut generer des tr plats
+    //  ffout(0)<<V0.Vector3()<<"\n";
+    //ffout(0)<<V1.Vector3()<<"\n";
+    //ffout(0)<<V2.Vector3()<<"\n";
+    TinyVector<10,const Vertex*> P,Ptemp;
+    size_t i=0;
+    for(std::map<const Vertex*,const Vertex*>::const_iterator it=pointsin.begin();
+	it!=pointsin.end() ; ++it) {
+      P[i+1]=(*it).second;
+      ++i;
+    }
 
-      if(tt[0]==1) {
-	const Vertex& B=__determinateNumber(pp[0],pointsint);
-	P[0]=&B;
-	if(tt[1]==1) {
-	  const Vertex& C=__determinateNumber(pp[1],pointsint);
-	  size_t size=numberin+1;
-	  for(size_t boucle=0 ; boucle<numberin-1 ; ++boucle) {
+    if(tt[0]==1) {
+      const Vertex& B=__determinateNumber(pp[0],pointsint);
+      P[0]=&B;
+      if(tt[1]==1) {
+	const Vertex& C=__determinateNumber(pp[1],pointsint);
+	size_t size=numberin+1;
+	for(size_t boucle=0 ; boucle<numberin-1 ; ++boucle) {
+	  size_t num=1;
+	  real_t norm=Norm((*P[0]).Vector3()-(*P[1]).Vector3());
+	  for(size_t i=2 ; i<size ; ++i) {
+	    real_t normtemp=Norm((*P[0]).Vector3()-(*P[i]).Vector3());
+	    if(normtemp<=norm) {
+	      norm=normtemp;
+	      Ptemp[i-1]=P[num];
+	      num=i;
+	    } else {
+	      Ptemp[i-1]=P[i];
+	    }
+	  }
+	  __addTriangle(A,*P[0],*P[num],cell);
+	  Ptemp[0]=P[num];
+	  P=Ptemp;
+	  --size;
+	  // ffout(0)<<"size = "<<size<<"\n";
+	}
+	__addTriangle(A,*P[0],*P[1],cell);
+	__addTriangle(A,*P[1],C,cell);
+	/*  if(tt[2]==1) {
+	    const Vertex& D=__determinateNumber(pp[2],pointsint);
+	    for(size_t i=0 ; i<numberin ; ++i) {
+	    P[i+1]=(pointsin[i]);
+	    }
+	    P[0]=&B;
+	    size=numberin+1;
+	    for(size_t boucle=0 ; boucle<numberin-1 ; ++boucle) {
 	    size_t num=1;
 	    real_t norm=Norm((*P[0]).Vector3()-(*P[1]).Vector3());
 	    for(size_t i=2 ; i<size ; ++i) {
-	      real_t normtemp=Norm((*P[0]).Vector3()-(*P[i]).Vector3());
-	      if(normtemp<=norm) {
-		norm=normtemp;
-		Ptemp[i-1]=P[num];
-		num=i;
-	      } else {
-		Ptemp[i-1]=P[i];
-	      }
+	    real_t normtemp=Norm((*P[0]).Vector3()-(*P[i]).Vector3());
+	    if(normtemp<=norm) {
+	    norm=normtemp;
+	    Ptemp[i-1]=P[num];
+	    num=i;
 	    }
-	    __addTriangle(A,*P[0],*P[num],cell);
+	    else {
+	    Ptemp[i-1]=P[i];
+	    }
+	    }
+	    __addTriangle(D,*P[0],*P[num],cell);
 	    Ptemp[0]=P[num];
 	    P=Ptemp;
 	    --size;
 	    // ffout(0)<<"size = "<<size<<"\n";
-	  }
-	  __addTriangle(A,*P[0],*P[1],cell);
-	  __addTriangle(A,*P[1],C,cell);
-	  /*  if(tt[2]==1) {
-	      const Vertex& D=__determinateNumber(pp[2],pointsint);
-	      for(size_t i=0 ; i<numberin ; ++i) {
-	      P[i+1]=(pointsin[i]);
-	      }
-	      P[0]=&B;
-	      size=numberin+1;
-	      for(size_t boucle=0 ; boucle<numberin-1 ; ++boucle) {
-	      size_t num=1;
-	      real_t norm=Norm((*P[0]).Vector3()-(*P[1]).Vector3());
-	      for(size_t i=2 ; i<size ; ++i) {
-	      real_t normtemp=Norm((*P[0]).Vector3()-(*P[i]).Vector3());
-	      if(normtemp<=norm) {
-	      norm=normtemp;
-	      Ptemp[i-1]=P[num];
-	      num=i;
-	      }
-	      else {
-	      Ptemp[i-1]=P[i];
-	      }
-	      }
-	      __addTriangle(D,*P[0],*P[num],cell);
-	      Ptemp[0]=P[num];
-	      P=Ptemp;
-	      --size;
-	      // ffout(0)<<"size = "<<size<<"\n";
-	      }
-	      __addTriangle(D,*P[0],*P[1],cell);
+	    }
+	    __addTriangle(D,*P[0],*P[1],cell);
 	      //  __addTriangle(D,*P[1],C,cell);
 	      }*/
-	} else {
-	  ffout(0)<<"une seule arete cut pbs\n";
-	}
       } else {
-	ffout(0)<<"une seule arete cut pbs2\n";
+	ffout(0)<<"une seule arete cut pbs\n";
       }
+    } else {
+      ffout(0)<<"une seule arete cut pbs2\n";
     }
+  }
   }
 }
 
@@ -1427,36 +1434,38 @@ __createCase2(int ncase,
   const int& numberin=pointsin.size();
 
   size_t ncase0=0,ncase1=1;
-  
-  if(ncase==0) {
-      ttn0=tt2[1][0];
-      ttn1=tt2[2][0];
-      p0=1;
-      p1=2;
-  } else {
-    if(ncase==1) {
-      ttn0=tt2[0][0];
-      ttn1=tt2[2][0];
-      p0=0;
-      p1=2;
-      ncase0=0;
-      ncase1=2;
-    } else {
-      if(ncase==2) {
-	ttn0=tt2[0][0];
-	ttn1=tt2[1][0];
-	p0=0;
-	p1=1;
-	ncase0=1;
-	ncase1=2;
-      }
-    }
+  switch (ncase) {
+  case 0: {
+    ttn0=tt2[1][0];
+    ttn1=tt2[2][0];
+    p0=1;
+    p1=2;
+    break;
+  }
+  case 1: {
+    ttn0=tt2[0][0];
+    ttn1=tt2[2][0];
+    p0=0;
+    p1=2;
+    ncase0=0;
+    ncase1=2;
+    break;
+  }
+  case 2: {
+    ttn0=tt2[0][0];
+    ttn1=tt2[1][0];
+    p0=0;
+    p1=1;
+    ncase0=1;
+    ncase1=2;
+  }
   }
 
   const Vertex& A=K(ncase0);
   const Vertex& B=K(ncase1);
 
-  if(numberin==0) {
+  switch (numberin) {
+  case 0: {
     if(ttn0==1) {
       const Vertex& C=__determinateNumber(p0,pointsint);
       if(ttn1==1) {
@@ -1479,86 +1488,89 @@ __createCase2(int ncase,
 	ffout(0)<<V2.Vector3()<<"\n";
       }
     }
-  } else
-    if(numberin==1 /*or numberin==2*/) {
-      std::map<const Vertex*,const Vertex*>::const_iterator it=pointsin.begin();
-      const Vertex& E=*((*it).second);
+    break;
+  }
+  case 1: {
+    std::map<const Vertex*,const Vertex*>::const_iterator it=pointsin.begin();
+    const Vertex& E=*((*it).second);
 
-      if(ttn0==1) {
-	const Vertex& C=__determinateNumber(p0,pointsint);
-	if(ttn1==1) {
-	  const Vertex& D=__determinateNumber(p1,pointsint);
-	  __addTriangle(A,C,E,cell);
-	  __addTriangle(A,E,B,cell);
-	  __addTriangle(B,E,D,cell);
-	} else {
-	  __addTriangle(A,B,E,cell);
-	  __addTriangle(C,E,B,cell);
-	}
+    if(ttn0==1) {
+      const Vertex& C=__determinateNumber(p0,pointsint);
+      if(ttn1==1) {
+	const Vertex& D=__determinateNumber(p1,pointsint);
+	__addTriangle(A,C,E,cell);
+	__addTriangle(A,E,B,cell);
+	__addTriangle(B,E,D,cell);
       } else {
-	if(ttn1==1) {
-	  const Vertex& D=__determinateNumber(p1,pointsint);
-	  __addTriangle(D,E,B,cell);
-	  __addTriangle(A,B,E,cell);
-	} else {
-	  __addTriangle(A,B,E,cell);
-	}
+	__addTriangle(A,B,E,cell);
+	__addTriangle(C,E,B,cell);
       }
-    } else
-      if(numberin>=2) {
-	//POUR STEPH :  peut generer des tr plats
-	ffout(0) << numberin <<"be careful 2\n"<<std::flush;
-	//     ffout(0)<<V0.Vector3()<<"\n";
-	//   ffout(0)<<V1.Vector3()<<"\n";
-	// ffout(0)<<V2.Vector3()<<"\n";
-	TinyVector<10,const Vertex*> P,Ptemp;
-	size_t i=0;
-	for(std::map<const Vertex*,const Vertex*>::const_iterator it=pointsin.begin();
-	    it!=pointsin.end() ; ++it) {
-	  P[i+1]=(*it).second;
-	  ++i;
-	}
+    } else {
+      if(ttn1==1) {
+	const Vertex& D=__determinateNumber(p1,pointsint);
+	__addTriangle(D,E,B,cell);
+	__addTriangle(A,B,E,cell);
+      } else {
+	__addTriangle(A,B,E,cell);
+      }
+    }
+    break;
+  }
+  case 2: {
+    //POUR STEPH :  peut generer des tr plats
+    ffout(0) << numberin <<"be careful 2\n"<<std::flush;
+    //     ffout(0)<<V0.Vector3()<<"\n";
+    //   ffout(0)<<V1.Vector3()<<"\n";
+    // ffout(0)<<V2.Vector3()<<"\n";
+    TinyVector<10,const Vertex*> P,Ptemp;
+    size_t i=0;
+    for(std::map<const Vertex*,const Vertex*>::const_iterator it=pointsin.begin();
+	it!=pointsin.end() ; ++it) {
+      P[i+1]=(*it).second;
+      ++i;
+    }
 
-	// CECILE: les deux 'if' qui suivent en sont-ils vraiment ou
-	// veux-tu vérifier simplement que l'assertion est vérifiée ?
-	// Dans ce cas, il serait bien préférable d'utiliser assert()
+    // CECILE: les deux 'if' qui suivent en sont-ils vraiment ou
+    // veux-tu vérifier simplement que l'assertion est vérifiée ?
+    // Dans ce cas, il serait bien préférable d'utiliser assert()
 
-	if(ttn0==1) {
-	  const Vertex& C=__determinateNumber(p0,pointsint);
-	  __addTriangle(A,B,C,cell);
-	  P[0]=&C;
-	  if(ttn1==1) {
-	    const Vertex& D=__determinateNumber(p1,pointsint);
-	    size_t size=numberin+1;
-	    for(size_t boucle=0 ; boucle<numberin-1 ; ++boucle) {
-	      size_t num=1;
-	      real_t norm=Norm((*P[0]).Vector3()-(*P[1]).Vector3());
-	      for(size_t i=2 ; i<size ; ++i) {
-		real_t normtemp=Norm((*P[0]).Vector3()-(*P[i]).Vector3());
-		if(normtemp<=norm) {
-		  norm=normtemp;
-		  Ptemp[i-1]=P[num];
-		  num=i;
-		} else {
-		  Ptemp[i-1]=P[i];
-		}
-	      }
-	      __addTriangle(B,*P[0],*P[num],cell);
-	      Ptemp[0]=P[num];
-	      P=Ptemp;
-	      --size;
-	      // ffout(0)<<"size = "<<size<<"\n";
+    if(ttn0==1) {
+      const Vertex& C=__determinateNumber(p0,pointsint);
+      __addTriangle(A,B,C,cell);
+      P[0]=&C;
+      if(ttn1==1) {
+	const Vertex& D=__determinateNumber(p1,pointsint);
+	size_t size=numberin+1;
+	for(size_t boucle=0 ; boucle<numberin-1 ; ++boucle) {
+	  size_t num=1;
+	  real_t norm=Norm((*P[0]).Vector3()-(*P[1]).Vector3());
+	  for(size_t i=2 ; i<size ; ++i) {
+	    real_t normtemp=Norm((*P[0]).Vector3()-(*P[i]).Vector3());
+	    if(normtemp<=norm) {
+	      norm=normtemp;
+	      Ptemp[i-1]=P[num];
+	      num=i;
+	    } else {
+	      Ptemp[i-1]=P[i];
 	    }
-	    __addTriangle(B,*P[0],*P[1],cell);
-	    __addTriangle(B,*P[1],D,cell);
-	    //__addTriangle(A,B,D,cell);
-	  } else {
-	    ffout(0)<<"une seule arete cut pbs\n";
 	  }
-	} else {
-	  ffout(0)<<"une seule arete cut pbs2\n";
+	  __addTriangle(B,*P[0],*P[num],cell);
+	  Ptemp[0]=P[num];
+	  P=Ptemp;
+	  --size;
+	  // ffout(0)<<"size = "<<size<<"\n";
 	}
+	__addTriangle(B,*P[0],*P[1],cell);
+	__addTriangle(B,*P[1],D,cell);
+	//__addTriangle(A,B,D,cell);
+      } else {
+	ffout(0)<<"une seule arete cut pbs\n";
       }
+    } else {
+      ffout(0)<<"une seule arete cut pbs2\n";
+    }
+  }
+  }
 }
 
 void SurfaceMeshGenerator::Internals::
@@ -1645,40 +1657,19 @@ __createLocalListIntersection(const size_t& objectNumber,
 	    }
 	  }
 	}
-	if(cc[0]!=0) {
-	  temp+=1;
-	  if(tt[0][0]==0) {
-	    tt[0][0]=1;
-	    pointsIntersection[0][0]=
-	      (pairTriangleToIntersectionPoints[pT].listofPoints[cc[0]-1]);
-	  } else {
-	    tt[0][1]=1;
-	    pointsIntersection[0][1]=
-	      (pairTriangleToIntersectionPoints[pT].listofPoints[cc[0]-1]);
-	  }
-	}
-	if(cc[1]!=0) {
-	  temp+=1;
-	  if(tt[1][0]==0) {
-	    tt[1][0]=1;
-	    pointsIntersection[1][0]=
-	      (pairTriangleToIntersectionPoints[pT].listofPoints[cc[1]-1]);
-	  } else{
-	    tt[1][1]=1;
-	    pointsIntersection[1][1]=
-	      (pairTriangleToIntersectionPoints[pT].listofPoints[cc[1]-1]);
-	  }
-	}
-	if(cc[2]!=0) {
-	  temp+=1;
-	  if(tt[2][0]==0) {
-	    tt[2][0]=1;
-	    pointsIntersection[2][0]=
-	      (pairTriangleToIntersectionPoints[pT].listofPoints[cc[2]-1]);
-	  } else{
-	    tt[2][1]=1;
-	    pointsIntersection[2][1]=
-	      (pairTriangleToIntersectionPoints[pT].listofPoints[cc[2]-1]);
+
+	for (size_t n=0; n < cc.size(); ++n) {
+	  if(cc[n]!=0) {
+	    temp+=1;
+	    if(tt[n][0]==0) {
+	      tt[n][0]=1;
+	      pointsIntersection[n][0]=
+		(pairTriangleToIntersectionPoints[pT].listofPoints[cc[n]-1]);
+	    } else {
+	      tt[n][1]=1;
+	      pointsIntersection[n][1]=
+		(pairTriangleToIntersectionPoints[pT].listofPoints[cc[n]-1]);
+	    }
 	  }
 	}
 
@@ -1689,30 +1680,36 @@ __createLocalListIntersection(const size_t& objectNumber,
 	  if(sum>3) {
 	    ffout(0)<<"sum "<<sum<<"\n"<<std::flush;
 	  }
-	  if(sum==0) {
+
+	  switch (sum) {
+	  case 0: {
 	    r=0;
 	    for(size_t i=1 ; i<pairTriangleToIntersectionPoints[pT].size() ;++i)
 	      pointsin[(pairTriangleToIntersectionPoints[pT].listofPoints[i])]=
 		(pairTriangleToIntersectionPoints[pT].listofPoints[i]);
-	  } else {
-	    if(sum==2 or sum==5) {
-	      r=0;
-	    } else {
-	      if(sum==4 or sum==1) {
-		r=1;
-	      } else {
-		if(sum==3) {
-		  r=2;
-		} else {
-		  ffout(0) << "pbs sum = "<<sum<<" size "
-			   << pairTriangleToIntersectionPoints[pT].size()<<" \n";
-		  ffout(0) << K(0) << "\n";
-		  ffout(0) << K(1) << "\n";
-		  ffout(0) << K(2) << "\n";
-		  ffout(0) << cc[0] << " " << cc[1] << " " << cc[2] << "\n";
-		}
-	      }
-	    }
+	    break;
+	  }
+	  case 2:
+	  case 5: {
+	    r=0;
+	    break;
+	  case 4:
+	  case 1:
+	    r=1;
+	    break;
+	  }
+	  case 3: {
+	    r=2;
+	    break;
+	  }
+	  default: {
+	    ffout(0) << "pbs sum = "<<sum<<" size "
+		     << pairTriangleToIntersectionPoints[pT].size()<<" \n";
+	    ffout(0) << K(0) << "\n";
+	    ffout(0) << K(1) << "\n";
+	    ffout(0) << K(2) << "\n";
+	    ffout(0) << cc[0] << " " << cc[1] << " " << cc[2] << "\n";
+	  }
 	  }
 	  if(pointsin.find(pairTriangleToIntersectionPoints[pT].listofPoints[r])
 	     ==pointsin.end()) {
@@ -1764,20 +1761,17 @@ __determinateEdgeCut(const size_t& numobject,
       if(pairTriangleToIntersectionPoints.find(pT)!=
 	 pairTriangleToIntersectionPoints.end()) {
 
-	TinyVector<3,size_t >cc;
+	TinyVector<3,size_t> cc;
 	if(numobject<objectNumber) {
 	  cc=(pairTriangleToIntersectionPoints[pT]).cutTriangle1;
 	} else {
 	  cc=(pairTriangleToIntersectionPoints[pT]).cutTriangle2;
 	}
-	if(cc[0]!=0) {
-	  tt[0]=1;
-	}
-	if(cc[1]!=0) {
-	  tt[1]=1;
-	}
-	if(cc[2]!=0) {
-	  tt[2]=1;
+
+	for (size_t n=0; n<3; ++n) {
+	  if(cc[n]!=0) {
+	    tt[n]=1;
+	  }
 	}
       }
       else {
@@ -1788,7 +1782,7 @@ __determinateEdgeCut(const size_t& numobject,
   return tt;
 }
 
-TinyVector<3,size_t> SurfaceMeshGenerator::Internals::
+TinyVector<3,size_t>& SurfaceMeshGenerator::Internals::
 __putEdgeRef(const size_t& ncase,
 	     const Triangle& currentTriangle,
 	     TriangleCut& K)
@@ -1813,7 +1807,7 @@ __putEdgeRef(const size_t& ncase,
   __inout(numobject,tt[0][0],V0,V1);
   __inout(numobject,tt[1][0],V0,V2);
   __inout(numobject,tt[2][0],V1,V2);
-    
+
   if(ncase==0) {
     if(tt[0][0]+tt[1][0]+tt[2][0]==0 and ((*edgesRefVertex[numobject])[V0]+
 					  (*edgesRefVertex[numobject])[V1]+(*edgesRefVertex[numobject])[V2])>=4) {
@@ -1822,23 +1816,15 @@ __putEdgeRef(const size_t& ncase,
       (*edgesRefVertex[numobject])[V2]=2;
     }	
   } else {
+    // CECILE: s'agit-il d'un bug ? à quoi sert le deuxième ncase==0 ?
+    // Si on arrive ici, on est sûr qu'il n'est pas vérifié
     if(ncase==1 or ncase==0) {
-      if((*edgesRefVertex[numobject])[V0]==2 ) {
-	ii[0]=1;
-      } else {
-	ii[0]=0;
-      }
-
-      if((*edgesRefVertex[numobject])[V1]==2 ) {
-	ii[1]=1;
-      } else {
-	ii[1]=0;
-      }
-
-      if((*edgesRefVertex[numobject])[V2]==2 ) {
-	ii[2]=1;
-      } else {
-	ii[2]=0;
+      for (size_t n=0; n<3; ++n) {
+	if((*edgesRefVertex[numobject])[&K(n)]==2 ) {
+	  ii[n]=1;
+	} else {
+	  ii[n]=0;
+	}
       }
     }
   }
@@ -2234,13 +2220,16 @@ __createTrianglesIntersection(const size_t& numobject,
 	  for(std::list<Triangle*>::iterator jt0=listTriangle0.begin();
 	      jt0!=listTriangle0.end() ; ++jt0) {
 	    const Triangle* T=(*jt0);
-	    const Vertex V0=(*T)(0);
-	    const Vertex V1=(*T)(1);
-	    const Vertex V2=(*T)(2);
+	    const Vertex& V0 = (*T)(0);
+	    const Vertex& V1 = (*T)(1);
+	    const Vertex& V2 = (*T)(2);
 	    TriangleCut K(V0,V1,V2,numobject,objectNumber);
 
 	    K.edgecut =__determinateEdgeCut(numobject,objectNumber,T,*i);
-	    K.isInTriangle =__putEdgeRef(0,(*T),K);
+
+	    // CECILE: Je commente cette affectation qui ne sert à rien (selon moi)
+	    //  K.isInTriangle =
+	    __putEdgeRef(0,(*T),K);
 	  }
 	}
       }
@@ -2256,15 +2245,18 @@ __createTrianglesIntersection(const size_t& numobject,
       for(std::list<Triangle*>::iterator jt0=listTriangle0.begin() ;
 	  jt0!=listTriangle0.end() ; ++jt0) {
 	const Triangle* T=(*jt0);
-	const Vertex& V0=(*T)(0);
-	const Vertex& V1=(*T)(1);
-	const Vertex& V2=(*T)(2);
+	const Vertex& V0 = (*T)(0);
+	const Vertex& V1 = (*T)(1);
+	const Vertex& V2 = (*T)(2);
 	TriangleCut K(V0,V1,V2,numobject,objectNumber);
 	triangleWithVertex.clear();
 	vertexInTriangles.clear();
 
 	__createLocalListIntersection(objectNumber,T,K,*i);
-	K.isInTriangle =__putEdgeRef(1,*T,K);
+
+	// CECILE: Je commente cette affectation qui ne sert à rien (selon moi)
+	//  K.isInTriangle =
+	__putEdgeRef(1,*T,K);
 
 	if(K.isInTriangle[0]+K.isInTriangle[1]+K.isInTriangle[2]==0 ) {
 	  ++err;
