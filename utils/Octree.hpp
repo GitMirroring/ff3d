@@ -367,7 +367,7 @@ public:
   {
     throw ErrorHandler(__FILE__,__LINE__,
 		       "not implemented",
-		       ErrorHandler::type);
+		       ErrorHandler::unexpected);
   }
 
   /** 
