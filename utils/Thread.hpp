@@ -155,7 +155,7 @@ public:
    */
   inline Id getId() const
   {
-    return static_cast<Id>(thread);
+    return reinterpret_cast<Id>(thread);
   }
 
   /** 
