@@ -179,16 +179,16 @@ void CommandLineParser::showUsage() const
 
   ffout(0) << std::setw(maxShortLenght+2)<< "Flag" << ','
 	   << std::setw(maxLongLenght) << "Name"  <<' '
-	   << std::setw(maxArgLenght)    << "Arguments"
-	   << "\n\tDescription\n";
+	   << std::setw(maxArgLenght+1) << "Args"
+	   << " Description\n";
 
   for (size_t i=0; i<__options.size(); ++i) {
     ffout(0) << std::setw(maxShortLenght+2)
 	     << __options[i]->shortName() << ','
 	     << std::setw(maxLongLenght)
 	     << __options[i]->longName()  <<' '
-	     << std::setw(maxArgLenght)  << __options[i]->arguments()
-	     << "\n\t" << __options[i]->description() << '\n';
+	     << std::setw(maxArgLenght+1)  << __options[i]->arguments()
+	     << " " << __options[i]->description() << '\n';
   }
   ffout(0) << "Options are specified by doubled hyphens and their name\n"
 	   << "or by a single hyphen and the flag character.\n";
