@@ -83,19 +83,12 @@ void FFThread::run()
   }
   ffout(1) << " done\n";
 
-// #ifdef HAVE_LIBOPTS
-//   if (!HAVE_OPT(PARSE_ONLY)) {
-// #endif // HAVE_LIBOPTS
-    ffout(1) << "Treating data\n";
-    for (std::vector<ReferenceCounting<Instruction> >::iterator i = iSet.begin();
-	 i != iSet.end(); ++i)
-      {
-	(*(*i)).execute();
-      }
-    ffout(1) << "done\n";
-// #ifdef HAVE_LIBOPTS
-//   }
-// #endif // HAVE_LIBOPTS
+  ffout(1) << "Treating data\n";
+  for (std::vector<ReferenceCounting<Instruction> >::iterator i = iSet.begin();
+       i != iSet.end(); ++i) {
+    (*(*i)).execute();
+  }
+  ffout(1) << "done\n";
 
   iSet.clear();
   variableList.clear();
