@@ -24,6 +24,8 @@
 #include <TinyVector.hpp>
 #include <Cell.hpp>
 
+#include <Edge.hpp>
+
 /**
  * @file   Triangle.hpp
  * @author Stéphane Del Pino
@@ -46,9 +48,12 @@ private:
 
 public:
   enum {
-    NumberOfVertices = 3,	/**< number of vertices */
-    NumberOfEdges    = 3	/**< number of edges */
+    NumberOfVertices   = 3,	/**< number of vertices   */
+    NumberOfNeighbours = 3,	/**< number of neighbours */
+    NumberOfEdges      = 3	/**< number of edges      */
   };
+
+  typedef Edge BorderType;
 
   /**
    * Access to the mother cell
@@ -72,12 +77,11 @@ public:
   /** 
    * The number of vertices of a triangle
    * 
-   * 
-   * @return 3
+   * @return the number of vertices
    */
   const size_t numberOfVertices() const
   {
-    return 3;
+    return NumberOfVertices;
   }
 
   /** 
@@ -131,7 +135,7 @@ public:
    * 
    */
   Triangle()
-    : Cell(3),
+    : Cell(NumberOfVertices),
       __3Dcell(0)
   {
     ;
@@ -149,7 +153,7 @@ public:
 	   const Vertex& v1,
 	   const Vertex& v2,
 	   const size_t ref=0)
-    : Cell(3, ref)
+    : Cell(NumberOfVertices, ref)
   {
     __vertices[0] = (Vertex*)&v0;
     __vertices[1] = (Vertex*)&v1;

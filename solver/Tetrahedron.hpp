@@ -40,12 +40,13 @@ class Tetrahedron
 {
 public:
   enum {
-    NumberOfVertices = 4,	/**< number of vertices */
-    NumberOfFaces    = 4,	/**< number of faces */
-    NumberOfEdges    = 6	/**< number of edges */
+    NumberOfVertices   = 4,	/**< number of vertices */
+    NumberOfNeighbours = 4,	/**< number of neighbours */
+    NumberOfFaces      = 4,	/**< number of faces */
+    NumberOfEdges      = 6	/**< number of edges */
   };
 
-  typedef Triangle FacesType;
+  typedef Triangle BorderType;
 
   virtual const Cell::Type type() const
   {

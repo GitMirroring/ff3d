@@ -43,7 +43,7 @@ class SurfaceMeshOfTriangles
   : public SurfaceMesh
 {
 public:
-  typedef Triangle ElementType;
+  typedef Triangle ElementsGeometry;
 
   typedef Triangle * iterator;
   typedef Triangle const * const_iterator;
@@ -126,6 +126,12 @@ public:
   inline const size_t& numberOfCells() const
   {
     return (*__cells).size();
+  }
+
+
+  size_t cellNumber(const Triangle& t) const
+  {
+    return (*__cells).number(t);
   }
 
   /** 

@@ -31,6 +31,10 @@
 class Edge
 {
 public:
+  enum {
+    NumberOfVertices = 2
+  };
+
   typedef std::pair<const Vertex*, const Vertex*> Pair;
 private:
   //! An edge is defined by two vertices.

@@ -29,7 +29,7 @@ class SurfaceMeshOfQuadrangles
   : public SurfaceMesh
 {
 public:
-  typedef Quadrangle ElementType;
+  typedef Quadrangle ElementsGeometry;
 
   typedef Quadrangle* iterator;
 

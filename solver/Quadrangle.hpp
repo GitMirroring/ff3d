@@ -26,6 +26,7 @@
 #include <Cell.hpp>
 
 #include <TinyVector.hpp>
+#include <Edge.hpp>
 
 /**
  * @file   Quadrangle.hpp
@@ -49,9 +50,12 @@ private:
 
 public:
   enum {
-    NumberOfVertices = 4,	/**< number of vertices */
-    NumberOfEdges    = 4	/**< number of edges */
+    NumberOfVertices   = 4,	/**< number of vertices   */
+    NumberOfNeighbours = 4,	/**< number of neighbours */
+    NumberOfEdges      = 4	/**< number of edges      */
   };
+
+  typedef Edge BorderType;
 
   /**
    * Access to the mother cell
