@@ -45,6 +45,22 @@ int ffparse();
 std::vector<ReferenceCounting<Instruction> > iSet;
 VariableList variableList;
 
+void FFThread::launch()
+{
+  try {
+    this->run();
+  }
+  catch(...) {
+    fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
+    std::exit(1);
+  }
+}
+
+void FFThread::end()
+{
+  this->join();
+}
+
 void FFThread::run()
 {
   ThreadStaticCenter threadStaticCenter;

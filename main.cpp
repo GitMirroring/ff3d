@@ -87,8 +87,8 @@ int main (int argc, char *argv[])
     std::ifstream fin(arguments.filename().c_str());
     FFThread mainThread(fin);
 
-    mainThread.start();
-    mainThread.join();
+    mainThread.launch();
+    mainThread.end();
   }
 
 #ifdef HAVE_GUI_LIBS
