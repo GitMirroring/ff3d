@@ -14,4 +14,3 @@ libffutils_a_SOURCES	= \
 
 SUFFIXES = .cpp .hpp .c .h .f .F .o .moc
 
-INCLUDES = -I. -I../language -I../solver -I../algebra

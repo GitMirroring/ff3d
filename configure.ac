@@ -37,6 +37,9 @@ AC_CHECK_HEADERS([fcntl.h libintl.h locale.h malloc.h memory.h stddef.h stdlib.h
 
 AC_CHECK_HEADERS(utime.h)
 
+CXXFLAGS="-I\$(top_srcdir) -I\$(top_srcdir)/solver -I\$(top_srcdir)/algebra -I\$(top_srcdir)/geometry -I\$(top_srcdir)/utils -I\$(top_srcdir)/language -I\$(top_srcdir)/graphics"
+CFLAGS="-I\$(top_srcdir) -I\$(top_srcdir)/solver -I\$(top_srcdir)/algebra -I\$(top_srcdir)/geometry -I\$(top_srcdir)/utils -I\$(top_srcdir)/language -I\$(top_srcdir)/graphics"
+
 # Checks for typedefs, structures, and compiler characteristics.
 AC_HEADER_STAT
 AC_C_CONST
@@ -62,5 +65,6 @@ AC_CONFIG_FILES([Makefile
                  graphics/Makefile
                  language/Makefile
                  solver/Makefile
-                 utils/Makefile])
+                 utils/Makefile
+ 		 checkopt.def])
 AC_OUTPUT

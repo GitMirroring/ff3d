@@ -10,12 +10,10 @@ checkopt.c
 checkopt.h
 config
 config.cache
-config.guess
 config.h
 config.h.in
 config.log
 config.status
-config.sub
 configure
 doxygen.warnings
 ff3d

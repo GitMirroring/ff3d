@@ -23,7 +23,7 @@ copyright     = 2002;
 copyright_gpl;
 
 /* get the version number from configure.in */
-version       = `perl -ne '/AC_INIT\\(.*,\\s*(.*),.*\\)/&& print $1' configure.ac`;
+version       = `perl -ne '/AC_INIT\\(.*,\\s*(.*),.*\\)/&& print $1' @srcdir@/configure.ac`;
 long_opts;
 
 flag = {

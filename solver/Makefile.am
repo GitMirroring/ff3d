@@ -46,4 +46,3 @@ libffsolve_a_SOURCES	= FatBoundary.cpp \
 
 SUFFIXES = .cpp .hpp .c .h .f .F .o .moc
 
-INCLUDES = -I. -I../algebra -I../geometry -I../language -I../utils -I../modules/ilufact -I../modules/pscr -I../utils

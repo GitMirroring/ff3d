@@ -40,5 +40,4 @@ libffgeometry_a_SOURCES	= Shape.cpp \
 
 SUFFIXES	= .cpp .hpp .c .h .f .F .o .moc
 
-# INCLUDES = -I../language -I../solver -I../algebra -I../modules/ilufact -I../modules/pscr -I../utils
-INCLUDES =  -I../algebra -I../solver -I../utils -I../language
+# INCLUDES = -I$(top_srcdir)/language -I$(top_srcdir)/solver -I$(top_srcdir)/algebra -I$(top_srcdir)/modules/ilufact -I$(top_srcdir)/modules/pscr -I$(top_srcdir)/utils

@@ -1,3 +1,4 @@
+@node Copying, , ff3d Invocation, Top
 @setfilename gpl.info
 
 @unnumbered GNU GENERAL PUBLIC LICENSE

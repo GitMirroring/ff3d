@@ -8,9 +8,8 @@ BUILT_SOURCES=checkopt.c checkopt.h
 CLEANFILES=checkopt.c checkopt.h
 
 checkopt.o: checkopt.c
-checkopt.c checkopt.h: $(srcdir)/checkopt.def
-	autogen -L/usr/share/autogen $(srcdir)/checkopt.def
-
+checkopt.c checkopt.h: checkopt.def
+	autogen -L/usr/share/autogen checkopt.def
 endif
 
 if LIBVTK
@@ -39,13 +38,15 @@ EXTRA_DIST=ff3d.lsm.in ff3d.spec.in checkopt.def #ff3d.1 manpage.tpl
 #  following and add `chk' to the EXTRA_DIST list
 #TESTS=chk
 
-#ff3d.1: $(srcdir)/checkopt.def
-#	autogen -T manpage.tpl  $(srcdir)/checkopt.def
-#	awk -f updater ff3d.1 > tmp$$$$ && mv tmp$$$$ ff3d.1
-#	rm updater
+ff3d.1: checkopt.def
+	-autogen -T agman1.tpl --base-name=ff3d  checkopt.def
+
+ff3d.info: checkopt.def
+	-autogen -T aginfo.tpl --base-name=ff3d-opts  checkopt.def
+	-makeinfo --no-split --force  $(srcdir)/ff3d.texinfo
 
 info_TEXINFOS = ff3d.texinfo
-ff3d_TEXINFOS = gpl.texinfo
+ff3d_TEXINFOS	= ff3d-opts.texi
 
 #  install the man page
 man_MANS=ff3d.1
@@ -60,4 +61,3 @@ SUBDIRS  = \
 	utils
 
 
-INCLUDES = -Ilanguage -Igeometry -Igraphics -Isolver -Ialgebra -Iutils
