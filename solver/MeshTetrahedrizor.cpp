@@ -22,32 +22,60 @@
 #include <MeshOfTetrahedra.hpp>
 #include <Structured3DMesh.hpp>
 
+#include <set>
 
 template <>
 void MeshTetrahedrizor::
-__build<Structured3DMesh>()
+__build<Structured3DMesh>(const bool& builtLocalizationTools)
 {
   // In this function hexahedra are divide into 5 tetrahedra
-  Structured3DMesh& M
-    = static_cast<Structured3DMesh&>(*__input);
+  const Structured3DMesh& M
+    = static_cast<const Structured3DMesh&>(*__input);
 
-  ReferenceCounting<Vector<Tetrahedron> > __tetrahedra
-    = new Vector<Tetrahedron>(5*M.numberOfCells());
+  // copies the set of vertices
+  VerticesSet* pVerticesSet = new VerticesSet(*M.verticesSet());
+  VerticesSet& verticesSet = *pVerticesSet;
 
-  Vector<Tetrahedron>& tetrahedra = *__tetrahedra;
+  // reserves the space to store the tetrahedra
+  Vector<Tetrahedron>* pTetrahedra = new Vector<Tetrahedron>(5*M.numberOfCells());
+  Vector<Tetrahedron>& tetrahedra = *pTetrahedra;
 
   size_t cellNumber=0;
   for(size_t i=0; i<M.shape().nx()-1; ++i)
     for(size_t j=0; j<M.shape().ny()-1; ++j)
       for(size_t k=0; k<M.shape().nz()-1; ++k) {
-	CartesianHexahedron& H = M.cell(i,j,k);
+	const CartesianHexahedron& H = M.cell(i,j,k);
 
 	if ( (i+j+k) % 2 == 0) {
-	  Tetrahedron T0(H(4), H(0), H(7), H(5));
-	  Tetrahedron T1(H(1), H(2), H(0), H(5));
-	  Tetrahedron T2(H(0), H(2), H(7), H(5));
-	  Tetrahedron T3(H(6), H(2), H(5), H(7));
-	  Tetrahedron T4(H(3), H(0), H(2), H(7));
+	  Tetrahedron T0(verticesSet[M.vertexNumber(H(4))],
+			 verticesSet[M.vertexNumber(H(0))],
+			 verticesSet[M.vertexNumber(H(7))],
+			 verticesSet[M.vertexNumber(H(5))],
+			 H.reference());
+
+	  Tetrahedron T1(verticesSet[M.vertexNumber(H(1))],
+			 verticesSet[M.vertexNumber(H(2))],
+			 verticesSet[M.vertexNumber(H(0))],
+			 verticesSet[M.vertexNumber(H(5))],
+			 H.reference());
+
+	  Tetrahedron T2(verticesSet[M.vertexNumber(H(0))],
+			 verticesSet[M.vertexNumber(H(2))],
+			 verticesSet[M.vertexNumber(H(7))],
+			 verticesSet[M.vertexNumber(H(5))],
+			 H.reference());
+
+	  Tetrahedron T3(verticesSet[M.vertexNumber(H(6))],
+			 verticesSet[M.vertexNumber(H(2))],
+			 verticesSet[M.vertexNumber(H(5))],
+			 verticesSet[M.vertexNumber(H(7))],
+			 H.reference());
+
+	  Tetrahedron T4(verticesSet[M.vertexNumber(H(3))],
+			 verticesSet[M.vertexNumber(H(0))],
+			 verticesSet[M.vertexNumber(H(2))],
+			 verticesSet[M.vertexNumber(H(7))],
+			 H.reference());
 
 	  tetrahedra[5*cellNumber  ] = T0;
 	  tetrahedra[5*cellNumber+1] = T1;
@@ -55,12 +83,36 @@ __build<Structured3DMesh>()
 	  tetrahedra[5*cellNumber+3] = T3;
 	  tetrahedra[5*cellNumber+4] = T4;
 	} else {
-	  Tetrahedron T0(H(0), H(1), H(3), H(4));
-	  Tetrahedron T1(H(5), H(1), H(4), H(6));
-	  Tetrahedron T2(H(1), H(4), H(6), H(3));
-	  Tetrahedron T3(H(2), H(1), H(6), H(3));
-	  Tetrahedron T4(H(7), H(3), H(6), H(4));
-      
+	  Tetrahedron T0(verticesSet[M.vertexNumber(H(0))],
+			 verticesSet[M.vertexNumber(H(1))],
+			 verticesSet[M.vertexNumber(H(3))],
+			 verticesSet[M.vertexNumber(H(4))],
+			 H.reference());
+
+	  Tetrahedron T1(verticesSet[M.vertexNumber(H(5))],
+			 verticesSet[M.vertexNumber(H(1))],
+			 verticesSet[M.vertexNumber(H(4))],
+			 verticesSet[M.vertexNumber(H(6))],
+			 H.reference());
+
+	  Tetrahedron T2(verticesSet[M.vertexNumber(H(1))],
+			 verticesSet[M.vertexNumber(H(4))],
+			 verticesSet[M.vertexNumber(H(6))],
+			 verticesSet[M.vertexNumber(H(3))],
+			 H.reference());
+
+	  Tetrahedron T3(verticesSet[M.vertexNumber(H(2))],
+			 verticesSet[M.vertexNumber(H(1))],
+			 verticesSet[M.vertexNumber(H(6))],
+			 verticesSet[M.vertexNumber(H(3))],
+			 H.reference());
+
+	  Tetrahedron T4(verticesSet[M.vertexNumber(H(7))],
+			 verticesSet[M.vertexNumber(H(3))],
+			 verticesSet[M.vertexNumber(H(6))],
+			 verticesSet[M.vertexNumber(H(4))],
+			 H.reference());
+
 	  tetrahedra[5*cellNumber  ] = T0;
 	  tetrahedra[5*cellNumber+1] = T1;
 	  tetrahedra[5*cellNumber+2] = T2;
@@ -69,6 +121,25 @@ __build<Structured3DMesh>()
 	}
 	cellNumber++;
       }
+
+  // Computes tetrahedra mesh edges
+  std::set<Edge> edges;
+  for (size_t i=0; i<tetrahedra.size(); ++i) {
+    Tetrahedron& T = tetrahedra[i];
+    edges.insert(Edge(T(0),T(1)));
+    edges.insert(Edge(T(0),T(2)));
+    edges.insert(Edge(T(0),T(3)));
+    edges.insert(Edge(T(1),T(2)));
+    edges.insert(Edge(T(1),T(3)));
+    edges.insert(Edge(T(2),T(3)));
+  }
+
+  EdgesSet* edgesSet = new EdgesSet(edges.size());
+  size_t n=0;
+  for (std::set<Edge>::const_iterator i=edges.begin();
+       i != edges.end(); ++i, ++n) {
+    (*edgesSet)[n] = *i;
+  }
 
 //   std::vector<ReferenceCounting<SurfaceMeshOfTriangles> > faces;
 
@@ -92,20 +163,66 @@ __build<Structured3DMesh>()
 //   }
 
   MeshOfTetrahedra* meshOfTetrahedra
-    = new MeshOfTetrahedra(M.verticesSet(),
-			   __tetrahedra);
+    = new MeshOfTetrahedra(pVerticesSet,
+			   pTetrahedra,
+			   0, // <= Border mesh of triangles
+			   edgesSet,
+			   builtLocalizationTools);
 
   __mesh = meshOfTetrahedra;
   std::cerr << __FILE__ << ':' << __LINE__ << ": WARNING implemention incomplete\n";
 }
 
+template<>
+ReferenceCounting<MeshTetrahedrizor::CellMapping>
+MeshTetrahedrizor::__motherCells<Structured3DMesh>()
+{
+  const Structured3DMesh& M
+    = static_cast<const Structured3DMesh&>(*__input);
 
-void
-MeshTetrahedrizor::run()
+  // In this function hexahedra supposed to be divided into 5
+  // tetrahedra
+  MeshTetrahedrizor::CellMapping* pCellMapping
+    = new MeshTetrahedrizor::CellMapping(5*M.numberOfCells());
+  MeshTetrahedrizor::CellMapping& cellMapping = *pCellMapping;
+
+  size_t tetrahedronNumber = 0;
+  for(size_t i=0; i<M.shape().nx()-1; ++i)
+    for(size_t j=0; j<M.shape().ny()-1; ++j)
+      for(size_t k=0; k<M.shape().nz()-1; ++k) {
+	const CartesianHexahedron& H = M.cell(i,j,k);
+	for (size_t l = 0; l<5; ++l) {
+	  cellMapping[tetrahedronNumber] = &H;
+	  tetrahedronNumber++;
+	}
+      }
+
+  return pCellMapping;
+}
+
+
+
+ReferenceCounting<MeshTetrahedrizor::CellMapping>
+MeshTetrahedrizor::motherCells()
 {
   switch ((*__input).type()) {
   case Mesh::cartesianHexahedraMesh: {
-    __build<Structured3DMesh>();
+    return __motherCells<Structured3DMesh>();
+  }
+  default: {
+    fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
+    std::exit(1);
+    return 0;
+  }
+  }
+}
+
+void
+MeshTetrahedrizor::run(const bool& builtLocalizationTools)
+{
+  switch ((*__input).type()) {
+  case Mesh::cartesianHexahedraMesh: {
+    __build<Structured3DMesh>(builtLocalizationTools);
     break;
   }
   default: {

@@ -20,33 +20,69 @@
 #ifndef MESH_TETRAHEDRIZOR_HPP
 #define MESH_TETRAHEDRIZOR_HPP
 
-#include<MeshGenerator.hpp>
+#include <MeshGenerator.hpp>
+#include <Tetrahedron.hpp>
 
 class MeshTetrahedrizor
   : public MeshGenerator
 {
+public:
+  typedef Vector<const Cell*> CellMapping;
+  
 private:
-  ReferenceCounting<Mesh> __input; /**< given mesh */
+  ConstReferenceCounting<Mesh> __input; /**< given mesh */
 
   /** 
    * This template function builds the mesh for a given type of input
    * mesh
    * 
+   * @param builtLocalizationTools tells to build or not the localization tools
    */
   template <typename MeshType>
-  void __build();
+  void __build(const bool& builtLocalizationTools);
 
+  /** 
+   * Implements the motherCells() function.
+   * 
+   * @return the mother to cell mapping
+   */
+  template <typename MeshType>
+  ReferenceCounting<CellMapping>
+  __motherCells();
+
+  /** 
+   * Copy constructor is forbiden. There is no use to copy this kind
+   * of object
+   * 
+   */
+  MeshTetrahedrizor(const MeshTetrahedrizor& M);
 public:
 
-  void run();
+  /** 
+   * Runs the tetrahedral mesh generation
+   * 
+   * @param builtLocalizationTools tells to build or not the localization tools
+   * 
+   */
+  void run(const bool& builtLocalizationTools = true);
 
-  MeshTetrahedrizor(const MeshTetrahedrizor& M)
-    : MeshGenerator(M)
-  {
-    ;
-  }
+  /** 
+   * Computes and returns a cell mapping between the original mesh and
+   * the tetrahedrized one. More precisely, it associates to new cells
+   * the cell it comes from.
+   * 
+   * @return mapping of cells
+   */
+  ReferenceCounting<CellMapping>
+  motherCells();
 
-  MeshTetrahedrizor(ReferenceCounting<Mesh> inputMesh)
+  /** 
+   * Constructor
+   * 
+   * @param inputMesh the mesh to tetrahedrize
+   * 
+   */
+  MeshTetrahedrizor(ConstReferenceCounting<Mesh> inputMesh)
     : MeshGenerator(),
       __input(inputMesh)
   {
