@@ -20,20 +20,34 @@
 # Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
 #
 
-SUFFIXES	= .cpp .hpp .idl .c .h .f .F .o .moc .tex .epsf .pdf
+SUFFIXES	= .cpp .hpp .idl .c .h .f .F .o .moc .tex .eps .pdf .ps .dvi
 
 SUBDIRS		= . doc-tests
 EXTRA_DIST	= freefem3dDoc.tex  freefem3dDocBody.tex \
-		  example1U.epsf  scene1.epsf example1V.epsf \
+		  example1U.eps  scene1.eps example1V.eps \
 		  example1U.pdf  scene1.pdf example1V.pdf \
 		  eclbkbox.sty    
 
-all: freefem3dDoc.pdf
+all: freefem3dDoc.pdf freefem3dDoc.ps
 
-freefem3dDoc.pdf: freefem3dDoc.tex freefem3dDocBody.tex 
+freefem3dDoc.pdf: freefem3dDoc.tex freefem3dDocBody.tex example1U.pdf  scene1.pdf example1V.pdf 
+freefem3dDoc.ps: freefem3dDoc.tex freefem3dDocBody.tex example1U.eps  scene1.eps example1V.eps 
 
 .tex.pdf:
+	make clean
 	pdflatex `basename $(srcdir)/$< .tex`
 	makeindex `basename $(srcdir)/$< .tex`
 	pdflatex `basename $(srcdir)/$< .tex`
 	pdflatex `basename $(srcdir)/$< .tex`
+
+.tex.dvi:
+	make clean
+	latex `basename $(srcdir)/$< .tex`
+	makeindex `basename $(srcdir)/$< .tex`
+	latex `basename $(srcdir)/$< .tex`
+	latex `basename $(srcdir)/$< .tex`
+
+.tex.ps:
+	dvips `basename $(srcdir)/$< .tex`.dvi
+
+CLEANFILES=freefem3dDoc.ind freefem3dDoc.ilg freefem3dDoc.toc freefem3dDoc.log freefem3dDoc.idx freefem3dDoc.aux
