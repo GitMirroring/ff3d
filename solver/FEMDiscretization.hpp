@@ -18,9 +18,25 @@
 //  $Id$
 
 
-#ifndef _FEM_DISCRETIZATION_HPP_
-#define _FEM_DISCRETIZATION_HPP_
+#ifndef FEM_DISCRETIZATION_HPP
+#define FEM_DISCRETIZATION_HPP
 
+/**
+ * @file   FEMDiscretization.hpp
+ * @author Stephane Del Pino
+ * @date   Sat Apr 12 18:17:18 2003
+ * 
+ * @brief  PDE discretization using finite element method.
+ * 
+ * Partial Differential Equation discretization using finite element
+ * method. The trick here is that elementary matrices assembling is
+ * factorized in order to optimize the process.
+ *
+ * @warning variational formula is not complete for right hand side
+ * containing partial differential operators.
+ * @todo re-implement rhs discretization using the same design than
+ * for left part.
+ */
 
 #include <ElementaryMatrixSet.hpp>
 
@@ -60,32 +76,55 @@
 #include <MeshExpression.hpp>
 
 
-template <typename MeshType>
+template <typename GivenMeshType>
 class FEMDiscretization
   : public Discretization
 {
 public:
+  /// The type of mesh used for discretization
+  typedef GivenMeshType MeshType;
+
+  /// The geometry of finite elements
   typedef typename MeshType::ElementsGeometry ElementsGeometry;
 
-  typedef FiniteElementTraits<ElementsGeometry> FiniteElement; /**< The Q1 finite element */
+  /// The finite element
+  typedef FiniteElementTraits<ElementsGeometry> FiniteElement;
 
+  /// Finite element type
   typedef typename FiniteElement::Type FiniteElementType;
 
+  /// Elementary matrices type
   typedef typename FiniteElement::ElementaryMatrix         ElementaryMatrixType;
+
+  /// Elementary vector type
   typedef typename FiniteElement::ElementaryVector         ElementaryVectorType;
+
+  /// type of transformation from reference element
   typedef typename FiniteElement::Transformation           ConformTransformation;
+
+  /// Associated jacobian
   typedef typename FiniteElement::JacobianTransformation   JacobianTransformation;
 
 private:
-  //! FEM discretization needs a mesh.
+  /// Mesh used to perform discretization
   MeshType& __mesh;
 
+  /// Set of elementary matrices
   mutable ElementaryMatrixSet <ElementaryMatrixType> __eSet;
+
+  /// Operators that are discretized
   mutable DiscretizedOperators<ElementaryMatrixType> __discretizedOperators;
 
+  /// Set of degrees of freedom
   const DegreeOfFreedomSet& __degreeOfFreedomSet;
 
-
+  /** 
+   * Generates elementary vector
+   * 
+   * @param eVector the generated elementary vector
+   * @param J the jacobian of the transformation
+   * @param f the function to discretize
+   */
   void
   generatesElementaryVector(ElementaryVectorType& eVector,
 			    const JacobianTransformation& J,
@@ -94,6 +133,12 @@ private:
     FiniteElementType::instance().integrateWj(eVector,J,f);
   }
 
+  /** 
+   * Generates elementary matrices set for a given element
+   * 
+   * @param eSet the set of elementary matrices
+   * @param J the jacobian of the transformation
+   */
   void
   generatesElementaryMatrix(ElementaryMatrixSet<ElementaryMatrixType>& eSet,
 			    const JacobianTransformation& J) const
@@ -128,7 +173,17 @@ private:
     }
   }
 
-
+  /** 
+   * Generates an elementary matrix for a given operator in an
+   * element. The row and column number can be specified when operator
+   * is not scalar: \f$ \partial x_i(w_l)\partial x_j(w_k)\f$ for instance.
+   * 
+   * @param operatorType type of the operator
+   * @param J jacobian of the transformation
+   * @param matelem generated elementary matrix
+   * @param i row number
+   * @param j column number
+   */
   void
   generatesElementaryMatrix(const PDEOperator::Type operatorType,
 			    const JacobianTransformation& J,
@@ -172,10 +227,11 @@ private:
     }
   }
 
-
 public:
-  /*! Assembles the matrix associated to the PDE operators of the PDE
-    problem.
+  /** 
+   * Assembles the matrix associated to the PDE operators of the PDE
+   * problem.
+   * 
    */
   void assembleMatrix()
   {
@@ -243,7 +299,11 @@ public:
     ffout(3) << "Assembling cost: " << t << '\n';
   }
 
-  /*! Applies directly the operator discretization to the vector X.
+  /** 
+   *  Applies directly the operator discretization to the vector X.
+   * 
+   * @param X input vector
+   * @param Z \f$ z=Ax \f$
    */
   void timesX(const BaseVector& X, BaseVector& Z) const
   {
@@ -290,7 +350,10 @@ public:
     }
   }
 
-  /*! Gets directly the diagonal of the discretization to the vector X.
+  /** 
+   * Computes diagonal of the operator
+   * 
+   * @param Z diagonal of the operator
    */
   void getDiagonal(BaseVector& Z) const
   {
@@ -333,8 +396,9 @@ public:
     }
   }
 
-  /*! Assembles the matrix associated to the PDE operators of the PDE
-    problem.
+  /** 
+   * Second member assembling
+   * 
    */
   void assembleSecondMember()
   {
@@ -393,14 +457,21 @@ public:
     }
   }
 
-
-  //! mesh
+  /** 
+   * Access function to the discretization mesh
+   * 
+   * @return the mesh
+   */
   Mesh& mesh()
   {
     return (__mesh);
   }
 
-  //! mesh
+  /** 
+   * Read only access to the discretization mesh
+   * 
+   * @return the mesh
+   */
   const Mesh& mesh() const
   {
     return (__mesh);
@@ -409,7 +480,16 @@ public:
 
 public:
 
-  //! Constructor
+  /** 
+   * Constructor of the discretization
+   * 
+   * @param p the problem
+   * @param m the mesh used for discretization
+   * @param a matrix storing discretization
+   * @param bb vector that stores second member discretization
+   * @param dof degrees of freedom set
+   * 
+   */
   FEMDiscretization(const Problem& p,
 		    MeshType& m,
 		    BaseMatrix& a,
@@ -424,7 +504,10 @@ public:
     ;
   }
 
-  //! Virtual destructor.
+  /** 
+   * Virtual destructor
+   * 
+   */
   virtual ~FEMDiscretization()
   {
     ;
@@ -432,35 +515,60 @@ public:
 };
 
 
-
+/**
+ * This is specialisation in the particular case of Cartesian grids.
+ * It is an important specialization since the elementary matrices are
+ * computed \bf once for all!
+ */
 template <>
 class FEMDiscretization<Structured3DMesh>
   : public Discretization
 {
 public:
+  /// The type of mesh used for discretization
   typedef Structured3DMesh MeshType;
 
+  /// The geometry of finite elements
   typedef MeshType::ElementsGeometry ElementsGeometry;
 
+  /// The finite element
   typedef FiniteElementTraits<ElementsGeometry> FiniteElement; /**< The Q1 finite element */
 
+  /// Finite element type
   typedef FiniteElement::Type FiniteElementType;
 
+  /// Elementary matrices type
   typedef FiniteElement::ElementaryMatrix         ElementaryMatrixType;
+
+  /// Elementary vector type
   typedef FiniteElement::ElementaryVector         ElementaryVectorType;
+
+  /// type of transformation from reference element
   typedef FiniteElement::Transformation           ConformTransformation;
+
+  /// Associated jacobian
   typedef FiniteElement::JacobianTransformation   JacobianTransformation;
 
 private:
-  //! FEM discretization needs a mesh.
+  /// Mesh used to perform discretization
   MeshType& __mesh;
 
+  /// Set of elementary matrices
   mutable ElementaryMatrixSet <ElementaryMatrixType> __eSet;
+
+  /// Operators that are discretized
   mutable DiscretizedOperators<ElementaryMatrixType> __discretizedOperators;
 
+  /// Set of degrees of freedom
   const DegreeOfFreedomSet& __degreeOfFreedomSet;
 
-
+  /** 
+   * Generates elementary vector
+   * 
+   * @param eVector the generated elementary vector
+   * @param J the jacobian of the transformation
+   * @param f the function to discretize
+   */
   void
   generatesElementaryVector(ElementaryVectorType& eVector,
 			    const JacobianTransformation& J,
@@ -469,6 +577,12 @@ private:
     FiniteElementType::instance().integrateWj(eVector,J,f);
   }
 
+  /** 
+   * Generates elementary matrices set for a given element
+   * 
+   * @param eSet the set of elementary matrices
+   * @param J the jacobian of the transformation
+   */
   void
   generatesElementaryMatrix(ElementaryMatrixSet<TinyMatrix<8,8> >& eSet,
 			    const JacobianTransformation& J) const
@@ -503,6 +617,17 @@ private:
     }
   }
 
+  /** 
+   * Generates an elementary matrix for a given operator in an
+   * element. The row and column number can be specified when operator
+   * is not scalar: \f$ \partial x_i(w_l)\partial x_j(w_k)\f$ for instance.
+   * 
+   * @param operatorType type of the operator
+   * @param J jacobian of the transformation
+   * @param matelem generated elementary matrix
+   * @param i row number
+   * @param j column number
+   */
   void
   generatesElementaryMatrix(const PDEOperator::Type operatorType,
 			    const JacobianTransformation& J,
@@ -546,10 +671,11 @@ private:
     }
   }
 
-
 public:
-  /*! Assembles the matrix associated to the PDE operators of the PDE
-    problem.
+  /** 
+   * Assembles the matrix associated to the PDE operators of the PDE
+   * problem.
+   * 
    */
   void assembleMatrix()
   {
@@ -618,7 +744,11 @@ public:
     ffout(3) << "Assembling cost: " << t << '\n';
   }
 
-  /*! Applies directly the operator discretization to the vector X.
+  /** 
+   *  Applies directly the operator discretization to the vector X.
+   * 
+   * @param X input vector
+   * @param Z \f$ z=Ax \f$
    */
   void timesX(const BaseVector& X, BaseVector& Z) const
   {
@@ -665,7 +795,10 @@ public:
     }
   }
 
-  /*! Gets directly the diagonal of the discretization to the vector X.
+  /** 
+   * Computes diagonal of the operator
+   * 
+   * @param Z diagonal of the operator
    */
   void getDiagonal(BaseVector& Z) const
   {
@@ -706,8 +839,9 @@ public:
     }
   }
 
-  /*! Assembles the matrix associated to the PDE operators of the PDE
-    problem.
+  /** 
+   * Second member assembling
+   * 
    */
   void assembleSecondMember()
   {
@@ -1016,13 +1150,21 @@ public:
       }
   }
 
-  //! mesh
+  /** 
+   * Access function to the discretization mesh
+   * 
+   * @return the mesh
+   */
   Mesh& mesh()
   {
     return (__mesh);
   }
 
-  //! mesh
+  /** 
+   * Read only access to the discretization mesh
+   * 
+   * @return the mesh
+   */
   const Mesh& mesh() const
   {
     return (__mesh);
@@ -1031,7 +1173,16 @@ public:
 
 public:
 
-  //! Constructor
+  /** 
+   * Constructor of the discretization
+   * 
+   * @param p the problem
+   * @param m the mesh used for discretization
+   * @param a matrix storing discretization
+   * @param bb vector that stores second member discretization
+   * @param dof degrees of freedom set
+   * 
+   */
   FEMDiscretization(const Problem& p,
 		    Structured3DMesh& m,
 		    BaseMatrix& a,
@@ -1046,7 +1197,10 @@ public:
     ;
   }
 
-  //! Virtual destructor.
+  /** 
+   * Virtual destructor
+   * 
+   */
   virtual ~FEMDiscretization()
   {
     ;
@@ -1054,4 +1208,4 @@ public:
 };
 
 
-#endif // _FEM_DISCRETIZATION_HPP_
+#endif // FEM_DISCRETIZATION_HPP
