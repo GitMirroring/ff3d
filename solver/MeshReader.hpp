@@ -31,7 +31,9 @@
 
 #include <Vector.hpp>
 #include <Vertex.hpp>
+
 #include <Hexahedron.hpp>
+#include <Triangle.hpp>
 
 /**
  * @file   MeshReader.hpp
@@ -63,6 +65,12 @@ private:
    * 
    */
   ReferenceCounting<Vector<Hexahedron> > __hexahedra;
+
+  /**
+   * List of triangles.
+   * 
+   */
+  ReferenceCounting<Vector<Triangle> > __triangles;
 
   /**
    * 
@@ -144,6 +152,12 @@ private:
    * 
    */
   void __readHexahedra();
+
+  /**
+   * Read list of triangles
+   * 
+   */
+  void __readTriangles();
 
   /**
    * Read list of vertices

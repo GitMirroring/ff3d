@@ -20,6 +20,7 @@
 #include <MeshReader.hpp>
 
 #include <MeshOfHexahedra.hpp>
+#include <SurfaceMeshOfTriangles.hpp>
 
 MeshReader::Keyword MeshReader::__nextKeyword()
 {
@@ -120,6 +121,16 @@ void MeshReader::__readElements()
 
       break;
     }
+    case Triangles: {
+      size_t numberOfTriangles = __getInteger();
+
+      __triangles = new Vector<Triangle>(numberOfTriangles);
+
+      this->__readTriangles();
+      ffout(4) << "- Number of triangles: " << numberOfTriangles << '\n';
+
+      break;
+    }
     default: {
       fferr(0) << "Reading " << kw.first << " is not implemented\n";
       std::exit(1);
@@ -147,7 +158,25 @@ void MeshReader::__readHexahedra()
 
     const size_t ref   = __getInteger();
 
+#warning SHOULD USE REFERENCE HERE
     H[i] = Hexahedron(V[a],V[b],V[c],V[d],V[e],V[f],V[g],V[h]);
+  }
+}
+
+void MeshReader::__readTriangles()
+{
+  VerticesSet& V = *__vertices;
+  Vector<Triangle>& T = *__triangles;
+
+  for (size_t i=0; i<T.size(); ++i) {
+    const size_t a   = __getInteger() - 1;
+    const size_t b   = __getInteger() - 1;
+    const size_t c   = __getInteger() - 1;
+
+    const size_t ref   = __getInteger();
+
+#warning SHOULD USE REFERENCE HERE
+    T[i] = Triangle(V[a],V[b],V[c]);
   }
 }
 
@@ -167,6 +196,7 @@ MeshReader::MeshReader(std::istream& is,
   __keywordList["Hexahedra"]=Hexahedra;
   __keywordList["Normals"]=Normals;
   __keywordList["Tangents"]=Tangents;
+  __keywordList["End"]=EndOfFile;
 
   size_t integer;
 
@@ -216,6 +246,10 @@ MeshReader::MeshReader(std::istream& is,
 
   if (__hexahedra != 0) {
     MeshOfHexahedra* m = new MeshOfHexahedra(__vertices, __hexahedra);
+    __mesh = m;
+  }
+  if (__triangles != 0) {
+    SurfaceMeshOfTriangles* m = new SurfaceMeshOfTriangles(__vertices, __triangles);
     __mesh = m;
   }
 }
