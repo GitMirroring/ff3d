@@ -43,6 +43,7 @@ public:
     UdxV,
     UV,
     gradV,
+    gradFgradV,
     dxV,
     V,
     dxFV
@@ -459,8 +460,11 @@ public:
 	  switch (function) {
 	  case IntegratedOperatorExpression::gradient: {
 	    switch (test) {
+	    case IntegratedOperatorExpression::gradient: {
+	      t = gradFgradV;
+	      break;
+	    }
 	    case IntegratedOperatorExpression::orderZero:
-	    case IntegratedOperatorExpression::gradient:
 	    case IntegratedOperatorExpression::dx:
 	    case IntegratedOperatorExpression::dy:
 	    case IntegratedOperatorExpression::dz:

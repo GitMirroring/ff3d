@@ -37,6 +37,7 @@
 
 #include <VariationalOperatorFV.hpp>
 #include <VariationalOperatorFdxGV.hpp>
+#include <VariationalOperatorFgradGgradV.hpp>
 
 #include <ConformTransformation.hpp>
 

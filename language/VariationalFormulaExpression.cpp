@@ -264,6 +264,15 @@ __getBandLForms3D(MultiLinearExpressionSum::iterator begin,
       linearMinus.push_back(new VariationalFdxGVExpression(f,g,v,n));
       break;
     }
+    case MultiLinearExpression::gradFgradV: {
+      ReferenceCounting<FunctionExpression> g
+	= (*(*j)).getFunctionExpression();
+      ReferenceCounting<TestFunctionVariable> v
+	= (*(*j)).getTestFunction();
+
+      linearMinus.push_back(new VariationalFgradGgradVExpression(f,g,v));
+      break;
+    }
     default: {
       fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
       std::exit(1);

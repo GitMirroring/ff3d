@@ -184,7 +184,8 @@ class VariationalLinearOperatorExpression
 public:
   enum OperatorType {
     FV,				/**< \f$\int fv\f$ */
-    FdxGV			/**< \f$ \int f\partial_{x_i} g v \f$ */
+    FdxGV,			/**< \f$ \int f\partial_{x_i} g v \f$ */
+    FgradGgradV			/**< \f$ \int f\\nabla g\cdot\nabla v \f$ */
   };
 
 private:
@@ -1066,6 +1067,130 @@ public:
    * 
    */
   ~VariationalFdxGVExpression()
+  {
+    ;
+  }
+};
+
+/**
+ * @class  VariationalFdxGVExpression
+ * @author Stephane Del Pino
+ * @date   Sun Jun 23 19:51:48 2002
+ * 
+ * 
+ */
+/**
+ * @class  VariationalOperatorExpression
+ * @author Stephane Del Pino
+ * @date   Sun Nov 21 18:20:15 2004
+ * 
+ * @brief  \f$ b(v) = \int f\nabla g\cdot\nabla v \f$
+ * 
+ */
+
+class VariationalFgradGgradVExpression
+  : public VariationalLinearOperatorExpression
+{
+private:
+  ReferenceCounting<FunctionExpression> __f; /**< \f$ f\f$*/
+  ReferenceCounting<FunctionExpression> __g; /**< \f$ g\f$*/
+
+public:
+  /** 
+   * 
+   * Returns the \f$ f\f$ function
+   * 
+   * @return __f
+   */
+  ReferenceCounting<FunctionExpression> f()
+  {
+    return __f;
+  }
+
+  /** 
+   * 
+   * Returns the \f$ g\f$ function
+   * 
+   * @return __g
+   */
+  ReferenceCounting<FunctionExpression> g()
+  {
+    return __g;
+  }
+
+  /** 
+   * VariationalLinearOperatorExpression::executeRemaining() overloading
+   * 
+   */
+  void executeRemaining()
+  {
+    (*__f).execute();
+    (*__g).execute();
+  }
+
+  /** 
+   * put function overloading
+   * 
+   * @param os the input (modified) stream
+   * 
+   * @return os
+   */
+  std::ostream& put(std::ostream& os) const
+  {
+    os << *__f << "*grad("<< *__g
+       << ")*grad(" << (*__testFunction).name() << ')';
+    return os;
+  }
+
+  /** 
+   * Constructor
+   * 
+   * 
+   */
+
+  /** 
+   * 
+   * 
+   * @param f the function \f$ f\f$
+   * @param g the function \f$ g \f$
+   * @param t a test function
+   * @param n the number of the derivative variable (\f$ i\f$)
+   * @param border the border where it is computed
+   * 
+   */
+  VariationalFgradGgradVExpression(ReferenceCounting<FunctionExpression> f,
+				   ReferenceCounting<FunctionExpression> g,
+				   ReferenceCounting<TestFunctionVariable> t,
+				   ReferenceCounting<BoundaryExpression> border = 0)
+    : VariationalLinearOperatorExpression(VariationalLinearOperatorExpression::FgradGgradV,
+					  border, t),
+      __f(f),
+      __g(g)
+  {
+    ;
+  }
+
+  /** 
+   * Copy Constructor
+   * 
+   * @param V a VariationalFgradGgradVExpression
+   *
+   */
+  VariationalFgradGgradVExpression(const VariationalFgradGgradVExpression& V)
+    : VariationalLinearOperatorExpression(V),
+      __f(V.__f),
+      __g(V.__g)
+  {
+    ;
+  }
+
+
+  /** 
+   * 
+   * Destructor
+   * 
+   */
+  ~VariationalFgradGgradVExpression()
   {
     ;
   }

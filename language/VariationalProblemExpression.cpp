@@ -34,6 +34,7 @@
 
 #include <VariationalOperatorFV.hpp>
 #include <VariationalOperatorFdxGV.hpp>
+#include <VariationalOperatorFgradGgradV.hpp>
 
 #include <Information.hpp>
 
@@ -300,6 +301,20 @@ __internalSetLinear(VariationalFormulaExpression::LinearOperatorList& linearList
 
       (*__variationalProblem).add(new VariationalOperatorFdxGV(testNumber,f,g,
 							       I.number()));
+
+      break;
+    }
+    case VariationalLinearOperatorExpression::FgradGgradV: {
+      VariationalFgradGgradVExpression& I
+	= dynamic_cast<VariationalFgradGgradVExpression&>(*(*i));
+
+      I.execute();
+
+      const size_t testNumber = (*__testFunctionList).number(I.testFunction());
+      ReferenceCounting<UserFunction> f = AlgebraicOperator::convert(I.f());
+      ReferenceCounting<UserFunction> g = new UserFunctionLanguage(I.g());
+
+      (*__variationalProblem).add(new VariationalOperatorFgradGgradV(testNumber,f,g));
 
       break;
     }

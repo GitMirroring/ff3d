@@ -787,6 +787,58 @@ public:
 	  }
 	  break;
 	}
+	case VariationalLinearOperator::FgradGgradV: {
+	  const VariationalOperatorFgradGgradV& fv
+	    = dynamic_cast<const VariationalOperatorFgradGgradV&>(*(*i));
+
+	  const UserFunction& F = fv.f();
+	  const UserFunction& G = fv.g();
+	  const size_t testFunctionNumber = fv.testFunctionNumber();
+
+	  Vector<real_t> gValues (__mesh.numberOfVertices());
+
+	  for (size_t i=0; i<__mesh.numberOfVertices(); ++i) {
+	    gValues[i] = G(__mesh.vertex(i));
+	  }
+
+	  MeshType::const_iterator icell0(__mesh);
+	  ConformTransformation T0(*icell0);
+	  JacobianTransformation J(T0);
+
+	  ElementaryMatrixType e = 0;
+	  generatesElementaryMatrix(PDEOperator::divmugrad,
+				    J, e);
+
+	  for(MeshType::const_iterator icell(__mesh);
+	      not(icell.end()); ++icell) {
+	    const CellType& K = *icell;
+
+	    TinyVector<FiniteElement::numberOfDegreesOfFreedom, int> index;
+	    TinyVector<FiniteElement::numberOfDegreesOfFreedom, TinyVector<3> > quadrature;
+
+	    ConformTransformation T(K);
+
+	    TinyVector<3> massCenter;
+	    T.value(FiniteElement::massCenter(), massCenter);
+
+	    const real_t fValue = F(massCenter);
+
+	    for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
+	      quadrature[l] = T.quadratureVertex(l);
+	      index[l] = __mesh.vertexNumber(K(l));
+	    }
+
+	    for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
+	      const size_t dof
+		= __degreeOfFreedomSet(testFunctionNumber,index[l]);
+
+	      for (size_t m=0; m<FiniteElement::numberOfDegreesOfFreedom; ++m) {
+		b[dof] += e(l,m)*gValues[index[m]]*fValue;
+	      }
+	    }
+	  }
+	  break;
+	}
 	default: {
 	  fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
 	  std::exit(1);
