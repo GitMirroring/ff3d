@@ -1,4 +1,4 @@
-\section{\Red{Generalities}}
+\chapter{\Red{Generalities}}
 
 \texttt{FreeFEM3D} (aka {\ff}) stands for ``\emph{FREE Finite
   Element Method in 3~Dimensions''}.
@@ -43,7 +43,7 @@ display software.  While {\medit} runs in Windows, Mac OS and Unix (so long as
 in windows one needs to install an X11 package (such as Xfree86) and
 \texttt{cygwin}.
 
-\subsection{\Blue{Configurations}}
+\section{\Blue{Configurations}}
 
 This software requires 64 Megabyte of RAM at least and runs on the
 following machines:
@@ -54,9 +54,9 @@ following machines:
 \item and Linux (and others UNIX)
 \end{itemize}
 
-\subsection{\Blue{Contacts}}
+\section{\Blue{Contacts}}
 
-\subsubsection{{\ff}'s team}
+\subsection{{\ff}'s team}
 
 \begin{itemize}
 \item Project Director: Olivier Pironneau [\URL{Olivier.Pironneau@math.jussieu.fr}],
@@ -64,10 +64,9 @@ following machines:
 \item Mesh improvement: C\'ecile Dobrzynski [\URL{dobrzynski@ann.jussieu.fr}]
 \item Contributor: Pascal Hav\'e [\URL{have@ann.jussieu.fr}]
 \item Contributor and Packager: Christophe Prud'homme [\URL{prudhomm@debian.org}]
-\item Tester: Antoine Lehyaric [\URL{lehyaric@ann.jussieu.fr}]
 \end{itemize}
 
-\subsubsection{Project pages}
+\subsection{Project pages}
 
 {\ff} in cyberspace is hosted by \URL{http://www.freefem.org}. More
 precisely one can found its web page at
@@ -133,14 +132,14 @@ or see what priority has been assigned to it\ldots
 
 
 
-\subsubsection{Numerical Analysis}
+\subsection{Numerical Analysis}
 
 If you wish to know more about the Finite Element Method you may consult
 \cite{BLOP}.  For the fictitious domain method, you may consult \cite{??}.
 For {\pov} see \URL{http://www.povray.org} and the web site for {\dx} is
 \URL{http://www.opendx.org}.
 
-\subsection{\Blue{Source codes}}
+\section{\Blue{Source codes}}
 \URL{http://www.freefem.org} contains the source files, examples and exec
 files for Macintosh OS X, Windows PC and Linux/Unix machines.
 
@@ -153,8 +152,8 @@ We have made extensive use of templates so other compilers may work if they
 conform to the latest standard of the C++ language (which is not the case of
 Visual C++ for instance).
 
-\subsection{\Blue{Legal conditions}}
-\subsubsection{Warning}
+\section{\Blue{Legal conditions}}
+\subsection{Warning}
 {\ff} is a scientific product to help you solve Partial Differential Equations
 in 3 dimensions; it assumes a basic knowledge and understanding of the Finite
 Element Method and of the Operating System used. It is also necessary to read
@@ -162,7 +161,7 @@ carefully this documentation to understand the possibilities and limitations
 of this product. The authors are not responsible for any errors or damage due
 to wrong results.
 
-\subsubsection{Freeware}
+\subsection{Freeware}
 {\ff} is a freeware. It is handed out on an ``as is'' basis. The authors
 exclude any and all implied warranties, including warranties of
 merchantabilities and fitness for a particular purpose. Anyone is allowed to
@@ -172,9 +171,9 @@ authorization of the authors. The banner in each source code file cannot be
 removed from any distributable copy.
 
 
-\section{\Red{Installation}}
+\chapter{\Red{Installation}}
 
-\subsection{\Blue{On a PC running windows}}
+\section{\Blue{On a PC running windows}}
 Download {\pov}
 \\
 Download {\ff}
@@ -184,14 +183,14 @@ Run the examples
 Download {\medit} or other graphic package.
 \newpage
 
-\section{\Red{An overview of {\ff}.}}
+\chapter{\Red{An overview of {\ff}.}}
 
 In this section we will focus on a fairly complex example so that
 the user will learn the existence of the main possibilities of
 {\ff}. In the next sections we will use simpler examples while
 focusing on different features.
 
-\subsection{\Blue{The Problem}}
+\section{\Blue{The Problem}}
 
 Consider the following coupled problem: find $(u,v)$ such that
 %
@@ -219,7 +218,7 @@ z)\right)
 \end{bequation*}
 whatever the domain $\mathcal{O}$ and its boundary $\partial\mathcal{O}$ are.
 
-\subsection{\Blue{The Program}}
+\section{\Blue{The Program}}
 \label{sec:bluethe-program}
 
 To solve~(\ref{eq:1}) in the domain $\mathcal{O}$ that is the sphere
@@ -231,7 +230,7 @@ program (\texttt{example1.txt}).
 The geometry is given in a {\pov} file (example1.pov)
 \CodeFichier{example1.pov}
 
-\subsection{\Blue{Describing the program step by step.}}
+\section{\Blue{Describing the program step by step.}}
 \label{sec:pDesc}
 
  From this example we see that there are different {\it types} such as
@@ -402,7 +401,7 @@ and then save the solution in the files \texttt{v.dat} and \texttt{u.dat}.
 
 \CodeFichierLignes{example1.txt}{37}{0}
 
-\subsection{\Blue{Running the Program}}
+\section{\Blue{Running the Program}}
 
 There is no graphic interface in {\ff}; only text output.  As linear systems
 are solved iteratively, for each iteration we display the residual error.
@@ -413,18 +412,18 @@ Running the above program produces the following output:
 Results are shown on figure~\ref{fig:uv}.
 \begin{figure}[ht]
    \begin{center}
-     \includegraphics[angle=-90,width=0.45\hsize]{example1U}
-     \includegraphics[angle=-90,width=0.45\hsize]{example1V}
+     \includegraphics[angle=-90,width=0.45\hsize]{example1U.epsf}
+     \includegraphics[angle=-90,width=0.45\hsize]{example1V.epsf}
      \caption{$u$ and $v$ iso-values on the cutting plane passing by
        $(\frac{1}{2},\frac{1}{2},\frac{1}{2})$ parallel to $(Ox,Oy)$.}
      \label{fig:uv}
    \end{center}
 \end{figure}
 
-\section{\Red{FEM and EFDM}}
+\chapter{\Red{FEM and EFDM}}
 \label{sec:redfem-efdm}
 
-\subsection{\Blue{Finite Element Method.}}
+\section{\Blue{Finite Element Method.}}
 \label{sec:fem}
 
 The Finite Element Method (FEM) is a Galerkin method applied to the
@@ -479,10 +478,10 @@ find $u_h,v_h\in H_h$ such that
 where $\epsilon$ is a small parameter and $\Gamma$ denotes the boundary of 
 $\Omega$.
 
-\subsection{\Blue{Embedding of a Fictitious Domain Method.}}
+\section{\Blue{Embedding of a Fictitious Domain Method.}}
 \label{sec:efdm}
 
-\subsubsection{A first approach}
+\subsection{A first approach}
 
 The Embedding of a Fictitious Domain Method (EFDM) tries to avoid the
 difficulty of dividing $\Omega$ into non-overlapping tetraedra and so 
@@ -523,7 +522,7 @@ cannot use
 
 The program given in~\ref{sec:bluethe-program} uses this approach.
 
-\subsubsection{A second approach}
+\subsection{A second approach}
 
 Let us look to the simpler problem:
 \begin{bequation}
@@ -585,7 +584,7 @@ operator so that $\nu\partial_n u=0$ on $\Gamma^+$ ($n^+$ being the outer
 normal).
 One way is to take $\nu<<1$ outside $\Omega$.
 
-\subsubsection{Generalities}
+\subsection{Generalities}
 In {\ff} you may either do the EFDM by yourself or let it be done
 automatically by specifying the domain (see section~\ref{??}).
 There are others approaches to EFDM 
@@ -595,10 +594,10 @@ There are others approaches to EFDM
 \textbf{Add others remarks and Robin/Neumann boundary conditions description?}
 
 
-\section{\Red{Solving problems with {\ff}.}}
+\chapter{\Red{Solving problems with {\ff}.}}
 \label{sec:solvpb-w-ff3d}
 
-\subsection{\Blue{Geometry definition.}}
+\section{\Blue{Geometry definition.}}
 A PDE problem is defined by a set of PDEs and a computation domain. As it is
 described in section~\ref{sec:redfem-efdm} FEM uses a tetraedrisation of the
 domain. To build the tetraedrization of the domain is a complex task that we
@@ -659,7 +658,7 @@ not be identified by {\ff}, and so are used only for graphics.
 
 \begin{figure}[ht]
    \begin{center}
-     \includegraphics[angle=-90,width=0.30\hsize]{scene1}
+     \includegraphics[angle=-90,width=0.30\hsize]{scene1.epsf}
      \caption{A green sphere and a blue cube. The
      transparent box is for graphic use only (to see the computational 
 domain used)
@@ -672,7 +671,7 @@ The user is sent to the {\pov} language manual for a complete reference, but
 here are some \emph{conventions} used in {\ff} and some basis to the {\pov}
 language.
 
-\subsubsection{{\pov} Language Conventions for {\ff}}
+\subsection{{\pov} Language Conventions for {\ff}}
 \label{sec:pov-lang-conv}
 
 \paragraph{References:}
@@ -693,7 +692,7 @@ colors in {\pov} being given by values of red, green and blue. So, if one
 wishes to visualize the scene before computation he muse choose \texttt{a},
 \texttt{b} and \texttt{c} in $[0,1]$; if not, values are not bounded\ldots
 
-\subsubsection{{\pov} language basics.}
+\subsection{{\pov} language basics.}
 \label{sec:pov-language-basics}
 
 \paragraph{sphere:}
@@ -731,7 +730,7 @@ cylinder {
 is a cylinder built on the axis defined by $(0,0,0)$ and $(1,1,1)$
 whose radius is $0.2$. Its reference is \texttt{<1,0,1>}.
 
-\subsection{Boolean operations.}
+\section{Boolean operations.}
 \label{sec:boolops}
 
 The main interest of CSG is the ability of combining all primitives
@@ -806,7 +805,7 @@ extrudes a box from a sphere. The obtain object has the reference
 $(1,0,1)$. The \texttt{difference} can be operated on $n$ objects,
 then, the $n-1$ objects are extruded from the first one.
 
-\subsection{\Blue{Language Basics}}
+\section{\Blue{Language Basics}}
 \label{sec:blueb-instr}
 
 {\ff} tries to look like {\cpp} in a reasonable way! So, people
@@ -830,7 +829,7 @@ languages should not be afraid since it is a
    \end{itemize}
 }
 
-\subsubsection{Simple types.}
+\subsection{Simple types.}
 
 In the following we describe the two basis types of variables that can be
 declared in {\ff}: \texttt{double} and 
@@ -917,7 +916,7 @@ vector w = 2*(1,1,1)+(-2*2.5,1,2);
 \end{code}
 then \texttt{w} will contain $(-3,3,4)$.
 
-\subsubsection{Complex types.}
+\subsection{Complex types.}
 By complex types we do not mean ``composed'' types such as structures or 
 classes
 but types whose behavior needs some enlightenment.
@@ -1018,7 +1017,7 @@ evaluation of \texttt{g} at (1,1,1), and therefore the computation of the
 linear interpolation
 to calculate $f(1,1,1)$.
 
-\subsection{\Blue{Instructions for the Geometry}}
+\section{\Blue{Instructions for the Geometry}}
 
 \paragraph{scene:}
 VR data comes from a {\pov} file. The geometry informations contained in this
@@ -1104,10 +1103,10 @@ all of them having previously been declared.
    in files should be allowed, also.
 \end{remark}
 
-\subsection{\Blue{Problem definition.}}
+\section{\Blue{Problem definition.}}
 \label{sec:bluepde-instr}
 
-\subsubsection{The solver bloc.}
+\subsection{The solver bloc.}
 \label{sec:solver}
 
 \paragraph{solve:}
@@ -1518,7 +1517,7 @@ by~(\ref{eq:associated-var-form}). So, the {\ff} code is written
 immediately by
 \CodeFichierLignes{example5.txt}{23}{42}
 This really looks like~(\ref{eq:associated-var-form})!
-\subsubsection{PDE system syntax.}
+\subsection{PDE system syntax.}
 \label{sec:pde-system-syntax}
 
 The PDE structure  uses the syntax
@@ -1570,7 +1569,7 @@ stands for $u-\nabla\cdot\nabla u = f$.
 \end{code}
 stands for $-\partial_x\partial_yu - \partial_y\partial_xu + \partial_zu = f$.
 
-\subsubsection{Boundary Conditions}
+\subsection{Boundary Conditions}
 \label{sec:bound-cond-synt}
 To define boundary conditions, one has to use
 \begin{code}
@@ -1637,7 +1636,7 @@ derivative of \texttt{u} will be equal to \texttt{g} in a weak sense. Similarly
 a Robin condition on the surface meshed by \texttt{S}.
 
 
-\subsubsection{Bilinear forms.}
+\subsection{Bilinear forms.}
 \label{sec:bilinear-forms}
 
 Bilinear forms implemented in {\ff} are of the type
@@ -1686,7 +1685,7 @@ or $\int u\partial_{x_i}v$ while only $\int\partial_{x_i}uv$ is used in
 PDEs (see
 table~\ref{tab:built-in-operators}).
 
-\subsubsection{Linear forms.}
+\subsection{Linear forms.}
 \label{sec:linear-forms}
 In the same way, linear forms implemented in {\ff} are defined as
 \begin{bequation*}
@@ -1717,7 +1716,7 @@ referenced by \texttt{<1,0,0>}. By the way, solving
 for all $v$, makes $u$ the $L^2$ projection of $fg$ on the finite
 element space.
 
-\subsubsection{convection operator.}
+\subsection{convection operator.}
 The convection operator
 \begin{bequation}
    \partial_t\varphi+u_i\cdot\partial_{x_i}\varphi,
@@ -1754,9 +1753,9 @@ but to
 compute \texttt{h}, the values of \texttt{f} will be evaluated at the
 quadrature vertices.
 
-\subsection{\Blue{Other Instructions.}}
+\section{\Blue{Other Instructions.}}
 
-\subsubsection{Input and output.}
+\subsection{Input and output.}
 
 \paragraph{Built-in.}
 
@@ -1849,7 +1848,7 @@ produces the following output:
    ----
 \end{output}
 
-\subsubsection{Statements.}
+\subsection{Statements.}
 
 Syntax for statements in {\ff} follows the rules of {\cc} or {\cpp}.
 
@@ -1883,9 +1882,9 @@ It produces the following output
 \begin{output}
    0 1 2 -3 -2 -1 -4 -3 -2 -1
 \end{output}
-\section{\Red{Examples}}
+\chapter{\Red{Examples}}
 
-\subsection{\Blue{A Simple Example: the Poisson Problem in a Cube.}}
+\section{\Blue{A Simple Example: the Poisson Problem in a Cube.}}
 \label{sec:simple-example}
 
 Find

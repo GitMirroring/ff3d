@@ -23,7 +23,7 @@
 1) License issue and Warranty
    ==========================
 
-  Copyright (C) 2001, 2002, 2003 Stéphane Del Pino
+  Copyright (C) 2001, 2002, 2003, 2004 Stéphane Del Pino
 
   ff3d is free software; you can redistribute it and/or modify
   it under the terms of the GNU General Public License as published by
@@ -180,6 +180,9 @@ Comments are welcome.
   Developers:
 	- Stéphane Del Pino <Stephane.DelPino@math.jussieu.fr>
 	- Cécile Dobrzynski <dobrzyns@ann.jussieu.fr>
-	- Antoine Le Hyaric <ArceneL@yahoo.com>
-		Laboratoire Jacques-Louis Lions UPMC Paris (CNRS UMR 7598)
-		175, rue du Chevaleret 75013 Paris France
+
+  Contributor:
+	- Pascal Havé <Pascal.Have@math.jussieu.fr>
+
+  Debian Packager:
+	- Christophe Prud'homme <prudhomm@debian.org>
