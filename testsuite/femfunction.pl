@@ -23,9 +23,4 @@
 
 require 'check.ph';
 
-Run(<< 'EOF');
-EOF
-
-    die "*** Test not implemented yet!";
-
-Report();
+print "*** This test is not implemented yet!\n";

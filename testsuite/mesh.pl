@@ -23,13 +23,120 @@
 
 require 'check.ph';
 
-Run(<< 'EOF');
-vector n = (10,10,10);
-vertex a = (0,0,0);
-vertex b = (1,1,1);
-mesh M = structured(n,a,b);
+# The Povray scene. It uses intersections massively because that is
+# what actvates the most of FF3D features. The resulting cube is also
+# aligned with mesh elements because this is when many special cases
+# arise.
+
+WriteFile('test.pov',<< 'EOF');
+intersection{
+    plane{<1,0,0>,1.0}
+    plane{<-1,0,0>,1.0}
+    plane{<0,1,0>,1.0}
+    plane{<0,-1,0>,1.0}
+    plane{<0,0,1>,1.0}
+    plane{<0,0,-1>,1.0}
+    rotate <0.1,0.1,0.1>
+    pigment{color rgb <1,0,0>}
+}
 EOF
 
-    die "*** Test not implemented yet!";
 
-Report();
+# Depending on the number of elements in the regular mesh, there are
+# many special cases arising. The chosen step for each loop should
+# produce odd numbers, even numbers and multiples of 4 because this
+# has an impact on whether a face of the above cube is aligned with
+# the hexahedra from the regular mesh.
+
+$Nmin = 10;
+$Nmax = 16;
+$Ninc = 3;
+
+$nbcases = 0;
+$umax = -1000;
+$umin = +1000;
+for($x = $Nmin;$x <= $Nmax;$x+=$Ninc){
+    for($y = $Nmin;$y <= $Nmax;$y+=$Ninc){
+	for($z = $Nmin;$z <= $Nmax;$z+=$Ninc){
+
+	    print "mesh.pl: checking $x x $y x $z mesh ...\n";
+
+	    $prog = 
+		"vector n = ($x,$y,$z);\n"
+		."vertex a = (-2,-2,-2);\n"
+		."vertex b = (2,2,2);\n"
+		. << 'EOF';
+mesh M = structured(n,a,b);
+scene S = pov("test.pov");
+domain O = domain(S,outside(<1,0,0>));
+
+solve(u) in O by M{
+
+    pde(u)
+	-div(grad(u)) = 1;
+    u = 0 on <1,0,0>;
+    u = 0 on M;
+};
+
+// Prints the value of one particular point, at the center of the
+// domain. If the cube is correctly defined, this point should have a
+// precise value.
+
+cout << "u(0,0,0)=" << u(0,0,0) << "\n";
+
+// Also saves the mesh, just for debugging purposes.
+save(medit,"test",u,M);
+save(medit,"test",M);
+EOF
+
+            # Since there are many special cases, it is unlikely that
+            # they will all pass in the near future. Therefore,
+            # instead of crashing at the first problem, we count the
+            # number of failures.
+
+            # Writes the program into a file for ff3d to read.
+            open PROGRAM,"> test.ff";
+	    print PROGRAM $prog;
+	    close PROGRAM;
+
+	    # Runs ff3d and stores its output into $errlist
+	    $nbcases++;
+	    $output = `../ff3d test.ff`;
+	    if($?){
+		$errors++;
+		$errlist .= "*** Error with $x x $y x $z mesh\n";
+	    }
+
+	    # Also notes the value of u(0,0,0) because, even when the
+	    # program does not return with an error, it can still
+	    # produce wrong results. But there is no need to write U
+	    # down when the program has already crashed because we
+	    # already know there is a problem.
+
+	    else{
+		if($output !~ /^u\(0,0,0\)=([0-9\.eE+-]+)$/m){
+		    die "Did not produce a value for U";
+		}
+		else{
+		    $u = $1;
+		    $umax = $u if $u > $umax;
+		    $umin = $u if $u < $umin;
+		}
+	    }
+	}
+    }
+}
+
+print $errlist;
+print "*** $errors error(s) out of $nbcases cases\n";
+
+print "*** Min(U(0,0,0)) = ",$umin,", Max(U(0,0,0)) = ",$umax,"\n";
+if(abs($umax - $umin) > 0.01){
+    print"*** The value of U is suspicious\n";
+    $errors++;
+}
+
+# Produces an non-zero output error code because the testing procedure
+# (from Automake) needs it.
+
+die if $errors > 0;

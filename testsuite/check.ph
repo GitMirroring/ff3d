@@ -71,6 +71,21 @@ sub LineCheck{
 # relative acceptable variation. If $ref is zero, $prec is an absolute
 # acceptable variation.
 
+sub BoundCheck{
+    my($title,$value,$ref,$prec) = @_;
+
+    # Is it in the given bounds?
+    if(($ref == 0 && ($value < -$prec || $value > $prec))
+       || ($ref > 0
+	   && ($value < (1-$prec)*$ref || $value > (1+$prec)*$ref))
+       || ($ref < 0
+	   && ($value < (1+$prec)*$ref || $value > (1-$prec)*$ref))
+       ){
+	print "*** $title$value (it should be $ref +/- $prec)\n";
+	$errors += 1;
+    }
+}
+
 sub NumCheck{
 
     my($title,$ref,$prec) = @_;
@@ -90,16 +105,7 @@ sub NumCheck{
 	    $errors += 1;
 	}
 
-	# Is it in the given bounds?
-	if(($ref == 0 && ($value < -$prec || $value > $prec))
-	   || ($ref > 0
-	       && ($value < (1-$prec)*$ref || $value > (1+$prec)*$ref))
-	   || ($ref < 0
-	       && ($value < (1+$prec)*$ref || $value > (1-$prec)*$ref))
-	   ){
-	    print "*** $title$value (it should be $ref +/- $prec)\n";
-	    $errors += 1;
-	}
+	BoundCheck($title,$value,$ref,$prec);
     }
     else{
 	print "*** \"$title\" not found\n";
@@ -251,9 +257,15 @@ solve (u) in O by M{
     // Therefore, the correct solution for the above problem is one
     // on all points inside the object, and a value between 0 and 1
     // at all other points.
+EOF
 
-    u = 1 on <1,0,0>;
-    u = 1 on <0,1,0>;
+    # Only set boundary conditions on existing boundaries (see
+    # WriteDomainPovrayScene() for list of all possible objects).
+
+    $script .= "u = 1 on <1,0,0>;\n" if $domainop =~ /<1,0,0>/;
+    $script .= "u = 1 on <0,1,0>;\n" if $domainop =~ /<0,1,0>/;
+    $script .= "u = 1 on <0,0,1>;\n" if $domainop =~ /<0,0,1>/;
+    $script .= << 'EOF';
     u = 0 on M;
 }
 EOF
@@ -291,6 +303,53 @@ EOF
     foreach my $line (@sig){
 	LineCheck('^'.$line.'$');
     }
+}
+
+# Reads data from a file in edit format and gives back a array of
+# floating point values
+sub ReadMEdit{
+    my ($filename) = @_;
+    die "$filename does not exist" unless -f $filename;
+    open DATA,"<$filename";
+    my $firstline = <DATA>;
+    die "$filename is not in the required MEdit format"
+	unless $firstline =~ /^3\s+1\s+(\d+)\s+2$/;
+    my $nbval = $1;
+
+    my @vals = ();
+    while(<DATA>){
+	die "Error in $filename data" unless /^\s*([0-9.+-eE]+)\s*$/;
+	push @vals,$1;
+    }
+    close DATA;
+
+    die "$filename does not contain the right amount of data"
+	unless @vals == $nbval;
+
+    return @vals;
+}
+
+# Computes the L2 norm of the difference between two vectors. The two
+# vectors are passed as references.
+
+sub L2Diff{
+    my($ref1,$ref2) = @_;
+    die "The two vectors should have the same size" unless @$ref1 == @$ref2;
+    my $diff = 0;
+    for(my $i = 0;$i < @$ref1;$i++){
+	$diff += ($$ref2[$i] - $$ref1[$i])**2;
+    }
+    return sqrt($diff);
+}
+
+# Checks that two result files in MEdit format contain the same value.
+
+sub VectorCheck{
+
+    my ($file1,$file2,$prec) = @_;
+    my @vec1 = ReadMEdit($file1);
+    my @vec2 = ReadMEdit($file2);
+    BoundCheck($file1 ." / ".$file2." = ",L2Diff(\@vec1,\@vec2),0,$prec);
 }
 
 1;

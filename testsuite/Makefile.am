@@ -63,6 +63,8 @@ TESTS=\
 	meshed-domain-and.pl \
 	meshed-domain-or.pl \
 	mesh.pl \
-	femfunction.pl
+	femfunction.pl \
+	laplacian-spike.pl \
+	laplacian-lens.pl
 
 CLEANFILES=test.ff *.pov

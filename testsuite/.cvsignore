@@ -3,5 +3,7 @@ Makefile.in
 ff3d.log
 ini.mesh
 intersection.mesh
+test.bb
 test.ff
 test.pov
+test.mesh
