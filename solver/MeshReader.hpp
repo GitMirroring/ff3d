@@ -38,6 +38,8 @@
 
 #include <set>
 
+#include <cstdio>
+
 /**
  * @file   MeshReader.hpp
  * @author Stéphane Del Pino
@@ -53,7 +55,7 @@ class MeshReader
 private:
   struct VertexError {};
 
-  std::stringstream __is;	/**< The input stream (without comments) */
+  FILE * __ifh;                 /**< File handle of open file */
   std::string __fileName;	/**< The file name if appropriate */
 
   /**
@@ -122,18 +124,17 @@ private:
   typedef std::pair<std::string, int> Keyword;
 
   /** 
+   * Skips next comments if exists
+   * 
+   */
+  void __skipComments();
+
+  /** 
    * Reads the next keyword and returns its token
    * 
    * @return KeywordToken
    */
   MeshReader::Keyword __nextKeyword();
-
-  /** 
-   * Removes all comments from input.
-   * 
-   * @param is 
-   */
-  inline void __removeComments(std::istream& is);
 
   /** 
    * Checks if a number is a valid vertex number
@@ -242,7 +243,7 @@ public:
    * @param is the input stream
    * @param s  the string containing the filename
    */
-  MeshReader(std::istream& is,
+  MeshReader(FILE * ifh,
 	     std::string s = "");
 
   /** 

@@ -27,16 +27,39 @@
 
 #include <set>
 
+
+void MeshReader::__skipComments() {
+  char checkComment[2];
+  while (fscanf(__ifh,"%1s",checkComment) > 0) {
+    if (checkComment[0] == '#') {
+      char * line = NULL;
+      size_t len = 0;
+      int retval = getline(&line,&len,__ifh);
+      assert(retval != EOF);
+      free(line);
+    } else {
+      ungetc(checkComment[0],__ifh);
+      return;
+    }
+  }
+}
+
 MeshReader::Keyword MeshReader::__nextKeyword()
 {
   MeshReader::Keyword kw;
 
-  std::string aKeyword;
-  if (!(__is >> aKeyword)) {
-    if (__is.eof()) {
-      kw.second = EndOfFile;
-      return kw;
-    }
+  __skipComments();
+  char * pKeyword = NULL;
+  int retval = fscanf(__ifh,"%as",&pKeyword);
+  const std::string aKeyword = pKeyword;
+  free(pKeyword);
+
+  if (retval < 0)  {
+    kw.second = EndOfFile;
+    return kw;
+  } else if (retval == 0) {
+    kw.second = Unknown;
+    return kw;
   }
 
   KeywordList::iterator i = __keywordList.find(aKeyword.c_str());
@@ -51,23 +74,6 @@ MeshReader::Keyword MeshReader::__nextKeyword()
   kw.first = aKeyword;
   kw.second = Unknown;
   return kw;
-}
-
-
-void MeshReader::__removeComments(std::istream& is)
-{
-  char c=' ';
-  // remove comments!
-  while(is.get(c)) {
-    if (c=='#') {
-      while (c!='\n') {
-	if (! is.get(c)) {
-	  break;
-	}
-      }
-    }
-    __is << c;
-  }
 }
 
 void MeshReader::__checkVertex(const size_t& n)
@@ -88,7 +94,8 @@ size_t MeshReader::__getVertexNumber()
 size_t MeshReader::__getInteger()
 {
   size_t i;
-  if(!(__is >> i)) {
+  int retval = fscanf(__ifh,"%d",&i);
+  if (retval <= 0) {
     fferr(0) << "\nExpected integer not found\n";
     std::exit(1);
     return 0;
@@ -99,7 +106,8 @@ size_t MeshReader::__getInteger()
 real_t MeshReader::__getReal()
 {
   real_t r;
-  if(!(__is >> r)) {
+  int retval = fscanf(__ifh,"%le",&r);
+  if (retval <= 0) {
     fferr(0) << "\nExpected integer not found\n";
     std::exit(1);
     return 0;
@@ -149,6 +157,7 @@ void MeshReader::__readElements()
       break;
     }
     case Hexahedra: {
+      __skipComments();
       size_t numberOfHexahedra = __getInteger();
 
       __hexahedra = new Vector<Hexahedron>(numberOfHexahedra);
@@ -159,6 +168,7 @@ void MeshReader::__readElements()
       break;
     }
     case Tetrahedra: {
+      __skipComments();
       size_t numberOfTetrahedra = __getInteger();
 
       __tetrahedra = new Vector<Tetrahedron>(numberOfTetrahedra);
@@ -169,6 +179,7 @@ void MeshReader::__readElements()
       break;
     }
     case Triangles: {
+      __skipComments();
       size_t numberOfTriangles = __getInteger();
 
       __triangles = new Vector<Triangle>(numberOfTriangles);
@@ -179,6 +190,7 @@ void MeshReader::__readElements()
       break;
     }
     case Quadrilaterals: {
+      __skipComments();
       size_t numberOfQuadrilaterals = __getInteger();
 
       __quadrilaterals = new Vector<Quadrangle>(numberOfQuadrilaterals);
@@ -190,6 +202,7 @@ void MeshReader::__readElements()
       break;
     }
     case Corners: {
+      __skipComments();
       size_t numberOfCorners = __getInteger();
       for (size_t j=0; j<numberOfCorners; ++j) {
 	__getInteger();
@@ -200,6 +213,7 @@ void MeshReader::__readElements()
       break;
     }
     case Edges: {
+      __skipComments();
       size_t numberOfEdges = __getInteger();
       for (size_t j=0; j<numberOfEdges; ++j) {
 	__getInteger();
@@ -212,6 +226,7 @@ void MeshReader::__readElements()
       break;
     }
     case Ridges: {
+      __skipComments();
       size_t numberOfRidges = __getInteger();
       for (size_t j=0; j<numberOfRidges; ++j) {
 	__getInteger();
@@ -354,9 +369,10 @@ void MeshReader::__readTriangles()
   this->__writeReferences(references, "Triangles");
 }
 
-MeshReader::MeshReader(std::istream& is,
+MeshReader::MeshReader(FILE * ifh,
 		       std::string s)
   : MeshGenerator(),
+    __ifh(ifh),
     __fileName(s)
 {
 
@@ -378,8 +394,6 @@ MeshReader::MeshReader(std::istream& is,
 
   ffout(3) << "\n";
   ffout(3) << "Reading file " << s << '\n';
-  this->__removeComments(is);
-  ffout(3) << "- commentaries removed\n";
   MeshReader::Keyword kw;
 
   kw = this->__nextKeyword();
@@ -387,6 +401,7 @@ MeshReader::MeshReader(std::istream& is,
     fferr(0) << "\nExpecting MeshVersionFormatted\n";
     std::exit(1);
   }
+  __skipComments();
   integer = __getInteger();
 
   ffout(3) << "- MeshVersionFormatted: " << integer << '\n';
@@ -396,6 +411,7 @@ MeshReader::MeshReader(std::istream& is,
     fferr(0) << "Expecting Dimension!\n";
     std::exit(1);
   }
+  __skipComments();
   integer = __getInteger();  
 
   ffout(3) << "- Dimension: " << integer << '\n';
@@ -410,6 +426,7 @@ MeshReader::MeshReader(std::istream& is,
     fferr(0) << "Expecting Vertices list!\n";
     std::exit(1);
   }
+  __skipComments();
   integer = __getInteger();  
 
   ffout(3) << "- Number of vertices: " << integer << '\n';
