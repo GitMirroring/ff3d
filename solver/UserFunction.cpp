@@ -23,6 +23,7 @@
 
 #include <Structured3DMesh.hpp>
 #include <MeshOfTetrahedra.hpp>
+#include <MeshOfHexahedra.hpp>
 
 #include <UserFunction.hpp>
 
@@ -284,7 +285,7 @@ FEM0UserFunction::~FEM0UserFunction()
 //! Constructs a DGMUserFunction using a pointer on a Structured3DMesh and a UserFunction
 DGMUserFunction::DGMUserFunction(ReferenceCounting<Mesh> pmesh,
 				 const Vector<real_t>& F)
-  : __mesh(pmesh),ElementVertexNumber(4),
+  : __mesh(pmesh),ElementVertexNumber((*__mesh).type()==Mesh::tetrahedraMesh?4:8),
     __values(ElementVertexNumber * (*__mesh).numberOfCells())
 {
  
@@ -299,7 +300,7 @@ DGMUserFunction::DGMUserFunction(ReferenceCounting<Mesh> pmesh,
   \warning Will have to change this for the vectorial case.
 */
 DGMUserFunction::DGMUserFunction(ReferenceCounting<Mesh> pmesh, const UserFunction& F)
-  : __mesh(pmesh),ElementVertexNumber(4),
+  : __mesh(pmesh),ElementVertexNumber((*__mesh).type()==Mesh::tetrahedraMesh?4:8),
     __values(ElementVertexNumber * (*__mesh).numberOfCells())
 {
  
@@ -318,6 +319,23 @@ const MeshOfTetrahedra& Tetras = static_cast<const MeshOfTetrahedra&>(*__mesh);
 
  break;
   }
+
+ case Mesh::hexahedraMesh:{
+const MeshOfHexahedra& Hexas = static_cast<const MeshOfHexahedra&>(*__mesh);
+ for (size_t k=0; k<Hexas.numberOfCells(); k++){
+   for (size_t i=0; i<ElementVertexNumber; i++){
+     const TinyVector<3>& X =Hexas.cell(k)(i);
+
+ __values[k*ElementVertexNumber + i] = F(X);
+
+}
+
+ }
+
+ break;
+  }
+
+        
  default: {
     std::cerr << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
     std::exit(1);
@@ -328,15 +346,6 @@ const MeshOfTetrahedra& Tetras = static_cast<const MeshOfTetrahedra&>(*__mesh);
 
 
 
-//  for (size_t k=0; k<__mesh->numberOfCells(); k++){
-//    for (size_t i=0; i<ElementVertexNumber; i++){
-//      const TinyVector<3>& X =__mesh->cell(k)(i);
-
-//  __values[k*ElementVertexNumber + i] = F(X);
-
-// }
-
-//  }
  
 
 
@@ -344,8 +353,8 @@ const MeshOfTetrahedra& Tetras = static_cast<const MeshOfTetrahedra&>(*__mesh);
 
 //! Constructs a DGMUserFunction using a pointer on a Structured3DMesh and a real_t
 DGMUserFunction::DGMUserFunction(ReferenceCounting<Mesh> pmesh, const real_t d)
-  : __mesh(pmesh),ElementVertexNumber(4),
-    __values(ElementVertexNumber*(*__mesh).numberOfVertices())
+  : __mesh(pmesh),ElementVertexNumber((*__mesh).type()==Mesh::tetrahedraMesh?4:8),
+    __values(ElementVertexNumber*(*__mesh).numberOfCells())
 {
   __values = d;
 }
