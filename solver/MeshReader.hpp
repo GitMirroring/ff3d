@@ -100,7 +100,10 @@ private:
     Tetrahedra,
     Hexahedra,
     Normals,
-    Tangents
+    Tangents,
+    Corners,
+    Edges,
+    Ridges
   };
 
   /**

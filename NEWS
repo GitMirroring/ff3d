@@ -1,4 +1,8 @@
-New in 1.0.0pre2:
+New in 1.0.0-pre3:
+* Improved mesh reader (no more crash with Ridges, Edges and Corners)
+* convection operator is now implemented for Tetrahedral meshes.
+
+New in 1.0.0-pre2:
 * ff3d is distcheck clean now (prudhomm@debian.org)
 * closed Bugs (see http://savannah.nongnu.org/bugs/?group=ff3d)
   #6932: "Not enough precise evaluation of domain intersection"

@@ -170,6 +170,38 @@ void MeshReader::__readElements()
 
       break;
     }
+    case Corners: {
+      size_t numberOfCorners = __getInteger();
+      for (size_t j=0; j<numberOfCorners; ++j) {
+	__getInteger();
+      }
+
+      fferr(3) << "warning: while reading \"" << __fileName
+	       << "\": skipping Corners\n";
+      break;
+    }
+    case Edges: {
+      size_t numberOfEdges = __getInteger();
+      for (size_t j=0; j<numberOfEdges; ++j) {
+	__getInteger();
+	__getInteger();
+	__getInteger();
+      }
+
+      fferr(3) << "warning: while reading \"" << __fileName
+	       << "\": skipping Edges\n";
+      break;
+    }
+    case Ridges: {
+      size_t numberOfRidges = __getInteger();
+      for (size_t j=0; j<numberOfRidges; ++j) {
+	__getInteger();
+      }
+
+      fferr(3) << "warning: while reading \"" << __fileName
+	       << "\": skipping Ridges\n";
+      break;
+    }
     default: {
       fferr(0) << "While reading " << kw.first << "\n";
       std::cerr << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
@@ -298,6 +330,9 @@ MeshReader::MeshReader(std::istream& is,
   __keywordList["Hexahedra"]=Hexahedra;
   __keywordList["Normals"]=Normals;
   __keywordList["Tangents"]=Tangents;
+  __keywordList["Corners"]=Corners;
+  __keywordList["Edges"]=Edges;
+  __keywordList["Ridges"]=Ridges;
   __keywordList["End"]=EndOfFile;
 
   size_t integer;
