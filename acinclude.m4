@@ -219,23 +219,26 @@ if test x"$QTINCLUDE_DIR" = x ; then
 	QTINCLUDE_DIR="/usr/include/qt3"
     fi
 fi
+
 if test x"$QTINCLUDE_DIR" = x ; then
     FOUND_QT=false
     AC_MSG_WARN([*** Could not find Qt headers.])
 fi
 AC_MSG_RESULT([$QTINCLUDE_DIR])
 
+# If some Qt library were found:
+if test x"$QTINCLUDE_DIR" != x ; then
 
-# Change backslashes in QTDIR to forward slashes to prevent escaping
-# problems later on in the build process, mainly for Cygwin build
-# environment using MSVC as the compiler
-# TODO: Use sed instead of perl
-QTINCLUDE_DIR=`echo $QTINCLUDE_DIR | perl -p -e 's/\\\\/\\//g'`
+  # Change backslashes in QTDIR to forward slashes to prevent escaping
+  # problems later on in the build process, mainly for Cygwin build
+  # environment using MSVC as the compiler
+  # TODO: Use sed instead of perl
+  QTINCLUDE_DIR=`echo $QTINCLUDE_DIR | perl -p -e 's/\\\\/\\//g'`
 
-# Figure out which version of Qt we are using
-AC_MSG_CHECKING([Qt version])
-QT_VER=`grep 'define.*QT_VERSION_STR\W' $QTINCLUDE_DIR/qglobal.h | perl -p -e 's/\D//g'`
-case "${QT_VER}" in
+  # Figure out which version of Qt we are using
+  AC_MSG_CHECKING([Qt version])
+  QT_VER=`grep 'define.*QT_VERSION_STR\W' $QTINCLUDE_DIR/qglobal.h | perl -p -e 's/\D//g'`
+  case "${QT_VER}" in
     2*)
         QT_MAJOR="2"
     ;;
@@ -246,38 +249,38 @@ case "${QT_VER}" in
 	FOUND_QT=false
         AC_MSG_WARN([*** Don't know how to handle this Qt major version])
     ;;
-esac
-AC_MSG_RESULT([$QT_VER ($QT_MAJOR)])
+  esac
+  AC_MSG_RESULT([$QT_VER ($QT_MAJOR)])
 
-# Check that moc is in path
-AC_CHECK_PROG(MOC, moc, moc)
-if test x$MOC = x ; then
+  # Check that moc is in path
+  AC_CHECK_PROG(MOC, moc, moc)
+  if test x$MOC = x ; then
         FOUND_QT=false
         AC_MSG_WARN([*** moc must be in path])
-fi
+  fi
 
-# uic is the Qt user interface compiler
-AC_CHECK_PROG(UIC, uic, uic)
-if test x$UIC = x ; then
-        FOUND_QT=false
-        AC_MSG_WARN([*** uic must be in path])
-fi
+  # uic is the Qt user interface compiler
+  AC_CHECK_PROG(UIC, uic, uic)
+  if test x$UIC = x ; then
+          FOUND_QT=false
+          AC_MSG_WARN([*** uic must be in path])
+  fi
 
-# qembed is the Qt data embedding utility.
-# It is located in $QTDIR/tools/qembed, and must be compiled and installed
-# manually, we'll let it slide if it isn't present
-AC_CHECK_PROG(QEMBED, qembed, qembed)
+  # qembed is the Qt data embedding utility.
+  # It is located in $QTDIR/tools/qembed, and must be compiled and installed
+  # manually, we'll let it slide if it isn't present
+  AC_CHECK_PROG(QEMBED, qembed, qembed)
 
 
-# Calculate Qt include path
-QT_CXXFLAGS="-I$QTINCLUDE_DIR"
+  # Calculate Qt include path
+  QT_CXXFLAGS="-I$QTINCLUDE_DIR"
 
-QT_IS_EMBEDDED="no"
+  QT_IS_EMBEDDED="no"
 
-QT_SEARCH="/usr/lib/qt31 /usr/local/qt31 /usr/lib/qt3 /usr/local/qt3 /usr/lib/qt2 /usr/local/qt2 /usr/lib/qt /usr/local/qt /usr"
+  QT_SEARCH="/usr/lib/qt31 /usr/local/qt31 /usr/lib/qt3 /usr/local/qt3 /usr/lib/qt2 /usr/local/qt2 /usr/lib/qt /usr/local/qt /usr"
 
-# On unix, figure out if we're doing a static or dynamic link
-case "${host}" in
+  # On unix, figure out if we're doing a static or dynamic link
+  case "${host}" in
     *-cygwin)
         for i in $QT_SEARCH; do
 	    if test x$QT_LIB = x; then
@@ -342,17 +345,17 @@ case "${host}" in
 	  FOUND_QT=false
         fi
         ;;
-esac
-AC_MSG_CHECKING([if Qt is static])
-AC_MSG_RESULT([$QT_IS_STATIC])
-AC_MSG_CHECKING([if Qt is multithreaded])
-AC_MSG_RESULT([$QT_IS_MT])
-AC_MSG_CHECKING([if Qt is embedded])
-AC_MSG_RESULT([$QT_IS_EMBEDDED])
+  esac
+  AC_MSG_CHECKING([if Qt is static])
+  AC_MSG_RESULT([$QT_IS_STATIC])
+  AC_MSG_CHECKING([if Qt is multithreaded])
+  AC_MSG_RESULT([$QT_IS_MT])
+  AC_MSG_CHECKING([if Qt is embedded])
+  AC_MSG_RESULT([$QT_IS_EMBEDDED])
 
-QT_GUILINK=""
-QASSISTANTCLIENT_LDADD="-lqassistantclient"
-case "${host}" in
+  QT_GUILINK=""
+  QASSISTANTCLIENT_LDADD="-lqassistantclient"
+  case "${host}" in
     *irix*)
         QT_LIBS="$QT_LIB"
         if test $QT_IS_STATIC = yes ; then
@@ -411,36 +414,30 @@ case "${host}" in
         QASSISTANTCLIENT_LDADD="qassistantclient.lib"
         ;;
 
-esac
+  esac
 
 
-if test x"$QT_IS_EMBEDDED" = "xyes" ; then
+  if test x"$QT_IS_EMBEDDED" = "xyes" ; then
         QT_CXXFLAGS="-DQWS $QT_CXXFLAGS"
-fi
+  fi
 
-if test x"$QT_IS_MT" = "xyes" ; then
+  if test x"$QT_IS_MT" = "xyes" ; then
         QT_CXXFLAGS="$QT_CXXFLAGS -D_REENTRANT -DQT_THREAD_SUPPORT"
+  fi
+
+  QT_LDADD="-L$QTLIB_DIR $QT_LIBS"
+
+  AC_MSG_CHECKING([QT_CXXFLAGS])
+  AC_MSG_RESULT([$QT_CXXFLAGS])
+  AC_MSG_CHECKING([QT_LDADD])
+  AC_MSG_RESULT([$QT_LDADD])
+
+  AC_SUBST(QT_CXXFLAGS)
+  AC_SUBST(QT_LDADD)
+  AC_SUBST(QT_GUILINK)
+  AC_SUBST(QASSISTANTCLIENT_LDADD)
+
 fi
-
-QT_LDADD="-L$QTLIB_DIR $QT_LIBS"
-
-if test x$QT_IS_STATIC = xyes ; then
-    OLDLIBS="$LIBS"
-    LIBS="$QT_LDADD"
-    AC_CHECK_LIB(Xft, XftFontOpen, QT_LDADD="$QT_LDADD -lXft")
-    LIBS="$LIBS"
-fi
-
-AC_MSG_CHECKING([QT_CXXFLAGS])
-AC_MSG_RESULT([$QT_CXXFLAGS])
-AC_MSG_CHECKING([QT_LDADD])
-AC_MSG_RESULT([$QT_LDADD])
-
-AC_SUBST(QT_CXXFLAGS)
-AC_SUBST(QT_LDADD)
-AC_SUBST(QT_GUILINK)
-AC_SUBST(QASSISTANTCLIENT_LDADD)
-
 ])
 
 
