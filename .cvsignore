@@ -7,6 +7,7 @@ Makefile.in
 aclocal.m4
 autom4te.cache
 checkopt.c
+checkopt.def
 checkopt.h
 config
 config.cache
@@ -17,11 +18,17 @@ config.status
 configure
 doxygen.warnings
 ff3d
+ff3d-1.0-pre2
+ff3d-1.0-pre2.tar.gz
+ff3d-opts.menu
+ff3d.info
 ff3d.log
 ff3d.lsm
 gmon.out
+include
 kernel
 libtool
+src
 stamp-h
 stamp-h1
 tmp*

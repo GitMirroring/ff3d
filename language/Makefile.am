@@ -1,6 +1,20 @@
 # -*- Mode: makefile  -*-
 # $Id$
 
+noinst_HEADERS	= BooleanExpression.hpp BoundaryConditionExpression.hpp BoundaryConditionListExpression.hpp BoundaryExpression.hpp \
+DomainExpression.hpp EmbededFunctions.hpp Expression.hpp FFLexer.hpp \
+FieldExpression.hpp FileDescriptor.hpp FunctionExpression.hpp Information.hpp \
+InsideExpression.hpp InsideListExpression.hpp Instruction.hpp IntegratedExpression.hpp \
+IntegratedOperatorExpression.hpp Lexer.hpp LinearExpression.hpp MeshExpression.hpp \
+MultiLinearExpression.hpp MultiLinearFormExpression.hpp OptionExpression.hpp OstreamExpression.hpp \
+OstreamExpressionList.hpp PDEEquationExpression.hpp PDEOperatorExpression.hpp PDEOperatorSumExpression.hpp \
+PDEProblemExpression.hpp PDESystemExpression.hpp POVLexer.hpp ProblemExpression.hpp \
+RealExpression.hpp SceneExpression.hpp SolutionExpression.hpp SolverExpression.hpp \
+SolverOptionsExpression.hpp StringExpression.hpp SubOptionExpression.hpp SubOptionListExpression.hpp \
+TestFunctionExpression.hpp UnknownExpression.hpp UnknownListExpression.hpp Variable.hpp \
+VariableList.hpp VariationalDirichletListExpression.hpp VariationalFormulaExpression.hpp VariationalOperatorExpression.hpp \
+VariationalProblemExpression.hpp Vector3Expression.hpp parse.ff.hpp parse.pov.hpp 
+
 noinst_LIBRARIES = libpovlanguage.a libfflanguage.a
 
 libpovlanguage_a_SOURCES=POVLexer.cpp parse.pov.cc

@@ -1,6 +1,8 @@
 # -*- Mode: makefile  -*-
 # $Id$
 
+noinst_HEADERS	= VTKDriver.hpp 
+
 noinst_LIBRARIES = libffgraphics.a
 
 if LIBVTK
