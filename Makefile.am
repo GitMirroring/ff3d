@@ -1,26 +1,13 @@
 bin_PROGRAMS=ff3d
 
-if LIBOPTS
-LIBOPTSOURCES=xmalloc.c system.h aclocal.m4 checkopt.c
-LIBOPTSLDADD=-lopts
-
-BUILT_SOURCES=checkopt.c checkopt.h
-CLEANFILES=checkopt.c checkopt.h ff3d-opts.menu ff3d.info ff3d.1 ff3d-opts.texi
-
-
-checkopt.o: checkopt.c
-checkopt.c checkopt.h: checkopt.def
-	autogen -DLEVEL=section -L/usr/share/autogen checkopt.def
-endif # LIBOPTS
-
 if BUILT_GUI
 AM_CXXFLAGS=@QT_CXXFLAGS@
-LIBGUILDADD=@VTK_LDADD@ @QT_LDADD@ graphics/libffgraphics.a
+LIBGUI_LDADD=@VTK_LDADD@ @QT_LDADD@ graphics/libffgraphics.a
 endif # BUILT_GUI
 
 TRAPFPESOURCES= trapFPE.c
 
-ff3d_SOURCES=$(TRAPFPESOURCES) main.cpp FFThread.cpp $(LIBOPTSOURCES)
+ff3d_SOURCES=$(TRAPFPESOURCES) main.cpp FFThread.cpp
 
 #libraries are inter-dependent should try to separate them.
 ff3d_LDADD =  \
@@ -31,7 +18,7 @@ ff3d_LDADD =  \
 	geometry/libffgeometry.a \
 	algebra/libffalgebra.a \
 	utils/libffutils.a \
-	$(LIBOPTSLDADD) $(LIBGUILDADD) \
+	$(LIBGUI_LDADD) \
 	@PTHREAD_CFLAGS@ @PTHREAD_LIBS@
 
 EXTRA_DIST=Makefile.dist ff3d.lsm.in ff3d.spec.in checkopt.def # ff3d.1  manpage.tpl
@@ -40,19 +27,10 @@ EXTRA_DIST=Makefile.dist ff3d.lsm.in ff3d.spec.in checkopt.def # ff3d.1  manpage
 #  following and add `chk' to the EXTRA_DIST list
 #TESTS=chk
 
-if LIBOPTS
-ff3d.1: checkopt.def
-	-autogen -T agman1.tpl --base-name=ff3d  checkopt.def
-
-ff3d.info: checkopt.def
-	-autogen -T aginfo.tpl --base-name=ff3d-opts  checkopt.def
-	-makeinfo --no-split --force  $(srcdir)/ff3d.texinfo
-endif # LIBOPTS
-
-info_TEXINFOS = ff3d.texinfo
+# info_TEXINFOS = ff3d.texinfo
 
 #  install the man page
-man_MANS=ff3d.1
+# man_MANS=ff3d.1
 
 
 SUBDIRS  = \

@@ -25,8 +25,6 @@ AC_PROG_INSTALL
 AC_PROG_LN_S
 AC_PROG_MAKE_SET
 
-# Checks for autogen options mecanism.
-AC_CHECK_LIBOPTS
 # Checks for Graphic interface tools
 AC_CHECK_GUI
 # Checks for Pthread presence
@@ -69,6 +67,5 @@ AC_CONFIG_FILES([Makefile
                  utils/Makefile
 		 examples/Makefile
 		 doc/Makefile
-		 doc/doc-tests/Makefile
- 		 checkopt.def])
+		 doc/doc-tests/Makefile])
 AC_OUTPUT
