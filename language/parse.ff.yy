@@ -1471,6 +1471,10 @@ boundaryCondition: /* Dirichlet like boundary conditions */
  = new FunctionExpressionUnaryOperator<ExpressionUnaryMinus<FunctionExpression> >($6);
   $$ = new BoundaryConditionExpressionFourrier($3,MinusFDexp,$10,$12);
 }
+| VARUNKNOWNID ON boundaryexp '=' VARUNKNOWNID ON boundaryexp
+{
+  $$=new BoundaryConditionExpressionPeriodic($1, $3, $5, $7);
+}
 ;
 
 boundaryexp:

@@ -17,19 +17,21 @@
 
 //  $Id$
 
-#ifndef _BOUNDARYCONDITION_EXPRESSION_HPP_
-#define _BOUNDARYCONDITION_EXPRESSION_HPP_
+#ifndef BOUNDARYCONDITION_EXPRESSION_HPP
+#define BOUNDARYCONDITION_EXPRESSION_HPP
 
 #include <Expression.hpp>
 #include <Variable.hpp>
 
 #include <BoundaryExpression.hpp>
-/*!
-  \class BoundaryConditionExpression
 
-  This class defines the base class of BoundaryCondition expressions
-
-  \author Stephane Del Pino
+/**
+ * @file   BoundaryConditionExpression.hpp
+ * @author Stephane Del Pino
+ * @date   Wed Jan  5 20:09:56 2005
+ * 
+ * @brief  This class defines the base class of BoundaryCondition expressions
+ * 
  */
 class BoundaryCondition;
 class BoundaryConditionExpression
@@ -46,7 +48,8 @@ public:
   enum BoundaryConditionType {
     dirichlet,
     neumann,
-    fourrier // known as robin too.
+    fourrier, // also known as Robin
+    periodic
   };
 
   ReferenceCounting<FunctionVariable> unknown() const
@@ -74,13 +77,16 @@ public:
   virtual ~BoundaryConditionExpression();
 };
 
-/*!
-  \class BoundaryConditionExpressionDirichlet
-
-  This class defines the class of dirichlet BoundaryCondition expressions.
-
-  \author Stephane Del Pino
+/**
+ * @class BoundaryConditionExpressionDirichlet
+ * @author Stephane Del Pino
+ * @date   Wed Jan  5 20:09:24 2005
+ * 
+ * @brief This class defines the class of dirichlet BoundaryCondition
+ * expressions
+ * 
  */
+
 class BoundaryConditionExpressionDirichlet
   : public BoundaryConditionExpression
 {
@@ -101,13 +107,17 @@ public:
   ~BoundaryConditionExpressionDirichlet();
 };
 
-/*!
-  \class BoundaryConditionExpressionNeumann
 
-  This class defines the class of neumann BoundaryCondition expressions.
-
-  \author Stephane Del Pino
+/**
+ * @class BoundaryConditionExpressionNeumann
+ * @author Stephane Del Pino
+ * @date   Wed Jan  5 20:08:47 2005
+ * 
+ * @brief This class defines the class of neumann BoundaryCondition
+ * expressions.
+ * 
  */
+
 class BoundaryConditionExpressionNeumann
   : public BoundaryConditionExpression
 {
@@ -128,14 +138,16 @@ public:
   ~BoundaryConditionExpressionNeumann();
 };
 
-
-/*!
-  \class BoundaryConditionExpressionFourrier
-
-  This class defines the class of fourrier BoundaryCondition expressions.
-
-  \author Stephane Del Pino
+/**
+ * @class BoundaryConditionExpressionFourrier
+ * @author Stephane Del Pino
+ * @date   Wed Jan  5 20:08:06 2005
+ * 
+ * @brief This class defines the class of fourrier BoundaryCondition
+ * expressions
+ * 
  */
+
 class BoundaryCondition;
 class BoundaryConditionExpressionFourrier
   : public BoundaryConditionExpression
@@ -159,5 +171,34 @@ public:
   ~BoundaryConditionExpressionFourrier();
 };
 
-#endif // _BOUNDARYCONDITION_EXPRESSION_HPP_
 
+/**
+ * @class  BoundaryConditionExpressionPeriodic
+ * @author Stephane Del Pino
+ * @date   Wed Jan  5 20:03:52 2005
+ * 
+ * @brief  periodic boundary conditions
+ * 
+ */
+class BoundaryConditionExpressionPeriodic
+  : public BoundaryConditionExpression
+{
+private:
+  std::ostream& put(std::ostream& os) const;
+
+  ReferenceCounting<FunctionVariable> __secondUnknown;
+  ReferenceCounting<BoundaryExpression> __secondBoundary;
+public:
+  void execute();
+
+  BoundaryConditionExpressionPeriodic(ReferenceCounting<FunctionVariable>   firstUnknown,
+				      ReferenceCounting<BoundaryExpression> firstBoundary,
+				      ReferenceCounting<FunctionVariable>   secondUnknown,
+				      ReferenceCounting<BoundaryExpression> secondBoundary);
+
+  BoundaryConditionExpressionPeriodic(const BoundaryConditionExpressionPeriodic& f);
+
+  ~BoundaryConditionExpressionPeriodic();
+};
+
+#endif // BOUNDARYCONDITION_EXPRESSION_HPP

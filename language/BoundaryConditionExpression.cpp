@@ -29,6 +29,9 @@
 #include <UnknownListExpression.hpp>
 #include <Information.hpp>
 
+#include <Stringify.hpp>
+#include <ErrorHandler.hpp>
+
 ReferenceCounting<BoundaryCondition>
 BoundaryConditionExpression::boundaryCondition()
 {
@@ -219,6 +222,71 @@ BoundaryConditionExpressionFourrier(const BoundaryConditionExpressionFourrier& f
 }
 
 BoundaryConditionExpressionFourrier::~BoundaryConditionExpressionFourrier()
+{
+  ;
+}
+
+
+
+std::ostream& BoundaryConditionExpressionPeriodic::put(std::ostream& os) const
+{
+  return os;
+}
+
+void BoundaryConditionExpressionPeriodic::execute()
+{
+  (*__boundary).execute();
+  (*__secondBoundary).execute();
+
+  ReferenceCounting<UnknownListExpression> L
+    = Information::instance().getUnknownList();
+
+  size_t n1 = (*L).number(__unknown);
+  size_t n2 = (*L).number(__secondUnknown);
+
+  if (n1 != n2) {
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "cannot defined periodic boundary conditions with "
+		       +(*__unknown).name()+" and "+(*__secondUnknown).name()
+		       +"\nonly one variable is needed",
+		       ErrorHandler::normal);
+  }
+
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "not implemented",
+		       ErrorHandler::unexpected);
+
+  
+//   ReferenceCounting<PDECondition> F = new Periodic(alpha,g,n);
+
+//   __boundaryCondition
+//       = new BoundaryCondition(F, (*__boundary).boundary());
+}
+
+BoundaryConditionExpressionPeriodic::
+BoundaryConditionExpressionPeriodic(ReferenceCounting<FunctionVariable>   firstUnknown,
+				    ReferenceCounting<BoundaryExpression> firstBoundary,
+				    ReferenceCounting<FunctionVariable>   secondUnknown,
+				    ReferenceCounting<BoundaryExpression> secondBoundary)
+  : BoundaryConditionExpression(firstBoundary,
+				firstUnknown,
+				BoundaryConditionExpression::periodic),
+    __secondUnknown(secondUnknown),
+    __secondBoundary(secondBoundary)
+{
+  ;
+}
+
+BoundaryConditionExpressionPeriodic::
+BoundaryConditionExpressionPeriodic(const BoundaryConditionExpressionPeriodic& f)
+  : BoundaryConditionExpression(f),
+    __secondUnknown(f.__secondUnknown),
+    __secondBoundary(f.__secondBoundary)
+{
+  ;
+}
+
+BoundaryConditionExpressionPeriodic::~BoundaryConditionExpressionPeriodic()
 {
   ;
 }
