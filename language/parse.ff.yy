@@ -204,7 +204,7 @@
 %token <realVariable> VARREALID "real_t variable"
 %token <vector3Variable> VARVECTID "vector variable"
 %token <functionVariable> VARFNCTID "function variable"
-%token <meshVariable> MESHID STRUCT3DMESHID SURFMESHID TETRAHEDRAMESHID
+%token <meshVariable> MESHID
 
 %token <sceneVariable> VARSCENEID "scene variable"
 %token <domainVariable> VARDOMAINID "domain variable"
@@ -223,7 +223,6 @@
 %type <multilinearformsum> multiLinearSumExp
 %type <variationalFormula> variationalFormula
 
-%type <meshVariable> meshid "mesh variable"
 %type <expression> exp "expression"
 %type <realExp> realexp  "double"
 %type <vector3> vector3exp "vector"
@@ -339,7 +338,7 @@
 %token ZMIN "zmin"
 %token ZMAX "zmax"
 
-%token DNU CONVECT DERIVE
+%token DNU CONVECT
 
 %token INCR DECR
 
@@ -371,7 +370,7 @@
 %token TESTS
 %token IN ON BY INSIDE OUTSIDE POV SYSTEM
 %token COUT CERR
-%token ABS SIN COS TAN ASIN ACOS ATAN SQRT EXP
+%token ABS SIN COS TAN ASIN ACOS ATAN SQRT EXP LOG
 
 /* Variable, Function and User Function */
 %token <aString> NAME
@@ -581,7 +580,7 @@ affectation:
 {
   $$ = new InstructionAffectation<FunctionExpression, FunctionVariable>($1,$3);
 }
-| meshid '=' meshexp
+| MESHID '=' meshexp
 {
   $$ = new InstructionAffectation<MeshExpression, MeshVariable>($1,$3);
 }
@@ -721,7 +720,7 @@ meshexp:
 {
   $$ = $1;
 }
-| meshid
+| MESHID
 {
   $$ = new MeshExpressionVariable($1);
 }
@@ -759,25 +758,6 @@ surfacemeshexp:
   SURFMESH '(' domainexp ',' meshexp ')'
 {
   $$ = new MeshExpressionSurface($3,$5);
-}
-;
-
-meshid:
-  MESHID
-{
-  $$ = $1;
-}
-|  STRUCT3DMESHID
-{
-  $$ = $1;
-}
-| SURFMESHID
-{
-  $$ = $1;
-}
-| TETRAHEDRAMESHID
-{
-  $$ = $1;
 }
 ;
 
@@ -1459,17 +1439,25 @@ boundaryexp:
 {
   $$ = new BoundaryExpressionPOVRay($1);
 }
-| STRUCT3DMESHID
+| MESHID
 {
-  $$ = new BoundaryExpressionStructured3DMesh(); 
+  switch ((*$1->expression()).meshType()) {
+  case MeshExpression::structured: {
+    $$ = new BoundaryExpressionStructured3DMesh(); 
+    break;
+  }
+  case MeshExpression::surface: {
+    ReferenceCounting<MeshExpression> m
+      = new MeshExpressionVariable($1);
+    $$ = new BoundaryExpressionSurfaceMesh(m);
+    break;
+  }
+  default: {
+    yyerror("Cannot use this kind of mesh as boundary condition");
+  }
+  }
 }
-| SURFMESHID
-{
-  ReferenceCounting<MeshExpression> m
-    = new MeshExpressionVariable($1);
-  $$ = new BoundaryExpressionSurfaceMesh(m);
-}
-| STRUCT3DMESHID face
+| MESHID face
 {
   $$ = new BoundaryExpressionStructured3DMesh($2);
 }
@@ -1707,6 +1695,11 @@ functionexp:
   $$ = new FunctionExpressionUnaryOperator<ExpressionStdFunction<FunctionExpression,
     std::exp> >($3);
 }
+| LOG '(' functionexp ')'
+{
+  $$ = new FunctionExpressionUnaryOperator<ExpressionStdFunction<FunctionExpression,
+    std::log> >($3);
+}
 | SIN '(' functionexp ')'
 {
   $$ = new FunctionExpressionUnaryOperator<ExpressionStdFunction<FunctionExpression,
@@ -1906,6 +1899,10 @@ realexp:
 | EXP  '(' realexp ')'
 {
   $$ = new RealExpressionUnaryOperator<std::exp>($3);
+}
+| LOG  '(' realexp ')'
+{
+  $$ = new RealExpressionUnaryOperator<std::log>($3);
 }
 | SIN  '(' realexp ')'
 {

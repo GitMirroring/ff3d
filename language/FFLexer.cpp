@@ -168,6 +168,7 @@ FFLexer::FFLexer(std::istream& In,
   __keyWordList["one"] = ONE;
 
   __keyWordList["exp"] = EXP;
+  __keyWordList["log"] = LOG;
 
   __keyWordList["xmin"] = XMIN;
   __keyWordList["xmax"] = XMAX;
@@ -282,29 +283,7 @@ int FFLexer::isVariable(const std::string& word)
     case (Variable::mesh): {
       fflval.meshVariable = static_cast<MeshVariable*>(v);
       const MeshExpression& M = (*(*fflval.meshVariable).expression());
-      switch(M.meshType()) {
-      case (MeshExpression::structured): {
-	return STRUCT3DMESHID;
-      }
-      case (MeshExpression::surface): {
-	return SURFMESHID;
-      }
-      case (MeshExpression::transform):
-      case (MeshExpression::read):
-      case (MeshExpression::simplify):
-      case (MeshExpression::extract): {
-	return MESHID;
-      }
-      case (MeshExpression::tetrahedrize): {
-	return TETRAHEDRAMESHID;
-      }
-      default: {
- 	fferr(3) << '\n' << __FILE__ << ':' << __LINE__
-		 << ": not implemented\n";
-	std::exit(1);
-      }
-      }
-      break;
+      return MESHID;
     }
     case (Variable::scene): {
       fflval.sceneVariable = static_cast<SceneVariable*>(v);
