@@ -39,8 +39,17 @@ bool MeshSimplifier::__ElementExist(Vertex*& commonPoint,
 {
   typedef std::map<Edge::Pair, std::set<ElementType*>, MeshSimplifier::Internals::ltv > EdgeElements;
   Edge::Pair ebis;
+  ffout(4)<<"en "<<en.first<<" "<<en.second<<"\n";
   __grepDelete<ElementType>(commonPoint,otherPoint,en,ebis,j);
-  typename EdgeElements::iterator iert=edgeElements.find(ebis);
+  ffout(4)<<"ebis "<<ebis.first<<" "<<ebis.second<<"\n";
+  //l'arete modifiee
+  Edge::Pair eadd(otherPoint,ebis.second);
+  if(ebis.second==commonPoint) {
+    eadd.first=ebis.first;
+    eadd.second=otherPoint;
+  }
+  eadd=__order(eadd);
+  typename EdgeElements::iterator iert=edgeElements.find(eadd);
   if(iert!=edgeElements.end()) {
     //l'edge existe
     return true;
@@ -320,16 +329,16 @@ bool MeshSimplifier::__findReplaceEdge(bool& isDelete,
   bool edgeExist=true;
   bool forcontinue=true;
   while(elementExist and edgeExist and forcontinue) {
-    //ffout(4)<<"triangle while ==="<<(jwhile)<<"\n";
-    //ffout(4)<<"s 0 "<<&(*jwhile)(0)<<"\n";
-    //ffout(4)<<"s 1 "<<&(*jwhile)(1)<<"\n";
-    //ffout(4)<<"s 2 "<<&(*jwhile)(2)<<"\n";
+    ffout(4)<<"triangle while ==="<<(jwhile)<<"\n";
+    ffout(4)<<"s 0 "<<&(*jwhile)(0)<<"\n";
+    ffout(4)<<"s 1 "<<&(*jwhile)(1)<<"\n";
+    ffout(4)<<"s 2 "<<&(*jwhile)(2)<<"\n";
  
     if(__CheckEdge<ElementType>(ewhile,jbegin,eTbegin)) {
       edgeExist=false;
     }
     ElementType* jtemp=jwhile;
-    //ffout(4)<<"ewhile avt"<<ewhile.first<<" "<<ewhile.second<<"\n";
+    ffout(4)<<"ewhile avt"<<ewhile.first<<" "<<ewhile.second<<"\n";
     
     ierelements=edgeElements.find(ewhile);
     assert(ierelements!=edgeElements.end());
@@ -352,37 +361,43 @@ bool MeshSimplifier::__findReplaceEdge(bool& isDelete,
       elementExist=__ElementExist<ElementType>(commonPoint,otherPoint,ewhile,jwhile,edgeElements);
       //ffout(4)<<"elementExist "<<elementExist<<"\n";
       if(elementExist) {
-	//ffout(4)<<"le triangle existe donc on traite\n";
+	ffout(4)<<"le triangle existe donc on traite\n";
 	//on remplit la struct et on update les variables pour reiterer
 	EdgeDelete<ElementType> etemp;
 	etemp.edel=ewhile;
 	etemp.Tdel=jwhile;
 	etemp.exist=true;
 	vEdgeDelete.push_back(etemp);
-	for(typename std::set<ElementType*>::iterator jT=eT.begin() ; jT != eT.end() ; jT++) {
-	  if((*(*jT)).find(commonPoint) and (*jT)!=(jwhile)) {
-	    //determiner le tr 
-	    jtemp=*jT;
-	  } 
+	if(eT.size()!=2) {
+	  assert(eT.size()==1);
+	  ffout(4)<<"boule non ferme \n";
+	  forcontinue=false;
+	} else {
+	  for(typename std::set<ElementType*>::iterator jT=eT.begin() ; jT != eT.end() ; jT++) {
+	    if((*(*jT)).find(commonPoint) and (*jT)!=(jwhile)) {
+	      //determiner le tr 
+	      jtemp=*jT;
+	    } 
+	  }
+	  jwhile=jtemp;
+	  Edge::Pair etempo=ewhile;
+	  for(size_t njT=0 ; njT < ElementType::NumberOfEdges; njT++) {
+	    Edge edeletebis=(*jwhile).edge(njT);
+	    edeletebis=__order(edeletebis);
+	    if(not(ewhile== static_cast<Edge::Pair>(edeletebis))
+	       and (&edeletebis(0)==commonPoint 
+		    or &edeletebis(1)==commonPoint)) {
+	      etempo=edeletebis;
+	    } 
+	  }
+	  ewhile=__order(etempo);
 	}
-	jwhile=jtemp;
-	Edge::Pair etempo=ewhile;
-	for(size_t njT=0 ; njT < ElementType::NumberOfEdges; njT++) {
-	  Edge edeletebis=(*jwhile).edge(njT);
-	  edeletebis=__order(edeletebis);
-	  if(not(ewhile== static_cast<Edge::Pair>(edeletebis))
-	     and (&edeletebis(0)==commonPoint 
-		  or &edeletebis(1)==commonPoint)) {
-	    etempo=edeletebis;
-	  } 
-	}
-	ewhile=__order(etempo);
 	//ffout(4)<<"ewhile boucle"<<ewhile.first<<" "<<ewhile.second<<"\n";
 	//jwhile=jtemp;
 #warning a enlever juste pour test
 	elementExist=false;
       } else {
-	//ffout(4)<<"on fait rien (cas non convexe qu'on ne sait pas traiter)\n";
+	ffout(4)<<"on fait rien (cas non convexe qu'on ne sait pas traiter)\n";
       }
     } /*fin edge existe*/ else {
       //ffout(4)<<"ok existe pas\n";
@@ -394,7 +409,7 @@ bool MeshSimplifier::__findReplaceEdge(bool& isDelete,
       vEdgeDelete.push_back(etemp);
       if(eT.size()!=2) {
 	assert(eT.size()==1);
-	//ffout(4)<<"boule non ferme \n";
+	ffout(4)<<"boule non ferme \n";
 	forcontinue=false;
       } else {
 	for(typename std::set<ElementType*>::iterator jT=eT.begin() ; jT != eT.end() ; jT++) {
@@ -433,7 +448,7 @@ bool MeshSimplifier::__findReplaceEdge(bool& isDelete,
     for(size_t n=0 ; n<vEdgeDelete.size() ; ++n){
       if(vEdgeDelete[n].exist) {
 	//cas non convexe a traiter
-	//ffout(4)<<"cas non convexe\n";
+	ffout(4)<<"cas non convexe\n";
 	//l'arete modifiee
 	Edge::Pair eerase=vEdgeDelete[n].edel;
 	Edge::Pair eadd(otherPoint,eerase.second);
@@ -444,8 +459,12 @@ bool MeshSimplifier::__findReplaceEdge(bool& isDelete,
 	eadd=__order(eadd);
 	//il faut envoyer le bon tr cad celui qui "existerait vraiment"
 	//c'est soit Tdel soit vEdgeDelete[n+1].Tdel
-	ElementType* Terase=vEdgeDelete[n+1].Tdel;
-	if(n==1) {
+#warning pbs boule ouverte.....
+	 ElementType* Terase=vEdgeDelete[n+1].Tdel;
+	if(n==vEdgeDelete.size()-1) {
+	  Terase=vEdgeDelete[n].Tdel;
+	}
+	if(n==0) {
 	  Terase=vEdgeDelete[n].Tdel;
 	}
 	__TriangleExist<ElementType>(frontSize,commonPoint,otherPoint,
@@ -456,12 +475,12 @@ bool MeshSimplifier::__findReplaceEdge(bool& isDelete,
 	n++;//car il ne faut pas traiter le tr d'apres (il est compris dans cette procedure
       } else {
 	//cas convexe
-	//ffout(4)<<"cas convexe\n";
+	ffout(4)<<"cas convexe\n";
 	Edge::Pair eerase=vEdgeDelete[n].edel;
 	ElementType* Terase=vEdgeDelete[n].Tdel;
 	assert(!((Terase)->find(otherPoint)));
 	(Terase)->replace(commonPoint,otherPoint);
-	if(n!=vEdgeDelete.size()-1/* and !edgeExist*/) {
+	if(!forcontinue or n!=vEdgeDelete.size()-1/* and !edgeExist*/) {
 	  typename EdgeElements::iterator ierelements=edgeElements.find(eerase);
 	  std::set<ElementType*> eT=(*ierelements).second;
 	  real_t lenght=Norm(*eerase.first-*eerase.second);
@@ -471,7 +490,7 @@ bool MeshSimplifier::__findReplaceEdge(bool& isDelete,
 	  }
 	  assert(frontSize==edgesList.size());
 	  //l'arete modifiee
-	  //ffout(4)<<"eerase "<<eerase.first<<" "<<eerase.second<<"\n";
+	  ffout(4)<<"eerase "<<eerase.first<<" "<<eerase.second<<"\n";
 	  Edge::Pair eadd(otherPoint,eerase.second);
 	  if(eerase.second==commonPoint) {
 	    eadd.first=eerase.first;
@@ -483,7 +502,7 @@ bool MeshSimplifier::__findReplaceEdge(bool& isDelete,
 	    edgesList.push_front(eadd);
 	    ++frontSize;
 	  }
-	  //ffout(4)<<"edge ajoute "<<eadd.first<<" "<<eadd.second<<"\n";
+	  ffout(4)<<"edge ajoute "<<eadd.first<<" "<<eadd.second<<"\n";
 	  edgeElements[eadd]=eT;
 	}//fin n!=size
       }
@@ -508,7 +527,7 @@ void MeshSimplifier::__DeleteTriangle(size_t nTr,
 {
   typedef std::map<Edge::Pair, std::set<ElementType*>, MeshSimplifier::Internals::ltv > EdgeElements;
   Edge::Pair eadd;
-  //ffout(4)<<"edge qu'on retire "<<e.first<<" "<<e.second<<" "<<*e.first<<" "<<*e.second<<"\n";
+  ffout(4)<<"edge qu'on retire "<<e.first<<" "<<e.second<<" "<<*e.first<<" "<<*e.second<<"\n";
   //ffout(4)<<"front 2 avtavt"<<frontSize<<" "<<edgesList.size()<<"\n";
   assert(&T);
   for (unsigned n = 0; n<ElementType::NumberOfEdges; ++n) {
@@ -523,7 +542,7 @@ void MeshSimplifier::__DeleteTriangle(size_t nTr,
 	//--frontSize;
       }
      
-      //ffout(4)<<"$$$$$ edge "<<n<<" "<<en(0)<<" "<<en(1)<<" "<<&en(0)<<" "<<&en(1)<<"\n";
+      ffout(4)<<"$$$$$ edge "<<n<<" "<<en(0)<<" "<<en(1)<<" "<<&en(0)<<" "<<&en(1)<<"\n";
       //ici en est a enleve et il faut garder l'autre tr associe et savoir quelle arete rajoute
       bool isOk=true;
       typename EdgeElements::const_iterator ierase=edgeElements.find(en);
@@ -561,8 +580,8 @@ void MeshSimplifier::__DeleteTriangle(size_t nTr,
       typename EdgeElements::iterator ierase=edgeElements.find(eadd);
       edgeElements.erase(ierase);
       edgeElements[eadd]=eAdd;
-      //ffout(4)<<"on rajoute l'edge "<<eadd.first<<" "<<eadd.second<<" de longueur "<<
-      //	Norm(*eadd.first - *eadd.second)<<"\n";
+      ffout(4)<<"on rajoute l'edge "<<eadd.first<<" "<<eadd.second<<" de longueur "<<
+      	Norm(*eadd.first - *eadd.second)<<"\n";
     } else {
       //ffout(4)<<eadd.first<<" "<<eadd.second<<" de longueur "<<
       //Norm(*eadd.first - *eadd.second)<<"\n";
@@ -640,8 +659,8 @@ void MeshSimplifier::__proceed(const MeshType& givenMesh)
       (edgeElements[__order(e)]).insert(*i);
     }
   }
-  //std::ofstream sortie("boogy");
-  //sortie<<"graph {\n";
+  std::ofstream sortie("boogy");
+  sortie<<"graph {\n";
 
   for(typename EdgeElements::iterator i=edgeElements.begin() ; i!=edgeElements.end() ; i++)
     {
@@ -654,23 +673,23 @@ void MeshSimplifier::__proceed(const MeshType& givenMesh)
       }
       //ffout(4)<<"-----"<<*((*i).first.first)<<" \n";
       //ffout(4)<<*((*i).first.second)<<" \n";
-      //Vertex A(2,2,-1);//A(0,-1.6,0);
-      //if(Norm(*(*i).first.first-A)<1e-6 or Norm(*(*i).first.second-A)<1e-6) {
-      //ffout(4)<<"on a l'arete \n";
-      //for(typename std::set<ElementType*>::iterator j
-      //      = (*i).second.begin(); j != (*i).second.end(); ++j) {
+      Vertex A(2,0,0);//A(0,-1.6,0);
+      if(Norm(*(*i).first.first-A)<1e-6 or Norm(*(*i).first.second-A)<1e-6) {
+      ffout(4)<<"on a l'arete \n";
+      for(typename std::set<ElementType*>::iterator j
+            = (*i).second.begin(); j != (*i).second.end(); ++j) {
 	  
-      //  sortie<<"\""<<&(*(*j))(0)<<"\" -- \""<< &(*(*j))(1)<<"\" -- \""<<&(*(*j))(2)<<"\" -- \""<<&(*(*j))(0)<<"\"\n";
+        sortie<<"\""<<&(*(*j))(0)<<"\" -- \""<< &(*(*j))(1)<<"\" -- \""<<&(*(*j))(2)<<"\" -- \""<<&(*(*j))(0)<<"\"\n";
 
-      //  ffout(4)<<"sommet 0 : "<<(*(*j))(0)<<" "<<&(*(*j))(0)<<"\n";
-      //  ffout(4)<<"sommet 1 : "<<(*(*j))(1)<<" "<<&(*(*j))(1)<<"\n";
-      //  ffout(4)<<"sommet 2 : "<<(*(*j))(2)<<" "<<&(*(*j))(2)<<"\n";
-      //  ffout(4)<<"--\n";
-      //}
-      //}
+        ffout(4)<<"sommet 0 : "<<(*(*j))(0)<<" "<<&(*(*j))(0)<<"\n";
+        ffout(4)<<"sommet 1 : "<<(*(*j))(1)<<" "<<&(*(*j))(1)<<"\n";
+        ffout(4)<<"sommet 2 : "<<(*(*j))(2)<<" "<<&(*(*j))(2)<<"\n";
+        ffout(4)<<"--\n";
+      }
+      }
     }
-//sortie << "}\n";
-//sortie.close();
+sortie << "}\n";
+sortie.close();
 
   typedef std::map<const Vertex*, std::set<Triangle*> > VertexTriangles;
   VertexTriangles vertexTriangles;
@@ -724,7 +743,7 @@ void MeshSimplifier::__proceed(const MeshType& givenMesh)
 	forcontinue=false;
       }
       ++nt;
-      //ffout(4)<<"iteration "<<nt<<"\n";
+      ffout(4)<<"iteration "<<nt<<"\n";
       if(erase==1 and ierlist!=edgesList.begin()) {
 	ierlist=edgesList.erase(ierlist);
 	--frontSize;
@@ -736,9 +755,9 @@ void MeshSimplifier::__proceed(const MeshType& givenMesh)
       const Edge::Pair& e = (*ilist);
       typename EdgeElements::iterator i=edgeElements.find(e);
       //assert(i!=edgeElements.end());
-      //ffout(4)<<"----------------- iteration "<<nt<<" "<<frontSize<<"\n";
-      //ffout(4)<<"edge qu'on traite first: "<<((*i).first).first<<" "<<*((*i).first).first<<"\n";
-      //ffout(4)<<"edge qu'on traite second: "<<((*i).first).second<<" "<<*((*i).first).second<<"\n";
+      ffout(4)<<"----------------- iteration "<<nt<<" "<<frontSize<<"\n";
+      ffout(4)<<"edge qu'on traite first: "<<((*i).first).first<<" "<<*((*i).first).first<<"\n";
+      ffout(4)<<"edge qu'on traite second: "<<((*i).first).second<<" "<<*((*i).first).second<<"\n";
 	
       //les triangles qui ont e comme arete
       std::set<ElementType*>& triangleList = (*i).second;
@@ -896,7 +915,7 @@ void MeshSimplifier::__proceed(const MeshType& givenMesh)
       }
     }
   }
-  
+  ffout(4)<<"at the end frontSize = "<<edgesList.size()<<" "<<iter<<"\n";
   // The end
   ReferenceCounting<Vector<ElementType> > cells
     = new Vector<ElementType>(intermediateCells.size());
