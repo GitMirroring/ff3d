@@ -3,7 +3,7 @@
 #---------------------------------------------------------------------------
 # General configuration options
 #---------------------------------------------------------------------------
-PROJECT_NAME           = 
+PROJECT_NAME           = FreeFEM3D (aka ff3d)
 PROJECT_NUMBER         = 
 OUTPUT_DIRECTORY       = doc/
 OUTPUT_LANGUAGE        = English
@@ -52,7 +52,7 @@ QUIET                  = NO
 WARNINGS               = YES
 WARN_IF_UNDOCUMENTED   = YES
 WARN_FORMAT            = "$file:$line: $text"
-WARN_LOGFILE           = 
+WARN_LOGFILE           = "doxygen.warnings"
 #---------------------------------------------------------------------------
 # configuration options related to the input files
 #---------------------------------------------------------------------------
