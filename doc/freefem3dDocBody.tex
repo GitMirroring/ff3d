@@ -1,19 +1,24 @@
+\texttt{FreeFEM3D} (aka {\ff}) stands for ``\emph{FREE Finite
+  Element Method in 3~Dimensions}.
+
 \section{\Red{Generalities}}
 
-   This software will assist you in solving problems which are modeled by
-   partial differential equations.  As the name indicates it is free, (subject
-   to the GPL guidelines), it uses FEM (the finite element method) and it is
-   for three dimensional problems.
+This software will assist you in solving problems which are modeled by
+partial differential equations.  As the name indicates it is free,
+(subject to the GPL guidelines), it uses FEM (the finite element
+method) and it is for three dimensional problems.
 
-You will need to know some mathematics to use {\ff}, because you are required
-to input the partial differential equations which describe your problem.
+You will need to know some mathematics to use {\ff}, because you are
+required to input the partial differential equations which describe
+your problem.
 
-Based on our experience with \texttt{FreeFEM 3.4, FreeFEM+, FreeFEM++} we have
-found that the best way to describe a problem is through a language adapted to
-partial differential equations (PDE).  Thus for each problem one needs to
-write a program and submit it to {\ff} which will compile it and run it, and/or
-report bugs.  Therefore it is impossible to use {\ff} without reading some part
-of this manual or going through some of the examples.
+Based on our experience with \texttt{FreeFEM 3.4, FreeFEM+, FreeFEM++}
+we have found that the best way to describe a problem is through a
+language adapted to partial differential equations (PDE).  Thus for
+each problem one needs to write a program and submit it to {\ff} which
+will compile it and run it, and/or report bugs.  Therefore it is
+impossible to use {\ff} without reading some part of this manual or
+going through some of the examples.
 
 There are 3 steps to solve a PDE
 %
@@ -23,9 +28,9 @@ There are 3 steps to solve a PDE
 \item display graphically the output.
 \end{enumerate}
 %
-The input of the geometry for a 3d problem is a formidable task; the
-entire CAD industry is busy with it. Realizing this {\ff}
-relies on another program to define the geometry: \pov.
+The input of the geometry for a tri-dimensional problem is a
+formidable task; the entire CAD industry is busy with it. Realizing
+this {\ff} relies on another program to define the geometry: \pov.
 
 {\pov} is an image synthesis software which is also free and also runs on a
 number of operating systems. You will need to learn to use {\pov} to use {\ff}.
@@ -45,24 +50,95 @@ following machines:
 
 \begin{itemize}
 \item Macintosh with MacOS X 10.1 or later;
-\item PC compatible with Windows 98/2000;
+\item PC compatible with Windows (any version using \texttt{cygwin});
 \item and Linux (and others UNIX)
 \end{itemize}
 
 \subsection{\Blue{Contacts}}
 
+\subsubsection{{\ff}'s team}
+
 \begin{itemize}
-\item Project Director: Olivier.Pironneau@math.jussieu.fr,
-\item Software author: Stephane.DelPino@math.jussieu.fr
+\item Project Director: Olivier Pironneau [\URL{Olivier.Pironneau@math.jussieu.fr}],
+\item Main author: St\'ephane Del Pino [\URL{Stephane.DelPino@math.jussieu.fr}]
+\item Mesh improvement: C\'ecile Dobrzynski [\URL{dobrzynski@ann.jussieu.fr}]
+\item Contributor: Pascal Hav\'e [\URL{have@ann.jussieu.fr}]
+\item Tester: Antoine Lehyaric [\URL{lehyaric@ann.jussieu.fr}]
 \end{itemize}
+
+\subsubsection{Project pages}
+
+{\ff} in cyberspace is hosted by \URL{http://www.freefem.org}. More
+precisely one can found its web page at
+\URL{http://www.freefem.org/ff3d/}.
+
+Since {\ff} is a \emph{free} software it is developed transparently:
+every one can access its source code using \texttt{cvs}. We have
+chosen to use Savannah as a project development tool: it provides to
+\emph{free softwares}:
+\begin{itemize}
+\item code source archiving using \texttt{cvs},
+\item mailing lists management,
+\item Bug Tracking System (BTS),
+\item and a lot more\ldots
+\end{itemize}
+{\ff}'s Savannah page is \URL{Savannah-ff3d}. All relevant information
+to use Savannah and {\ff} may be found there. Here is just a reminder.
+
+
+\paragraph{cvs} allows you to keep your source code version up to
+date. It also provides the possibility to retrieve old versions of the
+code just specifying the date.
+
+To checkout the code enter the following  commands.
+\begin{verbatim}
+cvs -d:pserver:anoncvs@subversions.gnu.org:/cvsroot/ff3d login
+\end{verbatim}
+Enter an empty password at this point and then type
+\begin{verbatim}
+cvs -z3 -d:pserver:anoncvs@subversions.gnu.org:/cvsroot/ff3d co ff3d
+\end{verbatim}
+And you have the code!
+
+Now, each time you want to synchronize with the latest version, go in
+the {\ff} directory and enter
+\begin{verbatim}
+cvs -z3 update
+\end{verbatim}
+See \URL{\ff's cvs page} for more details.
+
+
+\paragraph{Mailing lists} are also hosted by Savannah. Four mailing
+lists are available:
+\begin{itemize}
+\item \texttt{ff3d-users}: for {\ff}'s usage related questions;
+\item \texttt{ff3d-dev}: for developers discussions. BTS messages are
+  copied there;
+\item \texttt{ff3d-cvs}: a read-only list that logs \texttt{cvs}
+  messages to inform developers of what changes in the sources, and
+\item \texttt{ff3d-announce}: a read-only low traffic list, used to
+  announce {\ff}'s related events...
+\end{itemize}
+One may subscribe to any of those lists.
+
+
+\paragraph{BTS} (the Bug Tracking System) is the best place to report
+bug or wishes. One may obviously consider also the use of the mailing
+lists for that but. Doing so, developers will keep a trace and poster
+will be automatically informed of any change related to his request,
+or see what priority has been assigned to it\ldots
+
+
+
+\subsubsection{Numerical Analysis}
 
 If you wish to know more about the Finite Element Method you may consult
 \cite{BLOP}.  For the fictitious domain method, you may consult \cite{??}.
-For {\pov} see \Blue{http://www.povray.org} and the web site for {\dx} is
-\Blue{http://www.opendx.org}.
+For {\pov} see \URL{http://www.povray.org} and the web site for {\dx} is
+\URL{http://www.opendx.org}.
 
 \subsection{\Blue{Source codes}}
-\texttt{http://www.freefem.org} contains the source files, examples and exec
+\URL{http://www.freefem.org} contains the source files, examples and exec
 files for Macintosh OS X, Windows PC and Linux/Unix machines.
 
 Some makefiles are given too. Recompilation of source files is easy on ANSI
@@ -297,9 +373,9 @@ Which is
 \end{bequation*}
 
 \begin{remark}
-   One should note that boundary condition on each variables are given
-   while describing the associated PDE. The boundary condition process should
-    be well understood well (see
+   One should note that boundary condition on each variable are given
+   while describing the associated PDE. The boundary condition process
+   has to be understood precisely (see
    section~\ref{sec:bound-cond-synt}). Moreover, in the case of
    \emph{PDE systems} users may find \emph{variational
    formulae} better suited and less prone to errors.
@@ -735,16 +811,16 @@ At the same time, someone unfamiliar with those
 languages should not be afraid since it is a
 \emph{hi-level}\footnote{\emph{hi-level} in the sense that
    it manipulates ``real-life'' objects.} language.
-
-Knowing that we will explain step-by-step this language, but before
-let us recall important rules:
+ 
+ Knowing that we will explain step-by-step this language, let us first
+ recall important rules: 
 \Red{
    \begin{itemize}
-   \item All used variable must be declared before being used.
+   \item Every variable must be declared before being used.
    \item One cannot declare a variable twice.
-   \item Variables are (for the time being) global so beyond its
-   declaration, it \emph{lives} until the end of
-     the execution, even if it is declared \emph{in a block}).
+   \item Each variable is global, so when declared, it \emph{lives}
+     until the end of the program execution, even if declared
+     \emph{in a block}. This behaviour should change in the future.
    \end{itemize}
 }
 
@@ -793,6 +869,7 @@ determined.
        \hline
        \texttt{abs(a)}&$|a|$\\
        \texttt{exp(a)}&$e^a$\\
+       \texttt{log(a)}&$\log(a)$\\
        \texttt{sin(a)}&$\sin(a)$\\
        \texttt{cos(a)}&$\cos(a)$\\
        \texttt{tan(a)}&$\tan(a)$\\
@@ -884,6 +961,7 @@ function cos1 = cos(1);
        \hline
        \texttt{abs(f)}&$|f|$\\
        \texttt{exp(f)}&$e^f$\\
+       \texttt{log(f)}&$\log(f)$\\
        \texttt{sin(f)}&$\sin(f)$\\
        \texttt{cos(f)}&$\cos(f)$\\
        \texttt{tan(f)}&$\tan(f)$\\
@@ -900,25 +978,26 @@ function cos1 = cos(1);
 \end{table}
 
 
-\paragraph{q1function:}
-This is a special type to define $Q^1$
-functions \emph{i.e.} piece-wise \emph{tri-linear} and continuous
-functions defined on an hexahedral mesh. Since such functions need a
-a reference to a \emph{mesh}, one has to write
+\paragraph{femfunction:}
+This is a special type related to finite element functions. By new,
+only $Q^1$ functions are allowed: piece-wise \emph{tri-linear} and
+continuous functions defined on an hexahedral mesh. Since finite
+element functions spaces needs a \emph{mesh} to be defined, one has to
+write
 \begin{code}
-q1function f(M) = sin(x);
+femfunction f(M) = sin(x);
 \end{code}
 where \texttt{M} is a previously defined mesh
 (see~\ref{sec:blueb-instr}).  After the instruction, \texttt{f}
-contains a $Q^1$ approximation of $\sin(x)$, in the sense that it is the local
-trilinear interpolate from
-$\mathtt{f}(X)=\sin(X_1)$ if $X$ is a vertex of \texttt{M}.
+contains a finite element approximation of $(x_1,x_2,x_3)\to\sin(x_1)$. \texttt{f} is in
+fact defined by the interpolation at mesh
+vertices: $\mathtt{f}(X)=\sin(X_1)$ if $X$ is a vertex of \texttt{M}.
 
 
-Even though a \texttt{q1function} is a special kind of \texttt{function}, it
+Even though a \texttt{femfunction} is a special kind of \texttt{function}, it
 can be used in the \texttt{function} algebra:
 \begin{code}
-q1function f(M) = exp(x+y*z);
+femfunction f(M) = exp(x+y*z);
 function g = x - f;
 \end{code}
 Again, this is a \emph{definition};
@@ -1068,7 +1147,7 @@ if the
 \begin{remark}
    The \texttt{unknown}s computed by the \texttt{solver} can be used later
    as any
-   \texttt{q1function}s (whatever they were before).
+   \texttt{femfunction}s (whatever they were before).
 \end{remark}
 
 
@@ -1641,7 +1720,7 @@ means that if one writes
 the convect operator adapts to the context:
 \begin{code}[numbers=left]
    function f = convect(phi,ux,uy,uz);
-   q1function g(M) = f;
+   femfunction g(M) = f;
    solve (h) in Omega by M
    {
      test(v)
@@ -1828,3 +1907,7 @@ The PDE is specified by
 \CodeFichierLignes{example2.txt}{9}{15}
 The last line is used to save the data in the file \texttt{"u.dat"}.
 
+
+% Local Variables:
+% TeX-master: "freefem3dDoc"
+% End:
