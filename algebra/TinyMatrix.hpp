@@ -529,11 +529,12 @@ public:
     lu = A;
     
     for (int k=0; k<N-1; k++) {
-      int maxLine = k;
-      for (int i=k+1; i<N; i++) {
-	maxLine = (std::abs(lu(i,k))<std::abs(lu(maxLine,k)))?maxLine:i;
-      }
-      lu.swapLines(k,maxLine);
+#warning Do not proceed to swaping anymore when needed.
+//       int maxLine = k;
+//       for (int i=k+1; i<N; i++) {
+// 	maxLine = (std::abs(lu(i,k))<std::abs(lu(maxLine,k)))?maxLine:i;
+//       }
+//       lu.swapLines(k,maxLine);
       for (int i=k+1; i<N; i++) {
 	lu(i,k) /= lu(k,k);
 	for (int j=k+1; j<N; j++)
