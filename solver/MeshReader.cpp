@@ -239,9 +239,9 @@ void MeshReader::__readHexahedra()
   Vector<Hexahedron>& H = *__hexahedra;
   std::set<size_t> references;
 
-  size_t i;
+  size_t i=0;
   try {
-    for (size_t i=0; i<H.size(); ++i) {
+    for (; i<H.size(); ++i) {
       const size_t a   = __getInteger() - 1;
       const size_t b   = __getInteger() - 1;
       const size_t c   = __getInteger() - 1;
