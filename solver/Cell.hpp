@@ -18,8 +18,8 @@
 //  $Id$
 
 
-#ifndef _CELL_HPP_
-#define _CELL_HPP_
+#ifndef CELL_HPP
+#define CELL_HPP
 
 #include <Vertex.hpp>
  
@@ -45,7 +45,7 @@ public:
 
 protected:
   //! Reference of the Cell
-  int __reference;
+  size_t __reference;
 
   //! Volume or surface of the cell
   real_t __volume;
@@ -86,13 +86,13 @@ public:
   virtual const Cell::Type type() const = 0;
 
   //! Read-only access to the reference of the Cell.
-  inline const int& reference() const
+  inline const size_t& reference() const
   {
     return __reference;
   }
 
   //! Access to the reference of the Cell.
-  inline int& reference()
+  inline size_t& reference()
   {
     return __reference;
   }
@@ -157,5 +157,5 @@ public:
   }
 };
 
-#endif // _CELL_HPP_
+#endif // CELL_HPP
 
