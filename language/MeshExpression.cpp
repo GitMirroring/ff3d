@@ -181,32 +181,32 @@ void MeshExpressionSurface::execute()
 
   Scene& S = *pS;
 
-  Union U;
+  fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
+  std::exit(1);
+//   Union U;
 
-  Reference::Representation ref;
-  ref.resize(S.nbObjects());
+//   for (size_t i=0; i<S.nbObjects(); ++i) {
+//     const Object& O = S.object(i);
+//     if (O.reference() == povObject) {
+//       U.AddObject(O);
+//       ref[i] = true;
+//     }
+//   }
+//   if (U.NbObjects() > 0) {
+//       SMesh.createReferences(Omega);
+//       SMesh.createReferences(Omega,povObject);
 
-  for (size_t i=0; i<S.nbObjects(); ++i) {
-    const Object& O = S.object(i);
-    if (O.reference() == povObject) {
-      U.AddObject(O);
-      ref[i] = true;
-    }
-  }
-  if (U.NbObjects() > 0) {
-      SMesh.createReferences(Omega);
-      SMesh.createReferences(Omega,povObject);
-
-      SurfaceMeshGenerator S;
-      S.generateSurfacicMesh(U,
-			     surfMesh,
-			     SMesh,
-			     ref);
-  } else {
-    fferr(2) << "\nObject reference " << povObject
-	     << " not found\n";
-    std::exit(1);
-  }
+//       SurfaceMeshGenerator S;
+//       S.generateSurfacicMesh(U,
+// 			     Omega
+// 			     surfMesh,
+// 			     SMesh,
+// 			     ref);
+//   } else {
+//     fferr(2) << "\nObject reference " << povObject
+// 	     << " not found\n";
+//     std::exit(1);
+//   }
 }
 
 MeshExpressionSurface::
