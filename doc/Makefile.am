@@ -20,8 +20,20 @@
 # Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
 #
 
-SUFFIXES	= .cpp .hpp .idl .c .h .f .F .o .moc 
+SUFFIXES	= .cpp .hpp .idl .c .h .f .F .o .moc .tex .epsf .pdf
 
 SUBDIRS		= . doc-tests
-EXTRA_DIST	= example1U.epsf freefem3dDocBody.tex example1V.epsf \
-		  eclbkbox.sty    freefem3dDoc.tex  scene1.epsf
+EXTRA_DIST	= freefem3dDoc.tex  freefem3dDocBody.tex \
+		  example1U.epsf  scene1.epsf example1V.epsf \
+		  example1U.pdf  scene1.pdf example1V.pdf \
+		  eclbkbox.sty    
+
+all: freefem3dDoc.pdf
+
+freefem3dDoc.pdf: freefem3dDoc.tex freefem3dDocBody.tex 
+
+.tex.pdf:
+	pdflatex `basename $(srcdir)/$< .tex`
+	makeindex `basename $(srcdir)/$< .tex`
+	pdflatex `basename $(srcdir)/$< .tex`
+	pdflatex `basename $(srcdir)/$< .tex`
