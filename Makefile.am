@@ -10,7 +10,7 @@ CLEANFILES=checkopt.c checkopt.h ff3d-opts.menu ff3d.info ff3d.1
 
 checkopt.o: checkopt.c
 checkopt.c checkopt.h: checkopt.def
-	autogen -L/usr/share/autogen checkopt.def
+	autogen -DLEVEL=section -L/usr/share/autogen checkopt.def
 endif
 
 if LIBVTK
@@ -33,7 +33,7 @@ ff3d_LDADD =  \
 	graphics/libffgraphics.a \
 	$(LIBOPTSLDADD) $(LIBVTKLDADD)
 
-EXTRA_DIST=Makefile.dist ff3d.lsm.in ff3d.spec.in checkopt.def #ff3d.1 manpage.tpl
+EXTRA_DIST=Makefile.dist ff3d.lsm.in ff3d.spec.in checkopt.def # ff3d.1  manpage.tpl
 
 #  if you write a self-test script named `chk', uncomment the
 #  following and add `chk' to the EXTRA_DIST list

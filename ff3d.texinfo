@@ -7,11 +7,14 @@
 @setchapternewpage odd
 @c %**end of header
 
-@set VERSION 1.0pre1
+@set VERSION 1.0pre2
 
 @titlepage
 @title FreeFEM 3D
 @author  Stéphane Del Pino
+@author  Cecile Dobrzynski
+@author  Pascal Have
+@author  Olivier Pironneau
 @author  Christophe Prud'homme
 @page
 @vskip 0pt plus 1filll
@@ -23,20 +26,17 @@
 @contents
 
 @ifnottex
-@node Top, ff3d Invocation, (dir), (dir)
+@node Top, (dir), (dir), (dir)
 @top Introduction 
 @c @insertcopying
 @end ifnottex
 
 @menu
 * ff3d Invocation::             
+* Index::                       
 @end menu
 
 @include ff3d-opts.texi
-
-@menu
-* Index::                       
-@end menu
 
 
 @node Index,  , Top, Top
