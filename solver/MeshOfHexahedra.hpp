@@ -17,8 +17,8 @@
 
 //  $Id$
 
-#ifndef MESHOFHEXAHEDRA_HPP
-#define MESHOFHEXAHEDRA_HPP
+#ifndef MESH_OF_HEXAHEDRA_HPP
+#define MESH_OF_HEXAHEDRA_HPP
 
 /**
  * @file   MeshOfHexahedra.hpp
@@ -27,7 +27,7 @@
  * 
  * @brief  Describes meshes composed of hexahedra
  * 
- * 
+ * @todo doxygen documentation not up to date
  */
 
 #include <Mesh.hpp>
@@ -129,7 +129,6 @@ public:
     return find(X[0], X[1], X[2]);
   }
 
-
   //! Writes the mesh to the OpenDX Mesh format
   void plotOpenDX(std::ostream& fmesh,
 		  const std::string& CR) const
@@ -138,18 +137,29 @@ public:
     std::exit(1);
   }
 
-  //! Access to the Cell \a i of the mesh.
-  inline Hexahedron& cell(const size_t i)
+  /** 
+   * Access to the Cell \a i of the mesh.
+   * 
+   * @param i an hexahedron number
+   * 
+   * @return the corresponding hexahedron 
+   */
+  inline Hexahedron& cell(const size_t& i)
   {
     return (*__cells)[i];
   }
 
-  //! Read-only access to the Cell \a i of the mesh.
-  inline const Hexahedron& cell(const size_t i) const
+  /** 
+   *  Read-only access to the Cell \a i of the mesh.
+   * 
+   * @param i an hexahedron number
+   * 
+   * @return the corresponding hexahedron
+   */
+  inline const Hexahedron& cell(const size_t& i) const
   {
     return (*__cells)[i];
   }
-
 
   /** 
    * Read only access to the mesh connectivity
@@ -171,6 +181,14 @@ public:
     return __connectivity;
   }
 
+  /** 
+   * Hexahedra mesh constructor
+   * 
+   * @param numberOfVertices the number of vertices
+   * @param numberOfCells the number of cells
+   * @param numberOfEdges the number of edges
+   * 
+   */
   MeshOfHexahedra(const size_t& numberOfVertices,
 		  const size_t& numberOfCells,
 		  const size_t& numberOfEdges = 0)
@@ -184,6 +202,15 @@ public:
     ;
   }
 
+  /** 
+   * Hexahedra mesh constructor
+   * 
+   * @param vertices a set of vertices
+   * @param hexahedra the hexahedra
+   * @param surfmesh the surface mesh
+   * @param edges a set of edges
+   * 
+   */
   MeshOfHexahedra(ReferenceCounting<VerticesSet> vertices,
 		  ReferenceCounting<Vector<Hexahedron> > hexahedra,
 		  ReferenceCounting<BorderMeshType> surfmesh,
@@ -202,8 +229,9 @@ public:
   /** 
    * With this constructor, border has to be built
    * 
-   * @param vertices 
-   * @param hexahedra 
+   * @param vertices a set of vertices
+   * @param hexahedra the hexahedra
+   * @param edges a set of edges
    * 
    */
   MeshOfHexahedra(ReferenceCounting<VerticesSet> vertices,
@@ -219,10 +247,15 @@ public:
     this->buildLocalizationTools();
   }
 
+  /** 
+   * Destructor
+   * 
+   * 
+   */
   ~MeshOfHexahedra()
   {
     ;
   }
 };
 
-#endif // MESHOFHEXAHEDRA_HPP
+#endif // MESH_OF_HEXAHEDRA_HPP

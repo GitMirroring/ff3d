@@ -34,7 +34,6 @@
 
 /**
  * @file   Scene.hpp
- * @class  Scene
  * @author Stephane Del Pino
  * @date   Sun Jun  9 19:22:48 2002
  * 

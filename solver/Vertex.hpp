@@ -173,17 +173,19 @@ class Vertex
   /** 
    * Constructor
    * 
-   * @param X first coordinate
-   * @param Y second coordinate
-   * @param Z third coordinate
+   * @param x first coordinate
+   * @param y second coordinate
+   * @param z third coordinate
    * @param reference the reference
    * 
    * @note reference is optionnal, if omitted it is 0
    */
-  Vertex(const real_t& X, const real_t& Y, const real_t& Z,
-	 const size_t& ref = 0)
-    : TinyVector<3, real_t>(X,Y,Z),
-      __reference(ref)
+  Vertex(const real_t& x,
+	 const real_t& y,
+	 const real_t& z,
+	 const size_t& reference = 0)
+    : TinyVector<3, real_t>(x,y,z),
+      __reference(reference)
   {
     ;
   }
@@ -191,15 +193,15 @@ class Vertex
   /** 
    * Constructor
    * 
-   * @param V coordinates
+   * @param v coordinates
    * @param reference the reference
    * 
    * @note reference is optionnal, if omitted it is 0
    */
-  Vertex(const TinyVector<3, real_t>& V,
-	 const size_t& ref=0)
-    : TinyVector<3, real_t>(V),
-      __reference(ref)
+  Vertex(const TinyVector<3, real_t>& v,
+	 const size_t& reference=0)
+    : TinyVector<3, real_t>(v),
+      __reference(reference)
   {
     ;
   }
@@ -207,12 +209,12 @@ class Vertex
   /** 
    * Copy constructor
    * 
-   * @param V a given vertex
+   * @param v a given vertex
    * 
    */
-  Vertex(const Vertex& V)
-    : TinyVector<3, real_t>(V),
-      __reference(V.__reference)
+  Vertex(const Vertex& v)
+    : TinyVector<3, real_t>(v),
+      __reference(v.__reference)
   {
     ;
   }

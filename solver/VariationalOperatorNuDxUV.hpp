@@ -23,7 +23,7 @@
 #include <VariationalBilinearOperator.hpp>
 #include <UserFunction.hpp>
 /**
- * @file   VariationalOperatorNuUdxV.hpp
+ * @file   VariationalOperatorNuDxUV.hpp
  * @author Stephane Del Pino
  * @date   Sun Jun 23 13:48:04 2002
  * 

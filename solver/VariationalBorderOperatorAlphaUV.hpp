@@ -42,11 +42,11 @@ public:
   }
 
   /** 
-   * Constructor of the \f$ \int \alpha u v \$ term
+   * Constructor of the \f$ \int \alpha u v \f$ term
    * 
    * @param unknownNumber the number of the unknown
    * @param testFunctionNumber the number of the test function
-   * @param alpha \f$ \alpha \$
+   * @param alpha \f$ \alpha \f$
    * @param border the border where to compute the integral
    * 
    */

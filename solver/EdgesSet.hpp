@@ -40,9 +40,9 @@ private:
     Vector<Edge> __edges;
 public:
   /** 
-   * Returns the number of the edge E in the list
+   * Returns the number of the edge \a e in the list
    * 
-   * @param E a edge
+   * @param e an edge
    * 
    * @return the edge number
    */

@@ -32,7 +32,6 @@
 
 /**
  * @file   SurfaceMeshOfTriangles.hpp
- * @class  SurfaceMeshOfTriangles
  * @author Stephane Del Pino
  * @date   Sun Jun  9 14:31:05 2002
  * 

@@ -36,8 +36,6 @@
 #include <MeshExpression.hpp>
 #include <Variable.hpp>
 
-#include <UnknownExpression.hpp>
-
 #include <Information.hpp>
 
 #include <VTKDriver.hpp>

@@ -207,8 +207,8 @@ public:
    * @param vertices given vertices
    * @param tetrahedra given tetrahedra
    * @param triangles a surface mesh
-   * @param builtLocalizations tells to built or not the localization
-   * tools (octree, element to element connectivity,...)
+   * @param edges the set of edges
+   * @param builtLocalizations tells to built or not the localization tools (octree, element to element connectivity,...)
    */
   MeshOfTetrahedra(ReferenceCounting<VerticesSet> vertices,
 		   ReferenceCounting<Vector<Tetrahedron> > tetrahedra,

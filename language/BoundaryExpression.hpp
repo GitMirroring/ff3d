@@ -180,11 +180,11 @@ public:
 };
 
 /*!
-  \class BoundaryExpressionReferences
+  @class BoundaryExpressionList
 
   This class defines the class of Referenced Boundary expressions.
 
-  \author Stephane Del Pino
+  @author Stephane Del Pino
  */
 class BoundaryExpressionList
   : public BoundaryExpression

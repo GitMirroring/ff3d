@@ -31,7 +31,6 @@
 
 /**
  * @file   VariationalOperatorExpression.hpp
- * @class  VariationalBilinearOperator
  * @author Stephane Del Pino
  * @date   Mon May 27 17:51:28 2002
  * 
@@ -169,7 +168,6 @@ public:
 };
 
 /**
- * @file   VariationalOperatorExpression.hpp
  * @class  VariationalLinearOperatorExpression
  * @author Stephane Del Pino
  * @date   Wed May 29 11:13:20 2002
@@ -291,8 +289,7 @@ public:
  **********************/
 
 /**
- * @file   VariationalOperatorExpression.hpp
- * @class  VariationalMuGradUGradV
+ * @class  VariationalMuGradUGradVExpression
  * @author Stephane Del Pino
  * @date   Tue May 28 15:43:26 2002
  * 
@@ -392,8 +389,7 @@ public:
 
 
 /**
- * @file   VariationalOperatorExpression.hpp
- * @class  VariationalAlphadxUdxV
+ * @class  VariationalAlphaDxUDxVExpression
  * @author Stephane Del Pino
  * @date   Tue May 28 15:43:26 2002
  * 
@@ -524,8 +520,7 @@ public:
 
 
 /**
- * @file   VariationalOperatorExpression.hpp
- * @class  VariationalNuUdxV
+ * @class  VariationalNuUdxVExpression
  * @author Stephane Del Pino
  * @date   Tue May 28 15:43:26 2002
  * 
@@ -591,13 +586,14 @@ public:
    * Constructor
    * 
    * @param nu \f$\nu\f$
-   * @param u  unknown function
-   * @param t  test function
+   * @param number the number of the derivative variable (\f$ i\f$)
+   * @param u unknown function
+   * @param t test function
    * @param border the border where to compute the integral
    * 
    */
   VariationalNuUdxVExpression(ReferenceCounting<FunctionExpression> nu,
-			      const size_t number,
+			      const size_t& number,
 			      ReferenceCounting<FunctionVariable> u,
 			      ReferenceCounting<TestFunctionVariable> t,
 			      ReferenceCounting<BoundaryExpression> border = 0)
@@ -637,8 +633,7 @@ public:
 };
 
 /**
- * @file   VariationalOperatorExpression.hpp
- * @class  VariationalNuDxUV
+ * @class  VariationalNuDxUVExpression
  * @author Stephane Del Pino
  * @date   Tue May 28 15:43:26 2002
  * 
@@ -704,13 +699,14 @@ public:
    * Constructor
    * 
    * @param nu \f$\nu\f$
+   * @param number the derivative variable number (\f$ i\f$)
    * @param u  unknown function
    * @param t  test function
    * @param border the border where to compute the integral
    * 
    */
   VariationalNuDxUVExpression(ReferenceCounting<FunctionExpression> nu,
-			      const size_t number,
+			      const size_t& number,
 			      ReferenceCounting<FunctionVariable> u,
 			      ReferenceCounting<TestFunctionVariable> t,
 			      ReferenceCounting<BoundaryExpression> border = 0)
@@ -751,7 +747,6 @@ public:
 
 
 /**
- * @file   VariationalOperatorExpression.hpp
  * @class  VariationalAlphaUVExpression
  * @author Stephane Del Pino
  * @date   Tue May 28 16:36:45 2002
@@ -848,8 +843,7 @@ public:
  ********************/
 
 /**
- * @file   VariationalOperatorExpression.hpp
- * @class  VariationalFV
+ * @class  VariationalFVExpression
  * @author Stephane Del Pino
  * @date   Wed May 29 11:19:01 2002
  * 
@@ -902,8 +896,15 @@ public:
   /** 
    * Constructor
    * 
+   * 
+   */
+
+  /** 
+   * Constructor
+   * 
    * @param f \f$ f\f$, the second member
-   * @param t  test function
+   * @param t a test function
+   * @param border the border where it is computed
    * 
    */
   VariationalFVExpression(ReferenceCounting<FunctionExpression> f,
@@ -929,7 +930,6 @@ public:
     ;
   }
 
-
   /** 
    * 
    * Destructor
@@ -942,7 +942,7 @@ public:
 };
 
 /**
- * @file   VariationalOperatorExpression.hpp
+ * @class  VariationalFdxGVExpression
  * @author Stephane Del Pino
  * @date   Sun Jun 23 19:51:48 2002
  * 
@@ -1017,9 +1017,17 @@ public:
   /** 
    * Constructor
    * 
-   * @param g \f$ g \f$
-   * @param f \f$ f\f$
-   * @param t  test function
+   * 
+   */
+
+  /** 
+   * 
+   * 
+   * @param f the function \f$ f\f$
+   * @param g the function \f$ g \f$
+   * @param t a test function
+   * @param n the number of the derivative variable (\f$ i\f$)
+   * @param border the border where it is computed
    * 
    */
   VariationalFdxGVExpression(ReferenceCounting<FunctionExpression> f,

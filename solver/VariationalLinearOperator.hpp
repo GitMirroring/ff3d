@@ -23,7 +23,6 @@
 #include <VariationalOperator.hpp>
 /**
  * @file   VariationalLinearOperator.hpp
- * @class  VariationalLinearOperator
  * @author Stephane Del Pino
  * @date   Sun Jun  2 22:04:06 2002
  * 

@@ -233,11 +233,11 @@ public:
 };
 
 /*!
-  \class ExpressionDivides
+  @class ExpressionPower
 
   computes the ratio of two expressions.
 
-  \author Stephane Del Pino.
+  @author Stephane Del Pino.
 */
 template <typename TypeExpression>
 class ExpressionPower
@@ -313,7 +313,7 @@ public:
 
 
 /*!
-  \class ExpressionMultiplies
+  \class ExpressionUnaryMinus
 
   computes the product of two expressions.
 

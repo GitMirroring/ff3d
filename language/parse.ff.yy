@@ -48,7 +48,6 @@
 #include <Vector3Expression.hpp>
 #include <FunctionExpression.hpp>
 
-#include <UnknownExpression.hpp>
 #include <UnknownListExpression.hpp>
 
 #include <MeshExpression.hpp>

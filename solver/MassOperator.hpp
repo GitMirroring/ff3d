@@ -43,7 +43,7 @@ class MassOperator
   : public PDEOperator
 {
 private:
-  //! The function \f$ \alpha \$f.
+  //! The function \f$ \alpha \f$.
   ReferenceCounting<UserFunction> __Alpha;
 
 public:

@@ -445,7 +445,7 @@ public:
 /**
  * This is specialisation in the particular case of Cartesian grids.
  * It is an important specialization since the elementary matrices are
- * computed \bf once for all!
+ * computed \b once for all!
  */
 template <>
 class FEMDiscretization<Structured3DMesh>

@@ -22,7 +22,6 @@
 
 /**
  * @file   VariationalOperator.hpp
- * @class  VariationalOperator
  * @author Stephane Del Pino
  * @date   Thu May 30 18:19:22 2002
  * 

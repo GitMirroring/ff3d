@@ -58,12 +58,12 @@ private:
 public:
   
   /** 
-   * Access to the (i,j) coefficient of the matrix
+   * Access to the \f$(i,j)\f$ coefficient of the matrix
    * 
    * @param i the line number
    * @param j the row number
    *
-   * @return \f$ A_{ij} \$
+   * @return \f$ A_{ij} \f$
    */
   inline T& operator()(const size_t& i, const size_t& j)
   {
@@ -617,15 +617,15 @@ public:
    * 
    * @param B the second matrix
    * 
-   * @return \f$ A+B \f$
+   * @return the matrix \f$ C=A+B\f$
    */
-  inline TinyMatrix<N,N,T> operator + (const TinyMatrix<N,N,T>& Mat) const
+  inline TinyMatrix<N,N,T> operator + (const TinyMatrix<N,N,T>& B) const
   {
-    TinyMatrix<N,N,T> maMat;
+    TinyMatrix<N,N,T> C;
     for (size_t i=0; i<N; i++)
       for (size_t j=0; j<N; j++)
-	  maMat.__x[i][j] = __x[i][j] + Mat.__x[i][j];
-    return (maMat);
+	  C.__x[i][j] = __x[i][j] + B.__x[i][j];
+    return C;
   }
 
   /** 
@@ -909,14 +909,14 @@ public:
    * 
    * @param t the given T
    *
-   * @note the built matrix is diagonal. Its coefficients are t for
+   * @note the built matrix is diagonal. Its coefficients are \a t for
    * diagonal terms 0 for others
    */
-  TinyMatrix(const T& d)
+  TinyMatrix(const T& t)
   {
     for (size_t i=0; i<N; i++)
       for (size_t j=0; j<N; j++)
-	__x[i][j] = (i==j)?d:0;
+	__x[i][j] = (i==j)?t:0;
   }
 
   /** 
@@ -1030,8 +1030,8 @@ public:
    * 
    * @param t the given value 
    */
-  TinyMatrix(const T& y)
-    : __x(y)
+  TinyMatrix(const T& t)
+    : __x(t)
   {
     ;
   }

@@ -32,6 +32,14 @@
 #include <FileDescriptor.hpp>
 #include <FieldExpression.hpp>
 
+/**
+ * @file   Instruction.hpp
+ * @author Stephane Del Pino
+ * @date   Sat Aug 28 00:58:55 2004
+ * 
+ * @brief  Utility instructions
+ * 
+ */
 class Instruction
 {
 public:
@@ -334,12 +342,11 @@ public:
 };
 
 /**
- * @file   Instruction.hpp
+ * @class  InstructionSave
  * @author Stephane Del Pino
  * @date   Sun Feb  9 17:24:28 2003
  * 
  * @brief  Mother class for saving instruction
- * 
  * 
  */
 
@@ -363,12 +370,11 @@ public:
 };
 
 /**
- * @file   Instruction.hpp
+ * @class   InstructionExec
  * @author Stephane Del Pino
  * @date   Mon Jan 26 17:40:26 2004
  * 
- * @brief  
- * 
+ * @brief  Executes shell commands
  * 
  */
 
@@ -389,12 +395,11 @@ public:
 };
 
 /**
- * @file   Instruction.hpp
+ * @class  InstructionSaveMesh
  * @author Stephane Del Pino
  * @date   Sun Feb  9 17:24:55 2003
  * 
  * @brief  Saves meshes in files according to a given format
- * 
  * 
  */
 
@@ -414,7 +419,7 @@ public:
 };
 
 /**
- * @file   Instruction.hpp
+ * @class  InstructionSaveFunction
  * @author Stephane Del Pino
  * @date   Sun Feb  9 17:25:15 2003
  * 
@@ -442,7 +447,7 @@ public:
 };
 
 /**
- * @file   Instruction.hpp
+ * @class  InstructionSaveField
  * @author Stephane Del Pino
  * @date   Sun Feb  9 17:25:44 2003
  * 

@@ -42,7 +42,7 @@ public:
   /** 
    * Returns the number of the vertex V in the list
    * 
-   * @param V a vertex
+   * @param v a vertex
    * 
    * @return the vertex number
    */
@@ -113,8 +113,8 @@ public:
    * 
    * @param v the given VerticesSet
    */
-  VerticesSet(const VerticesSet& V)
-    : __vertices(V.__vertices)
+  VerticesSet(const VerticesSet& v)
+    : __vertices(v.__vertices)
   {
     ;
   }
