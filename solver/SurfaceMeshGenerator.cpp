@@ -3203,37 +3203,43 @@ __generateMesh(const Domain& omega,
     break;
   }
   case Shape::cube: {
-    const Cube& c = static_cast<const Cube&>(*object.shape());
-    Intersection* I = new Intersection;
-    for (size_t i=0; i<6; ++i) {
-      I->push_back(new Object(new Plane(c, i)));
-    }
+    if (not(Information::instance().coarseMesh())) {
+      const Cube& c = static_cast<const Cube&>(*object.shape());
+      Intersection* I = new Intersection;
+      for (size_t i=0; i<6; ++i) {
+	I->push_back(new Object(new Plane(c, i)));
+      }
 
-    Object o(I);
-    __generateMesh(omega, o, level+1, objectStack);
-    break;
+      Object o(I);
+      __generateMesh(omega, o, level+1, objectStack);
+      break;
+    }
   }
   case Shape::cylinder: {
-    const Cylinder& c = static_cast<const Cylinder&>(*object.shape());
-    Intersection* I = new Intersection;
-    I->push_back(new Object(new InfiniteCylinder(c)));
-    I->push_back(new Object(new Plane(c, 0)));
-    I->push_back(new Object(new Plane(c, 1)));
+    if (not(Information::instance().coarseMesh())) {
+      const Cylinder& c = static_cast<const Cylinder&>(*object.shape());
+      Intersection* I = new Intersection;
+      I->push_back(new Object(new InfiniteCylinder(c)));
+      I->push_back(new Object(new Plane(c, 0)));
+      I->push_back(new Object(new Plane(c, 1)));
 
-    Object o(I);
-    __generateMesh(omega, o, level+1, objectStack);
-    break;
+      Object o(I);
+      __generateMesh(omega, o, level+1, objectStack);
+      break;
+    }
   }
   case Shape::cone: {
-    const Cone& c = static_cast<const Cone&>(*object.shape());
-    Intersection* I = new Intersection;
-    I->push_back(new Object(new InfiniteCone(c)));
-    I->push_back(new Object(new Plane(c, 0)));
-    I->push_back(new Object(new Plane(c, 1)));
+    if (not(Information::instance().coarseMesh())) {
+      const Cone& c = static_cast<const Cone&>(*object.shape());
+      Intersection* I = new Intersection;
+      I->push_back(new Object(new InfiniteCone(c)));
+      I->push_back(new Object(new Plane(c, 0)));
+      I->push_back(new Object(new Plane(c, 1)));
 
-    Object o(I);
-    __generateMesh(omega, o, level+1, objectStack);
-    break;
+      Object o(I);
+      __generateMesh(omega, o, level+1, objectStack);
+      break;
+    }
   }
   default: {
     ReferenceCounting<MeshedObject> o = new MeshedObject();
