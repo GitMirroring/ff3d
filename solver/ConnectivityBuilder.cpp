@@ -73,3 +73,15 @@ void ConnectivityBuilder<MeshOfTetrahedra>::setFaces()
   __face[3][1] = 1;
   __face[3][2] = 0;
 }
+
+void ConnectivityBuilder<SurfaceMeshOfTriangles>::setFaces()
+{
+  __face[0][0] = 1;
+  __face[0][1] = 2;
+
+  __face[1][0] = 2;
+  __face[1][1] = 0;
+
+  __face[2][0] = 0;
+  __face[2][1] = 1;
+}
