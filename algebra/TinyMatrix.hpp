@@ -189,9 +189,9 @@ public:
   /// Default constructor does nothing.
   TinyMatrix()
   {
+    T* y = x[0];
     for (int i=0; i<M*N; i++)
       y[i] = 0;
-
   }
 
   //! Copy constructor.
