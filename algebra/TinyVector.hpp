@@ -347,7 +347,7 @@ public:
    * @param a the multiplicative constant
    * @param V the vector to multiply
    * 
-   * @return \$f a V \f$
+   * @return \f$ a V \f$
    */
   inline friend TinyVector<N, T> operator*(const T& a, const TinyVector<N, T>& V)
   {
@@ -584,7 +584,7 @@ public:
    * Returns the opposed TinyVector.
    * 
    * 
-   * @return \$f -X \f$
+   * @return \f$ -X \f$
    */
   inline TinyVector<3, T> operator-() const
   {
@@ -735,7 +735,7 @@ public:
    * @param a the multiplicative constant
    * @param V the vector to multiply
    * 
-   * @return \$f a V \f$
+   * @return \f$ a V \f$
    */
   inline friend TinyVector<3, T> operator*(const real_t& a,
 					   const TinyVector<3, T>& V)
@@ -839,9 +839,6 @@ protected:
   //! The value of the 
   T __x;
 public:
-
-  /*! 
-  */
 
   /** 
    * Cast operators to use TinyVector<1, T> as r_values. 

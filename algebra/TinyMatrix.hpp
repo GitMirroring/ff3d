@@ -77,7 +77,7 @@ public:
    * @param i the line number
    * @param j the row number
    *
-   * @return \f$ A_{ij} \$
+   * @return \f$ A_{ij} \f$
    */
   inline const T& operator()(const size_t& i, const size_t& j) const
   {
@@ -206,7 +206,7 @@ public:
    * 
    * @param t the given T
    * 
-   * @return \$f A := t A \f$
+   * @return \f$ A := t A \f$
    */
   inline const TinyMatrix<M,N,T>& operator *= (const T& t)
   {
@@ -221,7 +221,7 @@ public:
    * 
    * @param t the given T
    * 
-   * @return \$f A := t^{-1} A \f$
+   * @return \f$ A := t^{-1} A \f$
    */
   inline const TinyMatrix<M,N,T>& operator /= (const T& t)
   {
@@ -400,7 +400,7 @@ public:
    * @param i the line number
    * @param j the row number
    *
-   * @return \f$ A_{ij} \$
+   * @return \f$ A_{ij} \f$
    */
   inline T& operator()(const size_t& i, const size_t& j)
   {
@@ -414,7 +414,7 @@ public:
    * @param i the line number
    * @param j the row number
    *
-   * @return \f$ A_{ij} \$
+   * @return \f$ A_{ij} \f$
    */
   inline const T& operator()(const size_t& i, const size_t& j) const
   {
@@ -504,7 +504,7 @@ public:
    * 
    * @param t the given value
    * 
-   * @return $ A := \textrm{diag}(t) \f$
+   * @return \f$ A := \textrm{diag}(t) \f$
    */
   inline const TinyMatrix<N,N,T>& operator = (const T& t)
   {
@@ -587,7 +587,7 @@ public:
    * 
    * @param t the given T
    * 
-   * @return \$f A := t A \f$
+   * @return \f$ A := t A \f$
    */
   inline const TinyMatrix<N,N,T>& operator *= (const T& t)
   {
@@ -602,7 +602,7 @@ public:
    * 
    * @param t the given T
    * 
-   * @return \$f A := t^{-1} A \f$
+   * @return \f$ A := t^{-1} A \f$
    */
   inline TinyMatrix<N,N,T>& operator /= (const T& t) {
     const T t_1 = 1./t;
@@ -987,7 +987,7 @@ public:
    * @param i the line number
    * @param j the row number
    *
-   * @return \f$ A_{ij} \$
+   * @return \f$ A_{ij} \f$
    */
   T& operator()(const size_t& i, const size_t& j)
   {
@@ -1001,7 +1001,7 @@ public:
    * @param i the line number
    * @param j the row number
    *
-   * @return \f$ A_{ij} \$
+   * @return \f$ A_{ij} \f$
    */
   const T& operator()(const size_t& i, const size_t& j) const
   {
