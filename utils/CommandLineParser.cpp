@@ -55,7 +55,7 @@ void CommandLineParser::__treatOption(const int& optionNumber,
     break;
   }
   case CommandLineParser::verbosity: {
-    if (argumentNumber+1>=__argc) {
+    if (argumentNumber+1>=__numberOfArguments) {
       this->showHelp();
       fferr(0) << "\nerror: missing verbosity argument\n";
       std::exit(1);  
@@ -167,7 +167,7 @@ void CommandLineParser::showMoreHelp() const
 
 void CommandLineParser::showUsage() const
 {
-  ffout(0) << "USAGE:  " << __argv[0]
+  ffout(0) << "USAGE:  " << this->__arguments[0]
 	   << " [ -<flag> [<val>] | --<name>[ <val>] ]... [filename]\n";
   size_t maxLongLenght = 0;
   size_t maxShortLenght = 0;
@@ -203,8 +203,8 @@ void CommandLineParser::showVersion() const
 
 void CommandLineParser::__parse()
 {
-  for (int i=1; i<__argc; ++i) {
-    std::string opt = __argv[i];
+  for (int i=1; i<__numberOfArguments; ++i) {
+    std::string opt = __arguments[i];
     if (opt[0] == '-') {
       if (opt.size()>1) {
 	if (opt[1] == '-') {
@@ -250,9 +250,9 @@ void CommandLineParser::__parse()
 CommandLineParser::
 CommandLineParser(int argc,
 		  char** argv)
-  :__argc(argc),
-   __argv(argv),
-   __verbosity(3)
+  : __numberOfArguments(argc),
+    __arguments(argv),
+    __verbosity(3)
 {
   // options initialization.
   __options.push_back(new CommandLineOption(CommandLineParser::version,

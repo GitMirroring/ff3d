@@ -38,8 +38,8 @@ class CommandLineOption;
 class CommandLineParser
 {
 private:
-  int __argc;			/**< number of given arguments */
-  char** __argv;		/**< argument string */
+  int __numberOfArguments;	/**< number of given arguments */
+  char** __arguments;		/**< argument string */
 
   enum OptionType {
     help,
