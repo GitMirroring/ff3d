@@ -963,7 +963,9 @@ class FunctionExpressionBooleanCompare
 private:
   std::ostream& put(std::ostream & os) const
   {
-    os << "boolop";
+    os << (*__f);
+    operatorName<B>(os);
+    os << (*__g);
     return os;
   }
 
@@ -1023,7 +1025,9 @@ class FunctionExpressionBooleanBinaryOperator
 private:
   std::ostream& put(std::ostream & os) const
   {
-    os << __FILE__ << ':' << __LINE__ << "NOT IMPLEMENTED\n";
+    os << '(' << (*__r1) << ')';
+    binaryBooleanName<B>(os);
+    os << '('  << (*__r2) << ')';
     return os;
   }
 
@@ -1085,7 +1089,8 @@ private:
 
   std::ostream& put(std::ostream & os) const
   {
-    os << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
+    unaryBooleanName<F>(os);
+    os << '(' << (*__r) << ')';
     return os;
   }
 

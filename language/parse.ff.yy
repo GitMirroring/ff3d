@@ -319,6 +319,7 @@
 %token EQ "=="
 %token NE "!="
 %token OR "or"
+%token XOR "xor"
 %token AND "and"
 %token TRUE "true"
 %token FALSE "false"
@@ -381,7 +382,7 @@
 %token <aString> NAME
 
 %right '='
-%left '-' '+' OR
+%left '-' '+' OR XOR
 %left '*' '/' AND LEQ GEQ EQ GT LT
 %left NEG NOT       /* Negation--unary minus          */
 %right '^' '(' ')'  /* Exponentiation and parenthesis */
@@ -2047,9 +2048,17 @@ boolexp:
 {
   $$ = new BooleanExpressionCompareOperator<eq>($1,$3);
 }
+| realexp NE  realexp
+{
+  $$ = new BooleanExpressionCompareOperator<ne>($1,$3);
+}
 | boolexp OR   boolexp
 {
   $$ = new BooleanExpressionBinaryOperator<or_>($1,$3);
+}
+| boolexp XOR  boolexp
+{
+  $$ = new BooleanExpressionBinaryOperator<xor_>($1,$3);
 }
 | boolexp AND  boolexp
 {
@@ -2098,6 +2107,10 @@ boolfunctionexp:
 {
   $$ = new FunctionExpressionBooleanCompare<eq>($1,$3);
 }
+| fdexp NE fdexp
+{
+  $$ = new FunctionExpressionBooleanCompare<ne>($1,$3);
+}
 | boolfunctionexp OR boolfunctionexp
 {
   FunctionExpressionBoolean* b1
@@ -2107,6 +2120,16 @@ boolfunctionexp:
     = dynamic_cast<FunctionExpressionBoolean*>($3);
 
   $$ = new FunctionExpressionBooleanBinaryOperator<or_>(b1,b2);
+}
+| boolfunctionexp XOR boolfunctionexp
+{
+  FunctionExpressionBoolean* b1
+    = dynamic_cast<FunctionExpressionBoolean*>($1);
+
+  FunctionExpressionBoolean* b2
+    = dynamic_cast<FunctionExpressionBoolean*>($3);
+
+  $$ = new FunctionExpressionBooleanBinaryOperator<xor_>(b1,b2);
 }
 | boolfunctionexp AND boolfunctionexp
 {

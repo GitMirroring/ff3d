@@ -17,8 +17,8 @@
 
 //  $Id$
 
-#ifndef _EMBEDED_FUNCTIONS_HPP_
-#define _EMBEDED_FUNCTIONS_HPP_
+#ifndef EMBEDED_FUNCTIONS_HPP
+#define EMBEDED_FUNCTIONS_HPP
 
 #include <Types.hpp>
 
@@ -26,42 +26,41 @@
 
 #include <cmath>
 // unary operators
-real_t unaryMinus(const real_t x);
+real_t unaryMinus(real_t x);
 
-bool not_(const bool a);
-bool and_(const bool a, const bool b);
-bool or_ (const bool a, const bool b);
+bool not_(bool a);
+bool and_(bool a, bool b);
+bool or_ (bool a, bool b);
+bool xor_(bool a, bool b);
 
 
 // binary operators
-
-real_t sum(const real_t x, const real_t y);
-real_t difference(const real_t x, const real_t y);
-real_t division(const real_t x, const real_t y);
-real_t product(const real_t x, const real_t y);
-real_t sum(const real_t x, const real_t y);
+real_t sum(real_t x, real_t y);
+real_t difference(real_t x, real_t y);
+real_t division(real_t x, real_t y);
+real_t product(real_t x, real_t y);
+real_t sum(real_t x, real_t& y);
 
 // binary bool operators.
-bool gt(const real_t x, const real_t y);
-bool lt(const real_t x, const real_t y);
-bool ge(const real_t x, const real_t y);
-bool le(const real_t x, const real_t y);
-bool eq(const real_t x, const real_t y);
-
+bool gt(real_t x, real_t y);
+bool lt(real_t x, real_t y);
+bool ge(real_t x, real_t y);
+bool le(real_t x, real_t y);
+bool eq(real_t x, real_t y);
+bool ne(real_t x, real_t y);
 
 // Base functions
-
-inline real_t function_x(const real_t x, const real_t y, const real_t z)
+inline real_t function_x(real_t x, real_t y, real_t z)
 {
   return x;
 }
 
-inline real_t function_y(const real_t x, const real_t y, const real_t z)
+inline real_t function_y(real_t x, real_t y, real_t z)
 {
   return y;
 }
 
-inline real_t function_z(const real_t x, const real_t y, const real_t z)
+inline real_t function_z(real_t x, real_t y, real_t z)
 {
   return z;
 }
@@ -107,7 +106,7 @@ public:
     return theBinaryOperator().apply(a,b);
   }
 
-  const real_t operator()(const real_t a, const real_t b) const
+  real_t operator()(real_t a, real_t b) const
   {
     return theBinaryOperator().apply(a,b);
   }
@@ -137,7 +136,7 @@ public:
     return  a+b;
   }
 
-  const real_t apply(const real_t a, const real_t b) const
+  real_t apply(real_t a, real_t b) const
   {
     return  a+b;
   }
@@ -167,7 +166,7 @@ public:
     return  a-b;
   }
 
-  const real_t apply(const real_t a, const real_t b) const
+  real_t apply(real_t a, real_t b) const
   {
     return  a-b;
   }
@@ -197,7 +196,7 @@ public:
     return  a*b;
   }
 
-  const real_t apply(const real_t a, const real_t b) const
+  real_t apply(real_t a, real_t b) const
   {
     return  a*b;
   }
@@ -227,7 +226,7 @@ public:
     return  a/b;
   }
 
-  const real_t apply(const real_t a, const real_t b) const
+  real_t apply(real_t a, real_t b) const
   {
     return  a/b;
   }
@@ -257,7 +256,7 @@ public:
     return std::pow(a,b);
   }
 
-  const real_t apply(const real_t a, const real_t b) const
+  real_t apply(real_t a, real_t b) const
   {
     return std::pow(a,b);
   }
@@ -306,7 +305,7 @@ public:
     return theUnaryOperator().apply(a);
   }
 
-  real_t operator()(const real_t a) const
+  real_t operator()(real_t a) const
   {
     return theUnaryOperator().apply(a);
   }
@@ -337,7 +336,7 @@ public:
     return -a;
   }
 
-  const real_t apply(const real_t a) const
+  real_t apply(real_t a) const
   {
     return -a;
   }
@@ -346,8 +345,9 @@ public:
 /*!
   Associates name to cmath functions
  */
-template <real_t (*F)(const real_t x)>
-std::ostream& functionName(std::ostream& os) {
+template <real_t (*F)(real_t x)>
+std::ostream& functionName(std::ostream& os)
+{
   os << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
   return os;
 }
@@ -380,10 +380,70 @@ template<>
 std::ostream& functionName<std::sqrt>(std::ostream& os);
 
 /*!
+  Associates name to boolean functions
+ */
+template <bool (*F)(real_t x, real_t y)>
+std::ostream& operatorName(std::ostream& os)
+{
+  os << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
+  return os;
+}
+
+template <>
+std::ostream& operatorName<gt>(std::ostream& os);
+
+template <>
+std::ostream& operatorName<lt>(std::ostream& os);
+
+template <>
+std::ostream& operatorName<ge>(std::ostream& os);
+
+template <>
+std::ostream& operatorName<le>(std::ostream& os);
+
+template <>
+std::ostream& operatorName<eq>(std::ostream& os);
+
+template <>
+std::ostream& operatorName<ne>(std::ostream& os);
+
+/*!
+  Associates name to boolean operators
+ */
+template <bool (*F)(bool x, bool y)>
+std::ostream& binaryBooleanName(std::ostream& os)
+{
+  os << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
+  return os;
+}
+
+template <>
+std::ostream& binaryBooleanName<and_>(std::ostream& os);
+
+template <>
+std::ostream& binaryBooleanName<or_>(std::ostream& os);
+
+template <>
+std::ostream& binaryBooleanName<xor_>(std::ostream& os);
+
+/*!
+  Associates name to boolean operators
+ */
+template <bool (*F)(bool x)>
+std::ostream& unaryBooleanName(std::ostream& os)
+{
+  os << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
+  return os;
+}
+
+template <>
+std::ostream& unaryBooleanName<not_>(std::ostream& os);
+
+/*!
   \class ExpressionStdFunction
 */
 template <typename TypeExpression,
-	  real_t (*F)(const real_t x)>
+	  real_t (*F)(real_t x)>
 class ExpressionStdFunction
   : public ExpressionUnaryOperator<ExpressionStdFunction<TypeExpression, F>,
 				   TypeExpression>
@@ -399,11 +459,10 @@ public:
     return F(a);
   }
 
-  const real_t apply(const real_t a) const
+  real_t apply(real_t a) const
   {
     return F(a);
   }
 };
 
-#endif // _EMBEDED_FUNCTIONS_HPP_
-
+#endif // EMBEDED_FUNCTIONS_HPP
