@@ -265,7 +265,8 @@ public:
   {
     TinyMatrix<N,N,T> M;
     TinyMatrix<N,N,T> lu;
-    LU(*this, lu);
+    TinyMatrix<N,N,T> P;
+    LU(*this, lu, P);
 
     TinyVector<N,T> v;
     TinyVector<N,T> u;
@@ -274,7 +275,7 @@ public:
       for (size_t j=0; j<N; ++j)
 	v[j] = (i==j)?1:0;
 
-      u = lu.applyLU(v);
+      u = lu.applyLU(P*v);
       for (size_t j=0; j<N; ++j)
 	M(j,i) = u[j];
     }
@@ -520,21 +521,31 @@ public:
     }
   }
 
-  /*! Returns the LU factorisation of a matrix
+  /*! Computes P, L and U such that PA=LU.
+    L and U are stored in a single matrix. L non zero coefficients are i<j.
     \remark As only sens for square matrix
   */
   friend void LU(const TinyMatrix<N,N,T>& A,
-		 TinyMatrix<N,N,T>& lu)
+		 TinyMatrix<N,N,T>& lu,
+		 TinyMatrix<N,N,T>& P)
   {
+    // Reinitialize P to Identity
+    for (size_t i=0; i<N; i++)
+      for (size_t j=0; j<N; j++) {
+	P(i,j) = (i==j);
+      }
+
     lu = A;
     
     for (int k=0; k<N-1; k++) {
-#warning Do not proceed to swaping anymore when needed.
-//       int maxLine = k;
-//       for (int i=k+1; i<N; i++) {
-// 	maxLine = (std::abs(lu(i,k))<std::abs(lu(maxLine,k)))?maxLine:i;
-//       }
-//       lu.swapLines(k,maxLine);
+      // Checkes for Pivot.
+      int maxLine = k;
+      for (int i=k+1; i<N; i++) {
+	maxLine = (std::abs(lu(i,k))<std::abs(lu(maxLine,k)))?maxLine:i;
+      }
+      lu.swapLines(k,maxLine);
+      P.swapLines(k,maxLine);
+
       for (int i=k+1; i<N; i++) {
 	lu(i,k) /= lu(k,k);
 	for (int j=k+1; j<N; j++)
@@ -575,9 +586,10 @@ public:
 				   const TinyMatrix<N,N,T>& A)
   {
     TinyMatrix<N,N,T> lu;
-    LU(A,lu);
+    TinyMatrix<N,N,T> P;
+    LU(A,lu,P);
 
-    return lu.applyLU(b);
+    return lu.applyLU(P*b);
   }
 
   //! Constructor does nothing.
