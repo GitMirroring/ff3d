@@ -29,6 +29,8 @@
 
 #include <system.h>
 
+#include <FFThread.hpp>
+
 #include <StaticCenter.hpp>
 
 #include <StreamCenter.hpp>
@@ -86,6 +88,9 @@ int main (int argc, char *argv[])
 {
   Timer totalTime;
   totalTime.start();
+
+  FFThread mainThread("viens");
+  mainThread.start();
 
 #ifdef HAVE_GUI_LIBS
 #ifdef Q_WS_X11
@@ -152,6 +157,7 @@ int main (int argc, char *argv[])
 #endif // HAVE_LIBOPTS
 
   ParametersInitialization();
+
 
   ffout(1) << "Parsing the file ...";
   {
