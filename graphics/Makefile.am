@@ -14,7 +14,8 @@ GUISOURCES= \
 	moc_ContourWidget.cpp \
 	moc_EditorWindow.cpp \
 	moc_QGLvtkWindow.cpp \
-	moc_QRealSpinBox.cpp
+	moc_QRealSpinBox.cpp \
+	VTKDriver.cpp
 
 moc_%.cpp: %.hpp
 	$(MOC) $< -o $@
@@ -31,4 +32,4 @@ noinst_HEADERS	= \
 	QRealSpinBox.hpp \
 	VTKDriver.hpp
 
-libffgraphics_a_SOURCES=VTKDriver.cpp $(GUISOURCES)
+libffgraphics_a_SOURCES=$(GUISOURCES)
