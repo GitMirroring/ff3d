@@ -35,11 +35,18 @@
 
 class ErrorHandler
 {
+public:
+  enum Type {
+    unexpected,			/**< Unexpected execution error */
+    normal			/**< normal error due to a bad use of ff3d */
+  };
+
 private:
   const std::string __filename;	/**< The source file name where the error occured */
   const size_t __lineNumber;	/**< The line number where exception was raised */
   const std::string __errorMessage; /**< The reporting message */
 
+  const Type __type;		/**< the type of the error */
 public:
   /** 
    * Prints the error message
@@ -55,7 +62,8 @@ public:
   ErrorHandler(const ErrorHandler& e)
     : __filename(e.__filename),
       __lineNumber(e.__lineNumber),
-      __errorMessage(e.__errorMessage)
+      __errorMessage(e.__errorMessage),
+      __type(e.__type)
   {
     ;
   }
@@ -69,10 +77,12 @@ public:
    */
   ErrorHandler(const std::string& filename,
 	       const size_t& lineNumber,
-	       const std::string& errorMessage)
+	       const std::string& errorMessage,
+	       const Type& type = ErrorHandler::unexpected)
     : __filename(filename),
       __lineNumber(lineNumber),
-      __errorMessage(errorMessage)
+      __errorMessage(errorMessage),
+      __type(type)
   {
     ;
   }
