@@ -267,8 +267,10 @@ public:
   {
     if (__verticesSet == 0) {
       __verticesSet = new VerticesSet(size);
+      __verticesCorrespondance = new VerticesCorrespondance(size);
     } else {
       (*__verticesSet).setNumberOfVertices(size);
+      __verticesCorrespondance = new VerticesCorrespondance(size);
     }
   }
 
