@@ -67,8 +67,8 @@ void PenalizedFictitousDomain::__discretize()
 
   ReferenceCounting<FEMDiscretization<Structured3DMesh> > FEM
     = new FEMDiscretization<Structured3DMesh>(problem(),
-					     dynamic_cast<Structured3DMesh&>(*__mesh),
-					     *__A,*__b, __degreeOfFreedomSet);
+					      dynamic_cast<Structured3DMesh&>(*__mesh),
+					      *__A,*__b, __degreeOfFreedomSet);
 
   if (performAssembling) {
     (*FEM).assembleMatrix();
