@@ -52,6 +52,12 @@
 
 #include <typeinfo>
 
+#ifdef HAVE_GUI_LIBS
+#include <GUI.hpp>
+
+GUI* gui;
+#endif // HAVE_GUI_LIBS
+
 #include <iostream>
 
 #ifdef HAVE_LIBOPTS
@@ -76,6 +82,10 @@ int main (int argc, char *argv[])
 {
   Timer totalTime;
   totalTime.start();
+
+#ifdef HAVE_GUI_LIBS
+  gui = new GUI(argc, argv);
+#endif // HAVE_GUI_LIBS
 
 #ifdef HAVE_LIBOPTS
   {
@@ -155,6 +165,10 @@ int main (int argc, char *argv[])
 
   totalTime.stop();
   ffout(1) << "Execution time: " << totalTime << '\n';
+
+#ifdef HAVE_GUI_LIBS
+  delete gui;
+#endif // HAVE_GUI_LIBS
 
   return 0;
 }

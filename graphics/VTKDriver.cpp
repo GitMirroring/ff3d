@@ -65,8 +65,10 @@
 
 #include <ContourWidget.hpp>
 
+#include <GUI.hpp>
 
 
+extern GUI* gui;
 
 
 
@@ -226,12 +228,6 @@ void VTKDriver::__plot(const MeshType& m,
   ren1->AddActor( actor2 );
   ren1->SetBackground( 0.1, 0.2, 0.4 );
 
-#warning should use ff3d options
-  int argc = 1;
-  char** argv = new char*;
-  argv[0] = "ff3d";
-  QApplication a(argc, argv);
-
   QWidget* mainWidget = new QWidget(0,0);
 
   QBoxLayout * mainWindow = new QVBoxLayout(mainWidget,5,2,"mainWindow");
@@ -240,7 +236,7 @@ void VTKDriver::__plot(const MeshType& m,
   menuBar->setSeparator( QMenuBar::InWindowsStyle );
   QPopupMenu* popup;
   popup = new QPopupMenu(mainWidget);
-  popup->insertItem( "&Continue", &a, SLOT(quit()) );
+  popup->insertItem( "&Continue", gui, SLOT(quit()) );
   menuBar->insertItem( "&File", popup );
 
   QGrid* box = new QGrid(2,mainWidget,"grid",0);
@@ -279,8 +275,8 @@ void VTKDriver::__plot(const MeshType& m,
 //   frameContent->addWidget( pixmapLabel );
 
   mainWidget->show();
-  a.setMainWidget( mainWidget );
-  a.exec();
+  gui->setMainWidget( mainWidget );
+  gui->exec();
 
   values->Delete();
   grid->Delete();

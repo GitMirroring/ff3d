@@ -11,11 +11,12 @@ CLEANFILES=checkopt.c checkopt.h ff3d-opts.menu ff3d.info ff3d.1 ff3d-opts.texi
 checkopt.o: checkopt.c
 checkopt.c checkopt.h: checkopt.def
 	autogen -DLEVEL=section -L/usr/share/autogen checkopt.def
-endif
+endif # LIBOPTS
 
 if BUILT_GUI
+AM_CXXFLAGS=@QT_CXXFLAGS@
 LIBGUILDADD=@VTK_LDADD@ @QT_LDADD@
-endif
+endif # BUILT_GUI
 
 TRAPFPESOURCES= trapFPE.c
 
@@ -46,11 +47,9 @@ ff3d.1: checkopt.def
 ff3d.info: checkopt.def
 	-autogen -T aginfo.tpl --base-name=ff3d-opts  checkopt.def
 	-makeinfo --no-split --force  $(srcdir)/ff3d.texinfo
-endif
-
+endif # LIBOPTS
 
 info_TEXINFOS = ff3d.texinfo
-#ff3d_TEXINFOS = ff3d-opts.texi
 
 #  install the man page
 man_MANS=ff3d.1
