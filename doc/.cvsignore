@@ -1,5 +1,7 @@
 .log
 Doxywarnings
+Makefile
+Makefile.in
 UserManual.aux
 UserManual.dvi
 UserManual.log

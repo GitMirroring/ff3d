@@ -65,5 +65,7 @@ AC_CONFIG_FILES([Makefile
                  language/Makefile
                  solver/Makefile
                  utils/Makefile
+		 doc/Makefile
+		 doc/doc-tests/Makefile
  		 checkopt.def])
 AC_OUTPUT

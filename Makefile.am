@@ -5,7 +5,7 @@ LIBOPTSOURCES=xmalloc.c system.h aclocal.m4 checkopt.c
 LIBOPTSLDADD=-lopts
 
 BUILT_SOURCES=checkopt.c checkopt.h
-CLEANFILES=checkopt.c checkopt.h ff3d-opts.menu ff3d.info ff3d.1
+CLEANFILES=checkopt.c checkopt.h ff3d-opts.menu ff3d.info ff3d.1 ff3d-opts.texi
 
 
 checkopt.o: checkopt.c
@@ -47,7 +47,7 @@ ff3d.info: checkopt.def
 	-makeinfo --no-split --force  $(srcdir)/ff3d.texinfo
 
 info_TEXINFOS = ff3d.texinfo
-ff3d_TEXINFOS	= ff3d-opts.texi
+#ff3d_TEXINFOS = ff3d-opts.texi
 
 #  install the man page
 man_MANS=ff3d.1
@@ -59,6 +59,6 @@ SUBDIRS  = \
 	graphics \
 	language \
 	solver \
-	utils
-
+	utils \
+	doc
 
