@@ -68,13 +68,16 @@ inline double SDet(const Vertex & V1, const Vertex & V2, const Vertex & V3) {
 inline bool checkInterbis(const Vertex &P1, const Vertex &P2, const Vertex &Q1, const Vertex &Q2) {
     // retourne true si P1P2 inter Q1Q2 != vide
     assert(!(P1 == P2 || P1 == Q1 || P1 == Q2 || P2 == Q1 || P2 == Q2 || Q1 == Q2));
-    const double eps = 1e-15;
+    const double eps = 1e-12;
     /*if (std::abs(SDet(Q1,Q2,P1)) <eps||
 	std::abs(SDet(Q1,Q2,P2)) <eps) {
 	//ffout(0) << " !!!!! NO !!!!!!!" << std::endl;
 	return true;
     }*/
-
+    if(std::abs(SDet(P1,P2,Q1))<eps and std::abs(SDet(P1,P2,Q2))<eps and
+       std::abs(SDet(Q1,Q2,P1))<eps and std::abs(SDet(Q1,Q2,P2))<eps) {
+	return true;
+    }
     return ((SDet(P1,P2,Q1)*SDet(P1,P2,Q2) < 0) && (SDet(Q1,Q2,P1)*SDet(Q1,Q2,P2) < 0)); // version optimisée
 }
 class SurfaceMeshGenerator::Internals
@@ -262,10 +265,6 @@ private:
 		    TinyVector<3,const Vertex *> & V,
 		    size_t& ncompt);
 
-  void __inout(const size_t& numobject,
-	       const int& ttn0,
-	       const Vertex*& V0,
-	       const Vertex*& V1);
 
   TinyVector<4, real_t>  __EquationPlan(const TinyVector<3,const Vertex *> & V);
 
@@ -339,8 +338,14 @@ private:
 		    std::vector<const Vertex*>& points,
 		    size_t& in,
 		    size_t& in1,
-		    TinyVector<3,size_t> place);
+		    TinyVector<3,size_t>& place);
 
+  void __create2List(const TriangleCut& K,
+		     TinyVector<2,const Vertex*>& P,
+		     std::vector<const Vertex*>& points,
+		     std::vector<const Vertex*>& pointslist1,
+		     std::vector<const Vertex*>& pointslist2);
+  
   bool __verifExist(const Vertex* Ptemp,
 		    std::vector<const Vertex*>& points);
   bool  __findOneEdge(const TriangleCut& K,
@@ -1114,29 +1119,6 @@ __CalculPoint(std::list<Triangle*>::iterator & currentTriangle,
   __DeterminatePoint(3,(Vo012[1]),(Vo012[2]),V012,Pinter, listVertexIntersectionNew);
 }
 
-void SurfaceMeshGenerator::Internals::
-__inout(const size_t& numobject,
-	const int & edgeCut,
-	const Vertex*& V0,
-	const Vertex*& V1)
-{// if the edge is not cut , put ref=2 for the 2 vertex
-  size_t& refVertex0=(*edgesRefVertex[numobject])[V0];
-  size_t& refVertex1=(*edgesRefVertex[numobject])[V1];
-
-  if(refVertex0+refVertex1==4 and edgeCut==1) {
-    ffout(4)<<"warning edge ref 2 cut \n";
-    ffout(4)<<(*V0)[0]<<" "<<(*V0)[1]<<" "<<(*V0)[2]<<" \n";
-    ffout(4)<<(*V1)[0]<<" "<<(*V1)[1]<<" "<<(*V1)[2]<<" \n";
-    refVertex0=0;
-    refVertex1=0;
-  } else {
-    // CECILE: ne serait-ce pas plutôt une assertion ?
-    if(refVertex0+refVertex1==2 and edgeCut==0) {
-      refVertex0=2;
-      refVertex1=2;
-    }
-  }
-}
 
 void SurfaceMeshGenerator::Internals::
 __createPointIntersection(std::list<Triangle*>::iterator currentTriangle1,
@@ -1599,8 +1581,8 @@ __putRefByFront(const size_t numobject,
 	      ref0=2;
 	      ref1=2;
 	      ref2=2;
-	    } else {
-	      if((ref1==2 or ref0==2) and edge0==1){
+	    }  else {
+	      if((ref1==2 or ref0==2) and edge0==1 and sum>1 and ref0+ref1!=4){
 		//ffout(4)<<"ref 1 2 0 partout\n";
 		//ffout(4)<<ref0<<" "<<ref1<<"\n";
 		if(ref1+ref0!=3) {
@@ -1612,7 +1594,7 @@ __putRefByFront(const size_t numobject,
 		  ref0=1;
 		}
 	      }
-	      if((ref2==2 or ref0==2) and edge1==1){
+	      if((ref2==2 or ref0==2) and edge1==1 and sum>1 and ref0+ref2!=4){
 		//ffout(0)<<"ref 1 2 1 partout\n";
 		//ffout(4)<<ref0<<" "<<ref2<<"\n";
 		if(ref2+ref0!=3) {
@@ -1624,7 +1606,7 @@ __putRefByFront(const size_t numobject,
 		  ref0=1;
 		}
 	      }
-	      if((ref2==2 or ref1==2) and edge2==1){
+	      if((ref2==2 or ref1==2) and edge2==1 and sum>1 and ref1+ref2!=4){
 		//ffout(0)<<"ref 1 2 2 partout\n";
 		//ffout(4)<<ref1<<" "<<ref2<<"\n";
 		if(ref1+ref2!=3) {
@@ -1678,26 +1660,26 @@ __putEdgeRef(const Triangle*& Tmesh,
     TinyVector<2,int> edge1=edgecut[1];
     TinyVector<2,int> edge2=edgecut[2];
     size_t sum=edge0[0]+edge1[0]+edge2[0];
-    if((ref0==2 or ref1==2 or ref2==2)  and sum==0) {
+    if((ref0==2 or ref1==2 or ref2==2)  and sum==0 and ref0+ref1!=4) {
       ref0=2;
       ref1=2;
       ref2=2;
     } else {
-      if((ref1==2 or ref0==2) and edge0==1){
+      if((ref1==2 or ref0==2) and edge0==1 and sum>1 and ref0+ref2!=4){
 	if(ref0==2) {
 	  ref1=1;
 	} else {
 	  ref0=1;
 	}
       }
-      if((ref2==2 or ref0==2) and edge1==1){
+      if((ref2==2 or ref0==2) and edge1==1 and sum>1 and ref1+ref2!=4){
 	if(ref0==2) {
 	  ref2=1;
 	} else {
 	  ref0=1;
 	}
       }
-      if((ref2==2 or ref1==2) and edge2==1){
+      if((ref2==2 or ref1==2) and edge2==1 and sum>1){
 	if(ref2==2) {
 	  ref1=1;
 	} else {
@@ -1783,20 +1765,26 @@ __createCase(const TriangleCut& K ,
     break;
   }
   case 3: {
-      if(K.isInTriangle[0]==1) {
+      if(K.edgecut[0][0]==1) {
+	  in1=2;
+	  in=0;
 	  place[0]=0;
-	  if(K.isInTriangle[1]==1) {
+	  if(K.edgecut[1][0]==1) {
 	      place[1]=1;
 	      place[2]=2;
 	  } else {
 	      place[1]=2;
 	      place[2]=1;
 	  }
-      } else if(K.isInTriangle[1]==1) {
+      } else if(K.edgecut[1][0]==1) {
+	  in1=1;
+	  in=2;
 	  place[0]=1;
 	  place[1]=2;
 	  place[2]=0;
       } else {
+	  in1=0;
+	  in=1;
 	  place[0]=2;
 	  place[1]=1;
 	  place[2]=0;
@@ -1854,7 +1842,7 @@ __addList(const TriangleCut& K)
     size_t numberInEdges=K.edgecut[0][0]+K.edgecut[1][0]+K.edgecut[2][0]
     +K.edgecut[0][1]+K.edgecut[1][1]+K.edgecut[2][1];
     size_t nbInter=vertexInTriangles.size();
-    ffout(4)<<"nb Inter avt = "<<nbInter<<"\n";
+    //ffout(4)<<"nb Inter avt = "<<nbInter<<"\n";
     ffout(4)<<"nb points total "<<vertexVectTriangles.size()<<"\n";
     //premiere etage : verifier que vertexInTriangles contient bien tous les points
     if(nbInter<vertexVectTriangles.size()) {
@@ -1912,11 +1900,55 @@ __addList(const TriangleCut& K)
 }
 
 void SurfaceMeshGenerator::Internals::
+__create2List(const TriangleCut& K,
+	      TinyVector<2,const Vertex*>& P,
+	      std::vector<const Vertex*>& points,
+	      std::vector<const Vertex*>& pointslist1,
+	      std::vector<const Vertex*>& pointslist2)
+{
+    size_t taille=points.size();
+    size_t stopcut=0;
+    size_t number=1;
+    if(P[0]!=P[1]) {
+	number=2;
+    }
+    for(unsigned ie=1;ie<taille;++ie) {
+	const Vertex* Pcut=points[ie];
+	//ffout(4)<<*Pcut<<"\n";
+	if(Pcut==P[0]) {
+	    __addPoints(Pcut,stopcut,pointslist1,pointslist2);
+	    if(stopcut==3) {
+		stopcut=1;
+	    }
+	} else {
+	    if(number==2) {
+		if(Pcut==P[1]) {
+		    __addPoints(Pcut,stopcut,pointslist1,pointslist2);
+		    if(stopcut==3) {
+			stopcut=1;
+		    }
+		} else {
+		    __addPoints(Pcut,stopcut,pointslist1,pointslist2);
+		    if(stopcut==3) {
+			stopcut=0;
+		    }
+		}
+	    } else {
+		__addPoints(Pcut,stopcut,pointslist1,pointslist2);
+		if(stopcut==3) {
+		    stopcut=0;
+		}
+	    }
+	}
+    }
+}
+
+void SurfaceMeshGenerator::Internals::
 __createList(const TriangleCut& K,
 	     std::vector<const Vertex*>& points,
 	     size_t& in,
 	     size_t& in1,
-	     TinyVector<3,size_t> place)
+	     TinyVector<3,size_t>& place)
 {
   TinyVector<2,const Vertex*> P;
   TinyVector<2,const Triangle*> T;
@@ -1925,11 +1957,7 @@ __createList(const TriangleCut& K,
   size_t numberIn=K.isInTriangle[0]+K.isInTriangle[1]+K.isInTriangle[2];
   size_t stop=0,iInter=0,iCut=0;
   //initialisation
-  if(numberIn==3) {
-      points.push_back(&K(1));
-      points.push_back(&K(2));
-  }
-  if(numberIn==2 and stop==0) {
+  if(numberIn==3 or numberIn==2 and stop==0) {
     points.push_back(&K(in1));
   }
   const Vertex* A=&K(in);
@@ -1968,12 +1996,12 @@ __createList(const TriangleCut& K,
     } else {
       ffout(4)<<"******\n";
       ffout(4)<<"nb Inter "<<nbInter<<"\n";
-      ffout(4)<<"P0 = "<<P[0]<<*P[0]<<"\n";
-      ffout(4)<<"K(2) = "<<K(1)<<&K(1)<<"\n";
+      //ffout(4)<<"P0 = "<<P[0]<<" "<<*P[0]<<"\n";
+      ffout(4)<<"place = "<<place<<"\n";
       ffout(4)<<"pbs 0 existe pas\n";
-      ffout(4)<<*K.pointsIntersection[1][0]<<"\n";
-      ffout(4)<<*K.pointsIntersection[2][0]<<"\n";
-      ffout(4)<<*K.pointsIntersection[2][1]<<"\n";
+      //ffout(4)<<*K.pointsIntersection[2][0]<<"\n";
+      //ffout(4)<<*K.pointsIntersection[2][1]<<"\n";
+      points.clear();
       stop=1;
     }
   }
@@ -1989,7 +2017,7 @@ __createList(const TriangleCut& K,
     }
   }
 
-  if(iInter==nbInter and nbInter==1 and numberIn==1) {
+  if(stop==0 and iInter==nbInter and nbInter==1 and numberIn==1) {
     //ATTENTION PEUT ETRE PLUS DE POINTS A PRENDRE
     if(nbCut>1) {
       const Vertex* PP=K.pointsIntersection[place[1]][0];
@@ -2156,8 +2184,8 @@ __findVertex(const TriangleCut& K,
 	//ffout(4)<<"cas 2\n";
 	P[1]=VV[1];
 	P[0]=P[1];
-	ffout(4)<<P[0]<<"\n";
-	ffout(4)<<*P[0]<<"\n";
+	//ffout(4)<<P[0]<<"\n";
+	//ffout(4)<<*P[0]<<"\n";
 	points.push_back(P[0]);
 	++iInter;
       }
@@ -2215,7 +2243,7 @@ __createTriangle(const TriangleCut& K,const Cell* cell,
 		 std::vector<Triangle>& triangleListIntersectionNew,
 		 std::vector<const Vertex*>& points,
 		 std::vector<Vertex>& pointstrian) {
-
+    static int toto=0;
     size_t taille=points.size();
     Triangulation trgen;
     Triangulation::CurveVertex envVertex(taille+1);
@@ -2243,15 +2271,21 @@ std::vector<Triangulation::CurveVertex> holes(0);
 std::vector<Triangulation::CurveVertex> curves(0);
     
     if(taille>3) {
-	//ffout(4)<<"je triangule\n";
-        //ffout(4)<<++toto<<"\n";
+       //ffout(4)<<"je triangule\n";
+        ffout(4)<<++toto<<"\n";
 	//verifions que les points ne s'intersectent pas avant de lancer la triangulation
 	bool isOK=false;
-	//ffout(4)<<"nb de points "<<taille<<"\n";
+	//ffout(4)<<"nb de points "<<taille<<" = ? "<<pointstrian.size()<<"\n";
 	size_t ie=1;
+	
 	while(ie<taille-2 and !isOK) {
+	    ffout(4)<<"--- "<<ie<<"\n";
 	    isOK=checkInterbis(pointstrian[0],pointstrian[taille-1],pointstrian[ie],pointstrian[ie+1]);
 	    ++ie;
+	}
+	if(isOK) {
+	    ffout(4)<<"points qui se coupent!!!!!!!\n";
+//std::exit(0);
 	}
 	if(!isOK) {
 	    //verification que les points ne sont pas trop proches!!
@@ -2263,6 +2297,9 @@ std::vector<Triangulation::CurveVertex> curves(0);
 		isOK=(norm<1e-6);
 		++ie;
 	    }
+	    if(isOK) {
+		ffout(4)<<"des points sont trop proches!!!\n";
+	    }
 	}
 	if(!isOK) {
 	    trgen.triangulize(pointstrian,
@@ -2273,6 +2310,13 @@ std::vector<Triangulation::CurveVertex> curves(0);
             std::ofstream o("full.mesh");
 	    trgen.export_mesh(o);
             std::list<ConnectedTriangle> L=trgen.getTriangles();
+	    if(L.size()==1) {
+		ffout(4)<<"----------pbs mailleur\n";
+		ffout(4)<<L.size()<<" ecrit\n";
+	    }
+	    if(toto==153) {
+//std::exit(0);
+	    }
 	    for(std::list<ConnectedTriangle>::iterator itL=L.begin() ; itL!= L.end() ; itL++) {
 		Triangle T=(*itL);
 		Vertex* P0=&T(0);
@@ -2289,9 +2333,8 @@ std::vector<Triangulation::CurveVertex> curves(0);
 	    ffout(4)<<K(1)<<"\n";
 	    ffout(4)<<K(2)<<"\n";
 	}
-	//ffout(4)<<L.size()<<" ecrit\n";
     } else if(taille==3) {
-	ffout(4)<<"je cree un triangle\n";
+	//ffout(4)<<"je cree un triangle\n";
 	__addTriangle(Triangle(*points[0],
 			*points[1],
 			*points[2],
@@ -2309,7 +2352,7 @@ void SurfaceMeshGenerator::Internals::
 __createGeneral(const TriangleCut& K,const Cell* cell,
 		std::vector<Triangle>& triangleListIntersectionNew)
 {
-  static int toto=0;
+  
   // pour l'instant on suppose edge cut une seule fois
   size_t in=0,in1=1;
   TinyVector<3,size_t> place;
@@ -2336,6 +2379,17 @@ __createGeneral(const TriangleCut& K,const Cell* cell,
     }
 
        /////////////////////////////////////////////////////////////////////////////
+    Vertex A(-0.8,0.84641,0.775);
+    if(Norm(A-K(0))<1e-6 or Norm(A-K(1))<1e-6 or Norm(A-K(2))<1e-6 ){
+	ffout(4)<<"=============\n";
+	ffout(4)<<K(0)<<"\n";
+	ffout(4)<<K(1)<<"\n";
+	ffout(4)<<K(2)<<"\n";
+	ffout(4)<<K.isInTriangle<<"\n";
+	ffout(4)<<K.edgecut<<"\n";
+	ffout(4)<<place<<"\n";
+    }
+    
    /* if(K.edgecut[0][0]+K.edgecut[1][0]+K.edgecut[2][0]==3
        and K.isInTriangle[0]+K.isInTriangle[1]+K.isInTriangle[2]==1 ) {
       ffout(4)<<norm01<<" "<<norm02<<" "<<norm21<<"\n";
@@ -2368,6 +2422,7 @@ __createGeneral(const TriangleCut& K,const Cell* cell,
     size_t taille=points.size();
     // met les points dans le plan du triangle
     std::vector<Vertex> pointstrian(taille);
+    ffout(4)<<"points size "<<taille<<"\n";
     __transformVertex(K,points,pointstrian);
     
     if(K.isInTriangle[0]+K.isInTriangle[1]+K.isInTriangle[2]==2 and
@@ -2383,6 +2438,7 @@ __createGeneral(const TriangleCut& K,const Cell* cell,
 	switch (number) {
 	    case 1: {
 		P[0]=K.pointsIntersection[place[2]][0];
+		P[1]=K.pointsIntersection[place[2]][0];
 		break;
 	    }
 	    case 2: {
@@ -2393,38 +2449,8 @@ __createGeneral(const TriangleCut& K,const Cell* cell,
 	}
 	std::vector<const Vertex*> pointslist1;
 	std::vector<const Vertex*> pointslist2;
-        
-	size_t stopcut=0;
-	for(unsigned ie=1;ie<taille;++ie) {
-	    const Vertex* Pcut=points[ie];
-	    //ffout(4)<<*Pcut<<"\n";
-	    const Vertex& Pcutplan=pointstrian[ie];
-	    if(Pcut==P[0]) {
-		__addPoints(Pcut,stopcut,pointslist1,pointslist2);
-		if(stopcut==3) {
-		    stopcut=1;
-		}
-	    } else {
-		if(number==2) {
-		    if(Pcut==P[1]) {
-			__addPoints(Pcut,stopcut,pointslist1,pointslist2);
-			if(stopcut==3) {
-			    stopcut=1;
-			}
-		    } else {
-			__addPoints(Pcut,stopcut,pointslist1,pointslist2);
-			if(stopcut==3) {
-			    stopcut=0;
-			}
-		    }
-		} else {
-		    __addPoints(Pcut,stopcut,pointslist1,pointslist2);
-		    if(stopcut==3) {
-			stopcut=0;
-		    }
-		}
-	    }
-	}
+
+	__create2List(K,P,points,pointslist1,pointslist2);
 	pointslist2.push_back(points[0]);
 	/*//verif des listes
 	ffout(4)<<"taille de list1 = "<<pointslist1.size()<<"\n";
@@ -2465,45 +2491,95 @@ __createGeneral(const TriangleCut& K,const Cell* cell,
 	    }
             std::vector<const Vertex*> pointslist1;
             std::vector<const Vertex*> pointslist2; 
-	    size_t stopcut=0;
-	    for(unsigned ie=1;ie<taille;++ie) {
-		const Vertex* Pcut=points[ie];
-		//ffout(4)<<*Pcut<<"\n";
-		if(Pcut==P[0]) {
-		    __addPoints(Pcut,stopcut,pointslist1,pointslist2);
-		    if(stopcut==3) {
-			stopcut=1;
-		    }
-		} else {
-		    if(number==2) {
-			if(Pcut==P[1]) {
+	    if(numberP==1) {
+		__create2List(K,P,points,pointslist1,pointslist2);
+		pointslist1.push_back(&K(in1));
+		pointslist2.push_back(&K(in1));
+		pointslist2.push_back(P[0]);
+	    } else {
+		//il faut creer 3 list!!!
+                std::vector<const Vertex*> pointslist3;
+		size_t stopcut=0;
+		for(unsigned ie=1;ie<taille;++ie) {
+		    const Vertex* Pcut=points[ie];
+		    if(Pcut==P[0]) {
+			if(stopcut==0) {
 			    __addPoints(Pcut,stopcut,pointslist1,pointslist2);
 			    if(stopcut==3) {
 				stopcut=1;
 			    }
+			} else if(stopcut==1) {
+			    stopcut=0;
+			    __addPoints(Pcut,stopcut,pointslist2,pointslist3);
+			    if(stopcut==3) {
+				stopcut=2;
+			    } else {
+				stopcut=1;
+			    }
 			} else {
+			    ffout(4)<<"stopcut==2 on devrait avoir fini\n";
+			}
+		    } else if(Pcut==P[1]) {
+			if(stopcut==0) {
 			    __addPoints(Pcut,stopcut,pointslist1,pointslist2);
 			    if(stopcut==3) {
-				stopcut=0;
+				stopcut=1;
 			    }
+			} else if(stopcut==1) {
+			    stopcut=0;
+			    __addPoints(Pcut,stopcut,pointslist2,pointslist3);
+			    if(stopcut==3) {
+				stopcut=2;
+			    } else {
+				stopcut=1;
+			    }
+			} else {
+			    ffout(4)<<"stopcut==22 on devrait avoir fini\n";
 			}
 		    } else {
-			__addPoints(Pcut,stopcut,pointslist1,pointslist2);
-			if(stopcut==3) {
-			    stopcut=0;
-			}
+			    if(stopcut==0) {
+				__addPoints(Pcut,stopcut,pointslist1,pointslist2);
+				stopcut=0;
+			    } else if(stopcut==1) {
+				stopcut=0;
+				__addPoints(Pcut,stopcut,pointslist2,pointslist3);
+				stopcut=1;
+			    } else {
+				stopcut=0;
+				__addPoints(Pcut,stopcut,pointslist3,pointslist3);
+				stopcut=2;
+			    }
 		    }
 		}
-	    }
-	    pointslist2.push_back(points[0]);
-	    pointslist2.push_back(points[1]);
-	    pointslist2.push_back(P[0]);
+		pointslist1.push_back(&K(in1));
+		pointslist2.push_back(&K(in1));
+		pointslist2.push_back(P[0]);
+		size_t in2=0;
+		if(in+in1==1) {
+		    in2=2;
+		} else if(in+in1==2) {
+		    in2=1;
+		}
+		pointslist3.push_back(&K(in2));
+		pointslist3.push_back(&K(in1));
+		pointslist3.push_back(P[1]);
+		if(pointslist3.size()>=3) {
+                     std::vector<Vertex> pointslist3plan(pointslist3.size());
+		    __transformVertex(K,pointslist3,pointslist3plan);
+		    __createTriangle(K,cell,triangleListIntersectionNew,pointslist3,pointslist3plan);
+		}
+		
 
+	    }
 	    //on cree les 2 maillages
 	    if(pointslist1.size()>=3) {
 		 std::vector<Vertex> pointslist1plan(pointslist1.size());
 		__transformVertex(K,pointslist1,pointslist1plan);
 		__createTriangle(K,cell,triangleListIntersectionNew,pointslist1,pointslist1plan);
+	    }
+	    ffout(4)<<"taille de list2 = "<<pointslist2.size()<<"\n";
+	    for(unsigned ie=0;ie<pointslist2.size();++ie) {
+		ffout(4)<<*pointslist2[ie]<<"\n";
 	    }
 	    if(pointslist2.size()>=3) {
                 std::vector<Vertex> pointslist2plan(pointslist2.size());
@@ -2544,7 +2620,7 @@ __createTrianglesIntersection(const size_t numobject,
   size_t objectNumber=0;
   if(numobject==0)
     objectNumber=1;
-  // (*edgesRefVertex[numobject]).clear();
+  (*edgesRefVertex[numobject]).clear();
   const MapCellTriangle& hexaToTriangle0=*(O1.hexalist);
 
   
@@ -2648,7 +2724,7 @@ __createTrianglesIntersection(const size_t numobject,
 	  ffout(4)<<"cas pbssssss\n";
 	  ffout(4)<<(*edgesRefVertex[numobject])[&K(0)]<<" "<<(*edgesRefVertex[numobject])[&K(1)]<<
 	    " "<<(*edgesRefVertex[numobject])[&K(2)]<<" "<<K.edgecut<<"\n";
-	  // __addTriangle(Triangle(K(0),K(1),K(2),K.reference()),*i,triangleListIntersectionNew);
+	   //__addTriangle(Triangle(K(0),K(1),K(2),K.reference()),*i,triangleListIntersectionNew);
 
 	}
 	if(K.edgecut[0][0]+K.edgecut[1][0]+K.edgecut[2][0]>=6) {
@@ -2699,7 +2775,11 @@ __createTrianglesIntersection(const size_t numobject,
 	}
         case 2: {
 	  if(K.edgecut[0][0]+K.edgecut[1][0]+K.edgecut[2][0]<2) {
-	    ffout(4)<<"pbs pas assez d'edge cut \n";
+	    ffout(4)<<"------------ pbs pas assez d'edge cut \n";
+	      ffout(4)<<K.edgecut<<"\n";
+	      ffout(4)<<K(0)<<"\n";
+	      ffout(4)<<K(1)<<"\n";
+	      ffout(4)<<K(2)<<"\n";
 	  } else {
 	    ffout(4)<<"---------- case 2\n";
 	    ffout(4)<<K.edgecut[0]<<" "<<K.edgecut[1]<<" "<<K.edgecut[2]<<"\n";
@@ -3497,7 +3577,7 @@ generateSurfacicMesh(const Domain& omega,
   (*__internals).__constructionFinalMesh((*objectStack.top()),
 					 s_mesh);
 
-#warning _________________________________A ENLEVER_________
+/*#warning _________________________________A ENLEVER_________
   Connectivity<Triangle> connect(s_mesh.numberOfCells());
   ConnectivityBuilder<SurfaceMeshOfTriangles> C(s_mesh,connect);
   size_t compt=0;
@@ -3513,7 +3593,7 @@ generateSurfacicMesh(const Domain& omega,
   }
   ffout(4)<<"****************************il manque "<<compt<<" sommets\n";
   /////////////////////////////////////////////////////////////////////////////
-
+*/
   int n0=0, n1=0;
 
 #warning REMOVE THIS CALL
