@@ -51,27 +51,27 @@ private:
   class DoubleEntry
   {
   private:
-    size_t i__;
-    size_t j__;
+    size_t __i;
+    size_t __j;
   public:
 
     bool operator<(const DoubleEntry& d) const
     {
-      return ((i__ < d.i__)
-	      ||((i__ == d.i__)
-		 &&(j__ < d.j__)));
+      return ((__i < d.__i)
+	      ||((__i == d.__i)
+		 &&(__j < d.__j)));
     }
 
     DoubleEntry(const DoubleEntry& d)
-      : i__(d.i__),
-	j__(d.j__)
+      : __i(d.__i),
+	__j(d.__j)
     {
       ;
     }
 
     DoubleEntry(size_t i, size_t j)
-      : i__(i),
-	j__(j)
+      : __i(i),
+	__j(j)
     {
       ;
     }
@@ -94,49 +94,49 @@ public:
   {
   private:
     typedef std::map<size_t, real_t*>::iterator Iterator;
-    Iterator i__;
+    Iterator __i;
   public:
     const iterator& operator=(const iterator::Iterator& i)
     {
-      i__=i;
+      __i=i;
       return (*this);
     }
 
     inline bool operator != (const iterator::Iterator& i) const
     {
-      return (i!=i__);
+      return (i!=__i);
     }
 
     const iterator operator++()
     {
-      i__++;
+      __i++;
       return (*this);
     }
 
     const iterator& operator++(int)
     {
-      ++i__;
+      ++__i;
       return (*this);
     }
 
     const iterator& operator--()
     {
-      i__++;
+      __i++;
       return (*this);
     }
 
     size_t first()
     {
-      return ((*i__).first);
+      return ((*__i).first);
     }
 
     real_t& second()
     {
-      return (*(*i__).second);
+      return (*(*__i).second);
     }
 
     iterator(std::map<size_t, real_t*>::iterator i)
-      : i__(i)
+      : __i(i)
     {
       ;
     }
@@ -155,108 +155,113 @@ public:
   {
   private:
     typedef std::map<size_t, real_t*>::const_iterator ConstIterator;
-    ConstIterator i__;
+    ConstIterator __i;
   public:
     const const_iterator& operator=(const ConstIterator& i)
     {
-      i__=i;
+      __i=i;
       return (*this);
     }
 
     inline bool operator != (const ConstIterator& i) const
     {
-      return (i!=i__);
+      return (i!=__i);
     }
 
     const_iterator operator++()
     {
-      i__++;
+      __i++;
       return (*this);
     }
 
     const_iterator operator++(int)
     {
-      ++i__;
+      ++__i;
       return (*this);
     }
 
     const_iterator& operator--()
     {
-      i__++;
+      __i++;
       return (*this);
     }
 
     const size_t first() const
     {
-      return ((*i__).first);
+      return ((*__i).first);
     }
 
     const real_t& second() const
     {
-      return (*(*i__).second);
+      return (*(*__i).second);
     }
 
     const_iterator(std::map<size_t, real_t*>::const_iterator i)
-      : i__(i)
+      : __i(i)
     {
       ;
     }
   };
 
-public:
+private:
   //! allows to browse lines
-  std::vector<std::map<size_t,real_t*> > lines__;
+  std::vector<std::map<size_t,real_t*> > __lines;
 
   //! allows to brows columns
-  std::vector<std::map<size_t,real_t*> > columns__;
+  std::vector<std::map<size_t,real_t*> > __columns;
 
   //! stored the elements
-  std::map<DoubleEntry, real_t> elements__;
+  std::map<DoubleEntry, real_t> __elements;
 public:
   const size_t numberOfColumns() const
   {
-    return columns__.size();
+    return __columns.size();
   }
 
-  std::map<size_t,real_t*>::iterator beginOfColumn(size_t i)
+  std::map<size_t,real_t*>::iterator beginOfColumn(const size_t& i)
   {
-    assert (i<columns__.size());
-    return columns__[i].begin();
+    assert (i<__columns.size());
+    return __columns[i].begin();
   }
 
-  std::map<size_t,real_t*>::iterator endOfColumn(size_t i)
+  std::map<size_t,real_t*>::iterator endOfColumn(const size_t& i)
   {
-    assert (i<columns__.size());
-    return columns__[i].end();
+    assert (i<__columns.size());
+    return __columns[i].end();
   }
 
   const size_t numberOfLines() const
   {
-    return lines__.size();
+    return __lines.size();
   }
 
-  std::map<size_t,real_t*>::iterator beginOfLine(size_t i)
+  std::map<size_t,real_t*>::iterator beginOfLine(const size_t& i)
   {
-    assert (i<lines__.size());
-    return lines__[i].begin();
+    assert (i<__lines.size());
+    return __lines[i].begin();
   }
 
-  std::map<size_t,real_t*>::iterator endOfLine(size_t i)
+  std::map<size_t,real_t*>::iterator endOfLine(const size_t& i)
   {
-    assert (i<lines__.size());
-    return lines__[i].end();
+    assert (i<__lines.size());
+    return __lines[i].end();
   }
 
-  std::map<size_t,real_t*>::const_iterator beginOfLine(size_t i) const
+  std::map<size_t,real_t*>::const_iterator beginOfLine(const size_t& i) const
   {
-    assert (i<lines__.size());
-    return lines__[i].begin();
+    assert (i<__lines.size());
+    return __lines[i].begin();
   }
 
-  std::map<size_t,real_t*>::const_iterator endOfLine(size_t i) const
+  std::map<size_t,real_t*>::const_iterator endOfLine(const size_t& i) const
   {
-    assert (i<lines__.size());
-    return lines__[i].end();
+    assert (i<__lines.size());
+    return __lines[i].end();
+  }
+
+  size_t numberOfLineNonNull(const size_t& i) const
+  {
+    return __lines[i].size();
   }
 
   void getDiagonal(BaseVector& X) const
@@ -286,28 +291,28 @@ public:
    }
   }
   
-  DoubleHashedMatrix(const size_t i, const size_t j)
+  DoubleHashedMatrix(const size_t& i, const size_t& j)
     : BaseMatrix(BaseMatrix::doubleHashedMatrix,i)
   {
-    lines__.resize(i);
-    columns__.resize(j);
+    __lines.resize(i);
+    __columns.resize(j);
   }
 
-  real_t& operator()(const size_t i, const size_t j)
+  real_t& operator()(const size_t& i, const size_t& j)
   {
-    assert ((i<lines__.size())&&(j<columns__.size()));
+    assert ((i<__lines.size())&&(j<__columns.size()));
     
     // seeks if the element is already stored
     std::map<DoubleEntry, real_t>::iterator elem
-      = elements__.find(DoubleEntry(i,j));
+      = __elements.find(DoubleEntry(i,j));
 
-    if (elem != elements__.end()) {
+    if (elem != __elements.end()) {
       return (*elem).second;
     } else {
       // create lines and columns
-      lines__[i][j] = columns__[j][i] = &elements__[DoubleEntry(i,j)];
+      __lines[i][j] = __columns[j][i] = &__elements[DoubleEntry(i,j)];
 
-      return elements__[DoubleEntry(i,j)];
+      return __elements[DoubleEntry(i,j)];
     }
   }
 };
