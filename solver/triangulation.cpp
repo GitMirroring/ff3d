@@ -50,7 +50,7 @@ inline double SDet(const Vertex & V1, const Vertex & V2, const Vertex & V3) {
 //   if (s1 == 0 || s2 == 0) ffout(4) << "warning s=0\n";
 //   return (s1 <= 0 && s2 <= 0);
 
-    const double eps = 1e-17;
+    const double eps = 1e-15;
     if (std::abs(SDet(P1,P2,Q1)) < eps ||
 	std::abs(SDet(P1,P2,Q2)) < eps ||
 	std::abs(SDet(Q1,Q2,P1)) < eps ||
