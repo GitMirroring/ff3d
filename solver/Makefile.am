@@ -46,7 +46,6 @@ noinst_HEADERS	= \
 	FiniteElementTraits.hpp \
 	FirstOrderOperator.hpp \
 	Fourrier.hpp \
-	HamiltonJacobiMethod.hpp \
 	Hexahedron.hpp \
 	Index.hpp \
 	KrylovSolver.hpp \

@@ -25,11 +25,10 @@ AC_PROG_MAKE_SET
 
 # Checks for autogen options mecanism.
 AC_CHECK_LIBOPTS
-# Checks for VTK
-AC_CHECK_LIBVTK
+# Checks for Graphic interface tools
+AC_CHECK_GUI
 
 # Checks for header files.
-AC_FUNC_ALLOCA
 AC_HEADER_DIRENT
 AC_HEADER_STDC
 AC_HEADER_MAJOR
@@ -49,8 +48,6 @@ AC_CHECK_MEMBERS([struct stat.st_blksize])
 
 # Checks for library functions.
 AC_FUNC_ERROR_AT_LINE
-AC_FUNC_MALLOC
-#AC_FUNC_REALLOC
 AC_CHECK_FUNCS([floor])
 AC_CHECK_FUNCS([memchr])
 AC_CHECK_FUNCS([memset])

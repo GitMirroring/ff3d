@@ -42,7 +42,10 @@ copyright = {
    owner = "Stephane Del Pino";
    author= "Stephane Del Pino, Cecile Dobrzynski, Pascal Have, Olivier Pironneau, Christophe Prud'homme.";
    date  = "2001-2004";
-   eaddr = "ff3d-dev@nongnu.org or freefem@ann.jussieu.fr";
+   eaddr = "
+	ff3d-dev@nongnu.org or freefem@ann.jussieu.fr
+or better use the Bug Tracking System:
+	http://savannah.nongnu.org/bugs/?group=ff3d";
    type  = "GPL";
 };
 

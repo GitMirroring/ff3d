@@ -2,7 +2,7 @@
 # $Id$
 
 # Disabling optimization in language for now
-AM_CXXFLAGS=@CXXLANGUAGEFLAGS@
+CXXFLAGS=@CXXLANGUAGEFLAGS@
 # AM_CXXFLAGS=-O1 
 
 noinst_HEADERS	= BooleanExpression.hpp BoundaryConditionExpression.hpp BoundaryConditionListExpression.hpp BoundaryExpression.hpp \

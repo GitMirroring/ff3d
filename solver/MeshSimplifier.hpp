@@ -27,6 +27,7 @@ class MeshSimplifier
   : public MeshGenerator
 {
 private:
+
   template <typename CellType>
   struct EdgeDelete {
     Edge::Pair  edel;
