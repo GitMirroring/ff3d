@@ -1,6 +1,8 @@
 *.pl-*
 check.mesh
 color.mesh
+*-diff.bb
+*-diff.mesh
 elasticity-u?.bb
 elasticity-u?.mesh
 ff3d.log
@@ -18,8 +20,10 @@ insert.mesh
 intersection.mesh
 laplacian-lens.bb
 laplacian-lens.mesh
+laplacian-lens.pov
 laplacian-spike.bb
 laplacian-spike.mesh
+laplacian-spike.pov
 Makefile
 Makefile.in
 natural-convection-?.bb

@@ -65,6 +65,7 @@ save(medit,"laplacian-spike",u,M);
 EOF
 
 # Compares the resulting output with a reference
-VectorCheck('laplacian-spike.bb','laplacian-spike-ref.bb',1e-6);
+VectorCheck('laplacian-spike.bb','laplacian-spike-ref.bb',1e-6,
+	    'laplacian-spike');
 
 Report();

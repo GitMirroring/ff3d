@@ -409,10 +409,56 @@ sub L2Diff{
 
 sub VectorCheck{
 
-    my ($file1,$file2,$prec) = @_;
+    # If $difffile is defined, we can produce a file containing the
+    # difference between file1 and file and readable in MEdit.
+
+    my ($file1,$file2,$prec,$difffile) = @_;
+
+    # Read the two vectors
     my @vec1 = ReadMEdit($file1);
     my @vec2 = ReadMEdit($file2);
-    BoundCheck($file1 ." / ".$file2." = ",L2Diff(\@vec1,\@vec2),0,$prec);
+    ReportAndDie("The two vectors should have the same size")
+	unless @vec1 == @vec2;
+    my $maxdelta = 0;
+    my $maxref = 0;
+
+    # Compute the difference between the two vectors.
+    my @diff;
+    for(my $i = 0;$i < @vec1;$i++){
+
+	# Difference check
+	$diff[$i] = $vec1[$i]-$vec2[$i];
+	if(abs($diff[$i]) > $prec){
+	    $errors++;
+	    $maxdelta = abs($diff[$i]);
+	    $maxref = $i;
+	}
+    }
+
+    # Houston, we have a problem!
+    if($maxref != -1){
+
+	# Clear error message.
+	print "*** Delta Max ($file1,$file2) = $maxdelta\n";
+
+	# Produces a new file containing the result for MEdit, if requested.
+	if(defined $difffile){
+	    open DIFF,"> $difffile-diff.bb";
+	    print DIFF "3 1 ",scalar(@diff)," 2\n";
+	    for(my $i = 0;$i < @diff;$i++){
+		print DIFF $diff[$i],"\n";
+	    }
+	    close DIFF;
+
+	    # Also copies a mesh file under the right name, since
+	    # MEdit requires it.
+	    ReportAndDie("$difffile.mesh does not exist")
+		unless -f "$difffile.mesh";
+	    system "cp $difffile.mesh $difffile-diff.mesh";
+
+	    print "*** Diff file $difffile-diff produced\n";
+	}
+    }
 }
 
 1;

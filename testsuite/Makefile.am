@@ -74,4 +74,4 @@ TESTS=\
 	elasticity.pl \
 	natural-convection.pl
 
-CLEANFILES=test-*.ff test-*.pov test-*.out *.pl-*
+CLEANFILES=test-*.ff test-*.pov test-*.out *.pl-* *-diff.bb *-diff.mesh

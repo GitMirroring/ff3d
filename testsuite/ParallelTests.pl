@@ -30,7 +30,7 @@ $makefile = `cat Makefile.am`;
 # All "name.pl" files are supposed to be tests to run.
 while($makefile =~ /.*?\s(\w[^\s]+\.pl)(.*)$/s){
     
-    # Executes the test
+    # Runs the test
     print "ParallelTests.pl: submitting $1\n";
     system "submit -b $1";
 

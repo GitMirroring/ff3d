@@ -33,6 +33,6 @@ CleanUp('temperature.bb');
 Run('','temperature.ff');
 
 # Compares the resulting output with a reference
-VectorCheck('temperature.bb','temperature-ref.bb',1e-6);
+VectorCheck('temperature.bb','temperature-ref.bb',1e-6,'temperature');
 
 Report();

@@ -29,8 +29,8 @@ Run('','elasticity.ff');
 
 # Compares the resulting output with a reference
 
-VectorCheck('elasticity-u1.bb','elasticity-u1-ref.bb',1e-6);
-VectorCheck('elasticity-u2.bb','elasticity-u2-ref.bb',1e-6);
-VectorCheck('elasticity-u3.bb','elasticity-u3-ref.bb',1e-6);
+VectorCheck('elasticity-u1.bb','elasticity-u1-ref.bb',1e-6,'elasticity-u1');
+VectorCheck('elasticity-u2.bb','elasticity-u2-ref.bb',1e-6,'elasticity-u2');
+VectorCheck('elasticity-u3.bb','elasticity-u3-ref.bb',1e-6,'elasticity-u3');
 
 Report();
