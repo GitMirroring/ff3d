@@ -46,6 +46,10 @@
 
 #include <FFSyntaxHighlighter.hpp>
 
+#include <FFThread.hpp>
+
+#include <sstream>
+
 EditorWindow::EditorWindow()
     : QMainWindow(0, "example editor main window", WDestructiveClose)
 {
@@ -65,7 +69,7 @@ EditorWindow::EditorWindow()
     connect(fileOpenAction, SIGNAL(activated()), this, SLOT(choose()));
 
     const char * fileOpenText = "<p><img source=\"fileopen\"> "
-                     "Click this button to open a <em>new file</em>. <br>"
+                     "Click this button to open a <it>new file</it>. <br>"
                      "You can also select the <b>Open</b> command "
                      "from the <b>File</b> menu.</p>";
     QMimeSourceFactory::defaultFactory()->setPixmap("fileopen",
@@ -132,9 +136,16 @@ EditorWindow::EditorWindow()
     fileCloseAction->addTo(file);
     fileQuitAction->addTo(file);
 
+    // adds the action menu
+    QPopupMenu * action = new QPopupMenu(this);
+    menuBar()->insertItem("&Action", action);
+    action->insertItem("&Run", this, SLOT(run()), CTRL+Key_R);
+    action->insertItem("&Pause", this, SLOT(pause()), CTRL+Key_P);
+    action->insertItem("&Resume", this, SLOT(resume()));
+    action->insertItem("&Stop", this, SLOT(stop()));
 
     menuBar()->insertSeparator();
-
+    
     // add a help menu
 
     QPopupMenu * help = new QPopupMenu(this);
@@ -306,6 +317,33 @@ void EditorWindow::closeEvent(QCloseEvent* ce)
 	ce->accept();
 	break;
     }
+}
+
+
+void EditorWindow::run()
+{
+  std::stringstream text;
+  text << e->text() << std::ends;
+
+  FFThread thread (text);
+  thread.run();
+  ffout(0) << "starting!\n";
+  thread.join();
+  ffout(0) << "joined!\n";
+}
+
+void EditorWindow::pause()
+{
+  fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
+}
+void EditorWindow::resume()
+{
+  fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
+}
+
+void EditorWindow::stop()
+{
+  fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
 }
 
 

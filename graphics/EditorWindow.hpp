@@ -42,6 +42,11 @@ private slots:
   void saveAs();
   void print();
 
+  void run();
+  void pause();
+  void resume();
+  void stop();
+
   void aboutff3d();
   void aboutQt();
   void aboutVtk();
