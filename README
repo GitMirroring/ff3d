@@ -94,9 +94,10 @@ distributed. FreeFEM3D is a non-GNU project hosted by Savannah
 Sources are archived using a CVS repository. To get them, one must
 install cvs (see http://www.cvshome.org).
 
-Then the following two commandes will get the sources for you:
+The following two commands will get the sources for you:
   cvs -d:pserver:anoncvs@subversions.gnu.org:/cvsroot/ff3d login
-[ just press enter when the password is asked ]
+			[ just press enter when the password is asked ]
+
   cvs -z3 -d:pserver:anoncvs@subversions.gnu.org:/cvsroot/ff3d co ff3d
 
 5) Getting binaries
