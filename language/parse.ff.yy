@@ -643,9 +643,9 @@ otherinst:
 {
   $$ = new InstructionPlot($3);
 }
-| PLOT '(' meshexp ',' functionexp ')' ';'
+| PLOT '(' functionexp ',' meshexp ')' ';'
 {
-  $$ = new InstructionPlot($3, $5);
+  $$ = new InstructionPlot($5, $3);
 }
 | SAVE '(' FILEFORMAT ',' stringexp ',' meshexp ')' ';'
 {
