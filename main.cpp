@@ -27,31 +27,10 @@
   \author Stéphane Del Pino
 */
 
-#include <system.h>
-
 #include <FFThread.hpp>
 
-#include <StaticCenter.hpp>
-
 #include <StreamCenter.hpp>
-#include <ParameterCenter.hpp>
-
-#include <fstream>
-
-#include <vector>
-
-#include <ParametersInitialization.hpp>
-#include <FFLexer.hpp>
-
-#include <ReferenceCounting.hpp>
-
-#include <RealExpression.hpp>
-
-#include <Expression.hpp>
-#include <Instruction.hpp>
-
-#include <Timer.hpp>
-
+#include <system.h>
 #include <typeinfo>
 
 #ifdef HAVE_GUI_LIBS
@@ -68,30 +47,12 @@ GUI* gui;
 #include "checkopt.h"
 #endif // HAVE_LIBOPTS
 
-// The lexer pointer.
-Lexer* fflexer;
-
-// The parser function.
-int ffparse();
-
-// The static center (everything is there :-)
-static StaticCenter staticCenter;
-
-std::vector<ReferenceCounting<Instruction> > iSet;
-VariableList variableList;
-
 #ifdef Q_WS_X11
 #include <X11/Xlib.h>
 #endif // Q_WS_X11
 
 int main (int argc, char *argv[])
 {
-  Timer totalTime;
-  totalTime.start();
-
-  FFThread mainThread("viens");
-  mainThread.start();
-
 #ifdef HAVE_GUI_LIBS
 #ifdef Q_WS_X11
   Display* display
@@ -131,13 +92,7 @@ int main (int argc, char *argv[])
     std::exit(0);
   }
 
-  std::ifstream fin(argv[0]);
-
-  if (!fin) {
-    ffout(-1) << argv[0] << ": No such file or directory\n";
-    std::exit(1);
-  }
-
+  FFThread mainThread(argv[0]);
 #else // HAVE_LIBOPTS
 
   if (argc<2) {
@@ -147,46 +102,11 @@ int main (int argc, char *argv[])
 
   StreamCenter::instance().setDebugLevel(3);
 
-  std::ifstream fin(argv[1]);
-
-  if (!fin) {
-    ffout(-1) << argv[1] << ": No such file or directory\n";
-    std::exit(1);
-  }
-  
+  FFThread mainThread(argv[1]);  
 #endif // HAVE_LIBOPTS
 
-  ParametersInitialization();
-
-
-  ffout(1) << "Parsing the file ...";
-  {
-    fflexer = new FFLexer(fin);
-    ffparse();
-    delete fflexer;
-  }
-  ffout(1) << " done\n";
-
-#ifdef HAVE_LIBOPTS
-  if (!HAVE_OPT(PARSE_ONLY)) {
-#endif // HAVE_LIBOPTS
-    ffout(1) << "Treating data\n";
-    for (std::vector<ReferenceCounting<Instruction> >::iterator i = iSet.begin();
-	 i != iSet.end(); ++i)
-      {
-	(*(*i)).execute();
-      }
-    ffout(1) << "done\n";
-#ifdef HAVE_LIBOPTS
-  }
-#endif // HAVE_LIBOPTS
-
-  iSet.clear();
-  variableList.clear();
-
-  totalTime.stop();
-  ffout(1) << "Execution time: " << totalTime << '\n';
-
+  mainThread.start();
+  mainThread.join();
 #ifdef HAVE_GUI_LIBS
   delete gui;
 #endif // HAVE_GUI_LIBS

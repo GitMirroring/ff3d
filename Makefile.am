@@ -20,7 +20,7 @@ endif # BUILT_GUI
 
 TRAPFPESOURCES= trapFPE.c
 
-ff3d_SOURCES=$(TRAPFPESOURCES) main.cpp $(LIBOPTSOURCES)
+ff3d_SOURCES=$(TRAPFPESOURCES) main.cpp FFThread.cpp $(LIBOPTSOURCES)
 
 #libraries are inter-dependent should try to separate them.
 ff3d_LDADD =  \
@@ -30,8 +30,8 @@ ff3d_LDADD =  \
 	language/libpovlanguage.a \
 	geometry/libffgeometry.a \
 	algebra/libffalgebra.a \
-	utils/libffutils.a \
 	graphics/libffgraphics.a \
+	utils/libffutils.a \
 	$(LIBOPTSLDADD) $(LIBGUILDADD)
 
 EXTRA_DIST=Makefile.dist ff3d.lsm.in ff3d.spec.in checkopt.def # ff3d.1  manpage.tpl

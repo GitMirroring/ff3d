@@ -6,7 +6,6 @@ noinst_HEADERS = \
 	AutoPointer.hpp \
 	DoubleParameter.hpp \
 	EnumParameter.hpp \
-	FFThread.hpp \
 	GetParameter.hpp \
 	IdentifierSet.hpp \
 	IntegerParameter.hpp \
@@ -31,7 +30,6 @@ noinst_HEADERS = \
 noinst_LIBRARIES = libffutils.a
 
 libffutils_a_SOURCES= \
-	FFThread.cpp \
 	ParameterCenter.cpp \
 	Parameter.cpp \
 	ParametersInitialization.cpp \
