@@ -1,6 +1,7 @@
 # -*- Mode: makefile  -*-
 # $Id$
 
+
 noinst_LIBRARIES = libffsolve.a
 
 libffsolve_a_SOURCES	= FatBoundary.cpp \
@@ -37,9 +38,9 @@ libffsolve_a_SOURCES	= FatBoundary.cpp \
 	MeshSimplifier.cpp \
 	MeshTetrahedrizor.cpp \
 	SurfaceMeshGenerator.cpp \
-	\
 	MatrixManagement.cpp \
-	KrylovSolver.cpp
+	KrylovSolver.cpp \
+	triangulation.cpp
 
 SUFFIXES = .cpp .hpp .c .h .f .F .o .moc
 
