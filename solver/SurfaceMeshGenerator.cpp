@@ -328,7 +328,6 @@ private:
 
   bool __createTriangleSurface(VerticesList& verticesListes,
 			       EdgePairList& localTriangleList,
-			       EdgesRef& edgesRef,
 			       const Shape& S ,
 			       std::vector<const Edge*>& cutEdges,
 			       const Cell& currentCell,
@@ -339,7 +338,6 @@ private:
 		       EdgePairList& triangleListes,
 		       EdgePairList& localTriangleListesEdges,
 		       VerticesList& verticesListes,
-		       EdgesRef& edgesRef,
 		       MotherCellList& cellListObject);
 
   bool __isDegenerate(const Triangle& T);
@@ -2494,7 +2492,6 @@ __createTrianglesIntersection(const size_t numobject,
 bool SurfaceMeshGenerator::Internals::
 __createTriangleSurface(VerticesList& verticesListes,
 			EdgePairList& localTriangleList,
-			EdgesRef& edgesRef,
 			const Shape& S ,
 			std::vector<const Edge*>& cutEdges,
 			const Cell& currentCell,
@@ -2509,7 +2506,6 @@ __createTriangleSurface(VerticesList& verticesListes,
       TinyVector<3> V=__splitEdge(*cutEdges[i], S);
       verticesListes[*cutEdges[i]]
 	=  new Vertex(V);
-      edgesRef[*cutEdges[i]] = 1;
     }
     
     //! Addes a triangle to the list.
@@ -2546,7 +2542,6 @@ __createTriangleSurface(VerticesList& verticesListes,
       TinyVector<3> V=__splitEdge(*cutEdges[i], S);
       verticesListes[*cutEdges[i]]
 	=  new Vertex(V);
-      edgesRef[*cutEdges[i]] = 1;
     }
     
     //! Orders the Edges using a map !
@@ -2627,17 +2622,25 @@ __createSurface(Structured3DMesh& SMesh,
 		EdgePairList& triangleListes,
 		EdgePairList& localTriangleListesEdges,
 		VerticesList& verticesListes,
-		EdgesRef& edgesRef,
 		MotherCellList& cellListObject)
 {
+  Vector<unsigned> references(SMesh.nbEdges());
+
+  for (unsigned i=0; i<references.size(); ++i) {
+    Edge& e = SMesh.edge(i);
+    references[i] = e.reference();
+    e.reference() = 0;
+  }
+
   EdgePairList localTriangleList;
+
 
   for (size_t i = 0; i<SMesh.nbEdges(); i++) {
     Edge& e = SMesh.edge(i);
 #warning THIS TEST IS NOT ENOUGH! THINK TO THE BORDER!
     if(e(0).reference() != e(1).reference()) {
       verticesListes[e] = new Vertex(__splitEdge(e, S));
-      edgesRef[e] = 1;
+      e.reference() = 1;
     }
   }
     
@@ -2735,7 +2738,6 @@ __createSurface(Structured3DMesh& SMesh,
 		Edge& e = (*currentAddedEdge);
 		if (e(0).reference() != e(1).reference()) {
 		  e.reference() = 1;
-		  edgesRef[e] = 1;
 		}
 		currentAddedEdge++;
 	      }
@@ -2825,14 +2827,13 @@ __createSurface(Structured3DMesh& SMesh,
 	    
 	    for(size_t ie=0; ie<6; ++ie) {
 	      const Edge& e = currentT->edge(ie);
-	      if (edgesRef.find(e) != edgesRef.end()) {
+	      if (e.reference() == 1) {
 		cutEdges.push_back(&e);
 	      }
 	    }
-	    
+
 	    bool jobDone2=__createTriangleSurface(verticesListes,
 						  localTriangleList,
-						  edgesRef,
 						  S, cutEdges,
 						  currentCell,
 						  cellList);
@@ -2866,6 +2867,10 @@ __createSurface(Structured3DMesh& SMesh,
 	}
       }
     }
+  }
+
+  for (unsigned i=0; i<references.size(); ++i) {
+    SMesh.edge(i).reference() = references[i];
   }
 }
 
@@ -3187,13 +3192,12 @@ __marchingTetrahedra(Structured3DMesh& SMesh,
   EdgePairList triangleListes;
   EdgePairList localTriangleListesEdges;
   VerticesList verticesListes;
-  EdgesRef edgesRef;
   MotherCellList cellListObject;
 
   SMesh.createReferences(*(O.shape()));
 
   __createSurface(SMesh, *(O.shape()), triangleListes, localTriangleListesEdges,
-		  verticesListes, edgesRef, cellListObject);
+		  verticesListes, cellListObject);
 
   __dataStructureConvertion(O, triangleListes, verticesListes, cellListObject);
   ffout(3) << " done\n";
