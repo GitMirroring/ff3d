@@ -49,7 +49,8 @@ class BiConjugateGradientStabilized
 				const PreconditionerType& P,
 				VectorType& x)
   {
-    epsilon = __options.value().epsilon();
+    epsilon =1E-16;
+      // __options.value().epsilon();
     max_iter = __options.value().maxiter();
 
     VectorType r_k_1(b.size());
