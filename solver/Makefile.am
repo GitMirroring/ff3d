@@ -33,6 +33,7 @@ libffsolve_a_SOURCES	= FatBoundary.cpp \
 	BoundaryConditionDiscretizationPenalty.cpp \
 	MeshWriter.cpp \
 	MeshReader.cpp \
+	MeshSimplifier.cpp \
 	MeshTetrahedrizor.cpp \
 	SurfaceMeshGenerator.cpp \
 	\
