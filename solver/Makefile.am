@@ -5,14 +5,14 @@ noinst_HEADERS	= BaseFEMDiscretization.hpp Boundary.hpp BoundaryList.hpp Boundar
 BoundaryConditionDiscretization.hpp BoundaryConditionDiscretizationElimination.hpp BoundaryConditionDiscretizationFEM.hpp BoundaryConditionDiscretizationPenalty.hpp \
 BoundaryConditionFDMDiscretization.hpp BoundaryConditionSet.hpp BoundaryConditionSurfaceMeshAssociation.hpp BoundaryMeshAssociation.hpp \
 BoundaryPOVRay.hpp BoundaryReferences.hpp BoundarySurfaceMesh.hpp CartesianHexahedron.hpp \
-Cell.hpp CellByEdges.hpp CellDuplicator.hpp ComponentBoundaryConditions.hpp \
+Cell.hpp CellDuplicator.hpp ComponentBoundaryConditions.hpp \
 ConformTransformation.hpp Connectivity.hpp ConnectivityBuilder.hpp Convection.hpp \
 DegreeOfFreedomFDMSet.hpp DegreeOfFreedomSet.hpp Dirichlet.hpp Discretization.hpp \
 DiscretizedOperators.hpp DivMuGrad.hpp Domain.hpp Edge.hpp EdgesSet.hpp \
 ElementaryMatrixSet.hpp EliminatedFictitiousDomain.hpp EliminatedFictitiousDomainOptions.hpp FEMDiscretization.hpp \
 FatBoundary.hpp FatBoundaryOptions.hpp FictitiousDomainMethod.hpp FiniteElementMethod.hpp \
 FiniteElementTraits.hpp FirstOrderOperator.hpp Fourrier.hpp Hexahedron.hpp \
-HexahedronByEdges.hpp Index.hpp KrylovSolver.hpp KrylovSolverOptionalInformations.hpp \
+Index.hpp KrylovSolver.hpp KrylovSolverOptionalInformations.hpp \
 KrylovSolverOptions.hpp LagrangianFiniteElement.hpp MassOperator.hpp MatrixManagement.hpp \
 MemoryManagerOptions.hpp Mesh.hpp MeshExtractor.hpp MeshGenerator.hpp \
 MeshOfHexahedra.hpp MeshOfTetrahedra.hpp MeshReader.hpp MeshSimplifier.hpp \
@@ -24,7 +24,7 @@ PenalizedFictitousDomainOptions.hpp Problem.hpp Q1FiniteElement.hpp Quadrangle.h
 QuadratureFormula.hpp Reference.hpp SecondOrderOperator.hpp Solution.hpp \
 Solver.hpp SolverDriver.hpp SolverDriverOptions.hpp Structured3DMesh.hpp \
 Structured3DMeshShape.hpp SurfElem.hpp SurfaceMesh.hpp SurfaceMeshGenerator.hpp \
-SurfaceMeshOfQuadrangles.hpp SurfaceMeshOfTriangles.hpp Tetrahedron.hpp TetrahedronByEdges.hpp \
+SurfaceMeshOfQuadrangles.hpp SurfaceMeshOfTriangles.hpp Tetrahedron.hpp \
 Triangle.hpp UserFunction.hpp VariationalBilinearBorderOperator.hpp VariationalBilinearOperator.hpp \
 VariationalBorderOperator.hpp VariationalBorderOperatorAlphaUV.hpp VariationalBorderOperatorFV.hpp VariationalLinearBorderOperator.hpp \
 VariationalLinearOperator.hpp VariationalOperator.hpp VariationalOperatorAlphaDxUDxV.hpp VariationalOperatorAlphaUV.hpp \

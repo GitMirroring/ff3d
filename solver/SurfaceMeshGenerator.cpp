@@ -45,9 +45,6 @@
 #include <Connectivity.hpp>
 #include <Cell.hpp>
 
-#include <HexahedronByEdges.hpp>
-#include <TetrahedronByEdges.hpp>
-
 #include <WorkingMesh.hpp>
 
 #include <TinyMatrix.hpp>
@@ -301,10 +298,6 @@ private:
   typedef std::list<TinyVector<3,Edge::Pair> > EdgePairList;      
   typedef std::list<const Cell*> MotherCellList;
 
-  typedef std::map<const Cell*, 
-    std::pair<ReferenceCounting<std::vector<TetrahedronByEdges> >,
-    ReferenceCounting<std::vector<Edge> > > > HexaTetraAssociation;
-
   typedef std::map<TinyVector<3>, Object*> ObjectReferences;
 
   //! list of cut edges and intersection vertex.
@@ -348,11 +341,6 @@ private:
 
   void __constructionFinalMesh(const MeshedObject& O0,
 			       SurfaceMeshOfTriangles& s_mesh);
-
-  void __createCutEdges(const Scene& scene,
-			std::vector<ReferenceCounting< std::vector<const Edge*> > > & cutEdges,
-			ObjectReferences& otherReferences,
-			const std::vector<TetrahedronByEdges>::iterator& currentT);
 
   void __calculatePointsIntersection(const MeshedObject& O1,
 				     const MeshedObject& O2,
@@ -779,33 +767,6 @@ __calculateIntersection(MeshedObject& O0,
   listVertexIntersectionNew.clear();
 }
 
-void SurfaceMeshGenerator::Internals::
-__createCutEdges(const Scene& scene,
-		 std::vector<ReferenceCounting< std::vector<const Edge*> > > & cutEdges,
-		 ObjectReferences& otherReferences,
-		 const std::vector<TetrahedronByEdges>::iterator& currentT)
-{
-
-  //size_t nobjectToTreat = otherReferences.size();
-  for(size_t ie=0; ie<6; ++ie) {
-    const Edge& e = currentT->edge(ie);
-    int num=0;
-    for(ObjectReferences::iterator i = otherReferences.begin();
-	i != otherReferences.end(); ++i) {
-      for(size_t n = 0; n<scene.nbObjects(); ++n) {
-	Reference::Representation otherRef;
-	otherRef.resize(scene.nbObjects());
-	if (scene.object(n).reference() == ((*i).first)) {
-	  otherRef[n] = true;
-	  if (e(0).reference() != e(1).reference()) {
-	    (*cutEdges[num]).push_back(&e);
-	  }
-	}
-      }
-      num++;
-    }
-  }
-}
 
 void SurfaceMeshGenerator::Internals::__constructionVerticesList(const MeshedObject& O0) {
 
