@@ -166,6 +166,7 @@ FFLexer::FFLexer(std::istream& In,
   __keyWordList["sqrt"] = SQRT;
 
   __keyWordList["one"] = ONE;
+  __keyWordList["reference"] = REFERENCE;
 
   __keyWordList["exp"] = EXP;
   __keyWordList["log"] = LOG;

@@ -3,7 +3,7 @@
 
 noinst_LIBRARIES = libpovlanguage.a libfflanguage.a
 
-libpovlanguage_a_SOURCES=POVLexer.cpp
+libpovlanguage_a_SOURCES=POVLexer.cpp parse.pov.cc
 
 nodist_libpovlanguage_a_SOURCES=parse.pov.cc
 
@@ -36,7 +36,8 @@ libfflanguage_a_SOURCES=FFLexer.cpp \
 	Variable.cpp \
 	VariationalFormulaExpression.cpp \
 	VariationalProblemExpression.cpp \
-	Vector3Expression.cpp
+	Vector3Expression.cpp \
+	parse.ff.cc
 
 nodist_libfflanguage_a_SOURCES=parse.ff.cc
 

@@ -115,6 +115,7 @@
   StringExpression* string;
 
   FunctionExpression* function;
+  FunctionExpressionMeshReferences::ReferencesSet* reference;
   FieldExpression* field;
 
   MeshExpression* mesh;
@@ -245,6 +246,7 @@
 %type <string> strexp
 
 %type <function> functionexp boolfunctionexp "function"
+%type <reference> refexp "reference expression"
 
 %type <function> fdexp "function or real"
 
@@ -344,6 +346,7 @@
 %token INCR DECR
 
 %token ONE "one"
+%token REFERENCE "reference"
 
 %token <fileType> FILETYPE "file type"
 %token <formatType> FILEFORMAT "file format"
@@ -1638,6 +1641,10 @@ functionexp:
 {
   $$ = $3;
 }
+| REFERENCE '(' meshexp ',' refexp ')'
+{
+  $$ = new FunctionExpressionMeshReferences($3, $5);
+}
 | '(' functionexp ')'
 {
   $$ = $2;
@@ -1804,6 +1811,18 @@ functionexp:
 {
   ReferenceCounting<FunctionExpression> C = new FunctionExpressionConstant($3);
   $$ = new FunctionExpressionBinaryOperator<ExpressionDivides<FunctionExpression> >($1,C);
+}
+;
+
+refexp:
+  realexp ':' fdexp
+{
+  $$ = new FunctionExpressionMeshReferences::ReferencesSet($1, $3);
+}
+| refexp ',' realexp ':' fdexp
+{
+  $$ = $1;
+  $$->add($3, $5);
 }
 ;
 

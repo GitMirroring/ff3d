@@ -17,8 +17,8 @@
 
 //  $Id$
 
-#ifndef _FUNCTION_EXPRESSION_HPP_
-#define _FUNCTION_EXPRESSION_HPP_
+#ifndef FUNCTION_EXPRESSION_HPP
+#define FUNCTION_EXPRESSION_HPP
 
 #include <Expression.hpp>
 #include <cmath>
@@ -30,6 +30,7 @@
 
 class Scene;
 
+#include <vector>
 #include <list>
 
 class FunctionExpression
@@ -41,6 +42,7 @@ public:
     constant,
     fem,
     dx,
+    meshReferences,
     composed,
     variable,
     binaryOperator,
@@ -70,9 +72,9 @@ public:
   */
   virtual ReferenceCounting<FunctionExpression> value() = 0;
 
-  virtual const real_t value(const real_t x,
-			     const real_t y,
-			     const real_t z) const = 0;
+  virtual real_t value(const real_t& x,
+		       const real_t& y,
+		       const real_t& z) const = 0;
 
   FunctionExpression(const FunctionExpression& e)
     : Expression(e),
@@ -139,9 +141,9 @@ public:
     return this;
   }
 
-  const real_t value(const real_t x,
-		     const real_t y,
-		     const real_t z) const
+  real_t value(const real_t& x,
+	       const real_t& y,
+	       const real_t& z) const
   {
     switch(__functionExpressionValue) {
     case FunctionExpressionValue::x: {
@@ -212,9 +214,9 @@ public:
     return f;
   }
 
-  const real_t value(const real_t x,
-		     const real_t y,
-		     const real_t z) const
+  real_t value(const real_t& x,
+	       const real_t& y,
+	       const real_t& z) const
   {
     return __realValue;
   }
@@ -272,9 +274,9 @@ public:
     return this;
   }
 
-  const real_t value(const real_t x,
-		     const real_t y,
-		     const real_t z) const
+  real_t value(const real_t& x,
+	       const real_t& y,
+	       const real_t& z) const
   {
     const real_t X = (*__functionExpressionX).value(x,y,z);
     const real_t Y = (*__functionExpressionY).value(x,y,z);
@@ -359,9 +361,9 @@ private:
 public:
   ReferenceCounting<FunctionExpression> value();
 
-  const real_t value(const real_t x,
-		     const real_t y,
-		     const real_t z) const;
+  real_t value(const real_t& x,
+	       const real_t& y,
+	       const real_t& z) const;
 
   void execute();
 
@@ -392,9 +394,9 @@ private:
   }
 
   template <typename MeshType>
-  const real_t __evaluate(const real_t x,
-			  const real_t y,
-			  const real_t z) const;
+  real_t __evaluate(const real_t& x,
+		    const real_t& y,
+		    const real_t& z) const;
 
   template <typename MeshType>
   const real_t __dx(const double& x,
@@ -408,7 +410,7 @@ public:
     return *__value;
   }
 
-  const real_t value(const size_t i) const
+  real_t value(const size_t& i) const
   {
     return (*__value)[i];
   }
@@ -422,17 +424,17 @@ public:
 
   void setValue(ReferenceCounting<Vector<real_t> >);
 
-  const real_t value(const real_t x,
-		     const real_t y,
-		     const real_t z) const;
+  real_t value(const real_t& x,
+	       const real_t& y,
+	       const real_t& z) const;
 
-  const real_t dx(const double& x,
-		  const double& y,
-		  const double& z,
-		  const FunctionExpressionDx::Direction& d) const;
+  real_t dx(const double& x,
+	    const double& y,
+	    const double& z,
+	    const FunctionExpressionDx::Direction& d) const;
 
-  const real_t dx(const TinyVector<3>& X,
-		  const FunctionExpressionDx::Direction& d) const
+  real_t dx(const TinyVector<3>& X,
+	    const FunctionExpressionDx::Direction& d) const
   {
     return dx(X[0], X[1], X[2], d);
   }
@@ -479,9 +481,9 @@ public:
 
   ReferenceCounting<FunctionVariable> variable();
 
-  const real_t value(const real_t x,
-		     const real_t y,
-		     const real_t z) const;
+  real_t value(const real_t& x,
+	       const real_t& y,
+	       const real_t& z) const;
 
   void execute();
 
@@ -524,9 +526,9 @@ public:
     return b;
   }
 
-  const real_t value(const real_t x,
-		     const real_t y,
-		     const real_t z) const
+  real_t value(const real_t& x,
+	       const real_t& y,
+	       const real_t& z) const
   {
     real_t d1 = (*__f1Value).value(x,y,z);
     real_t d2 = (*__f2Value).value(x,y,z);
@@ -589,9 +591,9 @@ public:
     return u;
   }
 
-  const real_t value(const real_t x,
-		     const real_t y,
-		     const real_t z) const
+  real_t value(const real_t& x,
+	       const real_t& y,
+	       const real_t& z) const
   {
     real_t d = (*__r).value(x,y,z);
     return __u(d);
@@ -661,9 +663,9 @@ private:
 public:
   ReferenceCounting<FunctionExpression> value();
 
-  const real_t value(const real_t x,
-		     const real_t y,
-		     const real_t z) const;
+  real_t value(const real_t& x,
+	       const real_t& y,
+	       const real_t& z) const;
 
   void execute();
 
@@ -701,9 +703,9 @@ public:
     return this;
   }
 
-  const real_t value(const real_t x,
-		     const real_t y,
-		     const real_t z) const;
+  real_t value(const real_t& x,
+	       const real_t& y,
+	       const real_t& z) const;
 
   void execute();
 
@@ -730,9 +732,9 @@ public:
     return this;
   }
 
-  const real_t value(const real_t x,
-		     const real_t y,
-		     const real_t z) const;
+  real_t value(const real_t& x,
+	       const real_t& y,
+	       const real_t& z) const;
 
   void execute();
 
@@ -743,6 +745,109 @@ public:
   ~FunctionExpressionMeshCharacteristic();
 };
 
+class FunctionExpressionMeshReferences
+  : public FunctionExpression
+{
+public:
+  class ReferencesSet
+  {
+    friend class FunctionExpressionMeshReferences;
+  private:
+    typedef std::vector<std::pair<ReferenceCounting<RealExpression>,
+				  ReferenceCounting<FunctionExpression> > >
+    FunctionReferences;
+
+    FunctionReferences __functionReferences;
+
+    friend std::ostream& operator << (std::ostream& os, const ReferencesSet& r)
+    {
+      for (FunctionReferences::const_iterator i = r.__functionReferences.begin();
+	   i != r.__functionReferences.end(); ++i) {
+	os << (*(*i).first) << ':' << (*(*i).second);
+      }
+      return os;
+    }
+
+    void execute()
+    {
+      for (FunctionReferences::iterator i = __functionReferences.begin();
+	   i != __functionReferences.end(); ++i) {
+	RealExpression* r = (*i).first;
+	r->execute();
+	(*(*i).second).execute();
+      }
+    }
+
+  public:
+    void add(ReferenceCounting<RealExpression> ref,
+	     ReferenceCounting<FunctionExpression> function)
+    {
+      __functionReferences.push_back(std::make_pair(ref, function));
+    }
+
+    ReferencesSet(ReferenceCounting<RealExpression> ref,
+		  ReferenceCounting<FunctionExpression> function)
+    {
+      __functionReferences.push_back(std::make_pair(ref, function));
+    }
+
+    ReferencesSet(const ReferencesSet& f)
+      : __functionReferences(f.__functionReferences)
+    {
+      ;
+    }
+
+    ~ReferencesSet()
+    {
+      ;
+    }
+  };
+
+private:
+  ReferenceCounting<MeshExpression> __mesh;
+  ReferenceCounting<ReferencesSet> __referenceSet;
+
+  std::map<size_t, ReferenceCounting<FunctionExpression> > __functionReferences;
+  std::ostream& put(std::ostream& os) const;
+
+  template <typename MeshType>
+  real_t __evaluate(const real_t& x,
+		    const real_t& y,
+		    const real_t& z) const;
+public:
+  ReferenceCounting<FunctionExpression> value()
+  {
+    return this;
+  }
+
+  real_t value(const real_t& x,
+	       const real_t& y,
+	       const real_t& z) const;
+
+  void execute();
+
+  FunctionExpressionMeshReferences(ReferenceCounting<MeshExpression> mesh,
+				   ReferenceCounting<ReferencesSet> ref)
+    : FunctionExpression(meshReferences),
+      __mesh(mesh),
+      __referenceSet(ref)
+  {
+    ;
+  }
+
+  FunctionExpressionMeshReferences(const FunctionExpressionMeshReferences& f)
+    : FunctionExpression(f),
+      __mesh(f.__mesh),
+      __referenceSet(f.__referenceSet)
+  {
+    ;
+  }
+
+  ~FunctionExpressionMeshReferences()
+  {
+    ;
+  }
+};
 
 class DomainExpression;
 class FunctionExpressionDomainCharacteristic
@@ -759,9 +864,9 @@ public:
     return this;
   }
 
-  const real_t value(const real_t x,
-		     const real_t y,
-		     const real_t z) const;
+  real_t value(const real_t& x,
+	       const real_t& y,
+	       const real_t& z) const;
 
   void execute();
 
@@ -791,9 +896,9 @@ private:
 public:
   ReferenceCounting<FunctionExpression> value();
 
-  const real_t value(const real_t x,
-		     const real_t y,
-		     const real_t z) const;
+  real_t value(const real_t& x,
+	       const real_t& y,
+	       const real_t& z) const;
 
   void execute();
 
@@ -822,7 +927,9 @@ public:
     ;
   }
 
-  virtual const bool boolean(real_t x, real_t y, real_t z) const = 0;
+  virtual bool boolean(const real_t& x,
+		       const real_t& y,
+		       const real_t& z) const = 0;
 
   virtual ~FunctionExpressionBoolean()
   {
@@ -847,9 +954,13 @@ public:
 
   ReferenceCounting<FunctionExpression> value();
 
-  const real_t value(real_t x, real_t y, real_t z) const;
+  real_t value(const real_t& x,
+	       const real_t& y,
+	       const real_t& z) const;
 
-  const bool boolean(real_t x, real_t y, real_t z) const;
+  bool boolean(const real_t& x,
+	       const real_t& y,
+	       const real_t& z) const;
 
   FunctionExpressionBooleanValue(ReferenceCounting<BooleanExpression> boolExp);
 
@@ -878,7 +989,9 @@ public:
     (*__g).execute();
   }
 
-  const bool boolean(real_t x, real_t y, real_t z) const
+  bool boolean(const real_t& x,
+	       const real_t& y,
+	       const real_t& z) const
   {
     return B((*__f).value(x,y,z), (*__g).value(x,y,z));
   }
@@ -888,7 +1001,9 @@ public:
     return this;
   }
 
-  const real_t value(real_t x, real_t y, real_t z) const
+  real_t value(const real_t& x,
+	       const real_t& y,
+	       const real_t& z) const
   {
     return (B((*__f).value(x,y,z), (*__g).value(x,y,z))?1:0);
   }
@@ -934,12 +1049,16 @@ public:
     return this;
   }
 
-  const real_t value(real_t x, real_t y, real_t z) const
+  real_t value(const real_t& x,
+	       const real_t& y,
+	       const real_t& z) const
   {
     return (boolean(x,y,z))?1.:0.;
   }
 
-  const bool boolean(real_t x, real_t y, real_t z) const
+  bool boolean(const real_t& x,
+	       const real_t& y,
+	       const real_t& z) const
   {
     return B((*__r1).boolean(x,y,z), (*__r2).boolean(x,y,z));
   }
@@ -992,12 +1111,16 @@ public:
     return this;
   }
 
-  const real_t value(real_t x, real_t y, real_t z) const
+  real_t value(const real_t& x,
+	       const real_t& y,
+	       const real_t& z) const
   {
     return (1-(*__r).value(x,y,z));
   }
 
-  const bool boolean(real_t x, real_t y, real_t z) const
+  bool boolean(const real_t& x,
+	       const real_t& y,
+	       const real_t& z) const
   {
     return F((*__r).boolean(x,y,z));
   }
@@ -1025,6 +1148,5 @@ public:
   }
 };
 
-
-#endif // _FUNCTION_EXPRESSION_HPP_
+#endif // FUNCTION_EXPRESSION_HPP
 
