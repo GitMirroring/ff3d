@@ -104,6 +104,30 @@ public:
   void showUsage() const;
 
   /** 
+   * Prints ff3d's howto report bug
+   * 
+   */
+  void showBugReport() const;
+
+  /** 
+   * Prints ff3d's description
+   * 
+   */
+
+  void showDescription() const;
+  /** 
+   * Prints ff3d's licence
+   * 
+   */
+  void showLicence() const;
+
+  /** 
+   * Prints ff3d's credits
+   * 
+   */
+  void showCredits() const;
+
+  /** 
    * indicates if ff3d's GUI is to be used
    * 
    * @return true if GUI is requested and available

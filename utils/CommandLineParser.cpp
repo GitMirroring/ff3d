@@ -78,13 +78,90 @@ void CommandLineParser::showHelp() const
 {
   this->showVersion();
   this->showUsage();
-  ffout(0) << "Help message\n";
+}
+
+void CommandLineParser::showBugReport() const
+{
+  ffout(0)
+    << "\nBUG REPORT: Please send bug reports to:\n"
+    "  ff3d-dev@nongnu.org or freefem@ann.jussieu.fr\n"
+    "or better, use the Bug Tracking System:\n"
+    "  http://savannah.nongnu.org/bugs/?group=ff3d\n";
+}
+
+void CommandLineParser::showLicence() const
+{
+  ffout(0)
+    <<
+    "\nLICENCE: This program is free software; you can redistribute it and/or\n"
+    "modify it under the terms of the GNU General Public License as published\n"
+    "by the Free Software Foundation; either version 2, or (at your option)\n"
+    "any later version."
+    "\n"
+    "This program is distributed in the hope that it will be useful, but\n"
+    "WITHOUT ANY WARRANTY; without even the implied warranty of\n"
+    "MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU\n"
+    "General Public License for more details.\n"
+    "\n"
+    "You should have received a copy of the GNU General Public License\n"
+    "along with this program; if not, write to the Free Software\n"
+    "Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA\n"
+    "02111-1307, USA.\n"
+    "\n"
+    "See the COPYING file in ff3d's root directory, the exact\n"
+    "terms of this licence can also be consult online at GNU project\n"
+    "official web site: http://www.gnu.org/copyleft/gpl.html\n";
+}
+
+void CommandLineParser::showDescription() const
+{
+  ffout(0) <<
+    "\nDESCRIPTION: FreeFEM3D (aka ff3d) is a 3D solver of partial differential\n"
+    "equations(PDE).  It is a member of the familly of the freefem programs\n"
+    "(see http://www.freefem.org).\n"
+    "\n"
+    "ff3d, as well as his cousins, is a PDE solver driven by a\n"
+    "user-friendly language. It is to solve many kind of problems such as\n"
+    "elastcity, fluids (Stokes and Navier-Stokes) and a lot more. The user\n"
+    "has to enter the equation associated to the problem, giving either the\n"
+    "PDE in strong formulation or weak(variational) formulation.\n"
+    ""
+    "ff3d does not use standard Finite Elements method but a Fictitious\n"
+    "Domain approach. The geometry is described using Constructive Solid\n"
+    "Geometry(CSG). This description is done using the POV-Ray language but\n"
+    "others such as VRML could be added.\n"
+    "\n"
+    "The processing of the results is let to the user.  One can use various\n"
+    "graphic tools: OpenDX being the most powerful free software on the\n"
+    "market nowadays. The implementation of a VTK base visualization module\n"
+    "is underway.\n"
+    "\n"
+    "The goal of ff3d is to provide a good teaching tool and a research\n"
+    "toolbox (the code is written in C++ and its design is such that new\n"
+    "methods can be easily implemented).\n";
+}
+
+void CommandLineParser::showCredits() const
+{
+  ffout(0) <<
+    "\nCREDITS:\n"
+    "Project leader\n"
+    "  Olivier Pironneau     <Olivier.Pironneau@math.jussieu.fr>\n"
+    "Developers\n"
+    "  Stéphane Del Pino     <Stephane.DelPino@math.jussieu.fr>\n"
+    "  Cécile Dobrzynski     <dobrzyns@ann.jussieu.fr>\n"
+    "  Pascal Havé           <Pascal.Have@math.jussieu.fr>\n"
+    "Debian Packager\n"
+    "  Christophe Prud'homme <prudhomm@debian.org>\n";
 }
 
 void CommandLineParser::showMoreHelp() const
 {
   this->showHelp();
-  ffout(0) << "More Help message\n";
+  this->showDescription();
+  this->showLicence();
+  this->showCredits();
+  this->showBugReport();
 }
 
 void CommandLineParser::showUsage() const
