@@ -35,6 +35,7 @@
 #include <InfiniteCylinder.hpp>
 #include <Cone.hpp>
 #include <InfiniteCone.hpp>
+#include <ObjectTransformer.hpp>
 
 #include <Mesh.hpp>
 #include <ConnectivityBuilder.hpp>
@@ -43,8 +44,6 @@
 
 #include <HexahedronByEdges.hpp>
 #include <TetrahedronByEdges.hpp>
-
-#include <MeshExtractor.hpp>
 
 #include <TinyMatrix.hpp>
 
@@ -3262,9 +3261,11 @@ __generateMesh(const Domain& omega,
     const Union& U = static_cast<const Union&>(*(object.shape()));
 
     size_t j=0;
+    ObjectTransformer objectTransformer(U.transformationsList());
     for (Union::const_iterator i = U.begin();
 	 i != U.end(); ++i,++j) {
-      __generateMesh(omega, SMesh,(*(*i)), level+1, objectStack);
+      ReferenceCounting<Object> s = objectTransformer(*(*i));
+      __generateMesh(omega, SMesh, *s, level+1, objectStack);
       if (j>0) {
 	// get first object of the intersection
 	ReferenceCounting<ObjectToTreat> O1 = objectStack.top();
@@ -3298,9 +3299,11 @@ __generateMesh(const Domain& omega,
     const Intersection& I = static_cast<const Intersection&>(*(object.shape()));
 
     size_t j=0;
+    ObjectTransformer objectTransformer(I.transformationsList());
     for(Intersection::const_iterator i = I.begin();
 	i != I.end(); ++i,++j) {
-      __generateMesh(omega, SMesh,(*(*i)), level+1, objectStack);
+      ReferenceCounting<Object> s = objectTransformer(*(*i));
+      __generateMesh(omega, SMesh, *s, level+1, objectStack);
       if (j>0) {
 	// get first object of the intersection
 	ReferenceCounting<ObjectToTreat> O1 = objectStack.top();
@@ -3331,15 +3334,18 @@ __generateMesh(const Domain& omega,
   case Shape::difference: {
     const Difference& D = static_cast<const Difference&>(*(object.shape()));
 
+    ObjectTransformer objectTransformer(D.transformationsList());
     Intersection* I = new Intersection;
 
     Difference::const_iterator i = D.begin();
-    I->push_back(*i);
+    ReferenceCounting<Object> s = objectTransformer(*(*i));
+    I->push_back(s);
  
     Union* U = new Union;
     ++i;
     for(; i != D.end(); ++i) {
-      U->push_back(*i);
+      s = objectTransformer(*(*i));
+      U->push_back(s);
     }
 
     I->push_back(new Object(new Not(new Object(U))));
@@ -3350,6 +3356,7 @@ __generateMesh(const Domain& omega,
   }
   case Shape::not_: {
     const Object& notObject = *(static_cast<const Not&>(*object.shape()).object());
+
     __generateMesh(omega, SMesh, notObject,
 		   level+1, objectStack);
 
