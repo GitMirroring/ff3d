@@ -33,6 +33,13 @@ public:
     ;
   }
 
+  SurfaceMesh(const Mesh::Type t,
+	      ReferenceCounting<VerticesSet> vertices)
+    : Mesh(t, vertices)
+  {
+    ;
+  }
+
   ~SurfaceMesh()
   {
     ;

@@ -49,7 +49,7 @@ public:
   typedef Triangle const * const_iterator;
 
 private:
-  Vector<Triangle> __cells;	/**< The set of cells */
+  ReferenceCounting<Vector<Triangle> > __cells;	/**< The set of cells */
 
 public:
   /** 
@@ -67,9 +67,9 @@ public:
       os << V[0] << ' ' << V[1] << ' ' << V[2] << '\n';
     }
     os << "object 2 class array type int rank 1 shape 3 items "
-       << __cells.size() << " data follows\n";
-    for (size_t i=0; i<__cells.size(); ++i) {
-      const Triangle& ST = dynamic_cast<const Triangle&>(__cells[i]);
+       << (*__cells).size() << " data follows\n";
+    for (size_t i=0; i<(*__cells).size(); ++i) {
+      const Triangle& ST = dynamic_cast<const Triangle&>((*__cells)[i]);
       os << vertexNumber(ST(0)) << ' '
 	 << vertexNumber(ST(1)) << ' '
 	 << vertexNumber(ST(2)) << '\n';
@@ -88,11 +88,11 @@ public:
    * 
    * @param i 
    * 
-   * @return __cells[i]
+   * @return the ith cell
    */
   Triangle& cell(size_t i)
   {
-    return __cells[i];
+    return (*__cells)[i];
   }
 
   /** 
@@ -100,11 +100,11 @@ public:
    * 
    * @param i 
    * 
-   * @return __cells[i]
+   * @return the ith cell
    */
   const Triangle& cell(size_t i) const
   {
-    return __cells[i];
+    return (*__cells)[i];
   }
 
   /** 
@@ -114,7 +114,7 @@ public:
    */
   inline void setNumberOfCells(const int n)
   {
-    __cells.resize(n);
+    (*__cells).resize(n);
   }
 
   /** 
@@ -125,42 +125,51 @@ public:
    */
   inline const size_t& numberOfCells() const
   {
-    return __cells.size();
+    return (*__cells).size();
   }
 
   /** 
    * Returns an iterator on the first cell
    * 
-   * @return __cell[0]
+   * @return begining of the cell set
    */
   Triangle* begin()
   {
-    return &(__cells[0]);
+    return &((*__cells)[0]);
   }
 
   /** 
    * Returns a const_iterator on the first cell
    * 
-   * @return __cell[0]
+   * @return begining of the cell set
    */
   Triangle const * begin() const
   {
-    return &(__cells[0]);
+    return &((*__cells)[0]);
   }
 
   /** 
    * Returns an iterator at the end of the set
    * 
-   * @return
+   * @return end flag
    */
   Triangle const * end() const
   {
-    return &(__cells[0])+__cells.size();
+    return &((*__cells)[0])+(*__cells).size();
   }
 
   SurfaceMeshOfTriangles(const size_t theNumberOfCells)
     : SurfaceMesh(Mesh::surfaceMeshTriangles),
-      __cells(theNumberOfCells)
+      __cells(new Vector<Triangle>(theNumberOfCells))
+  {
+    ;
+  }
+
+  SurfaceMeshOfTriangles(ReferenceCounting<VerticesSet> vertices,
+			 ReferenceCounting<Vector<Triangle> > triangles)
+    : SurfaceMesh(Mesh::surfaceMeshTriangles,
+		  vertices),
+      __cells(triangles)
   {
     ;
   }
