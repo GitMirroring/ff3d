@@ -20,6 +20,7 @@
 #ifndef REFERENCE_HPP
 #define REFERENCE_HPP
 
+#include <cassert>
 #include <vector>
 /**
  * @file   Reference.hpp
@@ -135,7 +136,7 @@ public:
   {
     size_t ref=0;
     for (size_t i = R.__reference.size()-1; i<R.__reference.size(); --i) {
-      ref << 1;
+      ref <<= 1;
       ref |= (R.__reference[i])?1:0;
     }
     
