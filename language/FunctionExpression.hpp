@@ -761,9 +761,11 @@ public:
 
     friend std::ostream& operator << (std::ostream& os, const ReferencesSet& r)
     {
-      for (FunctionReferences::const_iterator i = r.__functionReferences.begin();
-	   i != r.__functionReferences.end(); ++i) {
+      FunctionReferences::const_iterator i = r.__functionReferences.begin();
+      if (i != r.__functionReferences.end())
 	os << (*(*i).first) << ':' << (*(*i).second);
+      for (; i != r.__functionReferences.end(); ++i) {
+	os << ',' << (*(*i).first) << ':' << (*(*i).second);
       }
       return os;
     }
