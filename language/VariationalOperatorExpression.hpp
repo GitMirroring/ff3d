@@ -405,7 +405,7 @@ class VariationalAlphaDxUDxVExpression
   : public VariationalBilinearOperatorExpression
 {
 private:
-  ReferenceCounting<FunctionExpression> __alpha; /**< \f$\alpha\f$*/
+  ReferenceCounting<FunctionExpression> __Alpha; /**< \f$\alpha\f$*/
   size_t __i;			/**< the \f$ i\f$ in \f$\partial_{x_i}\f$ */
   size_t __j;			/**< the \f$ j\f$ in \f$\partial_{x_j}\f$  */
 
@@ -418,7 +418,7 @@ private:
    */
   std::ostream& put(std::ostream& os) const
   {
-    os << *__alpha
+    os << *__Alpha
        << "*dx[" << __j << ']' << (*__unknown).name()
        << "*dx[" << __i << "](" << (*__testFunction).name() << ')';
     return os;
@@ -429,11 +429,11 @@ public:
    * Access to \f$\alpha\f$
    * 
    * 
-   * @return __alpha
+   * @return __Alpha
    */
   ReferenceCounting<FunctionExpression> alpha()
   {
-    return __alpha;
+    return __Alpha;
   }
 
   /** 
@@ -464,7 +464,7 @@ public:
    */
   void executeRemaining()
   {
-    (*__alpha).execute();
+    (*__Alpha).execute();
   }
 
   /** 
@@ -488,7 +488,7 @@ public:
 					    alphaDxUDxV,
 					    border,
 					    u, v),
-      __alpha(alpha),
+      __Alpha(alpha),
       __i(i),
       __j(j)
   {
@@ -503,7 +503,7 @@ public:
    */
   VariationalAlphaDxUDxVExpression(const VariationalAlphaDxUDxVExpression& V)
     : VariationalBilinearOperatorExpression(V),
-      __alpha(V.__alpha),
+      __Alpha(V.__Alpha),
       __i(V.__i),
       __j(V.__j)
   {
@@ -764,13 +764,13 @@ class VariationalAlphaUVExpression
   : public VariationalBilinearOperatorExpression
 {
 private:
-  ReferenceCounting<FunctionExpression> __alpha; /**< mass term \f$\alpha\f$*/
+  ReferenceCounting<FunctionExpression> __Alpha; /**< mass term \f$\alpha\f$*/
 
 public:
 
   ReferenceCounting<FunctionExpression> alpha()
   {
-    return __alpha;
+    return __Alpha;
   }
 
   /** 
@@ -779,7 +779,7 @@ public:
    */
   void executeRemaining()
   {
-    (*__alpha).execute();
+    (*__Alpha).execute();
   }
 
   /** 
@@ -791,7 +791,7 @@ public:
    */
   std::ostream& put(std::ostream& os) const
   {
-    os << *__alpha
+    os << *__Alpha
        << '*' << (*__unknown).name()
        << '*' << (*__testFunction).name();
     return os;
@@ -813,7 +813,7 @@ public:
     : VariationalBilinearOperatorExpression(VariationalBilinearOperatorExpression::alphaUV,
 					    border,
 					    u, v),
-      __alpha(alpha)
+      __Alpha(alpha)
   {
     ;
   }
@@ -826,7 +826,7 @@ public:
    */
   VariationalAlphaUVExpression(const VariationalAlphaUVExpression& V)
     : VariationalBilinearOperatorExpression(V),
-      __alpha(V.__alpha)
+      __Alpha(V.__Alpha)
   {
     ;
   }

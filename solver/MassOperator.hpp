@@ -43,15 +43,15 @@ class MassOperator
   : public PDEOperator
 {
 private:
-  //! The function \f$ \alpha \f$.
-  ReferenceCounting<UserFunction> __alpha;
+  //! The function \f$ \alpha \$f.
+  ReferenceCounting<UserFunction> __Alpha;
 
 public:
 
   const UserFunction& coefficient(const size_t i)
   {
     assert (i<1);
-    return (*__alpha);
+    return (*__Alpha);
   }
 
   std::string TypeName() const
@@ -62,20 +62,20 @@ public:
   //! Access to the function \f$ \alpha \f$.
   ReferenceCounting<UserFunction> alpha()
   {
-    return __alpha;
+    return __Alpha;
   }
 
   //! Read-only access to the function \f$ \alpha \f$.
   const UserFunction& alpha() const
   {
-    return *__alpha;
+    return *__Alpha;
   }
 
   //! Returns a pointer on the opposed MassOperator operator.
   ReferenceCounting<PDEOperator> operator * (ConstReferenceCounting<UserFunction> u) const
   {
     ReferenceCounting<UserFunction> alpha
-      = new MulUserFunction(__alpha, u);
+      = new MulUserFunction(__Alpha, u);
     return (new MassOperator(alpha));
   }
 
@@ -83,7 +83,7 @@ public:
   ReferenceCounting<PDEOperator> operator - () const
   {
     ReferenceCounting<UserFunction> alpha
-      = new UnaryMinusUserFunction(__alpha);
+      = new UnaryMinusUserFunction(__Alpha);
     return (new MassOperator(alpha));
   }
 
@@ -91,7 +91,7 @@ public:
   MassOperator(ReferenceCounting<UserFunction> initAlpha)
     : PDEOperator(PDEOperator::massop,
 		  1),
-      __alpha(initAlpha)
+      __Alpha(initAlpha)
   {
     ;
   }
@@ -99,7 +99,7 @@ public:
   //! Copy constructor.
   MassOperator(const MassOperator& M)
     : PDEOperator(M),
-      __alpha(M.__alpha)
+      __Alpha(M.__Alpha)
   {
     ;
   }

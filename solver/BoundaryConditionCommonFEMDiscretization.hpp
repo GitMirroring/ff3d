@@ -173,7 +173,7 @@ protected:
   class __SetVariationalBoundaryConditionsAlphaUV
   {
   private:
-    const UserFunction& __alpha;
+    const UserFunction& __Alpha;
 
     const size_t __equationNumber;
 
@@ -224,7 +224,7 @@ protected:
 	  TinyVector<3> coordinates;
 	  T.invertT(q, coordinates);
 
-	  const real_t AlphaValue = __alpha(q);
+	  const real_t AlphaValue = __Alpha(q);
 
 	  typename FiniteElement::ElementaryVector W;
 	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++)
@@ -261,7 +261,7 @@ protected:
 					      const size_t unknownNumber,
 					      MatrixType& A,
 					      const BoundaryConditionCommonFEMDiscretization<MeshType>& bc)
-      : __alpha(alpha),
+      : __Alpha(alpha),
 	__equationNumber(equationNumber),
 	__unknownNumber(unknownNumber),
 	__A(A),
@@ -271,7 +271,7 @@ protected:
     }
 
     __SetVariationalBoundaryConditionsAlphaUV(const __SetVariationalBoundaryConditionsAlphaUV& S)
-      : __alpha(S.__alpha),
+      : __Alpha(S.__Alpha),
 	__equationNumber(S.__equationNumber),
 	__unknownNumber(S.__unknownNumber),
 	__A(S.__A),
@@ -350,7 +350,7 @@ protected:
   class __GetDiagonalNaturalBoundaryConditions
   {
   private:
-    const UserFunction& __alpha;
+    const UserFunction& __Alpha;
 
     const size_t __equationNumber;
 
@@ -398,7 +398,7 @@ protected:
 	  TinyVector<3> coordinates;
 	  T.invertT(q, coordinates);
 
-	  const real_t AlphaValue = __alpha(q);
+	  const real_t AlphaValue = __Alpha(q);
 
 	  typename FiniteElement::ElementaryVector W;
 
@@ -423,7 +423,7 @@ protected:
 					   const size_t equationNumber,
 					   VectorType& z,
 					   const BoundaryConditionCommonFEMDiscretization& bc)
-      : __alpha(alpha),
+      : __Alpha(alpha),
 	__equationNumber(equationNumber),
 	__z(z),
 	__bc(bc)
@@ -432,7 +432,7 @@ protected:
     }
 
     __GetDiagonalNaturalBoundaryConditions(const __GetDiagonalNaturalBoundaryConditions& G)
-      : __alpha(G.__alpha),
+      : __Alpha(G.__Alpha),
 	__equationNumber(G.__equationNumber),
 	__z(G.__z),
 	__bc(G.__bc)
@@ -549,7 +549,7 @@ protected:
   class __VariationalBoundaryConditionsAlphaUVTimesX
   {
   private:
-    const UserFunction& __alpha;
+    const UserFunction& __Alpha;
 
     const size_t __equationNumber;
 
@@ -604,7 +604,7 @@ protected:
 	  TinyVector<3> coordinates;
 	  T.invertT(q, coordinates);
 
-	  const real_t AlphaValue = __alpha(q);
+	  const real_t AlphaValue = __Alpha(q);
 
 	  typename FiniteElement::ElementaryVector W;
 	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++) 
@@ -642,7 +642,7 @@ protected:
 						 const VectorType& x,
 						 VectorType& z,
 						 const BoundaryConditionCommonFEMDiscretization<MeshType>& bc)
-      : __alpha(alpha),
+      : __Alpha(alpha),
 	__equationNumber(equationNumber),
 	__unknownNumber(unknownNumber),
 	__x(x),
@@ -653,7 +653,7 @@ protected:
     }
 
     __VariationalBoundaryConditionsAlphaUVTimesX(const __VariationalBoundaryConditionsAlphaUVTimesX& V)
-      : __alpha(V.__alpha),
+      : __Alpha(V.__Alpha),
 	__equationNumber(V.__equationNumber),
 	__unknownNumber(V.__unknownNumber),
 	__x(V.__x),

@@ -165,11 +165,11 @@ class PDEScalarOperatorExpressionOrderZero
   : public PDEScalarOperatorExpression
 {
 private:
-  ReferenceCounting<FunctionExpression> __alpha;
+  ReferenceCounting<FunctionExpression> __Alpha;
 
   std::ostream& put(std::ostream& os) const
   {
-    os << (*__alpha) << '*' << (*__unknown).name();
+    os << (*__Alpha) << '*' << (*__unknown).name();
     return os;
   }
 public:
@@ -179,14 +179,14 @@ public:
   PDEScalarOperatorExpressionOrderZero(ReferenceCounting<FunctionVariable> unknown,
 				 ReferenceCounting<FunctionExpression> alpha)
     : PDEScalarOperatorExpression(unknown, PDEScalarOperatorExpression::zerothOrder),
-      __alpha(alpha)
+      __Alpha(alpha)
   {
     ;
   }
 
   PDEScalarOperatorExpressionOrderZero(const PDEScalarOperatorExpressionOrderZero& re)
     : PDEScalarOperatorExpression(re),
-      __alpha(re.__alpha)
+      __Alpha(re.__Alpha)
   {
     ;
   }

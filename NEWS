@@ -1,4 +1,6 @@
 Bugs fixed in 1.0pre5:
+* fixed Debian #258840 (g++-3.4 compilation) thanks to the report of
+  Andreas Jochens.
 * surface mesh referencing (thanks to Arun Viswanathan's report). This
   bug was introduced in 1.0pre5.
 * reading of functions saved in Medit format

@@ -170,7 +170,7 @@ BoundaryConditionExpressionNeumann::
 
 std::ostream& BoundaryConditionExpressionFourrier::put(std::ostream& os) const
 {
-  os << "\t\t" << (*__alpha) << '*' << (*__unknown).name()
+  os << "\t\t" << (*__Alpha) << '*' << (*__unknown).name()
      <<" + dnu(" << (*__unknown).name() << ") = " << (*__g)
      << " on " << (*__boundary) << '\n';
   return os;
@@ -179,9 +179,9 @@ std::ostream& BoundaryConditionExpressionFourrier::put(std::ostream& os) const
 void BoundaryConditionExpressionFourrier::execute()
 {
   (*__boundary).execute();
-  (*__alpha).execute();
+  (*__Alpha).execute();
   (*__g).execute();
-  ReferenceCounting<UserFunction> alpha = new UserFunctionLanguage(__alpha);
+  ReferenceCounting<UserFunction> alpha = new UserFunctionLanguage(__Alpha);
   ReferenceCounting<UserFunction> g = new UserFunctionLanguage(__g);
 
   ReferenceCounting<UnknownListExpression> L
@@ -203,7 +203,7 @@ BoundaryConditionExpressionFourrier(ReferenceCounting<FunctionVariable> unknown,
   : BoundaryConditionExpression(boundary,
 				unknown,
 				BoundaryConditionExpression::neumann),
-    __alpha(alpha),
+    __Alpha(alpha),
     __g(g)
 {
   ;
@@ -212,7 +212,7 @@ BoundaryConditionExpressionFourrier(ReferenceCounting<FunctionVariable> unknown,
 BoundaryConditionExpressionFourrier::
 BoundaryConditionExpressionFourrier(const BoundaryConditionExpressionFourrier& f)
   : BoundaryConditionExpression(f),
-    __alpha(f.__alpha),
+    __Alpha(f.__Alpha),
     __g(f.__g)
 {
   ;
