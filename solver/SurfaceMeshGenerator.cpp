@@ -134,8 +134,10 @@ private:
   void __CalculPoint(const Vertex& V0, const Vertex& V1 , const Vertex& V2,
 		     const Vertex& Vo0, const Vertex& Vo1 , const Vertex& Vo2,
 		     int nn,int& ttn0,int& ttn1 ,int& ttn2,
-		     Vertex * vvn0 , Vertex* vvn1 , Vertex* vvn2);
-  void __IntersectionPoint(const Scene& scene ,const Reference::Representation& ref,      						   const Reference::Representation& otherRef,
+		     Vertex *& vvn0 , Vertex*& vvn1 , Vertex*& vvn2);
+
+  void __IntersectionPoint(const Scene& scene ,const Reference::Representation& ref,
+			   const Reference::Representation& otherRef,
 			   std::map<Edge::Pair,int>& triangleedge,
 			   std::map<Edge::Pair, Vertex*>&  listofVertex);
   
@@ -433,9 +435,9 @@ void SurfaceMeshGenerator::Internals::__InTriangle(const Vertex& P,TinyVector<3>
 }
 
 void SurfaceMeshGenerator::Internals::__CalculPoint(const Vertex& V0, const Vertex& V1 , const Vertex& V2,
-		   const Vertex& Vo0, const Vertex& Vo1 , const Vertex& Vo2,
-						    int nn,int& ttn0,int& ttn1 ,int& ttn2,
-						    Vertex * vvn0 , Vertex * vvn1 , Vertex * vvn2)
+						    const Vertex& Vo0, const Vertex& Vo1 , const Vertex& Vo2,
+						    int nn, int& ttn0, int& ttn1 ,int& ttn2,
+						    Vertex *& vvn0 , Vertex *& vvn1 , Vertex *& vvn2)
 {
     TinyVector<3>  V01,V12,V02;
     V01 = V1.Vector3() - V0.Vector3();
@@ -831,151 +833,147 @@ std::cout<<"pbs de precision?? tr out cut\n";
 }
 
 void SurfaceMeshGenerator::Internals::
-__IntersectionPoint(const Scene& scene ,const Reference::Representation& ref
-		    ,const Reference::Representation& otherRef,
+__IntersectionPoint(const Scene& scene ,const Reference::Representation& ref,
+		    const Reference::Representation& otherRef,
 		    std::map<Edge::Pair,int>& triangleedge,
 		    std::map<Edge::Pair, Vertex*>&  listofVertex)
 {
 
-    int nn=0;
-EdgePairList::iterator currentTriangle=(*triangleListes[0]).end();
-EdgePairList::iterator currentTriangleother=(*triangleListes[1]).end();
-    --currentTriangle;
-    --currentTriangleother;
+  int nn=0;
+  EdgePairList::iterator currentTriangle=(*triangleListes[0]).end();
+  EdgePairList::iterator currentTriangleother=(*triangleListes[1]).end();
+  --currentTriangle;
+  --currentTriangleother;
     
-    for(SurfaceMeshGenerator::Internals::HexaTetraAssociation::iterator i
+  for(SurfaceMeshGenerator::Internals::HexaTetraAssociation::iterator i
 	= hexaTetraAssociation.begin();
-	i != hexaTetraAssociation.end(); ++i) {
+      i != hexaTetraAssociation.end(); ++i) {
 
     
-std::vector<TetrahedronByEdges>& T = *(((*i).second).first);
+    std::vector<TetrahedronByEdges>& T = *(((*i).second).first);
 //	ffout(0) << " hexa*****************************************\n";
 
-	for (std::vector<TetrahedronByEdges>::iterator currentT = T.begin();
-      currentT < T.end(); ++currentT) {
+    for (std::vector<TetrahedronByEdges>::iterator currentT = T.begin();
+	 currentT < T.end(); ++currentT) {
 
-std::vector<const Edge*> cutEdges;
-std::vector<const Edge*> cutEdgesother;
+      std::vector<const Edge*> cutEdges;
+      std::vector<const Edge*> cutEdgesother;
 
-	    for(size_t ie=0; ie<6; ++ie) {
-		const Edge& e = currentT->edge(ie);
-		if ((e(0).Ref().isSet(ref)) xor (e(1).Ref().isSet(ref))) {
-		    cutEdges.push_back(&e);
-		}
-		if ((e(0).Ref().isSet(otherRef)) xor (e(1).Ref().isSet(otherRef))) {
-		    cutEdgesother.push_back(&e);
-		}
-		
-	    }
+      for(size_t ie=0; ie<6; ++ie) {
+	const Edge& e = currentT->edge(ie);
+	if ((e(0).Ref().isSet(ref)) xor (e(1).Ref().isSet(ref))) {
+	  cutEdges.push_back(&e);
+	}
+	if ((e(0).Ref().isSet(otherRef)) xor (e(1).Ref().isSet(otherRef))) {
+	  cutEdgesother.push_back(&e);
+	}
+      }
 //	    ffout(0) <<cutEdges.size()<<" "<<cutEdgesother.size()<< " tetra__________*****************************************\n";
 
-	    switch (cutEdges.size()) {
-		case 3: {
-		    localTriangleList.push_front(TinyVector<3,Edge::Pair>());
-EdgePairList::iterator currentT = localTriangleList.begin();
-		    for(size_t i=0; i<3; ++i)
-				(*currentT)[i] = (*currentTriangle)[i];
-		    --currentTriangle;
-		    break;
-		   }
-		    
-		case 4: {
-		{		    localTriangleList.push_front(TinyVector<3,Edge::Pair>());
-EdgePairList::iterator currentT = localTriangleList.begin();
-		    for(size_t i=0; i<3; ++i)
-			(*currentT)[i] = (*currentTriangle)[i];
-		}
-		    --currentTriangle;
-		    
-		    localTriangleList.push_front(TinyVector<3,Edge::Pair>());
-EdgePairList::iterator currentT = localTriangleList.begin();
-
-		    for(size_t i=0; i<3; ++i)
-			(*currentT)[i] = (*currentTriangle)[i];
-		    --currentTriangle;
-		    break;
-		}
-		case 1:
-		case 2: {
-		    ffout(0) << "?!\n";
-		    break;
-		}
-	    }
-
-	    switch (cutEdgesother.size()) {
-		case 3: {
-		 localTriangleListother.push_front(TinyVector<3,Edge::Pair>());
-EdgePairList::iterator currentT = localTriangleListother.begin();
-		    for(size_t i=0; i<3; ++i)
-			(*currentT)[i] = (*currentTriangleother)[i];
-		    --currentTriangleother;
-		    break;
-		}
-
-		case 4: {
-		{   localTriangleListother.push_front(TinyVector<3,Edge::Pair>());
-EdgePairList::iterator currentT = localTriangleListother.begin();
-		    for(size_t i=0; i<3; ++i)
-			(*currentT)[i] = (*currentTriangleother)[i];
-		}
-		    --currentTriangleother;
-
-		    localTriangleListother.push_front(TinyVector<3,Edge::Pair>());
-EdgePairList::iterator currentT = localTriangleListother.begin();
-
-		    for(size_t i=0; i<3; ++i)
-			(*currentT)[i] = (*currentTriangleother)[i];
-		    --currentTriangleother;
-		    break;
-		}
-		case 1:
-		case 2: {
-		    ffout(0) << "?!\n";
-		    break;
-		}
-	    }
-	}
-
-
-	for(SurfaceMeshGenerator::Internals::EdgePairList::iterator currentTriangle1
-     = localTriangleList.begin();
-     currentTriangle1 != localTriangleList.end();
-     ++currentTriangle1)
+      switch (cutEdges.size()) {
+      case 3: {
+	localTriangleList.push_front(TinyVector<3,Edge::Pair>());
+	EdgePairList::iterator currentT = localTriangleList.begin();
+	for(size_t i=0; i<3; ++i)
+	  (*currentT)[i] = (*currentTriangle)[i];
+	--currentTriangle;
+	break;
+      }
+      case 4: {
 	{
-	const Edge::Pair& e0=(*currentTriangle1)[0];
-	const Edge::Pair& e1=(*currentTriangle1)[1];
-	const Edge::Pair& e2=(*currentTriangle1)[2];
-	//ffout(0) << (*e0.first).Vector3()[0]<<"\n";
-	const Vertex& V0 = *((*verticesListes[0])[e0]);
-	const Vertex& V1 = *((*verticesListes[0])[e1]);
-	const Vertex& V2 = *((*verticesListes[0])[e2]);
-	//tt[nn] = 0;
-	(triangleedge)[e0]=0;
-	(triangleedge)[e1]=0;
-	(triangleedge)[e2]=0;
-	for(SurfaceMeshGenerator::Internals::EdgePairList::iterator currentTriangle
-     = localTriangleListother.begin();
-     currentTriangle != localTriangleListother.end();
-     ++currentTriangle) {
-		//std::cout<<"*************************\n";
-	    const Edge::Pair& eo0=(*currentTriangle)[0];
-	    const Edge::Pair& eo1=(*currentTriangle)[1];
-	    const Edge::Pair& eo2=(*currentTriangle)[2];
-		const Vertex& Vo0 = *((*verticesListes[1])[eo0]);
-		const Vertex& Vo1 = *((*verticesListes[1])[eo1]);
-		const Vertex& Vo2 = *((*verticesListes[1])[eo2]);
-
-		__CalculPoint(V0,V1,V2,Vo0,Vo1,Vo2,nn,
-		(triangleedge)[e0],(triangleedge)[e1],(triangleedge)[e2]
-		,((listofVertex)[e0]),((listofVertex)[e1]),((listofVertex)[e2]));
-	    }
-	
-	++nn;
-	//ffout(0) << "nn "<<nn<<"\n";
+	  localTriangleList.push_front(TinyVector<3,Edge::Pair>());
+	  EdgePairList::iterator currentT = localTriangleList.begin();
+	  for(size_t i=0; i<3; ++i)
+	    (*currentT)[i] = (*currentTriangle)[i];
 	}
-	localTriangleList.clear();
-	localTriangleListother.clear();
+	--currentTriangle;
+	localTriangleList.push_front(TinyVector<3,Edge::Pair>());
+	EdgePairList::iterator currentT = localTriangleList.begin();
+
+	for(size_t i=0; i<3; ++i)
+	  (*currentT)[i] = (*currentTriangle)[i];
+	--currentTriangle;
+	break;
+      }
+      case 1:
+      case 2: {
+	ffout(0) << "?!\n";
+	break;
+      }
+      }
+
+      switch (cutEdgesother.size()) {
+      case 3: {
+	localTriangleListother.push_front(TinyVector<3,Edge::Pair>());
+	EdgePairList::iterator currentT = localTriangleListother.begin();
+	for(size_t i=0; i<3; ++i)
+	  (*currentT)[i] = (*currentTriangleother)[i];
+	--currentTriangleother;
+	break;
+      }
+      case 4: {
+	{
+	  localTriangleListother.push_front(TinyVector<3,Edge::Pair>());
+	  EdgePairList::iterator currentT = localTriangleListother.begin();
+	  for(size_t i=0; i<3; ++i)
+	    (*currentT)[i] = (*currentTriangleother)[i];
+	}
+	--currentTriangleother;
+
+	localTriangleListother.push_front(TinyVector<3,Edge::Pair>());
+	EdgePairList::iterator currentT = localTriangleListother.begin();
+
+	for(size_t i=0; i<3; ++i)
+	  (*currentT)[i] = (*currentTriangleother)[i];
+	--currentTriangleother;
+	break;
+      }
+      case 1:
+      case 2: {
+	ffout(0) << "?!\n";
+	break;
+      }
+      }
     }
+
+
+    for(SurfaceMeshGenerator::Internals::EdgePairList::iterator currentTriangle1
+	  = localTriangleList.begin();
+	currentTriangle1 != localTriangleList.end();
+	++currentTriangle1) {
+      const Edge::Pair& e0=(*currentTriangle1)[0];
+      const Edge::Pair& e1=(*currentTriangle1)[1];
+      const Edge::Pair& e2=(*currentTriangle1)[2];
+      //ffout(0) << (*e0.first).Vector3()[0]<<"\n";
+      const Vertex& V0 = *((*verticesListes[0])[e0]);
+      const Vertex& V1 = *((*verticesListes[0])[e1]);
+      const Vertex& V2 = *((*verticesListes[0])[e2]);
+      //tt[nn] = 0;
+      (triangleedge)[e0]=0;
+      (triangleedge)[e1]=0;
+      (triangleedge)[e2]=0;
+      for(SurfaceMeshGenerator::Internals::EdgePairList::iterator currentTriangle
+	    = localTriangleListother.begin();
+	  currentTriangle != localTriangleListother.end();
+	  ++currentTriangle) {
+	//std::cout<<"*************************\n";
+	const Edge::Pair& eo0=(*currentTriangle)[0];
+	const Edge::Pair& eo1=(*currentTriangle)[1];
+	const Edge::Pair& eo2=(*currentTriangle)[2];
+	const Vertex& Vo0 = *((*verticesListes[1])[eo0]);
+	const Vertex& Vo1 = *((*verticesListes[1])[eo1]);
+	const Vertex& Vo2 = *((*verticesListes[1])[eo2]);
+
+	__CalculPoint(V0, V1, V2, Vo0, Vo1, Vo2, nn,
+		      triangleedge[e0], triangleedge[e1], triangleedge[e2],
+		      listofVertex[e0], listofVertex[e1], listofVertex[e2]);
+      }
+      ++nn;
+      //ffout(0) << "nn "<<nn<<"\n";
+    }
+    localTriangleList.clear();
+    localTriangleListother.clear();
+  }
 /*    nn=0;
 
     for(SurfaceMeshGenerator::Internals::EdgePairList::iterator currentTriangle1
@@ -1851,14 +1849,13 @@ ffout(0) << "fin troisieme boucle\n";
 	bool i1 = (ii1==1);
 	bool i2 = (ii2==1);
 
-std::cout<<"inside? "<<i0<<" "<<i1<<" "<<i2<<"\n";
+	std::cout<<"inside? "<<i0<<" "<<i1<<" "<<i2<<"\n";
 
 	if(tn0+tn1==2) {
 	  if(i0) {
 	    Vertex A=V0;
 //std::cout<<"A "<<A.Vector3()[0]<<"  "<<A.Vector3()[1]<<" "<<A.Vector3()[2]<<"\n";
-
-	      Vertex& B=(*(listofVertex[e0]));
+	    Vertex& B=(*(listofVertex[e0]));
 	    Vertex& C=(*(listofVertex[e1]));
 //std::cout<<"B "<<B.Vector3()[0]<<"  "<<B.Vector3()[1]<<" "<<B.Vector3()[2]<<"\n";
 //std::cout<<"C "<<C.Vector3()[0]<<"  "<<C.Vector3()[1]<<" "<<C.Vector3()[2]<<"\n";
