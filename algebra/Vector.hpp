@@ -70,17 +70,6 @@ public:
     return (&e-element);
   }
 
-  /** 
-   * fills the vector with random values
-   * 
-   */  
-  void randomize(real_t max = 1.) {
-    const real_t scale = max/RAND_MAX;
-    for (size_t i=0; i<this->size(); ++i) {
-      element[i] = random() * scale;
-    }
-  }
-
   //! writes a vector in a stream.
   friend std::ostream& operator << (std::ostream& os, const Vector<T>& V)
   {
