@@ -22,6 +22,7 @@
 #include <Types.hpp>
 
 #include <Structured3DMesh.hpp>
+#include <MeshOfTetrahedra.hpp>
 
 #include <UserFunction.hpp>
 
@@ -271,3 +272,101 @@ FEM0UserFunction::~FEM0UserFunction()
   ;
 }
 
+
+
+
+/*!
+                     Part for DG
+
+*/
+
+
+//! Constructs a DGMUserFunction using a pointer on a Structured3DMesh and a UserFunction
+DGMUserFunction::DGMUserFunction(ReferenceCounting<Mesh> pmesh,
+				 const Vector<real_t>& F)
+  : __mesh(pmesh),ElementVertexNumber(4),
+    __values(ElementVertexNumber * (*__mesh).numberOfCells())
+{
+ 
+  assert(__values.size()==F.size());
+
+  for (size_t i=0; i<__values.size(); i++)
+    __values[i] = F[i];
+}
+
+/*!
+  Constructs a DGMUserFunction using a pointer on a Structured3DMesh and a Vector of data.
+  \warning Will have to change this for the vectorial case.
+*/
+DGMUserFunction::DGMUserFunction(ReferenceCounting<Mesh> pmesh, const UserFunction& F)
+  : __mesh(pmesh),ElementVertexNumber(4),
+    __values(ElementVertexNumber * (*__mesh).numberOfCells())
+{
+ 
+  switch((*__mesh).type()){ 
+  case Mesh::tetrahedraMesh:{
+const MeshOfTetrahedra& Tetras = static_cast<const MeshOfTetrahedra&>(*__mesh);
+ for (size_t k=0; k<Tetras.numberOfCells(); k++){
+   for (size_t i=0; i<ElementVertexNumber; i++){
+     const TinyVector<3>& X =Tetras.cell(k)(i);
+
+ __values[k*ElementVertexNumber + i] = F(X);
+
+}
+
+ }
+
+ break;
+  }
+ default: {
+    std::cerr << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
+    std::exit(1);
+  }
+
+
+  }
+
+
+
+//  for (size_t k=0; k<__mesh->numberOfCells(); k++){
+//    for (size_t i=0; i<ElementVertexNumber; i++){
+//      const TinyVector<3>& X =__mesh->cell(k)(i);
+
+//  __values[k*ElementVertexNumber + i] = F(X);
+
+// }
+
+//  }
+ 
+
+
+}
+
+//! Constructs a DGMUserFunction using a pointer on a Structured3DMesh and a real_t
+DGMUserFunction::DGMUserFunction(ReferenceCounting<Mesh> pmesh, const real_t d)
+  : __mesh(pmesh),ElementVertexNumber(4),
+    __values(ElementVertexNumber*(*__mesh).numberOfVertices())
+{
+  __values = d;
+}
+
+
+//! Evaluates the DGMUserFunction at point \a X.
+real_t DGMUserFunction::operator()(const TinyVector<3>& V) const
+{
+  fferr(0) << __FILE__ << ':' << __LINE__ << ": Not Implemented\n";
+  std::exit(0);
+
+  return 0;
+}
+
+//! Affects a \a Vector of data to the DGMUserFunction.
+void DGMUserFunction::operator=(Vector<real_t>& u)
+{
+  __values = u;
+}
+
+DGMUserFunction::~DGMUserFunction()
+{
+  ;
+}
