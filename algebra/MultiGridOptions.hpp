@@ -35,7 +35,7 @@ private:
 public:
   static const char* identifier()
   {
-    // autodoc: "to change multigrid options"
+    // autodoc: "to change multigrid options (\textbf{Not working anymore!})"
     return "multigrid";
   }
 

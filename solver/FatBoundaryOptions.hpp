@@ -35,7 +35,7 @@ private:
 public:
   static const char* identifier()
   {
-    // autodoc: "options for fat boundary method. \Red{Not implemented by now}"
+    // autodoc: "options for fat boundary method. \Red{Not implemented yet!}"
     return "fatBoundary";
   }
 };

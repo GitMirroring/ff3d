@@ -10,20 +10,20 @@ mesh M = structured(n,a,b);
 domain O = domain(Sc,inside(<1,0,0>));
 
 function KiO = one(<1,0,0>);
- 
+
 function uexact = (x*(x-1) + y*(y-1) + z*(z-1));
 function vexact = sin(pi*x)*sin(pi*y)*sin(pi*z);
 
 solve(u,v) in O by M method(type=penalty)
 {
    pde(u)
-     - dx(KiO*dx(u)) - dy(KiO*dy(u)) - dz(KiO*dz(u)) + KiO*v
-       = -6*KiO + KiO*vexact;
+     - dx(dx(u)) - dy(dy(u)) - dz(dz(u)) + v
+       = -6 + vexact;
      u = uexact on <1,0,0>;
    
    pde(v)
-     KiO*v - div(KiO*grad(v)) + KiO*u
-        = KiO*(3*pi^2 + 1)*vexact + KiO*uexact;
+     v - div(grad(v)) + u
+        = (3*pi^2 + 1)*vexact + uexact;
      v = vexact on <1,0,0>;
 }
 

@@ -5,5 +5,5 @@ fileList=`find . -name "*pp" | xargs  grep -l -E "public[' ''\t''\n']+Parametriz
 # get options categories names
 for i in `echo $fileList`
 do
-  /home/delpino/freefem3d/scripts/getOptions.pl $i
+  /home/delpino/ff3d/scripts/getOptions.pl $i
 done

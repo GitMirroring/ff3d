@@ -1,7 +1,7 @@
-\texttt{FreeFEM3D} (aka {\ff}) stands for ``\emph{FREE Finite
-  Element Method in 3~Dimensions}.
-
 \section{\Red{Generalities}}
+
+\texttt{FreeFEM3D} (aka {\ff}) stands for ``\emph{FREE Finite
+  Element Method in 3~Dimensions''}.
 
 This software will assist you in solving problems which are modeled by
 partial differential equations.  As the name indicates it is free,
@@ -82,8 +82,10 @@ chosen to use Savannah as a project development tool: it provides to
 \item Bug Tracking System (BTS),
 \item and a lot more\ldots
 \end{itemize}
-{\ff}'s Savannah page is \URL{Savannah-ff3d}. All relevant information
-to use Savannah and {\ff} may be found there. Here is just a reminder.
+{\ff}'s Savannah page is
+\URL{http://savannah.nongnu.org/projects/ff3d/}. All relevant
+information to use Savannah and {\ff} may be found there. Here is just
+a reminder.
 
 
 \paragraph{cvs} allows you to keep your source code version up to
@@ -124,7 +126,7 @@ One may subscribe to any of those lists.
 
 \paragraph{BTS} (the Bug Tracking System) is the best place to report
 bug or wishes. One may obviously consider also the use of the mailing
-lists for that but. Doing so, developers will keep a trace and poster
+lists for that but, doing so, developers will keep a trace and poster
 will be automatically informed of any change related to his request,
 or see what priority has been assigned to it\ldots
 
@@ -178,7 +180,7 @@ Download {\ff}
 \\
 Run the examples
 \\
-Download \medit or other graphic package.
+Download {\medit} or other graphic package.
 \newpage
 
 \section{\Red{An overview of {\ff}.}}
@@ -256,15 +258,13 @@ default directory, the same as
   \texttt{example1.txt}. Note also that {\cpp}-like commentaries can be used.
 \CodeFichierLignes{example1.txt}{7}{8}
 
-Here we construct the structured mesh \texttt{M} using $20\times20\times20$ 
-vertices in
-each direction (this is given by the value of \texttt{n}).
-Vectors \texttt{a} and \texttt{b} are two lower-left-farthest and 
-higher-right-nearest
-corners defining the box. The frame (x,y,z) is \emph{direct} so if Ox is 
-horizontal
-from left to right and Oy is vertical bottom to top on the scree then Oz 
-points towards you.
+Here we construct the structured mesh \texttt{M} using $20\times20\times20$
+vertices in each direction (this is given by the value of \texttt{n}).
+Vectors \texttt{a} and \texttt{b} are to be two vertices of the same
+diagonal defining a box. The frame $(x,y,z)$ is \emph{direct} so if
+$(Ox)$ is horizontal from left to right and $(Oy)$ is vertical bottom
+to top on the screen then ($Oz$) points towards you. This is the
+\emph{right hand rule}.
 
 \CodeFichierLignes{example1.txt}{9}{10}
 
@@ -299,7 +299,7 @@ that:
    \end{array}\right.
 \end{bequation*}
 Remark that \texttt{function} allows the declaration of
-\emph{analytic} functions. \emph{There is no approximation at this
+\emph{analytical} functions. \emph{There is no approximation at this
    point!}  \texttt{KiO} is the \emph{exact} function.
 
 \CodeFichierLignes{example1.txt}{14}{15}
@@ -319,8 +319,8 @@ notation.
 
 \CodeFichierLignes{example1.txt}{17}{27}
 
-This instruction bloc defines \emph{both}
-the PDE problem and how to \emph{solve} it!
+This instruction bloc defines \emph{both} the PDE problem and how to
+\emph{solve} it! Lets now focus to the details.
 
 \CodeFichierLignes{example1.txt}{16}{17}
 
@@ -339,12 +339,13 @@ The next block defines the two coupled PDEs. The first
 
 defines the PDE on \texttt{u}:
 \begin{bequation*}
-   -\partial_x(\mathbf{1}_\mathcal{O}\partial_xu)-\partial_y(\mathbf{1}_\mathcal{O}\partial_yu)-\partial_z(\mathbf{1}_\mathcal{O}\partial_zu)
-   + \mathbf{1}_\mathcal{O} v = -6\cdot\mathbf{1}_\mathcal{O} +
-   \mathbf{1}_\mathcal{O}v_{\mathrm{exact}}.
+   -\partial_x\partial_xu-\partial_y\partial_yu-\partial_z\partial_zu
+   + v = -6 +
+   v_{\mathrm{exact}}\textrm{ in }\mathcal{O}.
 \end{bequation*}
 Using this formulation we illustrate the fact that \emph{general second order}
-operator with non constant coefficient can be approximated.
+operator can be approximated. Will see that non constant coefficient
+can be used. The computational domain is provided on line~17.
 
 Then,
 
@@ -357,7 +358,7 @@ $\partial\mathcal{O}$ is the boundary of objects which \emph{rgb color} is
 
 Now, the second equation is given, using a more compact form
 
-\CodeFichierLignes{example1.txt}{24}{26}
+\CodeFichierLignes{example1.txt}{24}{27}
 
 Which is
 \begin{bequation*}
@@ -386,19 +387,19 @@ the relative $L^2$ errors
 \begin{bequation*}
    \left|
      \begin{array}[l]{l}
-       (\int_\Omega\mathbf{1}_\mathcal{O}(u-u_\mathrm{exact})^2/\int_\Omega\mathbf{1}_\mathcal{O}v_\mathrm{exact}^2)^\frac{1}{2}\mbox{ 
+       (\int_M\mathbf{1}_\mathcal{O}(u-u_\mathrm{exact})^2/\int_M\mathbf{1}_\mathcal{O}v_\mathrm{exact}^2)^\frac{1}{2}\mbox{ 
 and,}\\
-       (\int_\Omega\mathbf{1}_\mathcal{O}(v-v_\mathrm{exact})^2/\int_\Omega\mathbf{1}_\mathcal{O}v_\mathrm{exact}^2)^\frac{1}{2}
+       (\int_M\mathbf{1}_\mathcal{O}(v-v_\mathrm{exact})^2/\int_M\mathbf{1}_\mathcal{O}v_\mathrm{exact}^2)^\frac{1}{2}
      \end{array}
    \right.
 \end{bequation*}
 computed the following way:
 
-\CodeFichierLignes{example1.txt}{29}{30}
+\CodeFichierLignes{example1.txt}{30}{35}
 
 and then save the solution in the files \texttt{v.dat} and \texttt{u.dat}.
 
-\CodeFichierLignes{example1.txt}{32}{0}
+\CodeFichierLignes{example1.txt}{37}{0}
 
 \subsection{\Blue{Running the Program}}
 
@@ -675,18 +676,17 @@ language.
 
 \paragraph{References:}
 
-In \emph{Scientific Computing} it is common practice to define physic
-parameters and boundary conditions from \emph{reference} indices
-to \emph{degrees of freedom}.
+In \emph{Scientific Computing} it is common practice to define
+physical parameters and boundary conditions using \emph{reference}
+(indices that will characterize \emph{degrees of freedom}).
 
-Since the geometry description is not contained in the mesh, but comes from a
-{\pov} file, {\ff} uses \emph{objects colors} as references. So the reference
-is not given by an \emph{integer} but by a $\setR^3$ vector such as:
-{\centering
+Since the geometry description is not contained in the mesh, but comes
+from a {\pov} file, {\ff} uses \emph{objects colors} as references. So
+the reference is not given by an \emph{integer} but by an $\setR^3$ vector
+such as:
 \begin{code}
 <a,b,c>
 \end{code}
-}
 where \texttt{a}, \texttt{b} and \texttt{c} are three \emph{double}. The
 colors in {\pov} being given by values of red, green and blue. So, if one
 wishes to visualize the scene before computation he muse choose \texttt{a},
@@ -716,10 +716,8 @@ box {
    pigment { color rgb <1,0,1> }
 }
 \end{code}
-defines a box built on vertices $(0,0,0)$ and $(1,1,1)$ and \emph{then}
+describes a box built on vertices $(0,0,0)$ and $(1,1,1)$ and \emph{then}
 translate by a vector $(1,-1,1)$. It is referenced has \texttt{<1,0,1>}.
-
-
 
 \paragraph{cylinder:}
 
@@ -729,12 +727,14 @@ cylinder {
    pigment { color rgb <1,0,1> }
 }
 \end{code}
-defines a set of cylinders built on the axis defined by $(0,0,0)$ and 
-$(1,1,1)$ whose
-radius is $0.2$. Its reference is \texttt{<1,0,1>}.
+is a cylinder built on the axis defined by $(0,0,0)$ and $(1,1,1)$
+whose radius is $0.2$. Its reference is \texttt{<1,0,1>}.
 
 \subsection{Boolean operations.}
 \label{sec:boolops}
+
+The main interest of CSG is the ability of combining all primitives
+and built objects. {\pov}'s way of doing it is given bellow.
 
 \paragraph{object:}
 
@@ -763,9 +763,14 @@ union {
    pigment { color rgb <1,0,1> }
 }
 \end{code}
-Defines the union of two boxes. The second is translated by a vector
-$(1,-1,1)$. The obtain object has the reference $(1,0,1)$. The union can be
-operated on $n$ objects.
+defines the union of two boxes. The second is translated by a vector
+$(1,-1,1)$. The obtain object has the reference $(1,0,1)$. The union
+can be operated on $n$ objects.
+\begin{remark}
+  One can substitute the keyword \texttt{merge} to \texttt{union}.
+  There is strictly \emph{no difference} in {\ff} as opposed to
+  {\pov}.
+\end{remark}
 
 \paragraph{intersection:}
 
@@ -780,7 +785,7 @@ intersection {
    pigment { color rgb <1,0,1> }
 }
 \end{code}
-Defines the intersection of a cylinder and a box. The obtain object has the
+builds the intersection of a cylinder and a box. The obtain object has the
 reference $(1,0,1)$. The intersection can be operated on $n$ objects.
 
 \paragraph{difference:}
@@ -796,8 +801,8 @@ difference {
    pigment { color rgb <1,0,1> }
 }
 \end{code}
-Defines the extrusion of a box from a sphere. The obtain object has the
-reference $(1,0,1)$. The \texttt{difference} can be operated on $n$ objects,
+extrudes a box from a sphere. The obtain object has the reference
+$(1,0,1)$. The \texttt{difference} can be operated on $n$ objects,
 then, the $n-1$ objects are extruded from the first one.
 
 \subsection{\Blue{Language Basics}}
@@ -940,10 +945,10 @@ with the obvious meaning $p(x,y,z) = 2x+y+xy+z^3$.
 
 
 The built-in \texttt{function}s in {\ff} are listed in
-table~\ref{tab:built-in-functions}. For example
-$(x,y,z)\to tan(x)$ with the name tag \texttt{Tan\_x} is:
+table~\ref{tab:built-in-functions}. For example, one could redefine
+the $(x,y,z)\to tan(x)$ function using the name tag \texttt{tan\_x} by:
 \begin{code}
-function Tan_x = sin(x)/cos(x);
+function tan_x = sin(x)/cos(x);
 \end{code}
 
 It is possible define functions with \emph{constant}
@@ -979,11 +984,12 @@ function cos1 = cos(1);
 
 
 \paragraph{femfunction:}
-This is a special type related to finite element functions. By new,
-only $Q^1$ functions are allowed: piece-wise \emph{tri-linear} and
-continuous functions defined on an hexahedral mesh. Since finite
-element functions spaces needs a \emph{mesh} to be defined, one has to
-write
+This is a special type related to finite element functions (see
+appendix~\ref{fem-appendix} for more details). Up to now, only $Q^1$
+functions are allowed: piece-wise
+\emph{tri-linear}\footnote{tri-affine for purists!} and continuous
+functions defined on an hexahedral mesh. Since finite element
+functions spaces needs a \emph{mesh} to be defined, one has to write
 \begin{code}
 femfunction f(M) = sin(x);
 \end{code}
@@ -1046,19 +1052,26 @@ the object \texttt{<1,0,0>} \emph{of scene \texttt{S1}}.
 \paragraph{domain:}
 The computational \emph{domain} is defined using a scene,
 \begin{code}
-scene S pov("scene.pov");
-domain O = domain(S);
+domain <domain> [ = domain(<scene> , <booleanexp>) ]; 
+\end{code}
+where the \texttt{booleanexp} is defined by the following:
+\begin{code}
+<booleanexp>: {not <inoutexp> | <inoutexp>}
+\end{code}
+and finally
+\begin{code}
+<inoutexp>: { ( <inoutexp> )
+            | <inoutexp> and <inoutexp>
+            | <inoutexp> or <inoutexp>
+            | outside(<ref>)
+            | inside(<ref>)}
 \end{code}
 
 \begin{remark}
-%  \color{red}
-   Other parameters can be given to the ``constructor'' of the domain. It is
-   currently \emph{re-implemented}. The associated keywords are \texttt{inside}
-   and \texttt{outside}. This will be detailed in a near future.
-%  \color{black}
+  The keywords \texttt{not}, \texttt{and} and \texttt{or} can
+  respectively be replaced by \texttt{!}, \texttt{\&\&} and
+  \texttt{||}, as it is the case for every boolean operation.
 \end{remark}
-
-
 
 \paragraph{mesh:}
 There are two kinds of meshes in {\ff}:
@@ -1083,7 +1096,7 @@ and can write
 \end{code}
 where \texttt{<1,0,0>} is the \emph{reference} of a {\pov} object,
 given by the scene \texttt{S} and \texttt{M} a \emph{structured} mesh;
-all of them having previously been declared before.
+all of them having previously been declared.
 \begin{remark}
    The surface mesh is built using a \emph{marching cubes}-like method,
    this is why a structured mesh is needed. In future, reading meshes
@@ -1098,7 +1111,7 @@ all of them having previously been declared before.
 
 \paragraph{solve:}
 
-The \texttt{solve} block is of course special to {\ff} and should be studied
+The \emph{\texttt{solve} block} is of course special to {\ff} and should be studied
 with attention:
 \begin{code}
 solve (<unknown list>) in <domain> by <mesh> [<solver options>]
@@ -1118,9 +1131,9 @@ solve (<unknown list>) in <domain> by <mesh> [<solver options>]
 \end{code}
 
 \begin{remark}
-   Note that the solve bloc can be used with two different kinds of
-   body.  The first one is a \emph{system of PDEs}, the second one is a
-   \texttt{variational formula}.
+  Note that the \emph{\texttt{solve} bloc} can be used with two
+  different kinds of body.  The first one is \emph{systems of PDEs},
+  the second is \emph{variational formulae}.
 \end{remark}
 
 Lets focus on the common part and then on the \texttt{<unknown list>},
@@ -1139,15 +1152,19 @@ gives informations to the solver ass to which
 \texttt{<domain>} and which \texttt{<mesh>} use.
 
 \begin{remark}
-if the
-   \texttt{unknown} list contains $n$ elements there \emph{must} be
-   $n$ \texttt{pde} statements (one per \texttt{unknown})
+  If the \texttt{unknown} list contains $n$ elements, there
+  \emph{must} be $n$ \texttt{pde} statements (one per
+  \texttt{unknown})
 \end{remark}
 
 \begin{remark}
-   The \texttt{unknown}s computed by the \texttt{solver} can be used later
-   as any
-   \texttt{femfunction}s (whatever they were before).
+  The \texttt{unknown}s computed by the \texttt{solver} can be used
+  later as any \texttt{femfunction}s (whatever they were before).
+\end{remark}
+
+\begin{remark}
+  If an \texttt{unknown} was previously defined as a function its
+  interpolate will be taken as the initial guess for iterative methods.
 \end{remark}
 
 
@@ -1166,7 +1183,7 @@ Below is a list of solver options\footnote{the list is extracted from the code
 The syntax of options is
 \begin{code}
 [ <option name> ( <suboption> = <value> [,
-                   <suboption> = <value> ]...) [,
+                  <suboption> = <value> ]...) [,
 ...]]
 \end{code}
 
@@ -1217,10 +1234,6 @@ options.
 To have those options used one has to specify the use of
 \texttt{bicg}:
 
-Between the two brackets (\verb+{+ and \verb+}+) comes the problem
-description. We will first focus one \emph{PDE system}-like
-descriptions and then on \emph{Variational formula}-like descriptions.
-
 \begin{code}
    solve(u) in Omega by M
      bicg(epsilon=1E-10, maxiter=1000),
@@ -1242,7 +1255,10 @@ $10^{-10}$, at line 2. Then it is change to $10^{-3}$ and
 \texttt{maxiter} becomes 15. Finally, at line 4, \texttt{maxiter} is
 modified to become 200. So \emph{conjugate gradient} will run with
 $\epsilon=10^{-3}$ and \texttt{maxiter}=200.
-
+\\\\
+Between the two brackets (\verb+{+ and \verb+}+) comes the problem
+description. We will first focus one \emph{PDE system}-like
+descriptions and then on \emph{Variational formula}-like descriptions.
 
 \subparagraph{PDE and System of PDEs.} The general principle is that
 equations and boundary conditions are defined variable per variable, even 
@@ -1295,7 +1311,7 @@ For more details on boundary conditions see
 section~\ref{sec:pde-system-syntax}, and ~\ref{sec:bound-cond-synt}.
 \\\\
 Now look a second example which focuses on the a
-system description and the\emph{underlying variational problem}
+system description and the \emph{underlying variational problem}
 as suggested in remark~\ref{rem:pde-dec-difficulties}.
 
 Lets solve the following problem
@@ -1377,7 +1393,7 @@ This leads to the final variational formula:
 
 It would not be an easy task to make {\ff} automagically
 compute~(\ref{eq:associated-var-form}), which means not forgetting the
-boxed terms. So those terms have to be provided explicitely by the
+boxed terms. So those terms have to be provided explicitly by the
 user following the example. Some of the translations are given bellow.
 
 \begin{center}
@@ -1446,7 +1462,9 @@ It is this formula~(\ref{eq:doc-vari-formula}) that must be entered in the
 \CodeFichierLignes{example4.txt}{13}{22}
 Note the presence of the \texttt{test(w)} statement. It is here to
 define a (list of) test functions used in the \emph{bilinear} forms. The
-\emph{test function variables} only live within the solve bloc.
+\emph{test function variables} only live within the solve
+bloc\footnote{This is an exception but test function names are not
+  really variables, but tags...}.
 
 Then comes the variational formula. As one can see, it is really close
 to the mathematics, but still needs some explanation:
@@ -1498,7 +1516,7 @@ The associated variational formula is still given
 by~(\ref{eq:associated-var-form}). So, the {\ff} code is written
 immediately by
 \CodeFichierLignes{example5.txt}{23}{42}
-This really looks like~(\ref{eq:associated-var-form}).
+This really looks like~(\ref{eq:associated-var-form})!
 \subsubsection{PDE system syntax.}
 \label{sec:pde-system-syntax}
 
@@ -1531,11 +1549,12 @@ $-\int\mu\partial_yu\partial_xv$\\
        \hline
      \end{tabular}
      \caption{partial differential operators. \texttt{u} is an \texttt{unknown}
-     and \texttt{mu} a \texttt{function} representing $\mu$. The third
-     column shows the bilinear operator that will be used to discretize
-     the partial differential operator, note that in the case of second order
-     operators a Green formula is used. This means that border term are
-     to be supplied by user on need, thru boundary conditions.}
+       and \texttt{mu} a \texttt{function} representing $\mu$. The third
+       column shows the bilinear operator that will be used to
+       discretize the partial differential operator, note that in the
+       case of second order operators a Green formula is used.
+       \textbf{This means that border term are to be supplied by user
+         on need}, thru boundary conditions.}
      \label{tab:built-in-operators}
    \end{center}
 \end{table}
@@ -1548,7 +1567,7 @@ stands for $u-\nabla\cdot\nabla u = f$.
 \begin{code}
 -dx(dy(u)) - dy(dx(u)) + dz(u) = f;
 \end{code}
-stands for $-\partial_x\partial_yu - \partial_y\partial_xu + d_zu = f$.
+stands for $-\partial_x\partial_yu - \partial_y\partial_xu + \partial_zu = f$.
 
 \subsubsection{Boundary Conditions}
 \label{sec:bound-cond-synt}
@@ -1581,7 +1600,7 @@ $\mu\nabla u$, coming
    \[
    -\int_\Omega\nabla\cdot\mu\nabla uv
    =\int_\Omega\mu\nabla u\cdot\nabla v + \int_{\partial\Omega}\mu\nabla 
-uv\quad \forall v.
+u\cdot\mathbf{n}\;v\qquad \forall v.
    \]
 \end{remark}
 
@@ -1694,7 +1713,8 @@ referenced by \texttt{<1,0,0>}. By the way, solving
 \begin{code}
    int(u*v)=int(f*v*g);
 \end{code}
-for all $v$, makes $u$ the projection of $fg$ on the finite element space.
+for all $v$, makes $u$ the $L^2$ projection of $fg$ on the finite
+element space.
 
 \subsubsection{convection operator.}
 The convection operator
@@ -1886,7 +1906,7 @@ Here the domain is a cube so there will be no informations coming from the
 \pov file.
 The mesh is built by
 \begin{code}
-structmesh M((-1,1,-1),(1,-1,1),(10,10,10));
+mesh M = structured((-1,1,-1),(1,-1,1),(10,10,10));
 \end{code}
 We recall that the mesh \texttt{M} is built in a box specified by its two 
 opposite corners
