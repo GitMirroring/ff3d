@@ -27,6 +27,8 @@ class Scene;
 #include <Object.hpp>
 #include <TinyVector.hpp>
 
+#include <map>
+
 /**
  * @file   Domain.hpp
  * @author Stephane Del Pino
@@ -47,9 +49,16 @@ private:
    */
   bool __isR3;
 
-  ReferenceCounting<Object> __objects; /**< The shape of the domain */
+  ReferenceCounting<Object>
+  __objects;			/**< The shape of the domain */
 
-  const Scene& __scene;
+  const Scene& __scene;		/**< The POV-Ray scene */
+
+  std::map<TinyVector<3, real_t>, size_t>
+  __povToReference;		/**< The POV-Ray to internal
+				   references association*/
+
+  void __buildReferenceAssociation(const Object& o);
 
   const bool __inShape(const TinyVector<3>& X) const
   {
@@ -57,6 +66,17 @@ private:
   }
 
 public:
+  size_t reference(const TinyVector<3, real_t>& ref) const
+  {
+    std::map<TinyVector<3, real_t>, size_t>::const_iterator i
+      = __povToReference.find(ref);
+    if (i == __povToReference.end()) {
+      fferr(0) << "Reference " << ref << " is not defined in the domain\n";
+      std::exit(1);
+    }
+    return (*i).second;
+  }
+
   /**
    * Outputs the Domain \a D in the \p std::ostream \a os.
    */
@@ -115,6 +135,7 @@ public:
   {
     __isR3 = false;
     __objects = objects;
+    this->__buildReferenceAssociation(*__objects);
   }
 
   /** 

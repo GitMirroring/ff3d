@@ -16,6 +16,7 @@ libffsolve_a_SOURCES	= FatBoundary.cpp \
 	MeshOfTetrahedra.cpp \
 	ConnectivityBuilder.cpp \
 	Cell.cpp \
+	Domain.cpp \
 	Hexahedron.cpp \
 	Vertex.cpp \
 	Convection.cpp \
