@@ -25,6 +25,8 @@
 #include <MeshOfHexahedra.hpp>
 #include <MeshOfTetrahedra.hpp>
 
+#include <set>
+
 MeshReader::Keyword MeshReader::__nextKeyword()
 {
   MeshReader::Keyword kw;
@@ -94,7 +96,6 @@ size_t MeshReader::__getInteger()
   return i;
 }
 
-
 real_t MeshReader::__getReal()
 {
   real_t r;
@@ -106,16 +107,33 @@ real_t MeshReader::__getReal()
   return r;
 }
 
+void MeshReader::
+__writeReferences(const std::set<size_t>& references,
+		  std::string objectName)
+{
+  ffout(3) << "  " << objectName << " references: ";
+  for (std::set<size_t>::const_iterator i = references.begin();
+       i != references.end(); ++i) {
+    if (i != references.begin()) ffout(3) << ',';
+    ffout(3) << *i;
+  }
+  ffout(3) << '\n';
+}
+
 void MeshReader::__readVertices()
 {
+  std::set<size_t> references;
   VerticesSet& V = *__vertices;
   for (size_t i=0; i<V.numberOfVertices(); ++i) {
     const double x   = __getReal();
     const double y   = __getReal();
     const double z   = __getReal();
     const size_t ref = __getInteger();
+    references.insert(ref);
     V[i] = Vertex(x,y,z, ref);
   }
+
+  this->__writeReferences(references, "Vertices");
 }
 
 void MeshReader::__readElements()
@@ -125,7 +143,8 @@ void MeshReader::__readElements()
   while (kw.second != EndOfFile) {
     switch (kw.second) {
     case Vertices: {
-      fferr(0) << "Vertices list declared twice!\n";
+      fferr(0) << "error: while reading \"" << __fileName
+	       << "\": vertices list declared twice!\n";
       std::exit(1);
       break;
     }
@@ -134,8 +153,8 @@ void MeshReader::__readElements()
 
       __hexahedra = new Vector<Hexahedron>(numberOfHexahedra);
 
+      ffout(3) << "- Number of hexahedra: " << numberOfHexahedra << '\n';
       this->__readHexahedra();
-      ffout(4) << "- Number of hexahedra: " << numberOfHexahedra << '\n';
 
       break;
     }
@@ -144,8 +163,8 @@ void MeshReader::__readElements()
 
       __tetrahedra = new Vector<Tetrahedron>(numberOfTetrahedra);
 
+      ffout(3) << "- Number of tetrahedra: " << numberOfTetrahedra << '\n';
       this->__readTetrahedra();
-      ffout(4) << "- Number of tetrahedra: " << numberOfTetrahedra << '\n';
 
       break;
     }
@@ -154,8 +173,8 @@ void MeshReader::__readElements()
 
       __triangles = new Vector<Triangle>(numberOfTriangles);
 
+      ffout(3) << "- Number of triangles: " << numberOfTriangles << '\n';
       this->__readTriangles();
-      ffout(4) << "- Number of triangles: " << numberOfTriangles << '\n';
 
       break;
     }
@@ -164,9 +183,9 @@ void MeshReader::__readElements()
 
       __quadrilaterals = new Vector<Quadrangle>(numberOfQuadrilaterals);
 
-      this->__readQuadrilaterals();
-      ffout(4) << "- Number of quadrilaterals: "
+      ffout(3) << "- Number of quadrilaterals: "
 	       << numberOfQuadrilaterals << '\n';
+      this->__readQuadrilaterals();
 
       break;
     }
@@ -176,7 +195,7 @@ void MeshReader::__readElements()
 	__getInteger();
       }
 
-      fferr(3) << "warning: while reading \"" << __fileName
+      fferr(3) << "  warning: while reading \"" << __fileName
 	       << "\": skipping Corners\n";
       break;
     }
@@ -188,7 +207,7 @@ void MeshReader::__readElements()
 	__getInteger();
       }
 
-      fferr(3) << "warning: while reading \"" << __fileName
+      fferr(3) << "  warning: while reading \"" << __fileName
 	       << "\": skipping Edges\n";
       break;
     }
@@ -198,12 +217,13 @@ void MeshReader::__readElements()
 	__getInteger();
       }
 
-      fferr(3) << "warning: while reading \"" << __fileName
+      fferr(3) << "  warning: while reading \"" << __fileName
 	       << "\": skipping Ridges\n";
       break;
     }
     default: {
-      fferr(0) << "While reading " << kw.first << "\n";
+      fferr(0) << "error: while reading \"" << __fileName
+	       << "\": unknown keyword: " << kw.first << "\n";
       std::cerr << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
       std::exit(1);
     }
@@ -217,6 +237,7 @@ void MeshReader::__readHexahedra()
 {
   VerticesSet& V = *__vertices;
   Vector<Hexahedron>& H = *__hexahedra;
+  std::set<size_t> references;
 
   size_t i;
   try {
@@ -231,6 +252,7 @@ void MeshReader::__readHexahedra()
       const size_t h   = __getInteger() - 1;
 
       const size_t ref   = __getInteger();
+      references.insert(ref);
 
       H[i] = Hexahedron(V[a],V[b],V[c],V[d],V[e],V[f],V[g],V[h], ref);
     }
@@ -240,6 +262,8 @@ void MeshReader::__readHexahedra()
     fferr(0) << "       invalid vertex number reading hexahedron " << i << "\n";
     std::exit(1);
   }
+
+  this->__writeReferences(references, "Hexahedra");  
 }
 
 void MeshReader::__readQuadrilaterals()
@@ -247,6 +271,7 @@ void MeshReader::__readQuadrilaterals()
   VerticesSet& V = *__vertices;
   Vector<Quadrangle>& Q = *__quadrilaterals;
 
+  std::set<size_t> references;
   size_t i;
   try {
     for (i=0; i < Q.size(); ++i) {
@@ -256,6 +281,7 @@ void MeshReader::__readQuadrilaterals()
       const size_t d   = __getInteger() - 1;
 
       const size_t ref   = __getInteger();
+      references.insert(ref);
 
       Q[i] = Quadrangle(V[a], V[b], V[c], V[d], ref);
     }
@@ -265,6 +291,8 @@ void MeshReader::__readQuadrilaterals()
     fferr(0) << "       invalid vertex number reading quadrilateral " << i << "\n";
     std::exit(1);
   }
+
+  this->__writeReferences(references, "Quadrilaterals");
 }
 
 
@@ -273,6 +301,7 @@ void MeshReader::__readTetrahedra()
   VerticesSet& V = *__vertices;
   Vector<Tetrahedron>& T = *__tetrahedra;
 
+  std::set<size_t> references;
   size_t i;
   try {
     for (i=0; i<T.size(); ++i) {
@@ -282,6 +311,7 @@ void MeshReader::__readTetrahedra()
       const size_t d   = __getInteger() - 1;
 
       const size_t ref   = __getInteger();
+      references.insert(ref);
 
       T[i] = Tetrahedron(V[a],V[b],V[c],V[d], ref);
     }
@@ -291,19 +321,25 @@ void MeshReader::__readTetrahedra()
     fferr(0) << "       invalid vertex number reading tetrahedron " << i << "\n";
     std::exit(1);
   }
+
+  this->__writeReferences(references, "Tetrahedra");
 }
 
 void MeshReader::__readTriangles()
 {
   VerticesSet& V = *__vertices;
   Vector<Triangle>& T = *__triangles;
+
+  std::set<size_t> references;
   size_t i;
   try {
     for (i=0; i<T.size(); ++i) {
       const size_t a = __getVertexNumber() - 1;
       const size_t b = __getVertexNumber() - 1;
       const size_t c = __getVertexNumber() - 1;
+
       const size_t ref   = __getInteger();
+      references.insert(ref);
     
       T[i] = Triangle(V[a],V[b],V[c], ref);
     }
@@ -312,7 +348,10 @@ void MeshReader::__readTriangles()
     fferr(0) << "error: reading file \"" << __fileName << "\"\n";
     fferr(0) << "       invalid vertex number reading triangle " << i << "\n";
     std::exit(1);
+
   }
+
+  this->__writeReferences(references, "Triangles");
 }
 
 MeshReader::MeshReader(std::istream& is,
@@ -337,10 +376,10 @@ MeshReader::MeshReader(std::istream& is,
 
   size_t integer;
 
-  ffout(4) << "\n";
-  ffout(4) << "Reading file " << s << '\n';
+  ffout(3) << "\n";
+  ffout(3) << "Reading file " << s << '\n';
   this->__removeComments(is);
-  ffout(4) << "- commentaries removed\n";
+  ffout(3) << "- commentaries removed\n";
   MeshReader::Keyword kw;
 
   kw = this->__nextKeyword();
@@ -350,7 +389,7 @@ MeshReader::MeshReader(std::istream& is,
   }
   integer = __getInteger();
 
-  ffout(4) << "- MeshVersionFormatted: " << integer << '\n';
+  ffout(3) << "- MeshVersionFormatted: " << integer << '\n';
 
   kw = this->__nextKeyword();
   if (kw.second != MeshDimension) {
@@ -359,7 +398,7 @@ MeshReader::MeshReader(std::istream& is,
   }
   integer = __getInteger();  
 
-  ffout(4) << "- Dimension: " << integer << '\n';
+  ffout(3) << "- Dimension: " << integer << '\n';
 
   if (integer != 3) {
     fferr(0) << "Only dimension 3 meshes can be read by ff3d!\n";
@@ -373,7 +412,7 @@ MeshReader::MeshReader(std::istream& is,
   }
   integer = __getInteger();  
 
-  ffout(4) << "- Number of vertices: " << integer << '\n';
+  ffout(3) << "- Number of vertices: " << integer << '\n';
 
   __vertices = new VerticesSet(integer);
 
@@ -388,7 +427,7 @@ MeshReader::MeshReader(std::istream& is,
 			    new SurfaceMeshOfQuadrangles(__vertices,
 							 __quadrilaterals));
     __mesh = m;
-    ffout(4) << "- Number of Hexahedra: " << (*__hexahedra).size() << '\n';
+    ffout(3) << "- Number of Hexahedra: " << (*__hexahedra).size() << '\n';
     return;
   }
 
@@ -400,7 +439,7 @@ MeshReader::MeshReader(std::istream& is,
 			     new SurfaceMeshOfTriangles(__vertices,
 							__triangles));
     __mesh = m;
-    ffout(4) << "- Number of Tetrahedra: " << (*__tetrahedra).size() << '\n';
+    ffout(3) << "- Number of Tetrahedra: " << (*__tetrahedra).size() << '\n';
     return;
   }
 
@@ -409,7 +448,7 @@ MeshReader::MeshReader(std::istream& is,
       = new SurfaceMeshOfTriangles(__vertices,
 				   __triangles);
     __mesh = m;
-    ffout(4) << "- Number of Triangles: " << (*__triangles).size() << '\n';
+    ffout(3) << "- Number of Triangles: " << (*__triangles).size() << '\n';
     return;
   }
 
@@ -418,7 +457,7 @@ MeshReader::MeshReader(std::istream& is,
       = new SurfaceMeshOfQuadrangles(__vertices,
 				     __quadrilaterals);
     __mesh = m;
-    ffout(4) << "- Number of Quadrilaterals: " << (*__quadrilaterals).size() << '\n';
+    ffout(3) << "- Number of Quadrilaterals: " << (*__quadrilaterals).size() << '\n';
     return;
   }
 }
