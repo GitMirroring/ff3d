@@ -1,9 +1,29 @@
 	FreeFEM3D (aka ff3d) is a 3d version of FreeFEM.
 
-Licence issue:
--------------
 
-  Copyright (C) 2001 Stéphane Del Pino
+0) Contents
+   ========
+
+0) Contents
+1) Licence issue and Warranty
+2) Description
+3) Documentation
+4) Getting the sources
+5) Getting binaries
+6) Compiling the code
+  a) Generalities
+  b) Mac OS-X
+  c) MS-Windows
+7) More informations
+  a) Mailing lists
+  b) contact us
+
+
+
+1) License issue and Warranty
+   ==========================
+
+  Copyright (C) 2001, 2002, 2003 Stéphane Del Pino
 
   ff3d is free software; you can redistribute it and/or modify
   it under the terms of the GNU General Public License as published by
@@ -19,8 +39,8 @@ Licence issue:
   along with this program; if not, write to the Free Software
   Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 
-Description:
------------
+2) Description
+   ===========
 
 FreeFEM3D (aka ff3d) is a 3D solver of partial differential equations.
 It is a member of the familly of the freefem programs (see
@@ -48,13 +68,114 @@ The goal of ff3d is to provide a good teaching tool as well as to give
 a research toolbox (the code is written in C++ and its design is such
 that new methods can be easily implemented).
 
-To compile :
-You need g++ version 3., autoconf, libtools and bison
 
-On MacOSX, we recommend to install fink
+3) Documentation
+   =============
+
+A user documentation is available at
+	http://www.freefem.org/docs/freefem3dDoc.pdf
+It is written in latex. Solver options are automagically generated
+browsing the code.
+
+Documentation examples are given in the 'doc/doc-tests' directory.
+
+Developer documentation does not exist by now, but a doxygen tree is
+browsable at
+	http://www.freefem.org/ff3d/doxygen/
+
+
+4) Getting the sources
+   ===================
+
+Since ff3d is licensed under GNU GPL (see paragraph 1), it sources are
+distributed. FreeFEM3D is a non-GNU project hosted by Savannah
+	http://savannah.nongnu.org
+
+Sources are archived using a CVS repository. To get them, one must
+install cvs (see http://www.cvshome.org).
+
+Then the following two commandes will get the sources for you:
+  cvs -d:pserver:anoncvs@subversions.gnu.org:/cvsroot/ff3d login
+[ just press enter when the password is asked ]
+  cvs -z3 -d:pserver:anoncvs@subversions.gnu.org:/cvsroot/ff3d co ff3d
+
+5) Getting binaries
+   ================
+
+If one does not want to get into the compiling task, binairies are
+available. At the moment they are not automatically generated, so they
+may not be up to date. Check them at:
+	http://www.freefem.org/ff3d/binaries.html
+GNU/Linux, Mac-OS X and MS-Windows binaries are available.
+
+
+6) Compiling the sources
+   =====================
+
+  a) Generalities
+     ------------
+
+Note that g++-3.x is required to compile ff3d!
+[ Previous versions (g++-2.x) compilers are NOT supported! ]
+
+The following softwares are required
+- g++ (version >= 3)
+- autoconf
+- libtools
+- bison
+
+The following are optional (but recommended)
+- autogen
+- vtk (version >= 4)
+
+The compilation procedure is the following. After getting the sources
+go to the ff3d directory and execute
+	autoreconf -i
+This will generate the 'configure' script.
+One has now to execute it giving options
+	./configure --help
+will list them. Use the '--enable-debug' if you want to develop new
+functionalities.
+
+  b) Mac OS-X
+     --------
+
+To build sources, we recommand the usage of fink
+	http://fink.sourceforge.net/
+This will help you in installing the required softwares.
+
+  c) MS-Windows
+     ----------
+
+One has to install cygwin to compile ff3d. Get it at
+	http://cygwin.com/
+
+7) More informations
+   =================
+
+  a) Mailing lists
+     -------------
+
+Four mailing lists are related to ff3d. They are also hosted by
+Savannah. One can subscribe to them at
+	http://savannah.nongnu.org/mail/?group=ff3d
+
+  b) contact us
+     ----------
+
+The best way to contact us, is to write at
+	ff3d-users@nongnu.org
+
+If you want to ask question non specific to ff3d, one can write email
+to
+	freefem@ann.jussieu.fr
 
 -- 
 Comments are welcome.
 
+  Project leader:
+	- Olivier Pironneau <Olivier.Pironneau@math.jussieu.fr>
+
+  Developers:
 	- Stéphane Del Pino <Stephane.DelPino@math.jussieu.fr>
 	- Cécile Dobrzynski <dobrzyns@ann.jussieu.fr>
