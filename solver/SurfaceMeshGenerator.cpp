@@ -239,9 +239,6 @@ private:
 			 POVRayReferences& vrRefList,
 			 TinyVector<6,bool>& faces);
 
-  size_t __IsInTriangle(const TinyVector<2,size_t> & num,
-			const TinyVector<3,TinyVector<3> > & triangleVector );
-  
   void __InTriangle(const Vertex& P,
 		    TinyVector<3,const Vertex *> & V,
 		    size_t& ncompt);
@@ -323,6 +320,9 @@ private:
   void __createByEdges(const TriangleCut& K,const Cell* cell,
 		       std::vector<Triangle>& triangleListIntersectionNew);
 
+  void __createGeneral(const TriangleCut& K,const Cell* cell,
+		       std::vector<Triangle>& triangleListIntersectionNew);
+  
   void  __createNotIn(const TriangleCut& K,const Cell* cell,
 		      std::vector<Triangle>& triangleListIntersectionNew);
 
@@ -894,35 +894,6 @@ void SurfaceMeshGenerator::Internals::__casePinterNotInList(const TriangleCut& K
   __addTriangle(T, cell, triangleListIntersectionNew);
 }
 
-size_t SurfaceMeshGenerator::Internals::
-__IsInTriangle(const TinyVector<2,size_t> & num,const TinyVector<3,TinyVector<3> > & triangleVector )
-{
-  real_t det,eps=-1e-7;
-  const TinyVector<3>& V02=triangleVector[0];
-  const TinyVector<3>& V12=triangleVector[1];
-  const TinyVector<3>& P0=triangleVector[2];
-  det=V02[num[0]]*V12[num[1]]-V02[num[1]]*V12[num[0]];
-
-  if(det<eps or det>-eps) {
-    TinyMatrix<2,2> mat;
-    mat(0,0)=V02[num[0]];
-    mat(1,0)=V02[num[1]];
-    mat(0,1)=V12[num[0]];
-    mat(1,1)=V12[num[1]];
-    TinyVector<2> bary,secondmb;
-    secondmb[0]=P0[num[0]];
-    secondmb[1]=P0[num[1]];
-    bary=mat.invert()*secondmb;
-    if(bary[0]>=eps && bary[1]>=eps && (1.-bary[0]-bary[1])>=eps) {
-      return 1;
-    } else {
-      return 0;
-    }
-  } else {
-    return 1;
-  }
-}
-
 void SurfaceMeshGenerator::Internals::
 __InTriangle(const Vertex& P,
 	     TinyVector<3,const Vertex* > & V,
@@ -933,22 +904,24 @@ __InTriangle(const Vertex& P,
   triangleVector[0]= -(*V[2]) + (*V[0]);
   triangleVector[1]= -(*V[2]) + (*V[1]);
   triangleVector[2]= P - (*V[2]);
-  TinyVector<2,size_t>  num;
-				
-  num[0]=0;
-  num[1]=1;
-  size_t ajout=__IsInTriangle(num,triangleVector);
-  compt+=ajout;
 
-  num[0]=0;
-  num[1]=2;
-  ajout=__IsInTriangle(num,triangleVector);
-  compt+=ajout;
+  TinyMatrix<3,3, real_t> A;
+  for (unsigned i=0; i<3; ++i) {
+    for (unsigned j=0; j<3; ++j) {
+      A(i,j)=(*V[j])[i];
+    }
+  }
 
-  num[0]=1;
-  num[1]=2;
-  ajout=__IsInTriangle(num,triangleVector);
-  compt+=ajout;  
+  TinyVector<3, real_t> lambda;
+
+  gaussPivot(A,P,lambda);
+
+  bool ok=true;
+  for (size_t i=0; i<3; ++i) {
+    ok = (lambda[i]>-1e-7)?ok:false;
+  }
+
+  compt = (ok) ? 3 : 0;
 }
 
 TinyVector<4, real_t>  SurfaceMeshGenerator::Internals::
@@ -1371,7 +1344,7 @@ __createCase1(int ncase,
 #warning is it true? case where only one edge is cut?
     ffout(4) << numberPointsInterior<<" be careful 1\n"<<std::flush;
       //case 1 point inside and more than 1 point in the triangle
-     __createByEdges(K, cell, triangleListIntersectionNew);
+     __createGeneral(K, cell, triangleListIntersectionNew);
   }
   }
 }
@@ -2035,6 +2008,110 @@ __createListTriangle(const TriangleCut& K,
       }
     }
   }
+}
+
+void SurfaceMeshGenerator::Internals::
+__createGeneral(const TriangleCut& K,const Cell* cell,
+		std::vector<Triangle>& triangleListIntersectionNew)
+{
+//Initialisation pour l'instant on suppose un point in
+    size_t iCut=0, iInter=0, stop=0,in=0;
+    size_t nbInter=triangleWithVertex.size();
+    size_t nbCut=K.edgecut[0][0]+K.edgecut[1][0]+K.edgecut[2][0];
+    TinyVector<2,const Vertex*> P;
+    TinyVector<2,const Triangle*> T;
+    TinyVector<3,size_t> place;
+    if(K.isInTriangle[1]==1) {
+	in=1;
+	place[0]=2;
+	place[1]=0;
+	place[2]=1;
+    } else if(K.isInTriangle[2]==1) {
+	in=2;
+	place[0]=1;
+	place[1]=2;
+	place[2]=0;
+    } else {
+	place[0]=0;
+	place[1]=1;
+	place[2]=2;
+    }
+    const Vertex* A=&K(in);
+    P[0]=K.pointsIntersection[place[0]][0];
+    ++iCut;
+    if(vertexInTriangles.find(P[0])!=vertexInTriangles.end()) {
+	T[0]=(*vertexInTriangles.find(P[0])).second[0];
+    } else {
+	stop=1;
+	ffout(4)<<"pbs 0 existe pas\n";
+    }
+    //iInter=1;
+    while(iInter<nbInter and stop==0) {
+	ffout(4)<<"createGeneral "<<iInter<<" "<<nbInter<<"\n";
+	//on cherche le voisin de Pi
+	if(triangleWithVertex.find(T[0])!=triangleWithVertex.end()) {
+	    TinyVector<2,const Vertex*> VV=(*triangleWithVertex.find(T[0])).second;
+	    if(VV[0]==P[0]) {
+		if(VV[1]==P[0]) {
+		    //on est a priori sur une arete
+		    if(iCut<nbCut) {
+			#warning CAS edge cut twice
+			P[1]=K.pointsIntersection[place[iCut]][0];
+			if(nbInter==2) {
+			    ffout(4)<<A<<" "<<P[0]<<" "<<P[1]<<"\n";
+			}
+			__addTriangle(Triangle(*A,*P[0],*P[1],K.reference()),cell,triangleListIntersectionNew);
+			P[0]=P[1];
+			++iInter;
+			++iCut;
+		    } else {
+			stop=1;
+			ffout(4)<<"on s'arrete en plein milieu\n";
+		    }
+		} else {
+		    P[1]=VV[1];
+		    if(nbInter==2) {
+			ffout(4)<<A<<" "<<P[0]<<" "<<P[1]<<"\n";
+		    }
+		    __addTriangle(Triangle(*A,*P[0],*P[1],K.reference()),cell,triangleListIntersectionNew);
+		    P[0]=P[1];
+		    ++iInter;
+		}
+	    } else {
+		P[1]=VV[0];
+		if(nbInter==2) {
+		    ffout(4)<<A<<" "<<P[0]<<" "<<P[1]<<"\n";
+		}
+		__addTriangle(Triangle(*A,*P[0],*P[1],K.reference()),cell,triangleListIntersectionNew);
+		P[0]=P[1];
+		++iInter;
+		
+	    }
+	}
+
+	//on cherche le triangle associe au nouveau Pi pour relancer
+	if(stop==0 and iInter<nbInter) {
+	    TinyVector<2,const Triangle*> T2;
+	    if(vertexInTriangles.find(P[0])!=vertexInTriangles.end()) {
+		T2[0]=(*vertexInTriangles.find(P[0])).second[0];
+		T2[1]=(*vertexInTriangles.find(P[0])).second[1];
+	    } else {
+		ffout(4)<<"pbs tr existe pas\n";
+		stop=1;
+	    }
+	    if(T2[0]==T[0]) {
+		if(T2[1]==T[0]) {
+		    stop=1;
+		    ffout(4)<<"pbs triangle\n";
+		} else {
+		    T[0]=T2[1];
+		}
+	    } else {
+		T[0]=T2[0];
+	    }
+	}
+    }
+    
 }
 
 void SurfaceMeshGenerator::Internals::
@@ -3411,7 +3488,7 @@ generateSurfacicMesh(const Domain& omega,
   (*__internals).__constructionFinalMesh((*objectStack.top()),
 					 s_mesh);
 
-/*  #warning _________________________________A ENLEVER_________
+  #warning _________________________________A ENLEVER_________
   Connectivity<Triangle> connect(s_mesh.numberOfCells());
   ConnectivityBuilder<SurfaceMeshOfTriangles> C(s_mesh,connect);
   size_t compt=0;
@@ -3425,7 +3502,7 @@ generateSurfacicMesh(const Domain& omega,
 	  }
       }
   }
-  ffout(4)<<"****************************il manque "<<compt<<" sommets\n";*/
+  ffout(4)<<"****************************il manque "<<compt<<" sommets\n";
   /////////////////////////////////////////////////////////////////////////////
 
   int n0=0, n1=0;
