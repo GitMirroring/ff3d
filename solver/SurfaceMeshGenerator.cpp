@@ -534,8 +534,8 @@ void plot(const SurfaceMeshOfTriangles& s,
 void plot2(const SurfaceMeshOfTriangles& s,
 	  std::set<const Cell*>& hlist,
 	  Structured3DMesh& SMesh);
-void plotmedit(const SurfaceMeshOfTriangles& s_mesh,std::set<const Cell*>& toTreatHexahedra,size_t nobj);
-void Bary(Vertex& P,TinyVector<3>& P0,TinyVector<3>& V12,TinyVector<3>& V02);
+void plotmedit(const SurfaceMeshOfTriangles& s_mesh,std::set<const Cell*>& toTreatHexahedra,size_t nobj,size_t nobjother);
+void Bary(Vertex& P,TinyVector<3>& P0,TinyVector<3>& V12,TinyVector<3>& V02,size_t& ncompt);
 
 
 
@@ -588,10 +588,10 @@ generateSurfacicMesh(const Object& O,
   otherReferences.erase(O.reference());
   size_t nobject = scene.nbObjects();
 std::cout<<"nb object "<<nobject<<"\n";
-  (*__internals).verticesListes.resize(nobject);
-  (*__internals).triangleListes.resize(nobject);
+  (*__internals).verticesListes.resize(nobject+1);
+  (*__internals).triangleListes.resize(nobject+1);
 
-   for(int no=0 ; no<nobject ; ++no)
+   for(int no=0 ; no<nobject+1 ; ++no)
   {
      (*__internals).triangleListes[no]= new SurfaceMeshGenerator::Internals::EdgePairList;
      (*__internals).verticesListes[no]= new SurfaceMeshGenerator::Internals::VerticesList;
@@ -925,23 +925,23 @@ std::cout<<"nb object "<<nobject<<"\n";
       }
 
 //   (*(*__internals).triangleListes[0]).clear();
- //  (*(*__internals).verticesListes[0]).clear();
-
+//   (*(*__internals).verticesListes[0]).clear();
 
 //   (*__internals).__createTriangles(S, ref,0);
    
 //   size_t nobj= (*(*__internals).triangleListes[0]).size();
 //std::cout<<"nb tr objet1 "<<nobj<<" \n";
+//std::cout<<(*(*__internals).verticesListes[0]).size()<<"\n";
 
 //   size_t num=0;
-//   for(ObjectReferences::iterator i = otherReferences.begin();
-//       i != otherReferences.end(); ++i) {
-//       num+=1;
-//     for(size_t n = 0; n<scene.nbObjects(); ++n) {
-//       Reference::Representation otherRef;
- //      otherRef.resize(scene.nbObjects());
+ //  for(ObjectReferences::iterator i = otherReferences.begin();
+   //    i != otherReferences.end(); ++i) {
+     //  num+=1;
+  //   for(size_t n = 0; n<scene.nbObjects(); ++n) {
+  //     Reference::Representation otherRef;
+  //     otherRef.resize(scene.nbObjects());
 //
- //      if (scene.object(n).reference() == ((*i).first)) {
+  //     if (scene.object(n).reference() == ((*i).first)) {
  //	otherRef[n] = true;
  //	(*__internals).__createTriangles(*(scene.object(n).shape()),
  //					 otherRef,num);
@@ -949,41 +949,26 @@ std::cout<<"nb object "<<nobject<<"\n";
  //    }
  // }
 
- //   std::cout<<"nb tr objet2 "<<(*(*__internals).verticesListes[1]).size()<<" \n";
- // size_t nobjother=(*(*__internals).triangleListes[1]).size();
-
-  size_t ntr=0;
-  for(size_t n = 0; n<scene.nbObjects(); ++n)
-      ntr+=(*(*__internals).verticesListes[n]).size();
-
-  s_mesh.setNumberOfVertices(ntr);
-
-  //! copies vertices into the s_mesh.
-  int i = 0;
-  for(size_t n = 0; n<scene.nbObjects(); ++n)
-  {
-      for(SurfaceMeshGenerator::Internals::VerticesList::iterator splitVertex
-	  =  (*(*__internals).verticesListes[n]).begin();
-	  splitVertex != (*(*__internals).verticesListes[n]).end(); ++splitVertex)
-      {
-	  s_mesh.vertex(i) = (*(*splitVertex).second);
-	  delete (*splitVertex).second;
-	  (*splitVertex).second = &s_mesh.vertex(i);
-	  i++;
-      }
-  }
+//  size_t nobjother=(*(*__internals).triangleListes[1]).size();
+//std::cout<<"nb tr objet2 "<<nobjother<<" \n";
+//std::cout<<(*(*__internals).verticesListes[1]).size()<<"\n";
 
 
-  //std::set<const Cell*> toTreatHexahedra;
-   //std::set_difference (cuttedHexahedra.begin(), cuttedHexahedra.end(),
- //		       meshedHexahedra.begin(), meshedHexahedra.end(),
- //		       inserter(toTreatHexahedra, toTreatHexahedra.begin()));
-//*******************************************************************************
- /* for(SurfaceMeshGenerator::Internals::EdgePairList::iterator currentTriangle
+//  std::set<const Cell*> toTreatHexahedra;
+//   std::set_difference (cuttedHexahedra.begin(), cuttedHexahedra.end(),
+// 		       meshedHexahedra.begin(), meshedHexahedra.end(),
+// 		       inserter(toTreatHexahedra, toTreatHexahedra.begin()));
+
+  //*******************************************************************************
+/*  std::vector<Vertex*> vertexintersectionList;
+  std::list<int> numberOfIntersectionPerTriangle;
+
+  for(SurfaceMeshGenerator::Internals::EdgePairList::iterator currentTriangle
       = (*(*__internals).triangleListes[0]).begin();
       currentTriangle != (*(*__internals).triangleListes[0]).end();
       ++currentTriangle)
   {
+      size_t numInter=0;
       Vertex& V0 = *((*(*__internals).verticesListes[0])[(*currentTriangle)[0]]);
       Vertex& V1 = *((*(*__internals).verticesListes[0])[(*currentTriangle)[1]]);
       Vertex& V2 = *((*(*__internals).verticesListes[0])[(*currentTriangle)[2]]);
@@ -997,7 +982,7 @@ std::cout<<"nb object "<<nobject<<"\n";
       coeff=V01^V02;
 
       real_t d=-(coeff[0]*V0[0]+coeff[1]*V0[1]+coeff[2]*V0[2]);
-      std::cout<<"--------------------------------------------------------------\n";
+//      std::cout<<"--------------------------------------------------------------\n";
       for(SurfaceMeshGenerator::Internals::EdgePairList::iterator currentTriangle
 	  = (*(*__internals).triangleListes[1]).begin();
 	  currentTriangle != (*(*__internals).triangleListes[1]).end();
@@ -1010,6 +995,7 @@ std::cout<<"nb object "<<nobject<<"\n";
 
 	  
 	  real_t pscalar,k;
+	  size_t num;
 	  {
 	      Vertex P;
 	      TinyVector<3> Vo01;
@@ -1021,7 +1007,14 @@ std::cout<<"nb object "<<nobject<<"\n";
 		  P=Vo0+k*Vo01;
 		  TinyVector<3> P0=P.Vector3()-V2.Vector3();
 //std::cout<<"verif "<<coeff[0]*P.Vector3()[0]+coeff[1]*P.Vector3()[1]+coeff[2]*P.Vector3()[2]+d<<"\n";
-		  Bary(P,P0,V12,V02);
+		  Bary(P,P0,V12,V02,num);
+		  if(num==3)
+		  {
+		      std::cout<<P.Vector3()[0]<<" "<<P.Vector3()[1]<<" "<<P.Vector3()[2]<<" 3 point intersection \n";
+		      vertexintersectionList.push_back(&P);
+		      
+		      numInter+=1;
+		  }
 	      }
 	  }
 	  {
@@ -1035,7 +1028,12 @@ std::cout<<"nb object "<<nobject<<"\n";
 		  k=-(coeff[0]*Vo0[0]+coeff[1]*Vo0[1]+coeff[2]*Vo0[2]+d)/pscalar;
 		  P=Vo0+k*Vo02;
 		  TinyVector<3> P0=P.Vector3()-V2.Vector3();
-		  Bary(P,P0,V12,V02);
+		  Bary(P,P0,V12,V02,num);
+		  if(num==3)
+		  {std::cout<<P.Vector3()[0]<<" "<<P.Vector3()[1]<<" "<<P.Vector3()[2]<<" 3 point intersection \n";
+		      vertexintersectionList.push_back(&P);
+		      numInter+=1;
+		  }		  
 	      }
 	  }
 	  {
@@ -1049,23 +1047,140 @@ std::cout<<"nb object "<<nobject<<"\n";
 		  Vertex P;
 		  P=Vo1+k*Vo12;
 		  TinyVector<3> P0=P.Vector3()-V2.Vector3();
-		  Bary(P,P0,V12,V02);
+		  Bary(P,P0,V12,V02,num);
+		  if(num==3)
+		  {std::cout<<P.Vector3()[0]<<" "<<P.Vector3()[1]<<" "<<P.Vector3()[2]<<" 3 point intersection \n";
+		      vertexintersectionList.push_back(&P);
+		      numInter+=1;
+		  }		  
 	      }
 	  }
       }
-  }*/
+      numberOfIntersectionPerTriangle.push_back(numInter);
+//std::cout<<"nb inter "<<numInter<<"\n";
+  }
+    // create triangles
+  int mark = 0;
+  std::list<int>::iterator nbInter=numberOfIntersectionPerTriangle.begin();
+  size_t nbVertexInter=vertexintersectionList.size();
+  std::vector<Vertex*> vertexplot;
 
+  for(SurfaceMeshGenerator::Internals::EdgePairList::const_iterator currentTriangle
+      = (*(*__internals).triangleListes[0]).begin();
+      currentTriangle != (*(*__internals).triangleListes[0]).end();
+      ++currentTriangle)
+  {
+      //if the triangle is intersected
+      if(*nbInter!=0)
+      {
+	  Vertex& V0 = *((*(*__internals).verticesListes[0])[(*currentTriangle)[0]]);
+	  Vertex& V1 = *((*(*__internals).verticesListes[0])[(*currentTriangle)[1]]);
+	  Vertex& V2 = *((*(*__internals).verticesListes[0])[(*currentTriangle)[2]]);
+	  if(V0.Ref().insideDomain() or V1.Ref().insideDomain() or V2.Ref().insideDomain())
+	  {
+	      Vertex& A=V0;
+	      if(V1.Ref().insideDomain())
+		  A=V1;
+	      else
+		  if(V2.Ref().insideDomain())
+		      A=V2;
+	      for(int k=0 ; k<*nbInter ; ++k)
+	      {
+		  Vertex& B=(*(vertexintersectionList[k+mark]));
+		  Vertex& C=(*(vertexintersectionList[k+1+mark]));
+		  if(k==*nbInter-1 and k+mark==nbVertexInter)
+		      C=(*(vertexintersectionList[0]));
+		 // Edge e0=Edge(A,B),e1=Edge(A,C),e2=Edge(B,C);
+		//  (*(*__internals).triangleListes[2]).push_front(TinyVector<3,Edge::Pair>());
+                 // SurfaceMeshGenerator::Internals::EdgePairList::iterator current
+		  //    = (*(*__internals).triangleListes[2]).begin();
+		 // (*current)[0]=(Edge::Pair)(e0);
+		  //(*current)[1]=(Edge::Pair)(e1);
+		  //(*current)[2]=(Edge::Pair)(e2);
+		 //(*(*__internals).verticesListes[2])[e0]=new Vertex(e0(0));
+		 //(*(*__internals).verticesListes[2])[e1]=new Vertex(e1(0));
+		 //(*(*__internals).verticesListes[2])[e2]=new Vertex(e2(0));
+		 vertexplot.push_back(&A);
+		 vertexplot.push_back(&B);
+		 vertexplot.push_back(&C);
+//std::cout<<"1 "<<C.Vector3()[0]<<"  "<<C.Vector3()[1]<<" "<<C.Vector3()[2]<<"\n";
+		     
+	      }
+	  }
+
+	  else
+	  {
+	      Vertex& A=V0;
+	      Vertex& B=V1;
+	      if(!(V1.Ref().insideDomain()))
+		  B=V2;
+	      else
+		  if(!(V0.Ref().insideDomain()))
+		      A=V2;
+	      for(int k=0 ; k<*nbInter ; ++k)
+	      {
+		  Vertex& C=(*(vertexintersectionList[k+mark]));
+		  //Edge e0=Edge(A,B),e1=Edge(A,C),e2=Edge(B,C);
+		  //(*(*__internals).triangleListes[2]).push_front(TinyVector<3,Edge::Pair>());
+                  //SurfaceMeshGenerator::Internals::EdgePairList::iterator current
+		  //= (*(*__internals).triangleListes[2]).begin();
+		  //(*current)[0]=(Edge::Pair)(e0);
+		  //(*current)[1]=(Edge::Pair)(e1);
+		  //(*current)[2]=(Edge::Pair)(e2);
+		  //(*(*__internals).verticesListes[2])[e0]=new Vertex(e0(0));
+		  //(*(*__internals).verticesListes[2])[e1]=new Vertex(e1(0));
+		  //(*(*__internals).verticesListes[2])[e2]=new Vertex(e2(0));
+		  vertexplot.push_back(&A);
+		  vertexplot.push_back(&B);
+		  vertexplot.push_back(&C);
+//std::cout<<"2 "<<k<<" "<<mark<<" "<<C.Vector3()[0]<<"  "<<C.Vector3()[1]<<" "<<C.Vector3()[2]<<"\n";
+
+	      }
+	  }
+      }
+      mark+=*nbInter;
+      ++nbInter;
+      
+  }
+
+std::cout<<(*(*__internals).verticesListes[2]).size()<<"\n";
+std::cout<<(*(*__internals).triangleListes[2]).size()<<"\n";
+std::cout<<(*(*__internals).verticesListes[0]).size()<<"\n";
+std::cout<<(*(*__internals).triangleListes[0]).size()<<"\n";
+*/
+  size_t ntr=0;
+  for(size_t n = 0; n<scene.nbObjects()+1; ++n)
+      ntr+=(*(*__internals).verticesListes[n]).size();
+
+  s_mesh.setNumberOfVertices(ntr);
+  
+  //! copies vertices into the s_mesh.
+  int i = 0;
+  for(size_t n = 0; n<scene.nbObjects()+1; ++n)
+  {
+      for(SurfaceMeshGenerator::Internals::VerticesList::iterator splitVertex
+	  =  (*(*__internals).verticesListes[n]).begin();
+	  splitVertex != (*(*__internals).verticesListes[n]).end(); ++splitVertex)
+      {
+	  s_mesh.vertex(i) = (*(*splitVertex).second);
+	  delete (*splitVertex).second;
+	  (*splitVertex).second = &s_mesh.vertex(i);
+	  i++;
+      }
+  }
+  
+  
   i = 0;
   size_t ncell=0;
-  for(size_t n = 0; n<scene.nbObjects(); ++n)
+  for(size_t n = 0; n<scene.nbObjects()+1; ++n)
       ncell+=(*(*__internals).triangleListes[n]).size();
 
   s_mesh.setNumberOfCells(ncell);
-
+  
   SurfaceMeshGenerator::Internals::MotherCellList::iterator motherCell
     = (*__internals).cellList.begin();
 
-  for(size_t n = 0; n<scene.nbObjects(); ++n)
+  for(size_t n = 0; n<scene.nbObjects()+1; ++n)
   {
       for(SurfaceMeshGenerator::Internals::EdgePairList::iterator currentTriangle
 	  = (*(*__internals).triangleListes[n]).begin();
@@ -1084,8 +1199,36 @@ std::cout<<"nb object "<<nobject<<"\n";
 	  motherCell++;
       }
   }
+/*std::cout<<nobjother<<" plot medit\n";
 
- // plotmedit(s_mesh,toTreatHexahedra,nobj);
+  {
+std::ofstream sortie("plot.mesh");
+
+      sortie<<"MeshVersionFormatted 1"<<" \n";
+      sortie<<" \n";
+      sortie<<"Dimension"<<" \n";
+      sortie<<"3"<<" \n";
+      sortie<<" \n";
+      sortie<<"Vertices"<<" \n";
+      sortie<<vertexplot.size()<<"\n";
+      for(int i=0;i<vertexplot.size();++i)
+      {
+	  sortie<<(*vertexplot[i]).Vector3()[0]<<" "<<(*vertexplot[i]).Vector3()[1]<<" "<<(*vertexplot[i]).Vector3()[2]<<" 0"<<" \n";
+      }
+
+      sortie<<" \n";
+      sortie<<"Triangles"<<"\n";
+      sortie<<vertexplot.size()/3<<"\n";
+
+      for (size_t i=0; i<vertexplot.size()/3; ++i)
+      {
+	  sortie<<3*i+1<<" "<<3*i+2<<" "<<3*i+3<<" "<<1<<"\n";
+      }
+      sortie<<" \n";
+      sortie<<"End"<<"\n";
+  }*/
+  
+ // plotmedit(s_mesh,toTreatHexahedra,nobj,nobjother);
  //    plot2(s_mesh, toTreatHexahedra, SMesh);
 }
 
@@ -1103,11 +1246,11 @@ SurfaceMeshGenerator::~SurfaceMeshGenerator()
 }
 
 
-void Bary(Vertex& P,TinyVector<3>& P0,TinyVector<3>& V12,TinyVector<3>& V02)
+void Bary(Vertex& P,TinyVector<3>& P0,TinyVector<3>& V12,TinyVector<3>& V02,size_t& compt)
 {
     TinyMatrix<2,2> mat;
     real_t det=V02[0]*V12[1]-V02[1]*V12[0];
-    size_t compt=0;
+    compt=0;
     real_t eps=-1e-10;
     if(det!=0.)
     {
@@ -1166,13 +1309,14 @@ void Bary(Vertex& P,TinyVector<3>& P0,TinyVector<3>& V12,TinyVector<3>& V02)
 		compt+=1;
 	}
     }
-    if(compt==3)
-std::cout<<P.Vector3()[0]<<" "<<P.Vector3()[1]<<" "<<P.Vector3()[2]<<" 3 point intersection \n";
-
+//    if(compt==3)
+//    {
+//std::cout<<P.Vector3()[0]<<" "<<P.Vector3()[1]<<" "<<P.Vector3()[2]<<" 3 point intersection \n";
+//    }
 }
 
 
-void plotmedit(const SurfaceMeshOfTriangles& s_mesh,std::set<const Cell*>& toTreatHexahedra,size_t nobj)
+void plotmedit(const SurfaceMeshOfTriangles& s_mesh,std::set<const Cell*>& toTreatHexahedra,size_t nobj,size_t nobjother)
 {
 
     //**********************************************************************
@@ -1189,18 +1333,17 @@ void plotmedit(const SurfaceMeshOfTriangles& s_mesh,std::set<const Cell*>& toTre
       sortie<<8*toTreatHexahedra.size()+s_mesh.numberOfVertices()<<" \n";
     for (std::set<const Cell*>::iterator i = toTreatHexahedra.begin();
     i != toTreatHexahedra.end(); ++i)
-{
+    {
 	const CartesianHexahedron& H = static_cast<const CartesianHexahedron&>(*(*i));
 	for (size_t j=0; j<8; ++j)
 	{
 	    sortie<<H(j)[0]<<" "<<H(j)[1]<<" "<<H(j)[2]<<" 0"<<" \n";
 	}
-}
-      for(int i=0;i<s_mesh.numberOfVertices();++i)
-      {
-	  sortie<<s_mesh.vertex(i)[0]<<" "<<s_mesh.vertex(i)[1]<<" "<<s_mesh.vertex(i)[2]<<" 0"<<" \n";
-      }
-
+    }
+    for(int i=0;i<s_mesh.numberOfVertices();++i)
+    {
+	sortie<<s_mesh.vertex(i)[0]<<" "<<s_mesh.vertex(i)[1]<<" "<<s_mesh.vertex(i)[2]<<" 0"<<" \n";
+    }
 //       for (size_t i=0; i<s_mesh.numberOfCells(); ++i)
 //       {
 //	   const Triangle& T = s_mesh.cell(i);
@@ -1217,11 +1360,14 @@ void plotmedit(const SurfaceMeshOfTriangles& s_mesh,std::set<const Cell*>& toTre
       {
 	  const Triangle& T = s_mesh.cell(i);
 	  sortie<<s_mesh.vertexNumber(T(0))+8*toTreatHexahedra.size()+1<<" "<<s_mesh.vertexNumber(T(1))+8*toTreatHexahedra.size()+1<<" "<<s_mesh.vertexNumber(T(2))+8*toTreatHexahedra.size()+1;
-	 //  sortie<<3*i+1+8*toTreatHexahedra.size()<<" "<<3*i+2+8*toTreatHexahedra.size()<<" "<<3*i+3+8*toTreatHexahedra.size();
+//	  sortie<<3*i+1+8*toTreatHexahedra.size()<<" "<<3*i+2+8*toTreatHexahedra.size()<<" //"<<3*i+3+8*toTreatHexahedra.size()<<" "<<1<<"\n";
 	  if(i<(nobj))
 	    sortie<<" 1"<<"\n";
 	else
-	    sortie<<" 2"<<"\n";
+	    if(i<(nobj+nobjother))
+		sortie<<" 2"<<"\n";
+	  else
+	      sortie<<" 3"<<"\n";
       }
       sortie<<" \n";
       sortie<<"Hexahedra"<<"\n";
@@ -1235,7 +1381,7 @@ void plotmedit(const SurfaceMeshOfTriangles& s_mesh,std::set<const Cell*>& toTre
 	    sortie<<SMesh.vertexNumber(H(j))<<" \n";
 }*/
 for(int i=0;i<toTreatHexahedra.size();i++)
-sortie<<8*i+1<<" "<<8*i+2<<" "<<8*i+3<<" "<<8*i+4<<" "<<8*i+5<<" "<<8*i+6<<" "<<8*i+7<<" "<<8*i+8<<" 2"<<"\n";
+sortie<<8*i+1<<" "<<8*i+2<<" "<<8*i+3<<" "<<8*i+4<<" "<<8*i+5<<" "<<8*i+6<<" "<<8*i+7<<" "<<8*i+8<<" 3"<<"\n";
     sortie<<"End"<<" \n";
 
   }
