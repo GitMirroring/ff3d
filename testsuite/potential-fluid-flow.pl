@@ -24,6 +24,10 @@
 
 require 'check.ph';
 
+CleanUp('potential-fluid-flow-u.bb',
+	'potential-fluid-flow-v.bb',
+	'potential-fluid-flow-w.bb',
+	'potential-fluid-flow-phi.bb');
 Run('','potential-fluid-flow.ff');
 
 # Compares the resulting output with a reference

@@ -22,9 +22,10 @@
 # A Laplacian on a spiky geometry.
 
 require 'check.ph';
+CleanUp('laplacian-spike.bb');
 
 # The Povray scene
-WriteFile('test.pov',<< 'EOF');
+WriteFile("laplacian-spike.pov",<< 'EOF');
 /* The sphere surrounds the box in such a way that only one corner
 still appears */
 
@@ -47,7 +48,7 @@ vector n = (20,20,20);
 vector a = (-4,-4,-4);
 vector b = (2,2,2);
 
-scene S = pov("test.pov");
+scene S = pov("laplacian-spike.pov");
 mesh M = structured(n,a,b);
 domain O = domain(S,outside(<1,0,0>));
 
@@ -59,11 +60,11 @@ solve(u) in O by M{
     u = 0 on M;
 };
 
-save(medit,"test",M);
-save(medit,"test",u,M);
+save(medit,"laplacian-spike",M);
+save(medit,"laplacian-spike",u,M);
 EOF
 
 # Compares the resulting output with a reference
-VectorCheck('test.bb','laplacian-spike-ref.bb',1e-6);
+VectorCheck('laplacian-spike.bb','laplacian-spike-ref.bb',1e-6);
 
 Report();

@@ -22,9 +22,10 @@
 # Test with a finer mesh, at least in one direction.
 
 require 'check.ph';
+CleanUp('refined.bb');
 
 # The Povray scene: a basic box, made of 6 planes.
-WriteFile('test.pov',<< 'EOF');
+WriteFile("test-refined.pov",<< 'EOF');
 intersection{
     plane{<1,0,0>,1.0}
     plane{<-1,0,0>,1.0}
@@ -42,7 +43,7 @@ vector n = (13,13,130);
 vertex a = (-2,-2,-2);
 vertex b = (2,2,2);
 mesh M = structured(n,a,b);
-scene S = pov("test.pov");
+scene S = pov("test-refined.pov");
 domain O = domain(S,outside(<1,0,0>));
 
 solve(u) in O by M{
@@ -60,11 +61,11 @@ solve(u) in O by M{
 cout << "u(0,0,0)=" << u(0,0,0) << "\n";
 
 // Also saves the mesh, just for debugging purposes.
-save(medit,"test",u,M);
-save(medit,"test",M);
+save(medit,"refined",u,M);
+save(medit,"refined",M);
 EOF
 
 # Compares the resulting output with a reference
-VectorCheck('test.bb','refined-ref.bb',1e-6);
+VectorCheck('refined.bb','refined-ref.bb',1e-6);
 
 Report();

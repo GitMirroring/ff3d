@@ -25,6 +25,11 @@ $errors = 0;
 # ff3d execution trace
 $output = '';
 
+# Gives a different name to every test file, to make sure we can run
+# tests in parallel.
+$nametag = `basename $0 .pl`;
+chomp $nametag;
+
 # Creates a file with the given filename and contents
 
 sub WriteFile{
@@ -35,6 +40,16 @@ sub WriteFile{
     close FILE;
 }
 
+# Erase the given list of file if they exist, to make sure that any
+# results comparisons will use new values.
+
+sub CleanUp{
+    my(@files)=@_;
+    foreach $file (@files){
+	unlink $file if -f $file;
+    }
+}
+
 # Runs ff3d on the program given as parameter
 
 sub Run{
@@ -43,11 +58,11 @@ sub Run{
     # The program can be provided either as a full program text, or as
     # a file name.
     if(defined $name){
-	die "File $name not here" unless -f $name;
+	ReportAndDie("File $name not here") unless -f $name;
     }
     else{
 	# Writes the program into a file for ff3d to read.
-	$name = 'test.ff';
+	$name = "test-$nametag.ff";
 	open PROGRAM,"> $name";
 	print PROGRAM $program;
 	close PROGRAM;
@@ -59,18 +74,16 @@ sub Run{
     # User-defined environment
     $ff3d = $ENV{FF3DTEST} if defined $ENV{FF3DTEST};
 
-    die "$ff3d not found - please define FF3DTEST" unless -f $ff3d;
-
     # Runs ff3d, displays its output but also stores it into $output.
 
-    print "*** check.pl: using \"$ff3d\"\n";
-    system "$ff3d $name | tee test.out";
+    print "*** check.pl: running \"$ff3d $name\"\n";
+    system "$ff3d $name | tee test-$nametag.out";
     if($?){
 	print $output;
-	die "*** ff3d crashed";
+	ReportAndDie("*** ff3d crashed");
     }
-    die "$$ff3d produced no output" unless -f 'test.out';
-    $output = `cat test.out`;
+    ReportAndDie("$ff3d produced no output") unless -f "test-$nametag.out";
+    $output = `cat test-$nametag.out`;
 }
 
 # Checks that one expected result (expressed as a regexp) is present
@@ -114,7 +127,7 @@ sub NumCheck{
     # between $value and $ref).
 
     $prec = 0 unless defined $prec;
-    die "Precision should be positive" unless $prec >= 0;
+    ReportAndDie("Precision should be positive") unless $prec >= 0;
 
     if($output =~ /$title\s*([0-9\.eE+-]+)/m){
 	my $value = $1;
@@ -138,7 +151,7 @@ sub NumCheck{
 sub Report{
     open STATS,">> STATS";
     my $now = localtime;
-    print STATS "$errors error(s)";
+    print STATS "$now $nametag : $errors error(s)\n";
     close STATS;
 
     if($errors > 0){
@@ -146,18 +159,29 @@ sub Report{
     }
 }
 
+# This routine produces a final before dying (very useful for parallel
+# tests, where one silently-crashing test may not be noticed among the
+# other messages).
+
+sub ReportAndDie{
+    my($msg) = @_;
+    $errors++;
+    print $msg,"\n";
+    Report();
+}
+
 # Builds the given povray scene, read it in ff3d and checks wether the
 # given signature is ok.
 
 sub SceneCheck{
     my ($povray,$signature)  =@_;
-    WriteFile('test.pov',$povray);
+    WriteFile("test-$nametag.pov",$povray);
 
     # Builds a ff3d script that loads the scene in and checks its
     # indicator function on points spread evenly on a unit cube (from
     # (-1,-1,-1) to (1,1,1)).
 
-    my $script = "scene S = pov(\"test.pov\");\n";
+    my $script = "scene S = pov(\"test-$nametag.pov\");\n";
     for(my $x = -1;$x <= 1;$x++){
 	for(my $y = -1;$y <= 1;$y++){
 	    for(my $z = -1;$z <= 1;$z++){
@@ -180,7 +204,7 @@ sub SceneCheck{
 
 # Povray scene for domain tests
 sub WriteDomainPovrayScene{
-    WriteFile('test.pov',<< 'EOF');
+    WriteFile("test-$nametag.pov",<< 'EOF');
 
 /* One big sphere */
 sphere{
@@ -220,7 +244,7 @@ sub DomainCheck{
     # indicator function on points spread evenly on a unit cube (from
     # (-1,-1,-1) to (1,1,1)).
 
-    my $script = "scene S = pov(\"test.pov\");\n"
+    my $script = "scene S = pov(\"test-$nametag.pov\");\n"
     ."domain O = domain(S,$domainop);\n";
     for(my $x = -1;$x <= 1;$x++){
 	for(my $y = -1;$y <= 1;$y++){
@@ -262,13 +286,22 @@ sub DomainMeshCheck{
     # is chosen so that the inside of the domain will converge to the
     # numerical value 1, and the outside to a value smaller than one.
 
-    my $script = "scene S = pov(\"test.pov\");\n";
+    my $script = "scene S = pov(\"test-$nametag.pov\");\n";
     $script .= "domain O = domain(S,$domainop);\n";
     $script .= << 'EOF';
 
 vertex a = (-2,-2,-2);
 vertex b = (2,2,2);
-vector n = (10,10,10);
+
+// Because of the way the dirichlet conditions are applied, tests
+// points should not be too close to the boundary, compared to the
+// hexahedra size (the equations are not solved on the outside of
+// the fictitious computational domain any more). So we need a
+// big number of points in each direction to reduce the size of the
+// boundary layer (2 elements thick).
+
+vector n = (27,27,27);
+
 mesh M = structured(n,a,b);
 
 solve (u) in O by M{
@@ -338,21 +371,21 @@ EOF
 # floating point values
 sub ReadMEdit{
     my ($filename) = @_;
-    die "$filename does not exist" unless -f $filename;
+    ReportAndDie("$filename does not exist") unless -f $filename;
     open DATA,"<$filename";
     my $firstline = <DATA>;
-    die "$filename is not in the required MEdit format"
+    ReportAndDie("$filename is not in the required MEdit format")
 	unless $firstline =~ /^3\s+1\s+(\d+)\s+2$/;
     my $nbval = $1;
 
     my @vals = ();
     while(<DATA>){
-	die "Error in $filename data" unless /^\s*([0-9.+-eE]+)\s*$/;
+	ReportAndDie("Error in $filename data") unless /^\s*([0-9.+-eE]+)\s*$/;
 	push @vals,$1;
     }
     close DATA;
 
-    die "$filename does not contain the right amount of data"
+    ReportAndDie("$filename does not contain the right amount of data")
 	unless @vals == $nbval;
 
     return @vals;
@@ -363,7 +396,8 @@ sub ReadMEdit{
 
 sub L2Diff{
     my($ref1,$ref2) = @_;
-    die "The two vectors should have the same size" unless @$ref1 == @$ref2;
+    ReportAndDie("The two vectors should have the same size")
+	unless @$ref1 == @$ref2;
     my $diff = 0;
     for(my $i = 0;$i < @$ref1;$i++){
 	$diff += ($$ref2[$i] - $$ref1[$i])**2;
@@ -380,14 +414,5 @@ sub VectorCheck{
     my @vec2 = ReadMEdit($file2);
     BoundCheck($file1 ." / ".$file2." = ",L2Diff(\@vec1,\@vec2),0,$prec);
 }
-
-# Immediatly puts a trace of the current script name in the STATS
-# file, in case this script will crash (with "die") before its natural
-# end, without producing any readable output in STATS.
-
-open STATS,">> STATS";
-my $now = localtime;
-print STATS "\n",$now," ",$0," : ";
-close STATS;
 
 1;

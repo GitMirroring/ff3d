@@ -34,6 +34,8 @@ corners are discontinuities, so maybe that is part of the problem.
 for the above example, so the convergence of the resolution cannot be
 checked.
 
+* 20/11/03: bug closed
+
 ===============================================================================
 
 * 24/10/03: Intersecting objects

@@ -25,6 +25,7 @@
 
 require 'check.ph';
 
+CleanUp('hydrostatic.bb');
 Run('','hydrostatic.ff');
 
 # Compares the resulting output with a reference

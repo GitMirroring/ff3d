@@ -29,6 +29,7 @@ require 'check.ph';
 # between the two boxes. Each of the boxes is set to a given
 # temperature.
 
+CleanUp('temperature.bb');
 Run('','temperature.ff');
 
 # Compares the resulting output with a reference

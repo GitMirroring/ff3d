@@ -24,6 +24,7 @@
 
 require 'check.ph';
 
+CleanUp('elasticity-u1.bb','elasticity-u2.bb','elasticity-u3.bb');
 Run('','elasticity.ff');
 
 # Compares the resulting output with a reference

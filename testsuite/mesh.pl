@@ -28,7 +28,7 @@ require 'check.ph';
 # aligned with mesh elements because this is when many special cases
 # arise.
 
-WriteFile('test.pov',<< 'EOF');
+WriteFile("test-mesh.pov",<< 'EOF');
 intersection{
     plane{<1,0,0>,1.0}
     plane{<-1,0,0>,1.0}
@@ -67,7 +67,7 @@ for($x = $Nmin;$x <= $Nmax;$x+=$Ninc){
 		."vertex b = (2,2,2);\n"
 		. << 'EOF';
 mesh M = structured(n,a,b);
-scene S = pov("test.pov");
+scene S = pov("test-mesh.pov");
 domain O = domain(S,inside(<1,0,0>));
 
 solve(u) in O by M{
@@ -95,13 +95,15 @@ EOF
             # number of failures.
 
             # Writes the program into a file for ff3d to read.
-            open PROGRAM,"> test.ff";
+            open PROGRAM,"> test-mesh.ff";
 	    print PROGRAM $prog;
 	    close PROGRAM;
 
 	    # Runs ff3d and stores its output into $errlist
 	    $nbcases++;
-	    $output = `../ff3d test.ff`;
+	    $ff3d = '../ff3d';
+	    $ff3d = $ENV{FF3DTEST} if defined $ENV{FF3DTEST};
+	    $output = `$ff3d test-mesh.ff`;
 	    if($?){
 		$errors++;
 		$errlist .= "*** Error with $x x $y x $z mesh\n";

@@ -24,6 +24,7 @@
 
 require 'check.ph';
 
+CleanUp('stokes-u.bb','stokes-v.bb','stokes-w.bb','stokes-p.bb');
 Run('','stokes.ff');
 
 # Compares the resulting output with a reference.

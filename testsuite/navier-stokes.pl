@@ -24,6 +24,11 @@
 
 require 'check.ph';
 
+CleanUp('navier-stokes-u.bb',
+	'navier-stokes-v.bb',
+	'navier-stokes-w.bb',
+	'navier-stokes-p.bb');
+
 Run('','navier-stokes.ff');
 
 # Compares the resulting output with a reference

@@ -23,9 +23,10 @@
 # that it defines boundary conditions on pieces of objects.
 
 require 'check.ph';
+CleanUp('laplacian-lens.bb');
 
 # The Povray scene
-WriteFile('test.pov',<< 'EOF');
+WriteFile("laplacian-lens.pov",<< 'EOF');
 
 /* We define two spheres to be able to apply different boundary
 conditions on each */
@@ -52,7 +53,7 @@ vector n = (16,16,16);
 vector a = (-2,-2,-2);
 vector b = (3,2,2);
 
-scene S = pov("test.pov");
+scene S = pov("laplacian-lens.pov");
 mesh M = structured(n,a,b);
 domain O = domain(S,outside(<1,0,0>) or outside(<0,1,0>));
 
@@ -65,13 +66,13 @@ solve(u) in O by M{
     u = 0 on M;
 };
 
-save(medit,"test",u,M);
+save(medit,"laplacian-lens",u,M);
 
 // Also saves mesh, just for debugging purposes
-save(medit,"test",M);
+save(medit,"laplacian-lens",M);
 EOF
 
 # Compares the resulting output with a reference
-VectorCheck('test.bb','laplacian-lens-ref.bb',1e-6);
+VectorCheck('laplacian-lens.bb','laplacian-lens-ref.bb',1e-6);
 
 Report();

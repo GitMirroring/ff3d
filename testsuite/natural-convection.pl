@@ -24,6 +24,11 @@
 
 require 'check.ph';
 
+CleanUp('natural-convection-u.bb',
+	'natural-convection-v.bb',
+	'natural-convection-w.bb',
+	'natural-convection-p.bb',
+	'natural-convection-theta.bb');
 Run('','natural-convection.ff');
 
 # Compares the resulting output with a reference
