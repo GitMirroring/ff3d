@@ -1,3 +1,28 @@
+2004-04-16 18:25  delpinux
+
+	* language/BoundaryConditionListExpression.cpp,
+	  language/BoundaryConditionListExpression.hpp,
+	  language/BoundaryExpression.cpp, language/BoundaryExpression.hpp,
+	  language/parse.ff.yy, solver/Boundary.hpp,
+	  solver/BoundaryCondition.hpp, solver/BoundaryList.hpp: Language
+	  improvement. Now, multiple boundaries can be used for a single
+	  condition when specifying boundary conditions or boundary
+	  variationnal forms.
+
+2004-04-16 14:35  prudhomm
+
+	* doc/Makefile.am: added export some shells want to have the env
+	  variable exported to make this work
+
+2004-04-16 13:39  prudhomm
+
+	* config.guess, config.sub, ltmain.sh: update config.* update
+	  ltmain.sh
+
+2004-04-16 13:29  prudhomm
+
+	* ChangeLog: update ChangeLog using cvs2cl
+
 2004-04-16 13:27  prudhomm
 
 	* doc/Makefile.am: - make distcheck runs ok - split .dvi and .ps
@@ -158,48 +183,6 @@
 	  natural-convection.ff, natural-convection.pov, navier-stokes.ff,
 	  navier-stokes.pov: Moved testsuite examples in the 'examples'
 	  directory.
-
-2004-03-25 21:20  delpinux
-
-	* testsuite/: temperature.ff, temperature.pl, temperature.pov,
-	  translate.pl, union.pl, unions.pl, vector.pl, while.pl,
-	  refined.pl, scene.pl, sphere.pl, stokes-p-ref.bb,
-	  stokes-p-ref.mesh, stokes-u-ref.bb, stokes-u-ref.mesh,
-	  stokes-v-ref.bb, stokes-v-ref.mesh, stokes-w-ref.bb,
-	  stokes-w-ref.mesh, stokes.ff, stokes.pl, stokes.pov,
-	  temperature-ref.bb, temperature-ref.mesh,
-	  laplacian-spike-ref.mesh, laplacian-spike.pl, mesh.pl,
-	  meshed-domain-and.pl, meshed-domain-or.pl, meshed-inside.pl,
-	  meshed-not-inside.pl, meshed-not-outside.pl, meshed-outside.pl,
-	  natural-convection-p-ref.bb, natural-convection-p-ref.mesh,
-	  natural-convection-theta-ref.bb,
-	  natural-convection-theta-ref.mesh, natural-convection-u-ref.bb,
-	  natural-convection-u-ref.mesh, natural-convection-v-ref.bb,
-	  natural-convection-v-ref.mesh, natural-convection-w-ref.bb,
-	  natural-convection-w-ref.mesh, natural-convection.ff,
-	  natural-convection.pl, natural-convection.pov,
-	  navier-stokes-p-ref.bb, navier-stokes-u-ref.bb,
-	  navier-stokes-v-ref.bb, navier-stokes-w-ref.bb, navier-stokes.ff,
-	  navier-stokes.pl, navier-stokes.pov, not-inside.pl,
-	  not-outside.pl, object.pl, outside.pl,
-	  potential-fluid-flow-phi-ref.bb, potential-fluid-flow-u-ref.bb,
-	  potential-fluid-flow-v-ref.bb, potential-fluid-flow-w-ref.bb,
-	  potential-fluid-flow.ff, potential-fluid-flow.pl,
-	  potential-fluid-flow.pov, refined-ref.bb, refined-ref.mesh,
-	  .cvsignore, BUGS, Makefile.am, ParallelTests.pl, R3functions.pl,
-	  basic.pl, box.pl, check.ph, cylinder.pl, difference.pl,
-	  differences.pl, do.pl, domain-and.pl, domain-or.pl, double.pl,
-	  elasticity-u1-ref.bb, elasticity-u1-ref.mesh,
-	  elasticity-u2-ref.bb, elasticity-u2-ref.mesh,
-	  elasticity-u3-ref.bb, elasticity-u3-ref.mesh, elasticity.ff,
-	  elasticity.pl, elasticity.pov, for.pl, framework.pl,
-	  functions.pl, hydrostatic-ref.bb, hydrostatic-ref.mesh,
-	  hydrostatic.ff, hydrostatic.pl, hydrostatic.pov, if.pl,
-	  inside.pl, intersection.pl, intersections.pl,
-	  laplacian-lens-ref.bb, laplacian-lens-ref.mesh,
-	  laplacian-lens.pl, laplacian-spike-ref.bb: Removed testsuite
-	  directory. It was not located at the right place (no need to
-	  store those files on Savannah).
 
 2004-03-15 22:01  delpinux
 
@@ -645,65 +628,6 @@
 
 	* solver/SurfaceMeshGenerator.cpp: Ijust correct a little mistake
 
-2003-11-21 14:00  ArceneL
-
-	* testsuite/: .cvsignore, Makefile.am, ParallelTests.pl, check.ph,
-	  elasticity.pl, laplacian-lens.pl, laplacian-spike.pl, stokes.pl,
-	  temperature.pl: Test suite update: the test suite has now been
-	  checked against the debug version of FF3D. Unfortunately, debug
-	  and release versions do _not_ currently produce the same
-	  numerical results. Reference files (with "-ref" in their names)
-	  have been set to values given by the release version, therefore
-	  the debug version of FF3D fails many more tests than the release
-	  version (reminder: debug version means "./configure
-	  --enable-debug").
-
-2003-11-21 11:30  ArceneL
-
-	* testsuite/: .cvsignore, BUGS, Makefile.am, ParallelTests.pl,
-	  check.ph, elasticity-u1-ref.bb, elasticity-u1-ref.mesh,
-	  elasticity-u2-ref.bb, elasticity-u2-ref.mesh,
-	  elasticity-u3-ref.bb, elasticity-u3-ref.mesh, elasticity.pl,
-	  hydrostatic-ref.bb, hydrostatic-ref.mesh, hydrostatic.pl,
-	  laplacian-lens-ref.bb, laplacian-lens-ref.mesh,
-	  laplacian-lens.pl, laplacian-spike-ref.bb,
-	  laplacian-spike-ref.mesh, laplacian-spike.pl, mesh.pl,
-	  natural-convection-p-ref.bb, natural-convection-p-ref.mesh,
-	  natural-convection-theta-ref.bb,
-	  natural-convection-theta-ref.mesh, natural-convection-u-ref.bb,
-	  natural-convection-u-ref.mesh, natural-convection-v-ref.bb,
-	  natural-convection-v-ref.mesh, natural-convection-w-ref.bb,
-	  natural-convection-w-ref.mesh, natural-convection.pl,
-	  navier-stokes.pl, potential-fluid-flow.pl, refined-ref.bb,
-	  refined-ref.mesh, refined.pl, stokes-p-ref.bb, stokes-p-ref.mesh,
-	  stokes-u-ref.bb, stokes-u-ref.mesh, stokes-v-ref.bb,
-	  stokes-v-ref.mesh, stokes-w-ref.bb, stokes-w-ref.mesh, stokes.pl,
-	  temperature-ref.bb, temperature-ref.mesh, temperature.pl: Test
-	  suite update: Following a change in the way the outside of the
-	  computational domain is handled, several tests failed and had to
-	  be modified.
-
-	  It took quite some time to find out where the problem came from,
-	  so may I take this opportunity to ask for a documentation
-	  including this sort of details?
-
-	  A small utility to run tests on a parallel machine has been added
-	  (ParallelTests.pl). At the moment, this utility only runs in a
-	  very specific development environment, but it could be extended
-	  if it proves useful.
-
-	  Currently, the tests "potential-fluid-flow", "mesh" and
-	  "navier-stokes" fail without explanation ("Segmentation Fault"
-	  for some, infinite loop for others). All the tests have been run
-	  with the release version of FF3D. Another commit will be done
-	  shortly if the debug version shows other problems.
-
-	  Attention! The numerical results of many tests have changed!
-	  Unfortunately, since we do not have any analytical results to
-	  compare them with, I cannot say whether the new figures are good
-	  or bad. Future work is therefore focused on finding this out. In
-	  the meantime, double check your FF3D results.
-
 2003-11-20 10:31  dobj
 
 	* solver/: SurfaceMeshGenerator.cpp, triangulation.cpp,
@@ -793,11 +717,6 @@
 	* solver/SurfaceMeshGenerator.cpp:  I corrected some bugs in mesh
 	  intersection
 
-2003-10-29 14:38  ArceneL
-
-	* testsuite/laplacian-lens-ref.bb: A new reference value for the
-	  testsuite/laplacian-lens.pl test case.
-
 2003-10-29 11:20  dobj
 
 	* solver/triangulation.cpp: I just change a parameter
@@ -808,29 +727,6 @@
 	  triangulation.cpp, triangulation.hpp, Makefile.am: a lot a change
 	  in mesh generation with Pascal's help so a lot a problem
 	  corrected and there is no degenerated triangle
-
-2003-10-24 14:30  ArceneL
-
-	* testsuite/: .cvsignore, BUGS, Makefile.am, check.ph,
-	  elasticity-u1-ref.bb, elasticity-u2-ref.bb, elasticity-u3-ref.bb,
-	  elasticity.ff, elasticity.pov, femfunction.pl, laplacian-lens.pl,
-	  laplacian-spike-ref.bb, meshed-domain-and.pl,
-	  meshed-domain-or.pl, meshed-inside.pl, meshed-not-inside.pl,
-	  meshed-not-outside.pl, meshed-outside.pl,
-	  natural-convection-p-ref.bb, natural-convection-theta-ref.bb,
-	  natural-convection-u-ref.bb, natural-convection-v-ref.bb,
-	  natural-convection-w-ref.bb, natural-convection.ff,
-	  natural-convection.pl, navier-stokes-p-ref.bb,
-	  navier-stokes-u-ref.bb, navier-stokes-v-ref.bb,
-	  navier-stokes-w-ref.bb, navier-stokes.ff, navier-stokes.pl,
-	  refined.pl: Test suite update:
-
-	  - All "real world" test cases now work. Their numerical results
-	  are plausible. The only work left to do on these tests is to
-	  compare them with real physical data.
-
-	  - Some tests still crash, mostly at the mesh generation stage.
-	  See testsuite/BUGS for details.
 
 2003-10-22 19:08  delpinux
 
@@ -889,24 +785,8 @@
 
 2003-10-14 17:29  ArceneL
 
-	* language/SolverExpression.cpp, solver/SurfaceMeshGenerator.cpp,
-	  testsuite/.cvsignore, testsuite/BUGS, testsuite/Makefile.am,
-	  testsuite/check.ph, testsuite/elasticity.ff,
-	  testsuite/elasticity.pl, testsuite/elasticity.pov,
-	  testsuite/framework.pl, testsuite/hydrostatic.ff,
-	  testsuite/hydrostatic.pov, testsuite/mesh.pl,
-	  testsuite/natural-convection.ff, testsuite/natural-convection.pl,
-	  testsuite/natural-convection.pov, testsuite/navier-stokes.ff,
-	  testsuite/navier-stokes.pl, testsuite/navier-stokes.pov,
-	  testsuite/potential-fluid-flow-phi-ref.bb,
-	  testsuite/potential-fluid-flow-u-ref.bb,
-	  testsuite/potential-fluid-flow-v-ref.bb,
-	  testsuite/potential-fluid-flow-w-ref.bb,
-	  testsuite/potential-fluid-flow.pl, testsuite/stokes-p-ref.bb,
-	  testsuite/stokes-u-ref.bb, testsuite/stokes-v-ref.bb,
-	  testsuite/stokes-w-ref.bb, testsuite/stokes.ff,
-	  testsuite/stokes.pl, testsuite/temperature-ref.bb: A new commit
-	  for the test suite.
+	* language/SolverExpression.cpp, solver/SurfaceMeshGenerator.cpp: A
+	  new commit for the test suite.
 
 	  Scripts from Stephane Del Pino's thesis have been included in the
 	  test suite. They have the names: temperature, hydrostatic,
@@ -969,24 +849,6 @@
 	* language/Instruction.cpp: Fixed bug that occured when one wanted
 	  to save non variable function. It is now possible to write this
 	  kind of things again: save(medit, "u", u*one(omega), mesh);
-
-2003-09-26 09:55  ArceneL
-
-	* testsuite/: .cvsignore, BUGS, Makefile.am, check.ph,
-	  elasticity.pl, hydrostatic-ref.bb, hydrostatic.ff,
-	  hydrostatic.pl, hydrostatic.pov, laplacian-spike-ref.bb,
-	  laplacian-spike.pl, mesh.pl, natural-convection.pl,
-	  navier-stokes.pl, potential-fluid-flow.ff,
-	  potential-fluid-flow.pl, potential-fluid-flow.pov, stokes.ff,
-	  stokes.pl, stokes.pov, temperature-ref.bb, temperature.ff,
-	  temperature.pl, temperature.pov: Examples inspired from Stéphane
-	  Del Pino's thesis are now added to the test suite. But some of
-	  them did not run successfully yet so the test procedure does not
-	  contain the necessary reference values to compare each test
-	  result to.
-
-	  The idea of these examples is not to find bugs but to show
-	  working real-world programs. So they will all pass eventually.
 
 2003-09-25 15:30  delpinux
 
@@ -1084,32 +946,6 @@
 	  have to provide the computational domain characteristic function.
 	  This will be automatically derived from the domain. I also made
 	  very few cosmetic clean-up.
-
-2003-09-19 17:24  ArceneL
-
-	* testsuite/: .cvsignore, Makefile.am, check.ph, femfunction.pl,
-	  laplacian-lens-ref.bb, laplacian-lens.pl, laplacian-spike-ref.bb,
-	  laplacian-spike.pl, mesh.pl, meshed-not-inside.pl,
-	  meshed-outside.pl: New developments for the test suite. Thanks to
-	  the many recent improvements in the FF3D code, all the already
-	  existing tests now pass. More high-level tests have been added:
-
-	  - mesh.pl checks many special cases that happen during surface
-	  meshing, when the surface to mesh coincides with the sides of the
-	  hexahedra. The test is set to fail when any of the special cases
-	  fails. Currently, FF3D manages to run in about half of these
-	  cases.
-
-	  - laplacian-spike.pl and laplacian-lens.pl look more like what an
-	  ordinary FF3D user could ask for. The solution given by each test
-	  program is compared to a reference solution (checked visually
-	  with medit), to make sure that FF3D will continue to give the
-	  same answer in the future (non-regression principle).
-
-	  Currently 1 test fails (mesh.pl) and 36 pass.
-
-	  Future work on the test suite will include creating complete
-	  examples and checking their results against verified solutions.
 
 2003-09-17 19:55  delpinux
 
@@ -1276,24 +1112,8 @@
 
 2003-08-04 11:26  ArceneL
 
-	* README, testsuite/Makefile.am, testsuite/R3functions.pl,
-	  testsuite/basic.pl, testsuite/box.pl, testsuite/check.ph,
-	  testsuite/cylinder.pl, testsuite/difference.pl,
-	  testsuite/differences.pl, testsuite/do.pl,
-	  testsuite/domain-and.pl, testsuite/domain-or.pl,
-	  testsuite/double.pl, testsuite/femfunction.pl, testsuite/for.pl,
-	  testsuite/framework.pl, testsuite/functions.pl, testsuite/if.pl,
-	  testsuite/inside.pl, testsuite/intersection.pl,
-	  testsuite/intersections.pl, testsuite/mesh.pl,
-	  testsuite/meshed-domain-and.pl, testsuite/meshed-domain-or.pl,
-	  testsuite/meshed-inside.pl, testsuite/meshed-not-inside.pl,
-	  testsuite/meshed-not-outside.pl, testsuite/meshed-outside.pl,
-	  testsuite/not-inside.pl, testsuite/not-outside.pl,
-	  testsuite/object.pl, testsuite/outside.pl, testsuite/scene.pl,
-	  testsuite/sphere.pl, testsuite/translate.pl, testsuite/union.pl,
-	  testsuite/unions.pl, testsuite/vector.pl, testsuite/while.pl:
-	  Changes made to the test suite: - The copyright notice was
-	  changed to point to the real owner of the files:
+	* README: Changes made to the test suite: - The copyright notice
+	  was changed to point to the real owner of the files:
 	  Laboratoire J.-L. Lions UPMC Paris - More explanations and
 	  comments in each test script - More basic tests added
 
@@ -1344,24 +1164,7 @@
 
 2003-07-25 16:08  ArceneL
 
-	* README, testsuite/.cvsignore, testsuite/Makefile.am,
-	  testsuite/R3functions.pl, testsuite/basic.pl, testsuite/box.pl,
-	  testsuite/check.ph, testsuite/cylinder.pl,
-	  testsuite/difference.pl, testsuite/differences.pl,
-	  testsuite/domain-and.pl, testsuite/domain-or.pl,
-	  testsuite/double.pl, testsuite/femfunction.pl,
-	  testsuite/framework.pl, testsuite/functions.pl,
-	  testsuite/inside.pl, testsuite/intersection.pl,
-	  testsuite/intersections.pl, testsuite/mesh.pl,
-	  testsuite/meshed-domain-and.pl, testsuite/meshed-domain-or.pl,
-	  testsuite/meshed-inside.pl, testsuite/meshed-not-inside.pl,
-	  testsuite/meshed-not-outside.pl, testsuite/meshed-outside.pl,
-	  testsuite/not-inside.pl, testsuite/not-outside.pl,
-	  testsuite/object.pl, testsuite/outside.pl,
-	  testsuite/q1function.pl, testsuite/scene.pl, testsuite/sphere.pl,
-	  testsuite/translate.pl, testsuite/union.pl, testsuite/unions.pl,
-	  testsuite/vector.pl: Progressively growing the regression tests
-	  base.
+	* README: Progressively growing the regression tests base.
 
 	  Today's new tests include checking the "domain" keyword, with and
 	  without "inside", "outside", "and", "or", "not". A few of these
@@ -1424,36 +1227,11 @@
 	  f(u) where u is a R^3 vector and f a function.  One can know
 	  write things like 'f(2*u+(1,2,a))'.
 
-2003-07-18 14:37  lehyaric
-
-	* testsuite/: .cvsignore, Makefile.am, R3functions.pl, basic.pl,
-	  box.pl, check.ph, cylinder.pl, difference.pl, differences.pl,
-	  double.pl, intersection.pl, intersections.pl, mesh.pl, object.pl,
-	  q1function.pl, scene.pl, sphere.pl, translate.pl, union.pl,
-	  unions.pl, vector.pl: More regression tests progressively added
-	  in.  Current state: double precision variables arithmetics, R3
-	  functions and FF3D-documented povray keywords are checked ok.
-	  "vector" test fails because of the f(vector) problem (f(1,1,1) is
-	  ok, but v = (1,1,1); f(v) is rejected).
-
 2003-07-18 10:37  lehyaric
 
 	* Makefile.am, configure.ac, solver/SolverDriver.cpp: Minor
 	  modifications aimed at: - Running tests located in the new
 	  "testsuite" directory - Correcting small spelling mistakes
-
-2003-07-18 10:34  lehyaric
-
-	* testsuite/: .cvsignore, Makefile.am, R3functions.pl, basic.pl,
-	  check.ph, double.pl, framework.pl, functions.pl, mesh.pl,
-	  q1function.pl, vector.pl: This is a brand new regression test
-	  suite. At the moment, only the most basic aspects of the
-	  FreeFEM3D language are checked. But the aim is to test every
-	  documented feature of this language.
-
-	  The tests are completely integrated in the automake procedure.
-	  One only has to type "make check" to run them. Perl must be
-	  installed.
 
 2003-07-17 16:53  dobj
 
