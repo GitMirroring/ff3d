@@ -1,11 +1,10 @@
-Bugs fixed in 1.0pre5:
-*
-
-New in 1.0pre5:
-*
-
-
 New in 1.0pre4:
+* Tarballs will now be produced following each (pre-)release (this
+  simplifies the compilation task).
+* Surface mesh generation fixed thanks to the report of Tobiäs
+  Naehring: transformations were not taken into account for composed
+  objects.
+* doc/paramters.tex is now generated automagically
 * --enable-opt became --enable-optimize in configure script
 * Fixed boundary and surface mesh association for variationnal
   formulae.

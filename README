@@ -9,6 +9,8 @@
 2) Description
 3) Documentation
 4) Getting the sources
+  a) cvs repository
+  b) tarballs
 5) Getting binaries
 6) Compiling the code
   a) Generalities
@@ -90,9 +92,12 @@ browsable at
 Since ff3d is licensed under GNU GPL (see paragraph 1), it sources are
 distributed. FreeFEM3D is a non-GNU project hosted by Savannah
 	http://savannah.nongnu.org
+Sources are archived using a cvs repository. 
 
-Sources are archived using a CVS repository. To get them, one must
-install cvs (see http://www.cvshome.org) and ssh.
+  a) cvs repository
+     -------------- 
+To download the sources using cvs, one must install cvs (see
+http://www.cvshome.org) and ssh.
 
 The following two commands will get the sources for you:
   export CVS_RSH=ssh
@@ -101,6 +106,12 @@ The following two commands will get the sources for you:
 To get your source tree up to date, in your ff3d directory, just enter
   export CVS_RSH=ssh
   cvs update
+
+  b) tarballs
+     --------
+People that only need official releases, may find more convinient to
+only get tarballs. They are provided at
+	http://www.freefem.org/ff3d/sources/
 
 5) Getting binaries
    ================
@@ -122,7 +133,7 @@ Note that g++-3.x is required to compile ff3d!
 [ Previous versions (g++-2.x) compilers are NOT supported! ]
 
 If you got the sources using cvs, to generate the configure script,
-you will need:
+you will also need:
 - autoconf (version higher than 2.50)
 - automake (version 1.6 recommanded)
 - libtools
@@ -135,10 +146,16 @@ The following are optional (but recommended)
 - autogen
 - vtk (version >= 4)
 
-The compilation procedure is the following. After getting the sources
-go to the ff3d directory and execute
+The compilation procedure is the following.
+
+If you got the sources using *cvs* you have to generate the
+'configure' script by yourself. To do so, go to the ff3d directory and
+execute
 	autoreconf -i
-This will generate the 'configure' script.
+This will generate the 'configure' script for you.
+
+=> Note that the configure script is part of the tarball distribution.
+
 One has now to execute it giving options
 	./configure --help
 will list them. Use the '--enable-debug' if you want to develop new
