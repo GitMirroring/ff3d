@@ -59,6 +59,7 @@ AC_CHECK_FUNCS([rint])
 AC_CHECK_FUNCS([sqrt])
 
 AC_CONFIG_FILES([Makefile
+		 scripts/Makefile
                  algebra/Makefile
                  geometry/Makefile
                  graphics/Makefile

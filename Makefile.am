@@ -54,6 +54,7 @@ man_MANS=ff3d.1
 
 
 SUBDIRS  = \
+	scripts \
 	algebra \
 	geometry \
 	graphics \
