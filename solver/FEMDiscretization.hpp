@@ -113,7 +113,7 @@ public:
 	generatesElementaryMatrix(__eSet,J);
 
 	TinyVector<3> massCenter;
-	T.value(0.5,0.5,0.5, massCenter);
+	T.value(FiniteElement::massCenter(), massCenter);
 
 	for(typename DiscretizedOperators<ElementaryMatrixType>
 	      ::iterator iOperator = __discretizedOperators.begin();
@@ -179,7 +179,7 @@ public:
       }
 
       TinyVector<3> massCenter;
-      T.value(0.5,0.5,0.5,massCenter);
+      T.value(FiniteElement::massCenter(), massCenter);
 
       for (size_t i=0; i<problem().numberOfUnknown(); ++i) {
 
@@ -228,7 +228,7 @@ public:
       }
 
       TinyVector<3> massCenter;
-      T.value(0.5,0.5,0.5,massCenter);
+      T.value(FiniteElement::massCenter(), massCenter);
 
       for (size_t i=0; i<problem().numberOfUnknown(); ++i) {
 
@@ -402,7 +402,7 @@ public:
 	  const ElementGeometry& K = *icell;
 	  ConformTransformation T(K);
 	  TinyVector<3> massCenter;
-	  T.value(0.5,0.5,0.5, massCenter);
+	  T.value(FiniteElement::massCenter(), massCenter);
 
 	  size_t indices[FiniteElement::numberOfDegreesOfFreedom];
 	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
@@ -476,7 +476,7 @@ public:
       }
 
       TinyVector<3> massCenter;
-      T.value(0.5,0.5,0.5,massCenter);
+      T.value(FiniteElement::massCenter(), massCenter);
 
       for(DiscretizedOperators<ElementaryMatrixType>
 	    ::iterator iOperator = __discretizedOperators.begin();
@@ -524,7 +524,7 @@ public:
       }
 
       TinyVector<3> massCenter;
-      T.value(0.5,0.5,0.5,massCenter);
+      T.value(FiniteElement::massCenter(), massCenter);
 
       for (size_t i=0; i<problem().numberOfUnknown(); ++i) {
 
@@ -680,7 +680,7 @@ public:
 	      ConformTransformation T(K);
 
 	      TinyVector<3> massCenter;
-	      T.value(0.5,0.5,0.5,massCenter);
+	      T.value(FiniteElement::massCenter(), massCenter);
 
 	      const real_t fValue = F(massCenter);
 
@@ -728,7 +728,7 @@ public:
 		ConformTransformation T2(K2);
 
 		TinyVector<3> massCenter;
-		T2.value(0.5,0.5,0.5,massCenter);
+		T2.value(FiniteElement::massCenter(), massCenter);
 
 		const real_t fValue = F(massCenter);
 
@@ -822,7 +822,7 @@ public:
 	      ConformTransformation T(K);
 
 	      TinyVector<3> massCenter;
-	      T.value(0.5,0.5,0.5,massCenter);
+	      T.value(FiniteElement::massCenter(), massCenter);
 
 	      const real_t fValue = F(massCenter);
 

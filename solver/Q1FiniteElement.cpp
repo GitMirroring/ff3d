@@ -20,6 +20,7 @@
 #include <Q1FiniteElement.hpp>
 
 Q1FiniteElement* StaticBase<Q1FiniteElement>::__pInstance;
+TinyVector<3, real_t> Q1FiniteElement::__massCenter(0.5, 0.5, 0.5);
 
 real_t
 Q1FiniteElement::W(const size_t& i, const TinyVector<3>& X) const

@@ -33,10 +33,24 @@ class P1FiniteElement
   : public StaticBase<P1FiniteElement>,
     public LagrangianFiniteElement<4, 4, P1FiniteElement>
 {
+private:
+  static TinyVector<3, real_t> __massCenter; /**< mass center of the reference element */
+
 public:
   enum {
     numberOfDegreesOfFreedom = 4
   };
+
+  /** 
+   * returns the mass center of the reference element
+   * 
+   * @return __massCenter
+   */
+  static const TinyVector<3, real_t>& massCenter()
+  {
+    return __massCenter;
+  }
+
 
   real_t W  (const size_t& i, const TinyVector<3>& X) const;
   real_t dxW(const size_t& i, const TinyVector<3>& X) const;
