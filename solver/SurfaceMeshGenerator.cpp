@@ -33,6 +33,7 @@
 
 #include <Union.hpp>
 #include <Intersection.hpp>
+#include <Not.hpp>
 
 #include <Problem.hpp>
 
@@ -51,7 +52,7 @@
 
 #include <set>
 #include <iostream>
-
+#include <stack>
 
 class SurfaceMeshGenerator::Internals
 {
@@ -316,26 +317,47 @@ public :
   ReferenceCounting<Vector<Vertex*> > verticeslist;
   ReferenceCounting< MapCellTriangle > hexalist;
   
+  const ObjectToTreat& operator=(const ObjectToTreat& O)
+  {
+    Object::operator=(O);
+    trianglelist = O.trianglelist;
+    verticeslist = O.verticeslist;
+    hexalist = O.hexalist;
+
+    return *this;
+  }
+
   //constructor
   ObjectToTreat(const Object & O)
     : Object(O)
   {
     ;
   }
-  /*ObjectToTreat(ObjectToTreat& O)
-    : Object(O.__shape,O.__reference)
-    {
-    trianglelist=O.trianglelist;
-    verticeslist=O.verticeslist;
-    }*/
+
+  ObjectToTreat(ObjectToTreat& O)
+    : Object(O),
+      trianglelist(O.trianglelist),
+      verticeslist(O.verticeslist),
+      hexalist(O.hexalist)
+  {
+    ;
+  }
+
   ObjectToTreat(ReferenceCounting<Vector<Triangle> > tr,
 		ReferenceCounting<Vector<Vertex*> > ver,
 		ReferenceCounting< MapCellTriangle > hex,
 		Object & O)
-    : Object(O){
-    trianglelist=tr;
-    verticeslist=ver;
-    hexalist=hex;
+    : Object(O),
+      trianglelist(tr),
+      verticeslist(ver),
+      hexalist(hex)
+  {
+    ;
+  }
+
+  ~ObjectToTreat()
+  {
+    ;
   }
 };
 
@@ -485,12 +507,28 @@ __operationBoolean(size_t num,
     }
   }
   
-  toTreatHexahedra=cuttedHexahedra;
+  //  toTreatHexahedra=cuttedHexahedra;
   __dataStructureConvertion(num);
+
+  std::set<const Cell*> hexaList1;
+  std::set<const Cell*> hexaList2;
+
+  for (MapCellTriangle::iterator i=(*O1.hexalist).begin(); i!= (*O1.hexalist).end(); ++i) {
+    hexaList1.insert((*i).first);
+  }
+  for (MapCellTriangle::iterator i=(*O2.hexalist).begin(); i!= (*O2.hexalist).end(); ++i) {
+    hexaList2.insert((*i).first);
+  }
+
+  std::set_intersection (hexaList1.begin(), hexaList1.end(),
+			 hexaList2.begin(), hexaList2.end(),
+			 inserter(toTreatHexahedra, toTreatHexahedra.begin()));
+
+
   ffout(0)<<"nb hexa to treat "<<toTreatHexahedra.size()<<"\n";
   
   O0=__calculateIntersection(O1,O2,Omega);
-  
+  return O0;
 }
 
 SurfaceMeshGenerator::Internals::ObjectToTreat SurfaceMeshGenerator::Internals::
@@ -499,7 +537,7 @@ __calculateIntersection(ObjectToTreat& O1,
 			const Domain& Omega)
 {
   const Scene& scene = Omega.scene();
-  SurfaceMeshGenerator::Internals::ObjectToTreat O0=O1;
+  SurfaceMeshGenerator::Internals::ObjectToTreat O0(O1);
   
   __calculatePointsIntersection(scene,O1,O2);
   //create mesh intersection for the object 0 and 1
@@ -2108,11 +2146,11 @@ __createTrianglesIntersection(const size_t numobject,
     } else {
       (*edgesRefVertex[numobject])[&(T(2))]=0;
     }
-    /* if(numobject>objectNumber and (*edgesRefVertex[numobject])[&T(0)]==2
-       and (*edgesRefVertex[numobject])[&T(1)]==2
-       and (*edgesRefVertex[numobject])[&T(2)]==2) {
+     if((*edgesRefVertex[numobject])[&T(0)]==2
+        and (*edgesRefVertex[numobject])[&T(1)]==2
+        and (*edgesRefVertex[numobject])[&T(2)]==2) {
        __addTriangle(T(0),T(1),T(2),&T.mother());
-       }*/
+     }
   }
   
   size_t nbinters=listVertexIntersectionNew.size();
@@ -2958,6 +2996,60 @@ void plotmedit(const size_t& nobject,
 void plothexa(size_t ncase,std::set<const Cell*>& cuttedHexahedra);
 
 
+void showObject(const Object& object, const size_t& level,
+		std::stack<int> objectStack, const size_t& numero)
+{
+  for (size_t i=0; i<level; ++i)
+    std::cout << "==";
+  switch(object.shapeType()) {
+  case Shape::union_: {
+    const Union& U = static_cast<const Union&>(*(object.shape()));
+    std::cout << "Union:\n";
+    size_t j=0;
+    for(Union::const_iterator i = U.begin();
+	i != U.end(); ++i, ++j) {
+      if (j>1) {
+	for (size_t l=0; l<level; ++l)
+	  std::cout << "==";
+	std::cout << "Calcule l'union\n";
+      }
+      showObject((*(*i)), level+1, objectStack, numero+1);
+    }
+    for (size_t l=0; l<level; ++l)
+      std::cout << "==";
+    std::cout << "Calcule l'union\n";
+    break;
+  }  case Shape::intersection: {
+    const Intersection& I = static_cast<const Intersection&>(*(object.shape()));
+    std::cout << "Intersection:\n";
+    size_t j=0;
+    for(Intersection::const_iterator i = I.begin();
+	i != I.end(); ++i,++j) {
+      if (j>1) {
+	for (size_t l=0; l<level; ++l)
+	  std::cout << "==";
+	std::cout << "Calcule l'intersection\n";
+      }
+      showObject((*(*i)), level+1, objectStack, numero+1);
+    }
+    for (size_t l=0; l<level; ++l)
+      std::cout << "==";
+    std::cout << "Calcule l'intersection\n";
+    break;
+  } case Shape::difference: {
+    fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
+    break;
+  } case Shape::not_: {
+    const Not& N = static_cast<const Not&>(*(object.shape()));
+    std::cout << "Not:\n";
+    showObject((*N.object()), level+1, objectStack, numero+1);
+    break;
+  } default: {
+    std::cout << "Nouvel Objet à traiter: " << numero << '\n';
+  }
+  }
+}
+
 /*! Generates a surfacic mesh using only characteristic function of an object
   and the Structured 3D Mesh.
 
@@ -2969,8 +3061,8 @@ generateSurfacicMesh(const Object& O,
 		     SurfaceMeshOfTriangles& s_mesh,
 		     Structured3DMesh& SMesh,
 		     const Reference::Representation& ref,
-		     const std::set<Reference::Representation>& referencesList) {
-
+		     const std::set<Reference::Representation>& referencesList)
+ {
   const Shape& S = *(O.shape());
     
   typedef std::map<TinyVector<3>, Object*,
@@ -2980,6 +3072,10 @@ generateSurfacicMesh(const Object& O,
 
   const Object& object = Omega.object();
   const Scene& scene = Omega.scene();
+
+  std::stack<int> objectStack;
+  showObject(object, 0, objectStack, 0);
+  std::exit(1);
 
   switch (object.shapeType()) {
   case Shape::union_: {
@@ -3164,24 +3260,8 @@ generateSurfacicMesh(const Object& O,
       SurfaceMeshGenerator::Internals::ObjectToTreat& O1=O0;
       SurfaceMeshGenerator::Internals::ObjectToTreat& O2=(*(*__internals).listOfObjectToTreat[num]);
 
-      //O0=(*__internals).__operationBoolean(num,O1,O2,Omega,SMesh,cuttedHexahedra, meshedHexahedra);
-      for(size_t n = 0; n<scene.nbObjects(); ++n) {
-          Reference::Representation otherRef;
-	  otherRef.resize(scene.nbObjects());
-	  if (scene.object(n).reference() == (O2.reference())) {
-	      otherRef[n] = true;
-	      //create surface objects
-	      (*__internals).__createSurface(SMesh,
-		       *(scene.object(n).shape()),otherRef,num,
-		       cuttedHexahedra,meshedHexahedra);
-	  }
-      }
+      O0=(*__internals).__operationBoolean(num,O1,O2,Omega,SMesh,cuttedHexahedra, meshedHexahedra);
 
-      (*__internals).toTreatHexahedra=cuttedHexahedra;
-      (*__internals).__dataStructureConvertion(num);
-      ffout(0)<<"nb hexa to treat "<<(*__internals).toTreatHexahedra.size()<<"\n";
-
-      O0=(*__internals).__calculateIntersection(O1,O2,Omega);
       num++;
     }
   }
@@ -3192,8 +3272,8 @@ generateSurfacicMesh(const Object& O,
   
   //construction of s_mesh
   (*__internals).__constructionFinalMesh(O0,s_mesh);
-      
-//   //  plot2(s_mesh, (*__internals).toTreatHexahedra, SMesh);
+
+  //  plot2(s_mesh, (*__internals).toTreatHexahedra, SMesh);
   plotmedit(nobject,s_mesh, (*__internals).toTreatHexahedra,cuttedHexahedra,
  	    n0,n1);
 }
