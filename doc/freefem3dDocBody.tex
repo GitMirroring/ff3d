@@ -386,9 +386,9 @@ It is distributed under the GNU GPL guidelines as said here:
   Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA
   02111-1307, USA.
 \end{quotation}
-The exact terms of this licence can alternatively be consult online at
-GNU project official web site:
-\URL{http://www.gnu.org/copyleft/gpl.html}.
+See the \texttt{COPYING} file in ff3d's root directory, the exact
+terms of this licence can also be consult online at GNU project
+official web site: \URL{http://www.gnu.org/copyleft/gpl.html}.
 
 \chapter{\Red{An overview of {\ff}.}}
 
@@ -421,7 +421,7 @@ Consider the following coupled problem: find $(u,v)$ such that
 %
 which has an analytical solution:
 \begin{bequation*}
-\left(u,v) = (x(x-1) + y(y-1) + z(z-1),~\sin(\pi x)\sin(\pi y)\sin(\pi 
+(u,v) = \left(x(x-1) + y(y-1) + z(z-1),~\sin(\pi x)\sin(\pi y)\sin(\pi 
 z)\right)
 \end{bequation*}
 whatever the domain $\mathcal{O}$ and its boundary $\partial\mathcal{O}$ are.
@@ -620,7 +620,8 @@ Results are shown on figure~\ref{fig:uv}.
      \includegraphics[angle=-90,width=0.45\hsize]{example1U.epsf}
      \includegraphics[angle=-90,width=0.45\hsize]{example1V.epsf}
      \caption{$u$ and $v$ iso-values on the cutting plane passing by
-       $(\frac{1}{2},\frac{1}{2},\frac{1}{2})$ parallel to $(Ox,Oy)$.}
+       $\left(\frac{1}{2},\frac{1}{2},\frac{1}{2}\right)$ parallel to
+       $(Ox,Oy)$.}
      \label{fig:uv}
    \end{center}
 \end{figure}
@@ -1135,12 +1136,12 @@ functions and not their approximations.
 
 
 There are 3 special functions/keywords: \texttt{x},
-\texttt{y}, \texttt{z} which are $\setR^3\mapsto\setR$ functions which refer to
+\texttt{y}, \texttt{z} which are $\setR^3\to\setR$ functions which refer to
 the coordinate system:
 \begin{bequation}
-   (x,y,z)\to x,\quad
-   (x,y,z)\to y,\quad
-   (x,y,z)\to z.
+   (x,y,z)\longmapsto x,\quad
+   (x,y,z)\longmapsto y,\quad
+   (x,y,z)\longmapsto z.
 \end{bequation}
 One can now easily define polynomial functions:
 \begin{code}
@@ -1151,7 +1152,7 @@ with the obvious meaning $p(x,y,z) = 2x+y+xy+z^3$.
 
 The built-in \texttt{function}s in {\ff} are listed in
 table~\ref{tab:built-in-functions}. For example, one could redefine
-the $(x,y,z)\to tan(x)$ function using the name tag \texttt{tan\_x} by:
+the $(x,y,z)\longmapsto tan(x)$ function using the name tag \texttt{tan\_x} by:
 \begin{code}
 function tan_x = sin(x)/cos(x);
 \end{code}
@@ -1200,7 +1201,7 @@ femfunction f(M) = sin(x);
 \end{code}
 where \texttt{M} is a previously defined mesh
 (see~\ref{sec:blueb-instr}).  After the instruction, \texttt{f}
-contains a finite element approximation of $(x_1,x_2,x_3)\to\sin(x_1)$. \texttt{f} is in
+contains a finite element approximation of $(x_1,x_2,x_3)\longmapsto\sin(x_1)$. \texttt{f} is in
 fact defined by the interpolation at mesh
 vertices: $\mathtt{f}(X)=\sin(X_1)$ if $X$ is a vertex of \texttt{M}.
 
@@ -1692,12 +1693,12 @@ This example shows what is a ``{\ff} variational
 formula''. Basically, it is an equation made of linear and bilinear
 terms. A linear form is
 \begin{bequation*}
-   w\mapsto l(w)
+   w\longmapsto l(w)
 \end{bequation*}
 where $w$ \emph{must} be a \emph{test function}. A
 bilinear form is
 \begin{bequation*}
-   (u,w)\mapsto a(u,w)
+   (u,w)\longmapsto a(u,w)
 \end{bequation*}
 where $w$ \emph{must} be a \emph{test function} too and $u$
 \emph{must} be an \emph{unknown}. \emph{All others combination are
@@ -1705,7 +1706,7 @@ where $w$ \emph{must} be a \emph{test function} too and $u$
 
 So the general form of a ``{\ff} variational formula'' is
 \begin{bequation*}
-   \sum_i\sum_j a_{ij}(u_i,w_j)=\sum_j l_j(w_j).
+   \sum_j\sum_i a_{ij}(u_i,w_j)=\sum_j l_j(w_j).
 \end{bequation*}
 Where $(a_{ij})$ is a family of \emph{bilinear forms}, $(l_j)$ is a
 family of \emph{linear forms}, $(u_i)$ is a family of \emph{unknowns}
@@ -1855,9 +1856,9 @@ $\mathcal{A}$ is such that
    \mathcal{A}(u,w)=\sum_ig^i\mathcal{D}^i_u(u)\mathcal{D}^i_w(w),
 \end{bequation*}
 with $\mathcal{D}^i_u$ and $\mathcal{D}^i_w$ being two partial
-differential operators of order 0 or 1; and $u$, $w$ two functions.
-To be a ``{\ff} bilinear form'', it is required for $u$ to be an
-\emph{unknown} and for $w$ to be a \emph{test function}.
+differential operators of order $0$ or $1$; and $u$, $w$ two
+functions.  To be a ``{\ff} bilinear form'', it is required for $u$ to
+be an \emph{unknown} and for $w$ to be a \emph{test function}.
 
 The possible choices for operators $\mathcal{D}_u$ and $\mathcal{D}_w$
 are given at table~\ref{tab:built-in-var-operator}.
@@ -1869,7 +1870,7 @@ are given at table~\ref{tab:built-in-var-operator}.
         {\ff} operator &mathematical meaning\\
         \hline
         \hline
-       \texttt{v} & $v$ (order 0 operator)\\
+       \texttt{v} & $v$ (order $0$ operator)\\
        \hline
        \texttt{dx(v)}&$\partial_xv$\\
        \texttt{dy(v)}&$\partial_yv$\\
@@ -1907,7 +1908,7 @@ can be of the following forms:
    \right.
 \end{bequation*}
 
-Lets write some examples combining linear and bilinear forms.
+Let us write some examples combining linear and bilinear forms.
 \begin{code}
    int(<1,0,0>)(2*u*alpha*v)+int(grad(v)*grad(u))-int(v)=0;
 \end{code}
