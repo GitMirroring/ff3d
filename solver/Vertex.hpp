@@ -29,8 +29,6 @@
 
 #include <StreamCenter.hpp>
 
-#include <Reference.hpp>
-
 /**
  * @file   Vertex.hpp
  * @author Stephane Del Pino
@@ -48,7 +46,7 @@ class Vertex
   TinyVector<3> __x;
 
   //! The Vertex reference.
-  Reference __reference;
+  size_t __reference;
  public:
   /*! Read-only acces to TinyVector<3> of coordinates.
     \todo Change the name of this member.
@@ -168,13 +166,13 @@ class Vertex
   }
 
   //! Access to the reference of the Vertex.
-  inline Reference& Ref()
+  inline size_t& Ref()
   {
     return __reference;
   }
 
   //! Read-only access to the reference of the Vertex.
-  inline const Reference& Ref() const
+  inline const size_t& Ref() const
   {
     return __reference;
   }
@@ -183,7 +181,8 @@ class Vertex
     and without precising references
    */
   Vertex()
-    : __x(0,0,0)
+    : __x(0,0,0),
+      __reference(0)
   {
     ;
   }
@@ -192,7 +191,8 @@ class Vertex
     and without precising references
    */
   Vertex(const real_t& X, const real_t& Y, const real_t& Z)
-    : __x(X,Y,Z)
+    : __x(X,Y,Z),
+      __reference(0)
   {
     ;
   }
@@ -201,7 +201,7 @@ class Vertex
     reference is \a Ref.
    */
   Vertex(const real_t& X, const real_t& Y, const real_t& Z,
-	 const Reference& reference)
+	 const size_t& reference)
     : __x(X,Y,Z),
       __reference(reference)
   {
@@ -212,7 +212,8 @@ class Vertex
     TinyVector<3> \a X without precising references
    */
   Vertex(const TinyVector<3> X)
-    : __x(X)
+    : __x(X),
+      __reference(0)
   {
     ;
   }
@@ -221,7 +222,7 @@ class Vertex
     TinyVector<3> \a X and whose reference is \a Ref.
    */
   Vertex(const TinyVector<3> X,
-	 const Reference& reference)
+	 const size_t& reference)
     : __x(X),
       __reference(reference)
   {
