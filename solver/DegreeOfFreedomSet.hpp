@@ -45,9 +45,13 @@ private:
   ReferenceCounting<Correspondance> __correspondance;
   const size_t __numberOfVariables;
   const size_t __numberOfVertices;
-  const size_t __size;
 
 public:
+  const size_t& numberOfUsedVertices() const
+  {
+    return (*__correspondance).size();
+  }
+
   const size_t& numberOfVertices() const
   {
     return __numberOfVertices;
@@ -58,9 +62,9 @@ public:
     return __numberOfVariables;
   }
 
-  const size_t& size() const
+  size_t size() const
   {
-    return __size;
+    return __numberOfVariables * ((*__correspondance).size());
   }
 
   size_t operator()(const size_t& variableNumber,
@@ -77,12 +81,10 @@ public:
 
   DegreeOfFreedomSet(const size_t& numberOfVariables,
 		     const size_t& numberOfVertices,
-		     ReferenceCounting<Correspondance> correspondance,
-		     const size_t& size)
+		     ReferenceCounting<Correspondance> correspondance)
     : __correspondance(correspondance),
       __numberOfVariables(numberOfVariables),
-      __numberOfVertices(numberOfVertices),
-      __size(__numberOfVariables*__numberOfVertices)
+      __numberOfVertices(numberOfVertices)
   {
     ;
   }

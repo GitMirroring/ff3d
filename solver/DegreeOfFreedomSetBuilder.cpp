@@ -20,7 +20,61 @@
 #include <DegreeOfFreedomSetBuilder.hpp>
 #include <Mesh.hpp>
 
+#include <Structured3DMesh.hpp>
+
 #include <ErrorHandler.hpp>
+
+template <typename MeshType>
+void DegreeOfFreedomSetBuilder::
+__buildFictitious(const size_t& numberOfVariables,
+		  const MeshType& mesh,
+		  const Domain& domain)
+{
+  Vector<bool> dofVertices;
+
+  dofVertices.resize(mesh.numberOfVertices());
+  dofVertices = false;
+
+  for (size_t i=0; i<mesh.numberOfVertices(); ++i) {
+    dofVertices[i] = domain.inside(mesh.vertex(i));
+  }
+
+  size_t numberOfUsedVertices = 0;
+  ReferenceCounting<DegreeOfFreedomSet::Correspondance> pCorrespondance
+    = new DegreeOfFreedomSet::Correspondance(mesh.numberOfVertices());
+
+  DegreeOfFreedomSet::Correspondance& correspondance = *pCorrespondance;
+  correspondance = -1;
+
+  typedef typename MeshType::CellType CellType;
+
+  for (size_t i=0; i<mesh.numberOfCells();++i) {
+    unsigned numberIn = 0;
+    const CellType& k = mesh.cell(i);
+
+    // Computation of the caracteristic function
+    for (unsigned j=0; j<CellType::NumberOfVertices; ++j) {
+      numberIn += (dofVertices(mesh.vertexNumber(k(j))))?1:0;
+    }
+
+    // reduction of degrees of freedom
+    if (numberIn != 0) {
+      for (unsigned j=0; j<CellType::NumberOfVertices; ++j) {
+	const size_t n = mesh.vertexNumber(k(j));
+	if (correspondance[n] == -1) {
+	  correspondance[n] = numberOfUsedVertices;
+	  numberOfUsedVertices++;
+	}
+      }
+    }
+  }
+
+  __degreeOfFreedomSet
+    = new DegreeOfFreedomSet(numberOfVariables,
+			     mesh.numberOfVertices(),
+			     pCorrespondance);
+}
+
 
 DegreeOfFreedomSetBuilder::
 DegreeOfFreedomSetBuilder(const size_t& numberOfVariables,
@@ -40,8 +94,7 @@ DegreeOfFreedomSetBuilder(const size_t& numberOfVariables,
   __degreeOfFreedomSet
     = new DegreeOfFreedomSet(numberOfVariables,
 			     mesh.numberOfVertices(),
-			     pCorrespondance,
-			     correspondance.size()*numberOfVariables);
+			     pCorrespondance);
 }
 
 DegreeOfFreedomSetBuilder::
@@ -49,20 +102,17 @@ DegreeOfFreedomSetBuilder(const size_t& numberOfVariables,
 			  const Mesh& mesh,
 			  const Domain& domain)
 {
-  typedef DegreeOfFreedomSet::Correspondance Correspondance;
-  ReferenceCounting<Correspondance> pCorrespondance
-    = new Correspondance(mesh.numberOfVertices());
-
-  Correspondance& correspondance = *pCorrespondance;
-
-  for (size_t i=0; i<correspondance.size();
-       ++i) {
-    correspondance[i] = i;
+  switch (mesh.type()) {
+  case Mesh::cartesianHexahedraMesh: {
+    this->__buildFictitious(numberOfVariables,
+			    static_cast<const Structured3DMesh&>(mesh),
+			    domain);
+    break;
   }
-
-  __degreeOfFreedomSet
-    = new DegreeOfFreedomSet(numberOfVariables,
-			     mesh.numberOfVertices(),
-			     pCorrespondance,
-			     correspondance.size()*numberOfVariables);
+  default:{
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "mesh type not supported",
+		       ErrorHandler::unexpected);
+  }
+  }
 }

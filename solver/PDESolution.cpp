@@ -24,19 +24,27 @@ void PDESolution::
 setUserFunction (const std::vector<ReferenceCounting<FEMUserFunction> >& U)
 {
   Vector<real_t>& v = static_cast<Vector<real_t>& >(*pValue);
-  for (size_t i=0; i<__degreeOfFreedomSet.numberOfVariables(); ++i)
-    for(size_t j=0; j<__degreeOfFreedomSet.numberOfVertices(); ++j) {
-      v[__degreeOfFreedomSet(i,j)]=(*U[i])[j];
+  for(size_t j=0; j<__degreeOfFreedomSet.numberOfVertices(); ++j) {
+    if (__degreeOfFreedomSet.isDOFVertex(j)) {
+      for (size_t i=0; i<__degreeOfFreedomSet.numberOfVariables(); ++i)
+	v[__degreeOfFreedomSet(i,j)]=(*U[i])[j];
     }
+  }
 }
 
 void PDESolution::
 getUserFunction (std::vector<ReferenceCounting<FEMUserFunction> >& U) const
 {
   Vector<real_t>& v = static_cast<Vector<real_t>& >(*pValue);
-  for (size_t i=0; i<__degreeOfFreedomSet.numberOfVariables(); ++i)
-    for(size_t j=0; j<__degreeOfFreedomSet.numberOfVertices(); ++j)
-      (*U[i])[j] =  v[__degreeOfFreedomSet(i,j)];
+  for(size_t j=0; j<__degreeOfFreedomSet.numberOfVertices(); ++j) {
+    if (__degreeOfFreedomSet.isDOFVertex(j)) {
+      for (size_t i=0; i<__degreeOfFreedomSet.numberOfVariables(); ++i)
+	(*U[i])[j] =  v[__degreeOfFreedomSet(i,j)];
+    } else {
+      for (size_t i=0; i<__degreeOfFreedomSet.numberOfVariables(); ++i)
+	(*U[i])[j] =  0;
+    }
+  }
 }
 
 PDESolution::PDESolution(const DegreeOfFreedomSet& d)

@@ -61,7 +61,7 @@ public:
     return *pValue;
   }
 
-  inline const size_t& size() const
+  inline size_t size() const
   {
     return __degreeOfFreedomSet.size();
   }

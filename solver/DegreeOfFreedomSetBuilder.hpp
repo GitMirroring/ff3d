@@ -43,6 +43,19 @@ private:
   /// the degree of freedom set
   ReferenceCounting<DegreeOfFreedomSet> __degreeOfFreedomSet; /**<  */
 
+  /** 
+   * Builds the degrees of freedom set for non abstract mesh classes
+   * in the case of fictitious domain methods
+   * 
+   * @param numberOfVariables the number of variables
+   * @param mesh the non-abstract mesh type
+   * @param domain the computational domain
+   */
+  template <typename MeshType>
+  void __buildFictitious(const size_t& numberOfVariables,
+			 const MeshType& mesh,
+			 const Domain& domain);
+
 public:
   /** 
    * Read only access to the degree of freedom set

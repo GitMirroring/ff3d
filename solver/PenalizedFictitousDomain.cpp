@@ -27,7 +27,7 @@ PenalizedFictitousDomain::__discretizeBoundaryConditions()
   BoundaryConditionDiscretizationPenalty<MeshType>* bcDiscretization
     = new BoundaryConditionDiscretizationPenalty<MeshType>(problem(),
 							   dynamic_cast<MeshType&>(mesh()),
-							   (*__degreeOfFreedomSet),
+							   __degreeOfFreedomSet,
 							   __epsilon);
   (*bcDiscretization).associatesMeshesToBoundaryConditions();
   return bcDiscretization;

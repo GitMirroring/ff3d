@@ -162,11 +162,11 @@ public:
 
     ReferenceCounting<BaseMatrix> a = new UnAssembledMatrix(0);
     ReferenceCounting<BaseVector> b
-      = new Vector<real_t>(__degreeOfFreedomSet.numberOfVertices());
+      = new Vector<real_t>(__degreeOfFreedomSet.size());
 
     (*e).setSecondMember(a,b);
 
-    for (size_t i=0; i<__degreeOfFreedomSet.numberOfVertices(); ++i) {
+    for (size_t i=0; i<__degreeOfFreedomSet.size(); ++i) {
       __dirichlet[i] = (*e).dirichlet(i);
     }
 
