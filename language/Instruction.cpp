@@ -111,7 +111,9 @@ void InstructionSaveMesh::execute()
   case (FileDescriptor::medit): {
     //! plots the Mesh
     std::string msh = (*__fileName).value();
+
     msh += ".mesh";
+    
     std::ofstream fmsh(msh.c_str());
 
     MeshWriter w(fmsh,(*__mesh).mesh(),CR);
@@ -166,7 +168,7 @@ void InstructionSaveFunction::execute()
 
   switch((*__fileDescriptor).format()) {
   case (FileDescriptor::dataExplorer): {
-    std::ofstream fout((*__fileName).value().c_str());
+    std::ofstream fout((*__fileName).value());
     if (fout.bad()) {
       fferr(2) << "Cannot open file " << (*__fileName).value() << '\n';
       std::exit(1);
@@ -216,6 +218,24 @@ void InstructionSaveFunction::execute()
   //! The mesh is nomore used in this region.
   Information::instance().unsetMesh();
 }
+
+void
+InstructionAffectation<FunctionExpressionFEM, FunctionVariable>::
+execute()
+{
+  (*__expression).execute();
+
+  const ReferenceCounting<MeshExpression>& mesh
+    = static_cast<FunctionExpressionFEM&>(*(*__variable).expression()).mesh();
+
+  ReferenceCounting<FunctionExpression> f
+    = new FunctionExpressionFEM(mesh, __expression);
+
+  (*f).execute();
+
+  (*__variable) = f;
+}
+
 
 InstructionSaveField::
 InstructionSaveField(ReferenceCounting<FileDescriptor> descriptor,

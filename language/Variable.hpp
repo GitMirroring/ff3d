@@ -206,7 +206,7 @@ public:
     return __subscribed;
   }
 
-  const ReferenceCounting<FunctionExpression> expression() const;
+  ReferenceCounting<FunctionExpression> expression() const;
 
   ReferenceCounting<FunctionExpression>
   operator=(ReferenceCounting<FunctionExpression> e);

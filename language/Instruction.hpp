@@ -605,6 +605,42 @@ public:
   }
 };
 
+class FunctionExpression;
+class FunctionExpressionFEM;
+template<>
+class InstructionAffectation<FunctionExpressionFEM, FunctionVariable>
+  : public Instruction
+{
+private:
+  ReferenceCounting<FunctionVariable> __variable;
+  ReferenceCounting<FunctionExpression> __expression;
+
+public:
+  void execute();
+
+  InstructionAffectation(ReferenceCounting<FunctionVariable> v,
+			 ReferenceCounting<FunctionExpression> e)
+    : Instruction(Instruction::affectation),
+      __variable(v),
+      __expression(e)
+  {
+    ;
+  }
+
+  InstructionAffectation(const InstructionAffectation<FunctionExpressionFEM,
+			                              FunctionVariable>& I)
+    : Instruction(I),
+      __variable(I.__variable),
+      __expression(I.__expression)
+  {
+    ;
+  }
+
+  ~InstructionAffectation()
+  {
+    ;
+  }
+};
 
 
 template<typename ExpType>

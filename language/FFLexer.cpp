@@ -277,7 +277,13 @@ int FFLexer::isVariable(const std::string& word)
       if ((*fflval.functionVariable).isSubscribed()) {
 	return VARUNKNOWNID;
       } else {
-	return VARFNCTID;
+	switch ((*static_cast<FunctionVariable&>(*v).expression()).type()) {
+	case FunctionExpression::fem: {
+	  return VARFEMFNCTID;
+	}
+	default:
+	  return VARFNCTID;
+	}
       }
     }
     case (Variable::mesh): {

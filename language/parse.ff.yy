@@ -204,6 +204,7 @@
 %token <realVariable> VARREALID "real_t variable"
 %token <vector3Variable> VARVECTID "vector variable"
 %token <functionVariable> VARFNCTID "function variable"
+%token <functionVariable> VARFEMFNCTID "function variable"
 %token <meshVariable> MESHID
 
 %token <sceneVariable> VARSCENEID "scene variable"
@@ -579,6 +580,10 @@ affectation:
 | VARFNCTID '=' fdexp
 {
   $$ = new InstructionAffectation<FunctionExpression, FunctionVariable>($1,$3);
+}
+| VARFEMFNCTID '=' fdexp
+{
+  $$ = new InstructionAffectation<FunctionExpressionFEM, FunctionVariable>($1,$3);
 }
 | MESHID '=' meshexp
 {
@@ -1510,6 +1515,10 @@ unknownexp:
 {
   $$ = new FunctionExpressionVariable($1);
 }
+| VARFEMFNCTID
+{
+  $$ = new FunctionExpressionVariable($1);
+}
 ;
 
 fdexp:
@@ -1605,6 +1614,10 @@ functionexp:
   $$ = new FunctionExpressionComposed($1,F1,F2,$7);
 }
 | VARFNCTID
+{
+  $$ = new FunctionExpressionVariable($1);
+}
+| VARFEMFNCTID
 {
   $$ = new FunctionExpressionVariable($1);
 }

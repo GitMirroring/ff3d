@@ -97,7 +97,7 @@ Vector3Variable::~Vector3Variable()
 
 
 
-const ReferenceCounting<FunctionExpression>
+ReferenceCounting<FunctionExpression>
 FunctionVariable::expression() const
 {
   return __expression;
