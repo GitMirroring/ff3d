@@ -59,7 +59,7 @@ void MeshOfTetrahedra::buildLocalizationTools()
   ffout(3) << "- Bounding box is " << __a << ',' << __b << '\n';
 
   ffout(3) << "- Building the octree\n";
-  __octree = new Octree<size_t>(__a,__b);
+  __octree = new Octree<size_t, 3>(__a,__b);
 
   for (size_t i = 0; i < this->numberOfCells(); ++i) {
     ConformTransformationP1Tetrahedron T(this->cell(i));
@@ -77,7 +77,7 @@ MeshOfTetrahedra::find(const double& x,
 		       const double& z) const
 {
   TinyVector<3,real_t> X(x,y,z);
-  Octree<size_t>::iterator i = (*__octree).fuzzySearch(X);
+  Octree<size_t, 3>::iterator i = (*__octree).fuzzySearch(X);
 
   size_t guessedCellNumber = (*i).value();
   const_iterator t0(*this, guessedCellNumber);

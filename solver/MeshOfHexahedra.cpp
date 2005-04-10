@@ -53,7 +53,7 @@ void MeshOfHexahedra::buildLocalizationTools()
   ffout(3) << "- Bounding box is " << __a << ',' << __b << '\n';
 
   ffout(3) << "- Building the octree\n";
-  __octree = new Octree<size_t>(__a,__b);
+  __octree = new Octree<size_t, 3>(__a,__b);
 
   const TinyVector<3,real_t> center(0.5,0.5,0.5);
 
@@ -74,7 +74,7 @@ MeshOfHexahedra::const_iterator MeshOfHexahedra::find(const double& x,
 						      const double& z) const
 {
   TinyVector<3,real_t> X(x,y,z);
-  Octree<size_t>::iterator i = (*__octree).fuzzySearch(X);
+  Octree<size_t, 3>::iterator i = (*__octree).fuzzySearch(X);
 
   size_t cellNumber = (*i).value();
   

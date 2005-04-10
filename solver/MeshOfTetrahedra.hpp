@@ -55,7 +55,7 @@ private:
 
   ReferenceCounting<Vector<Tetrahedron> > __cells; /**< Cells list */
 
-  ReferenceCounting<Octree<size_t> > __octree; /**< Octree refering to the cells */
+  ReferenceCounting<Octree<size_t, 3> > __octree; /**< Octree refering to the cells */
 
   TinyVector<3,real_t> __a;	/**< bounding box lower  corner */
   TinyVector<3,real_t> __b;	/**< bounding box higher corner */

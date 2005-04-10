@@ -21,16 +21,22 @@
 #define OCTREE_HPP
 
 #include <TinyVector.hpp>
+#include <StaticPow.hpp>
 
 #include <ErrorHandler.hpp>
 
 #include <stack>
 
-template <typename Content>
+template <typename Content,
+	  size_t GivenDimension>
 class Octree
 {
 public:
   class iterator;
+
+  enum {
+    Dimension = GivenDimension
+  };
 
 private:
   class __SubTree;
@@ -65,7 +71,7 @@ private:
     : public __Node
   {
   private:
-    const TinyVector<3,real_t> __position;
+    const TinyVector<Dimension, real_t> __position;
     Content __value;
   public:
     const typename __Node::Type type() const
@@ -78,7 +84,7 @@ private:
       __value = value;
     }
 
-    const TinyVector<3,real_t>& position() const
+    const TinyVector<Dimension, real_t>& position() const
     {
       return __position;
     }
@@ -93,7 +99,7 @@ private:
       return __value;
     }
 
-    __Leaf(const TinyVector<3,real_t> position)
+    __Leaf(const TinyVector<Dimension, real_t> position)
       :__position(position)
     {
       ;
@@ -118,7 +124,8 @@ private:
     : public __Node
   {
   private:
-    TinyVector<8,__Node*> __nodes;
+    TinyVector<StaticPow<2,Dimension>::value,
+	       __Node*> __nodes;
 
   public:
     __Node* node(const size_t i)
@@ -131,16 +138,16 @@ private:
       return __Node::subtree;
     }
 
-    typename Octree<Content>::iterator&
-    fuzzySearch(const TinyVector<3,real_t>& X,
-		const TinyVector<3,real_t>& center,
+    typename Octree<Content, Dimension>::iterator&
+    fuzzySearch(const TinyVector<Dimension, real_t>& X,
+		const TinyVector<Dimension, real_t>& center,
 		const real_t size,
-		Octree<Content>::iterator& cell)
+		typename Octree<Content, Dimension>::iterator& cell)
     {
       int num=0;
-      TinyVector<3,int> I;
+      TinyVector<Dimension,int> I;
 
-      for (size_t i=0; i<3; ++i) {
+      for (size_t i=0; i<Dimension; ++i) {
 	I[i] = (X[i]>center[i]);
 	num += (I[i] << (2-i));
       }
@@ -161,8 +168,8 @@ private:
       } else {
 	double newS = 0.5*size;
 
-	TinyVector<3> newCenter = center;
-	for (size_t i=0; i<3; ++i) {
+	TinyVector<Dimension> newCenter = center;
+	for (size_t i=0; i<Dimension; ++i) {
 	  newCenter[i] += (I[i]*2-1)*newS;
 	}
 
@@ -176,14 +183,14 @@ private:
       return cell;
     }
 
-    void addLeaf(const TinyVector<3,real_t>& center,
+    void addLeaf(const TinyVector<Dimension, real_t>& center,
 		 const real_t s,
 		 __Leaf* l)
     {
       int num=0;
-      TinyVector<3,int> I;
+      TinyVector<Dimension,int> I;
 
-      for (size_t i=0; i<3; ++i) {
+      for (size_t i=0; i<Dimension; ++i) {
 	I[i] = ((*l).position()[i]>center[i]);
 
 	num += (I[i] << (2-i));
@@ -194,8 +201,8 @@ private:
       } else {
 	double newS = 0.5*s;
 
-	TinyVector<3> newCenter = center;
-	for (size_t i=0; i<3; ++i) {
+	TinyVector<Dimension> newCenter = center;
+	for (size_t i=0; i<Dimension; ++i) {
 	  newCenter[i] += (I[i]*2-1)*newS;
 	}
 
@@ -241,7 +248,7 @@ private:
 private:
   __Node* __node;		/**< Initial node */
 
-  TinyVector<3> __center;	/**< center of the box */
+  TinyVector<Dimension> __center;	/**< center of the box */
   real_t __size;		/**< half size of the box */
 
 public:
@@ -250,7 +257,7 @@ public:
   public:
     typedef std::pair <__SubTree*, int> LocalAddress;
 
-    friend class Octree<Content>;
+    friend class Octree<Content, Dimension>;
     friend class __SubTree;
 
   private:
@@ -363,7 +370,7 @@ public:
   }
 
 
-  iterator search(const TinyVector<3,real_t>& X)
+  iterator search(const TinyVector<Dimension, real_t>& X)
   {
     throw ErrorHandler(__FILE__,__LINE__,
 		       "not implemented",
@@ -378,7 +385,7 @@ public:
    * 
    * @return an iterator on the required cell
    */
-  iterator fuzzySearch(const TinyVector<3,real_t>& X) const
+  iterator fuzzySearch(const TinyVector<Dimension, real_t>& X) const
   {
     iterator i;
     if(__node == 0) {
@@ -393,7 +400,7 @@ public:
     return i;
   }
 
-  void  setSize(const TinyVector<3>& a, const TinyVector<3>& b)
+  void  setSize(const TinyVector<Dimension>& a, const TinyVector<Dimension>& b)
   {
     __center = a+b;
     __center *= 0.5;
@@ -404,7 +411,7 @@ public:
 
   }
 
-  void add(const Content& c, const TinyVector<3,real_t>& position)
+  void add(const Content& c, const TinyVector<Dimension, real_t>& position)
   {
     if (__node == 0) {
       __node = new __Leaf(position);
@@ -439,7 +446,7 @@ public:
     ;
   }
 
-  Octree(TinyVector<3,real_t>& a, TinyVector<3,real_t>& b)
+  Octree(TinyVector<Dimension, real_t>& a, TinyVector<Dimension, real_t>& b)
     : __node(0)
   {
     this->setSize(a,b);
