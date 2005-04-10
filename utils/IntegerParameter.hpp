@@ -18,10 +18,13 @@
 //  $Id$
 
 
-#ifndef _INTEGER_PARAMETER_HPP_
-#define _INTEGER_PARAMETER_HPP_
+#ifndef INTEGER_PARAMETER_HPP
+#define INTEGER_PARAMETER_HPP
 
 #include <Parameter.hpp>
+
+#include <Stringify.hpp>
+#include <ErrorHandler.hpp>
 
 /*!
   class IntegerParameter
@@ -61,8 +64,10 @@ public:
 
   void set(const char* c)
   {
-    fferr(2) << "cannot assignate the string \'" << c << "\' to an int parameter\n";
-    std::exit(1);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "cannot assignate the string '"+stringify(c)
+		       +"' to an integer parameter",
+		       ErrorHandler::normal);
   }
 
   void reset()
@@ -107,6 +112,4 @@ public:
   }
 };
 
-
-#endif // _INTEGER_PARAMETER_HPP_
-
+#endif // INTEGER_PARAMETER_HPP

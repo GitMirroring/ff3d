@@ -17,13 +17,16 @@
 
 //  $Id$
 
-#ifndef _VARIABLELIST_HPP_
-#define _VARIABLELIST_HPP_
+#ifndef VARIABLE_LIST_HPP
+#define VARIABLE_LIST_HPP
 
 #include <map>
 
 #include <ReferenceCounting.hpp>
 #include <Variable.hpp>
+
+#include <Stringify.hpp>
+#include <ErrorHandler.hpp>
 
 class VariableList
 {
@@ -49,9 +52,13 @@ public:
       = __variableList.find((*V).name().c_str());
 
     if (i == __variableList.end()) {
-      fferr(2) << "Cannot modify variable " << (*V).name()
-	       << ", since it is not declared\n";
-      std::exit(1);
+      const std::string errorMsg
+	= "cannot modify variable "+stringify((*V).name())
+	+", since it is not declared";
+
+      throw ErrorHandler(__FILE__,__LINE__,
+			 errorMsg,
+			 ErrorHandler::normal);
     } else {
       i->second = V;
     } 
@@ -83,5 +90,5 @@ public:
   }
 };
 
-#endif // _VARIABLELIST_HPP_
+#endif // VARIABLE_LIST_HPP
 

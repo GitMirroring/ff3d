@@ -29,6 +29,9 @@
 #include <BaseMatrix.hpp>
 #include <DoubleHashedMatrix.hpp>
 
+#include <Stringify.hpp>
+#include <ErrorHandler.hpp>
+
 /*!
   \class SparseElem
   This class defines SparseLine<T> elements.
@@ -256,13 +259,12 @@ public:
 	}
     }
     if (icol == __line[i].size()) {		// means the element was not found
-      fferr(2) << "Cannot access element (" << i << ',' << j << ")\n";
-      fferr(2) << "The line " << i << " contains the following values:("
-	       << __size <<")\n";
-      for(size_t m=0; m<__line[i].size(); ++m)
-	fferr(2) << SL[m].column() << ':' << SL[m].value() << ' ';
-      fferr(2) << '\n';
-      std::exit(1);
+      std::string errorMsg
+	= "cannot access element ("+stringify(i)+","+stringify(j)+")\n";
+
+      throw ErrorHandler(__FILE__,__LINE__,
+			 errorMsg,
+			 ErrorHandler::unexpected);
     }
     return (SL[icol].value());
   }
@@ -350,4 +352,3 @@ public:
 };
 
 #endif // SPARSE_MATRIX_HPP
-

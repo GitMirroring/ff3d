@@ -62,7 +62,7 @@ private:
 
   Connectivity<MeshOfHexahedra> __connectivity; /**< Connectivity */
 
-  ReferenceCounting<Octree<size_t> > __octree; /**< Octree refering to the cells */
+  ReferenceCounting<Octree<size_t, 3> > __octree; /**< Octree refering to the cells */
 
   TinyVector<3,real_t> __a;	/**< bounding box lower  corner */
   TinyVector<3,real_t> __b;	/**< bounding box higher corner */
@@ -127,14 +127,6 @@ public:
   MeshOfHexahedra::const_iterator find(const TinyVector<3>& X) const
   {
     return find(X[0], X[1], X[2]);
-  }
-
-  //! Writes the mesh to the OpenDX Mesh format
-  void plotOpenDX(std::ostream& fmesh,
-		  const std::string& CR) const
-  {
-    fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-    std::exit(1);
   }
 
   /** 
@@ -206,18 +198,21 @@ public:
    * Hexahedra mesh constructor
    * 
    * @param vertices a set of vertices
+   * @param correspondances "real" vertices numbers
    * @param hexahedra the hexahedra
    * @param surfmesh the surface mesh
    * @param edges a set of edges
    * 
    */
   MeshOfHexahedra(ReferenceCounting<VerticesSet> vertices,
+		  ReferenceCounting<VerticesCorrespondance> correspondances,
 		  ReferenceCounting<Vector<Hexahedron> > hexahedra,
 		  ReferenceCounting<BorderMeshType> surfmesh,
 		  ReferenceCounting<EdgesSet> edges = new EdgesSet(0))
     : Mesh(Mesh::hexahedraMesh,
 	   Mesh::volume,
 	   vertices,
+	   correspondances,
 	   edges),
       __cells(hexahedra),
       __surfaceMesh(surfmesh),
@@ -230,16 +225,19 @@ public:
    * With this constructor, border has to be built
    * 
    * @param vertices a set of vertices
+   * @param correspondances "real" vertices numbers
    * @param hexahedra the hexahedra
    * @param edges a set of edges
    * 
    */
   MeshOfHexahedra(ReferenceCounting<VerticesSet> vertices,
+		  ReferenceCounting<VerticesCorrespondance> correspondances,
 		  ReferenceCounting<Vector<Hexahedron> > hexahedra,
 		  ReferenceCounting<EdgesSet> edges = new EdgesSet(0))
     : Mesh(Mesh::hexahedraMesh,
 	   Mesh::volume,
 	   vertices,
+	   correspondances,
 	   edges),
       __cells(hexahedra),
       __connectivity(*this)

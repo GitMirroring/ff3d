@@ -17,8 +17,17 @@
 
 //  $Id$
 
-#ifndef INSIDELISTEXPRESSION_HPP
-#define INSIDELISTEXPRESSION_HPP
+#ifndef INSIDE_LIST_EXPRESSION_HPP
+#define INSIDE_LIST_EXPRESSION_HPP
+
+#include <Expression.hpp>
+#include <InsideExpression.hpp>
+
+#include <Stringify.hpp>
+#include <ErrorHandler.hpp>
+
+class Object;
+class Scene;
 
 /**
  * @file   InsideListExpression.hpp
@@ -27,14 +36,7 @@
  * 
  * @brief  nodes and leaves of the domain tree
  * 
- * 
  */
-
-#include <Expression.hpp>
-#include <InsideExpression.hpp>
-
-class Object;
-class Scene;
 
 class InsideListExpression
   : public Expression
@@ -83,10 +85,13 @@ public:
     for (ReferenceList::const_iterator i = references.begin();
 	 i != references.end(); ++i) {
       if ((*i).second > 1) {
-	fferr(0) << "POV-Ray reference " << (*i).first << " is used "
-		 << (*i).second << " times in the domain definition\n";
-	fferr(0) << "only 1 is allowed\n";
-	std::exit(1);
+	std::string errorMsg
+	  = "POV-Ray reference "+stringify((*i).first)+" is used "
+		 +stringify((*i).second)+" times in the domain definition\n"
+	    "only once is allowed";
+	throw ErrorHandler(__FILE__,__LINE__,
+			   errorMsg,
+			   ErrorHandler::normal);
       }
     }
   }
@@ -483,5 +488,4 @@ public:
   }
 };
 
-
-#endif // INSIDELISTEXPRESSION_HPP
+#endif // INSIDE_LIST_EXPRESSION_HPP

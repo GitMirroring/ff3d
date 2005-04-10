@@ -22,6 +22,9 @@
 #define CELL_HPP
 
 #include <Vertex.hpp>
+
+#include <Stringify.hpp>
+#include <ErrorHandler.hpp>
  
 /**
  * @file   Cell.hpp
@@ -82,9 +85,13 @@ public:
 	return;
       }
     }
-    fferr(0) << v0 << " -> " << v1 << '\n';
-    fferr(0) << __FILE__ << ':' << __LINE__ << ':' << v0 << " was not found!\n";
-    std::exit(1);
+
+    const std::string errorMsg
+      = "vertex "+stringify(v0)+" was not found while replacing "+stringify(v1);
+
+    throw ErrorHandler(__FILE__,__LINE__,
+		       errorMsg,
+		       ErrorHandler::unexpected);
   }
 
   /** 

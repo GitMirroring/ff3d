@@ -29,24 +29,20 @@
 #include <Structured3DMesh.hpp>
 #include <Scene.hpp>
 
-//! Writes the mesh to the OpenDX Mesh format
-void Structured3DMesh::plotOpenDX(std::ostream& fmsh, const std::string& CR) const
-{
-  fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-  std::exit(1);
-}
-
 /*!
   Constructs a Structured3DMesh using \a n0 along the X-axis, \a n1 along
   the Y-axis and \a n2 along the Z-axis. The vertices \a v0 and \a v1 are two
   opposed corners of the mesh, and the edges of the mesh are parallel to the
   axis.
 */
-Structured3DMesh::Structured3DMesh(const Structured3DMeshShape& SMShape)
+Structured3DMesh::
+Structured3DMesh(const Structured3DMeshShape& SMShape,
+		 ReferenceCounting<VerticesCorrespondance> correspondances)
   : Mesh(Mesh::cartesianHexahedraMesh,
 	 Mesh::volume,
-	 SMShape.numberOfVertices(),
-	 SMShape.numberOfEdges()),
+	 new VerticesSet(SMShape.numberOfVertices()),
+	 correspondances,
+	 new EdgesSet(SMShape.numberOfEdges())),
     __verticesShape(SMShape),
     __cellShape(__verticesShape.shape()-1),
     __cells(SMShape.numberOfCells()),
@@ -235,7 +231,9 @@ Structured3DMesh::Structured3DMesh(const Structured3DMeshShape& SMShape)
       currentCell++;
     }
   }
-  __surfaceMesh = new SurfaceMeshOfQuadrangles(__verticesSet, pQuadrangles);
+  __surfaceMesh = new SurfaceMeshOfQuadrangles(__verticesSet,
+					       __verticesCorrespondance,
+					       pQuadrangles);
   (*__surfaceMesh).setBackgroundMesh(this);
 
   ConnectivityBuilder<Structured3DMesh> builder(*this);

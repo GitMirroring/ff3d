@@ -27,6 +27,8 @@
 
 #include <UnAssembledMatrix.hpp>
 
+#include <ErrorHandler.hpp>
+
 /**
  * @file   BoundaryConditionDiscretizationFEM.hpp
  * @author Stephane Del Pino
@@ -77,8 +79,9 @@ public:
     }
 
     default: {
-      fferr(0) << __FILE__ << ':' << __LINE__ << ":Not Implemented\n";
-      std::exit(1);
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "unexected matrix type",
+			 ErrorHandler::unexpected);
     }
     }
   }

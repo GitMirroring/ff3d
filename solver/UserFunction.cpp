@@ -59,8 +59,9 @@ void UserFunctionLanguage::gradient(TinyVector<3>& gradient,
     break;
   }
   default: {
-    fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-    std::exit(1);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "unexpected function type",
+		       ErrorHandler::unexpected);
   }
   }
 }
@@ -185,8 +186,9 @@ FEMUserFunction::FEMUserFunction(ReferenceCounting<Mesh> pmesh, const real_t d)
 //! Evaluates the FEMUserFunction at point \a X.
 real_t FEMUserFunction::operator()(const TinyVector<3>& V) const
 {
-  fferr(0) << __FILE__ << ':' << __LINE__ << ": Not Implemented\n";
-  std::exit(0);
+  throw ErrorHandler(__FILE__,__LINE__,
+		     "not implemented",
+		     ErrorHandler::unexpected);
 
   return 0;
 }
@@ -224,8 +226,9 @@ FEM0UserFunction::FEM0UserFunction(ReferenceCounting<Mesh> pmesh, const UserFunc
   : __mesh(pmesh),
     __values((*__mesh).numberOfVertices())
 {
-  std::cerr << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-  std::exit(1);
+  throw ErrorHandler(__FILE__,__LINE__,
+		     "not implemented",
+		     ErrorHandler::unexpected);
 }
 
 //! Constructs a FEM0UserFunction using a pointer on a Structured3DMesh and a real_t
@@ -252,8 +255,9 @@ real_t FEM0UserFunction::operator()(const TinyVector<3>& V) const
     break;
   }
   default: {
-    std::cerr << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-    std::exit(1);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "unexpected mesh type",
+		       ErrorHandler::unexpected);
   }
   }
   return 0;

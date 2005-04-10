@@ -96,8 +96,8 @@
 #include <OstreamExpression.hpp>
 #include <OstreamExpressionList.hpp>
 
-  //! The variable list.
-  extern VariableList variableList;
+#include <ErrorHandler.hpp>
+#include <Stringify.hpp>
 
   //! The set of instructions.
   extern std::vector<ReferenceCounting<Instruction> > iSet;
@@ -120,6 +120,7 @@
   MeshExpression* mesh;
   MeshExpressionSurface* surfacemesh;
   MeshExpressionStructured* structured3dmesh;
+  MeshExpressionPeriodic::MappedReferencesList* mapreference;
   SceneExpression* scene;
   DomainExpression* domain;
 
@@ -245,6 +246,7 @@
 
 %type <function> functionexp boolfunctionexp "function"
 %type <reference> refexp "reference expression"
+%type <mapreference> refmapexp "reference map expression"
 
 %type <function> fdexp "function or real"
 
@@ -288,7 +290,7 @@
 
 %token HJ
 
-%token TRANSFORM SIMPLIFY EXTRACT
+%token TRANSFORM SIMPLIFY EXTRACT PERIODIC
 
 %token XX "x"
 %token YY "y"
@@ -308,7 +310,9 @@
 /* This is use to specify global use
    (e.g.: if one has 2 scenes and wants one to be used has default).
  */
-%token USING
+%token USING "using"
+%token FINEMESH "finemesh"
+%token COARSEMESH "coarsemesh"
 // statements
 %token IF ELSE DO WHILE FOR EXIT
 
@@ -376,7 +380,7 @@
 %token PRECOND DIAG ICHOL
 %token PDEQ /* PDE is the name of the class */
 %token TESTS
-%token IN ON BY INSIDE OUTSIDE POV SYSTEM
+%token IN ON BY INSIDE OUTSIDE POV
 %token COUT CERR
 %token ABS SIN COS TAN ASIN ACOS ATAN SQRT EXP LOG
 
@@ -710,6 +714,14 @@ HJ ';'
 {
   $$ = new InstructionUsingScene($2);
 }
+| COARSEMESH ';'
+{
+  $$ = new InstructionCoarseMesh(true);
+}
+| FINEMESH ';'
+{
+  $$ = new InstructionCoarseMesh(false);
+}
 | EXIT ';'
 {
   $$ = new InstructionExit();
@@ -793,7 +805,25 @@ meshexp:
 {
   $$ = new MeshExpressionSimplify($3);
 }
+| PERIODIC '(' meshexp ',' refmapexp ')'
+{
+  $$ = new MeshExpressionPeriodic($3,$5);
+}
 ;
+
+refmapexp:
+  realexp ':' realexp
+{
+  $$ = new MeshExpressionPeriodic::MappedReferencesList();
+  (*$$).push_back(std::make_pair($1,$3));
+}
+| refmapexp ',' realexp ':' realexp
+{
+  $$ = $1;
+  (*$$).push_back(std::make_pair($3,$5));
+}
+;
+
 
 structured3dmeshexp:
   STRUCTMESH '(' vector3exp ',' vector3exp ',' vector3exp ')'
@@ -2189,15 +2219,16 @@ boolfunctionexp:
 %%
 
 int yyerror (const char * s)  /* Called by yyparse on error */ {
-  std::cerr << "\nline " << fflexer->lineno() << ':' << s
-	    << ": \"" <<  fflexer->YYText() << "\" unexpected\n";
-  std::exit(1);
+  throw ErrorHandler("PARSED FILE",fflexer->lineno(),
+		     stringify(s)+"'"+fflexer->YYText()+"' unexpected",
+		     ErrorHandler::compilation);
   return 0;
 }
 
 int yyerror2 (const char * s)  /* Called by yyparse on error */ {
-  std::cerr << "\nline " << fflexer->lineno() << ':' << s << '\n';
-  std::exit(1);
+  throw ErrorHandler("PARSED FILE",fflexer->lineno(),
+		     stringify(s),
+		     ErrorHandler::compilation);
   return 0;
 }
 

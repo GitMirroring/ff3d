@@ -42,8 +42,9 @@ P1FiniteElement::W(const size_t& i, const TinyVector<3>& X) const
     return z;
   }
   default: {
-    fferr(2) << __FILE__ << ':' << __LINE__ << " Not implemented\n";
-    std::exit(1);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "unexpected basis function number",
+		       ErrorHandler::unexpected);
     return 0.;
   }
   }
@@ -66,8 +67,9 @@ P1FiniteElement::dxW(const size_t& i, const TinyVector<3>& X) const
     return 0;
   }
   default: {
-    fferr(2) << __FILE__ << ':' << __LINE__ << " Not implemented\n";
-    std::exit(1);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "unexpected basis function number",
+		       ErrorHandler::unexpected);
     return 0.;
   }
   }
@@ -90,8 +92,9 @@ P1FiniteElement::dyW(const size_t& i, const TinyVector<3>& X) const
     return 0;
   }
   default: {
-    fferr(2) << __FILE__ << ':' << __LINE__ << " Not implemented\n";
-    std::exit(1);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "unexpected basis function number",
+		       ErrorHandler::unexpected);
     return 0.;
   }
   }
@@ -114,8 +117,9 @@ P1FiniteElement::dzW(const size_t& i, const TinyVector<3>& X) const
     return 1;
   }
   default: {
-    fferr(2) << __FILE__ << ':' << __LINE__ << " Not implemented\n";
-    std::exit(1);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "unexpected basis function number",
+		       ErrorHandler::unexpected);
     return 0.;
   }
   }

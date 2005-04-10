@@ -237,29 +237,38 @@ building for MS-Windows.
 
 \subsubsection{Optional packages}
 
-Up to now, only two packages are optional: \texttt{Autogen} and \texttt{VTK}.
+Up to now, three packages are optional: a POSIX thread library,
+\texttt{Qt} and \texttt{VTK}.
 
 
-\paragraph{\texttt{Autogen}} is a tool designed for generating
-programs. It is used in {\ff} to generate a fancy line parser as well
-as Unix \texttt{man} and \texttt{info} pages. If you do not use it for
-compilation, {\ff} will not accept any options, the only argument will
-be the {\ff} command file. \texttt{Autogen} is part of the GNU project
-and can be downloaded from its web site.
+\paragraph{POSIX thread library} Use of \texttt{pthread} permits the a
+better usage of SMP\footnote{Symmetric Multi-Processor} machines, and
+allows to run simultaneous tasks on multi-task systems. Up to now,
+only few procedures really take advantage of multi-thread programming.
+Priorities are first given to linear algebra which is the bottle neck
+in numerical computing.
 
-\paragraph{\texttt{VTK}} stands for ``the Visualization Toolkit'', it
+
+
+\paragraph{Qt} This package is a {\cpp} class library optimized for
+graphical user interface development. It is developped by
+\texttt{Trolltech}. This is used to built the \textbf{experimental}
+GUI of ff3d. To get more information about it, check
+\URL{http://www.trolltech.com}.
+
+\paragraph{VTK} \texttt{VTK} stands for ``the Visualization Toolkit'', it
 is an opensource C++ library developed by \texttt{KitWare} that
 provides high level facilities to perform scientific graphics in 2D or
-3D. Its presence in {\ff} is still experimental and undocumented. To
-get this library, connect to \URL{http://www.vtk.org}.
-
+3D. Its presence in {\ff} is still \textbf{experimental} and
+\textbf{undocumented}. To get this library, connect to
+\URL{http://www.vtk.org}.
 
 \subsubsection{Required packages}
 
 Only few packages are required to compile {\ff}. They are essentially
 compilers or building tools.
 
-\paragraph{\texttt{Bison}} is the GNU implementation of \texttt{yacc}
+\paragraph{Bison} This is the GNU implementation of \texttt{yacc}
 which stands for \emph{yet another compiler compiler}. This software
 is dedicated to the construction of languages parsers. Since {\ff}
 uses two languages (one for the problem description, the other for the
@@ -268,19 +277,21 @@ part of the GNU project, \texttt{bison} can be downloaded from
 \URL{http://www.gnu.org}.
 
 
-\paragraph{\texttt{Automake}/\texttt{Autoconf}} are used to
-generate the \texttt{Makefile}s. They are in charge of the package
-configuration and build dependencies. Each of the packages of this
-family have to be installed and particularly \texttt{libtool}.
+\paragraph{Automake/Autoconf} These packages are used to generate the
+\texttt{Makefile}s. They are in charge of the package configuration
+and build dependencies. Each of the packages of this family have to be
+installed and particularly \texttt{libtool}.
 
-\paragraph{An ANSI C++ compiler} is also required. {\ff} use some
-bleeding edge C++ constructions that need good compiler. Recent GNU
-GCC compilers offer very good ANSI C++ implementation. {\ff} has been
-developed using those tools. We recommend the use of \texttt{g++}
-version 3.2 to build the sources.
+\paragraph{C++} An ANSI {\cpp} compiler is also required. {\ff} use
+some bleeding edge C++ constructions that need good compiler. Recent
+GNU GCC compilers offer very good ANSI C++ implementation. {\ff} has
+been developed using those tools. We recommend the use of the most
+recent \texttt{g++} version to build the binary. \emph{Any feedback
+  concerning the use of any other compiler is appreciated.}
 
-\paragraph{\texttt{make}} is obviously needed to build {\ff}. The GNU version,
-sometimes called \texttt{gmake} is recommended as well.
+\paragraph{Make} A version of \texttt{make} is obviously needed to
+build {\ff}. The GNU version, sometimes called \texttt{gmake} is
+recommended as well.
 
 
 \subsubsection{Building instructions}
@@ -299,8 +310,9 @@ This can produce warnings saying that some files are replaced, this is
 not an error. You can now call the \texttt{configure} script.
 
 
-\paragraph{The \texttt{configure}} script uses the standard
-\texttt{configure} options. To get the complete list of them, type
+\paragraph{Configuring} Being built with \texttt{automake} and
+\texttt{autoconf}, the \texttt{configure} script uses all standard
+options. To get the complete list of them, type
 \begin{verbatim}
 ./configure --help
 \end{verbatim}
@@ -308,31 +320,29 @@ at the shell prompt. We will now discuss the {\ff} special options.
 Note that most of ``\texttt{--enable-}'' option have an opposite
 ``\texttt{--disable-}'' option.
 \begin{description}
+\item[\texttt{--enable-real\_t}] is used to change the type of
+  variable to store reals. Default value is \texttt{double}, this can
+  be changed to \texttt{float} using
+  \texttt{--enable-real\_t=float}. Others types should be added in the
+  future.
+\item[\texttt{--enable-exec}] permits the use of the \texttt{exec}
+  instruction in {\ff} files. It is enabled by default. Since it
+  allows execution of external programs within {\ff}, it is a
+  potentially dangerous for security. This is why it can be
+  deactivated.
 \item[\texttt{--enable-debug}] is used to build a debugging version.
   An optimized (\texttt{-O2}) version is generated if this option is
   omitted.
 \item[\texttt{--enable-optimize}] generates an \emph{even more}
   optimized version (using none standard g++ options). This option
   conflicts with the \texttt{--enable-debug} option.
-\item[\texttt{--enable-vtk}] allows the generation of the code with
-  \texttt{VTK} support. This option is automatically enabled if
-  \texttt{VTK} is detected --- but can still be deactivated using the
-  \texttt{--disable-vtk} option
-\item[\texttt{--enable-libopts}] compiles {\ff} using \texttt{autogen}
-  as a command line option parser. It is automatically activated if
-  the \texttt{libopts} library is found. Using
-  \texttt{--disable-libopts} will force {\ff} to be compiled without
-  command line parsing.
-\item[\texttt{--enable-exec}] permits the use of the \texttt{exec}
-  instruction in {\ff} files. It is enabled by default. Since it
-  allows execution of external programs within {\ff}, it is a
-  potentially dangerous for security. This is why it can be
-  deactivated.
-\item[\texttt{--enable-real\_t}] is used to change the type of
-  variable to store reals. Default value is \texttt{double}, this can
-  be changed to \texttt{float} using
-  \texttt{--enable-real\_t=float}. Others types should be added in the
-  future.
+\item[\texttt{--enable-gui}] allows the generation of the code with
+  \texttt{GUI} support. This option is automatically enabled if
+  \texttt{VTK} and \texttt{Qt} are detected --- but can still be
+  deactivated using the \texttt{--disable-gui} option
+\item[\texttt{--enable-pthread}] compiles {\ff} using POSIX Thread
+  this allows to proceed some tasks in parallel. It is enabled by
+  default if the pthread library is found.
 \end{description}
 
 The execution of the \texttt{configure} script, creates the

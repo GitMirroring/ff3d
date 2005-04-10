@@ -25,6 +25,10 @@
 
 #include <BoundaryExpression.hpp>
 
+#include <Stringify.hpp>
+#include <ErrorHandler.hpp>
+
+
 class MultiLinearFormExpression
   : public Expression
 {
@@ -56,8 +60,9 @@ private:
       break;
     }
     default: {
-      fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-      std::exit(1);
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "not implemented",
+			 ErrorHandler::unexpected);
     }
     }
 

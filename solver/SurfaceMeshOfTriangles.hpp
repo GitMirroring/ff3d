@@ -27,6 +27,8 @@
 
 #include <Connectivity.hpp>
 
+#include <ErrorHandler.hpp>
+
 #include <sstream>
 #include <fstream>
 
@@ -81,51 +83,25 @@ public:
   //! Returns \p true if the point \a p is inside the mesh.
   inline bool inside(const real_t& x, const real_t& y, const real_t& z) const
   {
-    fferr(0) << "Trying to find 3d point on a surface mesh\n";
-    std::exit(1);
-    return true;
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "Trying to find 3d point on a surface mesh",
+		       ErrorHandler::normal);
+    return false;
   }
 
   //! Returns \p true if the point \a p is inside the mesh.
   inline bool inside(const TinyVector<3>& p) const
   {
     return this->inside(p[0], p[1], p[2]);
-  }  
-
-  void computesFictitiousCells() const
-  {
-    this->__computesFictitiousCells<Triangle>(*__cells);
   }
 
   /** 
-   * Plots the mesh in the OpenDX format
+   * Computes fictitious cells of the mesh
    * 
-   * @param os where to write
-   * @param cr the "next line" string
    */
-  void plotOpenDX(std::ostream& os, const std::string& cr) const
+  void computesFictitiousCells() const
   {
-    os << "object 1 class array type float rank 1 shape 3 items "
-       << numberOfVertices() << " data follows\n";
-    for (size_t i=0; i<numberOfVertices(); ++i) {
-      const Vertex& V = vertex(i);
-      os << V[0] << ' ' << V[1] << ' ' << V[2] << '\n';
-    }
-    os << "object 2 class array type int rank 1 shape 3 items "
-       << (*__cells).size() << " data follows\n";
-    for (size_t i=0; i<(*__cells).size(); ++i) {
-      const Triangle& ST = dynamic_cast<const Triangle&>((*__cells)[i]);
-      os << vertexNumber(ST(0)) << ' '
-	 << vertexNumber(ST(1)) << ' '
-	 << vertexNumber(ST(2)) << '\n';
-    }
-    os << "attribute \"element type\" string \"triangles\"\n";
-    os << "attribute \"ref\" string \"positions\"\n";
-    os << "attribute \"dep\" string \"connections\"\n";
-    os << "object \"Mesh\" class field\n";
-    os << "component \"positions\" value 1\n";
-    os << "component \"connections\" value 2\n";
-    os << "end\n";
+    this->__computesFictitiousCells<Triangle>(*__cells);
   }
 
   /** 
@@ -187,9 +163,11 @@ public:
   }
 
   SurfaceMeshOfTriangles(ReferenceCounting<VerticesSet> vertices,
+			 ReferenceCounting<VerticesCorrespondance> correspondances,
 			 ReferenceCounting<Vector<Triangle> > triangles)
     : SurfaceMesh(Mesh::surfaceMeshTriangles,
-		  vertices),
+		  vertices,
+		  correspondances),
       __cells(triangles),
       __connectivity(*this)
   {

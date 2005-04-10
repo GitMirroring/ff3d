@@ -38,6 +38,9 @@
 #include <BoundaryMeshAssociation.hpp>
 #include <BoundaryConditionSurfaceMeshAssociation.hpp>
 
+#include <Stringify.hpp>
+#include <ErrorHandler.hpp>
+
 /**
  * @file   BoundaryConditionCommonFEMDiscretization.hpp
  * @author Stephane Del Pino
@@ -81,17 +84,19 @@ protected:
     for (BoundaryMeshAssociation::const_iterator i = bma.begin();
 	 i != bma.end(); ++i) {
       if (i->second == 0) {
-	fferr(0) << __FILE__ << ':' << __LINE__
-		 << ": Oops!\nThe mesh of boundary "
-		 << *(i->first) << " was not generated\n";
-	std::exit(1);
+	throw ErrorHandler(__FILE__,__LINE__,
+			   "The mesh of boundary "
+			   +stringify(*(i->first))+" was not generated",
+			   ErrorHandler::unexpected);
       } else {
 	const SurfaceMesh& s = *(i->second);
 	if (not(s.isAssociatedTo(__mesh))) {
-	  fferr(0) << __FILE__ << ':' << __LINE__
-		   << ": Oops!\nThe mesh of boundary "
-		   << *(i->first) << " is not related to the volume mesh\n";
-	  std::exit(1);
+	  throw ErrorHandler(__FILE__,__LINE__,
+			     "The mesh of boundary "
+			     +stringify(*(i->first))
+			     +" is not related to the volume mesh"
+			     +"(check your mesh and/or report the error)",
+			     ErrorHandler::normal);
 	}
       }
     }
@@ -685,8 +690,9 @@ protected:
       break;
     }
     default: {
-      fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-      std::exit(1);
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "unknown surface mesh type",
+			 ErrorHandler::unexpected);
     }
     }
   }
@@ -721,8 +727,9 @@ protected:
 	break;
       }
       default: {
-	fferr(0) << '\n' << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-	std::exit(1);
+	throw ErrorHandler(__FILE__,__LINE__,
+			   "not implemented",
+			   ErrorHandler::unexpected);
       }
       }
     }
@@ -770,8 +777,9 @@ protected:
 	break;
       }
       default: {
-	fferr(0) << '\n' << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-	std::exit(1);
+	throw ErrorHandler(__FILE__,__LINE__,
+			   "not implemented",
+			   ErrorHandler::unexpected);
       }
       }
     }
@@ -787,7 +795,7 @@ protected:
       if (__bc.__dirichletList[i]) {
 	for (DoubleHashedMatrix::iterator lineBrowser = A.beginOfLine(i);
 	     lineBrowser != A.endOfLine(i); ++lineBrowser) {
-#warning shoul use a syntax like "M.line(i) = 0;"
+#warning should use a syntax like "M.line(i) = 0;"
 	  lineBrowser.second() = 0;
 	}
 	// makes the column i to be zero. Here the elimination modifies the second member.
@@ -828,8 +836,9 @@ protected:
 	break;
       }
       default: {
-	fferr(0) << '\n' << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-	std::exit(1);
+	throw ErrorHandler(__FILE__,__LINE__,
+			   "not implemented",
+			   ErrorHandler::unexpected);
       }
       }
     }
@@ -907,8 +916,9 @@ protected:
 	break;
       }
       default: {
-	fferr(0) << '\n' << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-	std::exit(1);
+	throw ErrorHandler(__FILE__,__LINE__,
+			   "not implemented",
+			   ErrorHandler::unexpected);
       }
       }
     }

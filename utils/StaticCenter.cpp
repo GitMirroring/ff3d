@@ -21,15 +21,13 @@
 #include <iostream>
 
 #include <StreamCenter.hpp>
-#include <Information.hpp>
 #include <ReferenceCounting.hpp>
 
 #include <Q1FiniteElement.hpp>
 #include <P1FiniteElement.hpp>
 
 #include <QuadratureFormula.hpp>
-
-#include <ParameterCenter.hpp>
+#include <RunningOptions.hpp>
 
 bool StaticCenter::__instanciated(false);
 
@@ -43,10 +41,7 @@ StaticCenter::StaticCenter()
   /// utils
   StreamCenter::create();
   ReferenceCountingCenter::create();
-
-  /// Language utils
-  Information::create();
-  ParameterCenter::create();
+  RunningOptions::create();
 
   /// Quadrature formulae
   QuadratureFormulaQ1Hexahedron::create();
@@ -73,11 +68,8 @@ StaticCenter::~StaticCenter()
   QuadratureFormulaP1Triangle3D::destroy();
   QuadratureFormulaQ1Quadrangle3D::destroy();
 
-  /// Language utils
-  ParameterCenter::destroy();
-  Information::destroy();
-
   /// utils
+  RunningOptions::destroy();
   ReferenceCountingCenter::destroy();
   StreamCenter::destroy();
 }

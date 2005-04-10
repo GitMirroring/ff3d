@@ -31,7 +31,6 @@
 #include <Solution.hpp>
 
 #include <DegreeOfFreedomSet.hpp>
-#include <DegreeOfFreedomFDMSet.hpp>
 
 #include <Mesh.hpp>
 
@@ -51,14 +50,12 @@ class FictitiousDomainMethod
 protected:
   ReferenceCounting<BaseMatrix> __A; /**< The matrix */
   ReferenceCounting<BaseVector> __b; /**< The second member */
-  ReferenceCounting<Vector<real_t> > __u; /**< the unknown vector */
 
   ReferenceCounting<Mesh> __mesh; /**< The discretization mesh */
 
   ConstReferenceCounting<Problem> __problem; /**< The problem to discretze */
 
-  const DegreeOfFreedomSet& __givenDegreeOfFreedomSet; /**< The guessed degrees of freedom set */
-  ReferenceCounting<DegreeOfFreedomFDMSet> __degreeOfFreedomSet; /**< The "real" degrees of freedom set */
+  const DegreeOfFreedomSet& __degreeOfFreedomSet; /**< The degrees of freedom set */
 
 private:
   /** 
@@ -142,7 +139,7 @@ public:
   FictitiousDomainMethod(ReferenceCounting<Mesh> M,
 			 const DegreeOfFreedomSet& dof)
     : __mesh(M),
-      __givenDegreeOfFreedomSet(dof)
+      __degreeOfFreedomSet(dof)
   {
     ;
   }

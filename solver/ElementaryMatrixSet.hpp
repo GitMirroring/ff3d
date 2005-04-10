@@ -23,6 +23,9 @@
 #include <TinyMatrix.hpp>
 #include <TinyVector.hpp>
 #include <PDEOperator.hpp>
+
+#include <ErrorHandler.hpp>
+
 class Problem;
 template <typename ElementaryMatrixType>
 class ElementaryMatrixSet
@@ -55,8 +58,9 @@ public:
       return __divMuGradMatrix;
     }
     default: {
-      fferr(2) << __FILE__ << ':' << __LINE__ << ": Not Implemented\n";
-      std::exit(1);
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "unknown PDE operator",
+			 ErrorHandler::unexpected);
     }
     }
   }

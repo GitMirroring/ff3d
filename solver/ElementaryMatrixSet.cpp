@@ -85,9 +85,9 @@ ElementaryMatrixSet(const Problem& problem)				  \
 	    break;							  \
 	  }								  \
 	  default: {							  \
-	    fferr(2) << '\n' << __FILE__ << ':' << __LINE__		  \
-		     << ':' << "Not implemented\n";			  \
-	    std::exit(1);						  \
+            throw ErrorHandler(__FILE__,__LINE__,                         \
+			       "unexpected operator type",                \
+			       ErrorHandler::unexpected);                 \
 	  }								  \
 	  }								  \
 	}								  \
@@ -132,16 +132,18 @@ ElementaryMatrixSet(const Problem& problem)				  \
 	break;								  \
       }									  \
       default: {							  \
-	fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n"; \
-	std::exit(1);							  \
+        throw ErrorHandler(__FILE__,__LINE__,                             \
+			   "unexpected operator type",                    \
+			   ErrorHandler::unexpected);                     \
       }									  \
       }									  \
     }									  \
     break;								  \
   }									  \
   default: {								  \
-    fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";	  \
-    std::exit(1);							  \
+    throw ErrorHandler(__FILE__,__LINE__,                                 \
+		       "unexpected problem type",                         \
+		       ErrorHandler::unexpected);                         \
   }									  \
   }									  \
 }

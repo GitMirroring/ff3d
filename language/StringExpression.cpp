@@ -20,15 +20,12 @@
 #include <StringExpression.hpp>
 #include <RealExpression.hpp>
 
-#include <sstream>
+#include <Stringify.hpp>
 
 void StringExpressionReal::execute()
 {
   (*__realExpression).execute();
-  std::stringstream s;
-  s << (*__realExpression).realValue();
-  s << std::ends;
-  __stringExpressionValue = s.str();
+  __stringExpressionValue = stringify((*__realExpression).realValue());
 }
 
 StringExpressionReal::StringExpressionReal(ReferenceCounting<RealExpression> r)

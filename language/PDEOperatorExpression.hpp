@@ -17,8 +17,8 @@
 
 //  $Id$
 
-#ifndef _PDEOPERATOR_EXPRESSION_HPP_
-#define _PDEOPERATOR_EXPRESSION_HPP_
+#ifndef PDE_OPERATOR_EXPRESSION_HPP
+#define PDE_OPERATOR_EXPRESSION_HPP
 
 #include <TinyVector.hpp>
 
@@ -26,6 +26,8 @@
 
 #include <FunctionExpression.hpp>
 #include <EmbededFunctions.hpp>
+
+#include <ErrorHandler.hpp>
 
 class PDEOperator;
 
@@ -361,8 +363,9 @@ public:
 
   void execute()
   {
-    fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-    std::exit(1);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "not implemented",
+		       ErrorHandler::unexpected);
   }
 
   void preexec()
@@ -421,5 +424,5 @@ public:
   ~PDEVectorialOperatorExpressionOrderTwo();
 };
 
-#endif // _PDEOPERATOR_EXPRESSION_HPP_
+#endif // PDE_OPERATOR_EXPRESSION_HPP
 

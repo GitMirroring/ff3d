@@ -33,9 +33,9 @@ void UnAssembledMatrix::getDiagonal(BaseVector& X) const
 void UnAssembledMatrix::transposedTimesX(const BaseVector& X,
 					 BaseVector& Z) const
 {
-  fferr(2) << '\n' << __FILE__ << ':' << __LINE__
-	   << ':' << "Not implemented\n";
-  std::exit(1);
+  throw ErrorHandler(__FILE__,__LINE__,
+		     "not implemented",
+		     ErrorHandler::unexpected);
 }
 
 void UnAssembledMatrix::timesX(const BaseVector& X,

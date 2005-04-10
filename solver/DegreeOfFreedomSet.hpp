@@ -20,7 +20,13 @@
 #ifndef DEGREE_OF_FREEDOM_SET_HPP
 #define DEGREE_OF_FREEDOM_SET_HPP
 
-#include <system.h>
+#include <Vector.hpp>
+
+#include <ReferenceCounting.hpp>
+#include <ErrorHandler.hpp>
+
+#include <cassert>
+#include <cstddef>
 /*!
   \class DegreeOfFreedomSet
 
@@ -32,49 +38,58 @@
 
 class DegreeOfFreedomSet
 {
-protected:
-  const size_t __numberOfVariables;
+public:
+  typedef Vector<int> Correspondance;
 
-  const size_t __numberOfVertices;
+private:
+  ReferenceCounting<Correspondance> __correspondance;
+  const size_t __numberOfVariables;
+  const size_t __numberOfUsedVertices;
 
 public:
+  const size_t& numberOfUsedVertices() const
+  {
+    return __numberOfUsedVertices;
+  }
+
+  const size_t& numberOfVertices() const
+  {
+    return (*__correspondance).size();
+  }
+
   const size_t& numberOfVariables() const
   {
     return __numberOfVariables;
   }
 
-  const size_t& numberOfVertices() const
-  {
-    return __numberOfVertices;
-  }
-
   size_t size() const
   {
-    return __numberOfVertices * __numberOfVariables;
+    return __numberOfVariables * ((*__correspondance).size());
   }
 
-  virtual size_t operator()(const size_t& variableNumber,
-			    const size_t& vertexNumber) const
+  size_t operator()(const size_t& variableNumber,
+		    const size_t& vertexNumber) const
   {
-    return (vertexNumber*__numberOfVariables+variableNumber);
+    assert((*__correspondance)[vertexNumber] != -1);
+    return ((*__correspondance)[vertexNumber]*__numberOfVariables+variableNumber);
+  }
+
+  bool isDOFVertex(const size_t& vertexNumber) const
+  {
+    return ((*__correspondance)[vertexNumber] != -1);
   }
 
   DegreeOfFreedomSet(const size_t& numberOfVariables,
-		     const size_t& numberOfVertices)
-    : __numberOfVariables(numberOfVariables),
-      __numberOfVertices(numberOfVertices)
+		     const size_t& numberOfUsedVertices,
+		     ReferenceCounting<Correspondance> correspondance)
+    : __correspondance(correspondance),
+      __numberOfVariables(numberOfVariables),
+      __numberOfUsedVertices(numberOfUsedVertices)
   {
     ;
   }
 
-  DegreeOfFreedomSet(const DegreeOfFreedomSet& dofSet)
-    : __numberOfVariables(dofSet.__numberOfVariables),
-      __numberOfVertices(dofSet.__numberOfVertices)
-  {
-    ;
-  }
-
-  virtual ~DegreeOfFreedomSet()
+  ~DegreeOfFreedomSet()
   {
     ;
   }

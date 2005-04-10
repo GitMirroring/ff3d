@@ -17,8 +17,8 @@
 
 //  $Id$
 
-#ifndef _PARAMETER_CENTER_HPP_
-#define _PARAMETER_CENTER_HPP_
+#ifndef PARAMETER_CENTER_HPP
+#define PARAMETER_CENTER_HPP
 
 #include <StringParameter.hpp>
 #include <IntegerParameter.hpp>
@@ -28,10 +28,13 @@
 #include <IdentifierSet.hpp>
 
 #include <ParametrizableObject.hpp>
-
 #include <ReferenceCounting.hpp>
 
+#include <ErrorHandler.hpp>
+
 #include <ParameterCenter.hpp>
+
+#include <sstream>
 
 class ParameterCenter
   : public StaticBase<ParameterCenter>
@@ -62,14 +65,17 @@ public:
     if (i != __parametersSet.end()) {
       return (*i).second;
     } else {
-      fferr(2) << parameterName << " not found\n";
-      fferr(2) << "List of parameters:\n";
+      std::stringstream errorMsg;
+      errorMsg << "'" << parameterName << "' not found!\n";
+      errorMsg << "List of parameters:\n";
       for (i = __parametersSet.begin(); i !=  __parametersSet.end();
-	   ++i)
-	{
-	  fferr(2) << '\t' << (*i).first << '\n';
-	}
-      std::exit(1);
+	   ++i) {
+	errorMsg << '\t' << (*i).first << '\n';
+      }
+      errorMsg << std::ends;
+      throw ErrorHandler(__FILE__,__LINE__,
+			 errorMsg.str(),
+			 ErrorHandler::normal);
     }
     return 0;
   }
@@ -98,5 +104,4 @@ public:
   }
 };
 
-#endif // _PARAMETER_CENTER_HPP_
-
+#endif // PARAMETER_CENTER_HPP

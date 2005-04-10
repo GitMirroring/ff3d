@@ -152,21 +152,21 @@ public:
 
     omega = __options.value().omega();
 
-    Structured3DMesh mesh(__meshShape);
+    Structured3DMesh mesh(__meshShape,
+			  new VerticesCorrespondance(__meshShape.numberOfVertices()));
 
     ReferenceCounting<BoundaryConditionDiscretization>
       e = new BoundaryConditionDiscretizationElimination<Structured3DMesh>(__problem,
 									   mesh,
 									   __degreeOfFreedomSet);
 
-
     ReferenceCounting<BaseMatrix> a = new UnAssembledMatrix(0);
     ReferenceCounting<BaseVector> b
-      = new Vector<real_t>(__degreeOfFreedomSet.numberOfVertices());
+      = new Vector<real_t>(__degreeOfFreedomSet.size());
 
     (*e).setSecondMember(a,b);
 
-    for (size_t i=0; i<__degreeOfFreedomSet.numberOfVertices(); ++i) {
+    for (size_t i=0; i<__degreeOfFreedomSet.size(); ++i) {
       __dirichlet[i] = (*e).dirichlet(i);
     }
 
@@ -589,9 +589,6 @@ public:
 
     v = u;
     std::cout << "Norm(u)=" << Norm(u) << '\n';
-//     std::ofstream fout ("u.dat");
-//     fout << v << std::flush;
-//     std::exit(0);
   }
 
 //   void Iterate(const Vector<real_t>& b,

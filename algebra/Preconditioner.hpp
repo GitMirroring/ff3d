@@ -22,12 +22,14 @@
 // It might be improved a lot. PDEOperator/Preconditioner
 // implementation may change a lot in the futur.
 
-#ifndef _PRECONDITIONER_HPP_
-#define _PRECONDITIONER_HPP_
-#include <string>
+#ifndef PRECONDITIONER_HPP
+#define PRECONDITIONER_HPP
 #include <Vector.hpp>
-
 #include <Problem.hpp>
+
+#include <ErrorHandler.hpp>
+
+#include <string>
 
 /*!  \class Preconditioner
 
@@ -85,9 +87,9 @@ public:
       break;
     }
     default: {
-      fferr(2) << __FILE__ << ':' << __LINE__
-	       << ": Unknown Preconditioner\n";
-      std::exit (1);
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "unknown preconditioner",
+			 ErrorHandler::unexpected);
     }
     }
     return name;
@@ -125,5 +127,5 @@ public:
   }
 };
 
-#endif // _PRECONDITIONER_HPP_
+#endif // PRECONDITIONER_HPP
 

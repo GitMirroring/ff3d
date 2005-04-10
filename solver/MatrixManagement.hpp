@@ -17,8 +17,8 @@
 
 //  $Id$
 
-#ifndef _MATRIXMANAGEMENT_HPP_
-#define _MATRIXMANAGEMENT_HPP_
+#ifndef MATRIX_MANAGEMENT_HPP
+#define MATRIX_MANAGEMENT_HPP
 
 #include <cctype>
 
@@ -26,6 +26,8 @@
 #include <ParametrizableObject.hpp>
 
 #include <SurfaceMesh.hpp>
+
+#include <ErrorHandler.hpp>
 
 class BaseMatrix;
 class BaseVector;
@@ -97,8 +99,9 @@ void computesDirichletMatrix(DoubleHashedMatrix& DM,
 			     BoundaryConditionSurfaceMeshAssociation& bcMeshAssociation,
 			     const Structured3DMesh& SMesh)
 {
-  fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-  std::exit(1);
+  throw ErrorHandler(__FILE__,__LINE__,
+		     "not implemented",
+		     ErrorHandler::unexpected);
 //   // Dirichlet on the mesh border ...
 //   for (size_t i=0; i<pdePb.Dimension(); ++i) {
 //     for (bcMeshAssociation::iterator ibcMesh = bcMesh[i].begin();
@@ -127,9 +130,6 @@ void computesDirichletMatrix(DoubleHashedMatrix& DM,
 
 // 	      const size_t I = SMesh.number(V);
 
-//     fferr(2) << '\n' << __FILE__ << ':' << __LINE__
-// 	     << ':' << "Not implemented\n";
-//     std::exit(1);
 // // 		switch (pdePb.Dimension()) {
 // // 		case 1: {
 // // 		  dirichletEliminate(I, i, GValue,
@@ -144,21 +144,12 @@ void computesDirichletMatrix(DoubleHashedMatrix& DM,
 // // 		  break;
 // // 		}
 // // 		case 3: {
-//     fferr(2) << '\n' << __FILE__ << ':' << __LINE__
-// 	     << ':' << "Not implemented\n";
-//     std::exit(1);
 // // 		  break;
 // // 		}
 // // 		case 4: {
-//     fferr(2) << '\n' << __FILE__ << ':' << __LINE__
-// 	     << ':' << "Not implemented\n";
-//     std::exit(1);
 // // 		  break;
 // // 		}
 // // 		default: {
-//     fferr(2) << '\n' << __FILE__ << ':' << __LINE__
-// 	     << ':' << "Not implemented\n";
-//     std::exit(1);
 // // 		}
 // // 		}
 // 	    }
@@ -168,5 +159,4 @@ void computesDirichletMatrix(DoubleHashedMatrix& DM,
 //   }
 }
 
-#endif // _MATRIXMANAGEMENT_HPP_
-
+#endif // MATRIX_MANAGEMENT_HPP

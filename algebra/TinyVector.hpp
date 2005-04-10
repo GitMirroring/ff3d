@@ -312,7 +312,7 @@ public:
    * 
    * @param V the given vector
    * 
-   * @return \f$ \left( V_0^{\frac{1}{2}}, \ldot , V_N^{\frac{1}{2} \right) \f$
+   * @return \f$ \left( V_0^{\frac{1}{2}}, \ldots , V_N^{\frac{1}{2}} \right) \f$
    */
   inline friend TinyVector<N, T> sqrt(const TinyVector<N, T>& V)
   {
@@ -701,7 +701,7 @@ public:
    * 
    * @param V the given vector
    * 
-   * @return \f$ \left( V_0^{\frac{1}{2}}, \ldot , V_N^{\frac{1}{2} \right) \f$
+   * @return \f$ \left( V_0^{\frac{1}{2}}, \ldots , V_N^{\frac{1}{2}} \right) \f$
    */
   inline friend TinyVector<3, T> sqrt(const TinyVector<3, T>& V)
   {

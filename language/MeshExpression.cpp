@@ -38,8 +38,13 @@
 
 #include <MeshDomainTetrahedrizor.hpp>
 #include <MeshTetrahedrizor.hpp>
+#include <MeshPeriodizer.hpp>
 #include <MeshSimplifier.hpp>
+
 #include <MeshReader.hpp>
+#include <MeshFormatReader.hpp>
+#include <GmshFormatReader.hpp>
+
 #include <MeshExtractor.hpp>
 
 #include <SurfaceMeshGenerator.hpp>
@@ -98,7 +103,9 @@ void MeshExpressionStructured::execute()
   }
   ffout(2) << "Building Mesh ... ";
   Structured3DMeshShape S(n[0], n[1], n[2], a, b);
-  __mesh = new Structured3DMesh(S);
+  __mesh
+    = new Structured3DMesh(S,
+			   new VerticesCorrespondance(S.numberOfVertices()));
   ffout(2) << "done\n";
 }
 
@@ -136,8 +143,9 @@ MeshExpressionStructured::
 
 std::ostream& MeshExpressionSurface::put(std::ostream& os) const
 {
-  fferr(2) << __FILE__ << ':' << __LINE__  << ": Not Implemented\n";
-  std::exit(1);
+  throw ErrorHandler(__FILE__,__LINE__,
+		     "not implemented",
+		     ErrorHandler::unexpected);
   return os;
 }
 
@@ -156,8 +164,9 @@ void MeshExpressionSurface::execute()
   Domain& omega = (*(*__domain).domain());
 
   if(omega.isR3()) {
-    fferr(0) << "You are trying to mesh a domain which is equal to R3!\n";
-    std::exit(1);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "trying to mesh a domain which is equal to R3!",
+		       ErrorHandler::normal);
   }
 
   SurfaceMeshGenerator S;
@@ -221,23 +230,36 @@ MeshExpressionVariable::~MeshExpressionVariable()
 std::ostream&
 MeshExpressionRead::put(std::ostream& os) const
 {
-  os << "read(medit," << (*__filename).value() << ')';
+  os << "read(" << (*__fileDescriptor).toString() << ',' << (*__filename).value() << ')';
   return os;
 }
 
 void MeshExpressionRead::execute()
 {
   (*__filename).execute();
-  std::string filename = (*__filename).value();
+  const std::string filename = (*__filename).value();
 
-  std::ifstream is(filename.c_str());
-  if (not(is)) {
-    fferr(0) << "error: cannot open file '" << filename << "'\n";
-    std::exit(1);
+  try {
+    ReferenceCounting<MeshReader> M;
+    // pas encore de support pour les modes binaire/ascii
+    
+    switch ((*__fileDescriptor).format()) {
+    case FileDescriptor::medit:
+      M = new MeshFormatReader(filename);
+      break;
+    case FileDescriptor::gmsh:
+      M = new GmshFormatReader(filename);
+      break;
+    default:
+      throw MeshReader::Error("no support for reading '"+(*__fileDescriptor).toString()+"' format");
+      break;
+    }
+    __mesh = (*M).mesh();
+  } catch (MeshReader::Error & e) {
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "error"+e.message(),
+		       ErrorHandler::normal);
   }
-  MeshReader M(is, filename);
-
-  __mesh = M.mesh();
 }
 
 MeshExpressionRead::
@@ -322,8 +344,9 @@ void MeshExpressionExtract::__extract()
 
    const int ref = static_cast<int>((*__referenceToExtract).realValue());
    if (ref < 0) {
-     fferr(0) << "Element references have to be positives\n";
-     std::exit(1);
+     throw ErrorHandler(__FILE__,__LINE__,
+			"Element references have to be positives",
+			ErrorHandler::normal);
    }
    std::set<size_t> refSet;
    refSet.insert(static_cast<size_t>(ref));
@@ -359,8 +382,9 @@ execute()
     break;
   }
   default: {
-    fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-    std::exit(1);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "not implemented",
+		       ErrorHandler::unexpected);
   }
   }
 }
@@ -482,8 +506,9 @@ __getCell(const MeshType& M,
 	  VerticesSet& V,
 	  size_t numberOfCell)
 {
-  fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-  std::exit(1);
+  throw ErrorHandler(__FILE__,__LINE__,
+		     "not implemented",
+		     ErrorHandler::unexpected);
 }
 
 template <>
@@ -524,9 +549,11 @@ __getCell<Tetrahedron>(const MeshOfTetrahedra& m,
 template <typename MeshType>
 void MeshExpressionTransform::__transform(const Mesh& M)
 {
-  fferr(0) << __FILE__ << ':' << __LINE__
-	   << ": THIS CODE IS NOT AT THE RIGHT PLACE\n";
-  std::exit(1);
+  throw ErrorHandler(__FILE__,__LINE__,
+		     "implementation not finished: "
+		     "THIS CODE IS NOT AT THE RIGHT PLACE",
+		     ErrorHandler::unexpected);
+
   const MeshType& m = static_cast<const MeshType&>(M);
 
   typedef typename MeshType::Transformed NewMeshType;
@@ -555,7 +582,9 @@ void MeshExpressionTransform::__transform(const Mesh& M)
     (*elements)[i] = __getCell<CellType>(m, vertices, i);
   }
 
-  __mesh = new NewMeshType(v, elements);
+  ReferenceCounting<VerticesCorrespondance> correspondances
+    = new VerticesCorrespondance(m.numberOfVertices());
+  __mesh = new NewMeshType(v, correspondances, elements);
 }
 
 
@@ -576,8 +605,9 @@ MeshExpressionTransform::execute()
     break;
   }
   default: {
-    fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-    std::exit(1);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "not implemented",
+		       ErrorHandler::unexpected);
   }
   }
 }
@@ -603,6 +633,63 @@ MeshExpressionTransform(const MeshExpressionTransform& m)
 
 MeshExpressionTransform::
 ~MeshExpressionTransform()
+{
+  ;
+}
+
+
+
+void
+MeshExpressionPeriodic::execute()
+{
+  (*__inputMesh).execute();
+
+  MeshPeriodizer::ReferencesMapping referencesMapping;
+
+  MappedReferencesList& mappedReferences = (*__mappedReferences);
+  for (MappedReferencesList::iterator i = mappedReferences.begin();
+       i != mappedReferences.end(); ++i) {
+    (*(*i).first).execute();
+    (*(*i).second).execute();
+    const real_t first = (*(*i).first).realValue();
+    const real_t second= (*(*i).second).realValue();
+    if ((first != int(first)) or (second != int(second))) {
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "invalid periodic references ("
+			 +stringify(first)+"<->"+stringify(second)
+			 +") You must give integers value",
+			 ErrorHandler::normal);
+    }
+    referencesMapping.push_back(std::make_pair(static_cast<size_t>(first),
+					       static_cast<size_t>(second)));
+  }
+
+  MeshPeriodizer periodizer((*__inputMesh).mesh(), referencesMapping);
+  periodizer.run();
+  __mesh = periodizer.mesh();
+}
+
+MeshExpressionPeriodic::
+MeshExpressionPeriodic(ReferenceCounting<MeshExpression> m,
+		       ReferenceCounting<MappedReferencesList> l)
+  : MeshExpression(0,MeshExpression::periodic),
+    __inputMesh(m),
+    __mappedReferences(l)
+{
+  ;
+}
+
+MeshExpressionPeriodic::
+MeshExpressionPeriodic(const MeshExpressionPeriodic& m)
+  : MeshExpression(m),
+    __inputMesh(m.__inputMesh),
+    __mappedReferences(m.__mappedReferences)
+{
+  ;
+}
+
+MeshExpressionPeriodic::
+~MeshExpressionPeriodic()
 {
   ;
 }

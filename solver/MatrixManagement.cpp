@@ -41,9 +41,10 @@ ReferenceCounting<BaseMatrix>& MemoryRepository::getMatrix(int i)
   if (__matrices.count(i) != 0)
     return __matrices[i];
   else {
-    fferr(2) << __FILE__ << ':' << __LINE__
-	     << ":Trying to access to a not stored Matrix (see line " << i << ")";
-    std::exit(1);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "tying to access to a none stored matrix ("
+		       +stringify(i)+")",
+		       ErrorHandler::unexpected);
   }
   return __matrices[0];
 }

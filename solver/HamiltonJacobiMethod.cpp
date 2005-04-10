@@ -244,7 +244,8 @@ HamiltonJacobiMethod()
   const size_t nz = 30;
 
   Structured3DMeshShape shape(nx, ny, nz, a, b);
-  Structured3DMesh mesh(shape);
+  Structured3DMesh mesh(shape,
+			new VerticesCorrespondance(shape.numberOfVertices()));
 
   Vector<real_t> u(mesh.numberOfVertices());
 

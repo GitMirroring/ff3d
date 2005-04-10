@@ -17,13 +17,16 @@
 
 //  $Id$
 
-#ifndef _VECTOR3_EXPRESSION_HPP_
-#define _VECTOR3_EXPRESSION_HPP_
+#ifndef VECTOR3_EXPRESSION_HPP
+#define VECTOR3_EXPRESSION_HPP
 
 #include <Expression.hpp>
 #include <RealExpression.hpp>
 
 #include <EmbededFunctions.hpp>
+
+#include <Stringify.hpp>
+#include <ErrorHandler.hpp>
 
 #include <cmath>
 #include <cassert>
@@ -51,7 +54,8 @@ public:
    * Returns the value of the expression.
    * \todo Return type should use traits.
    */
-  virtual ReferenceCounting<RealExpression> component(size_t i) const = 0;
+  virtual ReferenceCounting<RealExpression>
+  component(const size_t& i) const = 0;
 
   Vector3Expression(const Vector3Expression& e)
     : Expression(e)
@@ -92,14 +96,15 @@ public:
     case 2:
       return (*__v2).realValue();
     default: {
-      fferr(2) << "Not implemented\n";
-      std::exit(1);
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "trying to access a component not in set {0,1,2}",
+			 ErrorHandler::unexpected);
     }
     }
     return 0;
   }
 
-  ReferenceCounting<RealExpression> component(size_t i) const
+  ReferenceCounting<RealExpression> component(const size_t& i) const
   {
     assert (i<3);
     switch (i) {
@@ -110,8 +115,9 @@ public:
     case 2:
       return __v2;
     default: {
-      fferr(2) << "Not implemented\n";
-      std::exit(1);
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "trying to access a component not in set {0,1,2}",
+			 ErrorHandler::unexpected);
     }
     }
     return 0;
@@ -162,7 +168,7 @@ public:
     return ((*__vector).value(i) * (*__scalar).realValue());
   }
 
-  ReferenceCounting<RealExpression> component(size_t i) const
+  ReferenceCounting<RealExpression> component(const size_t& i) const
   {
     assert (i<3);
     return new RealExpressionBinaryOperator<product>((*__vector).component(i),__scalar);
@@ -206,7 +212,7 @@ private:
 public:
   const real_t value(size_t i) const;
 
-  ReferenceCounting<RealExpression> component(size_t i) const;
+  ReferenceCounting<RealExpression> component(const size_t& i) const;
 
   void execute();
 
@@ -233,7 +239,7 @@ public:
     return B((*__r1).value(i), (*__r2).value(i));
   }
 
-  ReferenceCounting<RealExpression> component(size_t i) const
+  ReferenceCounting<RealExpression> component(const size_t& i) const
   {
     return new RealExpressionBinaryOperator<B>((*__r1).component(i), (*__r2).component(i));
   }
@@ -265,5 +271,4 @@ public:
   }
 };
 
-#endif // _VECTOR3_EXPRESSION_HPP_
-
+#endif // VECTOR3_EXPRESSION_HPP

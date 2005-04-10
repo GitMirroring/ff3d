@@ -22,8 +22,10 @@
  * @author Pascal Have
  * @date   Tue Oct  7 21:35:03 2003
  * 
- * @brief  Thread, Semaphore and Mutex classes
+ * @brief Thread, Semaphore and Mutex classes
  * 
+ * @note If the system does not support pthread, a none threaded
+ * version is used (see second part of this file)
  * 
  */
 
@@ -31,8 +33,9 @@
 #define THREAD_HPP
 
 #include <cassert>
-#include <pthread.h>
-#include <semaphore.h>
+#include <cstddef>
+
+#include <config.h>
 
 //! Virtual Runnable Function
 /*! Used as template independent virtual class */
@@ -48,6 +51,14 @@ public:
   virtual void clean() { }
 };
 
+
+/** 
+ * We first define the pthread versions of those classes
+ */
+#ifdef HAVE_PTHREAD
+#include <pthread.h>
+#include <semaphore.h>
+
 extern "C" {  
   //! C function called when cleaning a thread
   inline void clean_function(void * t) {
@@ -61,108 +72,425 @@ extern "C" {
     pthread_cleanup_push(clean_function,f);
     f->run(); // Appel par virtual
     pthread_cleanup_pop(0);
-    delete f; // destruction de l'argument forcément dynamique
     pthread_exit(NULL);
+    return NULL;
   }
 }
 
-//! Thread Proxy class
-template<typename T>
-class ThreadFunction : public Runnable {
-protected:
-  T & _t;
-public:
-  ThreadFunction(T * const t) : _t(*t) { }
-  virtual ~ThreadFunction() { }
-  inline void run() { _t.run(); }
-  inline void clean() { _t.clean(); }
-};
-
 //! Main Thread class
-class Thread : public Runnable {
+class Thread
+  : public Runnable
+{
 protected:
-  pthread_t thread;
-public:
-  Thread() { }
-  virtual ~Thread() { join(); }
+  pthread_t thread;		/**< The thread struture */
 
-  void start() {
+public:
+  /** 
+   * Starts the Tread
+   * 
+   * @return true if anything was ok
+   */
+  bool start()
+  {
+    if (thread) return false;
 #ifndef NDEBUG
     const int ret = 
 #endif /* NDEBUG */
       pthread_create(&thread,NULL,
 		     thread_function,
-		     new ThreadFunction<Thread>(this));
+		     this);
     assert(ret == 0);
+    return true;
   }
 
-  void cancel() const {
+  /** 
+   * Cancels the current thread
+   * 
+   */
+  void cancel() const
+  {
     pthread_cancel(thread);
   }
 
-  static inline void cancellable(const bool b) {
+  /** 
+   * Changes cancellable state of a thread
+   * 
+   * @param b true or false
+   */
+  static inline void cancellable(const bool& b)
+  {
     pthread_setcancelstate((b)?PTHREAD_CANCEL_ENABLE:PTHREAD_CANCEL_DISABLE
 			   ,NULL);
   }
-  
-  static inline void cancellable() {
+
+  /** 
+   * Forces cancelation of cancel request.
+   * 
+   */
+  static inline void cancellable()
+  {
     pthread_testcancel();
   }
 
-  inline void join() const {
-    void * ret;
-    pthread_join(thread,&ret);
+  /** 
+   * 
+   * Waits for thread to finish
+   * 
+   * @return true if thread was already joined
+   */
+  inline bool join()
+  {
+    if (thread) {
+      void * ret;
+      pthread_join(thread,&ret);
+      return false;
+    }
+    return true;
   }
 
-  inline unsigned getId() const {
+  /** 
+   * Gets the Id of the Thread
+   * 
+   */
+  inline const pthread_t& getId() const
+  {
     return thread;
+  }
+
+  /** 
+   * Constructor
+   * 
+   */
+  Thread()
+    : thread(0)
+  {
+    ;
+  }
+
+  /** 
+   * Thread destructir
+   * 
+   */
+  virtual ~Thread()
+  {
+    this->join();
   }
 };
 
-class Mutex {
+//! Mutex class
+class Mutex
+{
 protected:
-  pthread_mutex_t mutex;
+  pthread_mutex_t mutex;	/**< the mutex */
+
 public:
-  Mutex() { 
+  /** 
+   * Locks the mutex resource
+   * 
+   */
+  inline void lock()
+  {
+    pthread_mutex_lock(&mutex); 
+  }
+
+  /** 
+   * Unlocks mutex resource
+   * 
+   */
+  inline void unlock()
+  {
+    pthread_mutex_unlock(&mutex);
+  }
+
+  /** 
+   * Tries to lock mutex resource
+   * 
+   * 
+   * @return 0 if locking was possible
+   */
+  inline int trylock()
+  {
+    return pthread_mutex_trylock(&mutex);
+  }
+
+  /** 
+   * Constructor
+   * 
+   */
+  Mutex()
+  { 
     pthread_mutex_init(&mutex,NULL);
   }
 
-  ~Mutex() {
+  /** 
+   * Destructor
+   * 
+   */
+  ~Mutex()
+  {
     pthread_mutex_destroy(&mutex);
-  }
-  inline void lock() { 
-    pthread_mutex_lock(&mutex); 
-  }
-  inline void unlock() {
-    pthread_mutex_unlock(&mutex);
-  }
-  inline int trylock() {
-    return pthread_mutex_trylock(&mutex);
   }
 };
 
-class Semaphore {
+//! Semaphore class
+class Semaphore
+{
 protected:
-  sem_t semaphore;
+  sem_t semaphore;		/**< semaphore structure */
+
 public:
-  Semaphore() { 
+
+  /** 
+   * Waits for resource
+   * 
+   */
+  inline void wait()
+  {
+    sem_wait(&semaphore);
+  }
+
+  /** 
+   * Increments semaphore counter (decrease priority)
+   * 
+   */
+  inline void post()
+  {
+    sem_post(&semaphore);
+  }
+
+  /** 
+   * Tries to get resource
+   * 
+   * 
+   * @return 0 if not reserved
+   */
+  inline int trywait()
+  {
+    return sem_trywait(&semaphore);
+  }
+
+  /** 
+   * Constructor
+   * 
+   */
+  Semaphore()
+  { 
     sem_init(&semaphore,
 	     0, // Interprocessus?
 	     1  // Number of threads which can access simultaneously to the protected zone
 	     );
   }
-  ~Semaphore() {
+
+  /** 
+   * Destructor
+   * 
+   */
+  ~Semaphore()
+  {
     sem_destroy(&semaphore);
   }
-  inline void wait() {
-    sem_wait(&semaphore);
+};
+
+#else  // HAVE_PTHREAD
+
+/** 
+ * We now define the unthreaded versions of those classes.
+ *
+ * We only provide here the same interface as above without anyother
+ * effort.
+ */
+
+//! Main Thread class
+class Thread
+  : public Runnable
+{
+public:
+  typedef size_t Id;		/**< Defines Thread Id */
+
+public:
+  /** 
+   * Starts the Tread
+   * 
+   * @return true if anything was ok
+   */
+  bool start()
+  {
+    this->run();
+    return true;
   }
-  inline void post() {
-    sem_post(&semaphore);
+
+  /** 
+   * Cancels the current thread
+   * 
+   */
+  void cancel() const
+  {
+    ;
   }
-  inline int trywait() {
-    return sem_trywait(&semaphore);
+
+  /** 
+   * Changes cancellable state of a thread
+   * 
+   * @param b true or false
+   */
+  static inline void cancellable(const bool& b)
+  {
+    ;
+  }
+
+  /** 
+   * Forces cancelation of cancel request.
+   * 
+   */
+  static inline void cancellable()
+  {
+    ;
+  }
+
+  /** 
+   * 
+   * Waits for thread to finish
+   * 
+   * @return true if thread was already joined
+   */
+  inline bool join()
+  {
+    return true;
+  }
+
+  /** 
+   * Gets the Id of the Thread
+   * 
+   */
+  inline Id getId() const
+  {
+    return 0;
+  }
+
+  /** 
+   * Constructor
+   * 
+   */
+  Thread()
+  {
+    ;
+  }
+
+  /** 
+   * Thread destructir
+   * 
+   */
+  virtual ~Thread()
+  {
+    ;
   }
 };
+
+//! Mutex class
+class Mutex
+{
+public:
+  /** 
+   * Locks the mutex resource
+   * 
+   */
+  inline void lock()
+  {
+    ;
+  }
+
+  /** 
+   * Unlocks mutex resource
+   * 
+   */
+  inline void unlock()
+  {
+    ;
+  }
+
+  /** 
+   * Tries to lock mutex resource
+   * 
+   * 
+   * @return 0 if locking was possible
+   */
+  inline int trylock()
+  {
+    return 0;
+  }
+
+  /** 
+   * Constructor
+   * 
+   */
+  Mutex()
+  { 
+    ;
+  }
+
+  /** 
+   * Destructor
+   * 
+   */
+  ~Mutex()
+  {
+    ;
+  }
+};
+
+//! Semaphore class
+class Semaphore
+{
+public:
+  /** 
+   * Waits for resource
+   * 
+   */
+  inline void wait()
+  {
+    ;
+  }
+
+  /** 
+   * Increments semaphore counter (decrease priority)
+   * 
+   */
+  inline void post()
+  {
+    ;
+  }
+
+  /** 
+   * Tries to get resource
+   * 
+   * 
+   * @return 0 if not reserved
+   */
+  inline int trywait()
+  {
+    return 0;
+  }
+
+  /** 
+   * Constructor
+   * 
+   */
+  Semaphore()
+  { 
+    ;
+  }
+
+  /** 
+   * Destructor
+   * 
+   */
+  ~Semaphore()
+  {
+    ;
+  }
+};
+
+
+#endif // HAVE_PTHREAD
 
 #endif /* THREAD_HPP */

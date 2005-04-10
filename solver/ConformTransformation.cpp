@@ -26,8 +26,9 @@
 real_t
 ConformTransformationQ1Hexahedron::integrate(const UserFunction& f) const
 {
-  fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-  std::exit(1);
+  throw ErrorHandler(__FILE__,__LINE__,
+		     "not implemented",
+		     ErrorHandler::unexpected);
   return 0;
 }
 
@@ -127,8 +128,9 @@ ConformTransformationQ1Hexahedron::quadratureVertex(const size_t& i) const
 real_t
 ConformTransformationP1Tetrahedron::integrate(const UserFunction& f) const
 {
-  fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-  std::exit(1);
+  throw ErrorHandler(__FILE__,__LINE__,
+		     "not implemented",
+		     ErrorHandler::unexpected);
   return 0;
 }
 
@@ -227,8 +229,10 @@ integrateCharacteristic(const Domain& d) const
 real_t
 ConformTransformationP1Triangle::integrate(const UserFunction& f) const
 {
-  fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-  std::exit(1);
+  throw ErrorHandler(__FILE__,__LINE__,
+		     "not implemented",
+		     ErrorHandler::unexpected);
+
   return 0.;
 }
 
@@ -263,8 +267,9 @@ ConformTransformationP1Triangle::quadratureVertex(const size_t& i) const
 real_t
 ConformTransformationQ1Quadrangle::integrate(const UserFunction& f) const
 {
-  fferr(2) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-  std::exit(1);
+  throw ErrorHandler(__FILE__,__LINE__,
+		     "not implemented",
+		     ErrorHandler::unexpected);
   return 0.;
 }
 

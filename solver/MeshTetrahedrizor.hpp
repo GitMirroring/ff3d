@@ -21,7 +21,6 @@
 #define MESH_TETRAHEDRIZOR_HPP
 
 #include <MeshGenerator.hpp>
-#include <Tetrahedron.hpp>
 
 /**
  * @file   MeshTetrahedrizor.hpp
@@ -103,6 +102,10 @@ public:
     ;
   }
 
+  /** 
+   * Destructor
+   * 
+   */
   virtual ~MeshTetrahedrizor()
   {
     ;

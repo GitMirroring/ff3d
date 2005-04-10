@@ -68,8 +68,9 @@ void SolverDriver::run()
     break;
   }
   default: {
-    fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-    std::exit(1);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "unexpected method class",
+		       ErrorHandler::unexpected);
   }
   }
 

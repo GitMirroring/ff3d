@@ -155,8 +155,9 @@ TestFunctionVariable::~TestFunctionVariable()
 const ReferenceCounting<MeshExpression> MeshVariable::expression() const
 {
   if(__expression == 0) {
-    fferr(2) << "\nthe mesh " << name() << " has not been initialized\n";
-    std::exit(1);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "undefined mesh '"+name()+"'",
+		       ErrorHandler::normal);
   }
   return __expression;
 }
@@ -199,8 +200,9 @@ MeshVariable::~MeshVariable()
 const ReferenceCounting<SceneExpression> SceneVariable::expression() const
 {
   if(__expression == 0) {
-    fferr(2) << "\nthe scene " << name() << " has not been initialized\n";
-    std::exit(1);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "undefined scene '"+name()+"'",
+		       ErrorHandler::normal);
   }
   return __expression;
 }
@@ -243,8 +245,9 @@ SceneVariable::~SceneVariable()
 const ReferenceCounting<DomainExpression> DomainVariable::expression() const
 {
   if(__expression == 0) {
-    fferr(2) << "\nthe domain " << name() << " has not been initialized\n";
-    std::exit(1);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "undefined domain '"+name()+"'",
+		       ErrorHandler::normal);
   }
   return __expression;
 }
