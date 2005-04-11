@@ -19,7 +19,7 @@ AC_DEFUN([AC_CHECK_GUI],
     CAN_BUILT_GUI=true
   fi
 
-  AM_CONDITIONAL(BUILT_GUI,test x$CAN_BUILT_GUI = xtrue -a x$ac_gui != xno)
+  AM_CONDITIONAL(CAN_BUILT_GUI,test x$CAN_BUILT_GUI = xtrue -a x$ac_gui != xno)
   if test x$CAN_BUILT_GUI = xtrue
   then
 	case $ac_gui in
