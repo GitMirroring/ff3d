@@ -25,6 +25,8 @@
 #include <ReferenceCounting.hpp>
 #include <ErrorHandler.hpp>
 
+#include <DegreeOfFreedomPositionsSet.hpp>
+
 #include <cassert>
 #include <cstddef>
 /*!
@@ -43,18 +45,24 @@ public:
 
 private:
   ReferenceCounting<Correspondance> __correspondance;
+  ReferenceCounting<DegreeOfFreedomPositionsSet> __dofPositionsSet;
+  const size_t __numberOfUsedDOFPositions;
   const size_t __numberOfVariables;
-  const size_t __numberOfUsedVertices;
 
 public:
-  const size_t& numberOfUsedVertices() const
+  const DegreeOfFreedomPositionsSet& positionsSet() const
   {
-    return __numberOfUsedVertices;
+    return *__dofPositionsSet;
   }
 
-  const size_t& numberOfVertices() const
+  const size_t& numberOfUsedDOFPositions() const
   {
-    return (*__correspondance).size();
+    return __numberOfUsedDOFPositions;
+  }
+
+  const size_t& numberOfDOFPositions() const
+  {
+    return (*__dofPositionsSet).number();
   }
 
   const size_t& numberOfVariables() const
@@ -68,23 +76,25 @@ public:
   }
 
   size_t operator()(const size_t& variableNumber,
-		    const size_t& vertexNumber) const
+		    const size_t& dofNumber) const
   {
-    assert((*__correspondance)[vertexNumber] != -1);
-    return ((*__correspondance)[vertexNumber]*__numberOfVariables+variableNumber);
+    assert((*__correspondance)[dofNumber] != -1);
+    return ((*__correspondance)[dofNumber]*__numberOfVariables+variableNumber);
   }
 
-  bool isDOFVertex(const size_t& vertexNumber) const
+  bool isDOFVertex(const size_t& dofNumber) const
   {
-    return ((*__correspondance)[vertexNumber] != -1);
+    return ((*__correspondance)[dofNumber] != -1);
   }
 
   DegreeOfFreedomSet(const size_t& numberOfVariables,
-		     const size_t& numberOfUsedVertices,
+		     const size_t& numberOfUsedDOFPositions,
+		     ReferenceCounting<DegreeOfFreedomPositionsSet> dofPositions,
 		     ReferenceCounting<Correspondance> correspondance)
     : __correspondance(correspondance),
-      __numberOfVariables(numberOfVariables),
-      __numberOfUsedVertices(numberOfUsedVertices)
+      __dofPositionsSet(dofPositions),
+      __numberOfUsedDOFPositions(numberOfUsedDOFPositions),
+      __numberOfVariables(numberOfVariables)
   {
     ;
   }

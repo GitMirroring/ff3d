@@ -41,7 +41,10 @@ class DegreeOfFreedomSetBuilder
 {
 private:
   /// the degree of freedom set
-  ReferenceCounting<DegreeOfFreedomSet> __degreeOfFreedomSet; /**<  */
+  ReferenceCounting<DegreeOfFreedomSet> __degreeOfFreedomSet;
+
+  /// the degree of freedom set
+  ReferenceCounting<DegreeOfFreedomPositionsSet> __dofPositionSet;
 
   /** 
    * Builds the degrees of freedom set for non abstract mesh classes
@@ -56,6 +59,11 @@ private:
 			 const MeshType& mesh,
 			 const Domain& domain);
 
+
+  template <typename MeshType>
+  void DegreeOfFreedomSetBuilder::
+  __buildDOFPositions(const MeshType& mesh);
+
 public:
   /** 
    * Read only access to the degree of freedom set
@@ -65,6 +73,16 @@ public:
   const DegreeOfFreedomSet& degreeOfFreedomSet() const
   {
     return *__degreeOfFreedomSet;
+  }
+
+  /** 
+   * Access to the dof position set
+   * 
+   * @return __dofPositionSet
+   */
+  ReferenceCounting<DegreeOfFreedomPositionsSet> positionsSet()
+  {
+    return __dofPositionSet;
   }
 
   /** 

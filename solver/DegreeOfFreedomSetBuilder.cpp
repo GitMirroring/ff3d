@@ -91,31 +91,52 @@ __buildFictitious(const size_t& numberOfVariables,
   __degreeOfFreedomSet
     = new DegreeOfFreedomSet(numberOfVariables,
 			     numberOfDLVertices,
+			     __dofPositionSet,
 			     pCorrespondance);
 }
 
+
+template <typename MeshType>
+void DegreeOfFreedomSetBuilder::
+__buildDOFPositions(const MeshType& mesh)
+{
+  __dofPositionSet = new DegreeOfFreedomPositionsSet(mesh);
+}
 
 DegreeOfFreedomSetBuilder::
 DegreeOfFreedomSetBuilder(const size_t& numberOfVariables,
 			  const Mesh& mesh)
 {
+  switch (mesh.type()) {
+  case Mesh::cartesianHexahedraMesh: {
+    this->__buildDOFPositions(static_cast<const Structured3DMesh&>(mesh));
+    break;
+  }
+  default:{
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "mesh type not supported",
+		       ErrorHandler::unexpected);
+  }
+  }
+
   typedef DegreeOfFreedomSet::Correspondance Correspondance;
 
   ReferenceCounting<Correspondance> pCorrespondance
-    = new Correspondance(mesh.numberOfVertices());
+    = new Correspondance((*__dofPositionSet).number());
   Correspondance& correspondance = *pCorrespondance;
 
   const VerticesCorrespondance& vc
     = *(mesh.verticesCorrespondance());
 
-  for (size_t i=0; i<mesh.numberOfVertices();
-       ++i) {
-    correspondance[i] = vc[i];
+  fferr(0) << __FILE__ << ':' << __LINE__ << ": NOT FINISHED (PERIODIC BC)\n";
+  for (size_t i=0; i<(*__dofPositionSet).number(); ++i) {
+    correspondance[i] = i;// = vc[i];
   }
 
   __degreeOfFreedomSet
     = new DegreeOfFreedomSet(numberOfVariables,
 			     vc.numberOfCorrespondances(),
+			     __dofPositionSet,
 			     pCorrespondance);
 }
 
@@ -126,6 +147,8 @@ DegreeOfFreedomSetBuilder(const size_t& numberOfVariables,
 {
   switch (mesh.type()) {
   case Mesh::cartesianHexahedraMesh: {
+    __dofPositionSet
+      = new DegreeOfFreedomPositionsSet(static_cast<const Structured3DMesh&>(mesh));
     this->__buildFictitious(numberOfVariables,
 			    static_cast<const Structured3DMesh&>(mesh),
 			    domain);
