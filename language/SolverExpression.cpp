@@ -43,6 +43,9 @@
 
 #include <ParameterCenter.hpp>
 
+#include <FEMFunction.hpp>
+#include <Q1FiniteElement.hpp>
+
 SolverExpression::SolverExpression(const SolverExpression& e)
   : Expression(e),
     __solver(e.__solver),
@@ -147,9 +150,14 @@ void SolverExpressionSolveFDM::execute()
   const DegreeOfFreedomSet& degreeOfFreedomSet
     = dofBuilder.degreeOfFreedomSet();
 
-  PDESolution u(degreeOfFreedomSet);
+  PDESolution<Q1FiniteElement> u(degreeOfFreedomSet);
 
-  typedef std::vector<ReferenceCounting<FEMUserFunction> > UnknownList;
+  ReferenceCounting<DegreeOfFreedomPositionsSet>
+    dofPositionsSet = dofBuilder.positionsSet();
+
+  typedef
+    std::vector<ReferenceCounting<FEMFunction<Q1FiniteElement> > >
+    UnknownList;
   UnknownList UL;
   Mesh& M = (*(*__mesh).mesh());
 
@@ -157,7 +165,8 @@ void SolverExpressionSolveFDM::execute()
        i != (*__unknownList).end(); ++i) {
     (*(*i)).execute();
     UserFunctionLanguage givenU ((*(*i)).value());
-    UL.push_back(new FEMUserFunction(&M, givenU));
+    UL.push_back(new FEMFunction<Q1FiniteElement>(dofPositionsSet,
+						  givenU));
   }
 
   u.setUserFunction(UL);
@@ -288,9 +297,14 @@ void SolverExpressionSolveFEM::execute()
   const DegreeOfFreedomSet& degreeOfFreedomSet
     = dofBuilder.degreeOfFreedomSet();
 
-  PDESolution u(degreeOfFreedomSet);
+  ReferenceCounting<DegreeOfFreedomPositionsSet>
+    dofPositionsSet = dofBuilder.positionsSet();
 
-  typedef std::vector<ReferenceCounting<FEMUserFunction> > UnknownList;
+  PDESolution<Q1FiniteElement> u(degreeOfFreedomSet);
+
+  typedef
+    std::vector<ReferenceCounting<FEMFunction<Q1FiniteElement> > >
+    UnknownList;
   UnknownList UL;
   Mesh& M = dynamic_cast<Mesh&>(*(*__mesh).mesh());
 
@@ -304,13 +318,15 @@ void SolverExpressionSolveFEM::execute()
       FunctionExpressionFEM& fem
 	= static_cast<FunctionExpressionFEM&>(*(f.value()));
       if (&(*(*(fem.mesh())).mesh()) == &M) {
-	UL.push_back(new FEMUserFunction(&M, fem.vector()));
+	UL.push_back(new FEMFunction<Q1FiniteElement>(dofPositionsSet,
+						      fem.vector()));
 	break;
       } // else reverting to standard
     }
     default: {
       UserFunctionLanguage givenU (f.value());
-      UL.push_back(new FEMUserFunction(&M, givenU));
+      UL.push_back(new FEMFunction<Q1FiniteElement>(dofPositionsSet,
+						    givenU));
     }
     }
   }
