@@ -105,6 +105,27 @@ public:
   }
 
   /** 
+   * Returns true if the faces set has been built
+   * 
+   * @return true if __edgesSet is not NULL
+   */
+  inline bool hasFaces() const
+  {
+    return __edgesSet != 0;
+  }
+
+  /** 
+   * 
+   * Returns the number of cells
+   * 
+   * @return number of cells
+   */
+  inline const size_t& numberOfFaces() const
+  {
+    return (*__edgesSet).numberOfEdges();
+  }
+
+  /** 
    * Creates a surface mesh providing its type and a set of vertices
    * 
    * @param t the surface mesh type

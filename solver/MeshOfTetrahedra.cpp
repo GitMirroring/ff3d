@@ -30,6 +30,37 @@
 #include <MeshOfTetrahedra.hpp>
 #include <P1FiniteElement.hpp>
 
+#include <FacesBuilder.hpp>
+
+MeshOfTetrahedra::
+MeshOfTetrahedra(ReferenceCounting<VerticesSet> vertices,
+		 ReferenceCounting<VerticesCorrespondance> correspondances,
+		 ReferenceCounting<Vector<Tetrahedron> > tetrahedra,
+		 ReferenceCounting<BorderMeshType> triangles,
+		 ReferenceCounting<EdgesSet> edges,
+		 ReferenceCounting<FacesSet<Triangle> > faces,
+		 const bool builtLocalizations)
+    : Mesh(Mesh::tetrahedraMesh,
+	   Mesh::volume,
+	   vertices,
+	   correspondances,
+	   edges),
+      __cells(tetrahedra),
+      __surfaceMesh(triangles),
+      __facesSet(faces),
+      __connectivity(*this)
+  {
+    if (__facesSet == 0) {
+      FacesBuilder<MeshOfTetrahedra> facesBuilder(*this);
+      __facesSet = facesBuilder.facesSet();
+    }
+
+    if (builtLocalizations) {
+      this->buildLocalizationTools();
+    }
+  }
+
+
 void MeshOfTetrahedra::buildLocalizationTools()
 {
   if (this->numberOfVertices()==0) {
@@ -39,7 +70,9 @@ void MeshOfTetrahedra::buildLocalizationTools()
   }
 
   ConnectivityBuilder<MeshOfTetrahedra> builder(*this);
-  builder.generates(Connectivity<MeshOfTetrahedra>::CellToCells);
+  builder.generates(Connectivity<MeshOfTetrahedra>::CellToCells
+		   +Connectivity<MeshOfTetrahedra>::CellToFaces
+		   +Connectivity<MeshOfTetrahedra>::CellToEdges);
 
   if (__surfaceMesh != 0) {
     builder.surfaceMesh(__surfaceMesh);

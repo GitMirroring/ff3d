@@ -33,7 +33,9 @@ void MeshOfHexahedra::buildLocalizationTools()
   }
 
   ConnectivityBuilder<MeshOfHexahedra> builder(*this);
-  builder.generates(Connectivity<MeshOfHexahedra>::CellToCells);
+  builder.generates(Connectivity<MeshOfHexahedra>::CellToCells
+		   +Connectivity<MeshOfHexahedra>::CellToFaces
+		   +Connectivity<MeshOfHexahedra>::CellToEdges);
   builder.surfaceMesh(__surfaceMesh);
 
   if (__surfaceMesh != 0) {

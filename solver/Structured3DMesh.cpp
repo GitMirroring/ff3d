@@ -29,6 +29,8 @@
 #include <Structured3DMesh.hpp>
 #include <Scene.hpp>
 
+#include <FacesBuilder.hpp>
+
 /*!
   Constructs a Structured3DMesh using \a n0 along the X-axis, \a n1 along
   the Y-axis and \a n2 along the Z-axis. The vertices \a v0 and \a v1 are two
@@ -46,6 +48,7 @@ Structured3DMesh(const Structured3DMeshShape& SMShape,
     __verticesShape(SMShape),
     __cellShape(__verticesShape.shape()-1),
     __cells(SMShape.numberOfCells()),
+    __facesSet(0),
     __connectivity(*this)
 {
   // w[ijk][01] variable respresent the coefficient needed to 
@@ -236,8 +239,13 @@ Structured3DMesh(const Structured3DMeshShape& SMShape,
 					       pQuadrangles);
   (*__surfaceMesh).setBackgroundMesh(this);
 
-  ConnectivityBuilder<Structured3DMesh> builder(*this);
-  builder.generates(Connectivity<Structured3DMesh>::CellToCells);
+  FacesBuilder<Structured3DMesh> facesBuilder(*this);
+  __facesSet = facesBuilder.facesSet();
+
+  ConnectivityBuilder<Structured3DMesh> connectivityBuilder(*this);
+  connectivityBuilder.generates(Connectivity<Structured3DMesh>::CellToCells
+			       +Connectivity<Structured3DMesh>::CellToFaces
+			       +Connectivity<Structured3DMesh>::CellToEdges);
 }
 
 //! Saves the mesh into \a filename using gnuplot format.

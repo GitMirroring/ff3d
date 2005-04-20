@@ -28,7 +28,8 @@
 #include <list>
 #include <map>
 
-#include<SurfaceMeshOfTriangles.hpp>
+#include <SurfaceMeshOfTriangles.hpp>
+#include <FacesSet.hpp>
 
 /**
  * @file   MeshOfTetrahedra.hpp
@@ -44,6 +45,8 @@ class MeshOfTetrahedra
 {
 public:
   typedef Tetrahedron CellType;
+  typedef Tetrahedron::FaceType FaceType;
+
   typedef MeshOfTetrahedra Transformed;
 
   typedef SurfaceMeshOfTriangles BorderMeshType;
@@ -61,6 +64,7 @@ private:
   TinyVector<3,real_t> __b;	/**< bounding box higher corner */
 
   ReferenceCounting<BorderMeshType> __surfaceMesh; /**< The various border lists*/
+  ReferenceCounting<FacesSet<Triangle> > __facesSet; /**< internal and external faces set*/
 
   Connectivity<MeshOfTetrahedra> __connectivity; /**< Connectivity */
 
@@ -108,9 +112,42 @@ public:
     return (*__cells).size();
   }
 
+  /** 
+   * Returns true if the faces set has been built
+   * 
+   * @return true if __facesSet is not NULL
+   */
+  inline bool hasFaces() const
+  {
+    return __facesSet != 0;
+  }
+
+  /** 
+   * Read-only access to a face
+   * 
+   * @param i the face number
+   * 
+   * @return the \a i th face
+   */
+  const FaceType& face(const size_t& i) const
+  {
+    return (*__facesSet)[i];
+  }
+
+  //! Read-only access to the number of faces.
+  inline const size_t& numberOfFaces() const
+  {
+    return (*__facesSet).numberOfFaces();
+  }
+
   const size_t cellNumber(const Tetrahedron& h) const
   {
     return (*__cells).number(h);
+  }
+
+  const size_t faceNumber(const FaceType& f) const
+  {
+    return (*__facesSet).number(f);
   }
 
   typedef Mesh::T_iterator<MeshOfTetrahedra, Tetrahedron> iterator;
@@ -179,19 +216,6 @@ public:
     return __connectivity;
   }
 
-  MeshOfTetrahedra(const size_t& numberOfVertices,
-		   const size_t& numberOfCells,
-		   const size_t& numberOfEdges = 0)
-    : Mesh(Mesh::tetrahedraMesh,
-	   Mesh::volume,
-	   numberOfVertices,
-	   numberOfEdges), 
-      __cells(new Vector<Tetrahedron>(numberOfCells)),
-      __connectivity(*this)
-  {
-    ;
-  }
-
   /** 
    * Constructs a Mesh of tetrahedra using a set of vertices, a set of
    * tetrahedra and a given border mesh. Connectivity is computed.
@@ -208,20 +232,8 @@ public:
 		   ReferenceCounting<Vector<Tetrahedron> > tetrahedra,
 		   ReferenceCounting<BorderMeshType> triangles = 0,
 		   ReferenceCounting<EdgesSet> edges = new EdgesSet(0),
-		   const bool builtLocalizations = true)
-    : Mesh(Mesh::tetrahedraMesh,
-	   Mesh::volume,
-	   vertices,
-	   correspondances,
-	   edges),
-      __cells(tetrahedra),
-      __surfaceMesh(triangles),
-      __connectivity(*this)
-  {
-    if (builtLocalizations) {
-      this->buildLocalizationTools();
-    }
-  }
+		   ReferenceCounting<FacesSet<Triangle> > faces = 0,
+		   const bool builtLocalizations = true);
 
   ~MeshOfTetrahedra()
   {

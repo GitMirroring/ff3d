@@ -173,6 +173,7 @@ __build<Structured3DMesh>(const bool& builtLocalizationTools)
 			   pTetrahedra,
 			   0, // <= Border mesh of triangles
 			   edgesSet,
+			   0, // <= Faces 
 			   builtLocalizationTools);
 
   __mesh = meshOfTetrahedra;

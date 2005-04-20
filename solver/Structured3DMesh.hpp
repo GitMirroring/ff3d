@@ -32,6 +32,7 @@
 #include <CartesianHexahedron.hpp>
 
 #include <SurfaceMeshOfQuadrangles.hpp>
+#include <FacesSet.hpp>
 
 #include <Connectivity.hpp>
 
@@ -54,6 +55,7 @@ class Structured3DMesh
 {
 public:
   typedef CartesianHexahedron CellType;
+  typedef Quadrangle FaceType;
 
   /**
    *  If a transformation is applied the new mesh type will be
@@ -75,7 +77,11 @@ private:
   //! The cells set
   Vector<CartesianHexahedron> __cells;
 
-  ReferenceCounting<BorderMeshType> __surfaceMesh; /**< The various border lists*/
+  ReferenceCounting<BorderMeshType>
+  __surfaceMesh; /**< The various border lists*/
+
+  ReferenceCounting<FacesSet<FaceType> >
+  __facesSet;  /**< internal and external quadrangles set */
 
   Connectivity<Structured3DMesh> __connectivity; /**< Connectivity */
 
@@ -99,6 +105,39 @@ public:
   inline const BorderMeshType& surfaceMesh() const
   {
     return (*__surfaceMesh);
+  }
+
+  /** 
+   * Returns true if the faces set has been built
+   * 
+   * @return true if __facesSet is not NULL
+   */
+  inline bool hasFaces() const
+  {
+    return __facesSet != 0;
+  }
+
+  /** 
+   * Read-only access to a face
+   * 
+   * @param i the face number
+   * 
+   * @return the \a i th face
+   */
+  const FaceType& face(const size_t& i) const
+  {
+    return (*__facesSet)[i];
+  }
+
+  const size_t faceNumber(const FaceType& f) const
+  {
+    return (*__facesSet).number(f);
+  }
+
+  //! Read-only access to the number of cells.
+  inline const size_t& numberOfFaces() const
+  {
+    return (*__facesSet).numberOfFaces();
   }
 
   //! Read-only access to the number of cells.

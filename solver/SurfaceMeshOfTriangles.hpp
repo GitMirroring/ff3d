@@ -47,6 +47,7 @@ class SurfaceMeshOfTriangles
 {
 public:
   typedef Triangle CellType;
+  typedef Edge FaceType;
 
   typedef struct {} BorderMeshType; /**< BorderMeshType is not defined  */
 
@@ -152,6 +153,18 @@ public:
   size_t cellNumber(const Triangle& t) const
   {
     return (*__cells).number(t);
+  }
+
+  /** 
+   * Read-only access to a face
+   * 
+   * @param i the face number
+   * 
+   * @return the \a i th face
+   */
+  const FaceType& face(const size_t& i) const
+  {
+    return (*__edgesSet)[i];
   }
 
   SurfaceMeshOfTriangles(const size_t theNumberOfCells)

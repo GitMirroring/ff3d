@@ -128,6 +128,7 @@ run(const bool& builtLocalizationTools)
 			   pTetrahedra,
 			   0, // <= Border mesh of triangles
 			   0, // <= edges set not saved
+			   0, // <= faces set not saved
 			   builtLocalizationTools);
 
   __mesh = meshOfTetrahedra;

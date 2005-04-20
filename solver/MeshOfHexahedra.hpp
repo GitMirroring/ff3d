@@ -33,6 +33,7 @@
 #include <Mesh.hpp>
 
 #include <SurfaceMeshOfQuadrangles.hpp>
+#include <FacesSet.hpp>
 
 #include <Hexahedron.hpp>
 
@@ -47,6 +48,8 @@ class MeshOfHexahedra
 {
 public:
   typedef Hexahedron CellType;
+  typedef Hexahedron::FaceType FaceType;
+
   typedef MeshOfHexahedra Transformed;
 
   typedef SurfaceMeshOfQuadrangles BorderMeshType;
@@ -59,6 +62,9 @@ private:
 
   ReferenceCounting<BorderMeshType>
   __surfaceMesh; /**< The various border lists*/
+
+  ReferenceCounting<FacesSet<Quadrangle> >
+  __facesSet;  /**< internal and external quadrangles set */
 
   Connectivity<MeshOfHexahedra> __connectivity; /**< Connectivity */
 
@@ -102,6 +108,33 @@ public:
   inline const BorderMeshType& surfaceMesh() const
   {
     return (*__surfaceMesh);
+  }
+
+  /** 
+   * Returns true if the faces set has been built
+   * 
+   * @return true if __facesSet is not NULL
+   */
+  inline bool hasFaces() const
+  {
+    return __facesSet != 0;
+  }
+  /** 
+   * Read-only access to a face
+   * 
+   * @param i the face number
+   * 
+   * @return the \a i th face
+   */
+  const FaceType& face(const size_t& i) const
+  {
+    return (*__facesSet)[i];
+  }
+
+  //! Read-only access to the number of cells.
+  inline const size_t& numberOfFaces() const
+  {
+    return (*__facesSet).numberOfFaces();
   }
 
   //! Read-only access to the number of cells.
@@ -208,7 +241,8 @@ public:
 		  ReferenceCounting<VerticesCorrespondance> correspondances,
 		  ReferenceCounting<Vector<Hexahedron> > hexahedra,
 		  ReferenceCounting<BorderMeshType> surfmesh,
-		  ReferenceCounting<EdgesSet> edges = new EdgesSet(0))
+		  ReferenceCounting<EdgesSet> edges = new EdgesSet(0),
+		  ReferenceCounting<FacesSet<Quadrangle> > faces = 0)
     : Mesh(Mesh::hexahedraMesh,
 	   Mesh::volume,
 	   vertices,
@@ -216,6 +250,7 @@ public:
 	   edges),
       __cells(hexahedra),
       __surfaceMesh(surfmesh),
+      __facesSet(faces),
       __connectivity(*this)
   {
     this->buildLocalizationTools();
@@ -233,13 +268,15 @@ public:
   MeshOfHexahedra(ReferenceCounting<VerticesSet> vertices,
 		  ReferenceCounting<VerticesCorrespondance> correspondances,
 		  ReferenceCounting<Vector<Hexahedron> > hexahedra,
-		  ReferenceCounting<EdgesSet> edges = new EdgesSet(0))
+		  ReferenceCounting<EdgesSet> edges = new EdgesSet(0),
+		  ReferenceCounting<FacesSet<Quadrangle> > faces = 0)
     : Mesh(Mesh::hexahedraMesh,
 	   Mesh::volume,
 	   vertices,
 	   correspondances,
 	   edges),
       __cells(hexahedra),
+      __facesSet(faces),
       __connectivity(*this)
   {
     this->buildLocalizationTools();

@@ -32,6 +32,7 @@ class SurfaceMeshOfQuadrangles
 {
 public:
   typedef Quadrangle CellType;
+  typedef Edge FaceType;
 
   typedef struct {} BorderMeshType; /**< BorderMeshType is not defined  */
 
@@ -87,6 +88,18 @@ public:
   inline const size_t& numberOfCells() const
   {
     return (*__cells).size();
+  }
+
+  /** 
+   * Read-only access to a face
+   * 
+   * @param i the face number
+   * 
+   * @return the \a i th face
+   */
+  const FaceType& face(const size_t& i) const
+  {
+    return (*__edgesSet)[i];
   }
 
   SurfaceMeshOfQuadrangles(const size_t theNumberOfCells)
