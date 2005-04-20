@@ -31,8 +31,6 @@
 #include <Cell.hpp>
 #include <Edge.hpp>
 
-#include <string>
-
 template <typename MeshType>
 class MeshExtractor;
 
@@ -235,6 +233,16 @@ public:
   inline size_t vertexNumber(const Vertex& v) const
   {
     return (*__verticesSet).number(v);
+  }
+
+  /** 
+   * tests if the EdgesSet has been built
+   * 
+   * @return true if __edgesSet is not NULL
+   */
+  bool hasEdges() const
+  {
+    return __edgesSet != 0;
   }
 
   /** 
