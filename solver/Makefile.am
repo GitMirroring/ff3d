@@ -84,6 +84,7 @@ noinst_HEADERS	= \
 	PenalizedFictitousDomainOptions.hpp \
 	Problem.hpp \
 	Q1FiniteElement.hpp \
+	Q2FiniteElement.hpp \
 	Quadrangle.hpp \
 	QuadratureFormula.hpp \
 	Reference.hpp \
@@ -134,6 +135,7 @@ libffsolve_a_SOURCES = \
 	BoundaryConditionDiscretizationElimination.cpp \
 	BoundaryConditionDiscretizationPenalty.cpp \
 	Cell.cpp \
+	CartesianHexahedron.cpp \
 	ConformTransformation.cpp \
 	ConnectivityBuilder.cpp \
 	Convection.cpp \
@@ -165,11 +167,13 @@ libffsolve_a_SOURCES = \
 	PDESolver.cpp \
 	PenalizedFictitousDomain.cpp \
 	Q1FiniteElement.cpp \
+	Q2FiniteElement.cpp \
 	QuadratureFormula.cpp \
 	SolverDriver.cpp \
 	Structured3DMesh.cpp \
 	SurfaceMeshGenerator.cpp \
 	Tetrahedron.cpp \
+	Triangle.cpp \
 	triangulation.cpp \
 	UserFunction.cpp \
 	Vertex.cpp
