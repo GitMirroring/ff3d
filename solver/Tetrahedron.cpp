@@ -42,3 +42,13 @@ Tetrahedron::Tetrahedron(Vertex& x0,
 		       ErrorHandler::normal);
   }
 }
+
+const size_t
+Tetrahedron::
+faces[Tetrahedron::NumberOfFaces][Tetrahedron::FaceType::NumberOfVertices]
+={{1,2,3},{3,2,0},{0,1,3},{2,1,0}};
+
+const size_t
+Tetrahedron::
+edges[Tetrahedron::NumberOfEdges][Edge::NumberOfVertices]
+= {{0,1},{0,2},{0,3},{1,2},{3,1},{2,3}};

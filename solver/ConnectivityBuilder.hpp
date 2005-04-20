@@ -41,12 +41,14 @@ struct SurfaceLinker;
  * @author Stephane Del Pino
  * @date   Thu Aug 12 15:16:35 2004
  * 
- * @brief  This class is dedicated to the construction of any kind of connectivities
+ * @brief This class is dedicated to the construction of any kind of
+ * connectivities
  * 
- * @note It is far from being finised. Some connectivity type may never be implemented.
+ * @note It is far from being finished. Some connectivity type may
+ * never be implemented.
+ *
  * @todo Many optimizations could be performed, but is it necessary?
  */
-
 template <typename MeshType>
 class ConnectivityBuilder
 {
@@ -73,18 +75,9 @@ private:
   struct SurfaceLinker<MeshType::family>;
 
   typedef typename MeshType::CellType CellType;
-  typedef typename CellType::BorderType BorderType;
+  typedef typename CellType::FaceType FaceType;
 
-  TinyVector<CellType::NumberOfNeighbours,
-	     TinyVector<BorderType::NumberOfVertices,size_t> > __face;
-
-  TinyVector<CellType::NumberOfEdges,
-	     TinyVector<2 ,size_t> > __edge;
-
-  void __setFaces();
-  void __setEdges();
-
-  void __getOptions(const typename Connectivity<MeshType>::Type& buildType)
+  void __getOptions(const size_t& buildType)
   {
     if ((buildType>>15)!=0) {
       throw ErrorHandler(__FILE__,__LINE__,
@@ -130,7 +123,7 @@ private:
   ConnectivityBuilder(const ConnectivityBuilder<MeshType>&);
 
   // Vertices numbers have to be stored increasingly (performed at construction by the user).
-  typedef TinyVector<BorderType::NumberOfVertices, size_t> FaceVerticesList;
+  typedef TinyVector<FaceType::NumberOfVertices, size_t> FaceVerticesList;
   typedef std::pair<const CellType*, size_t> CellFace;
   typedef std::map<FaceVerticesList,
 		   std::list<CellFace> > FaceToCellMapping;
@@ -141,7 +134,7 @@ private:
    * Builds internal table that associates elements to their faces
    * 
    */
-  void __faceToCellConstruction()
+  void __faceToCellsConstruction()
   {
     ffout(4) << " - building face to cells mapping... ";
     if (not(__faceToCells.empty())) {
@@ -150,15 +143,15 @@ private:
     }
 
     for (typename MeshType::const_iterator i(__mesh); not(i.end()); ++i) {
-      for (size_t l=0; l<CellType::NumberOfNeighbours; ++l) {
+      for (size_t l=0; l<CellType::NumberOfFaces; ++l) {
 	std::set<size_t> verticesSet;
-	for (size_t k=0; k<BorderType::NumberOfVertices; ++k) {
+	for (size_t k=0; k<FaceType::NumberOfVertices; ++k) {
 	  const size_t vertexNumber
-	    = __mesh.vertexNumber((*i)(__face[l][k]));
+	    = __mesh.vertexNumber((*i)(CellType::faces[l][k]));
 	  verticesSet.insert(__mesh.correspondance(vertexNumber));
 	}
 	FaceVerticesList vertices;
-	size_t k=0; 
+	size_t k=0;
 	for (std::set<size_t>::iterator n=verticesSet.begin();
 	     n !=  verticesSet.end(); ++n) {
 	  vertices[k++]=*n;
@@ -166,22 +159,78 @@ private:
 	__faceToCells[vertices].push_back(CellFace(i.pointer(),l));
       }
     }
+    __mesh.connectivity().__updateNumberOfFaces(__faceToCells.size());
     ffout(4) << "done\n";
+    if (__buildFaceToCells) { // storing or not this connectivity
+      ffout(3) << "- Storing face to cells connectivity\n";
+      if (__mesh.connectivity().hasFaceToCells()) {
+	ffout(4) << "already done\n";
+	return;
+      }
+
+      typedef
+	typename Connectivity<MeshType>::FaceToCellsType
+	FaceToCellsType;
+
+      ReferenceCounting<Vector<FaceToCellsType> > pFaceToCells
+	= new Vector<FaceToCellsType>(__faceToCells.size());
+      Vector<FaceToCellsType>& faceToCells = *pFaceToCells;
+
+      size_t faceNumber = 0;
+      for (typename FaceToCellMapping::iterator i = __faceToCells.begin();
+	   i != __faceToCells.end(); ++i) {
+	typename FaceToCellMapping::mapped_type& faceList
+	  = (*i).second;
+
+	switch (faceList.size()) {
+	case 1: {
+	  typename FaceToCellMapping::mapped_type::iterator j
+	    = (*i).second.begin();
+	  faceToCells[faceNumber][0]=(*j).first;
+	  faceToCells[faceNumber][1]= 0;
+	  break;
+	}
+	case 2: {
+	  typename FaceToCellMapping::mapped_type::iterator j1 = (*i).second.begin();
+	  typename FaceToCellMapping::mapped_type::iterator j2 = j1;
+	  j2++;
+
+	  faceToCells[faceNumber][0] = (*j2).first;
+	  faceToCells[faceNumber][1] = (*j1).first;
+	  break;
+	}
+	default: {
+	  fferr(0) << "\noops: Something strange happened: incorrect mesh:\n";
+	  fferr(0) << "        One of the faces of your mesh is related to "
+		   << faceList.size() << " cells (vertices: " << (*i).first << ")\n"; ;
+#ifndef NDEBUG
+	  throw ErrorHandler(__FILE__,__LINE__,
+			     "stopping execution since debug mode is activated",
+			     ErrorHandler::unexpected);
+#endif // NDEBUG
+	}
+	}
+	faceNumber++;
+      }
+      __mesh.connectivity().setFaceToCells(pFaceToCells);
+    }
   }
 
   /** 
    * Builds the cell to cell connectivity
    * 
    */
-  void __cellToCellsContruction()
+  void __cellToCellsConstruction()
   {
-    this->__faceToCellConstruction();
+    this->__faceToCellsConstruction();
     ffout(3) << "- Storing cell to cells connectivity\n";
 
     if (__mesh.connectivity().hasCellToCells()) {
       ffout(4) << "already done\n";
       return;
     }
+
+    __mesh.connectivity().__updateNumberOfCells(__mesh.numberOfCells());
 
     typedef
       typename Connectivity<MeshType>::CellToCellsType
@@ -231,6 +280,44 @@ private:
   }
 
   /** 
+   * Builds cell to faces connectivity
+   * 
+   */
+  void __cellToFacesConstruction()
+  {
+    this->__faceToCellsConstruction();
+    ffout(3) << "- Storing cell to faces connectivity\n";
+    if (__mesh.connectivity().hasCellToFaces()) {
+      ffout(3) << "already done\n";
+      return;
+    }
+
+    typedef
+      typename Connectivity<MeshType>::CellToFacesType
+      CellToFacesType;
+
+    ReferenceCounting<Vector<CellToFacesType> > pCellToFaces
+      = new Vector<CellToFacesType>(__mesh.numberOfCells());
+
+    Vector<CellToFacesType>& cellToFaces = *pCellToFaces;
+    size_t faceNumber = 0;
+    for (typename FaceToCellMapping::iterator i = __faceToCells.begin();
+	 i != __faceToCells.end(); ++i) {
+      const std::list<CellFace>& cellList = (*i).second;
+      for (typename std::list<CellFace>::const_iterator j = cellList.begin();
+	   j != (*i).second.end(); ++j) {
+	const size_t cellNumber = __mesh.cellNumber(*(*j).first);
+	const size_t localFaceNumber = (*j).second;
+	cellToFaces[cellNumber][localFaceNumber]
+	  = &__mesh.face(faceNumber);
+      }
+      faceNumber++;
+    }
+
+    __mesh.connectivity().setCellToFaces(pCellToFaces);
+  }
+
+  /** 
    * Builds cell to edges connectivity
    * 
    */
@@ -256,12 +343,15 @@ private:
 
     EdgeToCellMapping edgeToCells;
 
+    __mesh.connectivity().__updateNumberOfEdges(__mesh.numberOfEdges());
+    __mesh.connectivity().__updateNumberOfCells(__mesh.numberOfCells());
+
     for (typename MeshType::const_iterator i(__mesh); not(i.end()); ++i) {
       for (size_t l=0; l<CellType::NumberOfEdges; ++l) {
 	std::set<size_t> verticesSet;
 	for (size_t k=0; k<2; ++k) {
 	  const size_t vertexNumber
-	    = __mesh.vertexNumber((*i)(__edge[l][k]));
+	    = __mesh.vertexNumber((*i)(CellType::edges[l][k]));
 	  verticesSet.insert(__mesh.correspondance(vertexNumber));
 	}
 	EdgeVerticesList vertices;
@@ -335,6 +425,9 @@ private:
       typename Connectivity<MeshType>::VertexToCellsType
       VertexToCellsType;
 
+    __mesh.connectivity().__updateNumberOfCells(__mesh.numberOfCells());
+    __mesh.connectivity().__updateNumberOfVertices(__mesh.numberOfVertices());
+
     ReferenceCounting<Vector<VertexToCellsType> > pVertexToCells
       = new Vector<VertexToCellsType>(__mesh.numberOfVertices());
     Vector<VertexToCellsType>& vertexToCells = *pVertexToCells;
@@ -393,17 +486,15 @@ public:
    * 
    * @param buildType required connectivities
    */
-  void generates(typename Connectivity<MeshType>::Type buildType)
+  void generates(const size_t& buildType)
   {
     this->__getOptions(buildType);
 
     if (__buildCellToCells) {
-      this->__cellToCellsContruction();
+      this->__cellToCellsConstruction();
     }
     if (__buildCellToFaces) {
-      throw ErrorHandler(__FILE__,__LINE__,
-			 "not implemented",
-			 ErrorHandler::unexpected);
+      this->__cellToFacesConstruction();
     }
     if (__buildCellToEdges) {
       this->__cellToEdgesConstruction();
@@ -414,9 +505,7 @@ public:
 			 ErrorHandler::unexpected);
     }
     if (__buildFaceToCells) {
-      throw ErrorHandler(__FILE__,__LINE__,
-			 "not implemented",
-			 ErrorHandler::unexpected);
+      this->__faceToCellsConstruction();
     }
     if (__buildFaceToEdges) {
       throw ErrorHandler(__FILE__,__LINE__,
@@ -464,6 +553,21 @@ public:
     if (__buildVertexToVerticesGeneralized) {
       this->__vertexToVerticesGeneralizedConstruction();
     }
+
+    if(not(__mesh.connectivity().hasNumberOfVertices())) {
+      __mesh.connectivity().__updateNumberOfVertices(__mesh.numberOfVertices());
+    }
+    if(not(__mesh.connectivity().hasNumberOfEdges())) {
+      assert(__mesh.hasEdges());
+      __mesh.connectivity().__updateNumberOfEdges(__mesh.numberOfEdges());
+    }
+    if(not(__mesh.connectivity().hasNumberOfFaces())) {
+      assert(__mesh.hasFaces());
+      __mesh.connectivity().__updateNumberOfFaces(__mesh.numberOfFaces());
+    }
+    if(not(__mesh.connectivity().hasNumberOfCells())) {
+      __mesh.connectivity().__updateNumberOfCells(__mesh.numberOfCells());
+    }
   }
 
   void surfaceMesh(ReferenceCounting<typename MeshType::BorderMeshType>& surfaceMesh)
@@ -487,8 +591,6 @@ public:
       __buildVertexToFaces(false),
       __buildVertexToEdges(false)
   {
-    this->__setFaces();
-    this->__setEdges();
     ffout(3) << "Starting connectivity builder\n";
   }
 
@@ -519,7 +621,7 @@ struct SurfaceLinker<Mesh::volume>
 		ReferenceCounting<typename MeshType::BorderMeshType> surfaceMesh)
   {
     if (surfaceMesh != 0) {
-      connectivityBuilder.__faceToCellConstruction();
+      connectivityBuilder.__faceToCellsConstruction();
 
       ffout(3) << "- Connecting surface mesh\n";
       const typename ConnectivityBuilder<MeshType>::FaceToCellMapping&
@@ -528,7 +630,7 @@ struct SurfaceLinker<Mesh::volume>
       for (typename MeshType::BorderMeshType::iterator i(*surfaceMesh);
 	   not(i.end()); ++i) {
 	std::set<size_t> verticesSet;
-	for (size_t k=0; k<ConnectivityBuilder<MeshType>::BorderType::NumberOfVertices; ++k) {
+	for (size_t k=0; k<ConnectivityBuilder<MeshType>::FaceType::NumberOfVertices; ++k) {
 	  const size_t vertexNumber = m.vertexNumber((*i)(k));
 	  verticesSet.insert(m.correspondance(vertexNumber));
 	}

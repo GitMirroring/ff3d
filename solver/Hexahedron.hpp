@@ -39,12 +39,14 @@ class Hexahedron
 public:
   enum {
     NumberOfVertices   = 8,	/**< number of vertices */
-    NumberOfNeighbours = 6,	/**< number of neighbours */
     NumberOfFaces      = 6,	/**< number of faces */
     NumberOfEdges      = 12	/**< number of edges */
   };
 
-  typedef Quadrangle BorderType;
+  typedef Quadrangle FaceType;
+
+  static const size_t faces[NumberOfFaces][FaceType::NumberOfVertices];
+  static const size_t edges[NumberOfEdges][Edge::NumberOfVertices];
 
   virtual Cell::Type type() const
   {
