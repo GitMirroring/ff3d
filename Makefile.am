@@ -7,7 +7,7 @@ endif # BUILT_GUI
 
 TRAPFPESOURCES = trapFPE.c
 
-ff3d_SOURCES = $(TRAPFPESOURCES) main.cpp FFThread.cpp
+ff3d_SOURCES = $(TRAPFPESOURCES) main.cpp FFThread.cpp solver/Q2FiniteElement.cpp
 
 noinst_HEADERS = FFThread.hpp
 
