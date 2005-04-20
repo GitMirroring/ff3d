@@ -30,15 +30,17 @@
 
 #include <Q1FiniteElement.hpp>
 #include <P1FiniteElement.hpp>
+#include <Q2FiniteElement.hpp>
 
-template <typename T>
+template <typename T,
+	  int degree = 1>
 class FiniteElementTraits
 {
   ;
 };
 
 template <>
-class FiniteElementTraits<Hexahedron>
+class FiniteElementTraits<Hexahedron, 1>
 {
 public:
   typedef Q1FiniteElement Type;
@@ -51,10 +53,36 @@ public:
 };
 
 template <>
-class FiniteElementTraits<CartesianHexahedron>
+class FiniteElementTraits<Hexahedron, 2>
+{
+public:
+  typedef Q2FiniteElement Type;
+
+  typedef ConformTransformationQ1Hexahedron
+  Transformation;
+
+  typedef ConformTransformationQ1HexahedronJacobian
+  JacobianTransformation;
+};
+
+template <>
+class FiniteElementTraits<CartesianHexahedron, 1>
 {
 public:
   typedef Q1FiniteElement Type;
+
+  typedef ConformTransformationQ1CartesianHexahedron
+  Transformation;
+
+  typedef ConformTransformationQ1CartesianHexahedronJacobian
+  JacobianTransformation;
+};
+
+template <>
+class FiniteElementTraits<CartesianHexahedron, 2>
+{
+public:
+  typedef Q2FiniteElement Type;
 
   typedef ConformTransformationQ1CartesianHexahedron
   Transformation;
