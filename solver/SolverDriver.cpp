@@ -33,7 +33,7 @@ void SolverDriver::run()
 {
   ffout(2) << "Problem: \n";
 
-  PDESolution& u = static_cast<PDESolution&>(__u);
+  PDESolution<Q1FiniteElement>& u = static_cast<PDESolution<Q1FiniteElement>&>(__u);
   ffout(2) << "PDE\n";
 
   ReferenceCounting<Method> M = NULL;
@@ -45,7 +45,7 @@ void SolverDriver::run()
     switch (__methodType) {
     case (SolverDriverOptions::penalty): {
       M = new PenalizedFictitousDomain(__mesh,
-				     __degreeOfFreedomSet);
+				       __degreeOfFreedomSet);
       ffout(2) << "Penalty\n";
       break;
     }
