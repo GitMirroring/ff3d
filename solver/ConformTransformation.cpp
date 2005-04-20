@@ -97,12 +97,6 @@ ConformTransformationQ1Hexahedron::invertT(const real_t& x,
   return true;
 }
 
-size_t
-ConformTransformationQ1Hexahedron::numberOfQuadratureVertices() const
-{
-  return QuadratureFormulaQ1Hexahedron::instance().numberOfVertices();
-}
-
 real_t
 ConformTransformationQ1Hexahedron::quadratureWeight(const size_t& i) const
 {
@@ -114,7 +108,8 @@ ConformTransformationQ1Hexahedron::quadratureVertex(const size_t& i) const
 {
   TinyVector<3> X;
   
-  const TinyVector<8, TinyVector<3> >& integrationVertices
+  const TinyVector<QuadratureFormulaQ1Hexahedron::numberOfQuadraturePoints,
+                   TinyVector<3> >& integrationVertices
     = QuadratureFormulaQ1Hexahedron::instance().vertices();
 
   const TinyVector<3>& qVertex = integrationVertices[i];
@@ -132,12 +127,6 @@ ConformTransformationP1Tetrahedron::integrate(const UserFunction& f) const
 		     "not implemented",
 		     ErrorHandler::unexpected);
   return 0;
-}
-
-size_t
-ConformTransformationP1Tetrahedron::numberOfQuadratureVertices() const
-{
-  return QuadratureFormulaP1Tetrahedron::instance().numberOfVertices();
 }
 
 real_t
@@ -161,13 +150,6 @@ ConformTransformationP1Tetrahedron::quadratureVertex(const size_t& i) const
   return X;
 }
 
-size_t
-ConformTransformationQ1CartesianHexahedron::numberOfQuadratureVertices() const
-{
-  return QuadratureFormulaQ1Hexahedron::instance().numberOfVertices();
-}
-
-
 real_t
 ConformTransformationQ1CartesianHexahedron::
 quadratureWeight(const size_t& i) const
@@ -181,7 +163,8 @@ quadratureVertex(const size_t& i) const
 {
   TinyVector<3> X;
   
-  const TinyVector<8, TinyVector<3> >& IntegrationVertices
+  const TinyVector<QuadratureFormulaQ1Hexahedron::numberOfQuadraturePoints,
+                   TinyVector<3> >& IntegrationVertices
     = QuadratureFormulaQ1Hexahedron::instance().vertices();
 
   const TinyVector<3>& qVertex = IntegrationVertices[i];
@@ -236,12 +219,6 @@ ConformTransformationP1Triangle::integrate(const UserFunction& f) const
   return 0.;
 }
 
-size_t
-ConformTransformationP1Triangle::numberOfQuadratureVertices() const
-{
-  return QuadratureFormulaP1Triangle3D::instance().numberOfVertices();
-}
-
 real_t
 ConformTransformationP1Triangle::quadratureWeight(const size_t& i) const
 {
@@ -271,12 +248,6 @@ ConformTransformationQ1Quadrangle::integrate(const UserFunction& f) const
 		     "not implemented",
 		     ErrorHandler::unexpected);
   return 0.;
-}
-
-size_t
-ConformTransformationQ1Quadrangle::numberOfQuadratureVertices() const
-{
-  return QuadratureFormulaQ1Quadrangle3D::instance().numberOfVertices();
 }
 
 real_t
