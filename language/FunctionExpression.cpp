@@ -42,8 +42,6 @@
 #include <FiniteElementTraits.hpp>
 #include <ConformTransformation.hpp>
 
-#include <Q1FiniteElement.hpp>
-
 #include <DomainExpression.hpp>
 #include <Convection.hpp>
 
