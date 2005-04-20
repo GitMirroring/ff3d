@@ -45,7 +45,6 @@
 #include <Structured3DMesh.hpp>
 
 #include <Timer.hpp>
-#include <Q1FiniteElement.hpp>
 
 #include <DoubleHashedMatrix.hpp>
 #include <UnAssembledMatrix.hpp>
@@ -69,6 +68,9 @@ private:
 
   /// The finite element
   typedef typename FiniteElementTraits<CellType>::Type FiniteElement;
+
+  /// quadrature type
+  typedef typename FiniteElement::QuadratureType QuadratureType;
 
   /// Elementary matrices type
   typedef typename FiniteElement::ElementaryMatrix ElementaryMatrixType;
@@ -276,10 +278,14 @@ public:
 	ConformTransformation T(K);
 	JacobianTransformation J(T);
 	TinyVector<FiniteElement::numberOfDegreesOfFreedom, int> index;
-	TinyVector<FiniteElement::numberOfDegreesOfFreedom, TinyVector<3> > quadrature;
+	TinyVector<QuadratureType::numberOfQuadraturePoints,
+	           TinyVector<3> > quadrature;
+
+	for (size_t l=0; l<QuadratureType::numberOfQuadraturePoints; ++l) {
+	  quadrature[l] = T.quadratureVertex(l);
+	}
 
 	for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
-	  quadrature[l] = T.quadratureVertex(l);
 	  index[l] = this->__mesh.vertexNumber(K(l));
 	}
 
@@ -287,7 +293,7 @@ public:
 	  ElementaryVectorType f;
 	  const UserFunction& F = pdeSystem.secondMember(i);
 
-	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l)
+	  for (size_t l=0; l<QuadratureType::numberOfQuadraturePoints; ++l)
 	    f[l] = F(quadrature[l]);
 
 	  generatesElementaryVector(eVect,J,f);
@@ -516,6 +522,9 @@ public:
   /// The finite element
   typedef FiniteElementTraits<CellType>::Type FiniteElement; /**< The finite element */
 
+  /// quadrature type
+  typedef FiniteElement::QuadratureType QuadratureType;
+
   /// Elementary matrices type
   typedef FiniteElement::ElementaryMatrix ElementaryMatrixType;
 
@@ -540,6 +549,8 @@ public:
 
     ffout(3) << "Assembling matrix\n";
     t.start();
+
+    const DegreeOfFreedomPositionsSet& dofPositions = __degreeOfFreedomSet.positionsSet();
     
     switch ((__A).type()) {
     case BaseMatrix::doubleHashedMatrix: {
@@ -558,9 +569,12 @@ public:
 	  TinyVector<3> massCenter;
 	  T.value(FiniteElement::massCenter(), massCenter);
 
-	  size_t indices[FiniteElement::numberOfDegreesOfFreedom];
+	  TinyVector<FiniteElement::numberOfDegreesOfFreedom,
+                     size_t> indices;
+	  const size_t cellNumber = __mesh.cellNumber(K);
+
 	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
-	    indices[l] = __mesh.vertexNumber(K(l));
+	    indices[l] = dofPositions(cellNumber,l);
 	  }
 	  for(DiscretizedOperators<ElementaryMatrixType>
 		::iterator iOperator = __discretizedOperators.begin();
@@ -722,17 +736,22 @@ public:
 	ConformTransformation T(K);
 	JacobianTransformation J(T);
 	TinyVector<FiniteElement::numberOfDegreesOfFreedom,int> index;
-	TinyVector<FiniteElement::numberOfDegreesOfFreedom,TinyVector<3> > quadrature;
+	TinyVector<QuadratureType::numberOfQuadraturePoints,
+	           TinyVector<3> > quadrature;
 
+	for (size_t l=0; l<QuadratureType::numberOfQuadraturePoints; ++l) {
+	  T.value(QuadratureType::instance()[l], quadrature[l]);//T.quadratureVertex(l);
+	}
+
+	const size_t cellNumber = __mesh.cellNumber(K);
 	for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
-	  quadrature[l] = T.quadratureVertex(l);
-	  index[l] = __mesh.vertexNumber(K(l));
+	  index[l] = __degreeOfFreedomSet.positionsSet()(cellNumber,l);
 	}
 
 	for (size_t i=0; i<pdeSystem.numberOfUnknown(); ++i) {
 	  const UserFunction& F = pdeSystem.secondMember(i);
 
-	  TinyVector<FiniteElement::numberOfDegreesOfFreedom> f;
+	  TinyVector<QuadratureType::numberOfQuadraturePoints> f;
 
 	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l)
 	    f[l] = F(quadrature[l]);

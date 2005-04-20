@@ -224,10 +224,15 @@ private:
     template <typename SurfaceMeshType>
     void eval(const SurfaceMeshType& surfMesh) const
     {
-      typedef FiniteElementTraits<typename SurfaceMeshType::CellType>
-	FEType;
+      typedef typename SurfaceMeshType::CellType BoundaryCellType;
 
-      typedef typename FEType::Transformation ConformTransformation;
+      typedef
+	typename FiniteElementTraits<BoundaryCellType>::Transformation
+	BoundaryConformTransformation;
+
+      typedef
+	typename FiniteElement::QuadratureType::BoundaryQuadratureType
+	BoundaryQuadratureType;
 
       const Q1FiniteElement& Q1
 	= Q1FiniteElement::instance();
@@ -239,7 +244,7 @@ private:
       for (typename SurfaceMeshType::const_iterator icell(surfMesh);
 	   not(icell.end()); ++icell) {
 	const typename SurfaceMeshType::CellType& cell = *icell;
-	const ConformTransformation CT(cell);
+	const BoundaryConformTransformation CT(cell);
 
 	const CartesianHexahedron& H
 	  = static_cast<const CartesianHexahedron&>(cell.mother());
@@ -251,7 +256,8 @@ private:
 
 	const ConformTransformationQ1CartesianHexahedron& T = *pT;
 
-	for (size_t k=0; k<CT.numberOfQuadratureVertices(); k++) {
+	for (size_t k=0; k<BoundaryQuadratureType::numberOfQuadraturePoints;
+	     k++) {
 	  TinyVector<3> q = CT.quadratureVertex(k);
 	  const real_t weight = CT.quadratureWeight(k); // Suface of SurfElem
 
@@ -332,10 +338,15 @@ private:
     template <typename SurfaceMeshType>
     void eval(const SurfaceMeshType& surfaceMesh) const
     {
-      typedef FiniteElementTraits<typename SurfaceMeshType::CellType>
-	FEType;
+      typedef typename SurfaceMeshType::CellType BoundaryCellType;
 
-      typedef typename FEType::Transformation ConformTransformation;
+      typedef
+	typename FiniteElementTraits<BoundaryCellType>::Transformation
+	BoundaryConformTransformation;
+
+      typedef
+	typename FiniteElement::QuadratureType::BoundaryQuadratureType
+	BoundaryQuadratureType;
 
       const Q1FiniteElement& Q1
 	= Q1FiniteElement::instance();
@@ -347,7 +358,7 @@ private:
       for (typename SurfaceMeshType::const_iterator icell(surfaceMesh);
 	   not(icell.end()); ++icell) {
 	const typename SurfaceMeshType::CellType& cell = *icell;
-	const ConformTransformation CT(cell);
+	const BoundaryConformTransformation CT(cell);
 
 	const CartesianHexahedron& H
 	  = static_cast<const CartesianHexahedron&>(cell.mother());
@@ -359,7 +370,8 @@ private:
 
 	const ConformTransformationQ1CartesianHexahedron& T = *pT;
 
-	for (size_t k=0; k<CT.numberOfQuadratureVertices(); k++) {
+	for (size_t k=0; k<BoundaryQuadratureType::numberOfQuadraturePoints;
+	     k++) {
 	  TinyVector<3> q = CT.quadratureVertex(k);
 	  const real_t weight = CT.quadratureWeight(k); // Suface of SurfElem
 
@@ -431,10 +443,15 @@ private:
     template <typename SurfaceMeshType>
     void eval(const SurfaceMeshType& surfaceMesh) const
     {
-      typedef FiniteElementTraits<typename SurfaceMeshType::CellType>
-	FEType;
+      typedef typename SurfaceMeshType::CellType BoundaryCellType;
 
-      typedef typename FEType::Transformation ConformTransformation;
+      typedef
+	typename FiniteElementTraits<BoundaryCellType>::Transformation
+	BoundaryConformTransformation;
+
+      typedef
+	typename FiniteElement::QuadratureType::BoundaryQuadratureType
+	BoundaryQuadratureType;
 
       const Q1FiniteElement& Q1
 	= Q1FiniteElement::instance();
@@ -446,7 +463,7 @@ private:
       for (typename SurfaceMeshType::const_iterator icell(surfaceMesh);
 	   not(icell.end()); ++icell) {
 	const typename SurfaceMeshType::CellType& cell = *icell;
-	const ConformTransformation CT(cell);
+	const BoundaryConformTransformation CT(cell);
 
 	const CartesianHexahedron& H
 	  = static_cast<const CartesianHexahedron&>(cell.mother());
@@ -458,7 +475,8 @@ private:
 
 	const ConformTransformationQ1CartesianHexahedron& T = *pT;
 
-	for (size_t k=0; k<CT.numberOfQuadratureVertices(); k++) {
+	for (size_t k=0; k<BoundaryQuadratureType::numberOfQuadraturePoints;
+	     k++) {
 	  TinyVector<3> q = CT.quadratureVertex(k);
 
 	  const real_t weight = CT.quadratureWeight(k); // Suface of SurfElem
@@ -540,10 +558,15 @@ private:
     template <typename SurfaceMeshType>
     void eval(const SurfaceMeshType& surfaceMesh) const
     {
-      typedef FiniteElementTraits<typename SurfaceMeshType::CellType>
-	FEType;
+      typedef typename SurfaceMeshType::CellType BoundaryCellType;
 
-      typedef typename FEType::Transformation ConformTransformation;
+      typedef
+	typename FiniteElementTraits<BoundaryCellType>::Transformation
+	BoundaryConformTransformation;
+
+      typedef
+	typename FiniteElement::QuadratureType::BoundaryQuadratureType
+	BoundaryQuadratureType;
 
       const Q1FiniteElement& Q1
 	= Q1FiniteElement::instance();
@@ -555,7 +578,7 @@ private:
       for (typename SurfaceMeshType::const_iterator icell(surfaceMesh);
 	   not(icell.end()); ++icell) {
 	const typename SurfaceMeshType::CellType& cell = *icell;
-	const ConformTransformation CT(cell);
+	const BoundaryConformTransformation CT(cell);
 
 	const CartesianHexahedron& H
 	  = static_cast<const CartesianHexahedron&>(cell.mother());
@@ -567,7 +590,8 @@ private:
 
 	const ConformTransformationQ1CartesianHexahedron T = *pT;
 
-	for (size_t k=0; k<CT.numberOfQuadratureVertices(); k++) {
+	for (size_t k=0; k<BoundaryQuadratureType::numberOfQuadraturePoints;
+	     k++) {
 	  TinyVector<3> q = CT.quadratureVertex(k);
 	  const real_t weight = CT.quadratureWeight(k); // Suface of SurfElem
 

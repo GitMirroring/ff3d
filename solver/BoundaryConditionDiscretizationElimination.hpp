@@ -27,6 +27,13 @@ template<typename MeshType>
 class BoundaryConditionDiscretizationElimination
   : public BoundaryConditionFDMDiscretization<MeshType>
 {
+public:
+  /// The geometry of finite elements
+  typedef typename MeshType::CellType CellType;
+
+  /// The finite element
+  typedef typename FiniteElementTraits<CellType>::Type FiniteElement;
+
 private:
   class __SetSecondMemberDirichlet
   {
@@ -42,18 +49,24 @@ private:
     template <typename SurfaceMeshType>
     void eval(const SurfaceMeshType& surfMesh) const
     {
-      typedef FiniteElementTraits<typename SurfaceMeshType::CellType>
-	FEType;
+      typedef typename SurfaceMeshType::CellType BoundaryCellType;
 
-      typedef typename FEType::Transformation ConformTransformation;
+      typedef
+	typename FiniteElementTraits<BoundaryCellType>::Transformation
+	BoundaryConformTransformation;
+
+      typedef
+	typename FiniteElement::QuadratureType::BoundaryQuadratureType
+	BoundaryQuadratureType;
 
       for (typename SurfaceMeshType::const_iterator icell(surfMesh);
 	   not(icell.end()); ++icell) {
-	const typename SurfaceMeshType::CellType& cell = *icell;
+	const BoundaryCellType& cell = *icell;
 
-	const ConformTransformation CT(cell);
+	const BoundaryConformTransformation CT(cell);
 
-	for (size_t k=0; k<CT.numberOfQuadratureVertices(); k++) {
+	for (size_t k=0; k<BoundaryQuadratureType::numberOfQuadraturePoints;
+	     k++) {
 	  TinyVector<3> q = CT.quadratureVertex(k);
 
 	  // Index of the vertex of the mesh the closer to q.

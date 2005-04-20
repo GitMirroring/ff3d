@@ -137,7 +137,7 @@ void FiniteElementMethod::Discretize (ConstReferenceCounting<Problem> Pb)
 
 void FiniteElementMethod::Compute (Solution& U)
 {
-  PDESolution& u = static_cast<PDESolution&>(U);
+  PDESolution<Q1FiniteElement>& u = static_cast<PDESolution<Q1FiniteElement>&>(U);
 
   ffout(2) << "Solving the linear system\n";
 

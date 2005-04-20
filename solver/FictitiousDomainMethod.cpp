@@ -52,7 +52,7 @@ void FictitiousDomainMethod::Compute(Solution& U)
   KrylovSolver K(*__A, *__b, __degreeOfFreedomSet,
 		 new Structured3DMeshShape(dynamic_cast<Structured3DMesh&>(mesh()).shape()));
   
-  PDESolution& u = static_cast<PDESolution&>(U);
+  PDESolution<Q1FiniteElement>& u = static_cast<PDESolution<Q1FiniteElement>&>(U);
 
   K.solve(u.values(), problem());
 }
@@ -127,8 +127,8 @@ __computesDegreesOfFreedom(ConstReferenceCounting<Problem> givenProblem)
   __problem = (*givenProblem) * u;
   ffout(2) << "done\n";
 
-  ffout(0) << "Using "<< this->__degreeOfFreedomSet.numberOfUsedVertices() << " vertices over "
-	   << mesh().numberOfVertices() << " available!\n";
+  ffout(0) << "Using "<< this->__degreeOfFreedomSet.numberOfUsedDOFPositions() << " DOF over "
+	   << this->__degreeOfFreedomSet.numberOfDOFPositions() << " available!\n";
 }
 
 void FictitiousDomainMethod::

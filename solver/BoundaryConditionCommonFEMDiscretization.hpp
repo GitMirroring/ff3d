@@ -65,6 +65,10 @@ public:
   FiniteElement;		/**< The finite element type */
 
   typedef
+  typename FiniteElement::QuadratureType
+  QuadratureType;		/**< The quadrature type */
+
+  typedef
   typename FiniteElementTraits<CellType>::Transformation
   ConformTransformation;	/**< Conform tranformation */
 
@@ -193,12 +197,20 @@ protected:
     template <typename SurfaceMeshType>
     void eval(const SurfaceMeshType& surfaceMesh) const
     {
-      typedef typename SurfaceMeshType::CellType SurfaceCellType;
+      typedef typename SurfaceMeshType::CellType BoundaryCellType;
       typedef typename MeshType::CellType CellType;
 
       typedef
-	typename FiniteElementTraits<SurfaceCellType>::Transformation
-	SurfaceConformTransformation;
+	typename FiniteElementTraits<BoundaryCellType>::Transformation
+	BoundaryConformTransformation;
+
+      typedef
+	typename FiniteElementTraits<BoundaryCellType>::Transformation
+	BoundaryConformTransformation;
+
+      typedef
+	typename QuadratureType::BoundaryQuadratureType
+	BoundaryQuadratureType;
 
       const FiniteElement& finiteElement
 	= FiniteElement::instance();
@@ -209,8 +221,8 @@ protected:
 
       for (typename SurfaceMeshType::const_iterator icell(surfaceMesh);
 	   not(icell.end()); ++icell) {
-	const SurfaceCellType& cell = *icell;
-	const SurfaceConformTransformation CT(cell);
+	const BoundaryCellType& cell = *icell;
+	const BoundaryConformTransformation CT(cell);
 
 	const CellType& K
 	  = static_cast<const CellType&>(cell.mother());
@@ -222,7 +234,8 @@ protected:
 
 	const ConformTransformation& T = *pT;
 
-	for (size_t k=0; k<CT.numberOfQuadratureVertices(); k++) {
+	for (size_t k=0; k<BoundaryQuadratureType::numberOfQuadraturePoints;
+	     k++) {
 	  TinyVector<3> q = CT.quadratureVertex(k);
 	  const real_t weight = CT.quadratureWeight(k); // Suface of SurfElem
 
@@ -367,12 +380,16 @@ protected:
     template <typename SurfaceMeshType>
     void eval(const SurfaceMeshType& surfaceMesh) const
     {
-      typedef typename SurfaceMeshType::CellType SurfaceCellType;
+      typedef typename SurfaceMeshType::CellType BoundaryCellType;
       typedef typename MeshType::CellType CellType;
 
       typedef
-	typename FiniteElementTraits<SurfaceCellType>::Transformation
-	SurfaceConformTransformation;
+	typename FiniteElementTraits<BoundaryCellType>::Transformation
+	BoundaryConformTransformation;
+
+      typedef
+	typename QuadratureType::BoundaryQuadratureType
+	BoundaryQuadratureType;
 
       const FiniteElement& finiteElement
 	= FiniteElement::instance();
@@ -383,8 +400,8 @@ protected:
 
       for (typename SurfaceMeshType::const_iterator icell(surfaceMesh);
 	   not(icell.end()); ++icell) {
-	const SurfaceCellType& cell = *icell;
-	const SurfaceConformTransformation CT(cell);
+	const BoundaryCellType& cell = *icell;
+	const BoundaryConformTransformation CT(cell);
 
 	const CellType& K
 	  = static_cast<const CellType&>(cell.mother());
@@ -396,7 +413,8 @@ protected:
 
 	const ConformTransformation& T = *pT;
 
-	for (size_t k=0; k<CT.numberOfQuadratureVertices(); k++) {
+	for (size_t k=0; k<BoundaryQuadratureType::numberOfQuadraturePoints;
+	     k++) {
 	  TinyVector<3> q = CT.quadratureVertex(k);
 	  const real_t weight = CT.quadratureWeight(k); // Suface of SurfElem
 
@@ -468,12 +486,16 @@ protected:
     template <typename SurfaceMeshType>
     void eval(const SurfaceMeshType& surfaceMesh) const
     {
-      typedef typename SurfaceMeshType::CellType SurfaceCellType;
+      typedef typename SurfaceMeshType::CellType BoundaryCellType;
       typedef typename MeshType::CellType CellType;
 
       typedef
-	typename FiniteElementTraits<SurfaceCellType>::Transformation
-	SurfaceConformTransformation;
+	typename FiniteElementTraits<BoundaryCellType>::Transformation
+	BoundaryConformTransformation;
+
+      typedef
+	typename QuadratureType::BoundaryQuadratureType
+	BoundaryQuadratureType;
 
       const FiniteElement& finiteElement
 	= FiniteElement::instance();
@@ -484,8 +506,8 @@ protected:
 
       for (typename SurfaceMeshType::const_iterator icell(surfaceMesh);
 	   not(icell.end()); ++icell) {
-	const SurfaceCellType& cell = *icell;
-	const SurfaceConformTransformation CT(cell);
+	const BoundaryCellType& cell = *icell;
+	const BoundaryConformTransformation CT(cell);
 
 	const CellType& K
 	  = static_cast<const CellType&>(cell.mother());
@@ -497,7 +519,8 @@ protected:
 
 	const ConformTransformation& T = *pT;
 
-	for (size_t k=0; k<CT.numberOfQuadratureVertices(); k++) {
+	for (size_t k=0; k<BoundaryQuadratureType::numberOfQuadraturePoints;
+	     k++) {
 	  TinyVector<3> q = CT.quadratureVertex(k);
 	  const real_t weight = CT.quadratureWeight(k); // Suface of SurfElem
 
@@ -572,12 +595,16 @@ protected:
     template <typename SurfaceMeshType>
     void eval(SurfaceMeshType& surfaceMesh) const
     {
-      typedef typename SurfaceMeshType::CellType SurfaceCellType;
+      typedef typename SurfaceMeshType::CellType BoundaryCellType;
       typedef typename MeshType::CellType CellType;
 
       typedef
-	typename FiniteElementTraits<SurfaceCellType>::Transformation
-	SurfaceConformTransformation;
+	typename FiniteElementTraits<BoundaryCellType>::Transformation
+	BoundaryConformTransformation;
+
+      typedef
+	typename QuadratureType::BoundaryQuadratureType
+	BoundaryQuadratureType;
 
       const FiniteElement& finiteElement
 	= FiniteElement::instance();
@@ -588,8 +615,8 @@ protected:
 
       for (typename SurfaceMeshType::const_iterator icell(surfaceMesh);
 	   not(icell.end()); ++icell) {
-	const SurfaceCellType& cell = *icell;
-	const SurfaceConformTransformation CT(cell);
+	const BoundaryCellType& cell = *icell;
+	const BoundaryConformTransformation CT(cell);
 
 	const CellType& K = static_cast<const CellType&>(cell.mother());
 
@@ -600,7 +627,8 @@ protected:
 
 	const ConformTransformation& T = *pT;
 
-	for (size_t k=0; k<CT.numberOfQuadratureVertices(); k++) {
+	for (size_t k=0; k<BoundaryQuadratureType::numberOfQuadraturePoints;
+	     k++) {
 	  TinyVector<3> q = CT.quadratureVertex(k);
 
 	  const real_t weight = CT.quadratureWeight(k); // Suface of SurfElem
