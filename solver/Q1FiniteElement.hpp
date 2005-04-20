@@ -31,14 +31,19 @@
 
 class Q1FiniteElement
   : public StaticBase<Q1FiniteElement>,
-    public LagrangianFiniteElement<8, 8, Q1FiniteElement>
+    public LagrangianFiniteElement<8, 8, Q1FiniteElement,
+				   QuadratureFormulaQ1Hexahedron>
 {
 private:
   static TinyVector<3, real_t> __massCenter; /**< mass center of the reference element */
 
 public:
   enum {
-    numberOfDegreesOfFreedom = 8 /**< DOF means Degrees of Freedom */
+    numberOfDegreesOfFreedom = 8, /**< DOF means Degrees of Freedom */
+    numberOfVertexDegreesOfFreedom = 1,
+    numberOfEdgeDegreesOfFreedom = 0,
+    numberOfFaceDegreesOfFreedom = 0,
+    numberOfVolumeDegreesOfFreedom = 0
   };
 
   /** 
@@ -92,11 +97,11 @@ public:
   real_t dzW(const size_t& i, const TinyVector<3>& x) const;
 
   inline const
-  TinyVector<QuadratureFormulaQ1Hexahedron::numberOfQuadraturePoints,
+  TinyVector<QuadratureType::numberOfQuadraturePoints,
 	     TinyVector<3> >&
   integrationVertices() const
   {
-    return QuadratureFormulaQ1Hexahedron::instance().vertices();
+    return QuadratureType::instance().vertices();
   }
 
   Q1FiniteElement()

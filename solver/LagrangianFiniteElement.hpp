@@ -38,10 +38,14 @@
 
 template <size_t numberOfDegreesOfFreedom,
 	  size_t numberOfQuadraturePoints,
-	  typename FiniteElementType>
+	  typename FiniteElementType,
+	  typename GivenQuadratureType>
 class LagrangianFiniteElement
 {
 public:
+  typedef GivenQuadratureType
+  QuadratureType;		/**< default quadrature type */
+
   typedef
   TinyVector<numberOfDegreesOfFreedom>
   ElementaryVector;		/**< type of elementary vector */
@@ -348,13 +352,22 @@ public:
    */
   LagrangianFiniteElement()
   {
-    for (size_t i=0; i<numberOfDegreesOfFreedom; ++i) {
-      for(size_t j=0; j<numberOfQuadraturePoints; ++j) {
-	__w(i,j)   =   __W(i,j);
-	__dxw(i,j) = __dxW(i,j);
-	__dyw(i,j) = __dyW(i,j);
-	__dzw(i,j) = __dzW(i,j);
+    try {
+      for (size_t i=0; i<numberOfDegreesOfFreedom; ++i) {
+	for(size_t j=0; j<numberOfQuadraturePoints; ++j) {
+	  __w(i,j)   =   __W(i,j);
+	  __dxw(i,j) = __dxW(i,j);
+	  __dyw(i,j) = __dyW(i,j);
+	  __dzw(i,j) = __dzW(i,j);
+	}
       }
+    }
+    catch(ErrorHandler e) {
+      e.writeErrorMessage();    
+    }
+    catch(...) {
+      fferr(0) << "error: Unknown exception caught!\n";
+      fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
     }
   }
 

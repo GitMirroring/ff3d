@@ -31,14 +31,19 @@
 
 class P1FiniteElement
   : public StaticBase<P1FiniteElement>,
-    public LagrangianFiniteElement<4, 4, P1FiniteElement>
+    public LagrangianFiniteElement<4, 4, P1FiniteElement,
+				   QuadratureFormulaP1Tetrahedron>
 {
 private:
   static TinyVector<3, real_t> __massCenter; /**< mass center of the reference element */
 
 public:
   enum {
-    numberOfDegreesOfFreedom = 4
+    numberOfDegreesOfFreedom = 4,
+    numberOfVertexDegreesOfFreedom = 1,
+    numberOfEdgeDegreesOfFreedom = 0,
+    numberOfFaceDegreesOfFreedom = 0,
+    numberOfVolumeDegreesOfFreedom = 0
   };
 
   /** 
@@ -57,10 +62,12 @@ public:
   real_t dyW(const size_t& i, const TinyVector<3>& X) const;
   real_t dzW(const size_t& i, const TinyVector<3>& X) const;
 
-  inline const TinyVector<numberOfDegreesOfFreedom, TinyVector<3> >&
+  inline const
+  TinyVector<QuadratureType::numberOfQuadraturePoints,
+	     TinyVector<3> >&
   integrationVertices() const
   {
-    return QuadratureFormulaP1Tetrahedron::instance().vertices();
+    return QuadratureType::instance().vertices();
   }
 
   P1FiniteElement()
