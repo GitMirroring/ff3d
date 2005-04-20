@@ -48,14 +48,30 @@ private:
    */
   const Cell* __3Dcell;
 
+  void __computeVolume()
+  {
+    const TinyVector<3>& v0 = *(__vertices[0]);
+    const TinyVector<3>& v1 = *(__vertices[1]);
+    const TinyVector<3>& v2 = *(__vertices[2]);
+    const TinyVector<3>& v3 = *(__vertices[3]);
+
+    const TinyVector<3> A(v1-v0);
+    const TinyVector<3> B(v3-v0);
+
+    const TinyVector<3> C(v1-v2);
+    const TinyVector<3> D(v3-v2);
+
+    __volume = 0.5*(Norm(A^B)+Norm(C^D));
+  }
+
 public:
   enum {
-    NumberOfVertices   = 4,	/**< number of vertices   */
-    NumberOfNeighbours = 4,	/**< number of neighbours */
-    NumberOfEdges      = 4	/**< number of edges      */
+    NumberOfVertices = 4,	/**< number of vertices */
+    NumberOfFaces    = 4,	/**< number of faces    */
+    NumberOfEdges    = 4	/**< number of edges    */
   };
 
-  typedef Edge BorderType;
+  typedef Edge FaceType;
 
   /**
    * Access to the mother cell
@@ -172,19 +188,27 @@ public:
     __vertices[2] = (Vertex*)&V2;
     __vertices[3] = (Vertex*)&V3;
 
-    const TinyVector<3>& v0 = *(__vertices[0]);
-    const TinyVector<3>& v1 = *(__vertices[1]);
-    const TinyVector<3>& v2 = *(__vertices[2]);
-    const TinyVector<3>& v3 = *(__vertices[3]);
-
-    const TinyVector<3> A(v1-v0);
-    const TinyVector<3> B(v3-v0);
-
-    const TinyVector<3> C(v1-v2);
-    const TinyVector<3> D(v3-v2);
-
-    __volume = 0.5*(Norm(A^B)+Norm(C^D));
+    this->__computeVolume();
   }
+
+  /** 
+   * Constructor: the quadrangle is defined by 4 vertices
+   * 
+   * @param vertices the vertices set
+   * @param reference the reference of this quadrangle (default is 0)
+   *
+   */
+  Quadrangle(const TinyVector<NumberOfVertices, Vertex*>& vertices,
+	     const size_t reference=0)
+    : Cell(NumberOfVertices, reference)
+  {
+    for (size_t i=0; i<NumberOfVertices; ++i) {
+      __vertices[i] = vertices[i];
+    }
+
+    this->__computeVolume();
+  }
+
 
   /** 
    * Copy Constructor

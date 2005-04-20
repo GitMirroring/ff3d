@@ -17,7 +17,6 @@
 
 //  $Id$
 
-
 #ifndef TETRAHEDRON_HPP
 #define TETRAHEDRON_HPP
 
@@ -41,12 +40,14 @@ class Tetrahedron
 public:
   enum {
     NumberOfVertices   = 4,	/**< number of vertices */
-    NumberOfNeighbours = 4,	/**< number of neighbours */
     NumberOfFaces      = 4,	/**< number of faces */
     NumberOfEdges      = 6	/**< number of edges */
   };
 
-  typedef Triangle BorderType;
+  typedef Triangle FaceType;
+
+  static const size_t faces[NumberOfFaces][FaceType::NumberOfVertices];
+  static const size_t edges[NumberOfEdges][Edge::NumberOfVertices];
 
   virtual Cell::Type type() const
   {

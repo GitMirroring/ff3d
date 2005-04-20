@@ -45,14 +45,29 @@ private:
    */
   const Cell* __3Dcell;
 
+  void __computeVolume()
+  {
+    const TinyVector<3>& X0 = *(__vertices[0]);
+    const TinyVector<3>& X1 = *(__vertices[1]);
+    const TinyVector<3>& X2 = *(__vertices[2]);
+
+    const TinyVector<3> A(X1-X0);
+    const TinyVector<3> B(X2-X0);
+
+    __volume = 0.5*Norm(A^B);
+  }
+
 public:
   enum {
-    NumberOfVertices   = 3,	/**< number of vertices   */
-    NumberOfNeighbours = 3,	/**< number of neighbours */
-    NumberOfEdges      = 3	/**< number of edges      */
+    NumberOfVertices = 3,	/**< number of vertices */
+    NumberOfFaces    = 3,	/**< number of faces    */
+    NumberOfEdges    = 3	/**< number of edges    */
   };
 
-  typedef Edge BorderType;
+  typedef Edge FaceType;
+
+  static const size_t faces[NumberOfEdges][FaceType::NumberOfVertices];
+  static const size_t edges[NumberOfEdges][Edge::NumberOfVertices];
 
   /**
    * Access to the mother cell
@@ -172,6 +187,26 @@ public:
   /** 
    * Constructs a triangle using 3 vertices.
    * 
+   * @param vertices the vertices of the Triangle
+   * @param reference the reference of the triangle (default is 0)
+   *
+   */
+  Triangle(const TinyVector<NumberOfVertices, Vertex*>& vertices,
+	   const size_t& reference=0)
+    : Cell(NumberOfVertices, reference),
+      __3Dcell(0)
+  {
+    for (size_t i=0; i<NumberOfVertices; ++i) {
+      __vertices[i] = vertices[i];
+    }
+
+    /// Now computes the volume (area) of the triangle
+    this->__computeVolume();
+  }
+
+  /** 
+   * Constructs a triangle using 3 vertices.
+   * 
    * @param v0 first vertex
    * @param v1 second vertex
    * @param v2 third vertex
@@ -190,16 +225,8 @@ public:
     __vertices[2] = (Vertex*)&v2;
 
     /// Now computes the volume (area) of the triangle
-    const TinyVector<3>& X0 = *(__vertices[0]);
-    const TinyVector<3>& X1 = *(__vertices[1]);
-    const TinyVector<3>& X2 = *(__vertices[2]);
-
-    const TinyVector<3> A(X1-X0);
-    const TinyVector<3> B(X2-X0);
-
-    __volume = 0.5*Norm(A^B);
+    this->__computeVolume();
   }
-
 
   /** 
    * Copy constructor
