@@ -31,12 +31,17 @@
  */
 
 #include <ReferenceCounting.hpp>
+#include <ErrorHandler.hpp>
 
 #include <Vector.hpp>
 #include <Edge.hpp>
 #include <TinyVector.hpp>
+#include <Stringify.hpp>
 
 #include <set>
+
+template <typename>
+class ConnectivityBuilder;
 
 template<typename MeshType>
 class Connectivity
@@ -60,17 +65,100 @@ public:
     VertexToVerticesGeneralized = (1<<15) /**< connected by elements */
   } Type;
 
+  friend class ConnectivityBuilder<MeshType>;
+
 private:
   const MeshType& __mesh;
 
+  size_t __numberOfVertices;
+  size_t __numberOfEdges;
+  size_t __numberOfFaces;
+  size_t __numberOfCells;
+
+  void __updateNumberOfVertices(const size_t& n)
+  {
+    if (n != __numberOfVertices) {
+      if (__numberOfVertices == std::numeric_limits<size_t>::max()) {
+	__numberOfVertices = n;
+      } else {
+	throw ErrorHandler(__FILE__,__LINE__,
+			   "number of vertices changed: "
+			   +stringify(__numberOfVertices)
+			   +" -> "
+			   +stringify(n),
+			   ErrorHandler::unexpected);
+
+      }
+    }
+  }
+
+  void __updateNumberOfEdges(const size_t& n)
+  {
+    if (n != __numberOfEdges) {
+      if (__numberOfEdges == std::numeric_limits<size_t>::max()) {
+	__numberOfEdges = n;
+      } else {
+	throw ErrorHandler(__FILE__,__LINE__,
+			   "number of edges changed: "
+			   +stringify(__numberOfEdges)
+			   +" -> "
+			   +stringify(n),
+			   ErrorHandler::unexpected);
+
+      }
+    }
+  }
+
+  void __updateNumberOfFaces(const size_t& n)
+  {
+    if (n != __numberOfFaces) {
+      if (__numberOfFaces == std::numeric_limits<size_t>::max()) {
+	__numberOfFaces = n;
+      } else {
+	throw ErrorHandler(__FILE__,__LINE__,
+			   "number of faces changed: "
+			   +stringify(__numberOfFaces)
+			   +" -> "
+			   +stringify(n),
+			   ErrorHandler::unexpected);
+
+      }
+    }
+  }
+
+  void __updateNumberOfCells(const size_t& n)
+  {
+    if (n != __numberOfCells) {
+      if (__numberOfCells == std::numeric_limits<size_t>::max()) {
+	__numberOfCells = n;
+      } else {
+	throw ErrorHandler(__FILE__,__LINE__,
+			   "number of cells changed"
+			   +stringify(__numberOfCells)
+			   +" -> "
+			   +stringify(n),
+			   ErrorHandler::unexpected);
+
+      }
+    }
+  }
+
 public:
   typedef typename MeshType::CellType CellType;
+  typedef typename MeshType::CellType::FaceType FaceType;
 
-  typedef TinyVector<CellType::NumberOfNeighbours,
+  typedef TinyVector<CellType::NumberOfFaces,
 		     const CellType*> CellToCellsType;
+
+  typedef TinyVector<CellType::NumberOfFaces,
+		     const FaceType*> CellToFacesType;
 
   typedef TinyVector<CellType::NumberOfEdges,
 		     const Edge*> CellToEdgesType;
+
+  typedef TinyVector<2, const CellType*> FaceToCellsType;
+
+  typedef std::set<const CellType*> EdgeToCellsType;
 
   typedef std::set<const CellType*> VertexToCellsType;
   typedef std::set<const Vertex*> VertexToVerticesType;
@@ -80,17 +168,21 @@ private:
   __cellToCells;
 
 
-  class Undefined {};
-  ReferenceCounting<Undefined> __cellToFaces;
+  ReferenceCounting<Vector<CellToFacesType> > __cellToFaces;
 
   ReferenceCounting<Vector<CellToEdgesType> >
   __cellToEdges;
 
+  class Undefined {};
   ReferenceCounting<Undefined> __cellToVertices;
-  ReferenceCounting<Undefined> __faceToCells;
+
+  ReferenceCounting<Vector<FaceToCellsType> > __faceToCells;
+
   ReferenceCounting<Undefined> __faceToEdges;
   ReferenceCounting<Undefined> __faceToVertices;
-  ReferenceCounting<Undefined> __edgeToCells;
+
+  ReferenceCounting<EdgeToCellsType> __edgeToCells;
+
   ReferenceCounting<Undefined> __edgeToFaces;
   ReferenceCounting<Undefined> __edgeToVertices;
 
@@ -112,6 +204,50 @@ private:
   Connectivity(const Connectivity& c);
 
 public:
+  bool hasNumberOfVertices() const
+  {
+    return __numberOfVertices != std::numeric_limits<size_t>::max();
+  }
+
+  bool hasNumberOfFaces() const
+  {
+    return __numberOfFaces != std::numeric_limits<size_t>::max();
+  }
+
+  bool hasNumberOfEdges() const
+  {
+    return __numberOfEdges != std::numeric_limits<size_t>::max();
+  }
+
+  bool hasNumberOfCells() const
+  {
+    return __numberOfCells != std::numeric_limits<size_t>::max();
+  }
+
+  const size_t& numberOfVertices() const
+  {
+    assert(__numberOfVertices != std::numeric_limits<size_t>::max());
+    return __numberOfVertices;
+  }
+
+  const size_t& numberOfFaces() const
+  {
+    assert(__numberOfFaces != std::numeric_limits<size_t>::max());
+    return __numberOfFaces;
+  }
+
+  const size_t& numberOfEdges() const
+  {
+    assert(__numberOfEdges != std::numeric_limits<size_t>::max());
+    return __numberOfEdges;
+  }
+
+  const size_t& numberOfCells() const
+  {
+    assert(__numberOfCells != std::numeric_limits<size_t>::max());
+    return __numberOfCells;
+  }
+
   void setCellToCells(ReferenceCounting<Vector<CellToCellsType> >& c)
   {
     __cellToCells = c;
@@ -120,6 +256,21 @@ public:
   void setCellToEdges(ReferenceCounting<Vector<CellToEdgesType> >& c)
   {
     __cellToEdges = c;
+  }
+
+  void setCellToFaces(ReferenceCounting<Vector<CellToFacesType> >& c)
+  {
+    __cellToFaces = c;
+  }
+
+  void setFaceToCells(ReferenceCounting<Vector<FaceToCellsType> >& c)
+  {
+    __faceToCells = c;
+  }
+
+  void setEdgeToCells(ReferenceCounting<Vector<EdgeToCellsType> >& c)
+  {
+    __edgeToCells = c;
   }
 
   void setVertexToCells(ReferenceCounting<Vector<VertexToCellsType> >& c)
@@ -227,6 +378,26 @@ public:
     return (*__vertexToCells)[__mesh.vertexNumber(v)];
   }
 
+  const FaceToCellsType& cells(const FaceType& f) const
+  {
+    return (*__faceToCells)[__mesh.faceNumber(f)];
+  }
+
+  FaceToCellsType& cells(const FaceType& f)
+  {
+    return (*__faceToCells)[__mesh.faceNumber(f)];
+  }
+
+  const CellToFacesType& faces(const CellType& c) const
+  {
+    return (*__cellToFaces)[__mesh.cellNumber(c)];
+  }
+
+  CellToFacesType& faces(const CellType& c)
+  {
+    return (*__cellToFaces)[__mesh.cellNumber(c)];
+  }
+
   const CellToEdgesType& edges(const CellType& c) const
   {
     return (*__cellToEdges)[__mesh.cellNumber(c)];
@@ -249,6 +420,10 @@ public:
 
   Connectivity(const MeshType& mesh)
     : __mesh(mesh),
+      __numberOfVertices(std::numeric_limits<size_t>::max()),
+      __numberOfEdges(std::numeric_limits<size_t>::max()),
+      __numberOfFaces(std::numeric_limits<size_t>::max()),
+      __numberOfCells(std::numeric_limits<size_t>::max()),
       __cellToCells(0),
       __cellToFaces(0),
       __cellToEdges(0),
