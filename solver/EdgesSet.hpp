@@ -20,8 +20,8 @@
 #ifndef EDGES_SET_HPP
 #define EDGES_SET_HPP
 
-#include <Vertex.hpp>
 #include <Edge.hpp>
+#include <Vector.hpp>
 
 /**
  * @file   EdgesSet.hpp
@@ -98,7 +98,7 @@ public:
   }
 
   /** 
-   * Constructs a VerticesSet to a given size s
+   * Constructs an EdgesSet to a given size \a s
    * 
    * @param s the given size
    */
