@@ -24,6 +24,7 @@
 #include <ReferenceCounting.hpp>
 
 #include <Q1FiniteElement.hpp>
+#include <Q2FiniteElement.hpp>
 #include <P1FiniteElement.hpp>
 
 #include <QuadratureFormula.hpp>
@@ -46,6 +47,7 @@ StaticCenter::StaticCenter()
   /// Quadrature formulae
   QuadratureFormulaQ1Hexahedron::create();
   QuadratureFormulaP1Tetrahedron::create();
+  QuadratureFormulaQ2Hexahedron::create();
 
   QuadratureFormulaP1Triangle3D::create();
   QuadratureFormulaQ1Quadrangle3D::create();
@@ -53,17 +55,20 @@ StaticCenter::StaticCenter()
   /// Finite elements
   Q1FiniteElement::create();
   P1FiniteElement::create();
+  Q2FiniteElement::create();
 }
 
 StaticCenter::~StaticCenter()
 {
   /// Finite elements
+  Q2FiniteElement::destroy();
   Q1FiniteElement::destroy();
   P1FiniteElement::destroy();
 
   /// Quadrature formulae
   QuadratureFormulaP1Tetrahedron::destroy();
   QuadratureFormulaQ1Hexahedron::destroy();
+  QuadratureFormulaQ2Hexahedron::destroy();
 
   QuadratureFormulaP1Triangle3D::destroy();
   QuadratureFormulaQ1Quadrangle3D::destroy();
