@@ -17,8 +17,8 @@
 
 //  $Id$
 
-#ifndef PDESOLUTION_H
-#define PDESOLUTION_H
+#ifndef PDE_SOLUTION_HPP
+#define PDE_SOLUTION_HPP
 
 #include <Solution.hpp>
 #include <BaseVector.hpp>
@@ -29,7 +29,12 @@
 
 #include <vector>
 
-class FEMUserFunction;
+#include <UserFunction.hpp>
+#include <FEMFunction.hpp>
+
+template <typename FiniteElementType> class FEMUserFunction;
+
+template <typename FiniteElementType>
 class PDESolution 
   : public Solution
 {
@@ -47,9 +52,33 @@ private:
 
 public:
 
-  void setUserFunction (const std::vector<ReferenceCounting<FEMUserFunction> >& U);
+  void setUserFunction (const std::vector<ReferenceCounting<FEMFunction<FiniteElementType> > >& U)
+  {
+    Vector<real_t>& v = static_cast<Vector<real_t>& >(*pValue);
+    for(size_t j=0; j<__degreeOfFreedomSet.numberOfDOFPositions(); ++j) {
+      if (__degreeOfFreedomSet.isDOFVertex(j)) {
+	for (size_t i=0; i<__degreeOfFreedomSet.numberOfVariables(); ++i) {
+	  v[__degreeOfFreedomSet(i,j)]=(*U[i])[j];
+	}
+      }
+    }
+  }
 
-  void getUserFunction (std::vector<ReferenceCounting<FEMUserFunction> >& U) const;
+  void getUserFunction(std::vector<ReferenceCounting<FEMFunction<FiniteElementType> > >& U) const
+  {
+    Vector<real_t>& v = static_cast<Vector<real_t>& >(*pValue);
+    for(size_t j=0; j<__degreeOfFreedomSet.numberOfDOFPositions(); ++j) {
+      if (__degreeOfFreedomSet.isDOFVertex(j)) {
+	for (size_t i=0; i<__degreeOfFreedomSet.numberOfVariables(); ++i) {
+	  (*U[i])[j] =  v[__degreeOfFreedomSet(i,j)];
+	}
+      } else {
+	for (size_t i=0; i<__degreeOfFreedomSet.numberOfVariables(); ++i) {
+	  (*U[i])[j] =  0;
+	}
+      }
+    }
+  }
 
   BaseVector& values()
   {
@@ -66,7 +95,11 @@ public:
     return __degreeOfFreedomSet.size();
   }
 
-  PDESolution(const DegreeOfFreedomSet& d);
+  PDESolution(const DegreeOfFreedomSet& d)
+    : __degreeOfFreedomSet(d)
+  {
+    pValue = new Vector<real_t>(__degreeOfFreedomSet.size());
+  }
 
   ~PDESolution()
   {
@@ -74,5 +107,4 @@ public:
   }
 };
 
-#endif
-
+#endif // PDE_SOLUTION_HPP
