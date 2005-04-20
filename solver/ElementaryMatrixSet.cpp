@@ -148,8 +148,11 @@ ElementaryMatrixSet(const Problem& problem)				  \
   }									  \
 }
 
-typedef TinyMatrix<8,8> TinyMatrix88;
-EMS(TinyMatrix88);
+typedef TinyMatrix<27,27> TinyMatrix27_27;
+EMS(TinyMatrix27_27);
 
-typedef TinyMatrix<4,4> TinyMatrix44;
-EMS(TinyMatrix44);
+typedef  TinyMatrix<8,8> TinyMatrix8_8;
+EMS(TinyMatrix8_8);
+
+typedef TinyMatrix<4,4> TinyMatrix4_4;
+EMS(TinyMatrix4_4);
