@@ -146,8 +146,9 @@ ReferenceCounting<RealExpression> RealExpressionIntegrate::value()
   return new RealExpressionValue(__realValue);
 }
 
-template <typename MeshType>
-real_t RealExpressionIntegrate::__integrate(MeshType& M,
+template <typename MeshType, typename QuadratureType>
+real_t RealExpressionIntegrate::__integrate(const MeshType& M,
+					    const QuadratureType& Q,
 					    FunctionExpression& f)
 {
   real_t integral=0;
@@ -157,8 +158,9 @@ real_t RealExpressionIntegrate::__integrate(MeshType& M,
     const CellType& E = *iCell;
     typename FiniteElementTraits<CellType>::Transformation T(E);
 
-    for (size_t iq=0; iq<T.numberOfQuadratureVertices(); ++iq) {
-      TinyVector<3> X = T.quadratureVertex(iq);
+    TinyVector<3, real_t> X;
+    for (size_t iq=0; iq<QuadratureType::numberOfQuadraturePoints; ++iq) {
+      T.value(Q[iq],X);
       integral += T.quadratureWeight(iq)*f.value(X[0],X[1],X[2]);
     }
   }
@@ -186,27 +188,34 @@ void RealExpressionIntegrate::execute()
   switch (M.type()) {
   case Mesh::cartesianHexahedraMesh: {
     const Structured3DMesh& m = static_cast<const Structured3DMesh&>(M);
-    integral = __integrate(m,f);
+    integral = __integrate(m, QuadratureFormulaQ1Hexahedron::instance(),
+			   f);
     break;
   }
   case Mesh::hexahedraMesh: {
     const MeshOfHexahedra& m = static_cast<const MeshOfHexahedra&>(M);
-    integral = __integrate(m,f);
+    integral = __integrate(m, QuadratureFormulaQ1Hexahedron::instance(),
+			   f);
     break;
   }
   case Mesh::tetrahedraMesh: {
     const MeshOfTetrahedra& m = static_cast<const MeshOfTetrahedra&>(M);
-    integral = __integrate(m,f);
+    integral = __integrate(m, QuadratureFormulaP1Tetrahedron::instance(),
+			   f);
     break;
   }
   case Mesh::surfaceMeshTriangles: {
-    const SurfaceMeshOfTriangles& m = static_cast<const SurfaceMeshOfTriangles&>(M);
-    integral = __integrate(m,f);
+    const SurfaceMeshOfTriangles& m
+      = static_cast<const SurfaceMeshOfTriangles&>(M);
+    integral = __integrate(m, QuadratureFormulaP1Triangle3D::instance(),
+			   f);
     break;
   }
   case Mesh::surfaceMeshQuadrangles: {
-    const SurfaceMeshOfQuadrangles& m = static_cast<const SurfaceMeshOfQuadrangles&>(M);
-    integral = __integrate(m,f);
+    const SurfaceMeshOfQuadrangles& m
+      = static_cast<const SurfaceMeshOfQuadrangles&>(M);
+    integral = __integrate(m, QuadratureFormulaQ1Quadrangle3D::instance(),
+			   f);
     break;
   }
   default: {

@@ -17,8 +17,8 @@
 
 //  $Id$
 
-#ifndef _REAL_EXPRESSION_HPP_
-#define _REAL_EXPRESSION_HPP_
+#ifndef REAL_EXPRESSION_HPP
+#define REAL_EXPRESSION_HPP
 
 #include <Types.hpp>
 
@@ -198,8 +198,9 @@ private:
   ReferenceCounting<FunctionExpression> __realFunction;
   ReferenceCounting<MeshExpression> __mesh;
 
-  template <typename MeshType>
-  real_t __integrate(MeshType& M, FunctionExpression& f);
+  template <typename MeshType, typename QuadratureType>
+  real_t __integrate(const MeshType& M, const QuadratureType& Q,
+		     FunctionExpression& f);
 
 public:
   ReferenceCounting<RealExpression> value();
@@ -465,5 +466,4 @@ public:
   }
 };
 
-#endif // _REAL_EXPRESSION_HPP_
-
+#endif // REAL_EXPRESSION_HPP
