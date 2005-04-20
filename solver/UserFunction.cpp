@@ -151,61 +151,6 @@ real_t OneMeshUserFunction::operator()(const TinyVector<3>& X) const
   return ((*__mesh).inside(X));
 }
 
-//! Constructs a FEMUserFunction using a pointer on a Structured3DMesh and a UserFunction
-FEMUserFunction::FEMUserFunction(ReferenceCounting<Mesh> pmesh,
-				 const Vector<real_t>& F)
-  : __mesh(pmesh),
-    __values((*__mesh).numberOfVertices())
-{
-  for (size_t i=0; i<__values.size(); i++)
-    __values[i] = F[i];
-}
-
-/*!
-  Constructs a FEMUserFunction using a pointer on a Structured3DMesh and a Vector of data.
-  \warning Will have to change this for the vectorial case.
-*/
-FEMUserFunction::FEMUserFunction(ReferenceCounting<Mesh> pmesh, const UserFunction& F)
-  : __mesh(pmesh),
-    __values((*__mesh).numberOfVertices())
-{
-  for (size_t i=0; i<__values.size(); i++) {
-    const TinyVector<3>& X = (*__mesh).vertex(i);
-    __values[i] = F(X);
-  }
-}
-
-//! Constructs a FEMUserFunction using a pointer on a Structured3DMesh and a real_t
-FEMUserFunction::FEMUserFunction(ReferenceCounting<Mesh> pmesh, const real_t d)
-  : __mesh(pmesh),
-    __values((*__mesh).numberOfVertices())
-{
-  __values = d;
-}
-
-//! Evaluates the FEMUserFunction at point \a X.
-real_t FEMUserFunction::operator()(const TinyVector<3>& V) const
-{
-  throw ErrorHandler(__FILE__,__LINE__,
-		     "not implemented",
-		     ErrorHandler::unexpected);
-
-  return 0;
-}
-
-//! Affects a \a Vector of data to the FEMUserFunction.
-void FEMUserFunction::operator=(Vector<real_t>& u)
-{
-  __values = u;
-}
-
-FEMUserFunction::~FEMUserFunction()
-{
-  ;
-}
-
-
-
 
 
 

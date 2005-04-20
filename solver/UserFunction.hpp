@@ -17,8 +17,8 @@
 
 //  $Id$
 
-#ifndef _USER_FUNCTION_
-#define _USER_FUNCTION_
+#ifndef USER_FUNCTION_HPP
+#define USER_FUNCTION_HPP
 
 #include <string>
 #include <vector>
@@ -28,6 +28,10 @@
 
 #include <TinyVector.hpp>
 #include <ReferenceCounting.hpp>
+
+#include <Vector.hpp>
+
+#include <ErrorHandler.hpp>
 
 class Mesh;
 
@@ -760,62 +764,6 @@ public:
   }
 };
 
-#include <Vector.hpp>
-
-class FEMUserFunction
-  : public UserFunction
-{
- private:
-  //! The Mesh on which lives the function.
-  ReferenceCounting<Mesh> __mesh;
-
-  //! The vector of vertices values.
-  Vector<real_t>__values;
-
- public:
-
-  //! Evaluates the FEMUserFunction at point \a X.
-  real_t operator()(const TinyVector<3>& V) const;
-
-  //! Access to the value at the ith vertex of the mesh \a M.
-  inline real_t& operator[](const size_t& i)
-  {
-    return __values[i];
-  }
-
-  //! Read only Access to the value at the ith vertex of the mesh \a M.
-  inline const real_t& operator[](const size_t& i) const
-  {
-    return __values[i];
-  }
-
-  //! Affects a \a Vector to the FEMUserFunction.
-  void operator=(Vector<real_t>& u);
-
-  //! Read-only access to the mesh pointed by \a M.
-  const Mesh& mesh() const
-  {
-    return (*__mesh);
-  }
-
-  //! Constructs a FEMUserFunction using a pointer on a Mesh and a UserFunction
-  FEMUserFunction(ReferenceCounting<Mesh> pmesh, const UserFunction& F);
-
-  //! Constructs a FEMUserFunction using a pointer on a Mesh and a real_t
-  FEMUserFunction(ReferenceCounting<Mesh> pmesh, const real_t d);
-
-  /*!
-    Constructs a FEMUserFunction using a pointer on a Mesh and a Vector of data.
-    \warning Will have to change this for the vectorial case.
-  */
-  FEMUserFunction(ReferenceCounting<Mesh> pmesh, const Vector<real_t>& F);
-
-  //! Copy Constructor.
-  FEMUserFunction(const FEMUserFunction& F);
-
-  //! Destructor.
-  ~FEMUserFunction();
-};
 
 class FEM0UserFunction
   : public UserFunction
@@ -971,6 +919,5 @@ namespace UF {
   static ConstUserFunction zero(0);
 }
 
-
-#endif // _USER_FUNCTION_
+#endif // USER_FUNCTION_HPP
 
