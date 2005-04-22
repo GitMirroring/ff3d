@@ -23,7 +23,7 @@
 #include <Mesh.hpp>
 #include <Connectivity.hpp>
 
-#include <Q2FiniteElement.hpp>
+#include <FiniteElementTraits.hpp>
 #include <fstream>
 
 class DegreeOfFreedomPositionsSet
@@ -55,7 +55,7 @@ public:
   DegreeOfFreedomPositionsSet(const MeshType& mesh)
   {
     typedef typename MeshType::CellType CellType;
-    typedef Q2FiniteElement FiniteElementType;
+    typedef typename FiniteElementTraits<CellType>::Type FiniteElementType;
 
     __numberOfDOFPerCell = FiniteElementType::numberOfDegreesOfFreedom;
     __dofNumber.resize(mesh.numberOfCells()*FiniteElementType::numberOfDegreesOfFreedom);
