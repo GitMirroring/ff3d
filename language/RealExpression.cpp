@@ -155,13 +155,13 @@ real_t RealExpressionIntegrate::__integrate(const MeshType& M,
   typedef typename MeshType::CellType CellType;
   for (typename MeshType::const_iterator iCell(M);
        not(iCell.end()); ++iCell) {
-    const CellType& E = *iCell;
-    typename FiniteElementTraits<CellType>::Transformation T(E);
+    const CellType& C = *iCell;
+    typename FiniteElementTraits<CellType>::Transformation T(C);
 
     TinyVector<3, real_t> X;
-    for (size_t iq=0; iq<QuadratureType::numberOfQuadraturePoints; ++iq) {
-      T.value(Q[iq],X);
-      integral += T.quadratureWeight(iq)*f.value(X[0],X[1],X[2]);
+    for (size_t i=0; i<QuadratureType::numberOfQuadraturePoints; ++i) {
+      T.value(Q[i],X);
+      integral += C.volume()*Q.weight(i)*f.value(X[0],X[1],X[2]);
     }
   }
   return integral;

@@ -21,7 +21,6 @@
 
 #include <ConformTransformation.hpp>
 #include <UserFunction.hpp>
-#include <QuadratureFormula.hpp>
 
 real_t
 ConformTransformationQ1Hexahedron::integrate(const UserFunction& f) const
@@ -98,31 +97,12 @@ ConformTransformationQ1Hexahedron::invertT(const real_t& x,
 }
 
 real_t
-ConformTransformationQ1Hexahedron::quadratureWeight(const size_t& i) const
-{
-  return __H.volume()*QuadratureFormulaQ1Hexahedron::instance().weight(i);
-}
-
-real_t
 ConformTransformationP1Tetrahedron::integrate(const UserFunction& f) const
 {
   throw ErrorHandler(__FILE__,__LINE__,
 		     "not implemented",
 		     ErrorHandler::unexpected);
   return 0;
-}
-
-real_t
-ConformTransformationP1Tetrahedron::quadratureWeight(const size_t& i) const
-{
-  return __T.volume()*QuadratureFormulaP1Tetrahedron::instance().weight(i);
-}
-
-real_t
-ConformTransformationQ1CartesianHexahedron::
-quadratureWeight(const size_t& i) const
-{
-  return __CH.volume()*QuadratureFormulaQ1Hexahedron::instance().weight(i);
 }
 
 real_t
@@ -172,12 +152,6 @@ ConformTransformationP1Triangle::integrate(const UserFunction& f) const
 }
 
 real_t
-ConformTransformationP1Triangle::quadratureWeight(const size_t& i) const
-{
-  return __T.volume()*QuadratureFormulaP1Triangle3D::instance().weight(i);
-}
-
-real_t
 ConformTransformationQ1Quadrangle::integrate(const UserFunction& f) const
 {
   throw ErrorHandler(__FILE__,__LINE__,
@@ -186,8 +160,3 @@ ConformTransformationQ1Quadrangle::integrate(const UserFunction& f) const
   return 0.;
 }
 
-real_t
-ConformTransformationQ1Quadrangle::quadratureWeight(const size_t& i) const
-{
-  return __Q.volume()*QuadratureFormulaQ1Quadrangle3D::instance().weight(i);
-}

@@ -38,6 +38,7 @@
 
 #include <ErrorHandler.hpp>
 
+
 class UserFunction;
 class Domain;
 
@@ -92,8 +93,6 @@ public:
     the reference element
   */
   real_t integrate(const UserFunction& f) const;
-
-  real_t quadratureWeight(const size_t& i) const;
 
   ConformTransformationP1Triangle(const Triangle& T)
     : __T(T),
@@ -231,8 +230,6 @@ public:
     the reference element
   */
   real_t integrate(const UserFunction& f) const;
-
-  real_t quadratureWeight(const size_t& i) const;
 
   ConformTransformationQ1Quadrangle(const Quadrangle& Q)
     : __Q(Q),
@@ -419,8 +416,6 @@ public:
    * reference element
    */
   real_t integrate(const UserFunction& f) const;
-
-  real_t quadratureWeight(const size_t& i) const;
 
   ConformTransformationQ1Hexahedron(const Hexahedron& H)
     : __H(H),
@@ -640,8 +635,6 @@ public:
    */
   real_t integrateCharacteristic(const Domain& d) const;
 
-  real_t quadratureWeight(const size_t& i) const;
-
   ConformTransformationQ1CartesianHexahedron(const CartesianHexahedron& H)
     : __CH(H),
       __a(H(0)),
@@ -813,8 +806,6 @@ public:
     the reference element
   */
   real_t integrate(const UserFunction& f) const;
-
-  real_t quadratureWeight(const size_t& i) const;
 
   ConformTransformationP1Tetrahedron(const Tetrahedron& T)
     : __T(T),

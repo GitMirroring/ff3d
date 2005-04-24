@@ -243,7 +243,9 @@ protected:
 	  TinyVector<3, real_t> q;
 	  boundaryT.value(referenceBoundaryQuadrature[k], q);
 
-	  const real_t weight = boundaryT.quadratureWeight(k); // Suface of SurfElem
+	  const real_t weight
+	    = referenceBoundaryQuadrature.weight(k)
+	    * cell.volume();
 
 	  TinyVector<3> coordinates;
 	  T.invertT(q, coordinates);
@@ -428,7 +430,9 @@ protected:
 	  TinyVector<3, real_t> q;
 	  boundaryT.value(referenceBoundaryQuadrature[k], q);
 
-	  const real_t weight = boundaryT.quadratureWeight(k); // Suface of SurfElem
+	  const real_t weight
+	    = referenceBoundaryQuadrature.weight(k)
+	    * cell.volume();
 
 	  TinyVector<3, real_t> coordinates;
 	  T.invertT(q, coordinates);
@@ -540,7 +544,9 @@ protected:
 	  TinyVector<3, real_t> q;
 	  boundaryT.value(referenceBoundaryQuadrature[k], q);
 
-	  const real_t weight = boundaryT.quadratureWeight(k); // Suface of SurfElem
+	  const real_t weight
+	    = referenceBoundaryQuadrature.weight(k)
+	    * cell.volume();
 
 	  TinyVector<3> coordinates;
 	  T.invertT(q, coordinates);
@@ -654,7 +660,9 @@ protected:
 	  TinyVector<3, real_t> q;
 	  boundaryT.value(referenceBoundaryQuadrature[k], q);
 
-	  const real_t weight = boundaryT.quadratureWeight(k); // Suface of SurfElem
+	  const real_t weight
+	    = referenceBoundaryQuadrature.weight(k)
+	    * cell.volume();
 
 	  TinyVector<3> coordinates;
 	  T.invertT(q, coordinates);
