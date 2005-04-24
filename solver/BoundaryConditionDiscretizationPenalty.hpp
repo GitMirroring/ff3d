@@ -240,6 +240,9 @@ private:
       const BoundaryQuadratureType& referenceBoundaryQuadrature
 	= BoundaryQuadratureType::instance();
 
+      const DegreeOfFreedomPositionsSet& dofPositions
+	= __bc.__degreeOfFreedomSet.positionsSet();
+
       AutoPointer<ConformTransformationQ1CartesianHexahedron> pT;
 
       const CartesianHexahedron* currentCell = 0;
@@ -256,6 +259,8 @@ private:
 	  pT = new ConformTransformationQ1CartesianHexahedron(H);
 	  currentCell = &H;
 	}
+
+	const size_t cellNumber = __bc.mesh().cellNumber(H);
 
 	const ConformTransformationQ1CartesianHexahedron& T = *pT;
 
@@ -285,7 +290,7 @@ private:
 	  size_t indices[FiniteElement::numberOfDegreesOfFreedom];
 	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
 	    indices[l] = __bc.__degreeOfFreedomSet(__equationNumber,
-						   __bc.mesh().vertexNumber(H(l)));
+						   dofPositions(cellNumber,l));
 	  }
 
 	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++) {
@@ -362,6 +367,9 @@ private:
       const BoundaryQuadratureType& referenceBoundaryQuadrature
 	= BoundaryQuadratureType::instance();
 
+      const DegreeOfFreedomPositionsSet& dofPositions
+	= __bc.__degreeOfFreedomSet.positionsSet();
+
       AutoPointer<ConformTransformationQ1CartesianHexahedron> pT;
 
       const CartesianHexahedron* currentCell = 0;
@@ -378,6 +386,8 @@ private:
 	  pT = new ConformTransformationQ1CartesianHexahedron(H);
 	  currentCell = &H;
 	}
+
+	const size_t cellNumber = __bc.mesh().cellNumber(H);
 
 	const ConformTransformationQ1CartesianHexahedron& T = *pT;
 
@@ -401,7 +411,7 @@ private:
 	  size_t indices[FiniteElement::numberOfDegreesOfFreedom];
 	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
 	    indices[l] = __bc.__degreeOfFreedomSet(__equationNumber,
-						   __bc.mesh().vertexNumber(H(l)));
+						   dofPositions(cellNumber,l));
 	  }
 
 	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++) {
@@ -475,6 +485,9 @@ private:
       const BoundaryQuadratureType& referenceBoundaryQuadrature
 	= BoundaryQuadratureType::instance();
 
+      const DegreeOfFreedomPositionsSet& dofPositions
+	= __bc.__degreeOfFreedomSet.positionsSet();
+
       AutoPointer<ConformTransformationQ1CartesianHexahedron> pT;
 
       const CartesianHexahedron* currentCell = 0;
@@ -491,6 +504,8 @@ private:
 	  pT = new ConformTransformationQ1CartesianHexahedron(H);
 	  currentCell = &H;
 	}
+
+	const size_t cellNumber = __bc.mesh().cellNumber(H);
 
 	const ConformTransformationQ1CartesianHexahedron& T = *pT;
 
@@ -520,7 +535,7 @@ private:
 	  size_t indices[FiniteElement::numberOfDegreesOfFreedom];
 	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
 	    indices[l] = __bc.__degreeOfFreedomSet(__equationNumber,
-						   __bc.mesh().vertexNumber(H(l)));
+						   dofPositions(cellNumber, l));
 	  }
 	    
 	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++) {
@@ -597,6 +612,9 @@ private:
       const BoundaryQuadratureType& referenceBoundaryQuadrature
 	= BoundaryQuadratureType::instance();
 
+      const DegreeOfFreedomPositionsSet& dofPositions
+	= __bc.__degreeOfFreedomSet.positionsSet();
+
       AutoPointer<ConformTransformationQ1CartesianHexahedron> pT;
 
       const CartesianHexahedron* currentCell = 0;
@@ -615,6 +633,8 @@ private:
 	}
 
 	const ConformTransformationQ1CartesianHexahedron T = *pT;
+
+	const size_t cellNumber = __bc.mesh().cellNumber(H);
 
 	for (size_t k=0; k<BoundaryQuadratureType::numberOfQuadraturePoints;
 	     k++) {
@@ -637,7 +657,7 @@ private:
 
 	  size_t indices[FiniteElement::numberOfDegreesOfFreedom];
 	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
-	    indices[l] = __bc.mesh().vertexNumber(H(l));
+	    indices[l] = dofPositions(cellNumber, l);
 	  }
 
 	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++) {

@@ -1,3 +1,4 @@
+
 //  This file is part of ff3d - http://www.freefem.org/ff3d
 //  Copyright (C) 2001, 2002, 2003 Stéphane Del Pino
 
@@ -61,6 +62,13 @@ private:
 
       const BoundaryQuadratureType& referenceBoundaryQuadrature
 	= BoundaryQuadratureType::instance();
+
+      fferr(0) << __FILE__ << ":" << __LINE__
+	       << ": ########################################################\n";
+      fferr(0) << __FILE__ << ":" << __LINE__
+	       << ": Implementation not finished! use of dofPosition required\n";
+      fferr(0) << __FILE__ << ":" << __LINE__
+	       << ": ########################################################\n";
 
       for (typename SurfaceMeshType::const_iterator icell(surfMesh);
 	   not(icell.end()); ++icell) {

@@ -218,6 +218,9 @@ protected:
       const BoundaryQuadratureType& referenceBoundaryQuadrature
 	= BoundaryQuadratureType::instance();
 
+      const DegreeOfFreedomPositionsSet& dofPositions
+	= __bc.__degreeOfFreedomSet.positionsSet();
+  
       AutoPointer<ConformTransformation> pT;
 
       const CellType* currentCell = 0;
@@ -234,6 +237,7 @@ protected:
 	  pT = new ConformTransformation(K);
 	  currentCell = &K;
 	}
+	const size_t cellNumber = __bc.mesh().cellNumber(K);
 
 	const ConformTransformation& T = *pT;
 
@@ -265,10 +269,11 @@ protected:
 	  size_t indicesI[FiniteElement::numberOfDegreesOfFreedom];
 	  size_t indicesJ[FiniteElement::numberOfDegreesOfFreedom];
 	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
+	    const size_t variableDOFNumber = dofPositions(cellNumber,l);
 	    indicesI[l] = __bc.__degreeOfFreedomSet(__unknownNumber,
-						    __bc.mesh().vertexNumber(K(l)));
+						    variableDOFNumber);
 	    indicesJ[l] = __bc.__degreeOfFreedomSet(__equationNumber,
-						    __bc.mesh().vertexNumber(K(l)));
+						    variableDOFNumber);
 	  }
 
 	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++) {
@@ -329,16 +334,22 @@ protected:
       typedef FiniteElementTraits<typename SurfaceMeshType::CellType>
 	FEType;
 
+      const DegreeOfFreedomPositionsSet& dofPositions
+	= __bc.__degreeOfFreedomSet.positionsSet();
+
       typedef typename FEType::Transformation ConformTransformation;
 
       for (typename SurfaceMeshType::const_iterator icell(surfMesh);
 	   not(icell.end()); ++icell) {
 	const typename SurfaceMeshType::CellType& cell = *icell;
 
+	const size_t cellNumber
+	  = __bc.mesh().cellNumber(static_cast<const CellType&>(cell.mother()));
+
 	for (size_t i=0; i<SurfaceMeshType::CellType::NumberOfVertices; ++i) {
 	  const Vertex& V = cell(i);
 	  const size_t I = __bc.__degreeOfFreedomSet(__equationNumber,
-						     __bc.mesh().vertexNumber(V));
+						     dofPositions(cellNumber,i));
 	  if (not(__bc.__dirichletList[I])) {
 	    const real_t GValue = __dirichlet.g(V);
 	    __bc.__dirichletValues[I] = GValue;
@@ -404,7 +415,10 @@ protected:
 
       const BoundaryQuadratureType& referenceBoundaryQuadrature
 	= BoundaryQuadratureType::instance();
-
+  
+    const DegreeOfFreedomPositionsSet& dofPositions
+	= __bc.__degreeOfFreedomSet.positionsSet();
+  
       AutoPointer<ConformTransformation> pT;
 
       const CellType* currentCell = 0;
@@ -421,7 +435,7 @@ protected:
 	  pT = new ConformTransformation(K);
 	  currentCell = &K;
 	}
-
+	const size_t cellNumber = __bc.mesh().cellNumber(K);
 	const ConformTransformation& T = *pT;
 
 	for (size_t k=0; k<BoundaryQuadratureType::numberOfQuadraturePoints;
@@ -447,7 +461,7 @@ protected:
 	  size_t indices[FiniteElement::numberOfDegreesOfFreedom];
 	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
 	    indices[l] = __bc.__degreeOfFreedomSet(__equationNumber,
-						   __bc.mesh().vertexNumber(K(l)));
+						   dofPositions(cellNumber,l));
 	  }
 
 	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++) {
@@ -519,6 +533,9 @@ protected:
       const BoundaryQuadratureType& referenceBoundaryQuadrature
 	= BoundaryQuadratureType::instance();
 
+      const DegreeOfFreedomPositionsSet& dofPositions
+	= __bc.__degreeOfFreedomSet.positionsSet();
+  
       AutoPointer<ConformTransformation> pT;
 
       const CellType* currentCell = 0;
@@ -558,7 +575,7 @@ protected:
 
 	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
 	    W[l] = finiteElement.W(l,coordinates);
-	    indices[l] = __bc.mesh().vertexNumber(K(l));
+	    indices[l] = dofPositions(__bc.mesh().cellNumber(K),l);
 	  }
 
 	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++) {
@@ -636,6 +653,9 @@ protected:
       const BoundaryQuadratureType& referenceBoundaryQuadrature
 	= BoundaryQuadratureType::instance();
 
+      const DegreeOfFreedomPositionsSet& dofPositions
+	= __bc.__degreeOfFreedomSet.positionsSet();
+  
       AutoPointer<ConformTransformation> pT;
 
       const CellType* currentCell = 0;
@@ -651,6 +671,8 @@ protected:
 	  pT = new ConformTransformation(K);
 	  currentCell = &K;
 	}
+
+	const size_t cellNumber = __bc.mesh().cellNumber(K);
 
 	const ConformTransformation& T = *pT;
 
@@ -682,10 +704,11 @@ protected:
 	  size_t indicesI[FiniteElement::numberOfDegreesOfFreedom];
 	  size_t indicesJ[FiniteElement::numberOfDegreesOfFreedom];
 	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
+	    const size_t variableDOFNumber = dofPositions(cellNumber,l);
 	    indicesI[l] = __bc.__degreeOfFreedomSet(__unknownNumber,
-						    __bc.mesh().vertexNumber(K(l)));
+						    variableDOFNumber);
 	    indicesJ[l] = __bc.__degreeOfFreedomSet(__equationNumber,
-						    __bc.mesh().vertexNumber(K(l)));
+						    variableDOFNumber);
 	  }
 	    
 	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++) {
