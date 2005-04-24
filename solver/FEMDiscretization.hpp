@@ -96,6 +96,9 @@ public:
 
     ffout(2) << "Assembling matrix\n";
     t.start();
+
+    const DegreeOfFreedomPositionsSet& dofPositions
+      = this->__degreeOfFreedomSet.positionsSet();
   
     switch ((this->__A).type()) {
     case BaseMatrix::doubleHashedMatrix: {
@@ -106,9 +109,12 @@ public:
 	  not(icell.end()); ++icell) {
 	const CellType& K = *icell;
 
-	size_t indices[FiniteElement::numberOfDegreesOfFreedom];
+	const size_t cellNumber = icell.number();
+	TinyVector<FiniteElement::numberOfDegreesOfFreedom,
+	           size_t> index;
+
 	for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
-	  indices[l] = this->__mesh.vertexNumber(K(l));
+	  index[l] = dofPositions(cellNumber,l);
 	}
 
 	ConformTransformation T(K);
@@ -128,10 +134,10 @@ public:
 
 	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++) {
 	    const size_t I // Index of Ith value
-	      = __degreeOfFreedomSet(((*iOperator).second).i(), indices[l]);
+	      = __degreeOfFreedomSet(((*iOperator).second).i(), index[l]);
 	    for (size_t m=0; m<FiniteElement::numberOfDegreesOfFreedom; m++) {
 	      const size_t J // Index of Jth value
-		= __degreeOfFreedomSet(((*iOperator).second).j(), indices[m]);
+		= __degreeOfFreedomSet(((*iOperator).second).j(), index[m]);
 	      A(I,J) += coef*elementaryMatrix(l,m);
 	    }
 	  }
@@ -168,6 +174,9 @@ public:
     Vector<real_t>& z = dynamic_cast<Vector<real_t>&>(Z);
     z=0;
 
+    const DegreeOfFreedomPositionsSet& dofPositions
+      = this->__degreeOfFreedomSet.positionsSet();
+  
     for(typename MeshType::const_iterator icell(this->__mesh);
 	not(icell.end()); ++icell) {
       const CellType& K = *icell;
@@ -176,9 +185,11 @@ public:
       JacobianTransformation J(T);
       generatesElementaryMatrix(this->__eSet,J);
 
-      size_t indices[FiniteElement::numberOfDegreesOfFreedom];
+      const size_t cellNumber = icell.number();
+
+      TinyVector<FiniteElement::numberOfDegreesOfFreedom,size_t> index;
       for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
-	indices[l] = this->__mesh.vertexNumber(K(l));
+	index[l] = dofPositions(cellNumber,l);
       }
 
       TinyVector<3> massCenter;
@@ -195,10 +206,10 @@ public:
 
 	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++) {
 	    const size_t I1 // Index of Ith value
-	      = __degreeOfFreedomSet(((*iOperator).second).i(), indices[l]);
+	      = __degreeOfFreedomSet(((*iOperator).second).i(), index[l]);
 	    for (size_t m=0; m<FiniteElement::numberOfDegreesOfFreedom; m++) {
 	      const size_t I2 // Index of Jth value
-		= __degreeOfFreedomSet(((*iOperator).second).j(), indices[m]);
+		= __degreeOfFreedomSet(((*iOperator).second).j(), index[m]);
 	      z[I2] += coef*elementaryMatrix(l,m)*x[I1];
 	    }
 	  }
@@ -217,17 +228,21 @@ public:
     Vector<real_t>& z = dynamic_cast<Vector<real_t>&>(Z);
     z=0;
 
+    const DegreeOfFreedomPositionsSet& dofPositions
+      = this->__degreeOfFreedomSet.positionsSet();
+  
     for(typename MeshType::const_iterator icell(this->__mesh);
 	not(icell.end()); ++icell) {
       const CellType& K = *icell;
+      const size_t cellNumber = icell.number();
 
       ConformTransformation T(K);
       JacobianTransformation J(T);
       generatesElementaryMatrix(this->__eSet,J);
 
-      size_t indices[FiniteElement::numberOfDegreesOfFreedom];
+      size_t index[FiniteElement::numberOfDegreesOfFreedom];
       for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
-	indices[l] = this->__mesh.vertexNumber(K(l));
+	index[l] = dofPositions(cellNumber,l);
       }
 
       TinyVector<3> massCenter;
@@ -246,7 +261,7 @@ public:
 	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++) {
 	    const size_t I // Index of Ith value
 	      = this->__degreeOfFreedomSet(((*iOperator).second).i(),
-					   indices[l]);
+					   index[l]);
 	    z[I] += coef*elementaryMatrix(l,l);
 	  }
 	}
@@ -268,6 +283,9 @@ public:
 
     const QuadratureType& referenceQuadrature = QuadratureType::instance();
 
+    const DegreeOfFreedomPositionsSet& dofPositions
+      = this->__degreeOfFreedomSet.positionsSet();
+  
     switch(this->problem().type()) {
     case Problem::pdeProblem: {
       const PDESystem& pdeSystem
@@ -286,9 +304,11 @@ public:
 	  T.value(referenceQuadrature[l], quadrature[l]);
 	}
 
+	const size_t cellNumber = icell.number();
+
 	TinyVector<FiniteElement::numberOfDegreesOfFreedom, int> index;
 	for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
-	  index[l] = this->__mesh.vertexNumber(K(l));
+	  index[l] = dofPositions(cellNumber,l);
 	}
 
 	for (size_t i=0; i<this->problem().numberOfUnknown(); ++i) {
@@ -336,9 +356,11 @@ public:
 	      T.value(referenceQuadrature[l], quadrature[l]);
 	    }
 
+	    const size_t cellNumber = icell.number();
+
 	    TinyVector<FiniteElement::numberOfDegreesOfFreedom,int> index;
 	    for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
-	      index[l] = this->__mesh.vertexNumber(K(l));
+	      index[l] = dofPositions(cellNumber,l);
 	    }
 
 	    ElementaryVectorType f;
@@ -388,10 +410,11 @@ public:
 
 	    const real_t fValue = F(massCenter);
 
-	    TinyVector<FiniteElement::numberOfDegreesOfFreedom, int> index;
+	    const size_t cellNumber = icell.number();
 
+	    TinyVector<FiniteElement::numberOfDegreesOfFreedom,int> index;
 	    for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
-	      index[l] = this->__mesh.vertexNumber(K(l));
+	      index[l] = dofPositions(cellNumber,l);
 	    }
 
 	    for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
@@ -438,9 +461,11 @@ public:
 
 	    const real_t fValue = F(massCenter);
 
-	    TinyVector<FiniteElement::numberOfDegreesOfFreedom, int> index;
+	    const size_t cellNumber = icell.number();
+
+	    TinyVector<FiniteElement::numberOfDegreesOfFreedom,int> index;
 	    for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
-	      index[l] = this->__mesh.vertexNumber(K(l));
+	      index[l] = dofPositions(cellNumber,l);
 	    }
 
 	    for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
@@ -571,11 +596,11 @@ public:
 	  T.value(FiniteElement::massCenter(), massCenter);
 
 	  TinyVector<FiniteElement::numberOfDegreesOfFreedom,
-                     size_t> indices;
-	  const size_t cellNumber = __mesh.cellNumber(K);
+                     size_t> index;
+	  const size_t cellNumber = icell.number();
 
 	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
-	    indices[l] = dofPositions(cellNumber,l);
+	    index[l] = dofPositions(cellNumber,l);
 	  }
 	  for(DiscretizedOperators<ElementaryMatrixType>
 		::iterator iOperator = __discretizedOperators.begin();
@@ -588,10 +613,10 @@ public:
 
 	    for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++) {
 	      const size_t I1 // Index of Ith value
-		= __degreeOfFreedomSet(((*iOperator).second).i(), indices[l]);
+		= __degreeOfFreedomSet(((*iOperator).second).i(), index[l]);
 	      for (size_t m=0; m<FiniteElement::numberOfDegreesOfFreedom; m++) {
 		const size_t I2 // Index of Jth value
-		  = __degreeOfFreedomSet(((*iOperator).second).j(), indices[m]);
+		  = __degreeOfFreedomSet(((*iOperator).second).j(), index[m]);
 
 		A(I1,I2) += coef*elementaryMatrix(l,m);
 	      }
@@ -629,6 +654,10 @@ public:
 
     Vector<real_t>& z = dynamic_cast<Vector<real_t>&>(Z);
     z=0;
+
+    const DegreeOfFreedomPositionsSet& dofPositions
+      = this->__degreeOfFreedomSet.positionsSet();
+  
     MeshType::const_iterator icell(__mesh);
     ConformTransformation T0(*icell);
     JacobianTransformation J(T0);
@@ -639,9 +668,11 @@ public:
       const CellType& K = *icell;
       ConformTransformation T(K);
 
-      size_t indices[FiniteElement::numberOfDegreesOfFreedom];
+      const size_t cellNumber = icell.number();
+
+      TinyVector<FiniteElement::numberOfDegreesOfFreedom,int> index;
       for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
-	indices[l] = __mesh.vertexNumber(K(l));
+	index[l] = dofPositions(cellNumber,l);
       }
 
       TinyVector<3> massCenter;
@@ -657,10 +688,10 @@ public:
 #warning can optimize this loops by precomputing (i and) j
 	for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++) {
 	  // Number of the degree of freedom
-	  const size_t i = __degreeOfFreedomSet(((*iOperator).second).i(), indices[l]);
+	  const size_t i = __degreeOfFreedomSet(((*iOperator).second).i(), index[l]);
 	  for (size_t m=0; m<FiniteElement::numberOfDegreesOfFreedom; m++) {
 	    // Number of the degree of freedom
-	    const size_t j = __degreeOfFreedomSet(((*iOperator).second).j(), indices[m]);
+	    const size_t j = __degreeOfFreedomSet(((*iOperator).second).j(), index[m]);
 	    z[i] += coef*elementaryMatrix(l,m)*x[j];
 	  }
 	}
@@ -677,6 +708,10 @@ public:
   {
     Vector<real_t>& z = dynamic_cast<Vector<real_t>&>(Z);
     z=0;
+
+    const DegreeOfFreedomPositionsSet& dofPositions
+      = this->__degreeOfFreedomSet.positionsSet();
+  
     MeshType::const_iterator icell0(__mesh);
     ConformTransformation T0(*icell0);
     JacobianTransformation J(T0);
@@ -687,9 +722,11 @@ public:
       const CellType& K = *icell;
       ConformTransformation T(K);
 
-      size_t indices[FiniteElement::numberOfDegreesOfFreedom];
+      const size_t cellNumber = icell.number();
+
+      TinyVector<FiniteElement::numberOfDegreesOfFreedom,int> index;
       for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
-	indices[l] = __mesh.vertexNumber(K(l));
+	index[l] = dofPositions(cellNumber,l);
       }
 
       TinyVector<3> massCenter;
@@ -705,7 +742,7 @@ public:
 	  const ElementaryMatrixType& elementaryMatrix = (*(*iOperator).first);
 	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++) {
 	    const size_t I = // Index of Ith value
-	      __degreeOfFreedomSet(((*iOperator).second).i(), indices[l]);
+	      __degreeOfFreedomSet(((*iOperator).second).i(), index[l]);
 	    z[I] += coef*elementaryMatrix(l,l);
 	  }
 	}
@@ -720,6 +757,10 @@ public:
   void assembleSecondMember()
   {
     ffout(2) << "Assembling Second Member\n";
+
+    const DegreeOfFreedomPositionsSet& dofPositions
+      = this->__degreeOfFreedomSet.positionsSet();
+  
     //! The elementary vector
     ElementaryVectorType eVect;
     Vector<real_t>& b = (static_cast<Vector<real_t>&>(__b));
@@ -746,7 +787,7 @@ public:
 	  T.value(referenceQuadrature[l], quadrature[l]);
 	}
 
-	const size_t cellNumber = __mesh.cellNumber(K);
+	const size_t cellNumber = icell.number();
 	for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
 	  index[l] = __degreeOfFreedomSet.positionsSet()(cellNumber,l);
 	}
@@ -799,9 +840,11 @@ public:
 	      T.value(referenceQuadrature[l], quadrature[l]);
 	    }
 
+	    const size_t cellNumber = icell.number();
+
 	    TinyVector<FiniteElement::numberOfDegreesOfFreedom,int> index;
 	    for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
-	      index[l] = __mesh.vertexNumber(K(l));
+	      index[l] = dofPositions(cellNumber,l);
 	    }
 
 	    ElementaryVectorType f;
@@ -851,10 +894,11 @@ public:
 	    T.value(FiniteElement::massCenter(), massCenter);
 	    const real_t fValue = F(massCenter);
 
-	    TinyVector<FiniteElement::numberOfDegreesOfFreedom, int> index;
+	    const size_t cellNumber = icell.number();
 
+	    TinyVector<FiniteElement::numberOfDegreesOfFreedom,int> index;
 	    for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
-	      index[l] = __mesh.vertexNumber(K(l));
+	      index[l] = dofPositions(cellNumber,l);
 	    }
 
 	    for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
@@ -893,9 +937,6 @@ public:
 	  for(MeshType::const_iterator icell(__mesh);
 	      not(icell.end()); ++icell) {
 	    const CellType& K = *icell;
-
-	    TinyVector<FiniteElement::numberOfDegreesOfFreedom, int> index;
-
 	    ConformTransformation T(K);
 
 	    TinyVector<3> massCenter;
@@ -903,8 +944,11 @@ public:
 
 	    const real_t fValue = F(massCenter);
 
+	    const size_t cellNumber = icell.number();
+
+	    TinyVector<FiniteElement::numberOfDegreesOfFreedom,int> index;
 	    for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
-	      index[l] = __mesh.vertexNumber(K(l));
+	      index[l] = dofPositions(cellNumber,l);
 	    }
 
 	    for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
