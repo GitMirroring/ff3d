@@ -65,10 +65,6 @@ public:
     const Connectivity<MeshType>&
       connectivity = mesh.connectivity();
 
-#warning SPECIFIC TO Q2
-    fferr(0) << __FILE__ << ':' << __LINE__
-	     << "### SPECIFIC TO Q2 ###\n";
-
     const size_t nbDOF
       = FiniteElementType::numberOfVertexDegreesOfFreedom
       * connectivity.numberOfVertices()
