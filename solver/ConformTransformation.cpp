@@ -103,23 +103,6 @@ ConformTransformationQ1Hexahedron::quadratureWeight(const size_t& i) const
   return __H.volume()*QuadratureFormulaQ1Hexahedron::instance().weight(i);
 }
 
-TinyVector<3>
-ConformTransformationQ1Hexahedron::quadratureVertex(const size_t& i) const
-{
-  TinyVector<3> X;
-  
-  const TinyVector<QuadratureFormulaQ1Hexahedron::numberOfQuadraturePoints,
-                   TinyVector<3> >& integrationVertices
-    = QuadratureFormulaQ1Hexahedron::instance().vertices();
-
-  const TinyVector<3>& qVertex = integrationVertices[i];
-
-  ConformTransformationQ1Hexahedron::value(qVertex,X);
-
-  return X;
-}
-
-
 real_t
 ConformTransformationP1Tetrahedron::integrate(const UserFunction& f) const
 {
@@ -135,42 +118,11 @@ ConformTransformationP1Tetrahedron::quadratureWeight(const size_t& i) const
   return __T.volume()*QuadratureFormulaP1Tetrahedron::instance().weight(i);
 }
 
-TinyVector<3>
-ConformTransformationP1Tetrahedron::quadratureVertex(const size_t& i) const
-{
-  TinyVector<3> X;
-  
-  const TinyVector<4, TinyVector<3> >& integrationVertices
-    = QuadratureFormulaP1Tetrahedron::instance().vertices();
-
-  const TinyVector<3>& qVertex = integrationVertices[i];
-
-  ConformTransformationP1Tetrahedron::value(qVertex,X);
-
-  return X;
-}
-
 real_t
 ConformTransformationQ1CartesianHexahedron::
 quadratureWeight(const size_t& i) const
 {
   return __CH.volume()*QuadratureFormulaQ1Hexahedron::instance().weight(i);
-}
-
-TinyVector<3>
-ConformTransformationQ1CartesianHexahedron::
-quadratureVertex(const size_t& i) const
-{
-  TinyVector<3> X;
-  
-  const TinyVector<QuadratureFormulaQ1Hexahedron::numberOfQuadraturePoints,
-                   TinyVector<3> >& IntegrationVertices
-    = QuadratureFormulaQ1Hexahedron::instance().vertices();
-
-  const TinyVector<3>& qVertex = IntegrationVertices[i];
-
-  ConformTransformationQ1CartesianHexahedron::value(qVertex,X);
-  return X;
 }
 
 real_t
@@ -225,22 +177,6 @@ ConformTransformationP1Triangle::quadratureWeight(const size_t& i) const
   return __T.volume()*QuadratureFormulaP1Triangle3D::instance().weight(i);
 }
 
-TinyVector<3>
-ConformTransformationP1Triangle::quadratureVertex(const size_t& i) const
-{
-  TinyVector<3> X;
-  
-  const TinyVector<3, TinyVector<3> >& IntegrationVertices
-    = QuadratureFormulaP1Triangle3D::instance().vertices();
-
-  const TinyVector<3>& qVertex = IntegrationVertices[i];
-
-  ConformTransformationP1Triangle::value(qVertex,X);
-  return X;
-}
-
-
-
 real_t
 ConformTransformationQ1Quadrangle::integrate(const UserFunction& f) const
 {
@@ -255,18 +191,3 @@ ConformTransformationQ1Quadrangle::quadratureWeight(const size_t& i) const
 {
   return __Q.volume()*QuadratureFormulaQ1Quadrangle3D::instance().weight(i);
 }
-
-TinyVector<3>
-ConformTransformationQ1Quadrangle::quadratureVertex(const size_t& i) const
-{
-  TinyVector<3> X;
-  
-  const TinyVector<4, TinyVector<3> >& IntegrationVertices
-    = QuadratureFormulaQ1Quadrangle3D::instance().vertices();
-
-  const TinyVector<3>& qVertex = IntegrationVertices[i];
-
-  ConformTransformationQ1Quadrangle::value(qVertex,X);
-  return X;
-}
-

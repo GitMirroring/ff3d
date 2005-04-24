@@ -93,8 +93,6 @@ public:
   */
   real_t integrate(const UserFunction& f) const;
 
-  TinyVector<3, real_t> quadratureVertex(const size_t& i) const;
-
   real_t quadratureWeight(const size_t& i) const;
 
   ConformTransformationP1Triangle(const Triangle& T)
@@ -233,8 +231,6 @@ public:
     the reference element
   */
   real_t integrate(const UserFunction& f) const;
-
-  TinyVector<3, real_t> quadratureVertex(const size_t& i) const;
 
   real_t quadratureWeight(const size_t& i) const;
 
@@ -423,8 +419,6 @@ public:
    * reference element
    */
   real_t integrate(const UserFunction& f) const;
-
-  TinyVector<3, real_t> quadratureVertex(const size_t& i) const;
 
   real_t quadratureWeight(const size_t& i) const;
 
@@ -646,8 +640,6 @@ public:
    */
   real_t integrateCharacteristic(const Domain& d) const;
 
-  TinyVector<3, real_t> quadratureVertex(const size_t& i) const;
-
   real_t quadratureWeight(const size_t& i) const;
 
   ConformTransformationQ1CartesianHexahedron(const CartesianHexahedron& H)
@@ -821,8 +813,6 @@ public:
     the reference element
   */
   real_t integrate(const UserFunction& f) const;
-
-  TinyVector<3, real_t> quadratureVertex(const size_t& i) const;
 
   real_t quadratureWeight(const size_t& i) const;
 

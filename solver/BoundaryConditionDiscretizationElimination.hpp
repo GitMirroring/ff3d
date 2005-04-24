@@ -59,15 +59,20 @@ private:
 	typename FiniteElement::QuadratureType::BoundaryQuadratureType
 	BoundaryQuadratureType;
 
+      const BoundaryQuadratureType& referenceBoundaryQuadrature
+	= BoundaryQuadratureType::instance();
+
       for (typename SurfaceMeshType::const_iterator icell(surfMesh);
 	   not(icell.end()); ++icell) {
 	const BoundaryCellType& cell = *icell;
 
-	const BoundaryConformTransformation CT(cell);
+	const BoundaryConformTransformation boundaryT(cell);
 
 	for (size_t k=0; k<BoundaryQuadratureType::numberOfQuadraturePoints;
 	     k++) {
-	  TinyVector<3> q = CT.quadratureVertex(k);
+	  // computes local quadrature vertex
+	  TinyVector<3, real_t> q;
+	  boundaryT.value(referenceBoundaryQuadrature[k], q);
 
 	  // Index of the vertex of the mesh the closer to q.
 #warning Use of Index is not necessary

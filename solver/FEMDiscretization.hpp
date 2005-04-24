@@ -266,6 +266,8 @@ public:
     Vector<real_t>& b = (static_cast<Vector<real_t>&>(this->__b));
     b = 0;
 
+    const QuadratureType& referenceQuadrature = QuadratureType::instance();
+
     switch(this->problem().type()) {
     case Problem::pdeProblem: {
       const PDESystem& pdeSystem
@@ -277,14 +279,14 @@ public:
 	eVect = 0;
 	ConformTransformation T(K);
 	JacobianTransformation J(T);
-	TinyVector<FiniteElement::numberOfDegreesOfFreedom, int> index;
+
 	TinyVector<QuadratureType::numberOfQuadraturePoints,
 	           TinyVector<3> > quadrature;
-
 	for (size_t l=0; l<QuadratureType::numberOfQuadraturePoints; ++l) {
-	  quadrature[l] = T.quadratureVertex(l);
+	  T.value(referenceQuadrature[l], quadrature[l]);
 	}
 
+	TinyVector<FiniteElement::numberOfDegreesOfFreedom, int> index;
 	for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
 	  index[l] = this->__mesh.vertexNumber(K(l));
 	}
@@ -327,11 +329,15 @@ public:
 	    eVect = 0;
 	    ConformTransformation T(K);
 	    JacobianTransformation J(T);
-	    TinyVector<FiniteElement::numberOfDegreesOfFreedom,int> index;
-	    TinyVector<FiniteElement::numberOfDegreesOfFreedom,TinyVector<3> > quadrature;
 
+	    TinyVector<QuadratureType::numberOfQuadraturePoints,
+	               TinyVector<3> > quadrature;
+	    for (size_t l=0; l<QuadratureType::numberOfQuadraturePoints; ++l) {
+	      T.value(referenceQuadrature[l], quadrature[l]);
+	    }
+
+	    TinyVector<FiniteElement::numberOfDegreesOfFreedom,int> index;
 	    for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
-	      quadrature[l] = T.quadratureVertex(l);
 	      index[l] = this->__mesh.vertexNumber(K(l));
 	    }
 
@@ -375,9 +381,6 @@ public:
 	       not(icell.end()); ++icell) {
 	    const CellType& K = *icell;
 
-	    TinyVector<FiniteElement::numberOfDegreesOfFreedom, int> index;
-	    TinyVector<FiniteElement::numberOfDegreesOfFreedom, TinyVector<3> > quadrature;
-
 	    ConformTransformation T(K);
 
 	    TinyVector<3> massCenter;
@@ -385,8 +388,9 @@ public:
 
 	    const real_t fValue = F(massCenter);
 
+	    TinyVector<FiniteElement::numberOfDegreesOfFreedom, int> index;
+
 	    for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
-	      quadrature[l] = T.quadratureVertex(l);
 	      index[l] = this->__mesh.vertexNumber(K(l));
 	    }
 
@@ -427,9 +431,6 @@ public:
 	      not(icell.end()); ++icell) {
 	    const CellType& K = *icell;
 
-	    TinyVector<FiniteElement::numberOfDegreesOfFreedom, int> index;
-	    TinyVector<FiniteElement::numberOfDegreesOfFreedom, TinyVector<3> > quadrature;
-
 	    ConformTransformation T(K);
 
 	    TinyVector<3> massCenter;
@@ -437,8 +438,8 @@ public:
 
 	    const real_t fValue = F(massCenter);
 
+	    TinyVector<FiniteElement::numberOfDegreesOfFreedom, int> index;
 	    for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
-	      quadrature[l] = T.quadratureVertex(l);
 	      index[l] = this->__mesh.vertexNumber(K(l));
 	    }
 
@@ -724,6 +725,8 @@ public:
     Vector<real_t>& b = (static_cast<Vector<real_t>&>(__b));
     b = 0;
 
+    const QuadratureType& referenceQuadrature = QuadratureType::instance();
+
     switch (problem().type()) {
     case Problem::pdeProblem: {
       const PDESystem& pdeSystem
@@ -740,7 +743,7 @@ public:
 	           TinyVector<3> > quadrature;
 
 	for (size_t l=0; l<QuadratureType::numberOfQuadraturePoints; ++l) {
-	  T.value(QuadratureType::instance()[l], quadrature[l]);//T.quadratureVertex(l);
+	  T.value(referenceQuadrature[l], quadrature[l]);
 	}
 
 	const size_t cellNumber = __mesh.cellNumber(K);
@@ -753,8 +756,9 @@ public:
 
 	  TinyVector<QuadratureType::numberOfQuadraturePoints> f;
 
-	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l)
+	  for (size_t l=0; l<QuadratureType::numberOfQuadraturePoints; ++l) {
 	    f[l] = F(quadrature[l]);
+	  }
 
 	  generatesElementaryVector(eVect,J,f);
 
@@ -787,18 +791,24 @@ public:
 	    eVect = 0;
 	    ConformTransformation T(K);
 	    JacobianTransformation J(T);
-	    TinyVector<FiniteElement::numberOfDegreesOfFreedom,int> index;
-	    TinyVector<FiniteElement::numberOfDegreesOfFreedom,TinyVector<3> > quadrature;
 
+	    // computes local quadrature vertex
+	    TinyVector<QuadratureType::numberOfQuadraturePoints,
+	               TinyVector<3, real_t> > quadrature;
+	    for (size_t l=0; l<QuadratureType::numberOfQuadraturePoints; ++l) {
+	      T.value(referenceQuadrature[l], quadrature[l]);
+	    }
+
+	    TinyVector<FiniteElement::numberOfDegreesOfFreedom,int> index;
 	    for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
-	      quadrature[l] = T.quadratureVertex(l);
 	      index[l] = __mesh.vertexNumber(K(l));
 	    }
 
 	    ElementaryVectorType f;
 
-	    for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l)
+	    for (size_t l=0; l<QuadratureType::numberOfQuadraturePoints; ++l) {
 	      f[l] = F(quadrature[l]);
+	    }
 
 	    generatesElementaryVector(eVect,J,f);
 
@@ -835,18 +845,15 @@ public:
 	      not(icell.end()); ++icell) {
 	    const CellType& K = *icell;
 
-	    TinyVector<FiniteElement::numberOfDegreesOfFreedom, int> index;
-	    TinyVector<FiniteElement::numberOfDegreesOfFreedom, TinyVector<3> > quadrature;
-
 	    ConformTransformation T(K);
 
 	    TinyVector<3> massCenter;
 	    T.value(FiniteElement::massCenter(), massCenter);
-
 	    const real_t fValue = F(massCenter);
 
+	    TinyVector<FiniteElement::numberOfDegreesOfFreedom, int> index;
+
 	    for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
-	      quadrature[l] = T.quadratureVertex(l);
 	      index[l] = __mesh.vertexNumber(K(l));
 	    }
 
@@ -888,7 +895,6 @@ public:
 	    const CellType& K = *icell;
 
 	    TinyVector<FiniteElement::numberOfDegreesOfFreedom, int> index;
-	    TinyVector<FiniteElement::numberOfDegreesOfFreedom, TinyVector<3> > quadrature;
 
 	    ConformTransformation T(K);
 
@@ -898,7 +904,6 @@ public:
 	    const real_t fValue = F(massCenter);
 
 	    for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
-	      quadrature[l] = T.quadratureVertex(l);
 	      index[l] = __mesh.vertexNumber(K(l));
 	    }
 

@@ -215,6 +215,9 @@ protected:
       const FiniteElement& finiteElement
 	= FiniteElement::instance();
 
+      const BoundaryQuadratureType& referenceBoundaryQuadrature
+	= BoundaryQuadratureType::instance();
+
       AutoPointer<ConformTransformation> pT;
 
       const CellType* currentCell = 0;
@@ -222,7 +225,7 @@ protected:
       for (typename SurfaceMeshType::const_iterator icell(surfaceMesh);
 	   not(icell.end()); ++icell) {
 	const BoundaryCellType& cell = *icell;
-	const BoundaryConformTransformation CT(cell);
+	const BoundaryConformTransformation boundaryT(cell);
 
 	const CellType& K
 	  = static_cast<const CellType&>(cell.mother());
@@ -236,8 +239,11 @@ protected:
 
 	for (size_t k=0; k<BoundaryQuadratureType::numberOfQuadraturePoints;
 	     k++) {
-	  TinyVector<3> q = CT.quadratureVertex(k);
-	  const real_t weight = CT.quadratureWeight(k); // Suface of SurfElem
+	  // computes local quadrature vertex
+	  TinyVector<3, real_t> q;
+	  boundaryT.value(referenceBoundaryQuadrature[k], q);
+
+	  const real_t weight = boundaryT.quadratureWeight(k); // Suface of SurfElem
 
 	  TinyVector<3> coordinates;
 	  T.invertT(q, coordinates);
@@ -394,6 +400,9 @@ protected:
       const FiniteElement& finiteElement
 	= FiniteElement::instance();
 
+      const BoundaryQuadratureType& referenceBoundaryQuadrature
+	= BoundaryQuadratureType::instance();
+
       AutoPointer<ConformTransformation> pT;
 
       const CellType* currentCell = 0;
@@ -401,7 +410,7 @@ protected:
       for (typename SurfaceMeshType::const_iterator icell(surfaceMesh);
 	   not(icell.end()); ++icell) {
 	const BoundaryCellType& cell = *icell;
-	const BoundaryConformTransformation CT(cell);
+	const BoundaryConformTransformation boundaryT(cell);
 
 	const CellType& K
 	  = static_cast<const CellType&>(cell.mother());
@@ -415,10 +424,13 @@ protected:
 
 	for (size_t k=0; k<BoundaryQuadratureType::numberOfQuadraturePoints;
 	     k++) {
-	  TinyVector<3> q = CT.quadratureVertex(k);
-	  const real_t weight = CT.quadratureWeight(k); // Suface of SurfElem
+	  // computes local quadrature vertex
+	  TinyVector<3, real_t> q;
+	  boundaryT.value(referenceBoundaryQuadrature[k], q);
 
-	  TinyVector<3> coordinates;
+	  const real_t weight = boundaryT.quadratureWeight(k); // Suface of SurfElem
+
+	  TinyVector<3, real_t> coordinates;
 	  T.invertT(q, coordinates);
 
 	  const real_t AlphaValue = __Alpha(q);
@@ -500,6 +512,9 @@ protected:
       const FiniteElement& finiteElement
 	= FiniteElement::instance();
 
+      const BoundaryQuadratureType& referenceBoundaryQuadrature
+	= BoundaryQuadratureType::instance();
+
       AutoPointer<ConformTransformation> pT;
 
       const CellType* currentCell = 0;
@@ -507,7 +522,7 @@ protected:
       for (typename SurfaceMeshType::const_iterator icell(surfaceMesh);
 	   not(icell.end()); ++icell) {
 	const BoundaryCellType& cell = *icell;
-	const BoundaryConformTransformation CT(cell);
+	const BoundaryConformTransformation boundaryT(cell);
 
 	const CellType& K
 	  = static_cast<const CellType&>(cell.mother());
@@ -521,8 +536,11 @@ protected:
 
 	for (size_t k=0; k<BoundaryQuadratureType::numberOfQuadraturePoints;
 	     k++) {
-	  TinyVector<3> q = CT.quadratureVertex(k);
-	  const real_t weight = CT.quadratureWeight(k); // Suface of SurfElem
+	  // computes local quadrature vertex
+	  TinyVector<3, real_t> q;
+	  boundaryT.value(referenceBoundaryQuadrature[k], q);
+
+	  const real_t weight = boundaryT.quadratureWeight(k); // Suface of SurfElem
 
 	  TinyVector<3> coordinates;
 	  T.invertT(q, coordinates);
@@ -609,6 +627,9 @@ protected:
       const FiniteElement& finiteElement
 	= FiniteElement::instance();
 
+      const BoundaryQuadratureType& referenceBoundaryQuadrature
+	= BoundaryQuadratureType::instance();
+
       AutoPointer<ConformTransformation> pT;
 
       const CellType* currentCell = 0;
@@ -616,7 +637,7 @@ protected:
       for (typename SurfaceMeshType::const_iterator icell(surfaceMesh);
 	   not(icell.end()); ++icell) {
 	const BoundaryCellType& cell = *icell;
-	const BoundaryConformTransformation CT(cell);
+	const BoundaryConformTransformation boundaryT(cell);
 
 	const CellType& K = static_cast<const CellType&>(cell.mother());
 
@@ -629,9 +650,11 @@ protected:
 
 	for (size_t k=0; k<BoundaryQuadratureType::numberOfQuadraturePoints;
 	     k++) {
-	  TinyVector<3> q = CT.quadratureVertex(k);
+	  // computes local quadrature vertex
+	  TinyVector<3, real_t> q;
+	  boundaryT.value(referenceBoundaryQuadrature[k], q);
 
-	  const real_t weight = CT.quadratureWeight(k); // Suface of SurfElem
+	  const real_t weight = boundaryT.quadratureWeight(k); // Suface of SurfElem
 
 	  TinyVector<3> coordinates;
 	  T.invertT(q, coordinates);
