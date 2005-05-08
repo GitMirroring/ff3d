@@ -38,6 +38,7 @@
 
 #include <DoubleHashedMatrix.hpp>
 #include <SparseMatrix.hpp>
+#include <PETScMatrix.hpp>
 
 #include <FEMDiscretization.hpp>
 
@@ -197,9 +198,16 @@ void FictitiousDomainMethod::__discretize()
     Timer t;
     t.start();
 
+#warning temporary implementation
+#ifdef    HAVE_PETSC
+    PETScMatrix* aa
+      = new PETScMatrix(static_cast<DoubleHashedMatrix&>(*__A));
+    __A = aa; // now use sparse matrix
+#else  // HAVE_PETSC
     SparseMatrix* aa
       = new SparseMatrix(static_cast<DoubleHashedMatrix&>(*__A));
     __A = aa; // now use sparse matrix
+#endif // HAVE_PETSC
 
     t.stop();
     ffout(2) << "Matrix copy: " << t << '\n';

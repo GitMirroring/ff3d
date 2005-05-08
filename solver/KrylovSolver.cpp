@@ -36,6 +36,7 @@
 #include <ConjugateGradient.hpp>
 #include <BiConjugateGradient.hpp>
 #include <BiConjugateGradientStabilized.hpp>
+#include <PETScKrylovSolver.hpp>
 
 #include <MultiGrid.hpp>
 
@@ -49,6 +50,14 @@ void KrylovSolverDim(BaseVector& u,
 		     const KrylovSolverOptions::PreconditionerType& pType,
 		     const DegreeOfFreedomSet& degreeOfFreedomSet)
 {
+#warning temporay implementation
+#ifdef    HAVE_PETSC
+  assert(A.type() == BaseMatrix::petscMatrix);
+  PETScKrylovSolver pks(static_cast<const Vector<real_t>&>(b),
+			static_cast<const PETScMatrix&>(A),
+			static_cast<Vector<real_t>&>(u));
+  return;
+#endif // HAVE_PETSC
   ReferenceCounting<Preconditioner> P = 0;
 
   switch (pType) {

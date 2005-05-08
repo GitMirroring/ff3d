@@ -1,6 +1,10 @@
 # -*- Mode: makefile  -*-
 # $Id$
 
+if USES_PETSC
+AM_CXXFLAGS=@MPI_CXXFLAGS@ @PETSC_CXXFLAGS@
+endif # USES_PETSC
+
 noinst_HEADERS	= \
 	BaseFEMDiscretization.hpp \
 	Boundary.hpp \
