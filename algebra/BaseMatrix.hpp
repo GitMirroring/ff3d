@@ -22,6 +22,7 @@
 
 #include <BaseVector.hpp>
 #include <cstddef>
+#include <config.h>
 
 class BaseMatrix
 {
@@ -29,6 +30,9 @@ public:
   enum Type {
     doubleHashedMatrix,
     sparseMatrix,
+#ifdef    HAVE_PETSC
+    petscMatrix,
+#endif // HAVE_PETSC
     unAssembled
   };
 
