@@ -24,8 +24,12 @@
 #define DOUBLE_HASHED_MATRIX_HPP
 
 #include <BaseMatrix.hpp>
+#include <Vector.hpp>
+
+#include <Types.hpp>
 #include <ErrorHandler.hpp>
 
+#include <cassert>
 #include <map>
 #include <vector>
 
