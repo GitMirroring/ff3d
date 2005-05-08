@@ -30,6 +30,9 @@ AC_CHECK_GUI
 # Checks for Pthread presence
 ACX_PTHREAD
 
+#checks for PETSc presence
+AC_CHECK_PETSC
+
 # Checks for header files.
 AC_HEADER_DIRENT
 AC_HEADER_STDC

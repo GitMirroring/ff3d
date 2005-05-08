@@ -5,6 +5,10 @@ AM_CXXFLAGS=@QT_CXXFLAGS@
 LIBGUI_LDADD=@VTK_LDADD@ @QT_LDADD@ graphics/libffgraphics.a
 endif # BUILT_GUI
 
+if USES_PETSC
+LIBPETSC_LDADD=@MPI_LDADD@ @PETSC_LDADD@
+endif # USES_PETSC
+
 TRAPFPESOURCES = trapFPE.c
 
 ff3d_SOURCES = $(TRAPFPESOURCES) main.cpp FFThread.cpp solver/Q2FiniteElement.cpp
@@ -21,6 +25,7 @@ ff3d_LDADD =  \
 	algebra/libffalgebra.a \
 	utils/libffutils.a \
 	$(LIBGUI_LDADD) \
+	$(LIBPETSC_LDADD) \
 	@PTHREAD_CFLAGS@ @PTHREAD_LIBS@
 
 EXTRA_DIST=Makefile.dist ff3d.lsm.in ff3d.spec.in # ff3d.1  manpage.tpl

@@ -6,5 +6,7 @@ m4_include([m4/vtk.m4])
 m4_include([m4/qt.m4])
 m4_include([m4/gui.m4])
 m4_include([m4/pthread.m4])
+m4_include([m4/petsc.m4])
+m4_include([m4/mpi.m4])
 
 m4_include([m4/libtool.m4])
