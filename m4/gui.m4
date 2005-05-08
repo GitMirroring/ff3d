@@ -1,8 +1,7 @@
 AC_DEFUN([AC_CHECK_GUI],
 [
-
   AH_TEMPLATE(HAVE_GUI_LIBS,
-   [Defined to 1 if VTK sources (>= $REQUIRED_VTK) are present on the system])
+   [Defined to 1 if GUI libraries are present on the system])
 
   AC_ARG_ENABLE(
     gui,
