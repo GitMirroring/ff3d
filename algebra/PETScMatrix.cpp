@@ -39,24 +39,37 @@ PETScMatrix(const DoubleHashedMatrix& A)
   char** argv = myArgv;
   PetscInitialize(&argc, &argv, 0, 0);
 
+  size_t nz = 0;
+  for (int i=0; i<int(__size); ++i) {
+    nz = std::max(A.numberOfLineNonNull(i),nz);
+  }
+
   MatCreateSeqAIJ(PETSC_COMM_WORLD,
 		  A.numberOfLines(),
 		  A.numberOfColumns(),
+		  nz,
 		  0,
-		  PETSC_NULL,
-		  &petscMatrix);  
+		  &petscMatrix);
 
   MatAssemblyBegin(petscMatrix, MAT_FINAL_ASSEMBLY);
+
+  std::vector<int> columns;
+  std::vector<real_t> values;
   for (int i=0; i<int(__size); ++i) {
     for (DoubleHashedMatrix::const_iterator browsLine = A.beginOfLine(i);
 	 browsLine != A.endOfLine(i); ++browsLine) {
       const int j = browsLine.first();
       const real_t value = browsLine.second();
-      MatSetValues(petscMatrix,
-		   1, &i, 1, &j,
-		   &value, INSERT_VALUES);
+      columns.push_back(j);
+      values.push_back(value);
     }
+    MatSetValues(petscMatrix,
+		 1, &i, columns.size(), &columns[0],
+		 &values[0], INSERT_VALUES);
+    columns.clear();
+    values.clear();
   }
+
   MatAssemblyEnd(petscMatrix, MAT_FINAL_ASSEMBLY);
 }
 
