@@ -348,8 +348,10 @@ protected:
 
 	for (size_t i=0; i<SurfaceMeshType::CellType::NumberOfVertices; ++i) {
 	  const Vertex& V = cell(i);
+#warning SHOULD USE DEGREE OF FREEDOM NUMBER
 	  const size_t I = __bc.__degreeOfFreedomSet(__equationNumber,
-						     dofPositions(cellNumber,i));
+						     __bc.mesh().vertexNumber(V));
+//    dofPositions(cellNumber,i)); <-- false since i is not the good local dof number
 	  if (not(__bc.__dirichletList[I])) {
 	    const real_t GValue = __dirichlet.g(V);
 	    __bc.__dirichletValues[I] = GValue;
