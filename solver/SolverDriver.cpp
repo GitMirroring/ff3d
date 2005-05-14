@@ -63,6 +63,16 @@ void SolverDriver::run()
     break;
   }
   case SolverDriver::standardFEM: {
+    switch(__methodType) {
+    ffout(2) << "Using standard FEM discretization:\n";
+    case SolverDriverOptions::penalty: {
+      fferr(2) << 
+	"WARNING: penalty method is not an option for standard FEM\n"
+	"WARNING: using elimination for Dirichlet conditions\n";
+    }
+    default: {
+    }
+    }
     M = new FiniteElementMethod(__mesh,
 				__degreeOfFreedomSet);
     break;
