@@ -607,7 +607,7 @@ std::ostream& FunctionExpressionCharacteristic::put(std::ostream& os) const
 {
   os << "one(<" << (*__reference).value(0)
      << ',' << (*__reference).value(1)
-     << ',' << (*__reference).value(2) << ')';
+     << ',' << (*__reference).value(2) << ">)";
   return os;
 }
 
