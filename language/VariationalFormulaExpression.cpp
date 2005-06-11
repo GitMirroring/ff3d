@@ -72,11 +72,12 @@ VariationalFormulaExpression::__putList(const ListType& listType,
   for (typename ListType::const_iterator i = listType.begin();
        i != listType.end(); ++i) {
     os << '\t';
-    if (not(first)) {
+    if (not(first) or (delimiter != '+')) {
       os << delimiter;
     } else {
-      first = false;
+      os << ' ';
     }
+    first = false;
     os << "int";
     if ((**i).border() != 0) {
       os << '[' << *((**i).border()) << ']';
