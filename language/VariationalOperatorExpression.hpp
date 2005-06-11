@@ -59,6 +59,20 @@ private:
   virtual void executeRemaining() = 0;
 
 protected:
+  char __directionName(const size_t& i) const
+  {
+    switch(i) {
+    case 0: return 'x';
+    case 1: return 'y';
+    case 2: return 'z';
+    default: {
+      throw ErrorHandler(__FILE__,__LINE__,": unknown direction",
+			 ErrorHandler::unexpected);
+      return '0';
+    }
+    }
+  }
+
   ReferenceCounting<FunctionVariable>
   __unknown;			/**< unknown variable */
 
@@ -72,7 +86,7 @@ public:
    * 
    * @return __border
    */
-  ReferenceCounting<BoundaryExpression> border()
+  ReferenceCounting<BoundaryExpression> border() const
   {
     return __border;
   }
@@ -196,6 +210,20 @@ private:
   virtual void executeRemaining() = 0;
 
 protected:
+  char __directionName(const size_t& i) const
+  {
+    switch(i) {
+    case 0: return 'x';
+    case 1: return 'y';
+    case 2: return 'z';
+    default: {
+      throw ErrorHandler(__FILE__,__LINE__,": unknown direction",
+			 ErrorHandler::unexpected);
+      return '0';
+    }
+    }
+  }
+
   ReferenceCounting<TestFunctionVariable>
   __testFunction;		/**< test function */
 
@@ -205,7 +233,7 @@ public:
    * 
    * @return __border
    */
-  ReferenceCounting<BoundaryExpression> border()
+  ReferenceCounting<BoundaryExpression> border() const
   {
     return __border;
   }
@@ -416,8 +444,8 @@ private:
   std::ostream& put(std::ostream& os) const
   {
     os << *__Alpha
-       << "*dx[" << __j << ']' << (*__unknown).name()
-       << "*dx[" << __i << "](" << (*__testFunction).name() << ')';
+       << "*d" << __directionName(__j) << (*__unknown).name()
+       << "*d" << __directionName(__i) << '(' << (*__testFunction).name() << ')';
     return os;
   }
 
@@ -547,7 +575,7 @@ private:
   {
     os << *__nu
        << '*' << (*__unknown).name()
-       << "*dx[" << __number << "](" << (*__testFunction).name() << ')';
+       << "*d" << __directionName(__number) << "(" << (*__testFunction).name() << ')';
     return os;
   }
 
@@ -660,7 +688,7 @@ private:
   {
     os << *__nu
        << '*' << (*__unknown).name()
-       << "*dx[" << __number << "](" << (*__testFunction).name() << ')';
+       << "*d" << __directionName(__number) << '(' << (*__testFunction).name() << ')';
     return os;
   }
 
@@ -1010,8 +1038,9 @@ public:
    */
   std::ostream& put(std::ostream& os) const
   {
-    os << *__f << "*dx["<< *__g
-       << "]*" << (*__testFunction).name();
+    os << *__f << "*d"<< __directionName(__number)
+       << '(' << *__g
+       << ")*" << (*__testFunction).name();
     return os;
   }
 

@@ -68,17 +68,28 @@ private:
   LinearOperatorList __linearBorderMinus; /**< removed linear expressions living on a border */
 
   /** 
-   * Overloading of Expression::put ()
+   * printes operators lists
    * 
-   * @param os 
+   * @param listType a list
+   * @param delimiter typically '+' or '-'
+   * @param os given stream
    * 
-   * @return os
+   * @return modified stream
    */
-  std::ostream& put(std::ostream& os) const
-  {
-    os << '\n' << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-    return os;
-  }
+  template <typename ListType>
+  std::ostream& __putList(const ListType& listType,
+			  char delimiter,
+			  bool& first,
+			  std::ostream& os) const;
+
+  /** 
+   * Overloading of Expression::put()
+   * 
+   * @param os incoming stream
+   * 
+   * @return os modified stream
+   */
+  std::ostream& put(std::ostream& os) const;
 
   /** 
    * Internal function used to rewrite the variational formula in term of 

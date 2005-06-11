@@ -61,6 +61,65 @@ __getBandLForms2D(MultiLinearExpressionSum::iterator begin,
   }
 }
 
+
+template <typename ListType>
+std::ostream& 
+VariationalFormulaExpression::__putList(const ListType& listType,
+					char delimiter,
+					bool& first,
+					std::ostream& os) const
+{
+  for (typename ListType::const_iterator i = listType.begin();
+       i != listType.end(); ++i) {
+    os << '\t';
+    if (not(first)) {
+      os << delimiter;
+    } else {
+      first = false;
+    }
+    os << "int";
+    if ((**i).border() != 0) {
+      os << '[' << *((**i).border()) << ']';
+    }
+    os << '(' <<  **i << ")\n";
+  }
+  return os;
+}
+
+
+std::ostream& VariationalFormulaExpression::
+put(std::ostream& os) const
+{
+  bool first = true;
+  os << '\n';
+  __putList(__bilinearPlus, '+' , first, os);
+  __putList(__bilinearMinus, '-', first , os);
+
+  __putList(__bilinearBorderPlus, '+', first , os);
+  __putList(__bilinearBorderMinus, '-', first , os);
+
+  os << "\t=\n";
+
+  if ( __linearPlus.size()
+      +__linearMinus.size()
+      +__linearBorderPlus.size()
+       +__linearBorderMinus.size()==0) {
+    os << "\t0";
+  } else {
+    first = true;
+
+    __putList(__linearPlus, '+', first , os);
+    __putList(__linearMinus, '-', first , os);
+
+    __putList(__linearBorderPlus, '+', first , os);
+    __putList(__linearBorderMinus,  '-', first , os);
+
+    os << ";\n";
+  }
+  return os;
+}
+
+
 void VariationalFormulaExpression::
 __getBandLForms3D(MultiLinearExpressionSum::iterator begin,
 		  MultiLinearExpressionSum::iterator end,

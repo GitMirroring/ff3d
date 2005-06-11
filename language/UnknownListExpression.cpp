@@ -27,7 +27,16 @@ extern VariableList variableList;
 
 std::ostream& UnknownListExpressionSet::put(std::ostream& os) const
 {
-  os << "List of unknowns\n";
+  os << '[';
+  for (listType::const_iterator i = __list.begin(); i != __list.end(); ++i) {
+    const FunctionExpressionVariable& u
+      = static_cast<const FunctionExpressionVariable&>((**i));
+    if (i != __list.begin()) {
+      os << ',';
+    }
+    os << (*u.variable()).name();
+  }
+  os << ']';
   return os;
 }
 

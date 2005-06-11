@@ -150,9 +150,11 @@ std::ostream& BoundaryExpressionReferences::put(std::ostream& os) const
   for (BoundaryExpressionReferences::ReferencesSet::const_iterator i
 	 = __references.begin();
        i != __references.end(); ++i) {
-    os << (**i) << ',';
+    if (i != __references.begin()) {
+      os  << ',';
+    }
+    os << (**i);
   }
-  os << "\b ";
   return os;
 }
 
@@ -174,8 +176,10 @@ BoundaryExpressionList::put(std::ostream& os) const
 {
   for (List::const_iterator i = __boundaries.begin();
        i != __boundaries.end(); ++i) {
-    os << (**i) << ',';
+    if (i != __boundaries.begin()) {
+      os << ',';
+    }
+    os << (**i);
   }
-  os << "\b ";
   return os;
 }
