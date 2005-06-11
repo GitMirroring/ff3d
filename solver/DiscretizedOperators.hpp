@@ -208,8 +208,8 @@ public:
 	    = dynamic_cast<const VariationalMuGradUGradVOperator&>(*(*i));
 
 	  __list.insert(ListPair(&__elementaryMatrixSet.divMuGrad(),
-				 FunctionAndPosition(O.unknownNumber(),
-						     O.testFunctionNumber(),
+				 FunctionAndPosition(O.testFunctionNumber(),
+						     O.unknownNumber(),
 						     O.mu())));
 
 	  break;
@@ -222,8 +222,8 @@ public:
 	  const size_t j = O.j();
 	
 	  __list.insert(ListPair(&__elementaryMatrixSet.secondOrderOperator(i,j),
-				 FunctionAndPosition(O.unknownNumber(),
-						     O.testFunctionNumber(),
+				 FunctionAndPosition(O.testFunctionNumber(),
+						     O.unknownNumber(),
 						     O.alpha())));
 	  break;
 	}
@@ -233,8 +233,8 @@ public:
 
 	  const size_t n = O.number();
 	  __list.insert(ListPair(&__elementaryMatrixSet.firstOrderOperatorUdxV(n),
-				 FunctionAndPosition(O.unknownNumber(),
-						     O.testFunctionNumber(),
+				 FunctionAndPosition(O.testFunctionNumber(),
+						     O.unknownNumber(),
 						     O.nu())));
 	  break;
 	}
@@ -244,8 +244,8 @@ public:
 
 	  const size_t n = O.number();
 	  __list.insert(ListPair(&__elementaryMatrixSet.firstOrderOperatorDxUV(n),
-				 FunctionAndPosition(O.unknownNumber(),
-						     O.testFunctionNumber(),
+				 FunctionAndPosition(O.testFunctionNumber(),
+						     O.unknownNumber(),
 						     O.nu())));
 	  break;
 	}
@@ -254,8 +254,8 @@ public:
 	    = dynamic_cast<const VariationalAlphaUVOperator&>(*(*i));
 
 	  __list.insert(ListPair(&__elementaryMatrixSet.massOperator(),
-				 FunctionAndPosition(O.unknownNumber(),
-						     O.testFunctionNumber(),
+				 FunctionAndPosition(O.testFunctionNumber(),
+						     O.unknownNumber(),
 						     O.alpha())));
 
 	  break;
