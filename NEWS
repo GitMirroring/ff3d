@@ -1,3 +1,12 @@
+Bugs fixed in 1.0pre8:
+* important bug fixed: non-symetric systems defined using variational
+  formula were not correctly discetized (coeffcients were not stored
+  correctly in the matrix)
+
+New in 1.0pre8:
+* 
+
+
 Bugs fixed in 1.0pre7:
 * fixed Debian Bug#293018: g++-4.0 compilation issue
 * closed Bugs (see http://savannah.nongnu.org/bugs/?group=ff3d)
