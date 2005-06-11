@@ -444,7 +444,7 @@ private:
   std::ostream& put(std::ostream& os) const
   {
     os << *__Alpha
-       << "*d" << __directionName(__j) << (*__unknown).name()
+       << "*d" << __directionName(__j) << '(' << (*__unknown).name() << ')'
        << "*d" << __directionName(__i) << '(' << (*__testFunction).name() << ')';
     return os;
   }
@@ -687,8 +687,8 @@ private:
   std::ostream& put(std::ostream& os) const
   {
     os << *__nu
-       << '*' << (*__unknown).name()
-       << "*d" << __directionName(__number) << '(' << (*__testFunction).name() << ')';
+       << "*d" << __directionName(__number) << '(' << (*__unknown).name() << ')'
+       << '*' << (*__testFunction).name();
     return os;
   }
 
