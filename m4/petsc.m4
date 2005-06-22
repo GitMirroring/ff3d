@@ -14,8 +14,6 @@ AC_DEFUN([AC_CHECK_PETSC],
 
   REQUIRED_PETSC=`echo "$REQUIRED_PETSC_MAJOR.$REQUIRED_PETSC_MINOR"`
 
-  AC_MSG_CHECKING([for PETSC library (>= $REQUIRED_PETSC)])
-
   petscinclude=""
   petsclibpath=""
 dnl look for petsc in standard pathes
@@ -56,18 +54,48 @@ dnl look for petsc in standard pathes
     then
        AC_MSG_RESULT(no (header files not found))
     else
-       AC_MSG_RESULT(yes)
        if test "x$PETSC_USES_MPI" != "x"
        then
 	 AC_CHECK_MPI
        fi
        PETSC_CXXFLAGS="-I$petscinclude"
        PETSC_LDADD="-L$petsclibpath -lpetscksp -lpetscdm -lpetscmat -lpetscvec -lpetsc"
-       AC_DEFINE(HAVE_PETSC,1)
        use_petsc="true"
     fi
   else
     AC_MSG_RESULT(no)
+  fi
+
+  AC_MSG_CHECKING([for PETSC library (>= $REQUIRED_PETSC)])
+
+  if test "x$use_petsc" == xtrue
+  then
+     case  $ac_petsc in
+     ("yes"|"auto")
+         AC_MSG_RESULT(yes)
+         AC_DEFINE(HAVE_PETSC)
+       ;;
+      "no")
+         use_petsc="false"
+	 AC_MSG_RESULT(NO *** possible but desactivated ***)
+       ;;
+      *)
+	 AC_MSG_ERROR(acinclude error! Should not reach that case.)
+       ;;
+     esac
+  else
+     case $ac_petsc in
+      "yes")
+	 AC_MSG_RESULT(no)
+	 AC_MSG_ERROR(PETSc was not found on your system)
+	  ;;
+	("auto"|"no")
+	    AC_MSG_RESULT(no)
+	  ;;
+	  *)
+	    AC_MSG_ERROR(acinclude error! Should not reach that case.)
+          ;;
+	esac
   fi
 
   AM_CONDITIONAL(USES_PETSC,test "x$use_petsc" == xtrue)
