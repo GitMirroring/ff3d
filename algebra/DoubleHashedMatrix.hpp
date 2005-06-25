@@ -322,6 +322,11 @@ public:
       return __elements[DoubleEntry(i,j)];
     }
   }
+
+  ~DoubleHashedMatrix()
+  {
+    ;
+  }
 };
 
 #endif // _DOUBLE_HASHED_MATRIX_HPP_
