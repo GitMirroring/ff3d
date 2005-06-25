@@ -347,11 +347,58 @@ void InstructionSaveField::execute()
 
     fsol << "3 3 " << mesh.numberOfVertices() << " 2" << CR;
 
+    bool f1IsFEMOnThatMesh = false;
+    bool f2IsFEMOnThatMesh = false;
+    bool f3IsFEMOnThatMesh = false;
+
+    const Vector<real_t>* v1 = 0;
+    const Vector<real_t>* v2 = 0;
+    const Vector<real_t>* v3 = 0;
+
+    if ((*((*__field).f1()).value()).type() == FunctionExpression::fem) {
+      FunctionExpressionFEM& f
+	= static_cast<FunctionExpressionFEM&>(*((*__field).f1()).value());
+      if ((*f.mesh()).mesh() == ((*__mesh).mesh())) {
+	f1IsFEMOnThatMesh = true;
+	v1 = &f.vector();
+      }
+    }
+
+    if ((*((*__field).f2()).value()).type() == FunctionExpression::fem) {
+      FunctionExpressionFEM& f
+	= static_cast<FunctionExpressionFEM&>(*((*__field).f2()).value());
+      if ((*f.mesh()).mesh() == ((*__mesh).mesh())) {
+	f2IsFEMOnThatMesh = true;
+	v2 = &f.vector();
+      }
+    }
+
+    if ((*((*__field).f3()).value()).type() == FunctionExpression::fem) {
+      FunctionExpressionFEM& f
+	= static_cast<FunctionExpressionFEM&>(*((*__field).f3()).value());
+      if ((*f.mesh()).mesh() == ((*__mesh).mesh())) {
+	f3IsFEMOnThatMesh = true;
+	v3 = &f.vector();
+      }
+    }
+
     for (size_t i=0; i<mesh.numberOfVertices(); ++i) {
       const TinyVector<3>& X = mesh.vertex(i);
-      fsol << (*__field).f1().value(X[0], X[1], X[2]) << ' '
-	   << (*__field).f2().value(X[0], X[1], X[2]) << ' '
-	   << (*__field).f3().value(X[0], X[1], X[2]) << CR;
+      if (f1IsFEMOnThatMesh) {
+	fsol << (*v1)[i] << ' ';
+      } else {
+	fsol << (*__field).f1().value(X[0], X[1], X[2]) << ' ';
+      }
+      if (f2IsFEMOnThatMesh) {
+	fsol << (*v2)[i] << ' ';
+      } else {
+	fsol << (*__field).f2().value(X[0], X[1], X[2]) << ' ';
+      }
+      if (f3IsFEMOnThatMesh) {
+	fsol << (*v3)[i] << CR;
+      } else {
+	fsol << (*__field).f3().value(X[0], X[1], X[2]) << CR;
+      }
     }
     break;
   }
