@@ -49,14 +49,14 @@ public:
 
   const Type type()
   {
-    KrylovSolverOptions::Type __t;
+    KrylovSolverOptions::Type __t = conjugateGradient;
     get("type", __t);
     return __t;
   }
 
   const PreconditionerType precond()
   {
-    KrylovSolverOptions::PreconditionerType __t;
+    KrylovSolverOptions::PreconditionerType __t = none;
     get("precond", __t);
     return __t;
   }

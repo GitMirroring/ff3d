@@ -144,6 +144,7 @@ protected:
     T_iterator(MeshType& m,
 	       T_iterator::Position position = T_iterator::Begin)
       : __mesh(&m),
+	__iterator(0),
 	__number(0)
     {
       if ((m.numberOfCells() == 0)
@@ -160,6 +161,7 @@ protected:
     T_iterator(MeshType& m,
 	       const size_t& cellNumber)
       : __mesh(&m),
+	__iterator(0),
 	__number(cellNumber)
     {
       if (cellNumber < m.numberOfCells()) {

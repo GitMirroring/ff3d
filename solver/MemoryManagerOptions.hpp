@@ -44,7 +44,7 @@ public:
 
   const MatrixType matrixType()
   {
-    MemoryManagerOptions::MatrixType __t;
+    MemoryManagerOptions::MatrixType __t = none;
     get("matrix", __t);
     return __t;
   }

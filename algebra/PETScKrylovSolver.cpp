@@ -39,12 +39,12 @@ PETScKrylovSolver(const Vector<real_t>& b,
 
   KSP ksp;
   KSPCreate(PETSC_COMM_WORLD, &ksp);
-//   KSPSetTolerances(ksp, 1E-20, 1E-100,1E5, 1000);
-//   KSPSetType(ksp, KSPGMRES);
+  KSPSetTolerances(ksp, 1E-20, 1E-100,1E5, 500);
   KSPSetType(ksp, KSPGMRES);
+//   KSPSetType(ksp, KSPBICG);
   PC pc;
   KSPGetPC(ksp, &pc);
-  PCSetType(pc, PCILU);
+  PCSetType(pc, PCNONE);
   KSPSetOperators(ksp, A.mat(), A.mat(), DIFFERENT_NONZERO_PATTERN);
 
   KSPSetRhs(ksp, petscB);

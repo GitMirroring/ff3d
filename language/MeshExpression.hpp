@@ -214,7 +214,7 @@ private:
   std::ostream& put(std::ostream& os) const;
 
   template <typename MeshType>
-  void MeshExpressionExtract::__extract();
+  void __extract();
 
 public:
   void execute();
