@@ -36,6 +36,7 @@
 */
 
 #define EMS(ElementaryMatrixType)					  \
+template <>                                                               \
 ElementaryMatrixSet<ElementaryMatrixType>::				  \
 ElementaryMatrixSet(const Problem& problem)				  \
   : __divMuGrad(false),							  \
