@@ -50,6 +50,9 @@ VariableList variableList;
 void FFThread::launch()
 {
   try {
+    variableList.clear();
+    iSet.clear();
+
     this->run();
   }
   catch(ErrorHandler e) {
