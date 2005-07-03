@@ -71,11 +71,11 @@ dnl look for petsc in standard pathes
   if test "x$use_petsc" == xtrue
   then
      case  $ac_petsc in
-     ("yes"|"auto")
+     ("yes")
          AC_MSG_RESULT(yes)
          AC_DEFINE(HAVE_PETSC)
-       ;;
-      "no")
+       ;;	
+     ("no"|"auto")
          use_petsc="false"
 	 AC_MSG_RESULT(NO *** possible but desactivated ***)
        ;;
