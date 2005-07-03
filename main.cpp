@@ -85,8 +85,13 @@ int main (int argc, char *argv[])
 
   if (not(RunningOptions::instance().useGUI())) {
     std::ifstream fin(arguments.filename().c_str());
-    FFThread mainThread(fin);
+    if (not(fin)) {
+      fferr(0) << "Error: cannot open file \""
+	       << arguments.filename() << "\"\n";
+      return 1;
+    }
 
+    FFThread mainThread(fin);
     mainThread.launch();
     mainThread.end();
   }
