@@ -45,7 +45,7 @@
 #include <vtkPolyDataMapper.h>
 #include <vtkLODActor.h>
 
-#include <EditorWindow.hpp>
+#include <MainWindow.hpp>
 
 #include <RunningOptions.hpp>
 
@@ -53,7 +53,7 @@ GUI::GUI(int argc, char* argv[])
   : QApplication(argc, argv, RunningOptions::instance().useGUI())
 {
   if (RunningOptions::instance().useGUI()) {
-    QMainWindow* mw = new EditorWindow();
+    QMainWindow* mw = new MainWindow();
 
 //     QMenuBar* menuBar = mw->menuBar();
 
@@ -105,7 +105,7 @@ GUI::GUI(int argc, char* argv[])
     mw->setGeometry( 0, 0, 800, 600 );
     mw->show();
 
-    mw->statusBar()->message( "Ready", 2000 );
+    mw->statusBar()->message( "Welcome to ff3d!", 5000 );
 
     this->setMainWidget( mw );
     this->exec();

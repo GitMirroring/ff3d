@@ -22,6 +22,7 @@
 
 #include <FFLexer.hpp>
 
+#include <qtextedit.h>
 #include <qsyntaxhighlighter.h>
 #include <qregexp.h>
 #include <qstring.h>

@@ -289,6 +289,7 @@ void VTKDriver::plot(const Mesh& m,
     }
     return;
   }
+
   switch (m.type()) {
   case Mesh::hexahedraMesh: {
     this->__plot(dynamic_cast<const MeshOfHexahedra&>(m), u);

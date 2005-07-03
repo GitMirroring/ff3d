@@ -20,41 +20,14 @@
 #ifndef EDITOR_WINDOW_HPP
 #define EDITOR_WINDOW_HPP
 
-#include <qmainwindow.h>
-class QTextEdit;
+#include <qtextedit.h>
 
 class EditorWindow
-  : public QMainWindow
+  : public QTextEdit
 {
-  Q_OBJECT
 public:
-  EditorWindow();
+  EditorWindow(QWidget* widget, const char* name);
   ~EditorWindow();
-
-protected:
-  void closeEvent(QCloseEvent* event);
-
-private slots:
-  void newFile();
-  void choose();
-  void load( const QString &fileName );
-  void save();
-  void saveAs();
-  void print();
-
-  void run();
-  void pause();
-  void resume();
-  void stop();
-
-  void aboutff3d();
-  void aboutQt();
-  void aboutVtk();
-
-private:
-    QPrinter *printer;
-    QTextEdit *e;
-    QString filename;
 };
 
 #endif // EDITOR_WINDOW_HPP
