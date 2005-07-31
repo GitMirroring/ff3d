@@ -17,42 +17,59 @@
 
 //  $Id$
 
-#include <QGLvtkWindow.hpp>
+// #include <QGLvtkWindow.hpp>
+// #include <QtGui/QX11Info>
+// #include <QtGui/QCursor>
 
-#include <qcursor.h>
+// #include <QtGui/QApplication>
 
-#include <vtkConeSource.h>
-#include <vtkPolyDataMapper.h>
-#include <vtkRenderWindow.h>
-#include <vtkCamera.h>
-#include <vtkActor.h>
-#include <vtkRenderer.h>
-#include <vtkInteractorStyleTrackballCamera.h>
+// #include <vtkConeSource.h>
+// #include <vtkPolyDataMapper.h>
+// #include <vtkRenderWindow.h>
+// #include <vtkCamera.h>
+// #include <vtkActor.h>
+// #include <vtkRenderer.h>
+// #include <vtkInteractorStyleTrackballCamera.h>
 
-QGLvtkWindow::
-QGLvtkWindow( QWidget* parent, const char* name)
-  : QGLWidget(parent, name),
-    __vtkRenderWindow(vtkXOpenGLRenderWindow::New()),
-    __interactor(QGLInteractor::New())
-{
-  __interactor->SetRenderWindow(__vtkRenderWindow);
-  __interactor->HasObserver(vtkCommand::StartEvent);
-  __interactor->InvokeEvent(vtkCommand::StartEvent);
-  __interactor->Start();
+// #include <iostream>
 
-  __vtkRenderWindow->SetDisplayId(qt_xdisplay());
-  __vtkRenderWindow->SetWindowId(this->winId());
+// QGLvtkWindow::
+// QGLvtkWindow( QWidget* parent, const char* name)
+//   : QGLWidget(parent),
+//     __vtkRenderWindow(vtkXOpenGLRenderWindow::New()),
+//     __interactor(QGLInteractor::New())
+// {
+//   __interactor->SetRenderWindow(__vtkRenderWindow);
+//   __interactor->HasObserver(vtkCommand::StartEvent);
+//   __interactor->InvokeEvent(vtkCommand::StartEvent);
+//   __interactor->Start();
 
-  vtkInteractorStyleTrackballCamera *style = 
-    vtkInteractorStyleTrackballCamera::New();
-  __interactor->SetInteractorStyle(style);
 
-  this->setCursor(QCursor(Qt::CrossCursor));
-}
+//   if (isValid()) {
+//     std::cerr << "ValidContext\n";
+//   } else {
+//     std::cerr << "NOT ValidContext\n";
+//   }
 
-QGLvtkWindow::
-~QGLvtkWindow()
-{
-  __vtkRenderWindow->Delete();
-  __interactor->Delete();
-}
+//   vtkInteractorStyleTrackballCamera *style = 
+//     vtkInteractorStyleTrackballCamera::New();
+//   __interactor->SetInteractorStyle(style);
+
+//   this->setCursor(QCursor(Qt::CrossCursor));
+
+//   __vtkRenderWindow->Register(NULL);
+
+//   __vtkRenderWindow->SetDisplayId(QX11Info::display());
+
+//   // special x11 setup
+//     x11_setup_window();
+
+//   __vtkRenderWindow->SetWindowId(reinterpret_cast<void*>(this->winId()));
+// }
+
+// QGLvtkWindow::
+// ~QGLvtkWindow()
+// {
+//   __vtkRenderWindow->Delete();
+//   __interactor->Delete();
+// }

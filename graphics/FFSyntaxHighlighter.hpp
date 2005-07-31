@@ -22,10 +22,9 @@
 
 #include <FFLexer.hpp>
 
-#include <qtextedit.h>
-#include <qsyntaxhighlighter.h>
-#include <qregexp.h>
-#include <qstring.h>
+#include <QtGui/QTextEdit>
+#include <QtCore/QRegExp>
+#include <QtCore/QString>
 
 /**
  * @file   FFSyntaxHighlighter.hpp
@@ -37,7 +36,6 @@
  * 
  */
 class FFSyntaxHighlighter
-  : public QSyntaxHighlighter
 {
 private:
   QFont __defaultFont;
@@ -59,6 +57,15 @@ private:
   QRegExp __keywords;		/**< ff3d's keywords */
 
 public:
+  void setFormat(const int& position,
+		 const int& length,
+		 const QFont& font,
+		 const QColor& color)
+  {
+    fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
+    std::exit(1);
+  }
+
   int highlightParagraph(const QString& text, int currentState)
   {
     // Reset default font
@@ -70,7 +77,7 @@ public:
       break;
     }
     case stringParagraph: {
-      int endPosition = text.find(QRegExp("\""),initialPosition);
+      int endPosition = text.indexOf(QRegExp("\""),initialPosition);
       if (endPosition < 0) {
 	setFormat(initialPosition, text.length(), __stringFont, __stringColor);
 	return stringParagraph;
@@ -81,7 +88,7 @@ public:
       break;
     }
     case commentParagraph: {
-      int endPosition = text.find(QRegExp("\\*/"),initialPosition);
+      int endPosition = text.indexOf(QRegExp("\\*/"),initialPosition);
       if (endPosition < 0) {
 	setFormat(initialPosition, text.length(), __commentFont, __commentColor);
 	return commentParagraph;
@@ -97,7 +104,7 @@ public:
     int position = initialPosition;
 
     // Highlights keywords
-    while ((position = text.find(__keywords,position)) != -1)    {
+    while ((position = text.indexOf(__keywords,position)) != -1)    {
       setFormat(position, __keywords.matchedLength(), __keywordFont, __keywordColor);
       position += __keywords.matchedLength();
     }
@@ -106,9 +113,9 @@ public:
     position = initialPosition;
     QRegExp commentOrString("(//.*$|/\\*.*|\".*)");
 
-    while ((position = text.find(commentOrString, position)) != -1) {
+    while ((position = text.indexOf(commentOrString, position)) != -1) {
       if (text[position]=='\"') {
-	int endPosition = text.find(QRegExp("\""), position+1);
+	int endPosition = text.indexOf(QRegExp("\""), position+1);
 	  if (endPosition < 0) {
 	    setFormat(position, commentOrString.matchedLength(), __stringFont, __stringColor);
 	    return stringParagraph;
@@ -121,7 +128,7 @@ public:
 	  setFormat(position, commentOrString.matchedLength(), __commentFont, __commentColor);
 	  return commonParagraph;
 	} else {
-	  int endPosition = text.find(QRegExp("\\*/"),position+2);
+	  int endPosition = text.indexOf(QRegExp("\\*/"),position+2);
 	  if (endPosition < 0) {
 	    setFormat(position, commentOrString.matchedLength(), __commentFont, __commentColor);
 	    return commentParagraph;
@@ -142,8 +149,7 @@ public:
    * 
    */
   FFSyntaxHighlighter(QTextEdit* textEdit)
-    : QSyntaxHighlighter(textEdit),
-      __defaultFont(textEdit->currentFont()),
+    : __defaultFont(textEdit->currentFont()),
       __keywordFont(textEdit->currentFont()),
       __commentFont(textEdit->currentFont()),
       __stringFont(textEdit->currentFont()),

@@ -21,11 +21,12 @@
 #include <FFSyntaxHighlighter.hpp>
 #include <sstream>
 
-EditorWindow::EditorWindow(QWidget* widget, const char* name)
-    : QTextEdit(widget, name)
+EditorWindow::EditorWindow(QWidget* widget)
+    : QTextEdit(widget)
 {
   FFSyntaxHighlighter* syntaxHighlighter
     = new FFSyntaxHighlighter(this);
+  this->setFont(QFont("Courier"));
 }
 
 

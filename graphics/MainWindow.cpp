@@ -17,42 +17,37 @@
 
 //  $Id$
 
-#include <qimage.h>
-#include <qpixmap.h>
-#include <qtoolbar.h>
-#include <qtoolbutton.h>
-#include <qpopupmenu.h>
-#include <qmenubar.h>
+#include <QtGui/QCloseEvent>
+#include <QtGui/QImage>
+#include <QtGui/QPixmap>
+#include <QtGui/QToolBar>
+#include <QtGui/QToolButton>
+#include <QtGui/QMenu>
+#include <QtGui/QMenuBar>
 
-#include <qpushbutton.h>
-#include <qapplication.h>
-#include <qslider.h>
-#include <qgrid.h>
-#include <qlabel.h>
-#include <qvgroupbox.h>
-#include <qlayout.h>
-#include <qmenubar.h>
-#include <qpopupmenu.h>
-#include <qtabwidget.h>
-#include <qfiledialog.h>
-#include <qfile.h>
-#include <qtextstream.h>
-#include <qmainwindow.h>
-#include <qstatusbar.h>
+#include <QtGui/QPushButton>
+#include <QtGui/QApplication>
+#include <QtGui/QSlider>
+#include <QtGui/QGridLayout>
 
-#include <qfile.h>
-#include <qfiledialog.h>
-#include <qstatusbar.h>
-#include <qmessagebox.h>
-#include <qprinter.h>
-#include <qapplication.h>
-#include <qaccel.h>
-#include <qtextstream.h>
-#include <qpainter.h>
-#include <qpaintdevicemetrics.h>
-#include <qwhatsthis.h>
-#include <qaction.h>
-#include <qsimplerichtext.h>
+#include <QtGui/QLabel>
+#include <QtGui/QGroupBox>
+#include <QtGui/QLayout>
+
+#include <QtGui/QTabWidget>
+#include <QtGui/QFileDialog>
+#include <QtCore/QFile>
+#include <QtCore/QTextStream>
+#include <QtGui/QMainWindow>
+#include <QtGui/QStatusBar>
+
+#include <QtGui/QMessageBox>
+#include <QtGui/QPrinter>
+#include <QtGui/QApplication>
+
+#include <QtGui/QPainter>
+#include <QtGui/QWhatsThis>
+#include <QtGui/QAction>
 
 #include <filesave.xpm>
 #include <fileopen.xpm>
@@ -75,7 +70,7 @@
 #include <MainWindow.hpp>
 
 MainWindow::MainWindow()
-  : QMainWindow(0, "example main main window", WDestructiveClose)
+  : QMainWindow(0)
 {
     printer = new QPrinter(QPrinter::HighResolution);
 
@@ -84,134 +79,136 @@ MainWindow::MainWindow()
     QAction * fileSaveAction, * fileSaveAsAction, * filePrintAction;
     QAction * fileCloseAction, * fileQuitAction;
 
-    fileNewAction = new QAction("&New", CTRL+Key_N, this, "new");
+    fileNewAction = new QAction("&New", this);
     connect(fileNewAction, SIGNAL(activated()), this,
              SLOT(newFile()));
+    fileNewAction->setShortcut(tr("Ctrl+N"));
 
-    fileOpenAction = new QAction(QPixmap(fileopen), "&Open...",
-                                  CTRL+Key_O, this, "open");
+    fileOpenAction = new QAction(QPixmap(fileopen), "&Open...", this);
     connect(fileOpenAction, SIGNAL(activated()), this, SLOT(choose()));
 
-    const char * fileOpenText = "<p><img source=\"fileopen\"> "
-                     "Click this button to open a <it>new file</it>. <br>"
-                     "You can also select the <b>Open</b> command "
-                     "from the <b>File</b> menu.</p>";
-    QMimeSourceFactory::defaultFactory()->setPixmap("fileopen",
-                          fileOpenAction->iconSet().pixmap());
+    fileOpenAction->setShortcut(tr("Ctrl+O"));
+    const char * fileOpenText =
+      "<p><img source=\"fileopen\"> "
+      "Click this button to open a <it>new file</it>. <br>"
+      "You can also select the <b>Open</b> command "
+      "from the <b>File</b> menu.</p>";
+//     QMimeSourceFactory::defaultFactory()->setPixmap("fileopen",
+//                           fileOpenAction->iconSet().pixmap());
     fileOpenAction->setWhatsThis(fileOpenText);
 
-    fileSaveAction = new QAction(QPixmap(filesave),
-                                  "&Save", CTRL+Key_S, this, "save");
+    fileSaveAction = new QAction(QPixmap(filesave), "&Save", this);
     connect(fileSaveAction, SIGNAL(activated()), this, SLOT(save()));
 
-    const char * fileSaveText = "<p>Click this button to save the file you "
-                     "are editing. You will be prompted for a file name.\n"
-                     "You can also select the <b>Save</b> command "
-                     "from the <b>File</b> menu.</p>";
+    fileSaveAction->setShortcut(tr("Ctrl+S"));
+    const char * fileSaveText =
+      "<p>Click this button to save the file you "
+      "are editing. You will be prompted for a file name.\n"
+      "You can also select the <b>Save</b> command "
+      "from the <b>File</b> menu.</p>";
     fileSaveAction->setWhatsThis(fileSaveText);
 
-    fileSaveAsAction = new QAction("Save File As", "Save &As...", 0,  this,
-                                    "save as");
+    fileSaveAsAction = new QAction("Save &As...",  this);
     connect(fileSaveAsAction, SIGNAL(activated()), this,
              SLOT(saveAs()));
     fileSaveAsAction->setWhatsThis(fileSaveText);
 
-    filePrintAction = new QAction("Print File", QPixmap(fileprint),
-                                   "&Print...", CTRL+Key_P, this, "print");
+    filePrintAction = new QAction(QPixmap(fileprint), "&Print...", this);
     connect(filePrintAction, SIGNAL(activated()), this,
              SLOT(print()));
+    filePrintAction->setShortcut(tr("Ctrl+P"));
 
     const char * filePrintText = "Click this button to print the file you "
                      "are editing.\n You can also select the Print "
                      "command from the File menu.";
     filePrintAction->setWhatsThis(filePrintText);
 
-    fileCloseAction = new QAction("Close", "&Close", CTRL+Key_W, this,
-                                   "close");
+    fileCloseAction = new QAction("&Close", this);
     connect(fileCloseAction, SIGNAL(activated()), this,
              SLOT(close()));
+    fileCloseAction->setShortcut(tr("Ctrl+W"));
 
-    fileQuitAction = new QAction("Quit", "&Quit", CTRL+Key_Q, this,
-                                  "quit");
+    fileQuitAction = new QAction("&Quit", this);
     connect(fileQuitAction, SIGNAL(activated()), qApp,
              SLOT(closeAllWindows()));
+    fileQuitAction->setShortcut(tr("Ctrl+Q"));
 
     // populate a tool bar with some actions
 
-    QToolBar * fileTools = new QToolBar(this, "file operations");
-    fileTools->setLabel("File Operations");
-    fileOpenAction->addTo(fileTools);
-    fileSaveAction->addTo(fileTools);
-    filePrintAction->addTo(fileTools);
-    (void)QWhatsThis::whatsThisButton(fileTools);
+    QToolBar * fileTools = addToolBar(tr("File operations"));
+    fileTools->addAction(fileOpenAction);
+    fileTools->addAction(fileSaveAction);
+    fileTools->addAction(filePrintAction);
+
+//     (void)QWhatsThis::whatsThisButton(fileTools);
 
 
     // populate a menu with all actions
 
-    QPopupMenu * file = new QPopupMenu(this);
-    menuBar()->insertItem("&File", file);
-    fileNewAction->addTo(file);
-    fileOpenAction->addTo(file);
-    fileSaveAction->addTo(file);
-    fileSaveAsAction->addTo(file);
-    file->insertSeparator();
-    filePrintAction->addTo(file);
-    file->insertSeparator();
-    fileCloseAction->addTo(file);
-    fileQuitAction->addTo(file);
+    QMenu * file = new QMenu("&File", this);
+    menuBar()->addMenu(file);
+    file->addAction(fileNewAction);
+    file->addAction(fileOpenAction);
+    file->addAction(fileSaveAction);
+    file->addAction(fileSaveAsAction);
+    file->addSeparator();
+    file->addAction(filePrintAction);
+    file->addSeparator();
+    file->addAction(fileCloseAction);
+    file->addAction(fileQuitAction);
 
     // adds the action menu
-    QPopupMenu * action = new QPopupMenu(this);
-    menuBar()->insertItem("&Action", action);
-    action->insertItem("&Run", this, SLOT(run()), CTRL+Key_R);
-    action->insertItem("&Pause", this, SLOT(pause()), CTRL+Key_P);
-    action->insertItem("&Resume", this, SLOT(resume()));
-    action->insertItem("&Stop", this, SLOT(stop()));
+    QMenu * action = new QMenu("&Action", this);
+    menuBar()->addMenu(action);
+    action->addAction("&Run", this, SLOT(run()),
+		      tr("Ctrl+R"));
+    action->addAction("&Pause", this, SLOT(pause()));
+    action->addAction("&Resume", this, SLOT(resume()));
+    action->addAction("&Stop", this, SLOT(stop()));
 
-    menuBar()->insertSeparator();
+    menuBar()->addSeparator();
     
     // add a help menu
 
-    QPopupMenu * help = new QPopupMenu(this);
-    menuBar()->insertItem("&Help", help);
-    help->insertItem("&About", this, SLOT(aboutff3d()), Key_F1);
-    help->insertItem("About &Qt", this, SLOT(aboutQt()));
-    help->insertItem("About &Vtk", this, SLOT(aboutVtk()));
-    help->insertSeparator();
-    help->insertItem("What's &This", this, SLOT(whatsThis()),
-                      SHIFT+Key_F1);
+    QMenu * help = new QMenu(tr("&Help"), this);
+    menuBar()->addMenu(help);
+    help->addAction(tr("&About"), this, SLOT(aboutff3d()),
+		    tr("F1"));
+    help->addAction(tr("About &Qt"), this, SLOT(aboutQt()));
+    help->addAction(tr("About &Vtk"), this, SLOT(aboutVtk()));
+    help->addSeparator();
+    help->addAction(tr("What's &This"), this, SLOT(whatsThis()),
+		    tr("Shift+F1"));
 
 
     // create and define the central widget
-    menuBar()->setSeparator( QMenuBar::InWindowsStyle );
 
-    QTabWidget* tabWidget = new QTabWidget(this,"tabwidget");
+    QTabWidget* tabWidget = new QTabWidget(this);
 
     setCentralWidget(tabWidget);
 
-    editor = new EditorWindow(this, "main");
+    editor = new EditorWindow;
     
     editor->setFocus();
-    editor->setFont(QFont("Courier"));
   
-    tabWidget->addTab(editor,"Editor");
+    tabWidget->addTab(editor,tr("Editor"));
 
-    QGrid* box = new QGrid(2,this,"grid",0);
-    box->layout()->setSpacing( 6 );
-    QVGroupBox*optionsFrame = new QVGroupBox(QString("options"),box,"options");
-    optionsFrame->setMaximumWidth(250);
-    QVBoxLayout* optionsContent = new QVBoxLayout( optionsFrame->layout() );
-    optionsContent->setAlignment( Qt::AlignTop );
+//     QGridLayout* box = new QGridLayout(0);
+//     box->layout()->setSpacing( 6 );
+//     QGroupBox*optionsFrame = new QGroupBox(box);
+//     optionsFrame->setMaximumWidth(250);
+//     QVBoxLayout* optionsContent = new QVBoxLayout( optionsFrame->layout() );
+//     optionsContent->setAlignment( Qt::AlignTop );
 
-    QVGroupBox*graphicFrame = new QVGroupBox(QString("vtk"),box,"graphics");
-    QVBoxLayout* graphicContent = new QVBoxLayout( graphicFrame->layout() );
-    graphicContent->setAlignment( Qt::AlignTop );
+//     QVGroupBox*graphicFrame = new QVGroupBox(QString("vtk"),box,"graphics");
+//     QVBoxLayout* graphicContent = new QVBoxLayout( graphicFrame->layout() );
+//     graphicContent->setAlignment( Qt::AlignTop );
 
-    QSizePolicy qSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
-    box->setSizePolicy(qSizePolicy);
+//     QSizePolicy qSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+//     box->setSizePolicy(qSizePolicy);
 
-    QGLvtkWindow* window = new QGLvtkWindow(graphicFrame,"OpenGL Window");
-    graphicContent->insertWidget(1,window);
+    QGLvtkWindow* window = new QGLvtkWindow(0);
+//     graphicContent->insertWidget(1,window);
 
 
     vtkRenderer *ren1= vtkRenderer::New();
@@ -225,12 +222,13 @@ MainWindow::MainWindow()
     actor->SetMapper( axesMapper );
     ren1->AddActor( actor );
 
-    window->addRenderer(ren1);
-    window->setSizePolicy(qSizePolicy);
+//     window->addRenderer(ren1);
 
-    tabWidget->addTab(box,"Graphics");
+//     window->setSizePolicy(qSizePolicy);
 
-    statusBar()->message("Wellcome to FreeFEM3D", 2000);
+    tabWidget->addTab(window,tr("Graphics"));
+
+    statusBar()->showMessage(tr("Wellcome to FreeFEM3D"), 2000);
 
     resize(450, 600);
 }
@@ -251,26 +249,25 @@ void MainWindow::newFile()
 
 void MainWindow::choose()
 {
-    QString fn = QFileDialog::getOpenFileName(QString::null, QString::null,
-					       this);
-    if (!fn.isEmpty())
-	load(fn);
+    filename = QFileDialog::getOpenFileName(this);
+    if (!filename.isEmpty())
+	load(filename);
     else
-	statusBar()->message("Loading aborted", 2000);
+	statusBar()->showMessage("Loading aborted", 2000);
 }
 
 
 void MainWindow::load(const QString &fileName)
 {
     QFile f(fileName);
-    if (!f.open(IO_ReadOnly))
+    if (!f.open( QIODevice::ReadOnly))
 	return;
 
     QTextStream ts(&f);
-    editor->setText(ts.read());
-    editor->setModified(FALSE);
-    setCaption(fileName);
-    statusBar()->message("Loaded document " + fileName, 2000);
+    editor->setPlainText(ts.readAll());
+    editor->setWindowModified(FALSE);
+    setWindowTitle(fileName);
+    statusBar()->showMessage("Loaded document " + fileName, 2000);
 }
 
 
@@ -281,11 +278,11 @@ void MainWindow::save()
 	return;
     }
 
-    QString text = editor->text();
+    const QString& text = editor->toPlainText();
     QFile f(filename);
-    if (!f.open(IO_WriteOnly)) {
-	statusBar()->message(QString("Could not write to %1").arg(filename),
-			      2000);
+    if (!f.open(QIODevice::WriteOnly)) {
+	statusBar()->showMessage(QString("Could not write to %1").arg(filename),
+				 2000);
 	return;
     }
 
@@ -293,100 +290,98 @@ void MainWindow::save()
     t << text;
     f.close();
 
-    editor->setModified(FALSE);
+    editor->setWindowModified(FALSE);
 
-    setCaption(filename);
+    setWindowTitle(filename);
 
-    statusBar()->message(QString("File %1 saved").arg(filename), 2000);
+    statusBar()->showMessage(QString("File %1 saved").arg(filename), 2000);
 }
 
 
 void MainWindow::saveAs()
 {
-    QString fn = QFileDialog::getSaveFileName(QString::null, QString::null,
-					       this);
+    QString fn = QFileDialog::getSaveFileName(this);
     if (!fn.isEmpty()) {
 	filename = fn;
 	save();
     } else {
-	statusBar()->message("Saving aborted", 2000);
+	statusBar()->showMessage("Saving aborted", 2000);
     }
 }
 
 
 void MainWindow::print()
 {
-    printer->setFullPage(TRUE);
-    if (printer->setup(this)) {		// printer dialog
-	statusBar()->message("Printing...");
-	QPainter p;
-	if(!p.begin(printer)) {               // paint on printer
-	    statusBar()->message("Printing aborted", 2000);
-	    return;
-	}
+  printer->setFullPage(TRUE);
+  statusBar()->showMessage("Printing...");
+  QPainter p;
+  if(!p.begin(printer)) {               // paint on printer
+    statusBar()->showMessage("Printing aborted", 2000);
+    return;
+  }
+  fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
+// 	QPaintDeviceMetrics metrics(p.device());
+// 	int dpiy = metrics.logicalDpiY();
+// 	int margin = (int) ((2/2.54)*dpiy); // 2 cm margins
+// 	QRect body(margin, margin, metrics.width() - 2*margin, metrics.height() - 2*margin);
+// 	QSimpleRichText richText(QStyleSheet::convertFromPlainText(editor->text()),
+// 				  QFont(),
+// 				  editor->context(),
+// 				  editor->styleSheet(),
+// 				  editor->mimeSourceFactory(),
+// 				  body.height());
+// 	richText.setWidth(&p, body.width());
+//   	QRect view(body);
+// 	int page = 1;
+// 	do {
+// 	    richText.draw(&p, body.left(), body.top(), view, colorGroup());
+// 	    view.moveBy(0, body.height());
+// 	    p.translate(0, -body.height());
+// 	    p.drawText(view.right() - p.fontMetrics().width(QString::number(page)),
+// 			view.bottom() + p.fontMetrics().ascent() + 5, QString::number(page));
+// 	    if (view.top()  >= richText.height())
+// 		break;
+// 	    printer->newPage();
+// 	    page++;
+// 	} while (TRUE);
 
-	QPaintDeviceMetrics metrics(p.device());
-	int dpiy = metrics.logicalDpiY();
-	int margin = (int) ((2/2.54)*dpiy); // 2 cm margins
-	QRect body(margin, margin, metrics.width() - 2*margin, metrics.height() - 2*margin);
-	QSimpleRichText richText(QStyleSheet::convertFromPlainText(editor->text()),
-				  QFont(),
-				  editor->context(),
-				  editor->styleSheet(),
-				  editor->mimeSourceFactory(),
-				  body.height());
-	richText.setWidth(&p, body.width());
-  	QRect view(body);
-	int page = 1;
-	do {
-	    richText.draw(&p, body.left(), body.top(), view, colorGroup());
-	    view.moveBy(0, body.height());
-	    p.translate(0, -body.height());
-	    p.drawText(view.right() - p.fontMetrics().width(QString::number(page)),
-			view.bottom() + p.fontMetrics().ascent() + 5, QString::number(page));
-	    if (view.top()  >= richText.height())
-		break;
-	    printer->newPage();
-	    page++;
-	} while (TRUE);
-
-	statusBar()->message("Printing completed", 2000);
-    } else {
-	statusBar()->message("Printing aborted", 2000);
-    }
+// 	statusBar()->showMessage("Printing completed", 2000);
+//     } else {
+// 	statusBar()->showMessage("Printing aborted", 2000);
+//     }
 }
 
 void MainWindow::closeEvent(QCloseEvent* ce)
 {
-    if (!editor->isModified()) {
-	ce->accept();
-	return;
-    }
+  if (!editor->isWindowModified()) {
+    ce->accept();
+    return;
+  }
 
-    switch(QMessageBox::information(this, "Qt Editor Example",
-				      "The document has been changed since "
-				      "the last save.",
-				      "Save Now", "Cancel", "Leave Anyway",
-				      0, 1)) {
-    case 0:
-	save();
-	ce->accept();
-	break;
-    case 1:
-    default: // just for sanity
-	ce->ignore();
-	break;
-    case 2:
-	ce->accept();
-	break;
-    }
+  switch(QMessageBox::information(this, "Qt Editor Example",
+				  "The document has been changed since "
+				  "the last save.",
+				  "Save Now", "Cancel", "Leave Anyway",
+				  0, 1)) {
+  case 0:
+    save();
+    ce->accept();
+    break;
+  case 1:
+  default: // just for sanity
+    ce->ignore();
+    break;
+  case 2:
+    ce->accept();
+    break;
+  }
 }
 
 
 void MainWindow::run()
 {
   std::stringstream text;
-  text << editor->text() << std::ends;
+  text << editor->toPlainText().toAscii().constData() << std::ends;
 
   FFThread* thread =new FFThread(text);
   thread->launch();

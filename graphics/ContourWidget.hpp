@@ -20,9 +20,9 @@
 #ifndef CONTOUR_WIDGET_HPP
 #define CONTOUR_WIDGET_HPP
 
-#include <qwidget.h>
-#include <qslider.h>
-#include <qvbox.h>
+#include <QtGui/QWidget>
+#include <QtGui/QSlider>
+#include <QtGui/QVBoxLayout>
 
 #include <vtkContourFilter.h>
 #include <vtkDoubleArray.h>
@@ -34,7 +34,7 @@
 #include <iostream>
 
 class ContourWidget
-  : public QVBox
+  : public QVBoxLayout
 {
   Q_OBJECT
 
@@ -53,7 +53,7 @@ public slots:
       __spinBox->setPercentage(__slider->value());
     }
     __contour->SetValue(0,__spinBox->value());
-    __window->updateGL();
+//     __window->updateGL();
   }
 
   void setValue(real_t v)
@@ -62,7 +62,7 @@ public slots:
       __slider->setValue(__spinBox->percentage());
     }
     __contour->SetValue(0,v);
-    __window->updateGL();
+//     __window->updateGL();
   }
 
 public:
@@ -76,13 +76,12 @@ public:
     __spinBox->setRange(__values->GetRange()[0], __values->GetRange()[1]);
   }
 
-  ContourWidget(QWidget* parent = 0,
-		const char* name = 0)
-    : QVBox(parent, name),
-      __spinBox(new QRealSpinBox(0, 1, 3, 0.01, this, "values")),
-      __slider(new QSlider(Qt::Horizontal, this))
+  ContourWidget(QWidget* parent = 0)
+    : QVBoxLayout(parent),
+      __spinBox(new QRealSpinBox(0., 1., 3, 0.01, parent)),
+      __slider(new QSlider(Qt::Horizontal, parent))
   {
-    setMaximumWidth(__spinBox->width());
+//     setMaximumWidth(__spinBox->width());
     
     connect(__slider,SIGNAL(valueChanged(int)), this, SLOT(setPercentage(int)) );
     connect(__spinBox,SIGNAL(valueChanged(real_t)), this, SLOT(setValue(real_t)));

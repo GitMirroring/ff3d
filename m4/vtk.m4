@@ -1,21 +1,23 @@
 AC_DEFUN([AC_CHECK_VTK],
 [
   REQUIRED_VTK_MAJOR=4
-  REQUIRED_VTK_MINOR=2
+  REQUIRED_VTK_MINOR=5
 
   REQUIRED_VTK=`echo "$REQUIRED_VTK_MAJOR.$REQUIRED_VTK_MINOR"`
 
   AC_MSG_CHECKING([for VTK library (>= $REQUIRED_VTK)])
 
   vtkinclude=""
+  vtklibpath=""
 dnl look for vtk in standard pathes
-  for i in /usr/include /usr/local/include
+  for i in /usr /usr/local
   do
-    if test -e "$i/vtk/vtkConfigure.h"
+    if test -e "$i/include/vtk/vtkConfigure.h"
     then
-      VTK_VERSION=`grep VTK_VERSION $i/vtk/vtkConfigure.h`
+      VTK_VERSION=`grep VTK_VERSION $i/include/vtk/vtkConfigure.h`
       VTK_VERSION=`expr "$VTK_VERSION" : '.*"\(.*\)"' '|' "$VTK_VERSION"`
-      vtkinclude=$i/vtk
+      vtkinclude=$i/include/vtk
+      vtklibpath=$i/lib/vtk
 
       VTK_MAJOR=`expr "$VTK_VERSION" : '\(.*\)\..*\..*' '|' "$VTK_VERSION"`
       VTK_MINOR=`expr "$VTK_VERSION" : '.*\.\(.*\)\..*' '|' "$VTK_VERSION"`
@@ -39,7 +41,7 @@ dnl look for vtk in standard pathes
   else
      AC_MSG_RESULT(yes)
      VTK_CXXFLAGS="-I$vtkinclude"
-     VTK_LDADD="-lvtkRendering -lvtkGraphics -lvtkImaging -lvtkCommon"
+     VTK_LDADD="-L$vtklibpath -lvtkRendering -lvtkGraphics -lvtkImaging -lvtkCommon -lQVTK"
   fi
   AC_SUBST(VTK_CXXFLAGS)
   AC_SUBST(VTK_LDADD)

@@ -20,23 +20,21 @@
 #include <StreamCenter.hpp>
 
 #include <GUI.hpp>
-#include <qtextedit.h>
+#include <QtGui/QTextEdit>
 
-#include <qpushbutton.h>
-#include <qapplication.h>
-#include <qslider.h>
-#include <qgrid.h>
-#include <qlabel.h>
-#include <qvgroupbox.h>
-#include <qlayout.h>
-#include <qmenubar.h>
-#include <qpopupmenu.h>
-#include <qtabwidget.h>
-#include <qfiledialog.h>
-#include <qfile.h>
-#include <qtextstream.h>
-#include <qmainwindow.h>
-#include <qstatusbar.h>
+#include <QtGui/QPushButton>
+#include <QtGui/QApplication>
+#include <QtGui/QSlider>
+#include <QtGui/QLabel>
+#include <QtGui/QLayout>
+#include <QtGui/QMenuBar>
+#include <QtGui/QTabWidget>
+#include <QtGui/QFileDialog>
+#include <QtGui/QMainWindow>
+#include <QtGui/QStatusBar>
+
+#include <QtCore/QFile>
+#include <QtCore/QTextStream>
 
 #include <QGLvtkWindow.hpp>
 
@@ -105,9 +103,9 @@ GUI::GUI(int argc, char* argv[])
     mw->setGeometry( 0, 0, 800, 600 );
     mw->show();
 
-    mw->statusBar()->message( "Welcome to ff3d!", 5000 );
+    mw->statusBar()->showMessage( "Welcome to ff3d!", 5000 );
 
-    this->setMainWidget( mw );
+    this->setActiveWindow( mw );
     this->exec();
   } else {
     if (RunningOptions::instance().haveDisplay()) {

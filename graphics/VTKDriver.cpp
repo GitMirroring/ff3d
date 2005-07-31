@@ -30,17 +30,17 @@
 
 #include <RunningOptions.hpp>
 
-#include <qpushbutton.h>
-#include <qapplication.h>
-#include <qslider.h>
-#include <qgrid.h>
-#include <qlabel.h>
-#include <qvgroupbox.h>
-#include <qlayout.h>
-#include <qmenubar.h>
-#include <qpopupmenu.h>
+// #include <qpushbutton.h>
+// #include <qapplication.h>
+// #include <qslider.h>
+// #include <qgrid.h>
+// #include <qlabel.h>
+// #include <qvgroupbox.h>
+// #include <qlayout.h>
+// #include <qmenubar.h>
+// #include <qpopupmenu.h>
 
-#include <QGLvtkWindow.hpp>
+// #include <QGLvtkWindow.hpp>
 
 #include <VTKDriver.hpp>
 
@@ -65,11 +65,11 @@
 #include <vtkDoubleArray.h>
 
 
-#include <ContourWidget.hpp>
+// #include <ContourWidget.hpp>
 
-#include <GUI.hpp>
+// #include <GUI.hpp>
 
-extern GUI* gui;
+// extern GUI* gui;
 
 vtkDoubleArray* VTKDriver::__getValues(const Mesh& m,
 				       ReferenceCounting<UserFunction> pU)
@@ -227,51 +227,51 @@ void VTKDriver::__plot(const MeshType& m,
   ren1->AddActor( actor2 );
   ren1->SetBackground( 0.1, 0.2, 0.4 );
 
-  QWidget* mainWidget = new QWidget(0,0);
+//   QWidget* mainWidget = new QWidget(0,0);
 
-  QBoxLayout * mainWindow = new QVBoxLayout(mainWidget,5,2,"mainWindow");
-  QMenuBar* menuBar = new QMenuBar(mainWidget,"menubar");
-  mainWindow->addWidget(menuBar);
-  menuBar->setSeparator( QMenuBar::InWindowsStyle );
-  QPopupMenu* popup;
-  popup = new QPopupMenu(mainWidget);
-  popup->insertItem( "&Continue", gui, SLOT(quit()) );
-  menuBar->insertItem( "&File", popup );
+//   QBoxLayout * mainWindow = new QVBoxLayout(mainWidget,5,2,"mainWindow");
+//   QMenuBar* menuBar = new QMenuBar(mainWidget,"menubar");
+//   mainWindow->addWidget(menuBar);
+//   menuBar->setSeparator( QMenuBar::InWindowsStyle );
+//   QPopupMenu* popup;
+//   popup = new QPopupMenu(mainWidget);
+//   popup->insertItem( "&Continue", gui, SLOT(quit()) );
+//   menuBar->insertItem( "&File", popup );
 
-  QGrid* box = new QGrid(2,mainWidget,"grid",0);
-  box->layout()->setSpacing( 6 );
-  QVGroupBox*optionsFrame = new QVGroupBox(QString("options"),box,"options");
-  optionsFrame->setMaximumWidth(250);
-  QVBoxLayout* optionsContent = new QVBoxLayout( optionsFrame->layout() );
-  optionsContent->setAlignment( Qt::AlignTop );
+//   QGrid* box = new QGrid(2,mainWidget,"grid",0);
+//   box->layout()->setSpacing( 6 );
+//   QVGroupBox*optionsFrame = new QVGroupBox(QString("options"),box,"options");
+//   optionsFrame->setMaximumWidth(250);
+//   QVBoxLayout* optionsContent = new QVBoxLayout( optionsFrame->layout() );
+//   optionsContent->setAlignment( Qt::AlignTop );
 
-  ContourWidget* contourWidget;
-  contourWidget = new ContourWidget(optionsFrame, "contour");
-  contourWidget->show();
-  optionsContent->addWidget(contourWidget);
+//   ContourWidget* contourWidget;
+//   contourWidget = new ContourWidget(optionsFrame, "contour");
+//   contourWidget->show();
+//   optionsContent->addWidget(contourWidget);
 
-  QVGroupBox*graphicFrame = new QVGroupBox(QString("vtk"),box,"graphics");
-  QVBoxLayout* graphicContent = new QVBoxLayout( graphicFrame->layout() );
-  graphicContent->setAlignment( Qt::AlignTop );
+//   QVGroupBox*graphicFrame = new QVGroupBox(QString("vtk"),box,"graphics");
+//   QVBoxLayout* graphicContent = new QVBoxLayout( graphicFrame->layout() );
+//   graphicContent->setAlignment( Qt::AlignTop );
 
-  mainWidget->setGeometry( 0, 0, 640, 480 );
-  box->show();
-  box->setMinimumSize(320,200);
-  QSizePolicy qSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
-  box->setSizePolicy(qSizePolicy);
-  mainWindow->addWidget(box);
+//   mainWidget->setGeometry( 0, 0, 640, 480 );
+//   box->show();
+//   box->setMinimumSize(320,200);
+//   QSizePolicy qSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+//   box->setSizePolicy(qSizePolicy);
+//   mainWindow->addWidget(box);
 
-  QGLvtkWindow* window = new QGLvtkWindow(graphicFrame,"OpenGL Window");
-  graphicContent->insertWidget(1,window);
+//   QGLvtkWindow* window = new QGLvtkWindow(graphicFrame,"OpenGL Window");
+//   graphicContent->insertWidget(1,window);
 
-  window->addRenderer(ren1);
-  window->setSizePolicy(qSizePolicy);
+//   window->addRenderer(ren1);
+//   window->setSizePolicy(qSizePolicy);
 
-  contourWidget->set(window, contour, values);
+//   contourWidget->set(window, contour, values);
 
-  mainWidget->show();
-  gui->setMainWidget( mainWidget );
-  gui->exec();
+//   mainWidget->show();
+//   gui->setMainWidget( mainWidget );
+//   gui->exec();
 
   values->Delete();
   grid->Delete();

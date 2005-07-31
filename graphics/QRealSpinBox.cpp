@@ -17,9 +17,10 @@
 
 //  $Id$
 
+#include <StreamCenter.hpp>
+
 #include <QRealSpinBox.hpp>
 
-#include <qspinbox.h>
 #include <cmath>
 #include <cassert>
 
@@ -28,27 +29,30 @@
   \brief reimplements QSpinBox for real_t values
 */
 
-QRealSpinBox::QRealSpinBox( QWidget* parent, const char* name )
-  : QSpinBox( int(-2e10), int(2e10), 10, parent, name )
+QRealSpinBox::QRealSpinBox(QWidget* parent)
+  : QSpinBox(parent),
+  __validator(new QDoubleValidator( -2e10, 2e10, 2, this))
 {
-  __validator = new QDoubleValidator( -2e8, 2e8, 2, this, "dVal" );
-  setValidator( __validator ); 
-  setValue( 0.0 );
+  this->setRange(int(-2e10), int(2e10));
+  fferr(0) << __FILE__ << ':' << __LINE__ << ":warning: Validator not inactivated\n";
+//   this->setValidator( __validator ); 
+  this->setValue( 0.0 );
 }
 
 QRealSpinBox::QRealSpinBox(const real_t& minValue,
 			   const real_t& maxValue,
 			   const int& decimals, 
 			   const real_t& step,
-			   QWidget* parent,
-			   const char* name )
-  : QSpinBox( int( minValue * std::pow( 10., decimals ) ), int( maxValue * std::pow( 10., decimals ) ), 
-              int( rint( step * std::pow( 10., decimals ) ) ), parent, name ),
+			   QWidget* parent)
+  : QSpinBox(parent ),
+    __validator(new QDoubleValidator( minValue, maxValue, 2, this)),
     __decimals( decimals )
 {
-  __validator = new QDoubleValidator( minValue, maxValue, 2, this, "dVal" );
-  setValidator( __validator ); 
-  setValue( 0.5*(minValue+maxValue) );
+  this->setRange(int( minValue * std::pow( 10., decimals )), int( maxValue * std::pow( 10., decimals ) ));
+  this->setSingleStep(int(rint(step * std::pow(10., decimals))));
+  fferr(0) << __FILE__ << ':' << __LINE__ << ":warning: Validator not inactivated\n";
+//   setValidator( __validator ); 
+  this->setValue( 0.5*(minValue+maxValue) );
 }
 
 QRealSpinBox::~QRealSpinBox()
@@ -56,10 +60,10 @@ QRealSpinBox::~QRealSpinBox()
   ;
 }  
 
-QString QRealSpinBox::mapValueToText ( int value )
+QString QRealSpinBox::mapValueToText ( int givenValue )
 {
   QString s;
-  s.setNum( real_t( value )/ std::pow( 10., __decimals ), 'f', __decimals );
+  s.setNum(givenValue/std::pow( 10., __decimals ), 'f', __decimals );
   return s;
 }
 
@@ -70,81 +74,80 @@ int QRealSpinBox::mapTextToValue ( bool * ok )
 
 real_t QRealSpinBox::value() const
 {
-  return real_t( QRangeControl::value() ) / std::pow( 10., __decimals );
+  return QSpinBox::value()/std::pow( 10., __decimals );
 }
 
 int QRealSpinBox::percentage() const
 {
-  if (QRangeControl::maxValue() != QRangeControl::minValue()) {
-    return 100 * (QRangeControl::value() - QRangeControl::minValue())
-      / (QRangeControl::maxValue() - QRangeControl::minValue());
+  if (maximum() != minimum()) {
+    return 100 * (QSpinBox::value() - minimum())
+      / (maximum() - minimum());
   } else {
     return 100;
   }
 }
+void QRealSpinBox::setPercentage(int i)
+{
+//   this->QSpinBox::setPercentage(i);
+  this->QSpinBox::setValue(int((QSpinBox::minimum()*(99.-i)
+				+ QSpinBox::maximum()*i)/99.));
+}
+
 
 real_t QRealSpinBox::minValue() const
 {
-  return real_t( QRangeControl::minValue() ) / std::pow( 10., __decimals );
+  return minimum()/std::pow( 10., __decimals );
 }
 
 real_t QRealSpinBox::maxValue() const
 {
-  return real_t( QRangeControl::maxValue() ) / std::pow( 10., __decimals );
+  return maximum()/std::pow( 10., __decimals );
 }
 
-void QRealSpinBox::setValue( real_t value )
+void QRealSpinBox::setValue( real_t givenValue )
 {
-  QRangeControl::setValue( int( value *  std::pow( 10., __decimals ) ) );
-}
-
-void QRealSpinBox::setPercentage( int i )
-{
-  assert((i>=0) and (i<100));
-  QRangeControl::setValue(int((QRangeControl::minValue()*(99.-i)
-			       + QRangeControl::maxValue()*i)/99.));
+  this->QSpinBox::setValue(int(givenValue * std::pow( 10., __decimals )));
 }
 
 void QRealSpinBox::setRange( real_t minValue, real_t maxValue )
 {
-  QRangeControl::setRange( int( minValue *  std::pow( 10., __decimals ) ), 
-                           int( maxValue *  std::pow( 10., __decimals ) ) );
-  __validator->setRange( minValue, maxValue, 2 );
+  QSpinBox::setRange(int(minValue *  std::pow(10., __decimals )), 
+		     int(maxValue *  std::pow(10., __decimals )));
+  __validator->setRange(minValue, maxValue, 2);
 }
 
 void QRealSpinBox::valueChange()
 {
-  QSpinBox::valueChange();
-  emit valueChanged( value() );
+  emit valueChanged(value());
 }
 
 QSize QRealSpinBox::sizeHint() const
 {
-    QFontMetrics fm = fontMetrics();
-    int h = fm.height();
-    if ( h < 12 )       // ensure enough space for the button pixmaps
-        h = 12;
-    int w = 35;         // minimum width for the value
-    int wx = fm.width( "  " );
-    QString s;
-    s.setNum( minValue(), 'f', __decimals );
-    s.prepend( prefix() );
-    s.append( suffix() );
-    w = QMAX( w, fm.width( s ) + wx );
-    s.setNum( maxValue(), 'f', __decimals );
-    s.prepend( prefix() );
-    s.append( suffix() );
-    w = QMAX( w, fm.width( s ) + wx );
-    s = specialValueText();
-    w = QMAX( w, fm.width( s ) + wx );
+  QFontMetrics fm = fontMetrics();
+  int h = fm.height();
+  if ( h < 12 )       // ensure enough space for the button pixmaps
+    h = 12;
+  int w = 35;         // minimum width for the value
+  int wx = fm.width( "  " );
+  QString s;
+  s.setNum( minValue(), 'f', __decimals );
+  s.prepend( prefix() );
+  s.append( suffix() );
+  w = std::max( w, fm.width( s ) + wx );
+  s.setNum( maxValue(), 'f', __decimals );
+  s.prepend( prefix() );
+  s.append( suffix() );
+  w = std::max( w, fm.width( s ) + wx );
+  s = specialValueText();
+  w = std::max( w, fm.width( s ) + wx );
 
-    QSize r( h // buttons AND frame both sides
-             + 6 // right/left margins
-             + w, // widest value
-// 	     frameWidth() * 2 // top/bottom frame
-// 	     w * 2
-             + 4 // top/bottom margins
-             + h // font height
-             );
+  QSize r ( h // buttons AND frame both sides
+	  + 6 // right/left margins
+	  + w, // widest value
+//        frameWidth() * 2 // top/bottom frame
+//        w * 2
+	  + 4 // top/bottom margins
+	  + h // font height
+	  );
     return r;
 }

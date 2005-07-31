@@ -21,7 +21,7 @@
 #ifndef GUI_HPP
 #define GUI_HPP
 
-#include <qapplication.h>
+#include <QtGui/QApplication>
 
 /**
  * @file   GUI.hpp

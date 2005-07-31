@@ -20,13 +20,13 @@
 #ifndef EDITOR_WINDOW_HPP
 #define EDITOR_WINDOW_HPP
 
-#include <qtextedit.h>
+#include <QtGui/QTextEdit>
 
 class EditorWindow
   : public QTextEdit
 {
 public:
-  EditorWindow(QWidget* widget, const char* name);
+  EditorWindow(QWidget* widget = 0);
   ~EditorWindow();
 };
 

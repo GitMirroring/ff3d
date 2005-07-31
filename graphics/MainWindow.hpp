@@ -20,7 +20,7 @@
 #ifndef MAIN_WINDOW_HPP
 #define MAIN_WINDOW_HPP
 
-#include <qmainwindow.h>
+#include <QtGui/QMainWindow>
 
 class EditorWindow;
 

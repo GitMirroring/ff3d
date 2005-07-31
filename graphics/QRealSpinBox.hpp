@@ -20,8 +20,8 @@
 #ifndef Q_REAL_SPIN_BOX_HPP
 #define Q_REAL_SPIN_BOX_HPP
 
-#include <qspinbox.h>
-#include <qvalidator.h>
+#include <QtGui/QSpinBox>
+#include <QtGui/QValidator>
 
 #include <Types.hpp>
 
@@ -45,14 +45,13 @@ class QRealSpinBox
   int __decimals;
 
 public:
-  QRealSpinBox( QWidget* parent = 0, const char* name = 0 );
+  QRealSpinBox(QWidget* parent = 0);
 
-  QRealSpinBox( const real_t& minValue,
-		const real_t& maxValue,
-		const int& decimals = 2,
-		const real_t& step = 1.0, 
-                QWidget* parent = 0,
-		const char* name = 0 );
+  QRealSpinBox(const real_t& minValue,
+	       const real_t& maxValue,
+	       const int& decimals = 2,
+	       const real_t& step = 1.0, 
+               QWidget* parent = 0);
 
   ~QRealSpinBox();
 

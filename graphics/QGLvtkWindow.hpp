@@ -20,10 +20,7 @@
 #ifndef QGL_VTK_WINDOW_HPP
 #define QGL_VTK_WINDOW_HPP
 
-#include <qgl.h>
-#include <vtkXOpenGLRenderWindow.h>
-#include <vtkRenderWindowInteractor.h>
-#include <vtkCommand.h>
+#include <QVTKWidget.h>
 
 /**
  * @file   QGLvtkWindow.hpp
@@ -36,220 +33,229 @@
  */
 
 class QGLvtkWindow
-  : public QGLWidget
+  : public QVTKWidget
+//   : public QGLWidget
 {
-  Q_OBJECT
-
-private:
-  /**
-   * @class   QGLvtkWindow.hpp
-   * 
-   * @brief  this sub-class is used to make the iteractor a QObject
-   * 
-   * If using directly the vtkRenderWindowInteractor, anoter openGL
-   * window is create.
-   */
-  struct QGLInteractor
-    : public QObject, public vtkRenderWindowInteractor
-  {
-    /** 
-     * That's all what we need
-     * 
-     * @return a new QGLInteractor object
-     */
-    static QGLInteractor* New()
-    {
-      return new QGLInteractor;
-    }
-  };
-
-  vtkXOpenGLRenderWindow* __vtkRenderWindow; /**< The rendering window */
-  QGLInteractor*  __interactor;	/**< Need to interact with the scene */
-  Qt::ButtonState __mouseButton; /**< Remerber which is the last pressed button */
-
-protected:
-
-  /** 
-   * openGL initialization
-   * 
-   */
-  void initializeGL()
-  {
-    __vtkRenderWindow->OpenGLInit();
-  }
-
-  /** 
-   * Passes new window size information to the vtk component
-   * 
-   * @param with new width
-   * @param height new height
-   */
-  void resizeGL(int width, int height)
-  {
-    __vtkRenderWindow->SetSize(width, height);
-  }
-
-  /** 
-   * Paints the Qt widget using vtk rendering
-   * 
-   */
-  void paintGL()
-  {
-    __vtkRenderWindow->Render();
-  }
-
-public slots:
-
-  /** 
-   * updates the window
-   * 
-   */
-  void updateGL()
-  {
-    __vtkRenderWindow->Render();
-  }
-
 public:
-  /** 
-   * adds the renderer
-   * 
-   * @param renderer a renderer
-   */
-#warning renderer presence should be checked before rendering
-  void addRenderer( vtkRenderer *renderer )
+  QGLvtkWindow(QWidget* parent = NULL, Qt::WFlags f = 0)
+    : QVTKWidget(parent, f)
   {
-    __vtkRenderWindow->AddRenderer( renderer );
+    ;
   }
 
-  /** 
-   * Enter event loop: the widget is activated
-   * 
-   * @param event an event
-   */
-  void enterEvent(QEvent* event)
-  {
-    this->QWidget::setFocus();
-    __interactor->InvokeEvent(vtkCommand::EnterEvent);
-  }
 
-  /** 
-   * Leaves event loop: the widget is disactivated
-   * 
-   * @param event an event
-   */
-  void leaveEvent(QEvent* event)
-  {
-    __interactor->InvokeEvent(vtkCommand::LeaveEvent);
-  }
+//   Q_OBJECT
 
-  /** 
-   * Passes mouse motions to vtk
-   * 
-   * @param event the mouse even to be treated
-   */
-  void mouseMoveEvent(QMouseEvent* event)
-  {      
-    __interactor->SetEventInformationFlipY(event->x(),
-					   event->y(),
-					   (event->state() & ControlButton),
-					   (event->state() & ShiftButton));
-    __interactor->InvokeEvent(vtkCommand::MouseMoveEvent);
-  }
+// private:
+//   /**
+//    * @class   QGLvtkWindow.hpp
+//    * 
+//    * @brief  this sub-class is used to make the iteractor a QObject
+//    * 
+//    * If using directly the vtkRenderWindowInteractor, anoter openGL
+//    * window is create.
+//    */
+//   struct QGLInteractor
+//     : public QObject, public vtkRenderWindowInteractor
+//   {
+//     /** 
+//      * That's all what we need
+//      * 
+//      * @return a new QGLInteractor object
+//      */
+//     static QGLInteractor* New()
+//     {
+//       return new QGLInteractor;
+//     }
+//   };
 
-  /** 
-   * Passes mouse button pressed event to vtk
-   * 
-   * @param event the mouse event
-   */
-  void mousePressEvent(QMouseEvent* event)
-  {
-    __interactor->SetEventInformationFlipY(event->x(),
-					   event->y(),
-					   (event->state() & ControlButton),
-					   (event->state() & ShiftButton));
-    switch (event->button()) {
-    case Qt::LeftButton:{
-      __interactor->InvokeEvent(vtkCommand::LeftButtonPressEvent);
-      break;
-    }
-    case Qt::RightButton:{
-      __interactor->InvokeEvent(vtkCommand::RightButtonPressEvent);
-      break;
-    }
-    case Qt::MidButton:{
-      __interactor->InvokeEvent(vtkCommand::MiddleButtonPressEvent);
-      break;
-    }
-    default:{
-      std::cerr << "not implemented\n";
-    }
-    } 
-  }
+//   vtkXOpenGLRenderWindow* __vtkRenderWindow; /**< The rendering window */
+//   QGLInteractor*  __interactor;	/**< Need to interact with the scene */
+//   Qt::MouseButton __mouseButton; /**< Remerber which is the last pressed button */
 
-  /** 
-   * Passes mouse release event to vtk
-   * 
-   * @param event the mouse event
-   */
-  void mouseReleaseEvent(QMouseEvent* event)
-  {
-    __interactor->SetEventInformationFlipY(event->x(),
-					   event->y(),
-					   (event->state() & ControlButton),
-					   (event->state() & ShiftButton));
-    switch (event->button()) {
-    case Qt::LeftButton:{
-      __interactor->InvokeEvent(vtkCommand::LeftButtonReleaseEvent);
-      break;
-    }
-    case Qt::RightButton:{
-      __interactor->InvokeEvent(vtkCommand::RightButtonReleaseEvent);
-      break;
-    }
-    case Qt::MidButton:{
-      __interactor->InvokeEvent(vtkCommand::MiddleButtonReleaseEvent);
-      break;
-    }
-    default:{
-      std::cerr << "not implemented\n";
-    }
-    }
-  }
+// protected:
 
-  void keyPressEvent(QKeyEvent* event)
-  {
-    __interactor->SetKeyEventInformation(event->state() & ControlButton, 
-					 event->state() & ShiftButton, 
-					 event->ascii(), 
-					 event->count());
-    __interactor->InvokeEvent(vtkCommand::KeyPressEvent, NULL);
-    __interactor->InvokeEvent(vtkCommand::CharEvent, NULL);
-  }
+//   /** 
+//    * openGL initialization
+//    * 
+//    */
+//   void initializeGL()
+//   {
+//     __vtkRenderWindow->OpenGLInit();
+//   }
 
-  void keyReleaseEvent(QKeyEvent* event)
-  {
-    __interactor->SetKeyEventInformation(event->state() & ControlButton, 
-					 event->state() & ShiftButton, 
-					 event->ascii(), 
-					 event->count());
-    __interactor->InvokeEvent(vtkCommand::KeyReleaseEvent, NULL);
-    __interactor->InvokeEvent(vtkCommand::CharEvent, NULL);    
-  }
+//   /** 
+//    * Passes new window size information to the vtk component
+//    * 
+//    * @param with new width
+//    * @param height new height
+//    */
+//   void resizeGL(int width, int height)
+//   {
+//     __vtkRenderWindow->SetSize(width, height);
+//   }
 
-  /** 
-   * The constructor
-   * 
-   * @param parent the parent widget
-   * @param name the widget name
-   * 
-   */
-  QGLvtkWindow( QWidget* parent = 0, const char* name = 0);
+//   /** 
+//    * Paints the Qt widget using vtk rendering
+//    * 
+//    */
+//   void paintGL()
+//   {
+//     __vtkRenderWindow->Render();
+//   }
 
-  /** 
-   * Destructor
-   * 
-   */
-  ~QGLvtkWindow();
+// public slots:
+
+//   /** 
+//    * updates the window
+//    * 
+//    */
+//   void updateGL()
+//   {
+//     __vtkRenderWindow->Render();
+//   }
+
+// public:
+//   /** 
+//    * adds the renderer
+//    * 
+//    * @param renderer a renderer
+//    */
+// #warning renderer presence should be checked before rendering
+//   void addRenderer( vtkRenderer *renderer )
+//   {
+//     __vtkRenderWindow->AddRenderer( renderer );
+//   }
+
+//   /** 
+//    * Enter event loop: the widget is activated
+//    * 
+//    * @param event an event
+//    */
+//   void enterEvent(QEvent* event)
+//   {
+//     this->QWidget::setFocus();
+//     __interactor->InvokeEvent(vtkCommand::EnterEvent);
+//   }
+
+//   /** 
+//    * Leaves event loop: the widget is disactivated
+//    * 
+//    * @param event an event
+//    */
+//   void leaveEvent(QEvent* event)
+//   {
+//     __interactor->InvokeEvent(vtkCommand::LeaveEvent);
+//   }
+
+//   /** 
+//    * Passes mouse motions to vtk
+//    * 
+//    * @param event the mouse even to be treated
+//    */
+//   void mouseMoveEvent(QMouseEvent* event)
+//   {      
+//     __interactor->SetEventInformationFlipY(event->x(),
+// 					   event->y(),
+// 					   (event->modifiers() & Qt::ControlModifier),
+// 					   (event->modifiers() & Qt::ShiftModifier));
+//     __interactor->InvokeEvent(vtkCommand::MouseMoveEvent);
+//   }
+
+//   /** 
+//    * Passes mouse button pressed event to vtk
+//    * 
+//    * @param event the mouse event
+//    */
+//   void mousePressEvent(QMouseEvent* event)
+//   {
+//     __interactor->SetEventInformationFlipY(event->x(),
+// 					   event->y(),
+// 					   (event->modifiers() & Qt::ControlModifier),
+// 					   (event->modifiers() & Qt::ShiftModifier));
+//     switch (event->button()) {
+//     case Qt::LeftButton:{
+//       __interactor->InvokeEvent(vtkCommand::LeftButtonPressEvent);
+//       break;
+//     }
+//     case Qt::RightButton:{
+//       __interactor->InvokeEvent(vtkCommand::RightButtonPressEvent);
+//       break;
+//     }
+//     case Qt::MidButton:{
+//       __interactor->InvokeEvent(vtkCommand::MiddleButtonPressEvent);
+//       break;
+//     }
+//     default:{
+//       std::cerr << "not implemented\n";
+//     }
+//     } 
+//   }
+
+//   /** 
+//    * Passes mouse release event to vtk
+//    * 
+//    * @param event the mouse event
+//    */
+//   void mouseReleaseEvent(QMouseEvent* event)
+//   {
+//     __interactor->SetEventInformationFlipY(event->x(),
+// 					   event->y(),
+// 					   (event->modifiers() & Qt::ControlModifier),
+// 					   (event->modifiers() & Qt::ShiftModifier));
+//     switch (event->button()) {
+//     case Qt::LeftButton:{
+//       __interactor->InvokeEvent(vtkCommand::LeftButtonReleaseEvent);
+//       break;
+//     }
+//     case Qt::RightButton:{
+//       __interactor->InvokeEvent(vtkCommand::RightButtonReleaseEvent);
+//       break;
+//     }
+//     case Qt::MidButton:{
+//       __interactor->InvokeEvent(vtkCommand::MiddleButtonReleaseEvent);
+//       break;
+//     }
+//     default:{
+//       std::cerr << "not implemented\n";
+//     }
+//     }
+//   }
+
+//   void keyPressEvent(QKeyEvent* event)
+//   {
+//     __interactor->SetKeyEventInformation(event->modifiers() & Qt::ControlModifier, 
+// 					 event->modifiers() & Qt::ShiftModifier, 
+// 					 event->key(), 
+// 					 event->count());
+//     __interactor->InvokeEvent(vtkCommand::KeyPressEvent, NULL);
+//     __interactor->InvokeEvent(vtkCommand::CharEvent, NULL);
+//   }
+
+//   void keyReleaseEvent(QKeyEvent* event)
+//   {
+//     __interactor->SetKeyEventInformation(event->modifiers() & Qt::ControlModifier, 
+// 					 event->modifiers() & Qt::ShiftModifier, 
+// 					 event->key(), 
+// 					 event->count());
+//     __interactor->InvokeEvent(vtkCommand::KeyReleaseEvent, NULL);
+//     __interactor->InvokeEvent(vtkCommand::CharEvent, NULL);    
+//   }
+
+//   /** 
+//    * The constructor
+//    * 
+//    * @param parent the parent widget
+//    * @param name the widget name
+//    * 
+//    */
+//   QGLvtkWindow( QWidget* parent = 0, const char* name = 0);
+
+//   /** 
+//    * Destructor
+//    * 
+//    */
+//   ~QGLvtkWindow();
 };
 
 
