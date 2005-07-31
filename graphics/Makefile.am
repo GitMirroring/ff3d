@@ -10,12 +10,10 @@ GUISOURCES= \
 	EditorWindow.cpp \
 	GUI.cpp\
 	MainWindow.cpp \
-	QGLvtkWindow.cpp \
 	QRealSpinBox.cpp \
 	moc_ContourWidget.cpp \
 	moc_EditorWindow.cpp \
 	moc_MainWindow.cpp \
-	moc_QGLvtkWindow.cpp \
 	moc_QRealSpinBox.cpp \
 	VTKDriver.cpp
 
@@ -30,7 +28,6 @@ noinst_HEADERS	= \
 	FFSyntaxHighlighter.hpp \
 	MainWindow.cpp \
 	GUI.hpp \
-	QGLvtkWindow.hpp \
 	QRealSpinBox.hpp \
 	VTKDriver.hpp \
 	fileopen.xpm \

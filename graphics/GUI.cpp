@@ -20,29 +20,8 @@
 #include <StreamCenter.hpp>
 
 #include <GUI.hpp>
-#include <QtGui/QTextEdit>
 
-#include <QtGui/QPushButton>
-#include <QtGui/QApplication>
-#include <QtGui/QSlider>
-#include <QtGui/QLabel>
-#include <QtGui/QLayout>
-#include <QtGui/QMenuBar>
-#include <QtGui/QTabWidget>
-#include <QtGui/QFileDialog>
-#include <QtGui/QMainWindow>
 #include <QtGui/QStatusBar>
-
-#include <QtCore/QFile>
-#include <QtCore/QTextStream>
-
-#include <QGLvtkWindow.hpp>
-
-#include <vtkRenderer.h>
-#include <vtkAxes.h>
-#include <vtkPolyDataMapper.h>
-#include <vtkLODActor.h>
-
 #include <MainWindow.hpp>
 
 #include <RunningOptions.hpp>
@@ -52,53 +31,6 @@ GUI::GUI(int argc, char* argv[])
 {
   if (RunningOptions::instance().useGUI()) {
     QMainWindow* mw = new MainWindow();
-
-//     QMenuBar* menuBar = mw->menuBar();
-
-//     menuBar->setSeparator( QMenuBar::InWindowsStyle );
-
-//     QTabWidget* tabWidget = new QTabWidget(mw,"tabwidget");
-
-//     mw->setCentralWidget(tabWidget);
-
-//     QTextEdit* qTextEdit =  new QTextEdit(tabWidget,0);
-//     qTextEdit->setFont(QFont("Courier"));
-  
-//     tabWidget->addTab(qTextEdit,"Editor");
-
-//     QGrid* box = new QGrid(2,mw,"grid",0);
-//     box->layout()->setSpacing( 6 );
-//     QVGroupBox*optionsFrame = new QVGroupBox(QString("options"),box,"options");
-//     optionsFrame->setMaximumWidth(250);
-//     QVBoxLayout* optionsContent = new QVBoxLayout( optionsFrame->layout() );
-//     optionsContent->setAlignment( Qt::AlignTop );
-
-//     QVGroupBox*graphicFrame = new QVGroupBox(QString("vtk"),box,"graphics");
-//     QVBoxLayout* graphicContent = new QVBoxLayout( graphicFrame->layout() );
-//     graphicContent->setAlignment( Qt::AlignTop );
-
-//     QSizePolicy qSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
-//     box->setSizePolicy(qSizePolicy);
-
-//     QGLvtkWindow* window = new QGLvtkWindow(graphicFrame,"OpenGL Window");
-//     graphicContent->insertWidget(1,window);
-
-
-//     vtkRenderer *ren1= vtkRenderer::New();
-//     ren1->SetBackground( 0.1, 0.2, 0.4 );
-
-//     vtkAxes* axes = vtkAxes::New();
-//     axes->SymmetricOn();
-//     vtkPolyDataMapper* axesMapper = vtkPolyDataMapper::New();
-//     axesMapper->SetInput(axes->GetOutput());
-//     vtkLODActor *actor = vtkLODActor::New();
-//     actor->SetMapper( axesMapper );
-//     ren1->AddActor( actor );
-
-//     window->addRenderer(ren1);
-//     window->setSizePolicy(qSizePolicy);
-
-//     tabWidget->addTab(box,"Graphics");
 
     mw->setGeometry( 0, 0, 800, 600 );
     mw->show();

@@ -24,10 +24,9 @@
 #include <QtGui/QSlider>
 #include <QtGui/QVBoxLayout>
 
+#include <QVTKWidget.h>
 #include <vtkContourFilter.h>
 #include <vtkDoubleArray.h>
-
-#include <QGLvtkWindow.hpp>
 
 #include <QRealSpinBox.hpp>
 
@@ -39,7 +38,7 @@ class ContourWidget
   Q_OBJECT
 
 private:
-  QGLvtkWindow* __window;
+  QVTKWidget* __window;
   vtkContourFilter* __contour;
   vtkDoubleArray* __values;
 
@@ -66,7 +65,7 @@ public slots:
   }
 
 public:
-  void set(QGLvtkWindow* window,
+  void set(QVTKWidget* window,
 	   vtkContourFilter* contour,
 	   vtkDoubleArray* value)
   {
