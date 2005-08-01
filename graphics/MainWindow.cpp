@@ -53,10 +53,13 @@
 #include <fileopen.xpm>
 #include <fileprint.xpm>
 
-#include <QGLvtkWindow.hpp>
+#include <QVTKWidget.h>
 
 #include <vtkRenderer.h>
+#include <vtkRenderWindow.h>
+
 #include <vtkAxes.h>
+#include <vtkImageCursor3D.h>
 #include <vtkPolyDataMapper.h>
 #include <vtkLODActor.h>
 
@@ -193,40 +196,23 @@ MainWindow::MainWindow()
   
     tabWidget->addTab(editor,tr("Editor"));
 
-//     QGridLayout* box = new QGridLayout(0);
-//     box->layout()->setSpacing( 6 );
-//     QGroupBox*optionsFrame = new QGroupBox(box);
-//     optionsFrame->setMaximumWidth(250);
-//     QVBoxLayout* optionsContent = new QVBoxLayout( optionsFrame->layout() );
-//     optionsContent->setAlignment( Qt::AlignTop );
-
-//     QVGroupBox*graphicFrame = new QVGroupBox(QString("vtk"),box,"graphics");
-//     QVBoxLayout* graphicContent = new QVBoxLayout( graphicFrame->layout() );
-//     graphicContent->setAlignment( Qt::AlignTop );
-
-//     QSizePolicy qSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
-//     box->setSizePolicy(qSizePolicy);
-
-    QGLvtkWindow* window = new QGLvtkWindow(0);
-//     graphicContent->insertWidget(1,window);
-
+    QVTKWidget* window = new QVTKWidget(0);
+    tabWidget->addTab(window,tr("Graphics"));
 
     vtkRenderer *ren1= vtkRenderer::New();
     ren1->SetBackground( 0.1, 0.2, 0.4 );
 
-    vtkAxes* axes = vtkAxes::New();
-    axes->SymmetricOn();
-    vtkPolyDataMapper* axesMapper = vtkPolyDataMapper::New();
-    axesMapper->SetInput(axes->GetOutput());
-    vtkLODActor *actor = vtkLODActor::New();
-    actor->SetMapper( axesMapper );
-    ren1->AddActor( actor );
+//     vtkAxes* axes = vtkAxes::New();
+//     axes->SymmetricOn();
+//     vtkImageCursor3D* cursor = vtkImageCursor3D::New();
 
-//     window->addRenderer(ren1);
+//     vtkPolyDataMapper* axesMapper = vtkPolyDataMapper::New();
+//     axesMapper->SetInput(axes->GetOutput());
+//     vtkLODActor *actor = vtkLODActor::New();
+//     ren1->AddActor( actor );
 
-//     window->setSizePolicy(qSizePolicy);
-
-    tabWidget->addTab(window,tr("Graphics"));
+    window->GetRenderWindow()->AddRenderer(ren1);
+    window->GetRenderWindow()->Render();
 
     statusBar()->showMessage(tr("Wellcome to FreeFEM3D"), 2000);
 
