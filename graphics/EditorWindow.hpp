@@ -25,6 +25,10 @@
 class EditorWindow
   : public QTextEdit
 {
+  Q_OBJECT
+public slots:
+  void fontDialogue();
+
 public:
   EditorWindow(QWidget* widget = 0);
   ~EditorWindow();

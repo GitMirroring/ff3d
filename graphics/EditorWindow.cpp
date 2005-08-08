@@ -19,14 +19,36 @@
 
 #include <EditorWindow.hpp>
 #include <FFSyntaxHighlighter.hpp>
-#include <sstream>
+
+#include <QtGui/QTextCharFormat>
+#include <QtGui/QFontDialog>
+
+void EditorWindow::fontDialogue()
+{
+  bool ok;
+  QFont font
+    = QFontDialog::getFont(&ok,this->currentFont(), this);
+  if (ok) {
+    this->setFont(font);
+    this->document()->setDefaultFont(font);
+    this->setCurrentFont(font);
+  }
+}
 
 EditorWindow::EditorWindow(QWidget* widget)
     : QTextEdit(widget)
 {
   FFSyntaxHighlighter* syntaxHighlighter
     = new FFSyntaxHighlighter(this);
-  this->setFont(QFont("Courier"));
+
+  QTextCharFormat defaultFormat;
+  defaultFormat.setFontFamily("Courier New");
+  defaultFormat.setFontPointSize(10);
+
+  this->setFont(defaultFormat.font());
+//   this->setFont(QFont("Courier New", 10));
+  this->document()->setDefaultFont(defaultFormat.font());
+  this->setCurrentFont(defaultFormat.font());
 }
 
 
