@@ -53,6 +53,11 @@ private slots:
   void aboutVtk();
 
 private:
+  void __buildFileTools();
+  void __buildEditorTools();
+  void __buildActionTools();
+  void __buildHelpTools();
+
   QPrinter *printer;
   EditorWindow* editor;
   QString filename;

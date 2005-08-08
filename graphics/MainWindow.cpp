@@ -59,7 +59,8 @@
 #include <vtkRenderWindow.h>
 
 #include <vtkAxes.h>
-#include <vtkImageCursor3D.h>
+#include <vtkVectorText.h>
+#include <vtkTextSource.h>
 #include <vtkPolyDataMapper.h>
 #include <vtkLODActor.h>
 
@@ -72,11 +73,8 @@
 
 #include <MainWindow.hpp>
 
-MainWindow::MainWindow()
-  : QMainWindow(0)
+void MainWindow::__buildFileTools()
 {
-    printer = new QPrinter(QPrinter::HighResolution);
-
     QAction * fileNewAction;
     QAction * fileOpenAction;
     QAction * fileSaveAction, * fileSaveAsAction, * filePrintAction;
@@ -111,12 +109,12 @@ MainWindow::MainWindow()
       "from the <b>File</b> menu.</p>";
     fileSaveAction->setWhatsThis(fileSaveText);
 
-    fileSaveAsAction = new QAction("Save &As...",  this);
+    fileSaveAsAction = new QAction(tr("Save &As..."),  this);
     connect(fileSaveAsAction, SIGNAL(activated()), this,
              SLOT(saveAs()));
     fileSaveAsAction->setWhatsThis(fileSaveText);
 
-    filePrintAction = new QAction(QPixmap(fileprint), "&Print...", this);
+    filePrintAction = new QAction(QPixmap(fileprint), tr("&Print..."), this);
     connect(filePrintAction, SIGNAL(activated()), this,
              SLOT(print()));
     filePrintAction->setShortcut(tr("Ctrl+P"));
@@ -131,7 +129,7 @@ MainWindow::MainWindow()
              SLOT(close()));
     fileCloseAction->setShortcut(tr("Ctrl+W"));
 
-    fileQuitAction = new QAction("&Quit", this);
+    fileQuitAction = new QAction(tr("&Quit"), this);
     connect(fileQuitAction, SIGNAL(activated()), qApp,
              SLOT(closeAllWindows()));
     fileQuitAction->setShortcut(tr("Ctrl+Q"));
@@ -148,7 +146,7 @@ MainWindow::MainWindow()
 
     // populate a menu with all actions
 
-    QMenu * file = new QMenu("&File", this);
+    QMenu * file = new QMenu(tr("&File"), this);
     menuBar()->addMenu(file);
     file->addAction(fileNewAction);
     file->addAction(fileOpenAction);
@@ -159,39 +157,63 @@ MainWindow::MainWindow()
     file->addSeparator();
     file->addAction(fileCloseAction);
     file->addAction(fileQuitAction);
+}
 
-    // adds the action menu
-    QMenu * action = new QMenu("&Action", this);
-    menuBar()->addMenu(action);
-    action->addAction("&Run", this, SLOT(run()),
-		      tr("Ctrl+R"));
-    action->addAction("&Pause", this, SLOT(pause()));
-    action->addAction("&Resume", this, SLOT(resume()));
-    action->addAction("&Stop", this, SLOT(stop()));
-
-    menuBar()->addSeparator();
+void MainWindow::__buildEditorTools()
+{
+    QMenu * editorMenu = new QMenu(tr("&Editor"), this);
+    menuBar()->addMenu(editorMenu);
+    editorMenu->addAction(tr("&Undo"), editor, SLOT(undo()), tr("Ctrl+Z"));
+    editorMenu->addAction(tr("&Redo"), editor, SLOT(redo()), tr("Ctrl+Y"));
+    editorMenu->addSeparator();
+    editorMenu->addAction(tr("Cu&t"),  editor, SLOT(cut()),  tr("Ctrl+X"));
+    editorMenu->addAction(tr("&Copy"), editor, SLOT(copy()), tr("Ctrl+C"));
+    editorMenu->addAction(tr("&Paste"),editor, SLOT(paste()),tr("Ctrl+V"));
+    editorMenu->addSeparator();
+    editorMenu->addAction(tr("Select All"), editor, SLOT(selectAll()));
+    editorMenu->addSeparator();
+    editorMenu->addAction(tr("Change &Font"),editor, SLOT(fontDialogue()));
     
-    // add a help menu
+//     editorMenu->addAction(fileNewAction);
+}
 
-    QMenu * help = new QMenu(tr("&Help"), this);
-    menuBar()->addMenu(help);
-    help->addAction(tr("&About"), this, SLOT(aboutff3d()),
-		    tr("F1"));
-    help->addAction(tr("About &Qt"), this, SLOT(aboutQt()));
-    help->addAction(tr("About &Vtk"), this, SLOT(aboutVtk()));
-    help->addSeparator();
-    help->addAction(tr("What's &This"), this, SLOT(whatsThis()),
-		    tr("Shift+F1"));
 
+void MainWindow::__buildActionTools()
+{
+  // adds the action menu
+  QMenu * action = new QMenu("&Action", this);
+  menuBar()->addMenu(action);
+  action->addAction(tr("&Run"), this, SLOT(run()),
+		      tr("Ctrl+R"));
+  action->addAction(tr("&Pause"), this, SLOT(pause()));
+  action->addAction(tr("&Resume"), this, SLOT(resume()));
+  action->addAction(tr("&Stop"), this, SLOT(stop()));
+}
+
+void MainWindow::__buildHelpTools()
+{
+  QMenu * help = new QMenu(tr("&Help"), this);
+  menuBar()->addMenu(help);
+  help->addAction(tr("&About"), this, SLOT(aboutff3d()),
+		  tr("F1"));
+  help->addAction(tr("About &Qt"), this, SLOT(aboutQt()));
+  help->addAction(tr("About &Vtk"), this, SLOT(aboutVtk()));
+  help->addSeparator();
+  help->addAction(tr("What's &This"), this, SLOT(whatsThis()),
+		  tr("Shift+F1"));
+}
+
+MainWindow::MainWindow()
+  : QMainWindow(0)
+{
+    printer = new QPrinter(QPrinter::HighResolution);
 
     // create and define the central widget
-
     QTabWidget* tabWidget = new QTabWidget(this);
 
     setCentralWidget(tabWidget);
 
     editor = new EditorWindow;
-    
     editor->setFocus();
   
     tabWidget->addTab(editor,tr("Editor"));
@@ -201,22 +223,30 @@ MainWindow::MainWindow()
 
     vtkRenderer *ren1= vtkRenderer::New();
     ren1->SetBackground( 0.1, 0.2, 0.4 );
+    vtkVectorText* text = vtkVectorText::New();
+    text->SetText("ff3d");
 
-//     vtkAxes* axes = vtkAxes::New();
-//     axes->SymmetricOn();
-//     vtkImageCursor3D* cursor = vtkImageCursor3D::New();
-
-//     vtkPolyDataMapper* axesMapper = vtkPolyDataMapper::New();
-//     axesMapper->SetInput(axes->GetOutput());
-//     vtkLODActor *actor = vtkLODActor::New();
-//     ren1->AddActor( actor );
+    vtkPolyDataMapper* textMapper = vtkPolyDataMapper::New();
+    textMapper->SetInput(text->GetOutput());
+    vtkLODActor *actor = vtkLODActor::New();
+    actor->SetMapper(textMapper);
+    ren1->AddActor( actor );
 
     window->GetRenderWindow()->AddRenderer(ren1);
     window->GetRenderWindow()->Render();
 
+    // Build menus
+    this->__buildFileTools();
+    this->__buildEditorTools();
+    this->__buildActionTools();
+
+    menuBar()->addSeparator();
+    
+    this->__buildHelpTools();
+
     statusBar()->showMessage(tr("Wellcome to FreeFEM3D"), 2000);
 
-    resize(450, 600);
+//     resize(450, 600);
 }
 
 
@@ -344,7 +374,7 @@ void MainWindow::closeEvent(QCloseEvent* ce)
     return;
   }
 
-  switch(QMessageBox::information(this, "Qt Editor Example",
+  switch(QMessageBox::information(this, "FreeFEM3D",
 				  "The document has been changed since "
 				  "the last save.",
 				  "Save Now", "Cancel", "Leave Anyway",
