@@ -23,8 +23,9 @@
 #include <FFLexer.hpp>
 
 #include <QtGui/QTextEdit>
-#include <QtCore/QRegExp>
 #include <QtCore/QString>
+
+#include <SyntaxHighLighter.hpp>
 
 /**
  * @file   FFSyntaxHighlighter.hpp
@@ -36,6 +37,7 @@
  * 
  */
 class FFSyntaxHighlighter
+  : public SyntaxHighLighter
 {
 private:
   QFont __defaultFont;
@@ -48,99 +50,7 @@ private:
   QColor __commentColor;
   QColor __stringColor;
 
-  enum ParagraphState
-  {
-    commonParagraph  =-2,
-    commentParagraph = 1,
-    stringParagraph  = 2
-  };
-  QRegExp __keywords;		/**< ff3d's keywords */
-
 public:
-  void setFormat(const int& position,
-		 const int& length,
-		 const QFont& font,
-		 const QColor& color)
-  {
-    fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-    std::exit(1);
-  }
-
-  int highlightParagraph(const QString& text, int currentState)
-  {
-    // Reset default font
-    setFormat(0, text.length(), __defaultFont, __defaultColor);
-
-    int initialPosition=0;
-    switch(currentState) {
-    case commonParagraph:{
-      break;
-    }
-    case stringParagraph: {
-      int endPosition = text.indexOf(QRegExp("\""),initialPosition);
-      if (endPosition < 0) {
-	setFormat(initialPosition, text.length(), __stringFont, __stringColor);
-	return stringParagraph;
-      } else {
-	setFormat(initialPosition, endPosition-initialPosition+1, __stringFont, __stringColor);
-	initialPosition = endPosition+1;
-      }
-      break;
-    }
-    case commentParagraph: {
-      int endPosition = text.indexOf(QRegExp("\\*/"),initialPosition);
-      if (endPosition < 0) {
-	setFormat(initialPosition, text.length(), __commentFont, __commentColor);
-	return commentParagraph;
-      } else {
-	setFormat(initialPosition, endPosition-initialPosition+2, __commentFont, __commentColor);
-	initialPosition = endPosition + 2;
-      }
-      break;
-    }
-    }
-
-    // initial highlighting position can be none 0 (multiline comments or strings)
-    int position = initialPosition;
-
-    // Highlights keywords
-    while ((position = text.indexOf(__keywords,position)) != -1)    {
-      setFormat(position, __keywords.matchedLength(), __keywordFont, __keywordColor);
-      position += __keywords.matchedLength();
-    }
-
-    // Highlights comments and strings
-    position = initialPosition;
-    QRegExp commentOrString("(//.*$|/\\*.*|\".*)");
-
-    while ((position = text.indexOf(commentOrString, position)) != -1) {
-      if (text[position]=='\"') {
-	int endPosition = text.indexOf(QRegExp("\""), position+1);
-	  if (endPosition < 0) {
-	    setFormat(position, commentOrString.matchedLength(), __stringFont, __stringColor);
-	    return stringParagraph;
-	  } else {
-	    setFormat(position, endPosition-position+1, __stringFont, __stringColor);
-	    position = endPosition+1;
-	  }
-      } else {
-	if (text[position+1] == '/') {
-	  setFormat(position, commentOrString.matchedLength(), __commentFont, __commentColor);
-	  return commonParagraph;
-	} else {
-	  int endPosition = text.indexOf(QRegExp("\\*/"),position+2);
-	  if (endPosition < 0) {
-	    setFormat(position, commentOrString.matchedLength(), __commentFont, __commentColor);
-	    return commentParagraph;
-	  } else {
-	    setFormat(position, endPosition-position+2, __commentFont, __commentColor);
-	    position = endPosition+2;
-	  }
-	}
-      }
-    }	    
-    return commonParagraph;
-  }
 
   /** 
    * Constructs a syntax highlighter for ff3d
@@ -150,16 +60,17 @@ public:
    */
   FFSyntaxHighlighter(QTextEdit* textEdit)
     : __defaultFont(textEdit->currentFont()),
-      __keywordFont(textEdit->currentFont()),
-      __commentFont(textEdit->currentFont()),
-      __stringFont(textEdit->currentFont()),
       __defaultColor(0,0,0),
       __keywordColor(0,0,255),
       __commentColor(150,150,150),
       __stringColor(50,155,155)
   {
-    __commentFont.setItalic(true);
-    __keywordFont.setBold(true);
+    QTextCharFormat defaultFormat;
+    defaultFormat.setFont(__defaultFont);
+
+    QTextCharFormat keywordFormat = defaultFormat;
+    keywordFormat.setFontWeight(QFont::Bold);
+    keywordFormat.setForeground(__keywordColor);
     Lexer::KeyWordList keywordList;
     FFLexer::define(keywordList);
     QString keywordsRegExp("\\b(");
@@ -171,7 +82,21 @@ public:
       if (n<numberOfKeyWords-1) keywordsRegExp.append("|");
     }
     keywordsRegExp.append(")\\b"); 
-    __keywords = QRegExp(keywordsRegExp);
+    this->addMapping(keywordsRegExp, keywordFormat);
+
+    QTextCharFormat singleLineCommentFormat = defaultFormat;
+    singleLineCommentFormat.setForeground(__commentColor);
+    singleLineCommentFormat.setFontItalic(true);
+    this->addMapping("//[^\n]*", singleLineCommentFormat);
+
+    QTextCharFormat quotationFormat = defaultFormat;
+    quotationFormat.setForeground(__stringColor);
+    this->addMapping("\"[^\n]*\"", quotationFormat);
+
+    textEdit->setFont(defaultFormat.font());
+    textEdit->setCurrentFont(defaultFormat.font());
+    textEdit->document()->setDefaultFont(defaultFormat.font());
+    this->addToDocument(textEdit->document());
   }
 
   /** 
