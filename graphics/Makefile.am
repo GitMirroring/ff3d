@@ -11,10 +11,12 @@ GUISOURCES= \
 	GUI.cpp\
 	MainWindow.cpp \
 	QRealSpinBox.cpp \
+	SyntaxHighLighter.cpp \
 	moc_ContourWidget.cpp \
 	moc_EditorWindow.cpp \
 	moc_MainWindow.cpp \
 	moc_QRealSpinBox.cpp \
+	moc_SyntaxHighLighter.cpp \
 	VTKDriver.cpp
 
 moc_%.cpp: %.hpp
@@ -29,6 +31,7 @@ noinst_HEADERS	= \
 	MainWindow.cpp \
 	GUI.hpp \
 	QRealSpinBox.hpp \
+	SyntaxHighLighter.hpp \
 	VTKDriver.hpp \
 	fileopen.xpm \
 	fileprint.xpm \
