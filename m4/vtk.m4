@@ -41,7 +41,7 @@ dnl look for vtk in standard pathes
   else
      AC_MSG_RESULT(yes)
      VTK_CXXFLAGS="-I$vtkinclude"
-     VTK_LDADD="-L$vtklibpath -lvtkRendering -lvtkGraphics -lvtkImaging -lvtkCommon -lQVTK"
+     VTK_LDADD="-L$vtklibpath -lvtkRendering -lvtkGraphics -lvtkHybrid -lvtkImaging -lvtkCommon -lQVTK"
   fi
   AC_SUBST(VTK_CXXFLAGS)
   AC_SUBST(VTK_LDADD)
