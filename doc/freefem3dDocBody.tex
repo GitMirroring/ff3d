@@ -1,4 +1,4 @@
-\chapter{\Red{Generalities}}
+\chapter{Generalities}
 
 \index{method}
 {\ff} (aka \texttt{ff3d}) stands for ``\emph{FREE Finite Element
@@ -45,7 +45,7 @@ While {\medit} runs in MS-Windows, MacOS and Unix (so long as
 to run it in windows one needs to install an X11 package (such as
 Xfree86) and \texttt{cygwin}.
 
-\section{\Blue{Configurations}}
+\section{Configurations}
 
 This software requires at least 64 Megabytes of RAM and runs on the
 following machines:
@@ -60,7 +60,7 @@ Note that \emph{compilation} of {\ff} may require nearly 500 Megabytes
 of memory when using the full optimization mode (see below). The
 standard optimized mode (\texttt{-O2}) needs nearly 150~Mb.
 
-\section{\Blue{Contacts}}
+\section{Contacts}
 
 Their are several ways for contacting {\ff}'s team. The first is to join
 directly one of its member, but it should be preferred to use the
@@ -131,7 +131,7 @@ developers will keep a trace and poster will be automatically informed
 of any change related to his request, or see what priority has been
 assigned to it\ldots
 
-\section{\Red{Requirements and Installation}}
+\section{Requirements and Installation}
 
 
 \subsection{Requirements}
@@ -257,7 +257,7 @@ GUI of ff3d. To get more information about it, check
 \URL{http://www.trolltech.com}.
 
 \paragraph{VTK} \texttt{VTK} stands for ``the Visualization Toolkit'', it
-is an opensource C++ library developed by \texttt{KitWare} that
+is an opensource {\cpp} library developed by \texttt{KitWare} that
 provides high level facilities to perform scientific graphics in 2D or
 3D. Its presence in {\ff} is still \textbf{experimental} and
 \textbf{undocumented}. To get this library, connect to
@@ -282,9 +282,9 @@ part of the GNU project, \texttt{bison} can be downloaded from
 and build dependencies. Each of the packages of this family have to be
 installed and particularly \texttt{libtool}.
 
-\paragraph{C++} An ANSI {\cpp} compiler is also required. {\ff} use
-some bleeding edge C++ constructions that need good compiler. Recent
-GNU GCC compilers offer very good ANSI C++ implementation. {\ff} has
+\paragraph{{\cpp}} An ANSI {\cpp} compiler is also required. {\ff} use
+some bleeding edge {\cpp} constructions that need good compiler. Recent
+GNU GCC compilers offer very good ANSI {\cpp} implementation. {\ff} has
 been developed using those tools. We recommend the use of the most
 recent \texttt{g++} version to build the binary. \emph{Any feedback
   concerning the use of any other compiler is appreciated.}
@@ -370,7 +370,7 @@ by the simple command:
 apt-get install freefem3d
 \end{verbatim}
 
-\section{\Blue{Legal conditions}}
+\section{Legal conditions}
 \subsection{Warning}
 {\ff} is a scientific product to help you solve Partial Differential
 Equations in 3 dimensions; it assumes a basic knowledge and
@@ -405,7 +405,7 @@ See the \texttt{COPYING} file in ff3d's root directory, the exact
 terms of this licence can also be consult online at GNU project
 official web site: \URL{http://www.gnu.org/copyleft/gpl.html}.
 
-\chapter{\Red{An overview of {\ff}.}}
+\chapter{An overview of {\ff}}
 
 In this chapter we will focus on a fairly complex example so that the
 user will learn the existence of the main possibilities of {\ff}. In
@@ -413,7 +413,7 @@ the next chapters we will use simpler examples while focusing on
 different features. Finally in the last chapter more complex examples
 will be proposed.
 
-\section{\Blue{The Problem}}
+\section{The problem}
 
 Consider the following coupled problem: find $(u,v)$ such that
 %
@@ -441,7 +441,7 @@ z)\right)
 \end{bequation*}
 whatever the domain $\mathcal{O}$ and its boundary $\partial\mathcal{O}$ are.
 
-\section{\Blue{The Program using PDEs}}
+\section{The program using PDEs}
 \label{sec:the-program-pdes}
 
 To solve~(\ref{eq:1}) in the domain $\mathcal{O}$ that is the sphere
@@ -453,7 +453,7 @@ program (\texttt{example1.txt}).
 The geometry is given in a {\pov} file (example1.pov)
 \CodeFichier{example1.pov}
 
-\section{\Blue{Describing the program step by step.}}
+\section{Describing the program step by step}
 \label{sec:pDesc}
 
  From this example we see that there are different {\it types} such as
@@ -462,7 +462,7 @@ The geometry is given in a {\pov} file (example1.pov)
    \texttt{vector, vertex, scene, mesh, domain, double, function}
 \end{quote}
 and that each instruction is ended using a \emph{semicolon}. The
-syntax is borrowed from the \texttt{C/C++} language, whenever
+syntax is borrowed from the {\cc}/{\cpp} language, whenever
 possible.
 
 
@@ -621,7 +621,7 @@ and then save the solution in the files \texttt{v.dat} and \texttt{u.dat}.
 
 \CodeFichierLignes{example1.txt}{37}{0}
 
-\section{\Blue{Running the Program}}
+\section{Running the program}
 
 There is no graphic interface in {\ff}; only text output.  As linear systems
 are solved iteratively, for each iteration we display the residual error.
@@ -641,10 +641,10 @@ Results are shown on figure~\ref{fig:uv}.
    \end{center}
 \end{figure}
 
-\chapter{\Red{FEM and EFDM}}
+\chapter{FEM and EFDM}
 \label{sec:redfem-efdm}
 
-\section{\Blue{Finite Element Method.}}
+\section{Finite Element Method}
 \label{sec:fem}
 
 The Finite Element Method (FEM) is a Galerkin method applied to the
@@ -699,7 +699,7 @@ find $u_h,v_h\in H_h$ such that
 where $\epsilon$ is a small parameter and $\Gamma$ denotes the boundary of 
 $\Omega$.
 
-\section{\Blue{Embedding of a Fictitious Domain Method.}}
+\section{Embedding of a Fictitious Domain Method}
 \label{sec:efdm}
 
 \subsection{A first approach}
@@ -815,10 +815,10 @@ There are others approaches to EFDM
 \textbf{Add others remarks and Robin/Neumann boundary conditions description?}
 
 
-\chapter{\Red{Solving problems with {\ff}.}}
+\chapter{Solving problems with {\ff}}
 \label{sec:solvpb-w-ff3d}
 
-\section{\Blue{Geometry definition.}}
+\section{Geometry definition}
 A PDE problem is defined by a set of PDEs and a computation domain. As
 it is described in section~\ref{sec:redfem-efdm}, FEM uses a
 tetraedrisation of the domain. To build the tetraedrization of the
@@ -913,7 +913,7 @@ colors in {\pov} being given by values of red, green and blue. So, if one
 wishes to visualize the scene before computation he must choose \texttt{a},
 \texttt{b} and \texttt{c} in $[0,1]$; if not, values are not bounded\ldots
 
-\subsection{{\pov} language basics.}
+\subsection{{\pov} language basics}
 \label{sec:pov-language-basics}
 
 \paragraph{sphere:}
@@ -951,7 +951,7 @@ cylinder {
 is a cylinder built on the axis defined by $(0,0,0)$ and $(1,1,1)$
 whose radius is $0.2$. Its reference is \texttt{<1,0,1>}.
 
-\section{Boolean operations.}
+\section{Boolean operations}
 \label{sec:boolops}
 
 The main interest of CSG is the ability of combining all primitives
@@ -1026,7 +1026,7 @@ extrudes a box from a sphere. The obtain object has the reference
 $(1,0,1)$. The \texttt{difference} can be operated on $n$ objects,
 then, the $n-1$ objects are extruded from the first one.
 
-\section{\Blue{Language Basics}}
+\section{Language Basics}
 \label{sec:blueb-instr}
 
 {\ff} tries to look like {\cpp} in a reasonable way! So, people
@@ -1050,7 +1050,7 @@ languages should not be afraid since it is a
    \end{itemize}
 }
 
-\subsection{Simple types.}
+\subsection{Simple types}
 
 In the following we describe the two basis types of variables that can be
 declared in {\ff}: \texttt{double} and 
@@ -1238,7 +1238,7 @@ evaluation of \texttt{g} at (1,1,1), and therefore the computation of the
 linear interpolation
 to calculate $f(1,1,1)$.
 
-\section{\Blue{Instructions for the Geometry}}
+\section{Instructions for the Geometry}
 
 \paragraph{scene:}
 VR data comes from a {\pov} file. The geometry informations contained in this
@@ -1374,10 +1374,10 @@ all of them having previously been declared.
    in files should be allowed, also.
 \end{remark}
 
-\section{\Blue{Problem definition.}}
+\section{Problem definition}
 \label{sec:bluepde-instr}
 
-\subsection{The solver bloc.}
+\subsection{The solver bloc}
 \label{sec:solver}
 
 \paragraph{solve:}
@@ -2021,9 +2021,9 @@ but to
 compute \texttt{h}, the values of \texttt{f} will be evaluated at the
 quadrature vertices.
 
-\section{\Blue{Other Instructions.}}
+\section{Other Instructions}
 
-\subsection{Input and output.}
+\subsection{Input and output}
 
 \paragraph{Built-in.}
 
@@ -2116,7 +2116,7 @@ produces the following output:
    ----
 \end{output}
 
-\subsection{Statements.}
+\subsection{Statements}
 
 Syntax for statements in {\ff} follows the rules of {\cc} or {\cpp}.
 
@@ -2150,9 +2150,9 @@ It produces the following output
 \begin{output}
    0 1 2 -3 -2 -1 -4 -3 -2 -1
 \end{output}
-\chapter{\Red{Examples}}
+\chapter{Examples}
 
-\section{\Blue{A Simple Example: the Poisson Problem in a Cube.}}
+\section{A simple example: the Poisson problem in a cube}
 \label{sec:simple-example}
 
 Find

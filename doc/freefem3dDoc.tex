@@ -1,7 +1,7 @@
 \documentclass[11pt,a4paper, twoside]{book}
-\usepackage{graphicx}
-\usepackage[colorlinks=true,a4paper=true, nativepdf=true, dvips=true, ps2pdf=true]{hyperref}
+\usepackage[colorlinks=true,a4paper=true]{hyperref}
 \usepackage{color}
+\usepackage{graphicx}
 \usepackage{colordvi}
 \usepackage{amsmath}
 \usepackage{amsfonts}
@@ -9,6 +9,7 @@
 \usepackage{fancyvrb}
 \usepackage{eclbkbox}
 \usepackage{makeidx}
+\usepackage{sectsty}
 
 \usepackage[osfeqnnum]{mathpazo}
 \usepackage[mathcal]{euler}
@@ -49,6 +50,10 @@
 
 \newcommand{\CodeFichierLignes}[3]{\VerbatimInput[frame=single,rulecolor=\color{blue},label=\texttt{#1},numbers=left,firstline=#2,lastline=#3]{doc-tests/#1}}
 
+\chapterfont{\color{blue}}
+\sectionfont{\color{red}}
+\subsectionfont{\color{magenta}}
+
 \DefineVerbatimEnvironment{code}{Verbatim}{frame=single,rulecolor=\color{blue}}
 \DefineVerbatimEnvironment{codenumber}{Verbatim}{frame=single,rulecolor=\color{blue},numbers=left}
 \DefineVerbatimEnvironment{output}{Verbatim}{frame=single,rulecolor=\color{red}}
@@ -59,15 +64,14 @@
 \newcommand{\setQ}{\mathbb{Q}}
 \newcommand{\setR}{\mathbb{R}}
 \newcommand{\setC}{\mathbb{C}}
-\newcommand{\cpp}{{\sl\sffamily 
-C{\kern-.0em\lower+.4ex\hbox{$^{\text{\sl\sffamily ++}}$}}}}
+\newcommand{\cpp}{{\sl C++}}
 \newcommand{\cc}{{\sl\sffamily C}}
 
-\title{{\ff} Documentation.}
+\title{\color{blue} {\ff} Documentation.}
 
-\author{\Magenta {St{\'e}phane \textsc{Del~Pino}}, \Magenta{Olivier
+\author{\color{blue} St\'ephane \textsc{Del~Pino}, {Olivier
 \textsc{Pironneau}} \\
-  \Blue{\bf http://www.freefem.org}}
+  \URL{http://www.freefem.org}}
 
 \date{Version 1.0pre7 (\today)}
 
