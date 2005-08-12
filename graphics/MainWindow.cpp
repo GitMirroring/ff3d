@@ -213,15 +213,16 @@ MainWindow::MainWindow()
     // create and define the central widget
     QTabWidget* tabWidget = new QTabWidget(this);
 
-    setCentralWidget(tabWidget);
 
     editor = new EditorWindow;
     editor->setFocus();
+
+    setCentralWidget(tabWidget);
   
     tabWidget->addTab(editor,tr("Editor"));
 
-    QVTKWidget* window = new QVTKWidget(0);
-    tabWidget->addTab(window,tr("Graphics"));
+    QVTKWidget* graphicWindow = new QVTKWidget;
+    tabWidget->addTab(graphicWindow, tr("Graphics"));
 
     vtkRenderer *ren1= vtkRenderer::New();
     ren1->SetBackground( 0.1, 0.2, 0.4 );
@@ -234,12 +235,13 @@ MainWindow::MainWindow()
     actor->SetMapper(textMapper);
     ren1->AddActor( actor );
 
-    window->GetRenderWindow()->AddRenderer(ren1);
-    window->GetRenderWindow()->Render();
+    graphicWindow->GetRenderWindow()->AddRenderer(ren1);
+    graphicWindow->GetRenderWindow()->Render();
 
     // console
     QDockWidget* consoleDock = new QDockWidget("console", this);
     QTextEdit * console = new QTextEdit;
+    console->setReadOnly(true);
     consoleDock->setWidget(console);
     this->addDockWidget(Qt::BottomDockWidgetArea, consoleDock);
 
@@ -253,8 +255,6 @@ MainWindow::MainWindow()
     this->__buildHelpTools();
 
     statusBar()->showMessage(tr("Wellcome to FreeFEM3D"), 2000);
-
-//     resize(450, 600);
 }
 
 
