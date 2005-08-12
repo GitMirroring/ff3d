@@ -49,6 +49,8 @@
 #include <QtGui/QWhatsThis>
 #include <QtGui/QAction>
 
+#include <QtGui/QDockWidget>
+
 #include <filesave.xpm>
 #include <fileopen.xpm>
 #include <fileprint.xpm>
@@ -234,6 +236,12 @@ MainWindow::MainWindow()
 
     window->GetRenderWindow()->AddRenderer(ren1);
     window->GetRenderWindow()->Render();
+
+    // console
+    QDockWidget* consoleDock = new QDockWidget("console", this);
+    QTextEdit * console = new QTextEdit;
+    consoleDock->setWidget(console);
+    this->addDockWidget(Qt::BottomDockWidgetArea, consoleDock);
 
     // Build menus
     this->__buildFileTools();
