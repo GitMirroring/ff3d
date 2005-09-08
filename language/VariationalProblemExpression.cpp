@@ -70,7 +70,7 @@ __splitBilinearBoundaryList(const size_t& unknownNumber,
   for (BoundaryList::List::const_iterator i = boundaryList.list().begin();
        i != boundaryList.list().end(); ++i) {
     if ((**i).type() == Boundary::list) {
-      this->__splitBilinearBoundaryList(unknown, testNumber, alpha, *i);
+      this->__splitBilinearBoundaryList(unknownNumber, testNumber, alpha, *i);
     } else {
       (*__variationalProblem).add(new VariationalBorderOperatorAlphaUV(unknownNumber,
 								       testNumber,
@@ -118,7 +118,7 @@ __internalSetBilinearBC(VariationalFormulaExpression::BilinearOperatorList& bili
       ReferenceCounting<BoundaryExpression> boundary = I.border();
 
       if ((*(*boundary).boundary()).type() == Boundary::list) {
-	this->__splitBilinearBoundaryList(unknown, testNumber, alpha, (*boundary).boundary());
+	this->__splitBilinearBoundaryList(unknownNumber, testNumber, alpha, (*boundary).boundary());
       } else {
 	(*__variationalProblem).add(new VariationalBorderOperatorAlphaUV(unknownNumber,
 									 testNumber,
