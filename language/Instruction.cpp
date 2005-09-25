@@ -40,6 +40,7 @@
 
 #include <VTKDriver.hpp>
 
+#include <FEMFunction.hpp>
 #include <ErrorHandler.hpp>
 
 void InstructionExec::execute()
@@ -214,17 +215,30 @@ void InstructionSaveFunction::execute()
 
   switch((*__fileDescriptor).format()) {
   case (FileDescriptor::dataExplorer): {
-    std::ofstream fout((*__fileName).value());
-    if (fout.bad()) {
+    std::ofstream fsol((*__fileName).value());
+    if (fsol.bad()) {
       throw ErrorHandler(__FILE__,__LINE__,
 			 "cannot open file '"
 			 +stringify((*__fileName).value())+"'",
 			 ErrorHandler::normal);
     }
 
-    for (size_t i=0; i<mesh.numberOfVertices(); ++i) {
-      const TinyVector<3>& X = mesh.vertex(i);
-      fout << (*__function).value(X[0], X[1], X[2]) << CR;
+    switch ((*(*__function).value()).type()) {
+    case FunctionExpression::fem: {
+      FunctionExpressionFEM& f
+ 	= static_cast<FunctionExpressionFEM&>(*(*__function).value());
+      if ((*f.mesh()).mesh() == ((*__mesh).mesh())) {
+	(f.femFunction()).dump(fsol, CR);
+      } // if not continues the standard method
+      break;
+    }
+    default: {
+      FunctionExpression& f = (*__function);
+      for (size_t i=0; i<mesh.numberOfVertices(); ++i) {
+	const TinyVector<3>& X = mesh.vertex(i);
+	fsol << f.value(X[0], X[1], X[2]) << CR;
+      }
+    }
     }
     break;
   }
@@ -240,16 +254,13 @@ void InstructionSaveFunction::execute()
     }
 
     fsol << "3 1 " << mesh.numberOfVertices() << " 2" << CR;
-    ReferenceCounting<FunctionExpression> __f;
 
     switch ((*(*__function).value()).type()) {
     case FunctionExpression::fem: {
       FunctionExpressionFEM& f
-	= static_cast<FunctionExpressionFEM&>(*(*__function).value());
+ 	= static_cast<FunctionExpressionFEM&>(*(*__function).value());
       if ((*f.mesh()).mesh() == ((*__mesh).mesh())) {
-	for(size_t i=0; i<mesh.numberOfVertices(); ++i) {
-	  fsol << f.value(i) << CR;
-	}
+	(f.femFunction()).dump(fsol, CR);
 	break;
       } // if not continues the standard method
     }
@@ -283,12 +294,11 @@ execute()
   const ReferenceCounting<MeshExpression>& mesh
     = static_cast<FunctionExpressionFEM&>(*(*__variable).expression()).mesh();
 
-  ReferenceCounting<FunctionExpression> f
-    = new FunctionExpressionFEM(mesh, __expression);
+  ReferenceCounting<FunctionExpression> f = (*__variable).expression();
 
-  (*f).execute();
-
-  (*__variable) = f;
+  FunctionExpressionFEM& femFunction = static_cast<FunctionExpressionFEM&>(*f);
+  const UserFunctionLanguage u(__expression);
+  femFunction.femFunction() = u;
 }
 
 
@@ -360,7 +370,7 @@ void InstructionSaveField::execute()
 	= static_cast<FunctionExpressionFEM&>(*((*__field).f1()).value());
       if ((*f.mesh()).mesh() == ((*__mesh).mesh())) {
 	f1IsFEMOnThatMesh = true;
-	v1 = &f.vector();
+	v1 = &(f.femFunction().values());
       }
     }
 
@@ -369,7 +379,7 @@ void InstructionSaveField::execute()
 	= static_cast<FunctionExpressionFEM&>(*((*__field).f2()).value());
       if ((*f.mesh()).mesh() == ((*__mesh).mesh())) {
 	f2IsFEMOnThatMesh = true;
-	v2 = &f.vector();
+	v2 = &(f.femFunction().values());
       }
     }
 
@@ -378,7 +388,7 @@ void InstructionSaveField::execute()
 	= static_cast<FunctionExpressionFEM&>(*((*__field).f3()).value());
       if ((*f.mesh()).mesh() == ((*__mesh).mesh())) {
 	f3IsFEMOnThatMesh = true;
-	v3 = &f.vector();
+	v3 = &(f.femFunction().values());
       }
     }
 
