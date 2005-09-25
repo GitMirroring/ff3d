@@ -31,9 +31,11 @@
 #include <ErrorHandler.hpp>
 
 
-template<typename MeshType>
+template<typename MeshType,
+	 DiscretizationType::Type TypeOfDiscretization>
 class BoundaryConditionDiscretizationPenalty
-  : public BoundaryConditionFDMDiscretization<MeshType>
+  : public BoundaryConditionFDMDiscretization<MeshType,
+					      TypeOfDiscretization>
 {
 public:
   typedef
@@ -42,11 +44,11 @@ public:
 				     element */
 
   typedef
-  typename FiniteElementTraits<CellType>::Type
+  typename FiniteElementTraits<CellType, TypeOfDiscretization>::Type
   FiniteElement;		/**< The finite element type */
 
   typedef
-  typename FiniteElementTraits<CellType>::Transformation
+  typename FiniteElementTraits<CellType, TypeOfDiscretization>::Transformation
   ConformTransformation;	/**< Conform tranformation */
 
 private:
@@ -57,7 +59,8 @@ public:
     Vector<real_t>& z = dynamic_cast<Vector<real_t>&>(Z);
 
     // Natural Boundary conditions
-    BoundaryConditionFDMDiscretization<MeshType>
+    BoundaryConditionFDMDiscretization<MeshType,
+                                       TypeOfDiscretization>
       ::__StandardGetDiagonalVariationalBorderBilinearOperator(*this,
 							       z);
     const BoundaryConditionSurfaceMeshAssociation& bcMeshAssociation = *(this->__bcMeshAssociation);
@@ -71,7 +74,8 @@ public:
 	const Dirichlet& D = *(*ibcMesh).first;
 	const SurfaceMesh& surfMesh = *(*ibcMesh).second;
 
-	BoundaryConditionFDMDiscretization<MeshType>
+	BoundaryConditionFDMDiscretization<MeshType,
+                                           TypeOfDiscretization>
 	  ::__meshWrapper(surfMesh,
 			  typename BoundaryConditionDiscretizationPenalty
 			  ::template __GetDiagonalDirichletBoundaryConditions<Vector<real_t> >(D,
@@ -94,7 +98,8 @@ public:
       const BoundaryConditionSurfaceMeshAssociation& bcMeshAssociation = *(this->__bcMeshAssociation);
 
       // Variational Problem's Natural BC
-      BoundaryConditionFDMDiscretization<MeshType>
+      BoundaryConditionFDMDiscretization<MeshType,
+                                         TypeOfDiscretization>
 	::__StandardVariationalBorderBilinearOperator(*this,
 						      A);
 
@@ -108,7 +113,8 @@ public:
 	  const Dirichlet& D = *(*ibcMesh).first;
 	  const SurfaceMesh& surfMesh = *(*ibcMesh).second;
 
-	  BoundaryConditionFDMDiscretization<MeshType>
+	  BoundaryConditionFDMDiscretization<MeshType,
+                                             TypeOfDiscretization>
 	    ::__meshWrapper(surfMesh,
 			    __SetMatrixDirichletBoundaryConditions<DoubleHashedMatrix>(D, i, __epsilon,
 										       A, *this));
@@ -136,7 +142,8 @@ public:
     Vector<real_t>& b = dynamic_cast<Vector<real_t>&>(*givenB);
 
     //! Natural boundary conditions
-    BoundaryConditionFDMDiscretization<MeshType>::
+    BoundaryConditionFDMDiscretization<MeshType,
+                                       TypeOfDiscretization>::
       __StandardVariationalBorderLinearOperator(*this,
 						b);
 
@@ -152,7 +159,8 @@ public:
 	const Dirichlet& D = *(*ibcMesh).first;
 	const SurfaceMesh& surfMesh = *(*ibcMesh).second;
 
-	BoundaryConditionFDMDiscretization<MeshType>
+	BoundaryConditionFDMDiscretization<MeshType,
+                                           TypeOfDiscretization>
 	  ::__meshWrapper(surfMesh,__SetSecondMemberDirichlet<Vector<real_t> >(D, i, b,*this));
       }
     }
@@ -164,7 +172,8 @@ public:
     Vector<real_t>& z = dynamic_cast<Vector<real_t>&>(Z);
 
     // Natural Boundary Conditions.
-    BoundaryConditionFDMDiscretization<MeshType>::
+    BoundaryConditionFDMDiscretization<MeshType,
+                                       TypeOfDiscretization>::
       __StandardVariationalBorderBilinearOperatorTimesX(*this,
 							x, z);
     const BoundaryConditionSurfaceMeshAssociation& bcMeshAssociation = *(this->__bcMeshAssociation);
@@ -178,7 +187,8 @@ public:
 	const Dirichlet& D = *(*ibcMesh).first;
 	const SurfaceMesh& surfMesh = *(*ibcMesh).second;
 
-	BoundaryConditionFDMDiscretization<MeshType>
+	BoundaryConditionFDMDiscretization<MeshType,
+                                           TypeOfDiscretization>
 	  ::__meshWrapper(surfMesh,
 			  typename BoundaryConditionDiscretizationPenalty
 			  ::template __TimesXDirichlet<Vector<real_t> >(D, i,
@@ -192,7 +202,8 @@ public:
 					 MeshType& mesh,
 					 const DegreeOfFreedomSet& dof,
 					 const real_t epsilon)
-    : BoundaryConditionFDMDiscretization<MeshType>(problem, mesh, dof),
+    : BoundaryConditionFDMDiscretization<MeshType,
+                                         TypeOfDiscretization>(problem, mesh, dof),
       __epsilon(epsilon)
   {
     ;
@@ -217,7 +228,8 @@ private:
 
     MatrixType& __A;
 
-    const BoundaryConditionDiscretizationPenalty<MeshType>& __bc;
+    const BoundaryConditionDiscretizationPenalty<MeshType,
+                                                 TypeOfDiscretization>& __bc;
 
   public:
 
@@ -227,15 +239,21 @@ private:
       typedef typename SurfaceMeshType::CellType BoundaryCellType;
 
       typedef
-	typename FiniteElementTraits<BoundaryCellType>::Transformation
+	typename FiniteElementTraits<BoundaryCellType,
+                                     TypeOfDiscretization>::Transformation
 	BoundaryConformTransformation;
 
       typedef
-	typename FiniteElement::QuadratureType::BoundaryQuadratureType
+	typename FiniteElementTraits<BoundaryCellType,
+                                     TypeOfDiscretization>::Type
+	BoundaryFiniteElement;
+
+      typedef
+	typename BoundaryFiniteElement::QuadratureType
 	BoundaryQuadratureType;
 
-      const Q1FiniteElement& Q1
-	= Q1FiniteElement::instance();
+      const Q1HexahedronFiniteElement& Q1
+	= Q1HexahedronFiniteElement::instance();
 
       const BoundaryQuadratureType& referenceBoundaryQuadrature
 	= BoundaryQuadratureType::instance();
@@ -308,7 +326,8 @@ private:
 					   const size_t& equationNumber,
 					   const real_t& epsilon,
 					   MatrixType& A,
-					   const BoundaryConditionDiscretizationPenalty<MeshType>& bc)
+					   const BoundaryConditionDiscretizationPenalty<MeshType,
+                                                                                        TypeOfDiscretization>& bc)
       : __dirichlet(D),
 	__equationNumber(equationNumber),
 	__epsilon(epsilon),
@@ -344,7 +363,8 @@ private:
 
     VectorType& __z;
 
-    const BoundaryConditionDiscretizationPenalty<MeshType>& __bc;
+    const BoundaryConditionDiscretizationPenalty<MeshType,
+                                                 TypeOfDiscretization>& __bc;
 
   public:
 
@@ -354,15 +374,21 @@ private:
       typedef typename SurfaceMeshType::CellType BoundaryCellType;
 
       typedef
-	typename FiniteElementTraits<BoundaryCellType>::Transformation
+	typename FiniteElementTraits<BoundaryCellType,
+                                     TypeOfDiscretization>::Transformation
 	BoundaryConformTransformation;
 
       typedef
-	typename FiniteElement::QuadratureType::BoundaryQuadratureType
+	typename FiniteElementTraits<BoundaryCellType,
+                                     TypeOfDiscretization>::Type
+	BoundaryFiniteElement;
+
+      typedef
+	typename BoundaryFiniteElement::QuadratureType
 	BoundaryQuadratureType;
 
-      const Q1FiniteElement& Q1
-	= Q1FiniteElement::instance();
+      const Q1HexahedronFiniteElement& Q1
+	= Q1HexahedronFiniteElement::instance();
 
       const BoundaryQuadratureType& referenceBoundaryQuadrature
 	= BoundaryQuadratureType::instance();
@@ -462,7 +488,8 @@ private:
 
     VectorType& __z;
 
-    const BoundaryConditionDiscretizationPenalty<MeshType>& __bc;  
+    const BoundaryConditionDiscretizationPenalty<MeshType,
+                                                 TypeOfDiscretization>& __bc;  
 
   public:
 
@@ -472,15 +499,21 @@ private:
       typedef typename SurfaceMeshType::CellType BoundaryCellType;
 
       typedef
-	typename FiniteElementTraits<BoundaryCellType>::Transformation
+	typename FiniteElementTraits<BoundaryCellType,
+                                     TypeOfDiscretization>::Transformation
 	BoundaryConformTransformation;
 
       typedef
-	typename FiniteElement::QuadratureType::BoundaryQuadratureType
+	typename FiniteElementTraits<BoundaryCellType,
+                                     TypeOfDiscretization>::Type
+	BoundaryFiniteElement;
+
+      typedef
+	typename BoundaryFiniteElement::QuadratureType
 	BoundaryQuadratureType;
 
-      const Q1FiniteElement& Q1
-	= Q1FiniteElement::instance();
+      const Q1HexahedronFiniteElement& Q1
+	= Q1HexahedronFiniteElement::instance();
 
       const BoundaryQuadratureType& referenceBoundaryQuadrature
 	= BoundaryQuadratureType::instance();
@@ -553,7 +586,8 @@ private:
 		      const size_t equationNumber,
 		      const VectorType& x,
 		      VectorType& z,
-		      const BoundaryConditionDiscretizationPenalty<MeshType>& bc)
+		      const BoundaryConditionDiscretizationPenalty<MeshType,
+                                                                   TypeOfDiscretization>& bc)
       : __dirichlet(dirichlet),
 	__equationNumber(equationNumber),
 	__x(x),
@@ -589,7 +623,8 @@ private:
 
     VectorType& __b;
 
-    const BoundaryConditionDiscretizationPenalty<MeshType>& __bc;
+    const BoundaryConditionDiscretizationPenalty<MeshType,
+                                                 TypeOfDiscretization>& __bc;
   
   public:
 
@@ -599,15 +634,21 @@ private:
       typedef typename SurfaceMeshType::CellType BoundaryCellType;
 
       typedef
-	typename FiniteElementTraits<BoundaryCellType>::Transformation
+	typename FiniteElementTraits<BoundaryCellType,
+                                     TypeOfDiscretization>::Transformation
 	BoundaryConformTransformation;
 
       typedef
-	typename FiniteElement::QuadratureType::BoundaryQuadratureType
+	typename FiniteElementTraits<BoundaryCellType,
+	TypeOfDiscretization>::Type
+	BoundaryFiniteElement;
+
+      typedef
+	typename BoundaryFiniteElement::QuadratureType
 	BoundaryQuadratureType;
 
-      const Q1FiniteElement& Q1
-	= Q1FiniteElement::instance();
+      const Q1HexahedronFiniteElement& Q1
+	= Q1HexahedronFiniteElement::instance();
 
       const BoundaryQuadratureType& referenceBoundaryQuadrature
 	= BoundaryQuadratureType::instance();
@@ -673,7 +714,8 @@ private:
     __SetSecondMemberDirichlet(const Dirichlet& dirichlet,
 			       const size_t equationNumber,
 			       VectorType& b,
-			       const BoundaryConditionDiscretizationPenalty<MeshType>& bc)
+			       const BoundaryConditionDiscretizationPenalty<MeshType,
+                                                                            TypeOfDiscretization>& bc)
       : __dirichlet(dirichlet),
 	__equationNumber(equationNumber),
 	__b(b),

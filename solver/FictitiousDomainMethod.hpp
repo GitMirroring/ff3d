@@ -75,7 +75,15 @@ private:
    * Effectively discretizes the problem
    * 
    */
-  template <typename MeshType>
+  template <typename MeshType,
+	    DiscretizationType::Type TypeOfDiscretization>
+  void __discretize();
+
+  /** 
+   * Effectively discretizes the problem
+   * 
+   */
+  template <DiscretizationType::Type TypeOfDiscretization>
   void __discretize();
 
 protected:
@@ -136,9 +144,11 @@ public:
    * @param dof a given degree of freedom set
    * 
    */
-  FictitiousDomainMethod(ReferenceCounting<Mesh> M,
+  FictitiousDomainMethod(const DiscretizationType& discretization,
+			 ReferenceCounting<Mesh> mesh,
 			 const DegreeOfFreedomSet& dof)
-    : __mesh(M),
+    : Method(discretization),
+      __mesh(mesh),
       __degreeOfFreedomSet(dof)
   {
     ;

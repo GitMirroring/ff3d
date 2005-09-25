@@ -33,9 +33,11 @@
  * call of the mesh generator in the constructor.
  */
 
-template <typename MeshType>
+template <typename MeshType,
+	  DiscretizationType::Type TypeOfDiscretization>
 class BoundaryConditionFDMDiscretization
-  : public BoundaryConditionCommonFEMDiscretization<MeshType>
+  : public BoundaryConditionCommonFEMDiscretization<MeshType,
+						    TypeOfDiscretization>
 {
 private:
   void __markFictitiousCells(const BoundaryMeshAssociation& bma)
@@ -69,7 +71,10 @@ public:
   BoundaryConditionFDMDiscretization(const Problem& problem,
 				     MeshType& givenMesh,
 				     const DegreeOfFreedomSet& dof)
-    : BoundaryConditionCommonFEMDiscretization<MeshType>(problem, givenMesh, dof)
+    : BoundaryConditionCommonFEMDiscretization<MeshType,
+					       TypeOfDiscretization>(problem,
+								     givenMesh,
+								     dof)
   {
     ;
   }

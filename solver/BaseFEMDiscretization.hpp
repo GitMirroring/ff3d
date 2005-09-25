@@ -56,7 +56,8 @@
  */
 
 
-template <typename GivenMeshType>
+template <typename GivenMeshType,
+	  DiscretizationType::Type TypeOfDiscretization>
 class BaseFEMDiscretization
   : public Discretization
 {
@@ -68,7 +69,8 @@ protected:
   typedef typename MeshType::CellType CellType;
 
   /// Finite element type
-  typedef typename FiniteElementTraits<CellType>::Type FiniteElement;
+  typedef typename FiniteElementTraits<CellType,
+				       TypeOfDiscretization>::Type FiniteElement;
 
   /// Elementary matrices type
   typedef typename FiniteElement::ElementaryMatrix ElementaryMatrixType;
@@ -78,12 +80,14 @@ protected:
 
   /// type of transformation from reference element
   typedef
-  typename FiniteElementTraits<CellType>::Transformation
+  typename FiniteElementTraits<CellType,
+			       TypeOfDiscretization>::Transformation
   ConformTransformation;
 
   /// Associated jacobian
   typedef
-  typename FiniteElementTraits<CellType>::JacobianTransformation
+  typename FiniteElementTraits<CellType,
+			       TypeOfDiscretization>::JacobianTransformation
   JacobianTransformation;
 
   /// Mesh used to perform discretization

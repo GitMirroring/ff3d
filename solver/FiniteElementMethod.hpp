@@ -55,7 +55,11 @@ private:
 
   const DegreeOfFreedomSet& __degreeOfFreedomSet;
 
-  template <typename MeshType>
+  template <typename MeshType,
+	    DiscretizationType::Type TypeOfDiscretization>
+  void __discretize();
+
+  template <DiscretizationType::Type TypeOfDiscretization>
   void __discretize();
 
 public:
@@ -74,9 +78,11 @@ public:
     return *__mesh;
   }
 
-  FiniteElementMethod(ReferenceCounting<Mesh> M,
+  FiniteElementMethod(const DiscretizationType& discretizationType,
+		      ReferenceCounting<Mesh> M,
 		      const DegreeOfFreedomSet& dOfFreedom)
-    : __mesh(M),
+    : Method(discretizationType),
+      __mesh(M),
       __degreeOfFreedomSet(dOfFreedom)
   {
     ;

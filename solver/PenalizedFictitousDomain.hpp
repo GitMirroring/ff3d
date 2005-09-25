@@ -48,7 +48,16 @@ private:
    * 
    * @return boundary conditions discretization
    */
-  template <typename MeshType>
+  template <DiscretizationType::Type TypeOfDiscretization,
+	    typename MeshType>
+  ReferenceCounting<BoundaryConditionDiscretization> __discretizeBoundaryConditions();
+
+  /** 
+   * Discretize the boundary conditions using the specific MeshType.
+   * 
+   * @return boundary conditions discretization
+   */
+  template <DiscretizationType::Type TypeOfDiscretization>
   ReferenceCounting<BoundaryConditionDiscretization> __discretizeBoundaryConditions();
 
   /** 
@@ -67,9 +76,10 @@ public:
    * @param dof a given degree of freedom set
    * 
    */
-  PenalizedFictitousDomain(ReferenceCounting<Mesh> M,
+  PenalizedFictitousDomain(const DiscretizationType&  discretizationType,
+			   ReferenceCounting<Mesh> mesh,
 			   const DegreeOfFreedomSet& dof)
-    : FictitiousDomainMethod(M, dof)
+    : FictitiousDomainMethod(discretizationType, mesh, dof)
   {
     __epsilon = __options.value().epsilon();
   }

@@ -26,80 +26,102 @@
 #include <Triangle.hpp>
 #include <Quadrangle.hpp>
 
+#include <DiscretizationType.hpp>
 #include <ConformTransformation.hpp>
 
-#include <Q1FiniteElement.hpp>
-#include <P1FiniteElement.hpp>
-#include <Q2FiniteElement.hpp>
+#include <Q1HexahedronFiniteElement.hpp>
+#include <Q2HexahedronFiniteElement.hpp>
 
-template <typename T,
-	  int degree = 1>
-class FiniteElementTraits
-{
-  ;
-};
+#include <P1TetrahedronFiniteElement.hpp>
+#include <P2TetrahedronFiniteElement.hpp>
 
-template <>
-class FiniteElementTraits<Hexahedron, 1>
-{
-public:
-  typedef Q1FiniteElement Type;
+#include <Q1Quadrangle3DFiniteElement.hpp>
+#include <Q2Quadrangle3DFiniteElement.hpp>
 
-  typedef ConformTransformationQ1Hexahedron
-  Transformation;
+#include <P1Triangle3DFiniteElement.hpp>
+#include <P2Triangle3DFiniteElement.hpp>
 
-  typedef ConformTransformationQ1HexahedronJacobian
-  JacobianTransformation;
-};
+template <typename CellType,
+	  DiscretizationType::Type>
+struct FiniteElementTraits {};
 
 template <>
-class FiniteElementTraits<Hexahedron, 2>
+struct FiniteElementTraits<Hexahedron,
+			   DiscretizationType::LagrangianFEM1>
 {
-public:
-  typedef Q2FiniteElement Type;
-
-  typedef ConformTransformationQ1Hexahedron
-  Transformation;
-
-  typedef ConformTransformationQ1HexahedronJacobian
-  JacobianTransformation;
-};
-
-template <>
-class FiniteElementTraits<CartesianHexahedron, 1>
-{
-public:
-  typedef Q1FiniteElement Type;
-
-  typedef ConformTransformationQ1CartesianHexahedron
-  Transformation;
-
-  typedef ConformTransformationQ1CartesianHexahedronJacobian
-  JacobianTransformation;
-};
-
-template <>
-class FiniteElementTraits<CartesianHexahedron, 2>
-{
-public:
-  typedef Q2FiniteElement Type;
-
-  typedef ConformTransformationQ1CartesianHexahedron
-  Transformation;
-
-  typedef ConformTransformationQ1CartesianHexahedronJacobian
-  JacobianTransformation;
-};
-
-template <>
-class FiniteElementTraits<Tetrahedron>
-{
-public:
   enum {
-    NumberOfDOF = 4		/**< DOF means Degrees of Freedom */
+    DiscretizationType = DiscretizationType::LagrangianFEM1
   };
 
-  typedef P1FiniteElement Type;
+  typedef Q1HexahedronFiniteElement Type;
+
+  typedef ConformTransformationQ1Hexahedron
+  Transformation;
+
+  typedef ConformTransformationQ1HexahedronJacobian
+  JacobianTransformation;
+};
+
+template <>
+struct FiniteElementTraits<Hexahedron,
+			  DiscretizationType::LagrangianFEM2>
+{
+  enum {
+    DiscretizationType = DiscretizationType::LagrangianFEM2
+  };
+
+  typedef Q2HexahedronFiniteElement Type;
+
+  typedef ConformTransformationQ1Hexahedron
+  Transformation;
+
+  typedef ConformTransformationQ1HexahedronJacobian
+  JacobianTransformation;
+};
+
+template <>
+struct FiniteElementTraits<CartesianHexahedron,
+			  DiscretizationType::LagrangianFEM1>
+{
+  enum {
+    DiscretizationType = DiscretizationType::LagrangianFEM1
+  };
+
+  typedef Q1HexahedronFiniteElement Type;
+
+  typedef ConformTransformationQ1CartesianHexahedron
+  Transformation;
+
+  typedef ConformTransformationQ1CartesianHexahedronJacobian
+  JacobianTransformation;
+};
+
+template <>
+struct FiniteElementTraits<CartesianHexahedron,
+			  DiscretizationType::LagrangianFEM2>
+{
+  enum {
+    DiscretizationType = DiscretizationType::LagrangianFEM2
+  };
+
+  typedef Q2HexahedronFiniteElement Type;
+
+  typedef ConformTransformationQ1CartesianHexahedron
+  Transformation;
+
+  typedef ConformTransformationQ1CartesianHexahedronJacobian
+  JacobianTransformation;
+};
+
+template <>
+struct FiniteElementTraits<Tetrahedron,
+			   DiscretizationType::LagrangianFEM1>
+{
+  enum {
+    DiscretizationType = DiscretizationType::LagrangianFEM1
+  };
+
+  typedef P1TetrahedronFiniteElement Type;
 
   typedef ConformTransformationP1Tetrahedron
   Transformation;
@@ -109,44 +131,90 @@ public:
 };
 
 template <>
-class FiniteElementTraits<Triangle>
+struct FiniteElementTraits<Tetrahedron,
+			   DiscretizationType::LagrangianFEM2>
 {
-public:
   enum {
-    NumberOfDOF = 3		/**< DOF means Degrees of Freedom */
+    DiscretizationType = DiscretizationType::LagrangianFEM2
   };
+
+  typedef P2TetrahedronFiniteElement Type;
+
+  typedef ConformTransformationP1Tetrahedron
+  Transformation;
+
+  typedef ConformTransformationP1TetrahedronJacobian
+  JacobianTransformation;
+};
+
+template <>
+struct FiniteElementTraits<Triangle,
+			   DiscretizationType::LagrangianFEM1>
+{
+  enum {
+    DiscretizationType = DiscretizationType::LagrangianFEM1
+  };
+
+
+  typedef P1Triangle3DFiniteElement Type;
 
   typedef ConformTransformationP1Triangle
   Transformation;
 
   typedef ConformTransformationP1TriangleJacobian
   JacobianTransformation;
-
-  typedef TinyVector<NumberOfDOF> ElementaryVector;
-
-  typedef TinyMatrix<NumberOfDOF,
-		     NumberOfDOF> ElementaryMatrix;
 };
 
 template <>
-class FiniteElementTraits<Quadrangle>
+struct FiniteElementTraits<Triangle,
+			   DiscretizationType::LagrangianFEM2>
 {
-public:
   enum {
-    NumberOfDOF = 4		/**< DOF means Degrees of Freedom */
+    DiscretizationType = DiscretizationType::LagrangianFEM2
   };
+
+  typedef P2Triangle3DFiniteElement Type;
+
+  typedef ConformTransformationP1Triangle
+  Transformation;
+
+  typedef ConformTransformationP1TriangleJacobian
+  JacobianTransformation;
+};
+
+template <>
+struct FiniteElementTraits<Quadrangle,
+			   DiscretizationType::LagrangianFEM1>
+{
+  enum {
+    DiscretizationType = DiscretizationType::LagrangianFEM1
+  };
+
+  typedef Q1Quadrangle3DFiniteElement Type;
 
   typedef ConformTransformationQ1Quadrangle
   Transformation;
 
   typedef ConformTransformationQ1QuadrangleJacobian
   JacobianTransformation;
-
-  typedef TinyVector<NumberOfDOF> ElementaryVector;
-
-  typedef TinyMatrix<NumberOfDOF,
-		     NumberOfDOF> ElementaryMatrix;
 };
 
+
+template <>
+struct FiniteElementTraits<Quadrangle,
+			   DiscretizationType::LagrangianFEM2>
+{
+  enum {
+    DiscretizationType = DiscretizationType::LagrangianFEM2
+  };
+
+  typedef Q2Quadrangle3DFiniteElement Type;
+
+  typedef ConformTransformationQ1Quadrangle
+  Transformation;
+
+  typedef ConformTransformationQ1QuadrangleJacobian
+  JacobianTransformation;
+};
 #endif // FINITE_ELEMENT_TRAITS_HPP
 

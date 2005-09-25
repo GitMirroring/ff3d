@@ -24,16 +24,19 @@
 #include <BoundaryConditionFDMDiscretization.hpp>
 #include <UnAssembledMatrix.hpp>
 
-template<typename MeshType>
+template<typename MeshType,
+	 DiscretizationType::Type TypeOfDiscretization>
 class BoundaryConditionDiscretizationElimination
-  : public BoundaryConditionFDMDiscretization<MeshType>
+  : public BoundaryConditionFDMDiscretization<MeshType,
+					      TypeOfDiscretization>
 {
 public:
   /// The geometry of finite elements
   typedef typename MeshType::CellType CellType;
 
   /// The finite element
-  typedef typename FiniteElementTraits<CellType>::Type FiniteElement;
+  typedef typename FiniteElementTraits<CellType,
+				       TypeOfDiscretization>::Type FiniteElement;
 
 private:
   class __SetSecondMemberDirichlet
@@ -43,7 +46,8 @@ private:
 
     const size_t __equationNumber;
 
-    const BoundaryConditionDiscretizationElimination<MeshType>& __bc;
+    const BoundaryConditionDiscretizationElimination<MeshType,
+						     TypeOfDiscretization>& __bc;
 
   public:
 
@@ -53,22 +57,26 @@ private:
       typedef typename SurfaceMeshType::CellType BoundaryCellType;
 
       typedef
-	typename FiniteElementTraits<BoundaryCellType>::Transformation
+	typename FiniteElementTraits<BoundaryCellType,
+	                             TypeOfDiscretization>::Transformation
 	BoundaryConformTransformation;
 
       typedef
-	typename FiniteElement::QuadratureType::BoundaryQuadratureType
+	typename FiniteElementTraits<BoundaryCellType,
+	                             TypeOfDiscretization>::Type
+	BoundaryFiniteElement;
+
+      typedef
+	typename BoundaryFiniteElement::QuadratureType
 	BoundaryQuadratureType;
 
       const BoundaryQuadratureType& referenceBoundaryQuadrature
 	= BoundaryQuadratureType::instance();
 
       fferr(0) << __FILE__ << ":" << __LINE__
-	       << ": ########################################################\n";
-      fferr(0) << __FILE__ << ":" << __LINE__
-	       << ": Implementation not finished! use of dofPosition required\n";
-      fferr(0) << __FILE__ << ":" << __LINE__
-	       << ": ########################################################\n";
+	       << "\n########################################################\n"
+	       << "Implementation not finished! use of dofPosition required\n"
+	       << "########################################################\n";
 
       for (typename SurfaceMeshType::const_iterator icell(surfMesh);
 	   not(icell.end()); ++icell) {
@@ -99,7 +107,8 @@ private:
 
     __SetSecondMemberDirichlet(const Dirichlet &D ,
 			       const size_t equationNumber,
-			       const BoundaryConditionDiscretizationElimination<MeshType>& bc)
+			       const BoundaryConditionDiscretizationElimination<MeshType,
+			                                                        TypeOfDiscretization>& bc)
       : __dirichlet(D),
 	__equationNumber(equationNumber),
 	__bc(bc)
@@ -125,7 +134,8 @@ private:
   template <typename MatrixType,
 	    typename VectorType>
   static void
-  __DirichletBorderLinearOperator(const BoundaryConditionDiscretizationElimination<MeshType>& bc,
+  __DirichletBorderLinearOperator(const BoundaryConditionDiscretizationElimination<MeshType,
+				                                                   TypeOfDiscretization>& bc,
 				  MatrixType& A,
 				  VectorType& b)
   {
@@ -143,9 +153,11 @@ private:
 	const Dirichlet& D = *(*ibcMesh).first;
 	const SurfaceMesh& surfMesh = *(*ibcMesh).second;
 
-	BoundaryConditionDiscretizationElimination<MeshType>
+	BoundaryConditionDiscretizationElimination<MeshType,
+	                                           TypeOfDiscretization>
 	  ::__meshWrapper(surfMesh,
-			  typename BoundaryConditionDiscretizationElimination<MeshType>
+			  typename BoundaryConditionDiscretizationElimination<MeshType,
+			                                                      TypeOfDiscretization>
 			  ::__SetSecondMemberDirichlet(D, i, bc));
       }
     }
@@ -169,10 +181,10 @@ public:
     Vector<real_t>& z = dynamic_cast<Vector<real_t>&>(Z);
 
     // Natural Boundary conditions
-    BoundaryConditionFDMDiscretization<MeshType>
+    BoundaryConditionFDMDiscretization<MeshType,TypeOfDiscretization>
       ::__StandardGetDiagonalVariationalBorderBilinearOperator(*this, z);
     // Dirichlet on the mesh border ...
-    BoundaryConditionFDMDiscretization<MeshType>
+    BoundaryConditionFDMDiscretization<MeshType,TypeOfDiscretization>
       ::__StandardGetDiagonalDirichletBorderBilinearOperator(*this, z);
   }
 
@@ -185,11 +197,11 @@ public:
       DoubleHashedMatrix& A = dynamic_cast<DoubleHashedMatrix&>(*givenA);
 
       // Variational Problem's Natural BC
-      BoundaryConditionFDMDiscretization<MeshType>
+      BoundaryConditionFDMDiscretization<MeshType,TypeOfDiscretization>
 	::__StandardVariationalBorderBilinearOperator(*this, A);
 
       // Dirichlet on the mesh border ...
-      BoundaryConditionFDMDiscretization<MeshType>
+      BoundaryConditionFDMDiscretization<MeshType,TypeOfDiscretization>
 	::__StandardDirichletBorderBilinearOperator(*this, A);
       break;
     }
@@ -213,11 +225,11 @@ public:
     BaseMatrix& A = *givenA;
 
     //! Natural boundary conditions
-    BoundaryConditionFDMDiscretization<MeshType>::
+    BoundaryConditionFDMDiscretization<MeshType,TypeOfDiscretization>::
       __StandardVariationalBorderLinearOperator(*this, b);
 
     //! Dirichlet Boundary conditions
-    BoundaryConditionDiscretizationElimination<MeshType>::
+    BoundaryConditionDiscretizationElimination<MeshType,TypeOfDiscretization>::
       __DirichletBorderLinearOperator(*this, A, b);
   }
 
@@ -227,12 +239,12 @@ public:
     Vector<real_t>& z = dynamic_cast<Vector<real_t>&>(Z);
 
     // Natural Boundary Conditions.
-    BoundaryConditionFDMDiscretization<MeshType>::
+    BoundaryConditionFDMDiscretization<MeshType,TypeOfDiscretization>::
       __StandardVariationalBorderBilinearOperatorTimesX(*this,
 							x, z);
 
     // Dirichlet on the mesh border ...
-    BoundaryConditionFDMDiscretization<MeshType>::
+    BoundaryConditionFDMDiscretization<MeshType,TypeOfDiscretization>::
       __StandardDirichletBorderBilinearOperatorTimesX(*this,
 						      x, z);
   }
@@ -240,7 +252,8 @@ public:
   BoundaryConditionDiscretizationElimination(const Problem& problem,
 					     MeshType& mesh,
 					     const DegreeOfFreedomSet& dof)
-    : BoundaryConditionFDMDiscretization<MeshType>(problem, mesh, dof)
+    : BoundaryConditionFDMDiscretization<MeshType,
+					 TypeOfDiscretization>(problem, mesh, dof)
   {
     ;
   }

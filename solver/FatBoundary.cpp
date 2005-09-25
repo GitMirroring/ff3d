@@ -32,31 +32,31 @@ void FatBoundary::Discretize (ConstReferenceCounting<Problem> Pb)
 		     "FBM is not implemented yet ",
 		     ErrorHandler::unexpected);
 
-  //! Sets the problem.
-  __problem = Pb;
+//   //! Sets the problem.
+//   __problem = Pb;
 
-  MemoryManager MM;
-  bool performAssembling
-    = MM.ReserveMatrix(__A,
-		       problem().numberOfUnknown(),
-		       mesh().numberOfVertices());
+//   MemoryManager MM;
+//   bool performAssembling
+//     = MM.ReserveMatrix(__A,
+// 		       problem().numberOfUnknown(),
+// 		       mesh().numberOfVertices());
 
-  MM.ReserveVector(__b, 
-		   problem().numberOfUnknown(),
-		   mesh().numberOfVertices());
+//   MM.ReserveVector(__b, 
+// 		   problem().numberOfUnknown(),
+// 		   mesh().numberOfVertices());
 
-  ffout(2) << "Discretizing the PDE Problem ... ";
+//   ffout(2) << "Discretizing the PDE Problem ... ";
 
-  DegreeOfFreedomSet __degreeOfFreedomSet(0,0,0,0);
-  FEMDiscretization<Structured3DMesh>
-    FEM(problem(), mesh(), *__A, *__b, __degreeOfFreedomSet);
+//   DegreeOfFreedomSet __degreeOfFreedomSet(0,0,0,0);
+//   FEMDiscretization<Structured3DMesh>
+//     FEM(problem(), mesh(), *__A, *__b, __degreeOfFreedomSet);
 
-  if (performAssembling) {
-    FEM.assembleMatrix();
-  } else {
-    ffout(2) << "keeping previous operator discretization\n";
-  }
-  FEM.assembleSecondMember();
+//   if (performAssembling) {
+//     FEM.assembleMatrix();
+//   } else {
+//     ffout(2) << "keeping previous operator discretization\n";
+//   }
+//   FEM.assembleSecondMember();
 }
 
 void FatBoundary::Compute ( Solution& u )

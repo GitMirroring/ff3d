@@ -67,8 +67,10 @@ public:
     return dynamic_cast<Structured3DMesh&>(*__mesh);
   }
 
-  FatBoundary(ReferenceCounting<Mesh> M)
-    : __mesh(M)
+  FatBoundary(const DiscretizationType& discretizationType,
+	      ReferenceCounting<Mesh> mesh)
+    : Method(discretizationType),
+      __mesh(mesh)
   {
     ;
   }

@@ -20,30 +20,55 @@
 #include <EliminatedFictitiousDomain.hpp>
 #include <BoundaryConditionDiscretizationElimination.hpp>
 
-template <typename MeshType>
+template <DiscretizationType::Type TypeOfDiscretization,
+	  typename MeshType>
 ReferenceCounting<BoundaryConditionDiscretization>
 EliminatedFictitiousDomain::__discretizeBoundaryConditions()
 {
-  BoundaryConditionDiscretizationElimination<MeshType>* bcDiscretization
-    = new BoundaryConditionDiscretizationElimination<MeshType>(problem(),
-							       dynamic_cast<MeshType&>(mesh()),
-							       __degreeOfFreedomSet);
+  BoundaryConditionDiscretizationElimination<MeshType,TypeOfDiscretization>* bcDiscretization
+    = new BoundaryConditionDiscretizationElimination<MeshType,
+                                                     TypeOfDiscretization>(problem(),
+									   dynamic_cast<MeshType&>(mesh()),
+									   __degreeOfFreedomSet);
   (*bcDiscretization).associatesMeshesToBoundaryConditions();
   return bcDiscretization;
 }
 
+
+template <DiscretizationType::Type TypeOfDiscretization>
 ReferenceCounting<BoundaryConditionDiscretization>
-EliminatedFictitiousDomain::discretizeBoundaryConditions()
+EliminatedFictitiousDomain::__discretizeBoundaryConditions()
 {
   switch (mesh().type()) {
   case Mesh::cartesianHexahedraMesh: {
-    return this->__discretizeBoundaryConditions<Structured3DMesh>();
+    return this->__discretizeBoundaryConditions<TypeOfDiscretization, Structured3DMesh>();
     break;
   }
   default: {
     throw ErrorHandler(__FILE__,__LINE__,
 		       "this mesh type is not supported by FDM penalty",
 		       ErrorHandler::normal);
+    return 0;
+  }
+  }
+}
+
+ReferenceCounting<BoundaryConditionDiscretization>
+EliminatedFictitiousDomain::discretizeBoundaryConditions()
+{
+  switch (this->__discretizationType.type()) {
+  case DiscretizationType::LagrangianFEM1: {
+    return this->__discretizeBoundaryConditions<DiscretizationType::LagrangianFEM1>();
+    break;
+  }
+  case DiscretizationType::LagrangianFEM2: {
+    return this->__discretizeBoundaryConditions<DiscretizationType::LagrangianFEM2>();
+    break;
+  }
+  default: {
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "discretization not supported in Penalty",
+		       ErrorHandler::unexpected);
     return 0;
   }
   }

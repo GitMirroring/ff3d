@@ -53,7 +53,7 @@ void FictitiousDomainMethod::Compute(Solution& U)
   KrylovSolver K(*__A, *__b, __degreeOfFreedomSet,
 		 new Structured3DMeshShape(dynamic_cast<Structured3DMesh&>(mesh()).shape()));
   
-  PDESolution<Q1FiniteElement>& u = static_cast<PDESolution<Q1FiniteElement>&>(U);
+  PDESolution& u = static_cast<PDESolution&>(U);
 
   K.solve(u.values(), problem());
 }
@@ -149,7 +149,8 @@ computesDegreesOfFreedom(ConstReferenceCounting<Problem> givenProblem)
 }
 
 
-template <typename MeshType>
+template <typename MeshType,
+	  DiscretizationType::Type TypeOfDiscretization>
 void FictitiousDomainMethod::__discretize()
 {
   MemoryManager MM;
@@ -164,10 +165,11 @@ void FictitiousDomainMethod::__discretize()
 
   ffout(2) << "Discretizing the PDE Problem ... ";
 
-  ReferenceCounting<FEMDiscretization<MeshType> > FEM
-    = new FEMDiscretization<MeshType>(problem(),
-				      dynamic_cast<MeshType&>(*__mesh),
-				      *__A,*__b, __degreeOfFreedomSet);
+  ReferenceCounting<FEMDiscretization<MeshType, TypeOfDiscretization> > FEM
+    = new FEMDiscretization<MeshType,
+                            TypeOfDiscretization>(problem(),
+						  dynamic_cast<MeshType&>(*__mesh),
+						  *__A,*__b, __degreeOfFreedomSet);
 
   if (performAssembling) {
     (*FEM).assembleMatrix();
@@ -214,18 +216,40 @@ void FictitiousDomainMethod::__discretize()
   }
 }
 
-void FictitiousDomainMethod::Discretize(ConstReferenceCounting<Problem> givenProblem)
+template <DiscretizationType::Type TypeOfDiscretization>
+void FictitiousDomainMethod::__discretize()
 {
-  this->computesDegreesOfFreedom(givenProblem);
 
-  switch (mesh().type()) {
+  switch (this->mesh().type()) {
   case Mesh::cartesianHexahedraMesh: {
-    this->__discretize<Structured3DMesh>();
+    this->__discretize<Structured3DMesh, TypeOfDiscretization>();
     break;
   }
   default: {
     throw ErrorHandler(__FILE__,__LINE__,
 		       "this mesh type is not supported by FDM",
+		       ErrorHandler::normal);
+  }
+  }
+
+}
+
+void FictitiousDomainMethod::Discretize(ConstReferenceCounting<Problem> givenProblem)
+{
+  this->computesDegreesOfFreedom(givenProblem);
+
+  switch(__discretizationType.type()) {
+  case DiscretizationType::LagrangianFEM1: {
+    this->__discretize<DiscretizationType::LagrangianFEM1>();
+    return;
+  }
+  case DiscretizationType::LagrangianFEM2: {
+    this->__discretize<DiscretizationType::LagrangianFEM2>();
+    return;
+  }
+  default: {
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "Discretization type not implemented",
 		       ErrorHandler::normal);
   }
   }

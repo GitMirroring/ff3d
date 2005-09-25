@@ -50,7 +50,8 @@
  * discretization
  * 
  */
-template <typename MeshType>
+template <typename MeshType,
+	  DiscretizationType::Type TypeOfDiscretization>
 class BoundaryConditionCommonFEMDiscretization
   : public BoundaryConditionDiscretization
 {
@@ -61,7 +62,7 @@ public:
 				     element */
 
   typedef
-  typename FiniteElementTraits<CellType>::Type
+  typename FiniteElementTraits<CellType, TypeOfDiscretization>::Type
   FiniteElement;		/**< The finite element type */
 
   typedef
@@ -69,8 +70,14 @@ public:
   QuadratureType;		/**< The quadrature type */
 
   typedef
-  typename FiniteElementTraits<CellType>::Transformation
+  typename FiniteElementTraits<CellType, TypeOfDiscretization>::Transformation
   ConformTransformation;	/**< Conform tranformation */
+
+  typedef
+  typename MeshType::BorderMeshType
+  BoundaryMeshType;		/**< The type of the border mesh */
+
+  typedef typename BoundaryMeshType::CellType BoundaryCellType;	/**< The type of boundary cells */
 
 protected:
   const MeshType& __mesh;	/**< The mesh */
@@ -178,584 +185,405 @@ public:
 
   //! Here comes the template structures
 protected:
+
   template <typename MatrixType>
-  class __SetVariationalBoundaryConditionsAlphaUV
+  void
+  __setVariationalBoundaryConditionsAlphaUV(const UserFunction& alpha,
+					    const size_t equationNumber,
+					    const size_t unknownNumber,
+					    MatrixType& A,
+					    const BoundaryMeshType& surfaceMesh) const
   {
-  private:
-    const UserFunction& __Alpha;
+    typedef
+      typename FiniteElementTraits<BoundaryCellType,
+      TypeOfDiscretization>::Transformation
+      BoundaryConformTransformation;
 
-    const size_t __equationNumber;
+    typedef
+      typename FiniteElementTraits<BoundaryCellType,
+      TypeOfDiscretization>::Transformation
+      BoundaryConformTransformation;
 
-    const size_t __unknownNumber;
+    typedef
+      typename FiniteElementTraits<BoundaryCellType,
+      TypeOfDiscretization>::Type
+      BoundaryFiniteElement;
 
-    MatrixType& __A;
+    typedef
+      typename BoundaryFiniteElement::QuadratureType
+      BoundaryQuadratureType;
 
-    const BoundaryConditionCommonFEMDiscretization<MeshType>& __bc;
+    const FiniteElement& finiteElement
+      = FiniteElement::instance();
 
-  public:
+    const BoundaryQuadratureType& referenceBoundaryQuadrature
+      = BoundaryQuadratureType::instance();
 
-    template <typename SurfaceMeshType>
-    void eval(const SurfaceMeshType& surfaceMesh) const
-    {
-      typedef typename SurfaceMeshType::CellType BoundaryCellType;
-      typedef typename MeshType::CellType CellType;
-
-      typedef
-	typename FiniteElementTraits<BoundaryCellType>::Transformation
-	BoundaryConformTransformation;
-
-      typedef
-	typename FiniteElementTraits<BoundaryCellType>::Transformation
-	BoundaryConformTransformation;
-
-      typedef
-	typename QuadratureType::BoundaryQuadratureType
-	BoundaryQuadratureType;
-
-      const FiniteElement& finiteElement
-	= FiniteElement::instance();
-
-      const BoundaryQuadratureType& referenceBoundaryQuadrature
-	= BoundaryQuadratureType::instance();
-
-      const DegreeOfFreedomPositionsSet& dofPositions
-	= __bc.__degreeOfFreedomSet.positionsSet();
+    const DegreeOfFreedomPositionsSet& dofPositions
+      = __degreeOfFreedomSet.positionsSet();
   
-      AutoPointer<ConformTransformation> pT;
+    AutoPointer<ConformTransformation> pT;
 
-      const CellType* currentCell = 0;
+    const CellType* currentCell = 0;
 
-      for (typename SurfaceMeshType::const_iterator icell(surfaceMesh);
-	   not(icell.end()); ++icell) {
-	const BoundaryCellType& cell = *icell;
-	const BoundaryConformTransformation boundaryT(cell);
+    for (typename BoundaryMeshType::const_iterator icell(surfaceMesh);
+	 not(icell.end()); ++icell) {
+      const BoundaryCellType& cell = *icell;
+      const BoundaryConformTransformation boundaryT(cell);
 
-	const CellType& K
-	  = static_cast<const CellType&>(cell.mother());
+      const CellType& K
+	= static_cast<const CellType&>(cell.mother());
 
-	if(currentCell != &K) {
-	  pT = new ConformTransformation(K);
-	  currentCell = &K;
+      if(currentCell != &K) {
+	pT = new ConformTransformation(K);
+	currentCell = &K;
+      }
+      const size_t cellNumber = __mesh.cellNumber(K);
+
+      const ConformTransformation& T = *pT;
+
+      for (size_t k=0; k<BoundaryQuadratureType::numberOfQuadraturePoints;
+	   k++) {
+	// computes local quadrature vertex
+	TinyVector<3, real_t> q;
+	boundaryT.value(referenceBoundaryQuadrature[k], q);
+
+	const real_t weight
+	  = referenceBoundaryQuadrature.weight(k)
+	  * cell.volume();
+
+	TinyVector<3> coordinates;
+	T.invertT(q, coordinates);
+
+	const real_t AlphaValue = alpha(q);
+
+	typename FiniteElement::ElementaryVector W;
+	for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++)
+	  W[l] = finiteElement.W(l,coordinates);
+
+	typename FiniteElement::ElementaryMatrix WiWj;
+
+	for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++)
+	  for (size_t m=0; m<FiniteElement::numberOfDegreesOfFreedom; m++)
+	    WiWj(l,m) = W[l] * W[m];
+
+	size_t indicesI[FiniteElement::numberOfDegreesOfFreedom];
+	size_t indicesJ[FiniteElement::numberOfDegreesOfFreedom];
+	for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
+	  const size_t variableDOFNumber = dofPositions(cellNumber,l);
+	  indicesI[l] = __degreeOfFreedomSet(unknownNumber,
+					     variableDOFNumber);
+	  indicesJ[l] = __degreeOfFreedomSet(equationNumber,
+					     variableDOFNumber);
 	}
-	const size_t cellNumber = __bc.mesh().cellNumber(K);
 
-	const ConformTransformation& T = *pT;
-
-	for (size_t k=0; k<BoundaryQuadratureType::numberOfQuadraturePoints;
-	     k++) {
-	  // computes local quadrature vertex
-	  TinyVector<3, real_t> q;
-	  boundaryT.value(referenceBoundaryQuadrature[k], q);
-
-	  const real_t weight
-	    = referenceBoundaryQuadrature.weight(k)
-	    * cell.volume();
-
-	  TinyVector<3> coordinates;
-	  T.invertT(q, coordinates);
-
-	  const real_t AlphaValue = __Alpha(q);
-
-	  typename FiniteElement::ElementaryVector W;
-	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++)
-	    W[l] = finiteElement.W(l,coordinates);
-
-	  typename FiniteElement::ElementaryMatrix WiWj;
-
-	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++)
-	    for (size_t m=0; m<FiniteElement::numberOfDegreesOfFreedom; m++)
-	      WiWj(l,m) = W[l] * W[m];
-
-	  size_t indicesI[FiniteElement::numberOfDegreesOfFreedom];
-	  size_t indicesJ[FiniteElement::numberOfDegreesOfFreedom];
-	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
-	    const size_t variableDOFNumber = dofPositions(cellNumber,l);
-	    indicesI[l] = __bc.__degreeOfFreedomSet(__unknownNumber,
-						    variableDOFNumber);
-	    indicesJ[l] = __bc.__degreeOfFreedomSet(__equationNumber,
-						    variableDOFNumber);
-	  }
-
-	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++) {
-	    const size_t I = indicesI[l];
-	    for (size_t m=0; m<FiniteElement::numberOfDegreesOfFreedom; m++) {
-	      const size_t J = indicesJ[m];
-	      __A(I,J) += weight * AlphaValue * WiWj(l,m);
-	    }
+	for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++) {
+	  const size_t I = indicesI[l];
+	  for (size_t m=0; m<FiniteElement::numberOfDegreesOfFreedom; m++) {
+	    const size_t J = indicesJ[m];
+	    A(I,J) += weight * AlphaValue * WiWj(l,m);
 	  }
 	}
       }
     }
+  }  
 
-    __SetVariationalBoundaryConditionsAlphaUV(const UserFunction& alpha,
-					      const size_t equationNumber,
-					      const size_t unknownNumber,
-					      MatrixType& A,
-					      const BoundaryConditionCommonFEMDiscretization<MeshType>& bc)
-      : __Alpha(alpha),
-	__equationNumber(equationNumber),
-	__unknownNumber(unknownNumber),
-	__A(A),
-	__bc(bc)
-    {
-      ;
-    }
-
-    __SetVariationalBoundaryConditionsAlphaUV(const __SetVariationalBoundaryConditionsAlphaUV& S)
-      : __Alpha(S.__Alpha),
-	__equationNumber(S.__equationNumber),
-	__unknownNumber(S.__unknownNumber),
-	__A(S.__A),
-	__bc(S.__bc)
-    {
-      ;
-    }
-
-    ~__SetVariationalBoundaryConditionsAlphaUV()
-    {
-      ;
-    }
-  };
-
-  class __SetSecondMemberDirichlet
+  void __setSecondMemberDirichlet(const Dirichlet& dirichlet,
+				  const size_t equationNumber,
+				  const BoundaryMeshType& surfMesh) const
   {
-  private:
-    const Dirichlet& __dirichlet;
+    const Connectivity<MeshType>& connectivity = __mesh.connectivity();
+    typedef FiniteElementTraits<typename BoundaryMeshType::CellType,
+                                TypeOfDiscretization>
+      FEType;
 
-    const size_t __equationNumber;
+    const DegreeOfFreedomPositionsSet& dofPositions
+      = __degreeOfFreedomSet.positionsSet();
 
-    const BoundaryConditionCommonFEMDiscretization& __bc;
+    typedef typename FEType::Transformation ConformTransformation;
 
-  public:
 
-    template <typename SurfaceMeshType>
-    void eval(const SurfaceMeshType& surfMesh) const
-    {
-      typedef FiniteElementTraits<typename SurfaceMeshType::CellType>
-	FEType;
+    for (typename BoundaryMeshType::const_iterator iBorderCell(surfMesh);
+	 not(iBorderCell.end()); ++iBorderCell) {
+      const typename BoundaryMeshType::CellType& borderCell = *iBorderCell;
 
-      const DegreeOfFreedomPositionsSet& dofPositions
-	= __bc.__degreeOfFreedomSet.positionsSet();
+      const size_t cellNumber
+	= __mesh.cellNumber(static_cast<const CellType&>(borderCell.mother()));
+      const size_t& faceNumber = borderCell.motherCellFaceNumber();
 
-      typedef typename FEType::Transformation ConformTransformation;
-
-      for (typename SurfaceMeshType::const_iterator icell(surfMesh);
-	   not(icell.end()); ++icell) {
-	const typename SurfaceMeshType::CellType& cell = *icell;
-
-	const size_t cellNumber
-	  = __bc.mesh().cellNumber(static_cast<const CellType&>(cell.mother()));
-
-	for (size_t i=0; i<SurfaceMeshType::CellType::NumberOfVertices; ++i) {
-	  const Vertex& V = cell(i);
-#warning SHOULD USE DEGREE OF FREEDOM NUMBER
-	  const size_t I = __bc.__degreeOfFreedomSet(__equationNumber,
-						     __bc.mesh().vertexNumber(V));
-//    dofPositions(cellNumber,i)); <-- false since i is not the good local dof number
-	  if (not(__bc.__dirichletList[I])) {
-	    const real_t GValue = __dirichlet.g(V);
-	    __bc.__dirichletValues[I] = GValue;
-	    __bc.__dirichletList[I] = true;
-	  }
+      for (size_t i=0; i<FiniteElement::numberOfFaceLivingDegreesOfFreedom; ++i) {
+	const size_t& dofNumber = dofPositions(cellNumber,
+					       FiniteElement::facesDOF[faceNumber][i]);
+	const size_t I = __degreeOfFreedomSet(equationNumber,
+					      dofPositions(cellNumber,
+							   FiniteElement::facesDOF[faceNumber][i]));
+	if (not(__dirichletList[I])) {
+	  const real_t GValue = dirichlet.g(dofPositions.vertex(dofNumber));
+	  __dirichletValues[I] = GValue;
+	  __dirichletList[I] = true;
 	}
       }
     }
-
-    __SetSecondMemberDirichlet(const Dirichlet &D ,
-			       const size_t equationNumber,
-			       const BoundaryConditionCommonFEMDiscretization& bc)
-      : __dirichlet(D),
-	__equationNumber(equationNumber),
-	__bc(bc)
-    {
-      ;
-    }
-
-    __SetSecondMemberDirichlet(const __SetSecondMemberDirichlet& s)
-      : __dirichlet(s.__dirichlet),
-	__equationNumber(s.__equationNumber),
-	__bc(s.__bc)
-    {
-      ;
-    }
-
-    ~__SetSecondMemberDirichlet()
-    {
-      ;
-    }
-  };
+  }
 
   template <typename VectorType>
-  class __GetDiagonalNaturalBoundaryConditions
+  void
+  __getDiagonalNaturalBoundaryConditions(const UserFunction& alpha,
+					 const size_t equationNumber,
+					 VectorType& z,
+					 const BoundaryMeshType& surfaceMesh) const
   {
-  private:
-    const UserFunction& __Alpha;
+    typedef
+      typename FiniteElementTraits<BoundaryCellType,
+      TypeOfDiscretization>::Transformation
+      BoundaryConformTransformation;
 
-    const size_t __equationNumber;
+    typedef
+      typename FiniteElementTraits<BoundaryCellType,TypeOfDiscretization>::Type
+      BoundaryFiniteElement;
 
-    VectorType& __z;
+    typedef typename BoundaryFiniteElement::QuadratureType BoundaryQuadratureType;
 
-    const BoundaryConditionCommonFEMDiscretization& __bc;
+    const FiniteElement& finiteElement
+      = FiniteElement::instance();
 
-  public:
-    template <typename SurfaceMeshType>
-    void eval(const SurfaceMeshType& surfaceMesh) const
-    {
-      typedef typename SurfaceMeshType::CellType BoundaryCellType;
-      typedef typename MeshType::CellType CellType;
-
-      typedef
-	typename FiniteElementTraits<BoundaryCellType>::Transformation
-	BoundaryConformTransformation;
-
-      typedef
-	typename QuadratureType::BoundaryQuadratureType
-	BoundaryQuadratureType;
-
-      const FiniteElement& finiteElement
-	= FiniteElement::instance();
-
-      const BoundaryQuadratureType& referenceBoundaryQuadrature
-	= BoundaryQuadratureType::instance();
+    const BoundaryQuadratureType& referenceBoundaryQuadrature
+      = BoundaryQuadratureType::instance();
   
     const DegreeOfFreedomPositionsSet& dofPositions
-	= __bc.__degreeOfFreedomSet.positionsSet();
+      = __degreeOfFreedomSet.positionsSet();
   
-      AutoPointer<ConformTransformation> pT;
+    AutoPointer<ConformTransformation> pT;
 
-      const CellType* currentCell = 0;
+    const CellType* currentCell = 0;
 
-      for (typename SurfaceMeshType::const_iterator icell(surfaceMesh);
-	   not(icell.end()); ++icell) {
-	const BoundaryCellType& cell = *icell;
-	const BoundaryConformTransformation boundaryT(cell);
+    for (typename BoundaryMeshType::const_iterator icell(surfaceMesh);
+	 not(icell.end()); ++icell) {
+      const BoundaryCellType& cell = *icell;
+      const BoundaryConformTransformation boundaryT(cell);
 
-	const CellType& K
-	  = static_cast<const CellType&>(cell.mother());
+      const CellType& K
+	= static_cast<const CellType&>(cell.mother());
 
-	if(currentCell != &K) {
-	  pT = new ConformTransformation(K);
-	  currentCell = &K;
+      if(currentCell != &K) {
+	pT = new ConformTransformation(K);
+	currentCell = &K;
+      }
+      const size_t cellNumber = __mesh.cellNumber(K);
+      const ConformTransformation& T = *pT;
+
+      for (size_t k=0; k<BoundaryQuadratureType::numberOfQuadraturePoints;
+	   k++) {
+	// computes local quadrature vertex
+	TinyVector<3, real_t> q;
+	boundaryT.value(referenceBoundaryQuadrature[k], q);
+
+	const real_t weight
+	  = referenceBoundaryQuadrature.weight(k)
+	  * cell.volume();
+
+	TinyVector<3, real_t> coordinates;
+	T.invertT(q, coordinates);
+
+	const real_t AlphaValue = alpha(q);
+
+	typename FiniteElement::ElementaryVector W;
+
+	for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++) 
+	  W[l] = finiteElement.W(l,coordinates);
+
+	size_t indices[FiniteElement::numberOfDegreesOfFreedom];
+	for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
+	  indices[l] = __degreeOfFreedomSet(equationNumber,
+					    dofPositions(cellNumber,l));
 	}
-	const size_t cellNumber = __bc.mesh().cellNumber(K);
-	const ConformTransformation& T = *pT;
 
-	for (size_t k=0; k<BoundaryQuadratureType::numberOfQuadraturePoints;
-	     k++) {
-	  // computes local quadrature vertex
-	  TinyVector<3, real_t> q;
-	  boundaryT.value(referenceBoundaryQuadrature[k], q);
-
-	  const real_t weight
-	    = referenceBoundaryQuadrature.weight(k)
-	    * cell.volume();
-
-	  TinyVector<3, real_t> coordinates;
-	  T.invertT(q, coordinates);
-
-	  const real_t AlphaValue = __Alpha(q);
-
-	  typename FiniteElement::ElementaryVector W;
-
-	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++) 
-	    W[l] = finiteElement.W(l,coordinates);
-
-	  size_t indices[FiniteElement::numberOfDegreesOfFreedom];
-	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
-	    indices[l] = __bc.__degreeOfFreedomSet(__equationNumber,
-						   dofPositions(cellNumber,l));
-	  }
-
-	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++) {
-	    const size_t& I = indices[l];
-	    __z[I] += W[l] * W[l] * weight * AlphaValue;
-	  }
+	for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++) {
+	  const size_t& I = indices[l];
+	  z[I] += W[l] * W[l] * weight * AlphaValue;
 	}
       }
     }
-
-    __GetDiagonalNaturalBoundaryConditions(const UserFunction& alpha,
-					   const size_t equationNumber,
-					   VectorType& z,
-					   const BoundaryConditionCommonFEMDiscretization& bc)
-      : __Alpha(alpha),
-	__equationNumber(equationNumber),
-	__z(z),
-	__bc(bc)
-    {
-      ;
-    }
-
-    __GetDiagonalNaturalBoundaryConditions(const __GetDiagonalNaturalBoundaryConditions& G)
-      : __Alpha(G.__Alpha),
-	__equationNumber(G.__equationNumber),
-	__z(G.__z),
-	__bc(G.__bc)
-    {
-      ;
-    }
-
-    ~__GetDiagonalNaturalBoundaryConditions()
-    {
-      ;
-    }
-  };
+  }
 
   template <typename VectorType>
-  class __SetVariationalBoundaryConditionsFV
+  void
+  __setVariationalBoundaryConditionsFV(const UserFunction& g,
+				       const size_t equationNumber,
+				       VectorType& b,
+				       const BoundaryMeshType& boundaryMesh) const
   {
-  private:
-    const UserFunction& __g;
+    typedef
+      typename FiniteElementTraits<BoundaryCellType,
+      TypeOfDiscretization>::Transformation
+      BoundaryConformTransformation;
 
-    const size_t __equationNumber;
+    typedef
+      typename FiniteElementTraits<BoundaryCellType,
+      TypeOfDiscretization>::Type
+      BoundaryFiniteElement;
 
-    VectorType& __b;
+    typedef
+      typename BoundaryFiniteElement::QuadratureType
+      BoundaryQuadratureType;
 
-    const BoundaryConditionCommonFEMDiscretization<MeshType>& __bc;
+    const FiniteElement& finiteElement
+      = FiniteElement::instance();
 
-  public:
+    const BoundaryQuadratureType& referenceBoundaryQuadrature
+      = BoundaryQuadratureType::instance();
 
-    template <typename SurfaceMeshType>
-    void eval(const SurfaceMeshType& surfaceMesh) const
-    {
-      typedef typename SurfaceMeshType::CellType BoundaryCellType;
-      typedef typename MeshType::CellType CellType;
-
-      typedef
-	typename FiniteElementTraits<BoundaryCellType>::Transformation
-	BoundaryConformTransformation;
-
-      typedef
-	typename QuadratureType::BoundaryQuadratureType
-	BoundaryQuadratureType;
-
-      const FiniteElement& finiteElement
-	= FiniteElement::instance();
-
-      const BoundaryQuadratureType& referenceBoundaryQuadrature
-	= BoundaryQuadratureType::instance();
-
-      const DegreeOfFreedomPositionsSet& dofPositions
-	= __bc.__degreeOfFreedomSet.positionsSet();
+    const DegreeOfFreedomPositionsSet& dofPositions
+      = __degreeOfFreedomSet.positionsSet();
   
-      AutoPointer<ConformTransformation> pT;
+    AutoPointer<ConformTransformation> pT;
 
-      const CellType* currentCell = 0;
+    const CellType* currentCell = 0;
 
-      for (typename SurfaceMeshType::const_iterator icell(surfaceMesh);
-	   not(icell.end()); ++icell) {
-	const BoundaryCellType& cell = *icell;
-	const BoundaryConformTransformation boundaryT(cell);
+    for (typename BoundaryMeshType::const_iterator icell(boundaryMesh);
+	 not(icell.end()); ++icell) {
+      const BoundaryCellType& cell = *icell;
+      const BoundaryConformTransformation boundaryT(cell);
 
-	const CellType& K
-	  = static_cast<const CellType&>(cell.mother());
+      const CellType& K
+	= static_cast<const CellType&>(cell.mother());
 
-	if (currentCell != &K) {
-	    pT = new ConformTransformation(K);
-	    currentCell = &K;
+      if (currentCell != &K) {
+	pT = new ConformTransformation(K);
+	currentCell = &K;
+      }
+
+      const ConformTransformation& T = *pT;
+
+      for (size_t k=0; k<BoundaryQuadratureType::numberOfQuadraturePoints;
+	   k++) {
+	// computes local quadrature vertex
+	TinyVector<3, real_t> q;
+	boundaryT.value(referenceBoundaryQuadrature[k], q);
+
+	const real_t weight
+	  = referenceBoundaryQuadrature.weight(k)
+	  * cell.volume();
+
+	TinyVector<3> coordinates;
+	T.invertT(q, coordinates);
+
+	const real_t GValue = g(q);
+
+	typename FiniteElement::ElementaryVector W;
+	size_t indices[FiniteElement::numberOfDegreesOfFreedom];
+
+	for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
+	  W[l] = finiteElement.W(l,coordinates);
+	  indices[l] = dofPositions(__mesh.cellNumber(K),l);
 	}
 
-	const ConformTransformation& T = *pT;
-
-	for (size_t k=0; k<BoundaryQuadratureType::numberOfQuadraturePoints;
-	     k++) {
-	  // computes local quadrature vertex
-	  TinyVector<3, real_t> q;
-	  boundaryT.value(referenceBoundaryQuadrature[k], q);
-
-	  const real_t weight
-	    = referenceBoundaryQuadrature.weight(k)
-	    * cell.volume();
-
-	  TinyVector<3> coordinates;
-	  T.invertT(q, coordinates);
-
-	  const real_t GValue = __g(q);
-
-	  typename FiniteElement::ElementaryVector W;
-	  size_t indices[FiniteElement::numberOfDegreesOfFreedom];
-
-	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
-	    W[l] = finiteElement.W(l,coordinates);
-	    indices[l] = dofPositions(__bc.mesh().cellNumber(K),l);
-	  }
-
-	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++) {
-	    const size_t I = __bc.__degreeOfFreedomSet(__equationNumber,
-						       indices[l]);
-	    __b[I] += weight * GValue * W[l];
-	  }
+	for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++) {
+	  const size_t I = __degreeOfFreedomSet(equationNumber,
+						indices[l]);
+	  b[I] += weight * GValue * W[l];
 	}
       }
     }
-
-    __SetVariationalBoundaryConditionsFV(const UserFunction& g,
-					 const size_t equationNumber,
-					 VectorType& b,
-					 const BoundaryConditionCommonFEMDiscretization& bc)
-      : __g(g),
-	__equationNumber(equationNumber),
-	__b(b),
-	__bc(bc)
-    {
-      ;
-    }
-
-    __SetVariationalBoundaryConditionsFV(const __SetVariationalBoundaryConditionsFV& S)
-      : __g(S.__g),
-	__equationNumber(S.__equationNumber),
-	__b(S.__b),
-	__bc(S.__bc)
-    {
-      ;
-    }
-
-    ~__SetVariationalBoundaryConditionsFV()
-    {
-      ;
-    }
-  };
+  }
 
   template <typename VectorType>
-  class __VariationalBoundaryConditionsAlphaUVTimesX
+  void
+  __variationalBoundaryConditionsAlphaUVTimesX(const UserFunction& alpha,
+					       const size_t& equationNumber,
+					       const size_t& unknownNumber,
+					       const VectorType& x,
+					       VectorType& z,
+					       const BoundaryMeshType& boundaryMesh) const
   {
-  private:
-    const UserFunction& __Alpha;
+    typedef
+      typename FiniteElementTraits<BoundaryCellType,
+                                   TypeOfDiscretization>::Transformation
+      BoundaryConformTransformation;
 
-    const size_t __equationNumber;
+    typedef
+      typename FiniteElementTraits<BoundaryCellType,
+                                   TypeOfDiscretization>::Type
+      BoundaryFiniteElement;
 
-    const size_t __unknownNumber;
+    typedef
+      typename BoundaryFiniteElement::QuadratureType
+      BoundaryQuadratureType;
 
-    const VectorType& __x;
+    const FiniteElement& finiteElement
+      = FiniteElement::instance();
 
-    VectorType& __z;
+    const BoundaryQuadratureType& referenceBoundaryQuadrature
+      = BoundaryQuadratureType::instance();
 
-    const BoundaryConditionCommonFEMDiscretization<MeshType>& __bc;
-
-  public:
-
-
-    template <typename SurfaceMeshType>
-    void eval(SurfaceMeshType& surfaceMesh) const
-    {
-      typedef typename SurfaceMeshType::CellType BoundaryCellType;
-      typedef typename MeshType::CellType CellType;
-
-      typedef
-	typename FiniteElementTraits<BoundaryCellType>::Transformation
-	BoundaryConformTransformation;
-
-      typedef
-	typename QuadratureType::BoundaryQuadratureType
-	BoundaryQuadratureType;
-
-      const FiniteElement& finiteElement
-	= FiniteElement::instance();
-
-      const BoundaryQuadratureType& referenceBoundaryQuadrature
-	= BoundaryQuadratureType::instance();
-
-      const DegreeOfFreedomPositionsSet& dofPositions
-	= __bc.__degreeOfFreedomSet.positionsSet();
+    const DegreeOfFreedomPositionsSet& dofPositions
+      = __degreeOfFreedomSet.positionsSet();
   
-      AutoPointer<ConformTransformation> pT;
+    AutoPointer<ConformTransformation> pT;
 
-      const CellType* currentCell = 0;
+    const CellType* currentCell = 0;
 
-      for (typename SurfaceMeshType::const_iterator icell(surfaceMesh);
-	   not(icell.end()); ++icell) {
-	const BoundaryCellType& cell = *icell;
-	const BoundaryConformTransformation boundaryT(cell);
+    for (typename BoundaryMeshType::const_iterator icell(boundaryMesh);
+	 not(icell.end()); ++icell) {
+      const BoundaryCellType& cell = *icell;
+      const BoundaryConformTransformation boundaryT(cell);
 
-	const CellType& K = static_cast<const CellType&>(cell.mother());
+      const CellType& K = static_cast<const CellType&>(cell.mother());
 
-	if(currentCell != &K) {
-	  pT = new ConformTransformation(K);
-	  currentCell = &K;
+      if(currentCell != &K) {
+	pT = new ConformTransformation(K);
+	currentCell = &K;
+      }
+
+      const size_t cellNumber = __mesh.cellNumber(K);
+
+      const ConformTransformation& T = *pT;
+
+      for (size_t k=0; k<BoundaryQuadratureType::numberOfQuadraturePoints;
+	   k++) {
+	// computes local quadrature vertex
+	TinyVector<3, real_t> q;
+	boundaryT.value(referenceBoundaryQuadrature[k], q);
+
+	const real_t weight
+	  = referenceBoundaryQuadrature.weight(k)
+	  * cell.volume();
+
+	TinyVector<3> coordinates;
+	T.invertT(q, coordinates);
+
+	const real_t AlphaValue = alpha(q);
+
+	typename FiniteElement::ElementaryVector W;
+	for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++) 
+	  W[l] = finiteElement.W(l,coordinates);
+
+	typename FiniteElement::ElementaryMatrix WiWj;
+
+	for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++)
+	  for (size_t m=0; m<FiniteElement::numberOfDegreesOfFreedom; m++)
+	    WiWj(l,m) = W[l] * W[m];
+
+	size_t indicesI[FiniteElement::numberOfDegreesOfFreedom];
+	size_t indicesJ[FiniteElement::numberOfDegreesOfFreedom];
+	for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
+	  const size_t variableDOFNumber = dofPositions(cellNumber,l);
+	  indicesI[l] = __degreeOfFreedomSet(unknownNumber,
+					     variableDOFNumber);
+	  indicesJ[l] = __degreeOfFreedomSet(equationNumber,
+					     variableDOFNumber);
 	}
-
-	const size_t cellNumber = __bc.mesh().cellNumber(K);
-
-	const ConformTransformation& T = *pT;
-
-	for (size_t k=0; k<BoundaryQuadratureType::numberOfQuadraturePoints;
-	     k++) {
-	  // computes local quadrature vertex
-	  TinyVector<3, real_t> q;
-	  boundaryT.value(referenceBoundaryQuadrature[k], q);
-
-	  const real_t weight
-	    = referenceBoundaryQuadrature.weight(k)
-	    * cell.volume();
-
-	  TinyVector<3> coordinates;
-	  T.invertT(q, coordinates);
-
-	  const real_t AlphaValue = __Alpha(q);
-
-	  typename FiniteElement::ElementaryVector W;
-	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++) 
-	    W[l] = finiteElement.W(l,coordinates);
-
-	  typename FiniteElement::ElementaryMatrix WiWj;
-
-	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++)
-	    for (size_t m=0; m<FiniteElement::numberOfDegreesOfFreedom; m++)
-	      WiWj(l,m) = W[l] * W[m];
-
-	  size_t indicesI[FiniteElement::numberOfDegreesOfFreedom];
-	  size_t indicesJ[FiniteElement::numberOfDegreesOfFreedom];
-	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
-	    const size_t variableDOFNumber = dofPositions(cellNumber,l);
-	    indicesI[l] = __bc.__degreeOfFreedomSet(__unknownNumber,
-						    variableDOFNumber);
-	    indicesJ[l] = __bc.__degreeOfFreedomSet(__equationNumber,
-						    variableDOFNumber);
-	  }
 	    
-	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++) {
-	    const size_t I = indicesI[l];
-	    for (size_t m=0; m<FiniteElement::numberOfDegreesOfFreedom; m++) {
-	      const size_t J = indicesJ[m];
-	      __z[J] += WiWj(l,m) * weight * AlphaValue * __x[I];
-	    }
+	for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++) {
+	  const size_t I = indicesI[l];
+	  for (size_t m=0; m<FiniteElement::numberOfDegreesOfFreedom; m++) {
+	    const size_t J = indicesJ[m];
+	    z[J] += WiWj(l,m) * weight * AlphaValue * x[I];
 	  }
 	}
       }
     }
-
-    __VariationalBoundaryConditionsAlphaUVTimesX(const UserFunction& alpha,
-						 const size_t& equationNumber,
-						 const size_t& unknownNumber,
-						 const VectorType& x,
-						 VectorType& z,
-						 const BoundaryConditionCommonFEMDiscretization<MeshType>& bc)
-      : __Alpha(alpha),
-	__equationNumber(equationNumber),
-	__unknownNumber(unknownNumber),
-	__x(x),
-	__z(z),
-	__bc(bc)
-    {
-      ;
-    }
-
-    __VariationalBoundaryConditionsAlphaUVTimesX(const __VariationalBoundaryConditionsAlphaUVTimesX& V)
-      : __Alpha(V.__Alpha),
-	__equationNumber(V.__equationNumber),
-	__unknownNumber(V.__unknownNumber),
-	__x(V.__x),
-	__z(V.__z),
-	__bc(V.__bc)
-    {
-      ;
-    }
-
-    ~__VariationalBoundaryConditionsAlphaUVTimesX()
-    {
-      ;
-    }
-  };
+  }
 
   template <typename FunctionClass>
   static void __meshWrapper(const SurfaceMesh& surfmesh, const FunctionClass& F)
@@ -785,7 +613,8 @@ protected:
 
   template <typename VectorType>
   static void
-  __StandardGetDiagonalVariationalBorderBilinearOperator(const BoundaryConditionCommonFEMDiscretization<MeshType>& __bc,
+  __StandardGetDiagonalVariationalBorderBilinearOperator(const BoundaryConditionCommonFEMDiscretization<MeshType,
+							                                                TypeOfDiscretization>& __bc,
 							 VectorType& z)
   {
     const BoundaryConditionSurfaceMeshAssociation& bcMeshAssociation = *__bc.__bcMeshAssociation;
@@ -800,14 +629,11 @@ protected:
 	const VariationalBorderOperatorAlphaUV& V
 	  = dynamic_cast<const VariationalBorderOperatorAlphaUV&>(*(*i).first);
 
-	const SurfaceMesh& surfMesh = *((*i).second);
+	const BoundaryMeshType& boundaryMesh = static_cast<const BoundaryMeshType&>(*((*i).second));
 
-	BoundaryConditionCommonFEMDiscretization<MeshType>
-	  ::__meshWrapper(surfMesh,
-			  typename BoundaryConditionCommonFEMDiscretization<MeshType>
-			  ::template __GetDiagonalNaturalBoundaryConditions<VectorType> (V.alpha(),
-											 V.testFunctionNumber(), z,
-											 __bc));
+	__bc.__getDiagonalNaturalBoundaryConditions(V.alpha(),
+						    V.testFunctionNumber(), z,
+						    boundaryMesh);
 	break;
       }
       default: {
@@ -821,7 +647,8 @@ protected:
 
   template <typename VectorType>
   static void
-  __StandardGetDiagonalDirichletBorderBilinearOperator(const BoundaryConditionCommonFEMDiscretization<MeshType>& bc,
+  __StandardGetDiagonalDirichletBorderBilinearOperator(const BoundaryConditionCommonFEMDiscretization<MeshType,
+						                                                      TypeOfDiscretization>& bc,
 						       VectorType& z)
   {
     for (size_t i=0; i<bc.__dirichletList.size(); ++i) {
@@ -833,7 +660,8 @@ protected:
 
   template <typename MatrixType>
   static void
-  __StandardVariationalBorderBilinearOperator(const BoundaryConditionCommonFEMDiscretization<MeshType>& __bc,
+  __StandardVariationalBorderBilinearOperator(const BoundaryConditionCommonFEMDiscretization<MeshType,
+					                                                     TypeOfDiscretization>& __bc,
 					      MatrixType& A)
   {
     const BoundaryConditionSurfaceMeshAssociation& bcMeshAssociation = *__bc.__bcMeshAssociation;
@@ -848,16 +676,13 @@ protected:
 	const VariationalBorderOperatorAlphaUV& V
 	  = dynamic_cast<const VariationalBorderOperatorAlphaUV&>(*(*i).first);
 
-	const SurfaceMesh& surfMesh = *((*i).second);
+	const BoundaryMeshType& boundaryMesh = static_cast<const BoundaryMeshType&>(*((*i).second));
 
-	BoundaryConditionCommonFEMDiscretization<MeshType>
-	  ::__meshWrapper(surfMesh,
-			  typename BoundaryConditionCommonFEMDiscretization<MeshType>
-			  ::template __SetVariationalBoundaryConditionsAlphaUV<MatrixType> (V.alpha(),
-											    V.testFunctionNumber(),
-											    V.unknownNumber(),
-											    A,
-											    __bc));
+	__bc.__setVariationalBoundaryConditionsAlphaUV<MatrixType> (V.alpha(),
+								    V.testFunctionNumber(),
+								    V.unknownNumber(),
+								    A,
+								    boundaryMesh);
 	break;
       }
       default: {
@@ -871,7 +696,8 @@ protected:
 
   template <typename MatrixType>
   static void
-  __StandardDirichletBorderBilinearOperator(const BoundaryConditionCommonFEMDiscretization<MeshType>& __bc,
+  __StandardDirichletBorderBilinearOperator(const BoundaryConditionCommonFEMDiscretization<MeshType,
+					                                                   TypeOfDiscretization>& __bc,
 					    MatrixType& A)
 
   {
@@ -894,7 +720,8 @@ protected:
 
   template <typename VectorType>
   static void
-  __StandardVariationalBorderLinearOperator(const BoundaryConditionCommonFEMDiscretization<MeshType>& __bc,
+  __StandardVariationalBorderLinearOperator(const BoundaryConditionCommonFEMDiscretization<MeshType,
+					                                                   TypeOfDiscretization>& __bc,
 					    VectorType& b)
   {
     const BoundaryConditionSurfaceMeshAssociation& bcMeshAssociation = *__bc.__bcMeshAssociation;
@@ -909,14 +736,11 @@ protected:
 	const VariationalBorderOperatorFV& V
 	  = dynamic_cast<const VariationalBorderOperatorFV&>(*(*i).first);
 
-	const SurfaceMesh& surfMesh = *((*i).second);
+	const BoundaryMeshType& boundaryMesh
+	  = static_cast<const BoundaryMeshType&>(*((*i).second));
 
-	BoundaryConditionCommonFEMDiscretization<MeshType>
-	  ::__meshWrapper(surfMesh,
-			  typename BoundaryConditionCommonFEMDiscretization<MeshType>
-			  ::template __SetVariationalBoundaryConditionsFV<VectorType> (V.f(),
-										       V.testFunctionNumber(), b,
-										       __bc));
+	__bc.__setVariationalBoundaryConditionsFV(V.f(), V.testFunctionNumber(), b, boundaryMesh);
+
 	break;
       }
       default: {
@@ -931,7 +755,8 @@ protected:
   template <typename MatrixType,
 	    typename VectorType>
   static void
-  __StandardDirichletBorderLinearOperator(const BoundaryConditionCommonFEMDiscretization<MeshType>& bc,
+  __StandardDirichletBorderLinearOperator(const BoundaryConditionCommonFEMDiscretization<MeshType,
+					                                                 TypeOfDiscretization>& bc,
 					  MatrixType& A,
 					  VectorType& b)
   {
@@ -947,12 +772,9 @@ protected:
 	   ibcMesh != bcMeshAssociation.bc(i).end();
 	   ++ibcMesh) {
 	const Dirichlet& D = *(*ibcMesh).first;
-	const SurfaceMesh& surfMesh = *(*ibcMesh).second;
+	const BoundaryMeshType& boundaryMesh = static_cast<const BoundaryMeshType&>(*(*ibcMesh).second);
 
-	BoundaryConditionCommonFEMDiscretization<MeshType>
-	  ::__meshWrapper(surfMesh,
-			  typename BoundaryConditionCommonFEMDiscretization<MeshType>
-			  ::__SetSecondMemberDirichlet(D, i, bc));
+	bc.__setSecondMemberDirichlet(D,i,boundaryMesh);
       }
     }
     if (A.type() != BaseMatrix::unAssembled) {
@@ -971,7 +793,8 @@ protected:
 
   template <typename VectorType>
   static void
-  __StandardVariationalBorderBilinearOperatorTimesX(const BoundaryConditionCommonFEMDiscretization<MeshType>& __bc,
+  __StandardVariationalBorderBilinearOperatorTimesX(const BoundaryConditionCommonFEMDiscretization<MeshType,
+						                                                   TypeOfDiscretization>& __bc,
 						    const VectorType& x,
 						    VectorType& z)
   {
@@ -987,16 +810,14 @@ protected:
 	const VariationalBorderOperatorAlphaUV& V
 	  = dynamic_cast<const VariationalBorderOperatorAlphaUV&>(*(*i).first);
 
-	const SurfaceMesh& surfMesh = *((*i).second);
+	const BoundaryMeshType& boundaryMesh = static_cast<const BoundaryMeshType&>(*((*i).second));
 
-	BoundaryConditionCommonFEMDiscretization<MeshType>
-	  ::__meshWrapper(surfMesh,
-			  __VariationalBoundaryConditionsAlphaUVTimesX<VectorType>(V.alpha(),
-										   V.testFunctionNumber(),
-										   V.unknownNumber(),
-										   x,
-										   z,
-										   __bc));
+	__bc.__variationalBoundaryConditionsAlphaUVTimesX(V.alpha(),
+							  V.testFunctionNumber(),
+							  V.unknownNumber(),
+							  x,
+							  z,
+							  boundaryMesh);
 	break;
       }
       default: {
@@ -1010,7 +831,8 @@ protected:
 
   template <typename VectorType>
   static void
-  __StandardDirichletBorderBilinearOperatorTimesX(const BoundaryConditionCommonFEMDiscretization<MeshType>& bc,
+  __StandardDirichletBorderBilinearOperatorTimesX(const BoundaryConditionCommonFEMDiscretization<MeshType,
+						                                                 TypeOfDiscretization>& bc,
 						  const VectorType& x,
 						  VectorType& z)
   {

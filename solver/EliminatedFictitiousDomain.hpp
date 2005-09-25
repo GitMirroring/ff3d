@@ -23,8 +23,8 @@
 #include <FictitiousDomainMethod.hpp>
 
 #include <EliminatedFictitiousDomainOptions.hpp>
-#include <GetParameter.hpp>
- 
+#include <GetParameter.hpp> 
+
 /**
  * @file   EliminatedFictitiousDomain.hpp
  * @author Stephane Del Pino
@@ -43,7 +43,16 @@ private:
    * 
    * @return boundary conditions discretization
    */
-  template <typename MeshType>
+  template <DiscretizationType::Type TypeOfDiscretization>
+  ReferenceCounting<BoundaryConditionDiscretization> __discretizeBoundaryConditions();
+
+  /** 
+   * Discretize the boundary conditions using the specific MeshType.
+   * 
+   * @return boundary conditions discretization
+   */
+  template <DiscretizationType::Type TypeOfDiscretization,
+	    typename MeshType>
   ReferenceCounting<BoundaryConditionDiscretization> __discretizeBoundaryConditions();
 
   /** 
@@ -62,9 +71,10 @@ public:
    * @param dof a given degree of freedom set
    * 
    */
-  EliminatedFictitiousDomain(ReferenceCounting<Mesh> M,
+  EliminatedFictitiousDomain(const DiscretizationType& discretization,
+			     ReferenceCounting<Mesh> mesh,
 			     const DegreeOfFreedomSet& dof)
-    : FictitiousDomainMethod(M,dof)
+    : FictitiousDomainMethod(discretization, mesh, dof)
   {
     ;
   }

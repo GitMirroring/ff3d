@@ -20,31 +20,57 @@
 #include <PenalizedFictitousDomain.hpp>
 #include <BoundaryConditionDiscretizationPenalty.hpp>
 
-template <typename MeshType>
+template <DiscretizationType::Type TypeOfDiscretization,
+	  typename MeshType>
 ReferenceCounting<BoundaryConditionDiscretization>
 PenalizedFictitousDomain::__discretizeBoundaryConditions()
 {
-  BoundaryConditionDiscretizationPenalty<MeshType>* bcDiscretization
-    = new BoundaryConditionDiscretizationPenalty<MeshType>(problem(),
-							   dynamic_cast<MeshType&>(mesh()),
-							   __degreeOfFreedomSet,
-							   __epsilon);
+  BoundaryConditionDiscretizationPenalty<MeshType,
+                                         TypeOfDiscretization>* bcDiscretization
+    = new BoundaryConditionDiscretizationPenalty<MeshType,
+                                                 TypeOfDiscretization>(problem(),
+								       dynamic_cast<MeshType&>(mesh()),
+								       __degreeOfFreedomSet,
+								       __epsilon);
   (*bcDiscretization).associatesMeshesToBoundaryConditions();
   return bcDiscretization;
 }
 
+
+template <DiscretizationType::Type TypeOfDiscretization>
 ReferenceCounting<BoundaryConditionDiscretization>
-PenalizedFictitousDomain::discretizeBoundaryConditions()
+PenalizedFictitousDomain::__discretizeBoundaryConditions()
 {
   switch (mesh().type()) {
   case Mesh::cartesianHexahedraMesh: {
-    return this->__discretizeBoundaryConditions<Structured3DMesh>();
+    return this->__discretizeBoundaryConditions<TypeOfDiscretization,
+                                                Structured3DMesh>();
     break;
   }
   default: {
     throw ErrorHandler(__FILE__,__LINE__,
 		       "unexpected mesh type",
 		       ErrorHandler::unexpected);
+    return 0;
+  }
+  }
+}
+
+
+ReferenceCounting<BoundaryConditionDiscretization>
+PenalizedFictitousDomain::discretizeBoundaryConditions()
+{
+  switch(__discretizationType.type()) {
+  case DiscretizationType::LagrangianFEM1: {
+    return this->__discretizeBoundaryConditions<DiscretizationType::LagrangianFEM1>();
+  }
+  case DiscretizationType::LagrangianFEM2: {
+    return this->__discretizeBoundaryConditions<DiscretizationType::LagrangianFEM2>();
+  }
+  default: {
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "Discretization type not implemented",
+		       ErrorHandler::normal);
     return 0;
   }
   }

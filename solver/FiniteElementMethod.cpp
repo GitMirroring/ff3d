@@ -45,7 +45,8 @@
 
 #include <ErrorHandler.hpp>
 
-template <typename MeshType>
+template <typename MeshType,
+	  DiscretizationType::Type TypeOfDiscretization>
 void FiniteElementMethod::__discretize()
 {
   MemoryManager MM;
@@ -61,10 +62,12 @@ void FiniteElementMethod::__discretize()
 
   ffout(2) << "Discretizing the PDE Problem ... ";
 
-  ReferenceCounting<FEMDiscretization<MeshType> > FEM
-    = new FEMDiscretization<MeshType>(problem(),
-				      dynamic_cast<MeshType&>(mesh()),
-				      *__A,*__b, __degreeOfFreedomSet);
+  ReferenceCounting<FEMDiscretization<MeshType,
+                                      TypeOfDiscretization> > FEM
+    = new FEMDiscretization<MeshType,
+                            TypeOfDiscretization>(problem(),
+						  dynamic_cast<MeshType&>(mesh()),
+						  *__A,*__b, __degreeOfFreedomSet);
 
   if (performAssembling) {
     (*FEM).assembleMatrix();
@@ -78,10 +81,12 @@ void FiniteElementMethod::__discretize()
 
   ffout(2) << "Discretizing Boundary Conditions\n";
 
-  BoundaryConditionDiscretizationFEM<MeshType>* bcd
-    = new BoundaryConditionDiscretizationFEM<MeshType>(problem(),
-						       dynamic_cast<MeshType&>(mesh()),
-						       __degreeOfFreedomSet);
+  BoundaryConditionDiscretizationFEM<MeshType,
+                                     TypeOfDiscretization>* bcd
+    = new BoundaryConditionDiscretizationFEM<MeshType,
+                                             TypeOfDiscretization>(problem(),
+								   dynamic_cast<MeshType&>(mesh()),
+								   __degreeOfFreedomSet);
   bcd->associatesMeshesToBoundaryConditions();
   ReferenceCounting<BoundaryConditionDiscretization> bcDiscretization = bcd;
 
@@ -116,23 +121,20 @@ void FiniteElementMethod::__discretize()
   }
 }
 
-
-void FiniteElementMethod::Discretize (ConstReferenceCounting<Problem> Pb)
+template <DiscretizationType::Type TypeOfDiscretization>
+void FiniteElementMethod::__discretize()
 {
-  __problem = Pb;
-
-
   switch (mesh().type()) {
   case Mesh::cartesianHexahedraMesh: {
-    this->__discretize<Structured3DMesh>();
+    this->__discretize<Structured3DMesh, TypeOfDiscretization>();
     break;
   }
   case Mesh::hexahedraMesh: {
-    this->__discretize<MeshOfHexahedra>();
+    this->__discretize<MeshOfHexahedra, TypeOfDiscretization>();
     break;
   }
   case Mesh::tetrahedraMesh: {
-    this->__discretize<MeshOfTetrahedra>();
+    this->__discretize<MeshOfTetrahedra, TypeOfDiscretization>();
     break;
   }
   default: {
@@ -143,9 +145,30 @@ void FiniteElementMethod::Discretize (ConstReferenceCounting<Problem> Pb)
   }
 }
 
+void FiniteElementMethod::Discretize (ConstReferenceCounting<Problem> Pb)
+{
+  __problem = Pb;
+
+  switch(__discretizationType.type()) {
+  case DiscretizationType::LagrangianFEM1: {
+    this->__discretize<DiscretizationType::LagrangianFEM1>();
+    return;
+  }
+  case DiscretizationType::LagrangianFEM2: {
+    this->__discretize<DiscretizationType::LagrangianFEM2>();
+    return;
+  }
+  default: {
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "Discretization type not implemented",
+		       ErrorHandler::normal);
+  }
+  }
+}
+
 void FiniteElementMethod::Compute (Solution& U)
 {
-  PDESolution<Q1FiniteElement>& u = static_cast<PDESolution<Q1FiniteElement>&>(U);
+  PDESolution& u = static_cast<PDESolution&>(U);
 
   ffout(2) << "Solving the linear system\n";
 
