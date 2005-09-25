@@ -32,9 +32,6 @@
 #include <UserFunction.hpp>
 #include <FEMFunction.hpp>
 
-template <typename FiniteElementType> class FEMUserFunction;
-
-template <typename FiniteElementType>
 class PDESolution 
   : public Solution
 {
@@ -52,7 +49,7 @@ private:
 
 public:
 
-  void setUserFunction (const std::vector<ReferenceCounting<FEMFunction<FiniteElementType> > >& U)
+  void setUserFunction (const std::vector<ReferenceCounting<FEMFunctionBase> >& U)
   {
     Vector<real_t>& v = static_cast<Vector<real_t>& >(*pValue);
     for(size_t j=0; j<__degreeOfFreedomSet.numberOfDOFPositions(); ++j) {
@@ -64,7 +61,7 @@ public:
     }
   }
 
-  void getUserFunction(std::vector<ReferenceCounting<FEMFunction<FiniteElementType> > >& U) const
+  void getUserFunction(std::vector<ReferenceCounting<FEMFunctionBase> >& U) const
   {
     Vector<real_t>& v = static_cast<Vector<real_t>& >(*pValue);
     for(size_t j=0; j<__degreeOfFreedomSet.numberOfDOFPositions(); ++j) {

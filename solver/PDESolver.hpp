@@ -24,8 +24,6 @@
 #include <PDESystem.hpp>
 #include <PDESolution.hpp>
 
-#include <Q1FiniteElement.hpp>
-
 /*!
   \class PDESolver
 
@@ -42,7 +40,7 @@ public:
 
   PDESolver(ConstReferenceCounting<Problem> P,
 	    ReferenceCounting<Method> M,
-	    PDESolution<Q1FiniteElement>& U)
+	    PDESolution& U)
     : Solver(P,M,U)
   {
     ;
