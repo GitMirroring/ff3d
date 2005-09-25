@@ -46,7 +46,8 @@ private:
    * The mother cell (ie: a 3d element which interacts with the quadrangle)
    * 
    */
-  const Cell* __3Dcell;
+  const Cell* __motherCell;
+  size_t __motherCellFaceNumber;
 
   void __computeVolume()
   {
@@ -79,17 +80,29 @@ public:
    */
   const Cell& mother() const
   {
-    assert(__3Dcell != 0);
-    return *__3Dcell;
+    assert(__motherCell != 0);
+    return *__motherCell;
+  }
+
+  /**
+   * Access to the mother cell face Number
+   * 
+   */
+  const size_t& motherCellFaceNumber() const
+  {
+    assert(__motherCell != 0);
+    return __motherCellFaceNumber;
   }
 
   /**
    * Sets the mother cell
    * 
    */
-  void setMother(const Cell* cell)
+  void setMother(const Cell* cell,
+		 const size_t faceNumber)
   {
-    __3Dcell = cell;
+    __motherCell = cell;
+    __motherCellFaceNumber = faceNumber;
   }
 
   /** 
@@ -149,7 +162,8 @@ public:
   {
     Cell::operator=(S);
 
-    __3Dcell = S.__3Dcell;
+    __motherCell = S.__motherCell;
+    __motherCellFaceNumber = S.__motherCellFaceNumber;
 
     return *this;
   }
@@ -161,7 +175,8 @@ public:
    */
   Quadrangle()
     : Cell(NumberOfVertices),
-      __3Dcell(0)
+      __motherCell(0),
+      __motherCellFaceNumber(std::numeric_limits<size_t>::max())
   {
     __volume = 0.;
   }
@@ -181,7 +196,9 @@ public:
 	     const Vertex& V2,
 	     const Vertex& V3,
 	     const size_t reference=0)
-    : Cell(NumberOfVertices, reference)
+    : Cell(NumberOfVertices, reference),
+      __motherCell(0),
+      __motherCellFaceNumber(std::numeric_limits<size_t>::max())
   {
     __vertices[0] = (Vertex*)&V0;
     __vertices[1] = (Vertex*)&V1;
@@ -200,7 +217,9 @@ public:
    */
   Quadrangle(const TinyVector<NumberOfVertices, Vertex*>& vertices,
 	     const size_t reference=0)
-    : Cell(NumberOfVertices, reference)
+    : Cell(NumberOfVertices, reference),
+      __motherCell(0),
+      __motherCellFaceNumber(std::numeric_limits<size_t>::max())
   {
     for (size_t i=0; i<NumberOfVertices; ++i) {
       __vertices[i] = vertices[i];
@@ -218,7 +237,8 @@ public:
    */
   Quadrangle(const Quadrangle& q)
     : Cell(q),
-      __3Dcell(q.__3Dcell)
+      __motherCell(q.__motherCell),
+      __motherCellFaceNumber(q.__motherCellFaceNumber)
   {
     ;
   }

@@ -43,7 +43,8 @@ private:
    * The mother cell (ie: a 3d element which interacts with the triangle)
    * 
    */
-  const Cell* __3Dcell;
+  const Cell* __motherCell;
+  size_t __motherCellFaceNumber;
 
   void __computeVolume()
   {
@@ -75,17 +76,29 @@ public:
    */
   const Cell& mother() const
   {
-    assert(__3Dcell!=0);
-    return *__3Dcell;
+    assert(__motherCell!=0);
+    return *__motherCell;
+  }
+
+  /**
+   * Access to the mother cell face number
+   * 
+   */
+  const size_t motherCellFaceNumber() const
+  {
+    assert(__motherCell!=0);
+    return __motherCellFaceNumber;
   }
 
   /**
    * Sets the mother cell
    * 
    */
-  void setMother(const Cell* cell)
+  void setMother(const Cell* cell,
+		 const size_t faceNumber)
   {
-    __3Dcell = cell;
+    __motherCell = cell;
+    __motherCellFaceNumber = faceNumber;
   }
 
   /** 
@@ -154,21 +167,10 @@ public:
   inline const Triangle& operator = (const Triangle& S)
   {
     Cell::operator=(S);
-    __3Dcell = S.__3Dcell;
+    __motherCell = S.__motherCell;
+    __motherCellFaceNumber = S.__motherCellFaceNumber;
 
     return *this;
-  }
-
-  /** 
-   * Prepares the structures for the Cells
-   * 
-   * 
-   */
-  Triangle()
-    : Cell(NumberOfVertices),
-      __3Dcell(0)
-  {
-    ;
   }
 
   /** 
@@ -185,6 +187,19 @@ public:
   }
 
   /** 
+   * Prepares the structures for the Cells
+   * 
+   * 
+   */
+  Triangle()
+    : Cell(NumberOfVertices),
+      __motherCell(0),
+      __motherCellFaceNumber(std::numeric_limits<size_t>::max())
+  {
+    ;
+  }
+
+  /** 
    * Constructs a triangle using 3 vertices.
    * 
    * @param vertices the vertices of the Triangle
@@ -194,7 +209,8 @@ public:
   Triangle(const TinyVector<NumberOfVertices, Vertex*>& vertices,
 	   const size_t& reference=0)
     : Cell(NumberOfVertices, reference),
-      __3Dcell(0)
+      __motherCell(0),
+      __motherCellFaceNumber(std::numeric_limits<size_t>::max())
   {
     for (size_t i=0; i<NumberOfVertices; ++i) {
       __vertices[i] = vertices[i];
@@ -218,7 +234,8 @@ public:
 	   const Vertex& v2,
 	   const size_t& reference=0)
     : Cell(NumberOfVertices, reference),
-      __3Dcell(0)
+      __motherCell(0),
+      __motherCellFaceNumber(std::numeric_limits<size_t>::max())
   {
     __vertices[0] = (Vertex*)&v0;
     __vertices[1] = (Vertex*)&v1;
@@ -236,7 +253,8 @@ public:
    */
   Triangle(const Triangle& st)
     : Cell(st),
-      __3Dcell(st.__3Dcell)
+      __motherCell(st.__motherCell),
+      __motherCellFaceNumber(st.__motherCellFaceNumber)
   {
     ;
   }
