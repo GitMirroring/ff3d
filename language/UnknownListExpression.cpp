@@ -34,7 +34,22 @@ std::ostream& UnknownListExpressionSet::put(std::ostream& os) const
     if (i != __list.begin()) {
       os << ',';
     }
-    os << (*u.variable()).name();
+    os << (*u.variable()).name() << ':';
+    switch(u.discretizationType()) {
+    case DiscretizationType::LagrangianFEM1: {
+      os << "P1";
+      break;
+    }
+    case DiscretizationType::LagrangianFEM2: {
+      os << "P2";
+      break;
+    }
+    default: {
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "not implemented",
+			 ErrorHandler::unexpected);
+    }
+    }
   }
   os << ']';
   return os;
