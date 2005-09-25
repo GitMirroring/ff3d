@@ -22,30 +22,38 @@
 
 #include <UserFunction.hpp>
 #include <DegreeOfFreedomPositionsSet.hpp>
+#include <DegreeOfFreedomSetManager.hpp>
 
-template <typename FiniteElementType>
-class FEMFunction
+#include <FiniteElementTraits.hpp>
+
+class FunctionExpression;
+
+struct FEMFunctionBase
   : public UserFunction
 {
-private:
+protected:
   //! degree of freedom set
-  ReferenceCounting<DegreeOfFreedomPositionsSet> __dofSet;
+  const DegreeOfFreedomPositionsSet& __dofPositionsSet;
 
   //! The vector of vertices values.
   Vector<real_t> __values;
 
-  //! Copy Constructor is forbidden
-  FEMFunction(const FEMFunction& F);
+  const DiscretizationType::Type __type;
 
- public:
-  //! Evaluates the FEMFunction at point \a X.
-  real_t operator()(const TinyVector<3>& V) const
+public:
+  /** 
+   * The type of the finite elememt function
+   * 
+   * @return __type
+   */
+  const DiscretizationType::Type& type() const
   {
-    throw ErrorHandler(__FILE__,__LINE__,
-		       "not implemented",
-		       ErrorHandler::unexpected);
+    return __type;
+  }
 
-    return 0;
+  const Vector<real_t>& values() const
+  {
+    return __values;
   }
 
   //! Access to the value at the ith degree of freedom
@@ -67,23 +75,175 @@ private:
     __values = u;
   }
 
-  //! Constructs a FEMUserFunction using a pointer on a Mesh and a UserFunction
-  FEMFunction(ReferenceCounting<DegreeOfFreedomPositionsSet> dofSet,
-	      const UserFunction& F)
-    : __dofSet(dofSet),
-      __values((*__dofSet).number())
+  //! Affects a \a UserFunction to the FEMUserFunction.
+  void operator=(const UserFunction& u)
   {
     for (size_t i=0; i<__values.size(); i++) {
-      const TinyVector<3>& X = (*__dofSet).vertex(i);
+      const TinyVector<3>& X = __dofPositionsSet.vertex(i);
+      __values[i] = u(X);
+    }
+  }
+
+  virtual TinyVector<3, real_t> gradient(const TinyVector<3>& V) const = 0;
+
+  virtual real_t dx(const TinyVector<3>& V) const = 0;
+  virtual real_t dy(const TinyVector<3>& V) const = 0;
+  virtual real_t dz(const TinyVector<3>& V) const = 0;
+
+  virtual void dump(std::ostream& os,
+		    const std::string& CR) const = 0;
+
+  FEMFunctionBase(const Mesh& mesh,
+		  DiscretizationType::Type discretizationType)
+    : __dofPositionsSet(DegreeOfFreedomSetManager::instance().getDOFPositionsSet(mesh,discretizationType)),
+      __values(__dofPositionsSet.number()),
+      __type(discretizationType)
+  {
+    ;
+  }
+
+  virtual ~FEMFunctionBase()
+  {
+    DegreeOfFreedomSetManager::instance().unsubscribe(__dofPositionsSet);
+  }
+};
+
+template <typename MeshType,
+	  typename FiniteElementTraits>
+class FEMFunction
+  : public FEMFunctionBase
+{
+private:
+  typedef typename MeshType::CellType CellType;
+  typedef typename FiniteElementTraits::Transformation Transformation;
+  typedef typename FiniteElementTraits::Type FiniteElementType;
+
+  const MeshType& __mesh;
+
+  FEMFunction(const FEMFunction<MeshType, FiniteElementTraits>& f);
+public:
+
+  void dump(std::ostream& os, const std::string& CR) const
+  {
+    for (size_t i=0; i<__values.size(); ++i) {
+      os << __values[i] << CR;
+    }
+  }
+
+
+  //! Evaluates the FEMFunction at point \a X.
+  real_t operator()(const TinyVector<3, real_t>& X) const
+  {
+    typename MeshType::const_iterator icell = __mesh.find(X);
+    if (icell.end()) {
+      return 0;
+    }
+
+    const CellType& K = *icell;
+    Transformation T(K);
+
+    TinyVector<3, real_t> Xhat;
+    T.invertT(X, Xhat);
+
+    real_t value = 0;
+    for (size_t l=0; l<FiniteElementType::numberOfDegreesOfFreedom; ++l) {
+      value += __values[__dofPositionsSet(icell.number(),l)]*FiniteElementType::instance().W(l,Xhat);
+    }
+
+    return value;
+  }
+
+  TinyVector<3, real_t> gradient(const TinyVector<3>& X) const
+  {
+    typename MeshType::const_iterator icell = __mesh.find(X);
+    if (icell.end()) {
+      return 0;
+    }
+
+    const CellType& K = *icell;
+    Transformation T(K);
+
+    TinyVector<3, real_t> Xhat;
+    T.invertT(X, Xhat);
+
+    TinyVector<3, real_t> referenceGradient = 0;
+    for (size_t l=0; l<FiniteElementType::numberOfDegreesOfFreedom; ++l) {
+      const real_t value = __values[__dofPositionsSet(icell.number(),l)];
+      referenceGradient[0] += value*FiniteElementType::instance().dxW(l,Xhat);
+      referenceGradient[1] += value*FiniteElementType::instance().dyW(l,Xhat);
+      referenceGradient[2] += value*FiniteElementType::instance().dzW(l,Xhat);
+    }
+
+    TinyMatrix<3,3, real_t> J;
+    {
+      TinyVector<3, real_t> temp;
+
+      T.dx(X,temp);
+      for(size_t i=0; i<3; ++i) {
+	J(0,i) = temp[i];
+      }
+
+      T.dy(X,temp);
+      for(size_t i=0; i<3; ++i) {
+	J(1,i) = temp[i];
+      }
+
+      T.dz(X,temp);
+      for(size_t i=0; i<3; ++i) {
+	J(2,i) = temp[i];
+      }
+    }
+    // now we use 
+    TinyVector<3, real_t> result;
+
+    gaussPivot(J, referenceGradient, result);
+    return result;
+  }
+
+
+
+  real_t dx(const TinyVector<3>& X) const
+  {
+    return gradient(X)[0];
+  }
+
+  real_t dy(const TinyVector<3>& X) const
+  {
+    return gradient(X)[1];
+  }
+
+  real_t dz(const TinyVector<3>& X) const
+  {
+    return gradient(X)[2];
+  }
+
+  //! Constructs a FEMUserFunction using a pointer on a Mesh and a UserFunction
+  FEMFunction(const MeshType& mesh)
+    : FEMFunctionBase(mesh, DiscretizationType::Type(FiniteElementTraits::DiscretizationType)),
+      __mesh(mesh)
+  {
+    ;
+  }
+
+  //! Constructs a FEMUserFunction using a pointer on a Mesh and a UserFunction
+  FEMFunction(const MeshType& mesh,
+	      const UserFunction& F)
+    : FEMFunctionBase(mesh, DiscretizationType::Type(FiniteElementTraits::DiscretizationType)),
+      __mesh(mesh)
+  {
+    fferr(0) << __FILE__ << ':' << __LINE__
+	     << ":warning: FEMFunction copy not optimized!\n";
+    for (size_t i=0; i<__values.size(); i++) {
+      const TinyVector<3>& X = __dofPositionsSet.vertex(i);
       __values[i] = F(X);
     }
   }
 
   //! Constructs a FEMUserFunction using a pointer on a Mesh and a real_t
-  FEMFunction(ReferenceCounting<DegreeOfFreedomPositionsSet> dofSet,
+  FEMFunction(const MeshType& mesh,
 	      const real_t& d)
-    : __dofSet(dofSet),
-      __values((*__dofSet).number())
+    : FEMFunctionBase(mesh, DiscretizationType::Type(FiniteElementTraits::DiscretizationType)),
+      __mesh(mesh)
   {
     __values = d;
   }
@@ -92,10 +252,10 @@ private:
     Constructs a FEMUserFunction using a pointer on a Mesh and a Vector of data.
     \warning Will have to change this for the vectorial case.
   */
-  FEMFunction(ReferenceCounting<DegreeOfFreedomPositionsSet> dofSet,
+  FEMFunction(const MeshType& mesh,
 	      const Vector<real_t>& F)
-    : __dofSet(dofSet),
-      __values((*__dofSet).number())
+    : FEMFunctionBase(mesh, DiscretizationType::Type(FiniteElementTraits::DiscretizationType)),
+      __mesh(mesh)
   {
     assert(__values.size() == F.size());
     for (size_t i=0; i<__values.size(); i++) {
