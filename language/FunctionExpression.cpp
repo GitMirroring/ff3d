@@ -17,6 +17,9 @@
 
 //  $Id$
 
+#include <FEMFunction.hpp>
+#include <FEMFunctionBuilder.hpp>
+
 #include <FunctionExpression.hpp>
 #include <Vector3Expression.hpp>
 #include <BooleanExpression.hpp>
@@ -76,10 +79,13 @@ void FunctionExpressionVariable::execute()
   (*__functionExpression).execute();
 }
 
-FunctionExpressionVariable::FunctionExpressionVariable(ReferenceCounting<FunctionVariable> functionVariable)
+FunctionExpressionVariable::
+FunctionExpressionVariable(ReferenceCounting<FunctionVariable> functionVariable,
+			   const DiscretizationType::Type& discretizationType)
   : FunctionExpression(FunctionExpression::variable),
     __functionVariable(functionVariable),
-    __functionExpression(0)
+    __functionExpression(0),
+    __discretizationType(discretizationType)
 {
   ;
 }
@@ -88,7 +94,8 @@ FunctionExpressionVariable::
 FunctionExpressionVariable(const FunctionExpressionVariable& f)
   : FunctionExpression(f),
     __functionVariable(f.__functionVariable),
-    __functionExpression(f.__functionExpression)
+    __functionExpression(f.__functionExpression),
+    __discretizationType(f.__discretizationType)
 {
   ;
 }
@@ -102,271 +109,60 @@ FunctionExpressionVariable::~FunctionExpressionVariable()
   FEM FunctionExpression.
 */
 
-ReferenceCounting<MeshExpression>
-FunctionExpressionFEM::mesh()
-{
-  return __mesh;
-}
-
-template <typename MeshType> 
-real_t FunctionExpressionFEM::__evaluate(const real_t& x,
-					 const real_t& y,
-					 const real_t& z) const
-{
-  const MeshType& M = static_cast<const MeshType&>(*(*__mesh).mesh());
-  typename MeshType::const_iterator i = M.find(x,y,z);
-
-  if (i.end()) { // outside of the mesh!
-    return 0;
-  }
-
-  typedef typename MeshType::CellType CellType;
-  typedef typename FiniteElementTraits<CellType>::Transformation TransformationType;
-  typedef typename FiniteElementTraits<CellType>::Type FEMType;
-
-  TransformationType T(*i);
-
-  TinyVector<3,real_t> Xhat;
-  if (not(T.invertT(x,y,z,Xhat))) {
-    return 0;
-  }
-
-  TinyVector<3, real_t> X;
-  T.value(Xhat, X);
-
-  TinyVector<CellType::NumberOfVertices, real_t> wiValues;
-  TinyVector<CellType::NumberOfVertices, real_t> fiValues;
-
-  for (size_t k = 0; k<CellType::NumberOfVertices; ++k) {
-    wiValues[k] = FEMType::instance().W(k,Xhat);
-  }
-
-  const Vector<real_t>& f = (*__value);
-  for (size_t k = 0; k<CellType::NumberOfVertices; ++k) {
-    fiValues[k] = f[M.vertexNumber((*i)(k))];
-  }
-
-  return (wiValues*fiValues);
-}
 
 real_t FunctionExpressionFEM::value(const real_t& x,
 				    const real_t& y,
 				    const real_t& z) const
 {
-  switch ((*(*__mesh).mesh()).type()) {
-  case Mesh::cartesianHexahedraMesh: {
-    return __evaluate<Structured3DMesh>(x,y,z);
-    break;
-  } 
-  case Mesh::hexahedraMesh: {
-    return __evaluate<MeshOfHexahedra>(x,y,z);
-    break;
-  } 
-  case Mesh::tetrahedraMesh: {
-    return __evaluate<MeshOfTetrahedra>(x,y,z);
-    break;
-  } 
-  default: {
-    throw ErrorHandler(__FILE__,__LINE__,
-		       "unexepected mesh type",
-		       ErrorHandler::unexpected);
-    return 0;
-  }
-  }
+  return (*__femFunction)(x,y,z);
 }
 
-
-
-template <typename MeshType>
-const real_t FunctionExpressionFEM::
-__dx(const double& x,
-     const double& y,
-     const double& z,
-     const FunctionExpressionDx::Direction& d) const
-{
-  MeshType& M = static_cast<MeshType&>(*(*__mesh).mesh());
-
-  typename MeshType::const_iterator i = M.find(x,y,z);
-
-  if (i.end()) { // outside of the mesh!
-    return 0;
-  }
-
-  typedef typename MeshType::CellType CellType;
-  typedef typename FiniteElementTraits<CellType>::Transformation TransformationType;
-  typedef typename FiniteElementTraits<CellType>::Type FEMType;
-
-  TransformationType T(*i);
-
-  TinyVector<3,real_t> Xhat;
-  if (not(T.invertT(x,y,z,Xhat))) {
-    return 0;
-  }
-
-  TinyVector<CellType::NumberOfVertices, real_t> fiValues;
-
-  TinyMatrix<3, CellType::NumberOfVertices> DwValues;
-
-  for (size_t k = 0; k<CellType::NumberOfVertices; ++k) {
-    DwValues(0,k) = FEMType::instance().dxW(k,Xhat);
-    DwValues(1,k) = FEMType::instance().dyW(k,Xhat);
-    DwValues(2,k) = FEMType::instance().dzW(k,Xhat);
-  }
-
-  const Vector<real_t>& f = (*__value);
-  for (size_t k = 0; k<CellType::NumberOfVertices; ++k) {
-    fiValues[k] = f[M.vertexNumber((*i)(k))];
-  }
-
-  TinyVector<3, real_t> gradientPart = DwValues*fiValues;
-
-  TinyMatrix<3,3, real_t> J;
-  TinyVector<3, real_t> temp;
-
-  T.dx(x,y,z,temp);
-  for(size_t i=0; i<3; ++i) {
-    J(0,i) = temp[i];
-  }
-
-  T.dy(x,y,z,temp);
-  for(size_t i=0; i<3; ++i) {
-    J(1,i) = temp[i];
-  }
-
-  T.dz(x,y,z,temp);
-  for(size_t i=0; i<3; ++i) {
-    J(2,i) = temp[i];
-  }
-
-  // now we use 
-
-  TinyVector<3, real_t> result;
-
-  gaussPivot(J, gradientPart, result);
-
-  switch (d) {
-  case FunctionExpressionDx::x: {
-    return result[0];
-  }
-  case FunctionExpressionDx::y: {
-    return result[1];
-  }
-  case FunctionExpressionDx::z: {
-    return result[2];
-  }
-  default: {
-    throw ErrorHandler(__FILE__,__LINE__,
-		       "unknown derivative",
-		       ErrorHandler::unexpected);
-    return 0;
-  }
-  }
-}
-
-template <>
-const real_t FunctionExpressionFEM::
-__dx<Structured3DMesh>(const double& x,
-		       const double& y,
-		       const double& z,
-		       const FunctionExpressionDx::Direction& d) const
-{
-  const Structured3DMesh& M = static_cast<const Structured3DMesh&>(*(*__mesh).mesh());
-
-  Structured3DMesh::const_iterator i = M.find(x,y,z);
-
-  if (i.end()) { // outside of the mesh!
-    return 0;
-  }
-
-  typedef Structured3DMesh::CellType CellType;
-  typedef FiniteElementTraits<CellType>::Transformation TransformationType;
-  typedef FiniteElementTraits<CellType>::Type FEMType;
-
-  TransformationType T(*i);
-
-  TinyVector<3,real_t> Xhat;
-  if (not(T.invertT(x,y,z,Xhat))) {
-    return 0;
-  }
-
-  TinyVector<CellType::NumberOfVertices, real_t> DwiValues;
-  TinyVector<CellType::NumberOfVertices, real_t> fiValues;
-
-  switch (d) {
-  case FunctionExpressionDx::x: {
-    for (size_t k = 0; k<CellType::NumberOfVertices; ++k) {
-      DwiValues[k] = FEMType::instance().dxW(k,Xhat);
-    }
-    TinyVector<3, real_t> Dx;
-    T.dx(x,y,z, Dx);
-    DwiValues /= Dx[0];
-    break;
-  }
-  case FunctionExpressionDx::y: {
-    for (size_t k = 0; k<CellType::NumberOfVertices; ++k) {
-      DwiValues[k] = FEMType::instance().dyW(k,Xhat);
-    }
-    TinyVector<3, real_t> Dy;
-    T.dy(x,y,z, Dy);
-    DwiValues /= Dy[1];
-    break;
-  }
-  case FunctionExpressionDx::z: {
-    for (size_t k = 0; k<CellType::NumberOfVertices; ++k) {
-      DwiValues[k] = FEMType::instance().dzW(k,Xhat);
-    }
-    TinyVector<3, real_t> Dz;
-    T.dz(x,y,z, Dz);
-    DwiValues /= Dz[2];
-    break;
-  }
-  default: {
-    throw ErrorHandler(__FILE__,__LINE__,
-		       "unknown derivative",
-		       ErrorHandler::unexpected);
-  }
-  }
-
-  const Vector<real_t>& f = (*__value);
-  for (size_t k = 0; k<CellType::NumberOfVertices; ++k) {
-    fiValues[k] = f[M.vertexNumber((*i)(k))];
-  }
-
-  return (DwiValues*fiValues);
-}
 
 real_t FunctionExpressionFEM::dx(const double& x,
 				 const double& y,
 				 const double& z,
 				 const FunctionExpressionDx::Direction& d) const
 {
-  switch ((*(*__mesh).mesh()).type()) {
-  case Mesh::cartesianHexahedraMesh: {
-    return __dx<Structured3DMesh>(x,y,z,d);
-    break;
-  } 
-  case Mesh::hexahedraMesh: {
-    return __dx<MeshOfHexahedra>(x,y,z,d);
-    break;
-  } 
-  case Mesh::tetrahedraMesh: {
-    return __dx<MeshOfTetrahedra>(x,y,z,d);
-    break;
-  } 
+  const TinyVector<3, real_t> X(x,y,z);
+  switch(d) {
+  case FunctionExpressionDx::x: {
+    return (*__femFunction).dx(X);
+  }
+  case FunctionExpressionDx::y: {
+    return (*__femFunction).dy(X);
+  }
+  case FunctionExpressionDx::z: {
+    return (*__femFunction).dz(X);
+  }
   default: {
     throw ErrorHandler(__FILE__,__LINE__,
-		       "unexpected mesh type",
+		       "unknown direction",
 		       ErrorHandler::unexpected);
+
     return 0;
   }
   }
 }
 
-void FunctionExpressionFEM::
-setValue(ReferenceCounting<Vector<real_t> > values)
+
+const FEMFunctionBase&
+FunctionExpressionFEM::femFunction() const
 {
-  __value = values;
+  return *__femFunction;
 }
+
+FEMFunctionBase&
+FunctionExpressionFEM::femFunction()
+{
+  return *__femFunction;
+}
+
+ReferenceCounting<MeshExpression>
+FunctionExpressionFEM::mesh() const
+{
+  return __mesh;
+}
+
 
 void FunctionExpressionFEM::execute()
 {
@@ -374,18 +170,16 @@ void FunctionExpressionFEM::execute()
     (*__mesh).execute();
     Information::instance().setMesh(__mesh);
 
+    FEMFunctionBuilder builder;
+    __femFunction = builder.build(DiscretizationType(__discretizationType),
+				  *(*__mesh).mesh());
+
     (*__function).execute();
+    ReferenceCounting<UserFunctionLanguage>
+      f = new UserFunctionLanguage(__function);
 
-    const Mesh& M
-      = dynamic_cast<const Mesh&>(*(*__mesh).mesh());
+    (*__femFunction) = *f;
 
-    __value = new Vector<real_t>(M.numberOfVertices());
-    Vector<real_t>& V = (*__value);
-#warning OPTIMIZE HERE
-    for (size_t i=0; i<M.numberOfVertices(); ++i) {
-      const TinyVector<3>& x = M.vertex(i);
-      V[i] = (*__function).value(x[0],x[1],x[2]);
-    }
     // function has now been evaluated.
     __function = 0;
     Information::instance().unsetMesh();
@@ -394,8 +188,10 @@ void FunctionExpressionFEM::execute()
 
 FunctionExpressionFEM::
 FunctionExpressionFEM(ReferenceCounting<MeshExpression> mesh,
-		      ReferenceCounting<FunctionExpression> function)
+		      ReferenceCounting<FunctionExpression> function,
+		      const DiscretizationType::Type& discretizationType)
   : FunctionExpression(FunctionExpression::fem),
+    __discretizationType(discretizationType),
     __mesh(mesh),
     __function(function)
 {
@@ -403,9 +199,13 @@ FunctionExpressionFEM(ReferenceCounting<MeshExpression> mesh,
 }
 
 FunctionExpressionFEM::
-FunctionExpressionFEM(ReferenceCounting<MeshExpression> mesh)
+FunctionExpressionFEM(ReferenceCounting<MeshExpression> mesh,
+		      ReferenceCounting<FEMFunctionBase> femFunction)
   : FunctionExpression(FunctionExpression::fem),
-    __mesh(mesh)
+    __discretizationType((*femFunction).type()),
+    __mesh(mesh),
+    __femFunction(femFunction),
+    __function(0)
 {
   ;
 }
@@ -413,8 +213,8 @@ FunctionExpressionFEM(ReferenceCounting<MeshExpression> mesh)
 FunctionExpressionFEM::
 FunctionExpressionFEM(const FunctionExpressionFEM& femFunction)
   : FunctionExpression(femFunction),
+    __discretizationType(femFunction.__discretizationType),
     __mesh(femFunction.__mesh),
-    __value(femFunction.__value),
     __function(femFunction.__function)
 {
   ;
@@ -819,6 +619,10 @@ value(const real_t& x,
 
 void FunctionExpressionMeshVerticesReferences::execute()
 {
+#warning NOT IMPLEMENTED ANYMORE
+  throw ErrorHandler(__FILE__,__LINE__,
+		     "not implemented anymore!",
+		     ErrorHandler::unexpected);
   (*__mesh).execute();
   (*__referenceSet).execute();
 
@@ -844,8 +648,9 @@ void FunctionExpressionMeshVerticesReferences::execute()
     }
   }
 
-  __femFunction = new FunctionExpressionFEM(__mesh);
-  (*__femFunction).setValue(pValues);
+// #warning ONLY LAGRANGE DEGREE 1 FUNCTIONS ARE SUPPORTED
+//   FEMFunctionBuilder builder;
+//   __femFunction = new FunctionExpressionFEM(__mesh, 0, FunctionExpressionFEM::Lagrange1);
 }
 
 FunctionExpressionMeshVerticesReferences::
@@ -1027,8 +832,14 @@ void FunctionExpressionRead::execute()
 			 "Cannot read all datas in file '"+filename+"'",
 			 ErrorHandler::normal);
     }
-    __femFunction = new FunctionExpressionFEM(__mesh);
-    (*__femFunction).setValue(v);
+#warning NOT IMPLEMENTED ANYMORE
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "not implemented anymore",
+		       ErrorHandler::unexpected);
+
+//     __femFunction
+//       = new FunctionExpressionFEM(__mesh, v,
+// 				  FunctionExpressionFEM::Lagrange1);
     break;
   }
   case FileDescriptor::medit: {
@@ -1060,8 +871,14 @@ void FunctionExpressionRead::execute()
 			 "cannot read all datas in file '"+filename+"'",
 			 ErrorHandler::normal);
     }
-    __femFunction = new FunctionExpressionFEM(__mesh);
-    (*__femFunction).setValue(v);
+#warning NOT IMPLEMENTED ANYMORE
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "not implemented anymore!",
+		       ErrorHandler::unexpected);
+//     __femFunction
+//       = new FunctionExpressionFEM(__mesh, v,
+// 				  FunctionExpressionFEM::Lagrange1);
+
     break;
   }
   default: {

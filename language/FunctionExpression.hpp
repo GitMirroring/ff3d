@@ -32,6 +32,10 @@
 
 #include <ErrorHandler.hpp>
 
+#include <FEMFunction.hpp>
+
+#include <DiscretizationType.hpp>
+
 class Scene;
 
 #include <vector>
@@ -382,15 +386,15 @@ public:
   ~FunctionExpressionDx();
 };
 
-#include <Vector.hpp>
-
 class FunctionExpressionFEM
   : public FunctionExpression
 {
 private:
+  const DiscretizationType::Type __discretizationType;
+
   ReferenceCounting<MeshExpression>  __mesh;
 
-  ReferenceCounting<Vector<real_t> > __value;
+  ReferenceCounting<FEMFunctionBase> __femFunction;
 
   ReferenceCounting<FunctionExpression> __function;
 
@@ -400,44 +404,26 @@ private:
     return os;
   }
 
-  template <typename MeshType>
-  real_t __evaluate(const real_t& x,
-		    const real_t& y,
-		    const real_t& z) const;
-
-  template <typename MeshType>
-  const real_t __dx(const double& x,
-		    const double& y,
-		    const double& z,
-		    const FunctionExpressionDx::Direction& d) const;
-
 public:
-  const Vector<real_t>& vector() const
-  {
-    return *__value;
-  }
 
-  real_t value(const size_t& i) const
-  {
-    return (*__value)[i];
-  }
+  ReferenceCounting<MeshExpression> mesh() const;
 
-  ReferenceCounting<MeshExpression> mesh();
+  const FEMFunctionBase& femFunction() const;
+
+  FEMFunctionBase& femFunction();
 
   ReferenceCounting<FunctionExpression> value()
   {
     return this;
   }
 
-  void setValue(ReferenceCounting<Vector<real_t> >);
-
   real_t value(const real_t& x,
 	       const real_t& y,
 	       const real_t& z) const;
 
-  real_t dx(const double& x,
-	    const double& y,
-	    const double& z,
+  real_t dx(const real_t& x,
+	    const real_t& y,
+	    const real_t& z,
 	    const FunctionExpressionDx::Direction& d) const;
 
   real_t dx(const TinyVector<3>& X,
@@ -449,9 +435,11 @@ public:
   void execute();
 
   FunctionExpressionFEM(ReferenceCounting<MeshExpression> mesh,
-			ReferenceCounting<FunctionExpression> r);
+			ReferenceCounting<FunctionExpression> r,
+			const DiscretizationType::Type& femType);
 
-  FunctionExpressionFEM(ReferenceCounting<MeshExpression> mesh);
+  FunctionExpressionFEM(ReferenceCounting<MeshExpression> mesh,
+			ReferenceCounting<FEMFunctionBase> f);
 
   FunctionExpressionFEM(const FunctionExpressionFEM& r);
 
@@ -464,12 +452,29 @@ class FunctionExpressionVariable
 private:
   std::ostream& put(std::ostream& os) const
   {
-    os << (*__functionExpression);
+    os << (*__functionExpression) << ':';
+    switch(__discretizationType) {
+    case DiscretizationType::LagrangianFEM1: {
+      os << "P1";
+      break;
+    }
+    case DiscretizationType::LagrangianFEM2: {
+      os << "P2";
+      break;
+    }
+    default: {
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "not implemented",
+			 ErrorHandler::unexpected);
+    }
+    }
     return os;
   }
 
   ReferenceCounting<FunctionVariable> __functionVariable;
   ReferenceCounting<FunctionExpression> __functionExpression;
+
+  DiscretizationType::Type __discretizationType;
 
 public:
   void subscribe()
@@ -484,6 +489,11 @@ public:
 
   ReferenceCounting<FunctionExpression> value();
 
+  const DiscretizationType::Type& discretizationType() const
+  {
+    return __discretizationType;
+  }
+
   const ReferenceCounting<FunctionVariable> variable() const;
 
   ReferenceCounting<FunctionVariable> variable();
@@ -494,7 +504,8 @@ public:
 
   void execute();
 
-  FunctionExpressionVariable(ReferenceCounting<FunctionVariable> r);
+  FunctionExpressionVariable(ReferenceCounting<FunctionVariable> r,
+			     const DiscretizationType::Type& type = DiscretizationType::LagrangianFEM1);
 
   FunctionExpressionVariable(const FunctionExpressionVariable& e);
 
@@ -1202,4 +1213,3 @@ public:
 };
 
 #endif // FUNCTION_EXPRESSION_HPP
-
