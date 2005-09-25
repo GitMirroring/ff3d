@@ -292,7 +292,6 @@ protected:
 				  const size_t equationNumber,
 				  const BoundaryMeshType& surfMesh) const
   {
-    const Connectivity<MeshType>& connectivity = __mesh.connectivity();
     typedef FiniteElementTraits<typename BoundaryMeshType::CellType,
                                 TypeOfDiscretization>
       FEType;
