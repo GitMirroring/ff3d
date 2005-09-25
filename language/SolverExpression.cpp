@@ -44,7 +44,7 @@
 #include <ParameterCenter.hpp>
 
 #include <FEMFunction.hpp>
-#include <Q1FiniteElement.hpp>
+#include <FEMFunctionBuilder.hpp>
 
 SolverExpression::SolverExpression(const SolverExpression& e)
   : Expression(e),
@@ -140,33 +140,40 @@ void SolverExpressionSolveFDM::execute()
   }
 
   ffout(2) << "Solving Problem:\n" << '\n';
-  ffout(2) << "\tunknowns: " << (*__unknownList) << '\n';
-  ffout(2) << "\tProblem: " << (*__problemExpression) << '\n';
+  ffout(2) << "\tUnknowns: " << (*__unknownList) << '\n';
+  ffout(2) << "\tProblem:  " << (*__problemExpression) << '\n';
+
+  fferr(0) << __FILE__ << ':' << __LINE__
+	   << ":warning: ONLY FIRST UNKNOWN TYPE IS USED!\n";
+
+  // Not very nice coding ...
+  DiscretizationType discretization((*(*(*__unknownList).begin())).discretizationType());
 
   DegreeOfFreedomSetBuilder dofBuilder((*__unknownList).size(),
+				       discretization,
 				       *(*__mesh).mesh(),
 				       *(*__domain).domain());
 
   const DegreeOfFreedomSet& degreeOfFreedomSet
     = dofBuilder.degreeOfFreedomSet();
 
-  PDESolution<Q1FiniteElement> u(degreeOfFreedomSet);
+  PDESolution u(degreeOfFreedomSet);
 
-  ReferenceCounting<DegreeOfFreedomPositionsSet>
-    dofPositionsSet = dofBuilder.positionsSet();
+  const DegreeOfFreedomPositionsSet& dofPositionsSet
+    = dofBuilder.positionsSet();
 
   typedef
-    std::vector<ReferenceCounting<FEMFunction<Q1FiniteElement> > >
+    std::vector<ReferenceCounting<FEMFunctionBase > >
     UnknownList;
   UnknownList UL;
   Mesh& M = (*(*__mesh).mesh());
 
+  FEMFunctionBuilder femFunctionBuilder;
   for (UnknownListExpression::iterator i= (*__unknownList).begin();
        i != (*__unknownList).end(); ++i) {
     (*(*i)).execute();
     UserFunctionLanguage givenU ((*(*i)).value());
-    UL.push_back(new FEMFunction<Q1FiniteElement>(dofPositionsSet,
-						  givenU));
+    UL.push_back(femFunctionBuilder.build(discretization, M, givenU));      
   }
 
   u.setUserFunction(UL);
@@ -188,7 +195,7 @@ void SolverExpressionSolveFDM::execute()
   }
   }
 
-  SolverDriver sd(P, u, (*__mesh).mesh(), degreeOfFreedomSet,
+  SolverDriver sd(P, u, discretization,(*__mesh).mesh(), degreeOfFreedomSet,
 		  SolverDriver::fictitiousDomainMethod);
 
   sd.run();
@@ -203,8 +210,7 @@ void SolverExpressionSolveFDM::execute()
   for(UnknownListExpressionSet::listType::iterator u = UList.giveList().begin();
       u != UList.giveList().end(); ++u) {
 
-    ReferenceCounting<FunctionExpression> F
-      = new FunctionExpressionFEM(__mesh);
+#warning ONLY LAGRANGE DEGREE 1 FUNCTIONS ARE SUPPORTED
 
     ReferenceCounting<Vector<real_t> > V;
     V = new Vector<real_t>(M.numberOfVertices());
@@ -212,12 +218,17 @@ void SolverExpressionSolveFDM::execute()
     for (size_t j=0; j<(*V).size(); ++j) {
       (*V)[j] = (*UL[i])[j];
     }
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "not implemented",
+		       ErrorHandler::unexpected);
 
-    dynamic_cast<FunctionExpressionFEM&>(*F).setValue(V);
+//     ReferenceCounting<FunctionExpression> F
+//       = new FunctionExpressionFEM(__mesh, V,
+// 				  FunctionExpressionFEM::Lagrange1);
 
-    FunctionExpressionVariable& computedU = (*(*u));
-    computedU.execute();
-    (*computedU.variable()) = F;
+//     FunctionExpressionVariable& computedU = (*(*u));
+//     computedU.execute();
+//     (*computedU.variable()) = F;
     ++i;
   }
 
@@ -288,47 +299,41 @@ void SolverExpressionSolveFEM::execute()
 
 
   ffout(2) << "Solving Problem:\n" << '\n';
-  ffout(2) << "\tunknowns: " << (*__unknownList) << '\n';
-  ffout(2) << "\tProblem: " << (*__problemExpression) << '\n';
+  ffout(2) << "\tUnknowns: " << (*__unknownList) << '\n';
+  ffout(2) << "\tProblem:  " << (*__problemExpression) << '\n';
+
+  fferr(0) << __FILE__ << ':' << __LINE__
+	   << ":warning: ONLY FIRST UNKNOWN TYPE IS USED!\n";
+
+  // Not very nice coding ...
+  DiscretizationType discretization((*(*(*__unknownList).begin())).discretizationType());
 
   DegreeOfFreedomSetBuilder dofBuilder((*__unknownList).size(),
+				       discretization,
 				       (*(*__mesh).mesh()));
 
   const DegreeOfFreedomSet& degreeOfFreedomSet
     = dofBuilder.degreeOfFreedomSet();
 
-  ReferenceCounting<DegreeOfFreedomPositionsSet>
-    dofPositionsSet = dofBuilder.positionsSet();
+  const DegreeOfFreedomPositionsSet& dofPositionsSet
+    = dofBuilder.positionsSet();
 
-  PDESolution<Q1FiniteElement> u(degreeOfFreedomSet);
+  PDESolution u(degreeOfFreedomSet);
 
   typedef
-    std::vector<ReferenceCounting<FEMFunction<Q1FiniteElement> > >
+    std::vector<ReferenceCounting<FEMFunctionBase > >
     UnknownList;
   UnknownList UL;
   Mesh& M = dynamic_cast<Mesh&>(*(*__mesh).mesh());
 
+  FEMFunctionBuilder femFunctionBuilder;
   for (UnknownListExpression::iterator i= (*__unknownList).begin();
        i != (*__unknownList).end(); ++i) {
     FunctionExpression& f = (*(*i));
     f.execute();
 
-    switch((*(f.value())).type()) {
-    case FunctionExpression::fem: {
-      FunctionExpressionFEM& fem
-	= static_cast<FunctionExpressionFEM&>(*(f.value()));
-      if (&(*(*(fem.mesh())).mesh()) == &M) {
-	UL.push_back(new FEMFunction<Q1FiniteElement>(dofPositionsSet,
-						      fem.vector()));
-	break;
-      } // else reverting to standard
-    }
-    default: {
-      UserFunctionLanguage givenU (f.value());
-      UL.push_back(new FEMFunction<Q1FiniteElement>(dofPositionsSet,
-						    givenU));
-    }
-    }
+    UserFunctionLanguage givenU (f.value());
+    UL.push_back(femFunctionBuilder.build(discretization, M, givenU));      
   }
 
   u.setUserFunction(UL);
@@ -350,7 +355,9 @@ void SolverExpressionSolveFEM::execute()
   }
   }
 
-  SolverDriver sd(P, u, (*__mesh).mesh(), degreeOfFreedomSet,
+  SolverDriver sd(P, u, discretization,
+		  (*__mesh).mesh(),
+		  degreeOfFreedomSet,
 		  SolverDriver::standardFEM);
 
   sd.run();
@@ -364,22 +371,11 @@ void SolverExpressionSolveFEM::execute()
   size_t i=0;
   for(UnknownListExpressionSet::listType::iterator u = UList.giveList().begin();
       u != UList.giveList().end(); ++u) {
-
-    ReferenceCounting<FunctionExpression> F
-      = new FunctionExpressionFEM(__mesh);
-
-    ReferenceCounting<Vector<real_t> > V;
-    V = new Vector<real_t>(M.numberOfVertices());
-
-    for (size_t j=0; j<(*V).size(); ++j) {
-      (*V)[j] = (*UL[i])[j];
-    }
-
-    dynamic_cast<FunctionExpressionFEM&>(*F).setValue(V);
-
     FunctionExpressionVariable& computedU = dynamic_cast<FunctionExpressionVariable&>((*(*u)));
-    computedU.execute();
-    (*computedU.variable()) = F;
+//     computedU.execute();
+
+    (*computedU.variable()) = new FunctionExpressionFEM(__mesh, UL[i]);
+
     ++i;
   }
 
