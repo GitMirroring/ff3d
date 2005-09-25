@@ -390,10 +390,10 @@ public:
 	  const UserFunction& G = fv.g();
 	  const size_t testFunctionNumber = fv.testFunctionNumber();
 
-	  Vector<real_t> gValues (this->__mesh.numberOfVertices());
+	  Vector<real_t> gValues (dofPositions.number());
 
-	  for (size_t i=0; i<this->__mesh.numberOfVertices(); ++i) {
-	    gValues[i] = G(this->__mesh.vertex(i));
+	  for (size_t i=0; i<dofPositions.number(); ++i) {
+	    gValues[i] = G(dofPositions.vertex(i));
 	  }
 
 	  typename MeshType::const_iterator icell0(this->__mesh);
@@ -441,10 +441,10 @@ public:
 	  const UserFunction& G = fv.g();
 	  const size_t testFunctionNumber = fv.testFunctionNumber();
 
-	  Vector<real_t> gValues (this->__mesh.numberOfVertices());
+	  Vector<real_t> gValues (dofPositions.number());
 
-	  for (size_t i=0; i<this->__mesh.numberOfVertices(); ++i) {
-	    gValues[i] = G(this->__mesh.vertex(i));
+	  for (size_t i=0; i<dofPositions.number(); ++i) {
+	    gValues[i] = G(dofPositions.vertex(i));
 	  }
 
 	  typename MeshType::const_iterator icell0(this->__mesh);
@@ -881,10 +881,10 @@ public:
 	  const UserFunction& G = fv.g();
 	  const size_t testFunctionNumber = fv.testFunctionNumber();
 
-	  Vector<real_t> gValues (this->__mesh.numberOfVertices());
+	  Vector<real_t> gValues (dofPositions.number());
 
-	  for (size_t i=0; i<this->__mesh.numberOfVertices(); ++i) {
-	    gValues[i] = G(this->__mesh.vertex(i));
+	  for (size_t i=0; i<dofPositions.number(); ++i) {
+	    gValues[i] = G(dofPositions.vertex(i));
 	  }
 
 	  MeshType::const_iterator icell0(this->__mesh);
@@ -931,10 +931,10 @@ public:
 	  const UserFunction& G = fv.g();
 	  const size_t testFunctionNumber = fv.testFunctionNumber();
 
-	  Vector<real_t> gValues (this->__mesh.numberOfVertices());
+	  Vector<real_t> gValues (dofPositions.number());
 
-	  for (size_t i=0; i<this->__mesh.numberOfVertices(); ++i) {
-	    gValues[i] = G(this->__mesh.vertex(i));
+	  for (size_t i=0; i<dofPositions.number(); ++i) {
+	    gValues[i] = G(dofPositions.vertex(i));
 	  }
 
 	  MeshType::const_iterator icell0(this->__mesh);
