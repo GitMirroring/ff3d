@@ -20,7 +20,10 @@
 #include <DegreeOfFreedomSetBuilder.hpp>
 #include <Mesh.hpp>
 
+#include <DegreeOfFreedomSetManager.hpp>
+
 #include <Structured3DMesh.hpp>
+#include <MeshOfTetrahedra.hpp>
 
 #include <ErrorHandler.hpp>
 
@@ -95,41 +98,24 @@ __buildFictitious(const size_t& numberOfVariables,
 			     pCorrespondance);
 }
 
-
-template <typename MeshType>
-void DegreeOfFreedomSetBuilder::
-__buildDOFPositions(const MeshType& mesh)
-{
-  __dofPositionSet = new DegreeOfFreedomPositionsSet(mesh);
-}
-
 DegreeOfFreedomSetBuilder::
 DegreeOfFreedomSetBuilder(const size_t& numberOfVariables,
+			  const DiscretizationType& discretization,
 			  const Mesh& mesh)
+  : __dofPositionSet(DegreeOfFreedomSetManager::instance().getDOFPositionsSet(mesh,
+									      discretization))
 {
-  switch (mesh.type()) {
-  case Mesh::cartesianHexahedraMesh: {
-    this->__buildDOFPositions(static_cast<const Structured3DMesh&>(mesh));
-    break;
-  }
-  default:{
-    throw ErrorHandler(__FILE__,__LINE__,
-		       "mesh type not supported",
-		       ErrorHandler::unexpected);
-  }
-  }
-
   typedef DegreeOfFreedomSet::Correspondance Correspondance;
 
   ReferenceCounting<Correspondance> pCorrespondance
-    = new Correspondance((*__dofPositionSet).number());
+    = new Correspondance(__dofPositionSet.number());
   Correspondance& correspondance = *pCorrespondance;
 
   const VerticesCorrespondance& vc
     = *(mesh.verticesCorrespondance());
 
   fferr(0) << __FILE__ << ':' << __LINE__ << ": NOT FINISHED (PERIODIC BC)\n";
-  for (size_t i=0; i<(*__dofPositionSet).number(); ++i) {
+  for (size_t i=0; i<__dofPositionSet.number(); ++i) {
     correspondance[i] = i;// = vc[i];
   }
 
@@ -142,22 +128,13 @@ DegreeOfFreedomSetBuilder(const size_t& numberOfVariables,
 
 DegreeOfFreedomSetBuilder::
 DegreeOfFreedomSetBuilder(const size_t& numberOfVariables,
+			  const DiscretizationType& discretizationType,
 			  const Mesh& mesh,
 			  const Domain& domain)
+  : __dofPositionSet(DegreeOfFreedomSetManager::instance().getDOFPositionsSet(mesh,
+									      discretizationType))
 {
-  switch (mesh.type()) {
-  case Mesh::cartesianHexahedraMesh: {
-    __dofPositionSet
-      = new DegreeOfFreedomPositionsSet(static_cast<const Structured3DMesh&>(mesh));
-    this->__buildFictitious(numberOfVariables,
-			    static_cast<const Structured3DMesh&>(mesh),
-			    domain);
-    break;
-  }
-  default:{
-    throw ErrorHandler(__FILE__,__LINE__,
-		       "mesh type not supported",
-		       ErrorHandler::unexpected);
-  }
-  }
+  this->__buildFictitious(numberOfVariables,
+			  static_cast<const Structured3DMesh&>(mesh),
+			  domain);
 }

@@ -24,6 +24,9 @@
 #include <Domain.hpp>
 
 #include <DegreeOfFreedomSet.hpp>
+#include <DegreeOfFreedomSetManager.hpp>
+
+#include <DiscretizationType.hpp>
 #include <ReferenceCounting.hpp>
 
 /**
@@ -44,7 +47,7 @@ private:
   ReferenceCounting<DegreeOfFreedomSet> __degreeOfFreedomSet;
 
   /// the degree of freedom set
-  ReferenceCounting<DegreeOfFreedomPositionsSet> __dofPositionSet;
+  const DegreeOfFreedomPositionsSet& __dofPositionSet;
 
   /** 
    * Builds the degrees of freedom set for non abstract mesh classes
@@ -58,11 +61,6 @@ private:
   void __buildFictitious(const size_t& numberOfVariables,
 			 const MeshType& mesh,
 			 const Domain& domain);
-
-
-  template <typename MeshType>
-  void DegreeOfFreedomSetBuilder::
-  __buildDOFPositions(const MeshType& mesh);
 
 public:
   /** 
@@ -80,7 +78,7 @@ public:
    * 
    * @return __dofPositionSet
    */
-  ReferenceCounting<DegreeOfFreedomPositionsSet> positionsSet()
+  const DegreeOfFreedomPositionsSet& positionsSet()
   {
     return __dofPositionSet;
   }
@@ -90,9 +88,11 @@ public:
    * variable, the periodicity and the mesh
    * 
    * @param numberOfVariables the number of variables
+   * @param discretizationType the type of discretization
    * @param mesh the mesh
    */
   DegreeOfFreedomSetBuilder(const size_t& numberOfVariables,
+			    const DiscretizationType& discretizationType,
 			    const Mesh& mesh);
 
   /** 
@@ -101,10 +101,12 @@ public:
    * constructor is called in the case of fictitious domain methods
    * 
    * @param numberOfVariables the number of variables
+   * @param discretizationType the type of discretization
    * @param mesh the mesh
    * @param domain the domain
    */
   DegreeOfFreedomSetBuilder(const size_t& numberOfVariables,
+			    const DiscretizationType& discretizationType,
 			    const Mesh& mesh,
 			    const Domain& domain);
 

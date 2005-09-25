@@ -45,14 +45,14 @@ public:
 
 private:
   ReferenceCounting<Correspondance> __correspondance;
-  ReferenceCounting<DegreeOfFreedomPositionsSet> __dofPositionsSet;
+  const DegreeOfFreedomPositionsSet& __dofPositionsSet;
   const size_t __numberOfUsedDOFPositions;
   const size_t __numberOfVariables;
 
 public:
   const DegreeOfFreedomPositionsSet& positionsSet() const
   {
-    return *__dofPositionsSet;
+    return __dofPositionsSet;
   }
 
   const size_t& numberOfUsedDOFPositions() const
@@ -62,7 +62,7 @@ public:
 
   const size_t& numberOfDOFPositions() const
   {
-    return (*__dofPositionsSet).number();
+    return __dofPositionsSet.number();
   }
 
   const size_t& numberOfVariables() const
@@ -89,7 +89,7 @@ public:
 
   DegreeOfFreedomSet(const size_t& numberOfVariables,
 		     const size_t& numberOfUsedDOFPositions,
-		     ReferenceCounting<DegreeOfFreedomPositionsSet> dofPositions,
+		     const DegreeOfFreedomPositionsSet& dofPositions,
 		     ReferenceCounting<Correspondance> correspondance)
     : __correspondance(correspondance),
       __dofPositionsSet(dofPositions),
