@@ -11,12 +11,13 @@ endif # USES_PETSC
 
 TRAPFPESOURCES = trapFPE.c
 
-ff3d_SOURCES = $(TRAPFPESOURCES) main.cpp FFThread.cpp solver/Q2FiniteElement.cpp
+ff3d_SOURCES = $(TRAPFPESOURCES) main.cpp FFThread.cpp 	utils/StaticCenter.cpp
 
 noinst_HEADERS = FFThread.hpp
 
 #libraries are inter-dependent should try to separate them.
-ff3d_LDADD =  \
+ff3d_LDADD = \
+	utils/libffutils.a \
 	language/libpovlanguage.a \
 	language/libfflanguage.a \
 	solver/libffsolve.a \

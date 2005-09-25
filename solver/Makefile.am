@@ -30,8 +30,10 @@ noinst_HEADERS	= \
 	Connectivity.hpp \
 	ConnectivityBuilder.hpp \
 	Convection.hpp \
+	DegreeOfFreedomPositionsSet.hpp \
 	DegreeOfFreedomSet.hpp \
 	DegreeOfFreedomSetBuilder.hpp \
+	DegreeOfFreedomSetManager.hpp \
 	Dirichlet.hpp \
 	Discretization.hpp \
 	DiscretizedOperators.hpp \
@@ -42,9 +44,11 @@ noinst_HEADERS	= \
 	ElementaryMatrixSet.hpp \
 	EliminatedFictitiousDomain.hpp \
 	EliminatedFictitiousDomainOptions.hpp \
-	FEMDiscretization.hpp \
 	FatBoundary.hpp \
 	FatBoundaryOptions.hpp \
+	FEMDiscretization.hpp \
+	FEMFunction.hpp \
+	FEMFunctionBuilder.hpp \
 	FictitiousDomainMethod.hpp \
 	FiniteElementMethod.hpp \
 	FiniteElementTraits.hpp \
@@ -74,7 +78,10 @@ noinst_HEADERS	= \
 	MeshWriter.hpp \
 	Method.hpp \
 	Neumann.hpp \
-	P1FiniteElement.hpp \
+	P1TetrahedronFiniteElement.hpp \
+	P2TetrahedronFiniteElement.hpp \
+	P1Triangle3DFiniteElement.hpp \
+	P2Triangle3DFiniteElement.hpp \
 	PDE.hpp \
 	PDECondition.hpp \
 	PDEOperator.hpp \
@@ -87,8 +94,10 @@ noinst_HEADERS	= \
 	PenalizedFictitousDomain.hpp \
 	PenalizedFictitousDomainOptions.hpp \
 	Problem.hpp \
-	Q1FiniteElement.hpp \
-	Q2FiniteElement.hpp \
+	Q1HexahedronFiniteElement.hpp \
+	Q2HexahedronFiniteElement.hpp \
+	Q1Quadrangle3DFiniteElement.hpp \
+	Q2Quadrangle3DFiniteElement.hpp \
 	Quadrangle.hpp \
 	QuadratureFormula.hpp \
 	Reference.hpp \
@@ -143,7 +152,9 @@ libffsolve_a_SOURCES = \
 	ConformTransformation.cpp \
 	ConnectivityBuilder.cpp \
 	Convection.cpp \
+	DegreeOfFreedomPositionsSet.cpp \
 	DegreeOfFreedomSetBuilder.cpp \
+	DegreeOfFreedomSetManager.cpp \
 	DiscretizedOperators.cpp \
 	Domain.cpp \
 	Edge.cpp \
@@ -151,6 +162,7 @@ libffsolve_a_SOURCES = \
 	EliminatedFictitiousDomain.cpp \
 	FatBoundary.cpp \
 	FictitiousDomainMethod.cpp \
+	FEMFunctionBuilder.cpp \
 	FiniteElementMethod.cpp \
 	GmshFormatReader.cpp \
 	Hexahedron.cpp \
@@ -166,12 +178,17 @@ libffsolve_a_SOURCES = \
 	MeshTetrahedrizor.cpp \
 	MeshWriter.cpp \
 	Method.cpp \
-	P1FiniteElement.cpp \
+	P1TetrahedronFiniteElement.cpp \
+	P2TetrahedronFiniteElement.cpp \
+	P1Triangle3DFiniteElement.cpp \
+	P2Triangle3DFiniteElement.cpp \
 	PDESolution.cpp \
 	PDESolver.cpp \
 	PenalizedFictitousDomain.cpp \
-	Q1FiniteElement.cpp \
-	Q2FiniteElement.cpp \
+	Q1HexahedronFiniteElement.cpp \
+	Q2HexahedronFiniteElement.cpp \
+	Q1Quadrangle3DFiniteElement.cpp \
+	Q2Quadrangle3DFiniteElement.cpp \
 	QuadratureFormula.cpp \
 	SolverDriver.cpp \
 	Structured3DMesh.cpp \
