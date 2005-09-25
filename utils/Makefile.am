@@ -43,7 +43,6 @@ libffutils_a_SOURCES= \
 	ParametersInitialization.cpp \
 	ParametrizableObject.cpp \
 	ReferenceCounting.cpp \
-	StaticCenter.cpp \
 	StreamCenter.cpp \
 	ThreadStaticCenter.cpp \
 	ZoneCopy.cpp
