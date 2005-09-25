@@ -131,6 +131,11 @@ public:
     return (*__facesSet)[i];
   }
 
+  const size_t faceNumber(const FaceType& f) const
+  {
+    return (*__facesSet).number(f);
+  }
+
   //! Read-only access to the number of cells.
   inline const size_t& numberOfFaces() const
   {
