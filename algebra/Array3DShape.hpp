@@ -45,22 +45,23 @@ public:
     return os;
   }
 
-  const bool operator==(const Array3DShape& s) const
+  bool operator==(const Array3DShape& s) const
   {
     return (__shape==s.__shape);
   }
 
   /*! Returns the global number associated to the (i,j,k)
     representation */
-  inline const size_t operator()(const size_t i,
-				 const size_t j,
-				 const size_t k) const
+  inline size_t operator()(const size_t& i,
+			   const size_t& j,
+			   const size_t& k) const
   {
     return (i*__shape[1]*__shape[2] + j*__shape[2] + k);
+//     return (i + j*__shape[0] + k*__shape[0]*__shape[1]);
   }
 
   //! Access to the first component of the shape.
-  inline const size_t nx() const
+  inline const size_t& nx() const
   {
     return __shape[0];
   }
@@ -72,19 +73,19 @@ public:
   }
 
   //! Access to the third component of the shape.
-  inline const size_t nz() const
+  inline const size_t& nz() const
   {
     return __shape[2];
   }
 
-  inline const size_t operator[](size_t i) const
+  inline const size_t& operator[](const size_t& i) const
   {
     assert(i<3);
     return __shape[i];
   }
 
   //! Returns the product of shape components (ie: the number of elements when tensorized).
-  inline const size_t size() const
+  inline size_t size() const
   {
     return __shape[0]*__shape[1]*__shape[2];
   }
@@ -108,9 +109,9 @@ public:
   }
 
   //! Constructs a Array3DShape.
-  Array3DShape(const size_t i,
-	       const size_t j,
-	       const size_t k)
+  Array3DShape(const size_t& i,
+	       const size_t& j,
+	       const size_t& k)
   {
     __shape[0]=i;
     __shape[1]=j;
