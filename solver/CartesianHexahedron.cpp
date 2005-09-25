@@ -24,9 +24,9 @@ CartesianHexahedron::
 faces
 [CartesianHexahedron::NumberOfFaces]
 [CartesianHexahedron::FaceType::NumberOfVertices]
-= {{0,4,7,3},{1,2,6,5},{0,1,5,4},{3,7,6,2},{0,3,2,1},{4,5,6,7}};
+= {{0,1,2,3},{0,4,5,1},{1,5,6,2},{2,6,7,3},{0,3,7,4},{4,7,6,5}};
 
 const size_t
 CartesianHexahedron::
 edges[CartesianHexahedron::NumberOfEdges][Edge::NumberOfVertices]
-= {{0,1},{2,3},{6,7},{4,5},{0,3},{1,2},{5,6},{4,7},{0,4},{1,5},{2,6},{3,7}};
+= {{0,1},{1,2},{2,3},{3,0},{0,4},{1,5},{2,6},{3,7},{4,5},{5,6},{6,7},{7,4}};
