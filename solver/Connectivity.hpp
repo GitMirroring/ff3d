@@ -156,7 +156,10 @@ public:
   typedef TinyVector<CellType::NumberOfEdges,
 		     const Edge*> CellToEdgesType;
 
-  typedef TinyVector<2, const CellType*> FaceToCellsType;
+  // This associates to faces the cells that carry it and the local
+  // number of the face in the cell
+  typedef TinyVector<2, std::pair<const CellType*,
+                                  size_t> > FaceToCellsType;
 
   typedef std::set<const CellType*> EdgeToCellsType;
 
@@ -199,7 +202,7 @@ private:
   /** 
    * Copy constructor is forbidden
    * 
-   * @param c 
+   * @param c connectivity
    */
   Connectivity(const Connectivity& c);
 
