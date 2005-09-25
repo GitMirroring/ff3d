@@ -1,5 +1,9 @@
 $Id$
 
+*) Rearrange code for surface meshes and internal faces groups. This
+   sould lead to remove the motherCell() function in Triangle and
+   Quadrangle!
+
 *) Display sumary of ./configure run
 
 *) Optimization. Use AutoPointer instead of ReferenceCounting for
