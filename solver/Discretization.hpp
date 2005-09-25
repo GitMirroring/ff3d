@@ -18,8 +18,8 @@
 //  $Id$
 
 
-#ifndef   _DISCRETIZATION_HPP_
-#define   _DISCRETIZATION_HPP_
+#ifndef   DISCRETIZATION_HPP
+#define   DISCRETIZATION_HPP
 
 #include <ReferenceCounting.hpp>
 
@@ -66,6 +66,9 @@ public:
 
   //! Provides interface for to allow computation without matrix
   virtual void getDiagonal(BaseVector&) const = 0;
+
+  //! Provides interface for to allow computation without matrix
+  virtual void transposedTimesX(const BaseVector&, BaseVector&) const = 0;
 
   //! Provides interface for to allow computation without matrix
   virtual void timesX(const BaseVector&, BaseVector&) const = 0;
@@ -126,5 +129,4 @@ public:
   }
 };
 
-#endif // _DISCRETIZATION_HPP_
-
+#endif // DISCRETIZATION_HPP

@@ -18,8 +18,8 @@
 //  $Id$
 
 
-#ifndef _BOUNDARY_CONDITION_DISCRETIZATION_HPP_
-#define _BOUNDARY_CONDITION_DISCRETIZATION_HPP_
+#ifndef BOUNDARY_CONDITION_DISCRETIZATION_HPP
+#define BOUNDARY_CONDITION_DISCRETIZATION_HPP
 
 #include <ReferenceCounting.hpp>
 
@@ -71,6 +71,8 @@ public:
 
   virtual void timesX(const BaseVector& X, BaseVector& Z) const = 0;
 
+  virtual void transposedTimesX(const BaseVector& X, BaseVector& Z) const = 0;
+
   const Problem& problem() const
   {
     return __problem;
@@ -91,5 +93,4 @@ public:
   }
 };
 
-#endif // _BOUNDARY_CONDITION_DISCRETIZATION_HPP_
-
+#endif // BOUNDARY_CONDITION_DISCRETIZATION_HPP

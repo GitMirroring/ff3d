@@ -224,6 +224,62 @@ public:
   }
 
   /** 
+   *  Applies directly the operator discretization to the vector X.
+   * 
+   * @param X input vector
+   * @param Z \f$ z=A^T x \f$
+   */
+  void transposedTimesX(const BaseVector& X, BaseVector& Z) const
+  {
+    const Vector<real_t>& x = dynamic_cast<const Vector<real_t>&>(X);
+    Vector<real_t>& z = dynamic_cast<Vector<real_t>&>(Z);
+    z=0;
+
+    const DegreeOfFreedomPositionsSet& dofPositions
+      = this->__degreeOfFreedomSet.positionsSet();
+  
+    for(typename MeshType::const_iterator icell(this->__mesh);
+	not(icell.end()); ++icell) {
+      const CellType& K = *icell;
+
+      ConformTransformation T(K);
+      JacobianTransformation J(T);
+      generatesElementaryMatrix(this->__eSet,J);
+
+      const size_t cellNumber = icell.number();
+
+      TinyVector<FiniteElement::numberOfDegreesOfFreedom,size_t> index;
+      for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
+	index[l] = dofPositions(cellNumber,l);
+      }
+
+      TinyVector<3> massCenter;
+      T.value(FiniteElement::massCenter(), massCenter);
+
+      for (size_t i=0; i<this->problem().numberOfUnknown(); ++i) {
+
+	for(typename DiscretizedOperators<ElementaryMatrixType>
+	      ::iterator iOperator = this->__discretizedOperators.begin();
+	    iOperator != this->__discretizedOperators.end(); ++iOperator) {
+	  const real_t coef = ((*iOperator).second)(massCenter);
+	  const ElementaryMatrixType& elementaryMatrix
+	    = (*(*iOperator).first);
+
+	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++) {
+	    const size_t I1 // Index of Ith value
+	      = __degreeOfFreedomSet(((*iOperator).second).i(), index[l]);
+	    for (size_t m=0; m<FiniteElement::numberOfDegreesOfFreedom; m++) {
+	      const size_t I2 // Index of Jth value
+		= __degreeOfFreedomSet(((*iOperator).second).j(), index[m]);
+	      z[I1] += coef*elementaryMatrix(l,m)*x[I2];
+	    }
+	  }
+	}
+      }
+    }
+  }
+
+  /** 
    * Computes diagonal of the operator
    * 
    * @param Z diagonal of the operator
@@ -704,6 +760,63 @@ public:
 	    // Number of the degree of freedom
 	    const size_t j = this->__degreeOfFreedomSet(((*iOperator).second).j(), index[m]);
 	    z[i] += coef*elementaryMatrix(l,m)*x[j];
+	  }
+	}
+      }
+    }
+  }
+
+  /** 
+   *  Applies directly the operator discretization to the vector X.
+   * 
+   * @param X input vector
+   * @param Z \f$ z=A^T x \f$
+   */
+  void transposedTimesX(const BaseVector& X, BaseVector& Z) const
+  {
+    const Vector<real_t>& x = dynamic_cast<const Vector<real_t>&>(X);
+
+    Vector<real_t>& z = dynamic_cast<Vector<real_t>&>(Z);
+    z=0;
+
+    const DegreeOfFreedomPositionsSet& dofPositions
+      = this->__degreeOfFreedomSet.positionsSet();
+  
+    MeshType::const_iterator icell(this->__mesh);
+    ConformTransformation T0(*icell);
+    JacobianTransformation J(T0);
+    generatesElementaryMatrix(this->__eSet,J);
+
+    for(MeshType::const_iterator icell(this->__mesh);
+	not(icell.end()); ++icell) {
+      const CellType& K = *icell;
+      ConformTransformation T(K);
+
+      const size_t cellNumber = icell.number();
+
+      TinyVector<FiniteElement::numberOfDegreesOfFreedom,int> index;
+      for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
+	index[l] = dofPositions(cellNumber,l);
+      }
+
+      TinyVector<3> massCenter;
+      T.value(FiniteElement::massCenter(), massCenter);
+
+      for(typename DiscretizedOperators<ElementaryMatrixType>
+	    ::iterator iOperator = this->__discretizedOperators.begin();
+	  iOperator != this->__discretizedOperators.end(); ++iOperator) {
+	const real_t coef = ((*iOperator).second)(massCenter);
+
+	const ElementaryMatrixType& elementaryMatrix = (*(*iOperator).first);
+
+#warning can optimize this loops by precomputing (i and) j
+	for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++) {
+	  // Number of the degree of freedom
+	  const size_t i = this->__degreeOfFreedomSet(((*iOperator).second).i(), index[l]);
+	  for (size_t m=0; m<FiniteElement::numberOfDegreesOfFreedom; m++) {
+	    // Number of the degree of freedom
+	    const size_t j = this->__degreeOfFreedomSet(((*iOperator).second).j(), index[m]);
+	    z[i] += coef*elementaryMatrix(m,l)*x[j];
 	  }
 	}
       }

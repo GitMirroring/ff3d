@@ -249,6 +249,22 @@ public:
 						      x, z);
   }
 
+  void transposedTimesX(const BaseVector& X, BaseVector& Z) const
+  {
+    const Vector<real_t>& x = dynamic_cast<const Vector<real_t>&>(X);
+    Vector<real_t>& z = dynamic_cast<Vector<real_t>&>(Z);
+
+    // Natural Boundary Conditions.
+    BoundaryConditionFDMDiscretization<MeshType,TypeOfDiscretization>::
+      __StandardVariationalBorderBilinearOperatorTransposedTimesX(*this,
+								  x, z);
+
+    // Dirichlet on the mesh border ...
+    BoundaryConditionFDMDiscretization<MeshType,TypeOfDiscretization>::
+      __StandardDirichletBorderBilinearOperatorTransposedTimesX(*this,
+								x, z);
+  }
+
   BoundaryConditionDiscretizationElimination(const Problem& problem,
 					     MeshType& mesh,
 					     const DegreeOfFreedomSet& dof)

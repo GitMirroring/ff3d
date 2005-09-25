@@ -584,6 +584,104 @@ protected:
     }
   }
 
+  template <typename VectorType>
+  void
+  __variationalBoundaryConditionsAlphaUVTransposedTimesX(const UserFunction& alpha,
+							 const size_t& equationNumber,
+							 const size_t& unknownNumber,
+							 const VectorType& x,
+							 VectorType& z,
+							 const BoundaryMeshType& boundaryMesh) const
+  {
+    typedef
+      typename FiniteElementTraits<BoundaryCellType,
+                                   TypeOfDiscretization>::Transformation
+      BoundaryConformTransformation;
+
+    typedef
+      typename FiniteElementTraits<BoundaryCellType,
+                                   TypeOfDiscretization>::Type
+      BoundaryFiniteElement;
+
+    typedef
+      typename BoundaryFiniteElement::QuadratureType
+      BoundaryQuadratureType;
+
+    const FiniteElement& finiteElement
+      = FiniteElement::instance();
+
+    const BoundaryQuadratureType& referenceBoundaryQuadrature
+      = BoundaryQuadratureType::instance();
+
+    const DegreeOfFreedomPositionsSet& dofPositions
+      = __degreeOfFreedomSet.positionsSet();
+  
+    AutoPointer<ConformTransformation> pT;
+
+    const CellType* currentCell = 0;
+
+    for (typename BoundaryMeshType::const_iterator icell(boundaryMesh);
+	 not(icell.end()); ++icell) {
+      const BoundaryCellType& cell = *icell;
+      const BoundaryConformTransformation boundaryT(cell);
+
+      const CellType& K = static_cast<const CellType&>(cell.mother());
+
+      if(currentCell != &K) {
+	pT = new ConformTransformation(K);
+	currentCell = &K;
+      }
+
+      const size_t cellNumber = __mesh.cellNumber(K);
+
+      const ConformTransformation& T = *pT;
+
+      for (size_t k=0; k<BoundaryQuadratureType::numberOfQuadraturePoints;
+	   k++) {
+	// computes local quadrature vertex
+	TinyVector<3, real_t> q;
+	boundaryT.value(referenceBoundaryQuadrature[k], q);
+
+	const real_t weight
+	  = referenceBoundaryQuadrature.weight(k)
+	  * cell.volume();
+
+	TinyVector<3> coordinates;
+	T.invertT(q, coordinates);
+
+	const real_t AlphaValue = alpha(q);
+
+	typename FiniteElement::ElementaryVector W;
+	for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++) 
+	  W[l] = finiteElement.W(l,coordinates);
+
+	typename FiniteElement::ElementaryMatrix WiWj;
+
+	for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++)
+	  for (size_t m=0; m<FiniteElement::numberOfDegreesOfFreedom; m++)
+	    WiWj(l,m) = W[l] * W[m];
+
+	size_t indicesI[FiniteElement::numberOfDegreesOfFreedom];
+	size_t indicesJ[FiniteElement::numberOfDegreesOfFreedom];
+	for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
+	  const size_t variableDOFNumber = dofPositions(cellNumber,l);
+	  indicesI[l] = __degreeOfFreedomSet(unknownNumber,
+					     variableDOFNumber);
+	  indicesJ[l] = __degreeOfFreedomSet(equationNumber,
+					     variableDOFNumber);
+	}
+	    
+	for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++) {
+	  const size_t I = indicesI[l];
+	  for (size_t m=0; m<FiniteElement::numberOfDegreesOfFreedom; m++) {
+	    const size_t J = indicesJ[m];
+	    z[I] += WiWj(l,m) * weight * AlphaValue * x[J];
+	  }
+	}
+      }
+    }
+  }
+
   template <typename FunctionClass>
   static void __meshWrapper(const SurfaceMesh& surfmesh, const FunctionClass& F)
   {
@@ -830,10 +928,61 @@ protected:
 
   template <typename VectorType>
   static void
+  __StandardVariationalBorderBilinearOperatorTransposedTimesX(const BoundaryConditionCommonFEMDiscretization<MeshType,
+							                                                     TypeOfDiscretization>& __bc,
+							      const VectorType& x,
+							      VectorType& z)
+  {
+    const BoundaryConditionSurfaceMeshAssociation& bcMeshAssociation = *__bc.__bcMeshAssociation;
+    for (BoundaryConditionSurfaceMeshAssociation
+	   ::BilinearBorderOperatorMeshAssociation
+	   ::const_iterator i = bcMeshAssociation.beginOfBilinear();
+	 i != bcMeshAssociation.endOfBilinear(); ++i) {
+
+      switch ((*(*i).first).type()) {
+      case VariationalBilinearBorderOperator::alphaUV: {
+
+	const VariationalBorderOperatorAlphaUV& V
+	  = dynamic_cast<const VariationalBorderOperatorAlphaUV&>(*(*i).first);
+
+	const BoundaryMeshType& boundaryMesh = static_cast<const BoundaryMeshType&>(*((*i).second));
+
+	__bc.__variationalBoundaryConditionsAlphaUVTransposedTimesX(V.alpha(),
+								    V.testFunctionNumber(),
+								    V.unknownNumber(),
+								    x, z,
+								    boundaryMesh);
+	break;
+      }
+      default: {
+	throw ErrorHandler(__FILE__,__LINE__,
+			   "not implemented",
+			   ErrorHandler::unexpected);
+      }
+      }
+    }
+  }
+
+  template <typename VectorType>
+  static void
   __StandardDirichletBorderBilinearOperatorTimesX(const BoundaryConditionCommonFEMDiscretization<MeshType,
 						                                                 TypeOfDiscretization>& bc,
 						  const VectorType& x,
 						  VectorType& z)
+  {
+    for (size_t i=0; i<bc.__dirichletList.size(); ++i) {
+      if (bc.__dirichletList[i]) {
+	z[i] = x[i];
+      }
+    }
+  }
+
+  template <typename VectorType>
+  static void
+  __StandardDirichletBorderBilinearOperatorTransposedTimesX(const BoundaryConditionCommonFEMDiscretization<MeshType,
+						                                                           TypeOfDiscretization>& bc,
+							    const VectorType& x,
+							    VectorType& z)
   {
     for (size_t i=0; i<bc.__dirichletList.size(); ++i) {
       if (bc.__dirichletList[i]) {

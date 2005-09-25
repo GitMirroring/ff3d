@@ -33,9 +33,12 @@ void UnAssembledMatrix::getDiagonal(BaseVector& X) const
 void UnAssembledMatrix::transposedTimesX(const BaseVector& X,
 					 BaseVector& Z) const
 {
-  throw ErrorHandler(__FILE__,__LINE__,
-		     "not implemented",
-		     ErrorHandler::unexpected);
+  if(__discretization != 0) {
+   (*__discretization).transposedTimesX(X,Z);
+  }
+  if(__BCDiscretization != 0) {
+    (*__BCDiscretization).transposedTimesX(X,Z);
+  }
 }
 
 void UnAssembledMatrix::timesX(const BaseVector& X,
