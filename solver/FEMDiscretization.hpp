@@ -55,9 +55,11 @@
 
 #include <ErrorHandler.hpp>
 
-template <typename GivenMeshType>
+template <typename GivenMeshType,
+	  DiscretizationType::Type TypeOfDiscretization>
 class FEMDiscretization
-  : public BaseFEMDiscretization<GivenMeshType>
+  : public BaseFEMDiscretization<GivenMeshType,
+				 TypeOfDiscretization>
 {
 private:
   /// The type of mesh used for discretization
@@ -67,7 +69,8 @@ private:
   typedef typename MeshType::CellType CellType;
 
   /// The finite element
-  typedef typename FiniteElementTraits<CellType>::Type FiniteElement;
+  typedef typename FiniteElementTraits<CellType,
+				       TypeOfDiscretization>::Type FiniteElement;
 
   /// quadrature type
   typedef typename FiniteElement::QuadratureType QuadratureType;
@@ -79,10 +82,12 @@ private:
   typedef typename FiniteElement::ElementaryVector ElementaryVectorType;
 
   /// type of transformation from reference element
-  typedef typename FiniteElementTraits<CellType>::Transformation ConformTransformation;
+  typedef typename FiniteElementTraits<CellType,
+				       TypeOfDiscretization>::Transformation ConformTransformation;
 
   /// Associated jacobian
-  typedef typename FiniteElementTraits<CellType>::JacobianTransformation JacobianTransformation;
+  typedef typename FiniteElementTraits<CellType,
+				       TypeOfDiscretization>::JacobianTransformation JacobianTransformation;
 
 public:
   /** 
@@ -513,7 +518,8 @@ public:
 		    BaseMatrix& a,
 		    BaseVector& bb,
 		    const DegreeOfFreedomSet& dof)
-    : BaseFEMDiscretization<MeshType>(p, m, a, bb, dof)
+    : BaseFEMDiscretization<MeshType,
+			    TypeOfDiscretization>(p, m, a, bb, dof)
   {
     ;
   }
@@ -535,8 +541,10 @@ public:
  * computed \b once for all!
  */
 template <>
-class FEMDiscretization<Structured3DMesh>
-  : public BaseFEMDiscretization<Structured3DMesh>
+template <DiscretizationType::Type TypeOfDiscretization>
+class FEMDiscretization<Structured3DMesh,TypeOfDiscretization>
+  : public BaseFEMDiscretization<Structured3DMesh,
+				 TypeOfDiscretization>
 {
 public:
   /// The type of mesh used for discretization
@@ -546,22 +554,25 @@ public:
   typedef MeshType::CellType CellType;
 
   /// The finite element
-  typedef FiniteElementTraits<CellType>::Type FiniteElement; /**< The finite element */
+  typedef typename FiniteElementTraits<CellType,
+				       TypeOfDiscretization>::Type FiniteElement;
 
   /// quadrature type
-  typedef FiniteElement::QuadratureType QuadratureType;
+  typedef typename FiniteElement::QuadratureType QuadratureType;
 
   /// Elementary matrices type
-  typedef FiniteElement::ElementaryMatrix ElementaryMatrixType;
+  typedef typename FiniteElement::ElementaryMatrix ElementaryMatrixType;
 
   /// Elementary vector type
-  typedef FiniteElement::ElementaryVector ElementaryVectorType;
+  typedef typename FiniteElement::ElementaryVector ElementaryVectorType;
 
   /// type of transformation from reference element
-  typedef FiniteElementTraits<CellType>::Transformation ConformTransformation;
+  typedef typename FiniteElementTraits<CellType,
+				       TypeOfDiscretization>::Transformation ConformTransformation;
 
   /// Associated jacobian
-  typedef FiniteElementTraits<CellType>::JacobianTransformation JacobianTransformation;
+  typedef typename FiniteElementTraits<CellType,
+				       TypeOfDiscretization>::JacobianTransformation JacobianTransformation;
 
 public:
   /** 
@@ -576,19 +587,19 @@ public:
     ffout(3) << "Assembling matrix\n";
     t.start();
 
-    const DegreeOfFreedomPositionsSet& dofPositions = __degreeOfFreedomSet.positionsSet();
+    const DegreeOfFreedomPositionsSet& dofPositions = this->__degreeOfFreedomSet.positionsSet();
     
-    switch ((__A).type()) {
+    switch ((this->__A).type()) {
     case BaseMatrix::doubleHashedMatrix: {
 
-      DoubleHashedMatrix& A = dynamic_cast<DoubleHashedMatrix&>(__A);
+      DoubleHashedMatrix& A = dynamic_cast<DoubleHashedMatrix&>(this->__A);
 
-      MeshType::iterator icell0(__mesh);
+      MeshType::iterator icell0(this->__mesh);
       ConformTransformation T0(*icell0);
       JacobianTransformation J(T0);
-	generatesElementaryMatrix(__eSet,J);
+	generatesElementaryMatrix(this->__eSet,J);
 
-	for(MeshType::const_iterator icell(__mesh);
+	for(MeshType::const_iterator icell(this->__mesh);
 	    not(icell.end()); ++icell) {
 	  const CellType& K = *icell;
 	  ConformTransformation T(K);
@@ -602,9 +613,9 @@ public:
 	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
 	    index[l] = dofPositions(cellNumber,l);
 	  }
-	  for(DiscretizedOperators<ElementaryMatrixType>
-		::iterator iOperator = __discretizedOperators.begin();
-	      iOperator != __discretizedOperators.end(); ++iOperator) {
+	  for(typename DiscretizedOperators<ElementaryMatrixType>
+		::iterator iOperator = this->__discretizedOperators.begin();
+	      iOperator != this->__discretizedOperators.end(); ++iOperator) {
 
 	    const real_t coef = ((*iOperator).second)(massCenter);
 
@@ -613,10 +624,10 @@ public:
 
 	    for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++) {
 	      const size_t I1 // Index of Ith value
-		= __degreeOfFreedomSet(((*iOperator).second).i(), index[l]);
+		= this->__degreeOfFreedomSet(((*iOperator).second).i(), index[l]);
 	      for (size_t m=0; m<FiniteElement::numberOfDegreesOfFreedom; m++) {
 		const size_t I2 // Index of Jth value
-		  = __degreeOfFreedomSet(((*iOperator).second).j(), index[m]);
+		  = this->__degreeOfFreedomSet(((*iOperator).second).j(), index[m]);
 
 		A(I1,I2) += coef*elementaryMatrix(l,m);
 	      }
@@ -626,7 +637,7 @@ public:
 	break;
     }
     case BaseMatrix::unAssembled: {
-      UnAssembledMatrix& A = dynamic_cast<UnAssembledMatrix&>(__A);
+      UnAssembledMatrix& A = dynamic_cast<UnAssembledMatrix&>(this->__A);
       A.setDiscretization(this);
       break;
     }
@@ -658,12 +669,12 @@ public:
     const DegreeOfFreedomPositionsSet& dofPositions
       = this->__degreeOfFreedomSet.positionsSet();
   
-    MeshType::const_iterator icell(__mesh);
+    MeshType::const_iterator icell(this->__mesh);
     ConformTransformation T0(*icell);
     JacobianTransformation J(T0);
-    generatesElementaryMatrix(__eSet,J);
+    generatesElementaryMatrix(this->__eSet,J);
 
-    for(MeshType::const_iterator icell(__mesh);
+    for(MeshType::const_iterator icell(this->__mesh);
 	not(icell.end()); ++icell) {
       const CellType& K = *icell;
       ConformTransformation T(K);
@@ -678,9 +689,9 @@ public:
       TinyVector<3> massCenter;
       T.value(FiniteElement::massCenter(), massCenter);
 
-      for(DiscretizedOperators<ElementaryMatrixType>
-	    ::iterator iOperator = __discretizedOperators.begin();
-	  iOperator != __discretizedOperators.end(); ++iOperator) {
+      for(typename DiscretizedOperators<ElementaryMatrixType>
+	    ::iterator iOperator = this->__discretizedOperators.begin();
+	  iOperator != this->__discretizedOperators.end(); ++iOperator) {
 	const real_t coef = ((*iOperator).second)(massCenter);
 
 	const ElementaryMatrixType& elementaryMatrix = (*(*iOperator).first);
@@ -688,10 +699,10 @@ public:
 #warning can optimize this loops by precomputing (i and) j
 	for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++) {
 	  // Number of the degree of freedom
-	  const size_t i = __degreeOfFreedomSet(((*iOperator).second).i(), index[l]);
+	  const size_t i = this->__degreeOfFreedomSet(((*iOperator).second).i(), index[l]);
 	  for (size_t m=0; m<FiniteElement::numberOfDegreesOfFreedom; m++) {
 	    // Number of the degree of freedom
-	    const size_t j = __degreeOfFreedomSet(((*iOperator).second).j(), index[m]);
+	    const size_t j = this->__degreeOfFreedomSet(((*iOperator).second).j(), index[m]);
 	    z[i] += coef*elementaryMatrix(l,m)*x[j];
 	  }
 	}
@@ -712,12 +723,12 @@ public:
     const DegreeOfFreedomPositionsSet& dofPositions
       = this->__degreeOfFreedomSet.positionsSet();
   
-    MeshType::const_iterator icell0(__mesh);
+    MeshType::const_iterator icell0(this->__mesh);
     ConformTransformation T0(*icell0);
     JacobianTransformation J(T0);
-    generatesElementaryMatrix(__eSet,J);
+    generatesElementaryMatrix(this->__eSet,J);
 
-    for(MeshType::const_iterator icell(__mesh);
+    for(MeshType::const_iterator icell(this->__mesh);
 	not(icell.end()); ++icell) {
       const CellType& K = *icell;
       ConformTransformation T(K);
@@ -732,17 +743,17 @@ public:
       TinyVector<3> massCenter;
       T.value(FiniteElement::massCenter(), massCenter);
 
-      for (size_t i=0; i<problem().numberOfUnknown(); ++i) {
+      for (size_t i=0; i<this->problem().numberOfUnknown(); ++i) {
 
-	for(DiscretizedOperators<ElementaryMatrixType>
-	      ::iterator iOperator = __discretizedOperators.begin();
-	    iOperator != __discretizedOperators.end(); ++iOperator) {
+	for(typename DiscretizedOperators<ElementaryMatrixType>
+	      ::iterator iOperator = this->__discretizedOperators.begin();
+	    iOperator != this->__discretizedOperators.end(); ++iOperator) {
 	  const real_t coef = ((*iOperator).second)(massCenter);
 
 	  const ElementaryMatrixType& elementaryMatrix = (*(*iOperator).first);
 	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++) {
 	    const size_t I = // Index of Ith value
-	      __degreeOfFreedomSet(((*iOperator).second).i(), index[l]);
+	      this->__degreeOfFreedomSet(((*iOperator).second).i(), index[l]);
 	    z[I] += coef*elementaryMatrix(l,l);
 	  }
 	}
@@ -763,17 +774,17 @@ public:
   
     //! The elementary vector
     ElementaryVectorType eVect;
-    Vector<real_t>& b = (static_cast<Vector<real_t>&>(__b));
+    Vector<real_t>& b = (static_cast<Vector<real_t>&>(this->__b));
     b = 0;
 
     const QuadratureType& referenceQuadrature = QuadratureType::instance();
 
-    switch (problem().type()) {
+    switch (this->problem().type()) {
     case Problem::pdeProblem: {
       const PDESystem& pdeSystem
-	= static_cast<const PDESystem&>(problem());
+	= static_cast<const PDESystem&>(this->problem());
 
-      for(MeshType::const_iterator icell(__mesh);
+      for(MeshType::const_iterator icell(this->__mesh);
 	    not(icell.end()); ++icell) {
 	const CellType& K = *icell;
 	eVect = 0;
@@ -789,7 +800,7 @@ public:
 
 	const size_t cellNumber = icell.number();
 	for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
-	  index[l] = __degreeOfFreedomSet.positionsSet()(cellNumber,l);
+	  index[l] = this->__degreeOfFreedomSet.positionsSet()(cellNumber,l);
 	}
 
 	for (size_t i=0; i<pdeSystem.numberOfUnknown(); ++i) {
@@ -804,7 +815,7 @@ public:
 	  generatesElementaryVector(eVect,J,f);
 
 	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
-	    const size_t dof = __degreeOfFreedomSet(i,index[l]);
+	    const size_t dof = this->__degreeOfFreedomSet(i,index[l]);
 	    b[dof] += eVect[l]*J.jacobianDet();
 	  }
 	}
@@ -813,7 +824,7 @@ public:
     }
     case Problem::variationalProblem: {
       const VariationalProblem& variationalProblem
-	=  dynamic_cast<const VariationalProblem&>(problem());
+	=  dynamic_cast<const VariationalProblem&>(this->problem());
 
       for (VariationalProblem::linearOperatorConst_iterator i
 	     = variationalProblem.beginLinearOperator();
@@ -826,7 +837,7 @@ public:
 	  const UserFunction& F = fv.f();
 	  const size_t testFunctionNumber = fv.testFunctionNumber();
 
-	  for(MeshType::const_iterator icell(__mesh);
+	  for(MeshType::const_iterator icell(this->__mesh);
 	      not(icell.end()); ++icell) {
 	    const CellType& K = *icell;
 	    eVect = 0;
@@ -856,7 +867,7 @@ public:
 	    generatesElementaryVector(eVect,J,f);
 
 	    for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
-	      const size_t dof = __degreeOfFreedomSet(testFunctionNumber,index[l]);
+	      const size_t dof = this->__degreeOfFreedomSet(testFunctionNumber,index[l]);
 	      b[dof] += eVect[l]*J.jacobianDet();
 	    }
 	  }
@@ -870,13 +881,13 @@ public:
 	  const UserFunction& G = fv.g();
 	  const size_t testFunctionNumber = fv.testFunctionNumber();
 
-	  Vector<real_t> gValues (__mesh.numberOfVertices());
+	  Vector<real_t> gValues (this->__mesh.numberOfVertices());
 
-	  for (size_t i=0; i<__mesh.numberOfVertices(); ++i) {
-	    gValues[i] = G(__mesh.vertex(i));
+	  for (size_t i=0; i<this->__mesh.numberOfVertices(); ++i) {
+	    gValues[i] = G(this->__mesh.vertex(i));
 	  }
 
-	  MeshType::const_iterator icell0(__mesh);
+	  MeshType::const_iterator icell0(this->__mesh);
 	  ConformTransformation T0(*icell0);
 	  JacobianTransformation J(T0);
 
@@ -884,7 +895,7 @@ public:
 	  generatesElementaryMatrix(PDEOperator::firstorderop,
 				    J, edxUV, fv.number());
 
-	  for(MeshType::const_iterator icell(__mesh);
+	  for(MeshType::const_iterator icell(this->__mesh);
 	      not(icell.end()); ++icell) {
 	    const CellType& K = *icell;
 
@@ -903,7 +914,7 @@ public:
 
 	    for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
 	      const size_t dof
-		= __degreeOfFreedomSet(testFunctionNumber,index[l]);
+		= this->__degreeOfFreedomSet(testFunctionNumber,index[l]);
 
 	      for (size_t m=0; m<FiniteElement::numberOfDegreesOfFreedom; ++m) {
 		b[dof] += edxUV(l,m)*gValues[index[m]]*fValue;
@@ -920,13 +931,13 @@ public:
 	  const UserFunction& G = fv.g();
 	  const size_t testFunctionNumber = fv.testFunctionNumber();
 
-	  Vector<real_t> gValues (__mesh.numberOfVertices());
+	  Vector<real_t> gValues (this->__mesh.numberOfVertices());
 
-	  for (size_t i=0; i<__mesh.numberOfVertices(); ++i) {
-	    gValues[i] = G(__mesh.vertex(i));
+	  for (size_t i=0; i<this->__mesh.numberOfVertices(); ++i) {
+	    gValues[i] = G(this->__mesh.vertex(i));
 	  }
 
-	  MeshType::const_iterator icell0(__mesh);
+	  MeshType::const_iterator icell0(this->__mesh);
 	  ConformTransformation T0(*icell0);
 	  JacobianTransformation J(T0);
 
@@ -934,7 +945,7 @@ public:
 	  generatesElementaryMatrix(PDEOperator::divmugrad,
 				    J, e);
 
-	  for(MeshType::const_iterator icell(__mesh);
+	  for(MeshType::const_iterator icell(this->__mesh);
 	      not(icell.end()); ++icell) {
 	    const CellType& K = *icell;
 	    ConformTransformation T(K);
@@ -995,7 +1006,8 @@ public:
 		    BaseMatrix& a,
 		    BaseVector& bb,
 		    const DegreeOfFreedomSet& dof)
-    : BaseFEMDiscretization<Structured3DMesh>(p, m, a, bb, dof)
+    : BaseFEMDiscretization<Structured3DMesh,
+			    TypeOfDiscretization>(p, m, a, bb, dof)
   {
     ;
   }
