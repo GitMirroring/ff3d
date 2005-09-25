@@ -33,7 +33,7 @@ void SolverDriver::run()
 {
   ffout(2) << "Problem: \n";
 
-  PDESolution<Q1FiniteElement>& u = static_cast<PDESolution<Q1FiniteElement>&>(__u);
+  PDESolution& u = static_cast<PDESolution&>(__u);
   ffout(2) << "PDE\n";
 
   ReferenceCounting<Method> M = NULL;
@@ -44,19 +44,22 @@ void SolverDriver::run()
     ffout(2) << "Method:  ";
     switch (__methodType) {
     case (SolverDriverOptions::penalty): {
-      M = new PenalizedFictitousDomain(__mesh,
+      M = new PenalizedFictitousDomain(__discretizationType,
+				       __mesh,
 				       __degreeOfFreedomSet);
       ffout(2) << "Penalty\n";
       break;
     }
     case (SolverDriverOptions::eliminate): {
-      M = new EliminatedFictitiousDomain(__mesh,
+      M = new EliminatedFictitiousDomain(__discretizationType,
+					 __mesh,
 					 __degreeOfFreedomSet);
       ffout(2) << "Elimination\n";
       break;
     }
     case (SolverDriverOptions::fatBoundary): {
-      M = new FatBoundary(__mesh);
+      M = new FatBoundary(__discretizationType,
+			  __mesh);
       break;
     }
     }
@@ -73,7 +76,8 @@ void SolverDriver::run()
     default: {
     }
     }
-    M = new FiniteElementMethod(__mesh,
+    M = new FiniteElementMethod(__discretizationType,
+				__mesh,
 				__degreeOfFreedomSet);
     break;
   }

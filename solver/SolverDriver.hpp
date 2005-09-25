@@ -18,11 +18,13 @@
 //  $Id$
 
 
-#ifndef _SOLVERDRIVER_HPP_
-#define _SOLVERDRIVER_HPP_
+#ifndef SOLVER_DRIVER_HPP
+#define SOLVER_DRIVER_HPP
 
 #include <SolverDriverOptions.hpp>
 #include <GetParameter.hpp>
+
+#include <DiscretizationType.hpp>
 
 #include <Solution.hpp>
 #include <DegreeOfFreedomSet.hpp>
@@ -54,10 +56,11 @@ private:
 
   Solution& __u;
 
+  DiscretizationType __discretizationType;
+
   ReferenceCounting<Mesh> __mesh;
 
   const DegreeOfFreedomSet& __degreeOfFreedomSet;
-
   const MethodClass __methodClass;
 
   SolverDriverOptions::MethodType __methodType;
@@ -67,11 +70,13 @@ public:
 
   SolverDriver(ConstReferenceCounting<Problem> aProblem,
 	       Solution& anUnknown,
+	       const DiscretizationType& discretizationType,
 	       ReferenceCounting<Mesh> aMesh,
 	       const DegreeOfFreedomSet& dof,
 	       const MethodClass methodClass)
     : __p(aProblem),
       __u(anUnknown),
+      __discretizationType(discretizationType),
       __mesh(aMesh),
       __degreeOfFreedomSet(dof),
       __methodClass(methodClass)
@@ -87,5 +92,4 @@ public:
   }
 };
 
-#endif // _SOLVERDRIVER_HPP_
-
+#endif // SOLVER_DRIVER_HPP
