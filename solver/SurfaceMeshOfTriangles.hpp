@@ -29,9 +29,6 @@
 
 #include <ErrorHandler.hpp>
 
-#include <sstream>
-#include <fstream>
-
 /**
  * @file   SurfaceMeshOfTriangles.hpp
  * @author Stephane Del Pino
