@@ -186,8 +186,9 @@ private:
 	case 1: {
 	  typename FaceToCellMapping::mapped_type::iterator j
 	    = (*i).second.begin();
-	  faceToCells[faceNumber][0]=(*j).first;
-	  faceToCells[faceNumber][1]= 0;
+	  faceToCells[faceNumber][0]=(*j);
+	  faceToCells[faceNumber][1]= std::make_pair(static_cast<CellType*>(0),
+						     std::numeric_limits<size_t>::max());
 	  break;
 	}
 	case 2: {
@@ -195,8 +196,8 @@ private:
 	  typename FaceToCellMapping::mapped_type::iterator j2 = j1;
 	  j2++;
 
-	  faceToCells[faceNumber][0] = (*j2).first;
-	  faceToCells[faceNumber][1] = (*j1).first;
+	  faceToCells[faceNumber][0] = (*j2);
+	  faceToCells[faceNumber][1] = (*j1);
 	  break;
 	}
 	default: {
@@ -213,6 +214,7 @@ private:
 	faceNumber++;
       }
       __mesh.connectivity().setFaceToCells(pFaceToCells);
+
     }
   }
 
@@ -267,12 +269,16 @@ private:
       default: {
 	fferr(0) << "\noops: Something strange happened: incorrect mesh:\n";
 	fferr(0) << "        One of the faces of your mesh is related to "
-		 << faceList.size() << " cells (vertices: " << (*i).first << ")\n"; ;
-#ifndef NDEBUG
-	throw ErrorHandler(__FILE__,__LINE__,
-			   "stopping execution since debug mode is activated",
-			   ErrorHandler::unexpected);
-#endif // NDEBUG
+		 << faceList.size() << " cells (vertices: " << (*i).first << ")\n";
+	for(typename FaceToCellMapping::mapped_type::iterator j = faceList.begin();
+	    j != faceList.end(); ++j) {
+	  const CellType& K = *(*j).first;
+	  fferr(0) << "Cell " << (*j).second << ':';
+	  for (size_t k=0; k<CellType::NumberOfVertices; ++k) {
+	    fferr(0) << ' ' << __mesh.vertexNumber(K(k));
+	  }
+	  fferr(0) << '\n';
+	}
       }
       }
     }
@@ -336,6 +342,9 @@ private:
                      std::list<CellEdge> > EdgeToCellMapping;
 
     if (__mesh.numberOfEdges() == 0) {
+      fferr(0) << __FILE__<< ':' << __LINE__
+	       << "edge list not built\n";
+      return;
       throw ErrorHandler(__FILE__,__LINE__,
 			 "edge list not built",
 			 ErrorHandler::unexpected);
@@ -643,7 +652,7 @@ struct SurfaceLinker<Mesh::volume>
 	typename ConnectivityBuilder<MeshType>::FaceToCellMapping
 	  ::const_iterator icell = faceToCells.find(vertices);
 	if (icell != faceToCells.end()) {
-	  (*i).setMother(icell->second.begin()->first);
+	  (*i).setMother(icell->second.begin()->first, icell->second.begin()->second);
 	} else {
 	  const std::string errorMsg
 	    = "surface element number "+stringify((*surfaceMesh).cellNumber(*i))
