@@ -121,9 +121,6 @@ void FFLexer::define(Lexer::KeyWordList& kw)
 
   kw["int"] = INT;
   kw["max"] = MAXIMUM;
-  kw["int1d"] = INT1D;
-  kw["int2d"] = INT2D;
-  kw["int3d"] = INT3D;
 
   kw["convect"] = CONVECT;
 
@@ -137,6 +134,10 @@ void FFLexer::define(Lexer::KeyWordList& kw)
   kw["on"] = ON;
   kw["by"] = BY;
   kw["using"] = USING;
+
+  kw["P1"] = DISCRETIZATIONTYPE;
+  kw["P2"] = DISCRETIZATIONTYPE;
+
   kw["coarsemesh"] = COARSEMESH;
   kw["finemesh"] = FINEMESH;
 
@@ -244,6 +245,21 @@ int FFLexer::isKeyword(const std::string& word)
 // 	fferr(0) << "'medit' keyword is deprecated; use 'mesh' instead\n";
 //       }
       break;
+    }
+    case DISCRETIZATIONTYPE: {
+      const char* c = word.c_str();
+      if (std::strcmp(c,"P1") == 0) {
+	fflval.discretizationType = DiscretizationType::LagrangianFEM1;
+	break;
+      }
+      if (std::strcmp(c,"P2") == 0) {
+	fflval.discretizationType = DiscretizationType::LagrangianFEM2;
+	break;
+      }
+      // Should not reach this place
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "unexpected discretization type",
+			 ErrorHandler::unexpected);
     }
     default:{
       ;
