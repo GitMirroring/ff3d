@@ -197,6 +197,7 @@
 
   FileDescriptor::FileType fileType;
   FileDescriptor::FormatType formatType;
+  DiscretizationType::Type discretizationType;
 }
 
 %token <value> NUM "real_t value" /* real_t precision number */
@@ -355,6 +356,7 @@
 
 %token <fileType> FILETYPE "file type"
 %token <formatType> FILEFORMAT "file format"
+%token <discretizationType> DISCRETIZATIONTYPE "discretization type";
 
 %token SAVE "save"
 %token PLOT "plot"
@@ -369,7 +371,7 @@
 %type  <solverOptions> optionlist solveopts
 %type  <option> option
 
-%token INT INT1D INT2D INT3D MAXIMUM
+%token INT MAXIMUM
 %token EPSILON MAXITER
 %token KEEPMATRIX
 %token METHOD PENALTY PENALTYM FATBOUNDARY
@@ -531,7 +533,21 @@ declaration:
     = new FunctionExpressionConstant(__zero);
 
   ReferenceCounting<FunctionExpression> f
-    = new FunctionExpressionFEM($4, zero);
+    = new FunctionExpressionFEM($4, zero,
+				DiscretizationType::LagrangianFEM1);
+
+  $$ = new InstructionDeclaration<FunctionExpression, FunctionVariable>(*$2,f);
+}
+| FEMFUNCTION NAME '(' meshexp ',' DISCRETIZATIONTYPE ')'
+{
+  ReferenceCounting<RealExpression> __zero
+    = new RealExpressionValue(0.);
+
+  ReferenceCounting<FunctionExpression> zero
+    = new FunctionExpressionConstant(__zero);
+
+  ReferenceCounting<FunctionExpression> f
+    = new FunctionExpressionFEM($4, zero, $6);
 
   $$ = new InstructionDeclaration<FunctionExpression, FunctionVariable>(*$2,f);
 }
@@ -542,7 +558,14 @@ declaration:
 | FEMFUNCTION NAME '(' meshexp ')' '=' fdexp
 {
   ReferenceCounting<FunctionExpression> f
-    = new FunctionExpressionFEM($4, $7);
+    = new FunctionExpressionFEM($4, $7,				
+				DiscretizationType::LagrangianFEM1);
+  $$ = new InstructionDeclaration<FunctionExpression, FunctionVariable>(*$2,f);
+}
+| FEMFUNCTION NAME '(' meshexp ',' DISCRETIZATIONTYPE ')' '=' fdexp
+{
+  ReferenceCounting<FunctionExpression> f
+    = new FunctionExpressionFEM($4, $9, $6);
   $$ = new InstructionDeclaration<FunctionExpression, FunctionVariable>(*$2,f);
 }
 | MESH NAME
@@ -756,6 +779,10 @@ ofluxexp:
   $$ = $1;
 }
 | realexp
+{
+  $$ = $1;
+}
+| vector3exp
 {
   $$ = $1;
 }
@@ -1593,17 +1620,40 @@ unknownexp:
     = new FunctionVariable(name, F);
   $$ = new FunctionExpressionVariable(U);
 }
+| NAME ':' DISCRETIZATIONTYPE
+{
+  std::string name(*$1);
+  ReferenceCounting<RealExpression> zero
+    = new RealExpressionValue(0);
+  ReferenceCounting<FunctionExpression> F
+    = new FunctionExpressionConstant(zero);
+  ReferenceCounting<FunctionVariable> U
+    = new FunctionVariable(name, F);
+  $$ = new FunctionExpressionVariable(U, $3);
+}
 | VARUNKNOWNID
 {
   $$ = new FunctionExpressionVariable($1);
+}
+| VARUNKNOWNID ':' DISCRETIZATIONTYPE
+{
+  $$ = new FunctionExpressionVariable($1,$3);
 }
 | VARFNCTID
 {
   $$ = new FunctionExpressionVariable($1);
 }
+| VARFNCTID ':' DISCRETIZATIONTYPE
+{
+  $$ = new FunctionExpressionVariable($1,$3);
+}
 | VARFEMFNCTID
 {
   $$ = new FunctionExpressionVariable($1);
+}
+| VARFEMFNCTID ':' DISCRETIZATIONTYPE
+{
+  $$ = new FunctionExpressionVariable($1,$3);
 }
 ;
 
@@ -2214,7 +2264,7 @@ boolfunctionexp:
 
 int yyerror (const char * s)  /* Called by yyparse on error */ {
   throw ErrorHandler("PARSED FILE",fflexer->lineno(),
-		     stringify(s)+"'"+fflexer->YYText()+"' unexpected",
+		     stringify(s)+": [\""+fflexer->YYText()+"\" unexpected]",
 		     ErrorHandler::compilation);
   return 0;
 }
