@@ -17,12 +17,23 @@
 
 //  $Id$
 
-#include <Q2FiniteElement.hpp>
+#include <Q2HexahedronFiniteElement.hpp>
 
-TinyVector<3, real_t> Q2FiniteElement::__massCenter(0.5, 0.5, 0.5);
+TinyVector<3, real_t> Q2HexahedronFiniteElement::__massCenter(0.5, 0.5, 0.5);
+
+const size_t
+Q2HexahedronFiniteElement::
+facesDOF[Hexahedron::NumberOfFaces][Q2HexahedronFiniteElement::numberOfFaceLivingDegreesOfFreedom]
+= {{ 0, 1, 2, 3, 8, 9,10,11,20},
+   { 0, 1, 4, 5, 8,12,13,16,21},
+   { 1, 2, 5, 6, 9,13,14,17,22},
+   { 2, 3, 6, 7,10,14,15,18,23},
+   { 0, 3, 4, 7,11,12,15,19,24},
+   { 4, 5, 6, 7,16,17,18,19,25}};
+
 
 real_t
-Q2FiniteElement::W(const size_t& i, const TinyVector<3>& X) const
+Q2HexahedronFiniteElement::W(const size_t& i, const TinyVector<3>& X) const
 {
   const real_t& x = X[0];
   const real_t& y = X[1];
@@ -124,7 +135,7 @@ Q2FiniteElement::W(const size_t& i, const TinyVector<3>& X) const
 }
 
 real_t
-Q2FiniteElement::dxW(const size_t& i, const TinyVector<3>& X) const
+Q2HexahedronFiniteElement::dxW(const size_t& i, const TinyVector<3>& X) const
 {
   const real_t& x = X[0];
   const real_t& y = X[1];
@@ -226,7 +237,7 @@ Q2FiniteElement::dxW(const size_t& i, const TinyVector<3>& X) const
 }
 
 real_t
-Q2FiniteElement::dyW(const size_t& i, const TinyVector<3>& X) const
+Q2HexahedronFiniteElement::dyW(const size_t& i, const TinyVector<3>& X) const
 {
   const real_t& x = X[0];
   const real_t& y = X[1];
@@ -328,7 +339,7 @@ Q2FiniteElement::dyW(const size_t& i, const TinyVector<3>& X) const
 }
 
 real_t 
-Q2FiniteElement::dzW(const size_t& i, const TinyVector<3>& X) const
+Q2HexahedronFiniteElement::dzW(const size_t& i, const TinyVector<3>& X) const
 {
   const real_t& x = X[0];
   const real_t& y = X[1];

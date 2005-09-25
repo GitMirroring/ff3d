@@ -17,8 +17,8 @@
 
 //  $Id$
 
-#ifndef Q1_FINITE_ELEMENT_HPP
-#define Q1_FINITE_ELEMENT_HPP
+#ifndef P1_TETRAHEDRON_FINITE_ELEMENT_HPP
+#define P1_TETRAHEDRON_FINITE_ELEMENT_HPP
 
 #include <TinyVector.hpp>
 #include <TinyMatrix.hpp>
@@ -29,22 +29,28 @@
 #include <LagrangianFiniteElement.hpp>
 #include <StaticBase.hpp>
 
-class Q1FiniteElement
-  : public StaticBase<Q1FiniteElement>,
-    public LagrangianFiniteElement<8, 8, Q1FiniteElement,
-				   QuadratureFormulaQ1Hexahedron>
+class P1TetrahedronFiniteElement
+  : public StaticBase<P1TetrahedronFiniteElement>,
+    public LagrangianFiniteElement<4, P1TetrahedronFiniteElement,
+				   QuadratureFormulaP1Tetrahedron>
 {
 private:
   static TinyVector<3, real_t> __massCenter; /**< mass center of the reference element */
 
 public:
   enum {
-    numberOfDegreesOfFreedom = 8, /**< DOF means Degrees of Freedom */
+    numberOfDegreesOfFreedom = 4,
     numberOfVertexDegreesOfFreedom = 1,
     numberOfEdgeDegreesOfFreedom = 0,
     numberOfFaceDegreesOfFreedom = 0,
-    numberOfVolumeDegreesOfFreedom = 0
+    numberOfVolumeDegreesOfFreedom = 0,
+    numberOfFaceLivingDegreesOfFreedom = 3 // degrees of freedom carried by a face
   };
+
+  /**
+   * Degrees of freedom living on faces
+   */
+  static const size_t facesDOF[Tetrahedron::NumberOfFaces][numberOfFaceLivingDegreesOfFreedom];
 
   /** 
    * returns the mass center of the reference element
@@ -56,45 +62,11 @@ public:
     return __massCenter;
   }
 
-  /** 
-   * Computes a hat function at a given point
-   * 
-   * @param i the hat function number
-   * @param x the evaluation point
-   * 
-   * @return \f$ w_i(\mathbf{x}) \f$
-   */
-  real_t W  (const size_t& i, const TinyVector<3>& x) const;
 
-  /** 
-   * Computes a hat function derivative at a given point
-   * 
-   * @param i the hat function number
-   * @param x the evaluation point
-   * 
-   * @return \f$ \partial_x w_i(\mathbf{x}) \f$
-   */
-  real_t dxW(const size_t& i, const TinyVector<3>& x) const;
-
-  /** 
-   * Computes a hat function derivative at a given point
-   * 
-   * @param i the hat function number
-   * @param x the evaluation point
-   * 
-   * @return \f$ \partial_y w_i(\mathbf{x}) \f$
-   */
-  real_t dyW(const size_t& i, const TinyVector<3>& x) const;
-
-  /** 
-   * Computes a hat function derivative at a given point
-   * 
-   * @param i the hat function number
-   * @param x the evaluation point
-   * 
-   * @return \f$ \partial_z w_i(\mathbf{x}) \f$
-   */
-  real_t dzW(const size_t& i, const TinyVector<3>& x) const;
+  real_t W  (const size_t& i, const TinyVector<3>& X) const;
+  real_t dxW(const size_t& i, const TinyVector<3>& X) const;
+  real_t dyW(const size_t& i, const TinyVector<3>& X) const;
+  real_t dzW(const size_t& i, const TinyVector<3>& X) const;
 
   inline const
   TinyVector<QuadratureType::numberOfQuadraturePoints,
@@ -104,16 +76,15 @@ public:
     return QuadratureType::instance().vertices();
   }
 
-  Q1FiniteElement()
+  P1TetrahedronFiniteElement()
   {
     ;
   }
 
-  ~Q1FiniteElement()
+  ~P1TetrahedronFiniteElement()
   {
     ;
   }
 };
 
-#endif // Q1_FINITE_ELEMENT_HPP
-
+#endif // P1_TETRAHEDRON_FINITE_ELEMENT_HPP

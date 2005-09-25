@@ -17,8 +17,8 @@
 
 //  $Id$
 
-#ifndef P1_FINITE_ELEMENT_HPP
-#define P1_FINITE_ELEMENT_HPP
+#ifndef P1_TRIANGLE3D_FINITE_ELEMENT_HPP
+#define P1_TRIANGLE3D_FINITE_ELEMENT_HPP
 
 #include <TinyVector.hpp>
 #include <TinyMatrix.hpp>
@@ -29,17 +29,17 @@
 #include <LagrangianFiniteElement.hpp>
 #include <StaticBase.hpp>
 
-class P1FiniteElement
-  : public StaticBase<P1FiniteElement>,
-    public LagrangianFiniteElement<4, 4, P1FiniteElement,
-				   QuadratureFormulaP1Tetrahedron>
+class P1Triangle3DFiniteElement
+  : public StaticBase<P1Triangle3DFiniteElement>,
+    public LagrangianFiniteElement<3, P1Triangle3DFiniteElement,
+				   QuadratureFormulaP1Triangle3D>
 {
 private:
   static TinyVector<3, real_t> __massCenter; /**< mass center of the reference element */
 
 public:
   enum {
-    numberOfDegreesOfFreedom = 4,
+    numberOfDegreesOfFreedom = 3,
     numberOfVertexDegreesOfFreedom = 1,
     numberOfEdgeDegreesOfFreedom = 0,
     numberOfFaceDegreesOfFreedom = 0,
@@ -70,15 +70,15 @@ public:
     return QuadratureType::instance().vertices();
   }
 
-  P1FiniteElement()
+  P1Triangle3DFiniteElement()
   {
     ;
   }
 
-  ~P1FiniteElement()
+  ~P1Triangle3DFiniteElement()
   {
     ;
   }
 };
 
-#endif // P1_FINITE_ELEMENT_HPP
+#endif // P1_TRIANGLE3D_FINITE_ELEMENT_HPP

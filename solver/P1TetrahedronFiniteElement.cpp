@@ -17,12 +17,20 @@
 
 //  $Id$
 
-#include <P1FiniteElement.hpp>
+#include <P1TetrahedronFiniteElement.hpp>
 
-TinyVector<3, real_t> P1FiniteElement::__massCenter(0.25, 0.25, 0.25);
+TinyVector<3, real_t> P1TetrahedronFiniteElement::__massCenter(0.25, 0.25, 0.25);
+
+const size_t
+P1TetrahedronFiniteElement::
+facesDOF[Tetrahedron::NumberOfFaces][P1TetrahedronFiniteElement::numberOfFaceLivingDegreesOfFreedom]
+= {{1,2,3},
+   {3,2,0},
+   {0,1,3},
+   {2,1,0}};
 
 real_t
-P1FiniteElement::W(const size_t& i, const TinyVector<3>& X) const
+P1TetrahedronFiniteElement::W(const size_t& i, const TinyVector<3>& X) const
 {
   const real_t& x = X[0];
   const real_t& y = X[1];
@@ -51,7 +59,7 @@ P1FiniteElement::W(const size_t& i, const TinyVector<3>& X) const
 }
 
 real_t
-P1FiniteElement::dxW(const size_t& i, const TinyVector<3>& X) const
+P1TetrahedronFiniteElement::dxW(const size_t& i, const TinyVector<3>& X) const
 {
   switch (i) {
   case 0: {
@@ -76,7 +84,7 @@ P1FiniteElement::dxW(const size_t& i, const TinyVector<3>& X) const
 }
 
 real_t
-P1FiniteElement::dyW(const size_t& i, const TinyVector<3>& X) const
+P1TetrahedronFiniteElement::dyW(const size_t& i, const TinyVector<3>& X) const
 {
   switch (i) {
   case 0: {
@@ -101,7 +109,7 @@ P1FiniteElement::dyW(const size_t& i, const TinyVector<3>& X) const
 }
 
 real_t 
-P1FiniteElement::dzW(const size_t& i, const TinyVector<3>& X) const
+P1TetrahedronFiniteElement::dzW(const size_t& i, const TinyVector<3>& X) const
 {
   switch (i) {
   case 0: {

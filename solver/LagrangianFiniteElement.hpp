@@ -37,7 +37,6 @@
  */
 
 template <size_t numberOfDegreesOfFreedom,
-	  size_t numberOfQuadraturePoints,
 	  typename FiniteElementType,
 	  typename GivenQuadratureType>
 class LagrangianFiniteElement
@@ -45,6 +44,10 @@ class LagrangianFiniteElement
 public:
   typedef GivenQuadratureType
   QuadratureType;		/**< default quadrature type */
+
+  enum {
+    numberOfQuadraturePoints = QuadratureType::numberOfQuadraturePoints
+  };
 
   typedef
   TinyVector<numberOfDegreesOfFreedom>
