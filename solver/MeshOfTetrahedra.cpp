@@ -28,7 +28,7 @@
 #include <ConformTransformation.hpp>
 
 #include <MeshOfTetrahedra.hpp>
-#include <P1FiniteElement.hpp>
+#include <P1TetrahedronFiniteElement.hpp>
 
 #include <FacesBuilder.hpp>
 
@@ -98,7 +98,7 @@ void MeshOfTetrahedra::buildLocalizationTools()
     ConformTransformationP1Tetrahedron T(this->cell(i));
 
     TinyVector<3,real_t> X;
-    T.value(P1FiniteElement::massCenter(), X);
+    T.value(P1TetrahedronFiniteElement::massCenter(), X);
 
     (*__octree).add(i,X);
   }

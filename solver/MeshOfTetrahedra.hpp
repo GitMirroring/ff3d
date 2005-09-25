@@ -158,6 +158,20 @@ public:
   /** 
    * Find the element which contains a point \f$ P \f$
    * 
+   * @param P \f$ P\f$
+   * 
+   * @return an iterator on the element if found else returns the end
+   * iterator
+   * 
+   */
+  MeshOfTetrahedra::const_iterator find(const TinyVector<3, real_t>& P) const
+  {
+    return find(P[0], P[1], P[2]);
+  }
+
+  /** 
+   * Find the element which contains a point \f$ P \f$
+   * 
    * @param x \f$ P_1\f$
    * @param y \f$ P_2\f$ 
    * @param z  \f$ P_3\f$
