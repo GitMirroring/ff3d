@@ -25,6 +25,8 @@
 
 #include <ReferenceCounting.hpp>
 
+#include <DiscretizationType.hpp>
+
 /*!
   \class Method
 
@@ -35,18 +37,18 @@
 
 class Method
 {
-public:
-
-  enum MatrixType {
-    sparseMatrix
-  };
-
 protected:
-  Method::MatrixType __matrixType;
+  DiscretizationType __discretizationType;
 
 public:
   virtual void Discretize (ConstReferenceCounting<Problem> problem) = 0;
   virtual void Compute (Solution& u) = 0;
+
+  Method(const DiscretizationType& discretizationType)
+    : __discretizationType(discretizationType)
+  {
+    ;
+  }
 
   virtual ~Method()
   {
