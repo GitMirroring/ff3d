@@ -149,7 +149,7 @@ Structured3DMesh(const Structured3DMeshShape& SMShape,
       Quadrangle& Q = quadrangles[currentCell];
 
       Q = Quadrangle(V0, V1, V2, V3, 0);
-      Q.setMother(&(cell(0,j,k)));
+      Q.setMother(&(cell(0,j,k)),4);
 
       currentCell++;
     }
@@ -165,7 +165,7 @@ Structured3DMesh(const Structured3DMeshShape& SMShape,
       Quadrangle& Q = quadrangles[currentCell];
 
       Q = Quadrangle(V0, V1, V2, V3, 1);
-      Q.setMother(&(cell(nx_1-1,j,k)));
+      Q.setMother(&(cell(nx_1-1,j,k)),2);
 
       currentCell++;
     }
@@ -181,7 +181,7 @@ Structured3DMesh(const Structured3DMeshShape& SMShape,
       Quadrangle& Q = quadrangles[currentCell];
 
       Q = Quadrangle(V0, V1, V2, V3, 2);
-      Q.setMother(&(cell(i,0,k)));
+      Q.setMother(&(cell(i,0,k)),1);
 
       currentCell++;
     }
@@ -197,7 +197,7 @@ Structured3DMesh(const Structured3DMeshShape& SMShape,
       Quadrangle& Q = quadrangles[currentCell];
 
       Q = Quadrangle(V0, V1, V2, V3, 3);
-      Q.setMother(&(cell(i,ny_1-1,k)));
+      Q.setMother(&(cell(i,ny_1-1,k)),3);
 
       currentCell++;
     }
@@ -213,7 +213,7 @@ Structured3DMesh(const Structured3DMeshShape& SMShape,
       Quadrangle& Q = quadrangles[currentCell];
 
       Q = Quadrangle(V0, V1, V2, V3, 4);
-      Q.setMother(&(cell(i,j,0)));
+      Q.setMother(&(cell(i,j,0)),0);
 
       currentCell++;
     }
@@ -230,7 +230,7 @@ Structured3DMesh(const Structured3DMeshShape& SMShape,
       Quadrangle& Q = quadrangles[currentCell];
 
       Q = Quadrangle(V0, V1, V2, V3, 5);
-      Q.setMother(&(cell(i,j,nz_1-1)));
+      Q.setMother(&(cell(i,j,nz_1-1)),5);
       currentCell++;
     }
   }
@@ -336,6 +336,9 @@ void Structured3DMesh::gnuplot(std::string filename)
     gout << v0 << "\n";
     gout << vk << "\n\n\n";
   }
+
+
+
 }
 
 
