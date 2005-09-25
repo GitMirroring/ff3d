@@ -53,6 +53,7 @@
 #include <triangulation.hpp>
 #include <set>
 #include <iostream>
+#include <fstream>
 #include <stack>
 
 
@@ -734,7 +735,8 @@ void SurfaceMeshGenerator::Internals::__constructionFinalMesh(const MeshedObject
       it2=listOfVertexMesh.find(&T(2));
     const Vertex& V2=*((*it2).second);
     s_mesh.cell(i) = Triangle(V0,V1,V2, T.reference());
-    s_mesh.cell(i).setMother(&T.mother());
+    s_mesh.cell(i).setMother(&T.mother(),
+			     std::numeric_limits<size_t>::max()); // Le triangle n'est pas une face de la maille
     listOfTriangleMeshFront[&s_mesh.cell(i)]=&T;
     i++;
     
@@ -784,7 +786,8 @@ __dataStructureConvertion(MeshedObject& O,
 		 * V[(*i)[1]],
 		 * V[(*i)[2]], 1);
       
-      T.setMother(*itcell);
+      T.setMother(*itcell,
+		  std::numeric_limits<size_t>::max()); // Le triangle n'est pas une face de la maille
       triangleListbis[n] = T;
       hexaToTrianglebis[*itcell].push_back(&triangleListbis[n]);
       ++itcell;
@@ -1166,7 +1169,8 @@ __addTriangle(const Triangle& t,
 	      std::vector<Triangle>& triangleListIntersectionNew)
 {
   Triangle T(t);
-  T.setMother(cell);
+  T.setMother(cell,
+	      std::numeric_limits<size_t>::max()); // Le triangle n'est pas une face de la cellule
   if(!__isDegenerate(T)) {
     triangleListIntersectionNew.push_back(T);
   } else {
@@ -3085,7 +3089,8 @@ __setMotherCells(SurfaceMeshOfTriangles& surfaceMesh)
     const size_t tetrahedronNumber
       = (*__backgroundMesh).cellNumber(tetrahedron);
 
-    triangle.setMother((*__motherCells)[tetrahedronNumber]);
+    triangle.setMother((*__motherCells)[tetrahedronNumber],
+		       std::numeric_limits<size_t>::max()); // Le triangle n'est pas une face de la maille
   }
 }
 

@@ -714,7 +714,7 @@ void MeshSimplifier::__proceed(const MeshType& givenMesh)
 			       (*vertices)[givenMesh.vertexNumber(C(1))],
 			       (*vertices)[givenMesh.vertexNumber(C(2))],
 			       C.reference());
-    T->setMother(& C.mother());
+    T->setMother(& C.mother(), C.motherCellFaceNumber());
     intermediateCells.insert(T);
   }
 
