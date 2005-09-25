@@ -152,6 +152,9 @@ ElementaryMatrixSet(const Problem& problem)				  \
 typedef TinyMatrix<27,27> TinyMatrix27_27;
 EMS(TinyMatrix27_27);
 
+typedef TinyMatrix<10,10> TinyMatrix10_10;
+EMS(TinyMatrix10_10);
+
 typedef  TinyMatrix<8,8> TinyMatrix8_8;
 EMS(TinyMatrix8_8);
 
