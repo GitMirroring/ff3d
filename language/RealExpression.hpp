@@ -162,16 +162,19 @@ public:
 class FunctionExpression;
 class Vector3Expression;
 
+/**
+ * @note This class implementation is ugly
+ * 
+ */
 class RealExpressionFunctionEvaluate
   : public RealExpression
 {
 private:
   ReferenceCounting<FunctionExpression> __realFunction;
+  ReferenceCounting<Vector3Expression> __v;
   ReferenceCounting<RealExpression> __x;
   ReferenceCounting<RealExpression> __y;
   ReferenceCounting<RealExpression> __z;
-
-  real_t __xx[3];
 
 public:
   ReferenceCounting<RealExpression> value();

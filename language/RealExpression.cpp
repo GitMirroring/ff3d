@@ -85,14 +85,23 @@ RealExpressionFunctionEvaluate::value()
 
 void RealExpressionFunctionEvaluate::execute()
 {
-  (*__x).execute();
-  (*__y).execute();
-  (*__z).execute();
   (*__realFunction).execute();
-  __xx[0] = (*__x).realValue();
-  __xx[1] = (*__y).realValue();
-  __xx[2] = (*__z).realValue();
-  __realValue = (*__realFunction).value(__xx[0],__xx[1],__xx[2]);
+  TinyVector<3,real_t> X;
+  if (__v == 0) {
+    (*__x).execute();
+    (*__y).execute();
+    (*__z).execute();
+
+    X[0] = (*__x).realValue();
+    X[1] = (*__y).realValue();
+    X[2] = (*__z).realValue();
+  } else {
+    (*__v).execute();
+    for (size_t i=0; i<3; ++i) {
+      X[i] = (*__v).value(i);
+    }
+  }
+  __realValue = (*__realFunction).value(X[0],X[1],X[2]);
 }
 
 RealExpressionFunctionEvaluate::
@@ -101,37 +110,36 @@ RealExpressionFunctionEvaluate (ReferenceCounting<FunctionExpression> f,
 				ReferenceCounting<RealExpression> y,
 				ReferenceCounting<RealExpression> z)
   : __realFunction(f),
+    __v(0),
     __x(x),
     __y(y),
     __z(z)
 {
-  __xx[0]=0;
-  __xx[1]=0;
-  __xx[2]=0;
+  ;
 }
 
 
 RealExpressionFunctionEvaluate::
-RealExpressionFunctionEvaluate (ReferenceCounting<FunctionExpression> f,
-				ReferenceCounting<Vector3Expression> v)
+RealExpressionFunctionEvaluate(ReferenceCounting<FunctionExpression> f,
+			       ReferenceCounting<Vector3Expression> v)
   : __realFunction(f),
-    __x((*v).component(0)),
-    __y((*v).component(1)),
-    __z((*v).component(2))
+    __v(v),
+    __x(0),
+    __y(0),
+    __z(0)
 {
-  for (size_t i=0; i<3; ++i)
-    __xx[i]=0;
+  ;
 }
 
 RealExpressionFunctionEvaluate::
 RealExpressionFunctionEvaluate(const RealExpressionFunctionEvaluate& e)
   : __realFunction(e.__realFunction),
+    __v(e.__v),
     __x(e.__x),
     __y(e.__y),
     __z(e.__z)
 {
-  for (size_t i=0; i<3; ++i)
-    __xx[i]=0;
+  ;
 }
 
 RealExpressionFunctionEvaluate::~RealExpressionFunctionEvaluate()
@@ -156,7 +164,8 @@ real_t RealExpressionIntegrate::__integrate(const MeshType& M,
   for (typename MeshType::const_iterator iCell(M);
        not(iCell.end()); ++iCell) {
     const CellType& C = *iCell;
-    typename FiniteElementTraits<CellType>::Transformation T(C);
+    typename FiniteElementTraits<CellType,
+                                 DiscretizationType::LagrangianFEM1>::Transformation T(C);
 
     TinyVector<3, real_t> X;
     for (size_t i=0; i<QuadratureType::numberOfQuadraturePoints; ++i) {
