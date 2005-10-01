@@ -50,5 +50,6 @@ SUBDIRS  = \
 	solver \
 	utils \
 	examples \
-	doc
+	doc \
+	tests
 

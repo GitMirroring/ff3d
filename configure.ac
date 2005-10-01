@@ -60,6 +60,8 @@ AC_CHECK_FUNCS([pow])
 AC_CHECK_FUNCS([rint])
 AC_CHECK_FUNCS([sqrt])
 
+AC_CONFIG_TESTDIR([tests])
+
 AC_CONFIG_FILES([Makefile
 		 scripts/Makefile
                  algebra/Makefile
@@ -71,4 +73,6 @@ AC_CONFIG_FILES([Makefile
 		 examples/Makefile
 		 doc/Makefile
 		 doc/doc-tests/Makefile])
+AC_CONFIG_FILES([tests/Makefile tests/atlocal])
+
 AC_OUTPUT
