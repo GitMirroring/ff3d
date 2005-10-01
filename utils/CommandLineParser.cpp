@@ -37,17 +37,17 @@ void CommandLineParser::__treatOption(const int& optionNumber,
   switch (currentOption.identifier()) {
   case CommandLineParser::help: {
     this->showHelp();
-    std::exit(1);
+    std::exit(0);
     break;
   }
   case CommandLineParser::moreHelp: {
     this->showMoreHelp();
-    std::exit(1);
+    std::exit(0);
     break;
   }
   case CommandLineParser::version: {
     this->showVersion();
-    std::exit(1);
+    std::exit(0);
     break;
   }
   case CommandLineParser::noWindow: {
