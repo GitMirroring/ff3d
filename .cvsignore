@@ -43,6 +43,7 @@ gmon.out
 include
 kernel
 libtool
+semantic.cache
 src
 stamp-h
 stamp-h1
