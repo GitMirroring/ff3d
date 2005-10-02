@@ -177,7 +177,7 @@ __build<Structured3DMesh>(const bool& builtLocalizationTools)
 			   builtLocalizationTools);
 
   __mesh = meshOfTetrahedra;
-  std::cerr << __FILE__ << ':' << __LINE__ << ": WARNING implemention incomplete\n";
+  fferr(0) << __FILE__ << ':' << __LINE__ << ": WARNING implemention incomplete\n";
 }
 
 template<>
