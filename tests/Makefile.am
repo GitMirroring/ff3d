@@ -46,6 +46,6 @@ check-local: atconfig atlocal $(TESTSUITE)
 	$(SHELL) $(TESTSUITE)
 
 AUTOTEST = autom4te --language=autotest
-$(TESTSUITE): $(srcdir)/testsuite.at $(srcdir)/environment.at
+$(TESTSUITE): $(srcdir)/*.at
 	$(AUTOTEST) -I$(srcdir) $@.at -o $@.tmp
 	mv $@.tmp $@
