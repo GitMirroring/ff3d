@@ -1,3 +1,8 @@
 Makefile
 Makefile.in
+atconfig
+atlocal
 semantic.cache
+testsuite
+testsuite.dir
+testsuite.log
