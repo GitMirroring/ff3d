@@ -27,6 +27,9 @@
 
 #include <Variable.hpp>
 
+#include <DiscretizationType.hpp>
+
+
 class RealExpression
   : public Expression
 {
@@ -200,10 +203,13 @@ class RealExpressionIntegrate
 private:
   ReferenceCounting<FunctionExpression> __realFunction;
   ReferenceCounting<MeshExpression> __mesh;
+  const DiscretizationType::Type __discretizationType;
 
   template <typename MeshType, typename QuadratureType>
-  real_t __integrate(const MeshType& M, const QuadratureType& Q,
-		     FunctionExpression& f);
+  real_t __integrate(const MeshType& M, const QuadratureType& Q, FunctionExpression& f);
+
+  template <typename MeshType>
+  real_t __integrate(const MeshType& M, FunctionExpression& f);
 
 public:
   ReferenceCounting<RealExpression> value();
@@ -211,7 +217,8 @@ public:
   void execute();
 
   RealExpressionIntegrate(ReferenceCounting<FunctionExpression> f,
-			  ReferenceCounting<MeshExpression> m);
+			  ReferenceCounting<MeshExpression> m,
+			  const DiscretizationType::Type& discretizationType = DiscretizationType::LagrangianFEM1);
 
   RealExpressionIntegrate(const RealExpressionIntegrate& e);
 

@@ -177,6 +177,36 @@ real_t RealExpressionIntegrate::__integrate(const MeshType& M,
 }
 
 
+template <typename MeshType>
+real_t RealExpressionIntegrate::__integrate(const MeshType& M,
+					    FunctionExpression& f)
+{
+  switch(this->__discretizationType) {
+  case DiscretizationType::LagrangianFEM1: {
+    typedef typename FiniteElementTraits<typename MeshType::CellType,
+                                         DiscretizationType::LagrangianFEM1>::Type
+      FiniteElementType;
+    typedef typename FiniteElementType::QuadratureType QuadratureType;
+    const QuadratureType& Q  = QuadratureType::instance();
+    return __integrate(M,Q,f);
+  }
+  case DiscretizationType::LagrangianFEM2: {
+    typedef typename FiniteElementTraits<typename MeshType::CellType,
+                                         DiscretizationType::LagrangianFEM2>::Type
+      FiniteElementType;
+    typedef typename FiniteElementType::QuadratureType QuadratureType;
+    const QuadratureType& Q  = QuadratureType::instance();
+    return __integrate(M,Q,f);
+  }
+  default: {
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "unexpected quadrature type",
+		       ErrorHandler::unexpected);    
+    return 0;
+  }
+  }
+}
+
 //! \todo compute the integral on the domain.
 void RealExpressionIntegrate::execute()
 {
@@ -195,34 +225,29 @@ void RealExpressionIntegrate::execute()
   switch (M.type()) {
   case Mesh::cartesianHexahedraMesh: {
     const Structured3DMesh& m = static_cast<const Structured3DMesh&>(M);
-    integral = __integrate(m, QuadratureFormulaQ1Hexahedron::instance(),
-			   f);
+    integral = __integrate(m, f);
     break;
   }
   case Mesh::hexahedraMesh: {
     const MeshOfHexahedra& m = static_cast<const MeshOfHexahedra&>(M);
-    integral = __integrate(m, QuadratureFormulaQ1Hexahedron::instance(),
-			   f);
+    integral = __integrate(m, f);
     break;
   }
   case Mesh::tetrahedraMesh: {
     const MeshOfTetrahedra& m = static_cast<const MeshOfTetrahedra&>(M);
-    integral = __integrate(m, QuadratureFormulaP1Tetrahedron::instance(),
-			   f);
+    integral = __integrate(m, f);
     break;
   }
   case Mesh::surfaceMeshTriangles: {
     const SurfaceMeshOfTriangles& m
       = static_cast<const SurfaceMeshOfTriangles&>(M);
-    integral = __integrate(m, QuadratureFormulaP1Triangle3D::instance(),
-			   f);
+    integral = __integrate(m, f);
     break;
   }
   case Mesh::surfaceMeshQuadrangles: {
     const SurfaceMeshOfQuadrangles& m
       = static_cast<const SurfaceMeshOfQuadrangles&>(M);
-    integral = __integrate(m, QuadratureFormulaQ1Quadrangle3D::instance(),
-			   f);
+    integral = __integrate(m, f);
     break;
   }
   default: {
@@ -236,16 +261,19 @@ void RealExpressionIntegrate::execute()
 }
 
 RealExpressionIntegrate::RealExpressionIntegrate(ReferenceCounting<FunctionExpression> f,
-						 ReferenceCounting<MeshExpression> m)
+						 ReferenceCounting<MeshExpression> m,
+						 const DiscretizationType::Type& discretizationType)
   : __realFunction(f),
-    __mesh(m)
+    __mesh(m),
+    __discretizationType(discretizationType)
 {
   ;
 }
 
 RealExpressionIntegrate::RealExpressionIntegrate(const RealExpressionIntegrate& e)
   : __realFunction(e.__realFunction),
-    __mesh(e.__mesh)
+    __mesh(e.__mesh),
+    __discretizationType(e.__discretizationType)
 {
 }
 

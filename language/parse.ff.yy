@@ -2027,6 +2027,10 @@ realexp:
 {
   $$ = new RealExpressionIntegrate($6,$3);
 }
+| INT '(' meshexp ':' DISCRETIZATIONTYPE ')' '(' fdexp ')'
+{
+  $$ = new RealExpressionIntegrate($8,$3,$5);
+}
 | MAXIMUM '(' meshexp ')' '(' fdexp ')'
 {
   $$ = new RealExpressionMax($6,$3);
