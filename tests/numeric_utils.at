@@ -1,5 +1,5 @@
 # This file is part of ff3d - http://www.freefem.org/ff3d
-# Copyright (C) 2005 Stéphane Del Pino
+# Copyright (C) 2005 Stephane Del Pino
 
 # This program is free software; you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -29,28 +29,48 @@ vector n = (2,2,2);
 mesh M = structured(n,a,b);
 
 cout << "=== Hexahedra ===\n";
+cout << "** P1 formula\n";
 cout << "constant:     " << int(M)(1) << "\n";
 cout << "linear:       " << int(M)(x+y+z) << "\n";
 cout << "multi-linear: " << int(M)(x*y*z) << "\n";
 cout << "sin(x*y*z):   " << int(M)(sin(x*y*z)) << "\n";
+cout << "** P2 formula\n";
+cout << "constant:     " << int(M:P2)(1) << "\n";
+cout << "linear:       " << int(M:P2)(x+y+z) << "\n";
+cout << "multi-linear: " << int(M:P2)(x*y*z) << "\n";
+cout << "sin(x*y*z):   " << int(M:P2)(sin(x*y*z)) << "\n";
 
 mesh T = tetrahedrize(structured(n,a,b));
 
 cout << "=== Tetrahedra ===\n";
+cout << "** P1 formula\n";
 cout << "constant:     " << int(T)(1) << "\n";
 cout << "linear:       " << int(T)(x+y+z) << "\n";
 cout << "multi-linear: " << int(T)(x*y*z) << "\n";
 cout << "sin(x*y*z):   " << int(T)(sin(x*y*z)) << "\n";
+
+cout << "** P2 formula\n";
+cout << "constant:     " << int(T:P2)(1) << "\n";
+cout << "linear:       " << int(T:P2)(x+y+z) << "\n";
+cout << "multi-linear: " << int(T:P2)(x*y*z) << "\n";
+cout << "sin(x*y*z):   " << int(T:P2)(sin(x*y*z)) << "\n";
 
 cout << "=== Triangle ===\n";
 scene S = pov("scene.pov");
 domain D = domain(S,outside(<1,0,0>));
 mesh s = surface(D,M);
 
+cout << "** P1 formula\n";
 cout << "constant:     " << int(s)(1) << "\n";
 cout << "linear:       " << int(s)(x+y) << "\n";
 cout << "multi-linear: " << int(s)(x*y) << "\n";
 cout << "sin(x*y*z):   " << int(s)(sin(x*y*z)) << "\n";
+
+cout << "** P2 formula\n";
+cout << "constant:     " << int(s:P2)(1) << "\n";
+cout << "linear:       " << int(s:P2)(x+y) << "\n";
+cout << "multi-linear: " << int(s:P2)(x*y) << "\n";
+cout << "sin(x*y*z):   " << int(s:P2)(sin(x*y*z)) << "\n";
 ]])
 
 AT_DATA([scene.pov],
@@ -62,21 +82,39 @@ AT_DATA([scene.pov],
 
 AT_CHECK([$abs_top_builddir/ff3d -V 0 -nw test.ff],0,
 [[=== Hexahedra ===
+** P1 formula
 constant:     1
 linear:       1.5
 multi-linear: 0.125
 sin(x*y*z):   0.122425
+** P2 formula
+constant:     1
+linear:       1.5
+multi-linear: 0.125
+sin(x*y*z):   0.122434
 === Tetrahedra ===
+** P1 formula
 constant:     1
 linear:       1.5
 multi-linear: 0.123576
 sin(x*y*z):   0.121047
+** P2 formula
+constant:     1
+linear:       1.49608
+multi-linear: 0.172125
+sin(x*y*z):   0.163421
 === Triangle ===
 Sets 1 References
+** P1 formula
 constant:     1
 linear:       1
 multi-linear: 0.25
 sin(x*y*z):   0.123695
+** P2 formula
+constant:     1
+linear:       1
+multi-linear: 0.25
+sin(x*y*z):   0.123705
 ]],
 [[MeshTetrahedrizor.cpp:180: WARNING implemention incomplete
 MeshTetrahedrizor.cpp:180: WARNING implemention incomplete
