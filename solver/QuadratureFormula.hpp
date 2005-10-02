@@ -37,6 +37,8 @@ private:
   TinyVector<numberOfQuadraturePoints,
 	     TinyVector<3> > __integrationVertices;
 
+  TinyVector<numberOfQuadraturePoints, real_t> __weight;
+
 public:
   const TinyVector<3, real_t>& operator[](const size_t& i) const
   {
@@ -55,7 +57,7 @@ public:
 
   real_t weight(const size_t& i) const
   {
-    return 1./numberOfQuadraturePoints;
+    return __weight[i];
   }
 
   QuadratureFormulaP1Triangle3D()
@@ -65,6 +67,8 @@ public:
 private:
   void __setQuadratureVertices()
   {
+    __weight = 1.0/numberOfQuadraturePoints;
+
     __integrationVertices[0][0] = 0;
     __integrationVertices[0][1] = 0.5;
     __integrationVertices[0][2] = 0;
@@ -91,6 +95,8 @@ private:
   TinyVector<numberOfQuadraturePoints,
 	     TinyVector<3, real_t> > __integrationVertices;
 
+  TinyVector<numberOfQuadraturePoints, real_t> __weight;
+
 public:
   const TinyVector<3>& operator[](const size_t& i) const
   {
@@ -109,30 +115,36 @@ public:
     return numberOfQuadraturePoints;
   }
 
+
   real_t weight(const size_t& i) const
   {
-    return 1./numberOfQuadraturePoints;
+    return __weight[i];
   }
 
   QuadratureFormulaP2Triangle3D()
   {
-    fferr(0) << __FILE__ << ':' << __LINE__ << ": not implemented yet\n";
     this->__setQuadratureVertices();
   }
 private:
   void __setQuadratureVertices()
   {
-    __integrationVertices[0][0] = 0;
-    __integrationVertices[0][1] = 0.5;
-    __integrationVertices[0][2] = 0;
-
-    __integrationVertices[1][0] = 0.5;
-    __integrationVertices[1][1] = 0;
-    __integrationVertices[1][2] = 0;
-
-    __integrationVertices[2][0] = 0.5;
-    __integrationVertices[2][1] = 0.5;
-    __integrationVertices[2][2] = 0;
+    // Picked-up from getfem++
+    const real_t a = 0.445948490915965;
+    const real_t b = 0.091576213509771;
+    const real_t c = 0.111690794839005;
+    const real_t d = 0.054975871827661;
+    __integrationVertices[0] = TinyVector<3, real_t>(    a,    a,0);
+    __weight[0] = 2.*c;
+    __integrationVertices[1] = TinyVector<3, real_t>(1-2*a,    a,0);
+    __weight[1] = 2.*c;
+    __integrationVertices[2] = TinyVector<3, real_t>(    a,1-2*a,0);
+    __weight[2] = 2.*c;
+    __integrationVertices[3] = TinyVector<3, real_t>(    b,    b,0);
+    __weight[3] = 2.*d;
+    __integrationVertices[4] = TinyVector<3, real_t>(1-2*b,    b,0);
+    __weight[4] = 2.*d;
+    __integrationVertices[5] = TinyVector<3, real_t>(    b,1-2*b,0);
+    __weight[5] = 2.*d;
   }
 };
 
@@ -148,7 +160,7 @@ private:
   TinyVector<numberOfQuadraturePoints,
 	     TinyVector<3> > __integrationVertices;
 
-  void setQuadratureVertices();
+  TinyVector<numberOfQuadraturePoints, real_t> __weight;
 
 public:
   const TinyVector<3>& operator[](const size_t& i) const
@@ -168,7 +180,7 @@ public:
 
   real_t weight(const size_t& i) const
   {
-    return 1./numberOfQuadraturePoints;
+    return __weight[i];
   }
 
   QuadratureFormulaQ1Quadrangle3D()
@@ -179,6 +191,8 @@ public:
 private:
   void __setQuadratureVertices()
   {
+    __weight = 1./numberOfQuadraturePoints;
+
     TinyVector<2, real_t> X;
     
     X[0] = 0.5 - std::sqrt(3.)/6.;
@@ -203,7 +217,7 @@ public:
 private:
   TinyVector<numberOfQuadraturePoints, TinyVector<3> > __integrationVertices;
 
-  void setQuadratureVertices();
+  TinyVector<numberOfQuadraturePoints, real_t> __weight;
 
 public:
   const TinyVector<3>& operator[](const size_t& i) const
@@ -223,7 +237,7 @@ public:
 
   real_t weight(const size_t& i) const
   {
-    return 1./numberOfQuadraturePoints;
+    return __weight[i];
   }
 
   QuadratureFormulaQ2Quadrangle3D()
@@ -234,6 +248,8 @@ public:
 private:
   void __setQuadratureVertices()
   {
+    TinyVector<3, real_t> weight1D(5./18.,8./18.,5./18.);
+
     TinyVector<3, real_t> X;
 
     X[0] = 0.5 - std::sqrt(15.)/10.;
@@ -241,6 +257,9 @@ private:
     X[2] = 0.5 + std::sqrt(15.)/10.;
 
     for (size_t i=0; i<numberOfQuadraturePoints; ++i) {
+      // tensorial weight
+      __weight[i] = weight1D[i%3]*weight1D[(i/3)%3];
+
       __integrationVertices[i][0] = X[i%3];
       __integrationVertices[i][1] = X[(i/3)%3];
       __integrationVertices[i][2] = 0;
@@ -261,6 +280,8 @@ public:
 private:
   TinyVector<numberOfQuadraturePoints,TinyVector<3> > __integrationVertices;
 
+  TinyVector<numberOfQuadraturePoints, real_t> __weight;
+
 public:
   const TinyVector<3>& operator[](const size_t& i) const
   {
@@ -279,7 +300,7 @@ public:
 
   real_t weight(const size_t& i) const
   {
-    return 1./numberOfQuadraturePoints;
+    return __weight[i];
   }
 
   QuadratureFormulaQ1Hexahedron()
@@ -290,6 +311,8 @@ public:
 private:
   void __setQuadratureVertices()
   {
+    __weight = 1./numberOfQuadraturePoints;
+
     TinyVector<2, real_t> X;
     
     X[0] = 0.5 - std::sqrt(3.)/6.;
@@ -313,6 +336,8 @@ public:
 private:
   TinyVector<numberOfQuadraturePoints,TinyVector<3> > __integrationVertices;
 
+  TinyVector<numberOfQuadraturePoints, real_t> __weight;
+
 public:
   const TinyVector<3>& operator[](const size_t& i) const
   {
@@ -331,7 +356,7 @@ public:
 
   real_t weight(const size_t& i) const
   {
-    return 1./numberOfQuadraturePoints;
+    return __weight[i];
   }
 
   QuadratureFormulaQ2Hexahedron()
@@ -342,6 +367,8 @@ public:
 private:
   void __setQuadratureVertices()
   {
+    TinyVector<3, real_t> weight1D(5./18.,8./18.,5./18.);
+
     TinyVector<3, real_t> X;
     
     X[0] = 0.5 - std::sqrt(15.)/10.;
@@ -349,6 +376,9 @@ private:
     X[2] = 0.5 + std::sqrt(15.)/10.;
 
     for (size_t i=0; i<numberOfQuadraturePoints; ++i) {
+      // tensorial weight
+      __weight[i] = weight1D[i%3]*weight1D[(i/3)%3]*weight1D[(i/9)%3];
+
       __integrationVertices[i][0] = X[i%3];
       __integrationVertices[i][1] = X[(i/3)%3];
       __integrationVertices[i][2] = X[(i/9)%3];
@@ -367,6 +397,8 @@ public:
 private:
   TinyVector<numberOfQuadraturePoints, TinyVector<3> > __integrationVertices;
 
+  TinyVector<numberOfQuadraturePoints, real_t> __weight;
+
 public:
   const TinyVector<3>& operator[](const size_t& i) const
   {
@@ -385,7 +417,7 @@ public:
 
   real_t weight(const size_t& i) const
   {
-    return 1./numberOfQuadraturePoints;
+    return __weight[i];
   }
 
   QuadratureFormulaP1Tetrahedron()
@@ -395,6 +427,8 @@ public:
 private:
   void __setQuadratureVertices()
   {
+    __weight = 1./numberOfQuadraturePoints;
+
     TinyVector<4, real_t> mu;
     mu[0] = 0.585410196624969;
     mu[1] = 0.138196601125011;
@@ -421,11 +455,13 @@ class QuadratureFormulaP2Tetrahedron
 {
 public:
   enum {
-    numberOfQuadraturePoints = 10
+    numberOfQuadraturePoints = 15
   };
 
 private:
   TinyVector<numberOfQuadraturePoints, TinyVector<3> > __integrationVertices;
+
+  TinyVector<numberOfQuadraturePoints, real_t> __weight;
 
 public:
   const TinyVector<3>& operator[](const size_t& i) const
@@ -445,35 +481,57 @@ public:
 
   real_t weight(const size_t& i) const
   {
-    return 1./numberOfQuadraturePoints;
+    return __weight[i];
   }
 
   QuadratureFormulaP2Tetrahedron()
   {
-    fferr(0) << __FILE__ << ':' << __LINE__ << ": not implemented yet\n";
     this->__setQuadratureVertices();
   }
 private:
   void __setQuadratureVertices()
   {
-    TinyVector<4, real_t> mu;
-    mu[0] = 0.585410196624969;
-    mu[1] = 0.138196601125011;
-    mu[2] = 0.138196601125011;
-    mu[3] = 0.138196601125011;
+    const real_t a = (7.+std::sqrt(15))/34.;
+    const real_t b = (7.-std::sqrt(15))/34.;
+    const real_t c = (13.+3*std::sqrt(15))/34.;
+    const real_t d = (13.-3*std::sqrt(15))/34.;
+    const real_t e = (5.-std::sqrt(15))/20.;
+    const real_t f = (5.+std::sqrt(15))/20.;
+    const real_t h = (2665-14*std::sqrt(15))/226800.;
+    const real_t i = (2665+14*std::sqrt(15))/226800.;
 
-    TinyVector<4, TinyVector<3,real_t> > vertex;
-    vertex[0] = TinyVector<3, real_t>(0,0,0);
-    vertex[1] = TinyVector<3, real_t>(1,0,0);
-    vertex[2] = TinyVector<3, real_t>(0,1,0);
-    vertex[3] = TinyVector<3, real_t>(0,0,1);
+    __integrationVertices[0] = TinyVector<3, real_t>(1./4., 1./4., 1./4.);
+    __weight[ 0] = 8./405.;
+    __integrationVertices[ 1] = TinyVector<3, real_t>(a,a,a);
+    __weight[ 1] = h;
+    __integrationVertices[ 2] = TinyVector<3, real_t>(a,a,c);
+    __weight[ 2] = h;
+    __integrationVertices[ 3] = TinyVector<3, real_t>(a,c,a);
+    __weight[ 3] = h;
+    __integrationVertices[ 4] = TinyVector<3, real_t>(c,a,a);
+    __weight[ 4] = h;
+    __integrationVertices[ 5] = TinyVector<3, real_t>(b,b,b);
+    __weight[ 5] = i;
+    __integrationVertices[ 6] = TinyVector<3, real_t>(b,b,d);
+    __weight[ 6] = i;
+    __integrationVertices[ 7] = TinyVector<3, real_t>(b,d,b);
+    __weight[ 7] = i;
+    __integrationVertices[ 8] = TinyVector<3, real_t>(d,b,b);
+    __weight[ 8] = i;
+    __integrationVertices[ 9] = TinyVector<3, real_t>(e,e,f);
+    __weight[ 9] = 5./567.;
+    __integrationVertices[10] = TinyVector<3, real_t>(e,f,e);
+    __weight[10] = 5./567.;
+    __integrationVertices[11] = TinyVector<3, real_t>(f,e,e);
+    __weight[11] = 5./567.;
+    __integrationVertices[12] = TinyVector<3, real_t>(e,f,f);
+    __weight[12] = 5./567.;
+    __integrationVertices[13] = TinyVector<3, real_t>(f,e,f);
+    __weight[13] = 5./567.;
+    __integrationVertices[14] = TinyVector<3, real_t>(f,f,e);
+    __weight[14] = 5./567.;
 
-    for (size_t i=0; i<4; ++i) {
-      __integrationVertices[i] = 0;
-      for (size_t j=0; j<4; ++j) {
-	__integrationVertices[i] += mu[(i-j)%4]*vertex[j];
-      }
-    }
+    __weight *= 6.;
   }
 };
 
