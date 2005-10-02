@@ -30,6 +30,8 @@
 #include <cstdlib>
 #include <cstdio>
 
+#include <libgen.h>
+
 void CommandLineParser::__treatOption(const int& optionNumber,
 				      int& argumentNumber)
 {
@@ -167,7 +169,7 @@ void CommandLineParser::showMoreHelp() const
 
 void CommandLineParser::showUsage() const
 {
-  ffout(0) << "USAGE:  " << this->__arguments[0]
+  ffout(0) << "USAGE:  " << basename(this->__arguments[0])
 	   << " [ -<flag> [<val>] | --<name>[ <val>] ]... [filename]\n";
   size_t maxLongLenght = 0;
   size_t maxShortLenght = 0;
