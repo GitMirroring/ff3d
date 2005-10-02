@@ -138,9 +138,9 @@
 %% /* Grammar rules and actions follow */
   
 input:    /* empty */
-| input variable { std::cerr << '.'; }
-| input object { std::cerr << '.'; }
-| input iftok { std::cerr << '.'; }
+| input variable { }
+| input object { }
+| input iftok { }
 ;
 
 iftok: IFDEF '(' NAME ')'  {
