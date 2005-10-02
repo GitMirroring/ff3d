@@ -1,0 +1,84 @@
+# This file is part of ff3d - http://www.freefem.org/ff3d
+# Copyright (C) 2005 Stéphane Del Pino
+
+# This program is free software; you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation; either version 2, or (at your option)
+# any later version.
+
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+
+# You should have received a copy of the GNU General Public License
+# along with this program; if not, write to the Free Software Foundation,
+# Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.  
+
+# $Id$
+
+AT_BANNER([Numerics Utils])
+
+AT_SETUP([Quadrature formulae])
+
+AT_DATA([test.ff],
+[[vector a = (0,0,0);
+vector b = (1,1,1);
+vector n = (2,2,2);
+
+mesh M = structured(n,a,b);
+
+cout << "=== Hexahedra ===\n";
+cout << "constant:     " << int(M)(1) << "\n";
+cout << "linear:       " << int(M)(x+y+z) << "\n";
+cout << "multi-linear: " << int(M)(x*y*z) << "\n";
+cout << "sin(x*y*z):   " << int(M)(sin(x*y*z)) << "\n";
+
+mesh T = tetrahedrize(structured(n,a,b));
+
+cout << "=== Tetrahedra ===\n";
+cout << "constant:     " << int(T)(1) << "\n";
+cout << "linear:       " << int(T)(x+y+z) << "\n";
+cout << "multi-linear: " << int(T)(x*y*z) << "\n";
+cout << "sin(x*y*z):   " << int(T)(sin(x*y*z)) << "\n";
+
+cout << "=== Triangle ===\n";
+scene S = pov("scene.pov");
+domain D = domain(S,outside(<1,0,0>));
+mesh s = surface(D,M);
+
+cout << "constant:     " << int(s)(1) << "\n";
+cout << "linear:       " << int(s)(x+y) << "\n";
+cout << "multi-linear: " << int(s)(x*y) << "\n";
+cout << "sin(x*y*z):   " << int(s)(sin(x*y*z)) << "\n";
+]])
+
+AT_DATA([scene.pov],
+[[plane {
+  <0,0,1>, 0.5
+  pigment { color rgb <1,0,0> }
+}
+]])
+
+AT_CHECK([$abs_top_builddir/ff3d -V 0 -nw test.ff],0,
+[[=== Hexahedra ===
+constant:     1
+linear:       1.5
+multi-linear: 0.125
+sin(x*y*z):   0.122425
+=== Tetrahedra ===
+constant:     1
+linear:       1.5
+multi-linear: 0.123576
+sin(x*y*z):   0.121047
+=== Triangle ===
+Sets 1 References
+constant:     1
+linear:       1
+multi-linear: 0.25
+sin(x*y*z):   0.123695
+]],
+[[MeshTetrahedrizor.cpp:180: WARNING implemention incomplete
+MeshTetrahedrizor.cpp:180: WARNING implemention incomplete
+]])
+AT_CLEANUP

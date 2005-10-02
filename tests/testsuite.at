@@ -17,8 +17,6 @@
 
 # $Id$
 
-AT_INIT([Environment])
-
+AT_INIT([All])
 m4_include([environment.at])
-
-AT_CLEANUP
+m4_include([numeric_utils.at])
