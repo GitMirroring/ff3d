@@ -186,8 +186,6 @@ void RealExpressionIntegrate::execute()
 
   const Mesh& M = (*(*__mesh).mesh());
 
-  fferr(2) << "The Integral is not computed using the domain\n";
-
   (*__realFunction).execute();
   FunctionExpression& f = (*__realFunction);
 
@@ -270,8 +268,6 @@ void RealExpressionMax::execute()
   Information::instance().setMesh(__mesh);
 
   const Mesh& M = (*(*__mesh).mesh());
-
-  fferr(2) << "The Integral is not computed using the domain\n";
 
   (*__realFunction).execute();
   FunctionExpression& f = (*__realFunction);
