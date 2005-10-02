@@ -17,7 +17,9 @@
 
 # $Id$
 
-AT_SETUP([Checks options])
+AT_BANNER([Environment])
+
+AT_SETUP([Help option])
 AT_CHECK([$abs_top_builddir/ff3d -h],[],
 [[ff3d - a General PDE solver - Ver. 1.0pre7
 USAGE:  ff3d [ -<flag> [<val>] | --<name>[ <val>] ]... [filename]
@@ -30,3 +32,10 @@ USAGE:  ff3d [ -<flag> [<val>] | --<name>[ <val>] ]... [filename]
 Options are specified by doubled hyphens and their name
 or by a single hyphen and the flag character.
 ]])
+AT_CLEANUP
+
+AT_SETUP([Bad filename])
+AT_CHECK([$abs_top_builddir/ff3d -nw -V 0 test.ff],1,[],
+[[Error: cannot open file "test.ff"
+]])
+AT_CLEANUP
