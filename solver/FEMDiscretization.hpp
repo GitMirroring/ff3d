@@ -200,23 +200,20 @@ public:
       TinyVector<3> massCenter;
       T.value(FiniteElement::massCenter(), massCenter);
 
-      for (size_t i=0; i<this->problem().numberOfUnknown(); ++i) {
+      for(typename DiscretizedOperators<ElementaryMatrixType>
+	    ::iterator iOperator = this->__discretizedOperators.begin();
+	  iOperator != this->__discretizedOperators.end(); ++iOperator) {
+	const real_t coef = ((*iOperator).second)(massCenter);
+	const ElementaryMatrixType& elementaryMatrix
+	  = (*(*iOperator).first);
 
-	for(typename DiscretizedOperators<ElementaryMatrixType>
-	      ::iterator iOperator = this->__discretizedOperators.begin();
-	    iOperator != this->__discretizedOperators.end(); ++iOperator) {
-	  const real_t coef = ((*iOperator).second)(massCenter);
-	  const ElementaryMatrixType& elementaryMatrix
-	    = (*(*iOperator).first);
-
-	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++) {
-	    const size_t I1 // Index of Ith value
-	      = __degreeOfFreedomSet(((*iOperator).second).i(), index[l]);
-	    for (size_t m=0; m<FiniteElement::numberOfDegreesOfFreedom; m++) {
-	      const size_t I2 // Index of Jth value
-		= __degreeOfFreedomSet(((*iOperator).second).j(), index[m]);
-	      z[I2] += coef*elementaryMatrix(l,m)*x[I1];
-	    }
+	for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++) {
+	  const size_t I1 // Index of Ith value
+	    = __degreeOfFreedomSet(((*iOperator).second).i(), index[l]);
+	  for (size_t m=0; m<FiniteElement::numberOfDegreesOfFreedom; m++) {
+	    const size_t I2 // Index of Jth value
+	      = __degreeOfFreedomSet(((*iOperator).second).j(), index[m]);
+	    z[I1] += coef*elementaryMatrix(l,m)*x[I2];
 	  }
 	}
       }
@@ -256,23 +253,20 @@ public:
       TinyVector<3> massCenter;
       T.value(FiniteElement::massCenter(), massCenter);
 
-      for (size_t i=0; i<this->problem().numberOfUnknown(); ++i) {
+      for(typename DiscretizedOperators<ElementaryMatrixType>
+	    ::iterator iOperator = this->__discretizedOperators.begin();
+	  iOperator != this->__discretizedOperators.end(); ++iOperator) {
+	const real_t coef = ((*iOperator).second)(massCenter);
+	const ElementaryMatrixType& elementaryMatrix
+	  = (*(*iOperator).first);
 
-	for(typename DiscretizedOperators<ElementaryMatrixType>
-	      ::iterator iOperator = this->__discretizedOperators.begin();
-	    iOperator != this->__discretizedOperators.end(); ++iOperator) {
-	  const real_t coef = ((*iOperator).second)(massCenter);
-	  const ElementaryMatrixType& elementaryMatrix
-	    = (*(*iOperator).first);
-
-	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++) {
-	    const size_t I1 // Index of Ith value
-	      = __degreeOfFreedomSet(((*iOperator).second).i(), index[l]);
-	    for (size_t m=0; m<FiniteElement::numberOfDegreesOfFreedom; m++) {
-	      const size_t I2 // Index of Jth value
-		= __degreeOfFreedomSet(((*iOperator).second).j(), index[m]);
-	      z[I1] += coef*elementaryMatrix(l,m)*x[I2];
-	    }
+	for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++) {
+	  const size_t I1 // Index of Ith value
+	    = __degreeOfFreedomSet(((*iOperator).second).i(), index[l]);
+	  for (size_t m=0; m<FiniteElement::numberOfDegreesOfFreedom; m++) {
+	    const size_t I2 // Index of Jth value
+	      = __degreeOfFreedomSet(((*iOperator).second).j(), index[m]);
+	    z[I2] += coef*elementaryMatrix(l,m)*x[I1];
 	  }
 	}
       }
@@ -309,22 +303,19 @@ public:
       TinyVector<3> massCenter;
       T.value(FiniteElement::massCenter(), massCenter);
 
-      for (size_t i=0; i<this->problem().numberOfUnknown(); ++i) {
+      for(typename DiscretizedOperators<ElementaryMatrixType>
+	    ::iterator iOperator = this->__discretizedOperators.begin();
+	  iOperator != this->__discretizedOperators.end(); ++iOperator) {
+	const real_t coef = ((*iOperator).second)(massCenter);
 
-	for(typename DiscretizedOperators<ElementaryMatrixType>
-	      ::iterator iOperator = this->__discretizedOperators.begin();
-	    iOperator != this->__discretizedOperators.end(); ++iOperator) {
-	  const real_t coef = ((*iOperator).second)(massCenter);
+	const ElementaryMatrixType& elementaryMatrix
+	  = (*(*iOperator).first);
 
-	  const ElementaryMatrixType& elementaryMatrix
-	    = (*(*iOperator).first);
-
-	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++) {
-	    const size_t I // Index of Ith value
-	      = this->__degreeOfFreedomSet(((*iOperator).second).i(),
-					   index[l]);
-	    z[I] += coef*elementaryMatrix(l,l);
-	  }
+	for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++) {
+	  const size_t I // Index of Ith value
+	    = this->__degreeOfFreedomSet(((*iOperator).second).i(),
+					 index[l]);
+	  z[I] += coef*elementaryMatrix(l,l);
 	}
       }
     }
@@ -755,11 +746,11 @@ public:
 #warning can optimize this loops by precomputing (i and) j
 	for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++) {
 	  // Number of the degree of freedom
-	  const size_t i = this->__degreeOfFreedomSet(((*iOperator).second).i(), index[l]);
+	  const size_t I1 = this->__degreeOfFreedomSet(((*iOperator).second).i(), index[l]);
 	  for (size_t m=0; m<FiniteElement::numberOfDegreesOfFreedom; m++) {
 	    // Number of the degree of freedom
-	    const size_t j = this->__degreeOfFreedomSet(((*iOperator).second).j(), index[m]);
-	    z[i] += coef*elementaryMatrix(l,m)*x[j];
+	    const size_t I2 = this->__degreeOfFreedomSet(((*iOperator).second).j(), index[m]);
+	    z[I1] += coef*elementaryMatrix(l,m)*x[I2];
 	  }
 	}
       }
@@ -812,11 +803,11 @@ public:
 #warning can optimize this loops by precomputing (i and) j
 	for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++) {
 	  // Number of the degree of freedom
-	  const size_t i = this->__degreeOfFreedomSet(((*iOperator).second).i(), index[l]);
+	  const size_t I1 = this->__degreeOfFreedomSet(((*iOperator).second).i(), index[l]);
 	  for (size_t m=0; m<FiniteElement::numberOfDegreesOfFreedom; m++) {
 	    // Number of the degree of freedom
-	    const size_t j = this->__degreeOfFreedomSet(((*iOperator).second).j(), index[m]);
-	    z[i] += coef*elementaryMatrix(m,l)*x[j];
+	    const size_t I2 = this->__degreeOfFreedomSet(((*iOperator).second).j(), index[m]);
+	    z[I2] += coef*elementaryMatrix(l,m)*x[I1];
 	  }
 	}
       }
@@ -856,19 +847,16 @@ public:
       TinyVector<3> massCenter;
       T.value(FiniteElement::massCenter(), massCenter);
 
-      for (size_t i=0; i<this->problem().numberOfUnknown(); ++i) {
+      for(typename DiscretizedOperators<ElementaryMatrixType>
+	    ::iterator iOperator = this->__discretizedOperators.begin();
+	  iOperator != this->__discretizedOperators.end(); ++iOperator) {
+	const real_t coef = ((*iOperator).second)(massCenter);
 
-	for(typename DiscretizedOperators<ElementaryMatrixType>
-	      ::iterator iOperator = this->__discretizedOperators.begin();
-	    iOperator != this->__discretizedOperators.end(); ++iOperator) {
-	  const real_t coef = ((*iOperator).second)(massCenter);
-
-	  const ElementaryMatrixType& elementaryMatrix = (*(*iOperator).first);
-	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++) {
-	    const size_t I = // Index of Ith value
-	      this->__degreeOfFreedomSet(((*iOperator).second).i(), index[l]);
-	    z[I] += coef*elementaryMatrix(l,l);
-	  }
+	const ElementaryMatrixType& elementaryMatrix = (*(*iOperator).first);
+	for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++) {
+	  const size_t I = // Index of Ith value
+	    this->__degreeOfFreedomSet(((*iOperator).second).i(), index[l]);
+	  z[I] += coef*elementaryMatrix(l,l);
 	}
       }
     }

@@ -874,12 +874,10 @@ protected:
 	bc.__setSecondMemberDirichlet(D,i,boundaryMesh);
       }
     }
-    if (A.type() != BaseMatrix::unAssembled) {
-      //! proceed to clean elimination
-      Vector<real_t> y (bc.__dirichletValues.size());
-      A.timesX(bc.__dirichletValues,y);
-      b -= y;
-    }
+
+    Vector<real_t> y (bc.__dirichletValues.size());
+    A.timesX(bc.__dirichletValues,y);
+    b -= y;
 
     for (size_t i=0; i<b.size(); ++i) {
       if (bc.__dirichletList[i]) {
