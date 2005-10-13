@@ -134,7 +134,7 @@ public:
   }
 
   //! \c operator= overloading. Initializes every element to the value \a t.
-  inline const Vector<T>& operator=(const T t)
+  inline const Vector<T>& operator=(const T& t)
   {
     for (size_t i=0; i<s; ++i)
       element[i] = t;
