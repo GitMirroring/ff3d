@@ -281,7 +281,6 @@ public:
   void getDiagonal(BaseVector& Z) const
   {
     Vector<real_t>& z = dynamic_cast<Vector<real_t>&>(Z);
-    z=0;
 
     const DegreeOfFreedomPositionsSet& dofPositions
       = this->__degreeOfFreedomSet.positionsSet();
@@ -306,16 +305,19 @@ public:
       for(typename DiscretizedOperators<ElementaryMatrixType>
 	    ::iterator iOperator = this->__discretizedOperators.begin();
 	  iOperator != this->__discretizedOperators.end(); ++iOperator) {
-	const real_t coef = ((*iOperator).second)(massCenter);
+	// Only diagonal opertors have to be considerate
+	if (((*iOperator).second).i() == ((*iOperator).second).j()) {
+	  const real_t coef = ((*iOperator).second)(massCenter);
 
-	const ElementaryMatrixType& elementaryMatrix
-	  = (*(*iOperator).first);
+	  const ElementaryMatrixType& elementaryMatrix
+	    = (*(*iOperator).first);
 
-	for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++) {
-	  const size_t I // Index of Ith value
-	    = this->__degreeOfFreedomSet(((*iOperator).second).i(),
-					 index[l]);
-	  z[I] += coef*elementaryMatrix(l,l);
+	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++) {
+	    const size_t I // Index of Ith value
+	      = this->__degreeOfFreedomSet(((*iOperator).second).i(),
+					   index[l]);
+	    z[I] += coef*elementaryMatrix(l,l);
+	  }
 	}
       }
     }
@@ -822,7 +824,6 @@ public:
   void getDiagonal(BaseVector& Z) const
   {
     Vector<real_t>& z = dynamic_cast<Vector<real_t>&>(Z);
-    z=0;
 
     const DegreeOfFreedomPositionsSet& dofPositions
       = this->__degreeOfFreedomSet.positionsSet();
@@ -850,13 +851,16 @@ public:
       for(typename DiscretizedOperators<ElementaryMatrixType>
 	    ::iterator iOperator = this->__discretizedOperators.begin();
 	  iOperator != this->__discretizedOperators.end(); ++iOperator) {
-	const real_t coef = ((*iOperator).second)(massCenter);
-
-	const ElementaryMatrixType& elementaryMatrix = (*(*iOperator).first);
-	for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++) {
-	  const size_t I = // Index of Ith value
-	    this->__degreeOfFreedomSet(((*iOperator).second).i(), index[l]);
-	  z[I] += coef*elementaryMatrix(l,l);
+	// Only diagonal opertors have to be considerate
+	if (((*iOperator).second).i() == ((*iOperator).second).j()) {
+	  const real_t coef = ((*iOperator).second)(massCenter);
+	
+	  const ElementaryMatrixType& elementaryMatrix = (*(*iOperator).first);
+	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++) {
+	    const size_t I = // Index of Ith value
+	      this->__degreeOfFreedomSet(((*iOperator).second).i(), index[l]);
+	    z[I] += coef*elementaryMatrix(l,l);
+	  }
 	}
       }
     }

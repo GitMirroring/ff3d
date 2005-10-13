@@ -26,6 +26,7 @@
 
 void UnAssembledMatrix::getDiagonal(BaseVector& X) const
 {
+  static_cast<Vector<real_t>&>(X) = 0;
   (*__discretization).getDiagonal(X);
   (*__BCDiscretization).getDiagonal(X);
 }
@@ -33,6 +34,7 @@ void UnAssembledMatrix::getDiagonal(BaseVector& X) const
 void UnAssembledMatrix::transposedTimesX(const BaseVector& X,
 					 BaseVector& Z) const
 {
+  static_cast<Vector<real_t>&>(Z) = 0;
   if(__discretization != 0) {
    (*__discretization).transposedTimesX(X,Z);
   }
@@ -44,6 +46,7 @@ void UnAssembledMatrix::transposedTimesX(const BaseVector& X,
 void UnAssembledMatrix::timesX(const BaseVector& X,
 			       BaseVector& Z) const
 {
+  static_cast<Vector<real_t>&>(Z) = 0;
   if(__discretization != 0) {
    (*__discretization).timesX(X,Z);
   }

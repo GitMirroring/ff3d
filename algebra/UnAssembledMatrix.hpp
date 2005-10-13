@@ -18,8 +18,8 @@
 //  $Id$
 
 
-#ifndef _UN_ASSEMBLED_MATRIX_HPP_
-#define _UN_ASSEMBLED_MATRIX_HPP_
+#ifndef UN_ASSEMBLED_MATRIX_HPP
+#define UN_ASSEMBLED_MATRIX_HPP
 
 #include <Types.hpp>
 
@@ -53,5 +53,4 @@ public:
   ~UnAssembledMatrix();
 };
 
-#endif //_UN_ASSEMBLED_MATRIX_HPP_
-
+#endif //UN_ASSEMBLED_MATRIX_HPP
