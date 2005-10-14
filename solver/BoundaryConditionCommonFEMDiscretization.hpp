@@ -577,7 +577,7 @@ protected:
 	  const size_t I = indicesI[l];
 	  for (size_t m=0; m<FiniteElement::numberOfDegreesOfFreedom; m++) {
 	    const size_t J = indicesJ[m];
-	    z[J] += WiWj(l,m) * weight * AlphaValue * x[I];
+	    z[I] += WiWj(l,m) * weight * AlphaValue * x[J];
 	  }
 	}
       }
@@ -675,7 +675,7 @@ protected:
 	  const size_t I = indicesI[l];
 	  for (size_t m=0; m<FiniteElement::numberOfDegreesOfFreedom; m++) {
 	    const size_t J = indicesJ[m];
-	    z[I] += WiWj(l,m) * weight * AlphaValue * x[J];
+	    z[J] += WiWj(l,m) * weight * AlphaValue * x[I];
 	  }
 	}
       }
@@ -725,12 +725,14 @@ protected:
       case VariationalBilinearBorderOperator::alphaUV: {
 	const VariationalBorderOperatorAlphaUV& V
 	  = dynamic_cast<const VariationalBorderOperatorAlphaUV&>(*(*i).first);
+	if (V.unknownNumber() == V.testFunctionNumber()) {
 
-	const BoundaryMeshType& boundaryMesh = static_cast<const BoundaryMeshType&>(*((*i).second));
+	  const BoundaryMeshType& boundaryMesh = static_cast<const BoundaryMeshType&>(*((*i).second));
 
-	__bc.__getDiagonalNaturalBoundaryConditions(V.alpha(),
-						    V.testFunctionNumber(), z,
-						    boundaryMesh);
+	  __bc.__getDiagonalNaturalBoundaryConditions(V.alpha(),
+						      V.testFunctionNumber(), z,
+						      boundaryMesh);
+	}
 	break;
       }
       default: {
