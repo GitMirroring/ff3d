@@ -358,7 +358,6 @@ int FFLexer::yylex()
   }
 
   char nextChar = in.peek(); // read next Char
-  ffout(3) << '.' << std::flush; // shows the parsing state.
 
   if (in) {
 

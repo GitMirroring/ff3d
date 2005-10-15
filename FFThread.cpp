@@ -77,21 +77,16 @@ void FFThread::run()
   totalTime.start();
 
   ParametersInitialization();
-
-  ffout(1) << "Parsing the file ...";
   {
     fflexer = new FFLexer(__in);
     ffparse();
     delete fflexer;
   }
-  ffout(1) << " done\n";
 
-  ffout(1) << "Treating data\n";
   for (std::vector<ReferenceCounting<Instruction> >::iterator i = iSet.begin();
        i != iSet.end(); ++i) {
     (*(*i)).execute();
   }
-  ffout(1) << "done\n";
 
   iSet.clear();
   variableList.clear();
