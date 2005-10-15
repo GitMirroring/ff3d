@@ -30,30 +30,30 @@ mesh M = structured(n,a,b);
 
 cout << "=== Hexahedra ===\n";
 cout << "** P1 formula\n";
-cout << "constant:     " << int(M)(1) << "\n";
-cout << "linear:       " << int(M)(x+y+z) << "\n";
-cout << "multi-linear: " << int(M)(x*y*z) << "\n";
-cout << "sin(x*y*z):   " << int(M)(sin(x*y*z)) << "\n";
+cout << "constant:     " << int[M](1) << "\n";
+cout << "linear:       " << int[M](x+y+z) << "\n";
+cout << "multi-linear: " << int[M](x*y*z) << "\n";
+cout << "sin(x*y*z):   " << int[M](sin(x*y*z)) << "\n";
 cout << "** P2 formula\n";
-cout << "constant:     " << int(M:P2)(1) << "\n";
-cout << "linear:       " << int(M:P2)(x+y+z) << "\n";
-cout << "multi-linear: " << int(M:P2)(x*y*z) << "\n";
-cout << "sin(x*y*z):   " << int(M:P2)(sin(x*y*z)) << "\n";
+cout << "constant:     " << int[M:P2](1) << "\n";
+cout << "linear:       " << int[M:P2](x+y+z) << "\n";
+cout << "multi-linear: " << int[M:P2](x*y*z) << "\n";
+cout << "sin(x*y*z):   " << int[M:P2](sin(x*y*z)) << "\n";
 
 mesh T = tetrahedrize(structured(n,a,b));
 
 cout << "=== Tetrahedra ===\n";
 cout << "** P1 formula\n";
-cout << "constant:     " << int(T)(1) << "\n";
-cout << "linear:       " << int(T)(x+y+z) << "\n";
-cout << "multi-linear: " << int(T)(x*y*z) << "\n";
-cout << "sin(x*y*z):   " << int(T)(sin(x*y*z)) << "\n";
+cout << "constant:     " << int[T](1) << "\n";
+cout << "linear:       " << int[T](x+y+z) << "\n";
+cout << "multi-linear: " << int[T](x*y*z) << "\n";
+cout << "sin(x*y*z):   " << int[T](sin(x*y*z)) << "\n";
 
 cout << "** P2 formula\n";
-cout << "constant:     " << int(T:P2)(1) << "\n";
-cout << "linear:       " << int(T:P2)(x+y+z) << "\n";
-cout << "multi-linear: " << int(T:P2)(x*y*z) << "\n";
-cout << "sin(x*y*z):   " << int(T:P2)(sin(x*y*z)) << "\n";
+cout << "constant:     " << int[T:P2](1) << "\n";
+cout << "linear:       " << int[T:P2](x+y+z) << "\n";
+cout << "multi-linear: " << int[T:P2](x*y*z) << "\n";
+cout << "sin(x*y*z):   " << int[T:P2](sin(x*y*z)) << "\n";
 
 cout << "=== Triangle ===\n";
 scene S = pov("scene.pov");
@@ -61,16 +61,16 @@ domain D = domain(S,outside(<1,0,0>));
 mesh s = surface(D,M);
 
 cout << "** P1 formula\n";
-cout << "constant:     " << int(s)(1) << "\n";
-cout << "linear:       " << int(s)(x+y) << "\n";
-cout << "multi-linear: " << int(s)(x*y) << "\n";
-cout << "sin(x*y*z):   " << int(s)(sin(x*y*z)) << "\n";
+cout << "constant:     " << int[s](1) << "\n";
+cout << "linear:       " << int[s](x+y) << "\n";
+cout << "multi-linear: " << int[s](x*y) << "\n";
+cout << "sin(x*y*z):   " << int[s](sin(x*y*z)) << "\n";
 
 cout << "** P2 formula\n";
-cout << "constant:     " << int(s:P2)(1) << "\n";
-cout << "linear:       " << int(s:P2)(x+y) << "\n";
-cout << "multi-linear: " << int(s:P2)(x*y) << "\n";
-cout << "sin(x*y*z):   " << int(s:P2)(sin(x*y*z)) << "\n";
+cout << "constant:     " << int[s:P2](1) << "\n";
+cout << "linear:       " << int[s:P2](x+y) << "\n";
+cout << "multi-linear: " << int[s:P2](x*y) << "\n";
+cout << "sin(x*y*z):   " << int[s:P2](sin(x*y*z)) << "\n";
 ]])
 
 AT_DATA([scene.pov],
