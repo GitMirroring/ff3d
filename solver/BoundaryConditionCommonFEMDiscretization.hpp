@@ -73,12 +73,6 @@ public:
   typename FiniteElementTraits<CellType, TypeOfDiscretization>::Transformation
   ConformTransformation;	/**< Conform tranformation */
 
-  typedef
-  typename MeshType::BorderMeshType
-  BoundaryMeshType;		/**< The type of the border mesh */
-
-  typedef typename BoundaryMeshType::CellType BoundaryCellType;	/**< The type of boundary cells */
-
 protected:
   const MeshType& __mesh;	/**< The mesh */
 
@@ -186,7 +180,8 @@ public:
   //! Here comes the template structures
 protected:
 
-  template <typename MatrixType>
+  template <typename MatrixType,
+	    typename BoundaryMeshType>
   void
   __setVariationalBoundaryConditionsAlphaUV(const UserFunction& alpha,
 					    const size_t equationNumber,
@@ -194,6 +189,8 @@ protected:
 					    MatrixType& A,
 					    const BoundaryMeshType& surfaceMesh) const
   {
+    typedef typename BoundaryMeshType::CellType BoundaryCellType;
+
     typedef
       typename FiniteElementTraits<BoundaryCellType,
       TypeOfDiscretization>::Transformation
@@ -288,6 +285,7 @@ protected:
     }
   }  
 
+  template <typename BoundaryMeshType>
   void __setSecondMemberDirichlet(const Dirichlet& dirichlet,
 				  const size_t equationNumber,
 				  const BoundaryMeshType& surfMesh) const
@@ -325,13 +323,16 @@ protected:
     }
   }
 
-  template <typename VectorType>
+  template <typename VectorType,
+	    typename BoundaryMeshType>
   void
   __getDiagonalNaturalBoundaryConditions(const UserFunction& alpha,
 					 const size_t equationNumber,
 					 VectorType& z,
 					 const BoundaryMeshType& surfaceMesh) const
   {
+    typedef typename BoundaryMeshType::CellType BoundaryCellType;
+
     typedef
       typename FiniteElementTraits<BoundaryCellType,
       TypeOfDiscretization>::Transformation
@@ -405,13 +406,16 @@ protected:
     }
   }
 
-  template <typename VectorType>
+  template <typename VectorType,
+	    typename BoundaryMeshType>
   void
   __setVariationalBoundaryConditionsFV(const UserFunction& g,
 				       const size_t equationNumber,
 				       VectorType& b,
 				       const BoundaryMeshType& boundaryMesh) const
   {
+    typedef typename BoundaryMeshType::CellType BoundaryCellType;
+
     typedef
       typename FiniteElementTraits<BoundaryCellType,
       TypeOfDiscretization>::Transformation
@@ -486,7 +490,8 @@ protected:
     }
   }
 
-  template <typename VectorType>
+  template <typename VectorType,
+	    typename BoundaryMeshType>
   void
   __variationalBoundaryConditionsAlphaUVTimesX(const UserFunction& alpha,
 					       const size_t& equationNumber,
@@ -495,6 +500,8 @@ protected:
 					       VectorType& z,
 					       const BoundaryMeshType& boundaryMesh) const
   {
+    typedef typename BoundaryMeshType::CellType BoundaryCellType;
+
     typedef
       typename FiniteElementTraits<BoundaryCellType,
                                    TypeOfDiscretization>::Transformation
@@ -584,7 +591,8 @@ protected:
     }
   }
 
-  template <typename VectorType>
+  template <typename VectorType,
+	    typename BoundaryMeshType>
   void
   __variationalBoundaryConditionsAlphaUVTransposedTimesX(const UserFunction& alpha,
 							 const size_t& equationNumber,
@@ -593,6 +601,8 @@ protected:
 							 VectorType& z,
 							 const BoundaryMeshType& boundaryMesh) const
   {
+    typedef typename BoundaryMeshType::CellType BoundaryCellType;
+
     typedef
       typename FiniteElementTraits<BoundaryCellType,
                                    TypeOfDiscretization>::Transformation
@@ -727,13 +737,28 @@ protected:
 	  = dynamic_cast<const VariationalBorderOperatorAlphaUV&>(*(*i).first);
 	if (V.unknownNumber() == V.testFunctionNumber()) {
 
-	  const BoundaryMeshType& boundaryMesh = static_cast<const BoundaryMeshType&>(*((*i).second));
-
-	  __bc.__getDiagonalNaturalBoundaryConditions(V.alpha(),
-						      V.testFunctionNumber(), z,
-						      boundaryMesh);
+	  const Mesh& boundaryMesh = (*((*i).second));
+	  switch(boundaryMesh.type()) {
+	  case Mesh::surfaceMeshTriangles: {
+	    __bc.__getDiagonalNaturalBoundaryConditions(V.alpha(),
+							V.testFunctionNumber(), z,
+							dynamic_cast<const SurfaceMeshOfTriangles&>(boundaryMesh));
+	    break;
+	  }
+	  case Mesh::surfaceMeshQuadrangles: {
+	    __bc.__getDiagonalNaturalBoundaryConditions(V.alpha(),
+							V.testFunctionNumber(), z,
+							dynamic_cast<const SurfaceMeshOfQuadrangles&>(boundaryMesh));
+	    break;
+	  }
+	  default: {
+	    throw ErrorHandler(__FILE__,__LINE__,
+			       "not implemented",
+			       ErrorHandler::unexpected);
+	  }
+	  }
+	  break;
 	}
-	break;
       }
       default: {
 	throw ErrorHandler(__FILE__,__LINE__,
@@ -774,14 +799,32 @@ protected:
       case VariationalBilinearBorderOperator::alphaUV: {
 	const VariationalBorderOperatorAlphaUV& V
 	  = dynamic_cast<const VariationalBorderOperatorAlphaUV&>(*(*i).first);
+	
+	const Mesh& boundaryMesh = (*((*i).second));
 
-	const BoundaryMeshType& boundaryMesh = static_cast<const BoundaryMeshType&>(*((*i).second));
-
-	__bc.__setVariationalBoundaryConditionsAlphaUV<MatrixType> (V.alpha(),
-								    V.testFunctionNumber(),
-								    V.unknownNumber(),
-								    A,
-								    boundaryMesh);
+	switch (boundaryMesh.type()) {
+	case Mesh::surfaceMeshTriangles: {
+	  __bc.__setVariationalBoundaryConditionsAlphaUV<MatrixType> (V.alpha(),
+								      V.testFunctionNumber(),
+								      V.unknownNumber(),
+								      A,
+								      dynamic_cast<const SurfaceMeshOfTriangles&>(boundaryMesh));
+	  break;
+	}
+	case Mesh::surfaceMeshQuadrangles: {
+	  __bc.__setVariationalBoundaryConditionsAlphaUV<MatrixType> (V.alpha(),
+								      V.testFunctionNumber(),
+								      V.unknownNumber(),
+								      A,
+								      dynamic_cast<const SurfaceMeshOfQuadrangles&>(boundaryMesh));
+	  break;
+	}
+	default: {
+	  throw ErrorHandler(__FILE__,__LINE__,
+			     "not implemented",
+			     ErrorHandler::unexpected);
+	}
+	}
 	break;
       }
       default: {
@@ -835,11 +878,24 @@ protected:
 	const VariationalBorderOperatorFV& V
 	  = dynamic_cast<const VariationalBorderOperatorFV&>(*(*i).first);
 
-	const BoundaryMeshType& boundaryMesh
-	  = static_cast<const BoundaryMeshType&>(*((*i).second));
-
-	__bc.__setVariationalBoundaryConditionsFV(V.f(), V.testFunctionNumber(), b, boundaryMesh);
-
+	const Mesh& boundaryMesh = (*((*i).second));
+	switch(boundaryMesh.type()) {
+	case Mesh::surfaceMeshTriangles: {
+	  __bc.__setVariationalBoundaryConditionsFV(V.f(), V.testFunctionNumber(), b,
+						    dynamic_cast<const SurfaceMeshOfTriangles&>(boundaryMesh));
+	  break;
+	}
+	case Mesh::surfaceMeshQuadrangles: {
+	  __bc.__setVariationalBoundaryConditionsFV(V.f(), V.testFunctionNumber(), b,
+						    dynamic_cast<const SurfaceMeshOfQuadrangles&>(boundaryMesh));
+	  break;
+	}
+	default: {
+	  throw ErrorHandler(__FILE__,__LINE__,
+			     "not implemented",
+			     ErrorHandler::unexpected);
+	}
+	}
 	break;
       }
       default: {
@@ -871,9 +927,24 @@ protected:
 	   ibcMesh != bcMeshAssociation.bc(i).end();
 	   ++ibcMesh) {
 	const Dirichlet& D = *(*ibcMesh).first;
-	const BoundaryMeshType& boundaryMesh = static_cast<const BoundaryMeshType&>(*(*ibcMesh).second);
-
-	bc.__setSecondMemberDirichlet(D,i,boundaryMesh);
+	const Mesh& boundaryMesh = (*(*ibcMesh).second);
+	switch(boundaryMesh.type()) {
+	case Mesh::surfaceMeshTriangles: {
+	  bc.__setSecondMemberDirichlet(D,i,
+					dynamic_cast<const SurfaceMeshOfTriangles&>(boundaryMesh));
+	  break;
+	}
+	case Mesh::surfaceMeshQuadrangles: {
+	  bc.__setSecondMemberDirichlet(D,i,
+					dynamic_cast<const SurfaceMeshOfQuadrangles&>(boundaryMesh));
+	  break;
+	}
+	default: {
+	  throw ErrorHandler(__FILE__,__LINE__,
+			     "not implemented",
+			     ErrorHandler::unexpected);
+	}
+	}
       }
     }
 
@@ -907,14 +978,33 @@ protected:
 	const VariationalBorderOperatorAlphaUV& V
 	  = dynamic_cast<const VariationalBorderOperatorAlphaUV&>(*(*i).first);
 
-	const BoundaryMeshType& boundaryMesh = static_cast<const BoundaryMeshType&>(*((*i).second));
+	const Mesh& boundaryMesh = (*((*i).second));
 
-	__bc.__variationalBoundaryConditionsAlphaUVTimesX(V.alpha(),
-							  V.testFunctionNumber(),
-							  V.unknownNumber(),
-							  x,
-							  z,
-							  boundaryMesh);
+	switch(boundaryMesh.type()) {
+	case Mesh::surfaceMeshTriangles : {
+	  __bc.__variationalBoundaryConditionsAlphaUVTimesX(V.alpha(),
+							    V.testFunctionNumber(),
+							    V.unknownNumber(),
+							    x,
+							    z,
+							    dynamic_cast<const SurfaceMeshOfTriangles&>(boundaryMesh));
+	  break;
+	}
+	case Mesh::surfaceMeshQuadrangles : {
+	  __bc.__variationalBoundaryConditionsAlphaUVTimesX(V.alpha(),
+							    V.testFunctionNumber(),
+							    V.unknownNumber(),
+							    x,
+							    z,
+							    dynamic_cast<const SurfaceMeshOfQuadrangles&>(boundaryMesh));
+	  break;
+	}
+	default: {
+	  throw ErrorHandler(__FILE__,__LINE__,
+			     "not implemented",
+			     ErrorHandler::unexpected);
+	}
+	}
 	break;
       }
       default: {
@@ -945,14 +1035,31 @@ protected:
 	const VariationalBorderOperatorAlphaUV& V
 	  = dynamic_cast<const VariationalBorderOperatorAlphaUV&>(*(*i).first);
 
-	const BoundaryMeshType& boundaryMesh = static_cast<const BoundaryMeshType&>(*((*i).second));
+	const Mesh& boundaryMesh = (*((*i).second));
 
-	__bc.__variationalBoundaryConditionsAlphaUVTransposedTimesX(V.alpha(),
-								    V.testFunctionNumber(),
-								    V.unknownNumber(),
-								    x, z,
-								    boundaryMesh);
-	break;
+	switch(boundaryMesh.type()) {
+	case Mesh::surfaceMeshTriangles: {
+	  __bc.__variationalBoundaryConditionsAlphaUVTransposedTimesX(V.alpha(),
+								      V.testFunctionNumber(),
+								      V.unknownNumber(),
+								      x, z,
+								      dynamic_cast<const SurfaceMeshOfTriangles&>(boundaryMesh));
+	  break;
+	}
+	case Mesh::surfaceMeshQuadrangles: {
+	  __bc.__variationalBoundaryConditionsAlphaUVTransposedTimesX(V.alpha(),
+								      V.testFunctionNumber(),
+								      V.unknownNumber(),
+								      x, z,
+								      dynamic_cast<const SurfaceMeshOfQuadrangles&>(boundaryMesh));
+	  break;
+	}
+	default: {	  
+	  throw ErrorHandler(__FILE__,__LINE__,
+			     "not implemented",
+			     ErrorHandler::unexpected);
+	}
+	}
       }
       default: {
 	throw ErrorHandler(__FILE__,__LINE__,
