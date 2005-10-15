@@ -209,26 +209,10 @@ void SolverExpressionSolveFDM::execute()
   size_t i=0;
   for(UnknownListExpressionSet::listType::iterator u = UList.giveList().begin();
       u != UList.giveList().end(); ++u) {
+    FunctionExpressionVariable& computedU = dynamic_cast<FunctionExpressionVariable&>((*(*u)));
 
-#warning ONLY LAGRANGE DEGREE 1 FUNCTIONS ARE SUPPORTED
+    (*computedU.variable()) = new FunctionExpressionFEM(__mesh, UL[i]);
 
-    ReferenceCounting<Vector<real_t> > V;
-    V = new Vector<real_t>(M.numberOfVertices());
-
-    for (size_t j=0; j<(*V).size(); ++j) {
-      (*V)[j] = (*UL[i])[j];
-    }
-    throw ErrorHandler(__FILE__,__LINE__,
-		       "not implemented",
-		       ErrorHandler::unexpected);
-
-//     ReferenceCounting<FunctionExpression> F
-//       = new FunctionExpressionFEM(__mesh, V,
-// 				  FunctionExpressionFEM::Lagrange1);
-
-//     FunctionExpressionVariable& computedU = (*(*u));
-//     computedU.execute();
-//     (*computedU.variable()) = F;
     ++i;
   }
 
@@ -372,7 +356,6 @@ void SolverExpressionSolveFEM::execute()
   for(UnknownListExpressionSet::listType::iterator u = UList.giveList().begin();
       u != UList.giveList().end(); ++u) {
     FunctionExpressionVariable& computedU = dynamic_cast<FunctionExpressionVariable&>((*(*u)));
-//     computedU.execute();
 
     (*computedU.variable()) = new FunctionExpressionFEM(__mesh, UL[i]);
 
