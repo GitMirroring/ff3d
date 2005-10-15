@@ -1080,6 +1080,13 @@ multiLinearSumExp:
 multiLinearFormExp:
   INT '(' boundaryexp ')'  '(' multilinearsumexp ')'
 {
+  fferr(0) << "warning: line " << fflexer->lineno()
+	   << ": obsolete syntaxe \"int(border)(...)\"\n";
+  fferr(0) << "warning: use \"int[border](...)\"\n";
+  $$ = new MultiLinearFormExpression($6, MultiLinearFormExpression::twoD, $3);
+}
+| INT '[' boundaryexp ']'  '(' multilinearsumexp ')'
+{
   $$ = new MultiLinearFormExpression($6, MultiLinearFormExpression::twoD, $3);
 }
 | INT '(' multilinearsumexp ')'
@@ -2025,9 +2032,24 @@ realexp:
 }
 | INT '(' meshexp ')' '(' fdexp ')'
 {
+  fferr(0) << "warning: line " << fflexer->lineno()
+	   << ": obsolete syntaxe \"int(mesh)(...)\"\n";
+  fferr(0) << "warning: use \"int[mesh](...)\"\n";
+
+  $$ = new RealExpressionIntegrate($6,$3);
+}
+| INT '[' meshexp ']' '(' fdexp ')'
+{
   $$ = new RealExpressionIntegrate($6,$3);
 }
 | INT '(' meshexp ':' DISCRETIZATIONTYPE ')' '(' fdexp ')'
+{
+  fferr(0) << "warning: line " << fflexer->lineno()
+	   << ": obsolete syntaxe \"int(mesh:discretization)(...)\"\n";
+  fferr(0) << "warning: use \"int[mesh:discretization](...)\"\n";
+  $$ = new RealExpressionIntegrate($8,$3,$5);
+}
+| INT '[' meshexp ':' DISCRETIZATIONTYPE ']' '(' fdexp ')'
 {
   $$ = new RealExpressionIntegrate($8,$3,$5);
 }
