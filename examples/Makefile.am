@@ -22,6 +22,8 @@
 # Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
 #
 
+CLEANFILES	=  *.log *.bb *.mesh *.dat
+
 SUFFIXES	= .cpp .hpp .idl .c .h .f .F .o .moc 
 
 EXTRA_DIST	= elasticity.ff elasticity.pov hydrostatic.ff \
