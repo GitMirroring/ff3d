@@ -114,10 +114,7 @@ public:
    * Destructor
    * 
    */
-  ~DegreeOfFreedomSetBuilder()
-  {
-    ;
-  }
+  ~DegreeOfFreedomSetBuilder();
 };
 
 #endif // DEGREE_OF_FREEDOM_SET_BUILDER_HPP

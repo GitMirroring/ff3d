@@ -138,3 +138,10 @@ DegreeOfFreedomSetBuilder(const size_t& numberOfVariables,
 			  static_cast<const Structured3DMesh&>(mesh),
 			  domain);
 }
+
+
+DegreeOfFreedomSetBuilder::
+~DegreeOfFreedomSetBuilder()
+{
+  DegreeOfFreedomSetManager::instance().unsubscribe(__dofPositionSet);
+}
