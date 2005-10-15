@@ -122,12 +122,32 @@ run(const bool& builtLocalizationTools)
 		    T.reference());
     tetrahedronNumber++;
   }
+
+  // Computes tetrahedra mesh edges
+  std::set<Edge> edges;
+  for (size_t i=0; i<tetrahedra.size(); ++i) {
+    Tetrahedron& T = tetrahedra[i];
+    edges.insert(Edge(T(0),T(1)));
+    edges.insert(Edge(T(0),T(2)));
+    edges.insert(Edge(T(0),T(3)));
+    edges.insert(Edge(T(1),T(2)));
+    edges.insert(Edge(T(1),T(3)));
+    edges.insert(Edge(T(2),T(3)));
+  }
+
+  EdgesSet* edgesSet = new EdgesSet(edges.size());
+  size_t n=0;
+  for (std::set<Edge>::const_iterator i=edges.begin();
+       i != edges.end(); ++i, ++n) {
+    (*edgesSet)[n] = *i;
+  }
+
   MeshOfTetrahedra* meshOfTetrahedra
     = new MeshOfTetrahedra(pVerticesSet,
 			   pCorrespondances,
 			   pTetrahedra,
 			   0, // <= Border mesh of triangles
-			   0, // <= edges set not saved
+			   edgesSet,
 			   0, // <= faces set not saved
 			   builtLocalizationTools);
 
