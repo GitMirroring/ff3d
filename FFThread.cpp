@@ -56,11 +56,19 @@ void FFThread::launch()
     this->run();
   }
   catch(ErrorHandler e) {
+    iSet.clear(); // cleans memory to avoid bad exit
+    variableList.clear();
     e.writeErrorMessage();    
   }
   catch(...) {
+    iSet.clear(); // cleans memory to avoid bad exit
+    variableList.clear();
     fferr(0) << "error: Unknown exception caught!\n";
-    fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
+    fferr(0) << "\nUNEXPECTED ERROR: this should not occure, please report it\n";
+    fferr(0) << "\nBUG REPORT: Please send bug reports to:\n"
+	     << "  ff3d-dev@nongnu.org or freefem@ann.jussieu.fr\n"
+	     << "or better, use the Bug Tracking System:\n"
+	     << "  http://savannah.nongnu.org/bugs/?group=ff3d\n";
   }
 }
 
