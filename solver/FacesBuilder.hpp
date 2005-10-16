@@ -23,6 +23,15 @@
 #include <map>
 #include <TinyVector.hpp>
 
+/**
+ * @file   FacesBuilder.hpp
+ * @author Stephane Del Pino
+ * @date   Sun Oct 16 16:34:36 2005
+ * 
+ * @brief  Builds faces of given meshes.
+ * @todo   Should use elements sets and not meshes to build faces sets
+ */
+
 template <typename MeshType>
 class FacesBuilder
 {
