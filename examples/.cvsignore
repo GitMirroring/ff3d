@@ -1,6 +1,7 @@
-Makefile
-Makefile.in
 *.bb
 *.mesh
+Makefile
+Makefile.in
 ff3d.log
+semantic.cache
 testy2mb
