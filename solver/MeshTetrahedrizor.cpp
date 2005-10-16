@@ -39,7 +39,6 @@ __build<Structured3DMesh>(const bool& builtLocalizationTools)
   // copies vertices correspondances
   VerticesCorrespondance* pCorrespondance
     = new VerticesCorrespondance(*M.verticesCorrespondance());
-  VerticesCorrespondance& correspondance = *pCorrespondance;
 
   // reserves the space to store the tetrahedra
   Vector<Tetrahedron>* pTetrahedra = new Vector<Tetrahedron>(5*M.numberOfCells());
@@ -146,38 +145,117 @@ __build<Structured3DMesh>(const bool& builtLocalizationTools)
     (*edgesSet)[n] = *i;
   }
 
-//   std::vector<ReferenceCounting<SurfaceMeshOfTriangles> > faces;
+  // Computes faces of the mesh
+  // @note cannot use FacesBuilder, since the mesh is not built ...
+  typedef TinyVector<Triangle::NumberOfVertices, size_t> FaceVertices;
+  std::map<FaceVertices, FaceVertices> facesIdSet;
+  for (size_t i = 0; i<tetrahedra.size(); ++i) {
+    const Tetrahedron& T = tetrahedra[i];
+    for (size_t j=0; j<Tetrahedron::NumberOfFaces; ++j) {
+      std::set<size_t> vertices;
+      FaceVertices face;
+      for (size_t k=0; k<Triangle::NumberOfVertices ;++k) {
+	face[k] = verticesSet.number(T(Tetrahedron::faces[j][k]));
+	vertices.insert(face[k]);
+      }
+      assert(vertices.size() == Triangle::NumberOfVertices);
+      FaceVertices faceId;
+      size_t k=0;
+      for (std::set<size_t>::const_iterator iv = vertices.begin();
+	   iv != vertices.end(); ++iv,++k) {
+	faceId[k] = *iv;
+      }
 
-//   faces.resize(M.numberOfSurfaceMeshes());
+      if (facesIdSet.find(faceId) == facesIdSet.end()) {
+	facesIdSet.insert(facesIdSet.end(),
+			  std::make_pair(faceId, face));
+      }
+    }
+  }
 
-//   for (size_t i =0; i<M.numberOfSurfaceMeshes(); ++i) {
-//     const SurfaceMeshOfQuadrangles& sq = M.surfaceMeshOfQuadrangles(i);
-//     faces[i] = new SurfaceMeshOfTriangles(2 * sq.numberOfCells());
-//     size_t quadrangleNumber = 0;
-//     for (SurfaceMeshOfQuadrangles::const_iterator j=(sq);
-// 	 not(j.end()); ++j) {
+  ReferenceCounting<FacesSet<Triangle> > pFacesSet
+    = new FacesSet<Triangle>(facesIdSet.size());
+  FacesSet<Triangle>& facesSet = *pFacesSet;
 
-//       const Quadrangle& Q = *j;
-//       Triangle T1(Q(0), Q(1), Q(2), Q.reference());
-//       Triangle T2(Q(2), Q(3), Q(0), Q.reference());
+  {
+    size_t i=0;
+    for (std::map<FaceVertices, FaceVertices>::const_iterator
+	   f = facesIdSet.begin(); f != facesIdSet.end(); ++f, ++i) {
+      TinyVector<Triangle::NumberOfVertices, Vertex*> newFace;
 
-//       (*faces[i]).cell(quadrangleNumber*2)     = T1;
-//       (*faces[i]).cell(quadrangleNumber*2 + 1) = T2;
-//       quadrangleNumber++;
-//     }
-//   }
+      for (size_t k=0; k<Triangle::NumberOfVertices; ++k) {
+	const size_t vertexNumber = f->second[k];
+	newFace[k] = &verticesSet[vertexNumber];
+      }
+
+      facesSet[i] = Triangle(newFace);
+    }
+  }
+
+  // Treating border elements
+  const SurfaceMeshOfQuadrangles& sq = M.surfaceMesh();
+
+  ReferenceCounting<Vector<Triangle> > pBorderTriangles
+    = new Vector<Triangle>(2 * sq.numberOfCells());
+  Vector<Triangle>& borderTriangles = *pBorderTriangles;
+  size_t quadrangleNumber = 0;
+  for (SurfaceMeshOfQuadrangles::const_iterator j=(sq);
+       not(j.end()); ++j) {
+
+    const Quadrangle& Q = *j;
+
+    std::set<size_t> vertices;
+    vertices.insert(M.vertexNumber(Q(0)));
+    vertices.insert(M.vertexNumber(Q(1)));
+    vertices.insert(M.vertexNumber(Q(2)));
+
+    FaceVertices faceId;
+    size_t k=0;
+    for (std::set<size_t>::const_iterator iv = vertices.begin();
+	 iv != vertices.end(); ++iv,++k) {
+      faceId[k] = *iv;
+    }
+
+    if (facesIdSet.find(faceId) != facesIdSet.end()) {
+      Triangle T1(verticesSet[M.vertexNumber(Q(0))],
+		  verticesSet[M.vertexNumber(Q(1))],
+		  verticesSet[M.vertexNumber(Q(2))],
+		  Q.reference());
+      Triangle T2(verticesSet[M.vertexNumber(Q(2))],
+		  verticesSet[M.vertexNumber(Q(3))],
+		  verticesSet[M.vertexNumber(Q(0))],
+		  Q.reference());
+
+      borderTriangles[quadrangleNumber*2]     = T1;
+      borderTriangles[quadrangleNumber*2 + 1] = T2;
+    } else {
+      Triangle T1(verticesSet[M.vertexNumber(Q(0))],
+		  verticesSet[M.vertexNumber(Q(1))],
+		  verticesSet[M.vertexNumber(Q(3))],
+		  Q.reference());
+      Triangle T2(verticesSet[M.vertexNumber(Q(2))],
+		  verticesSet[M.vertexNumber(Q(3))],
+		  verticesSet[M.vertexNumber(Q(1))],
+		  Q.reference());
+
+      borderTriangles[quadrangleNumber*2]     = T1;
+      borderTriangles[quadrangleNumber*2 + 1] = T2;
+    }
+    quadrangleNumber++;
+  }
 
   MeshOfTetrahedra* meshOfTetrahedra
     = new MeshOfTetrahedra(pVerticesSet,
 			   pCorrespondance,
 			   pTetrahedra,
-			   0, // <= Border mesh of triangles
+			   new SurfaceMeshOfTriangles(pVerticesSet,
+						      pCorrespondance,
+						      pBorderTriangles),
 			   edgesSet,
-			   0, // <= Faces 
+			   pFacesSet,
 			   builtLocalizationTools);
 
   __mesh = meshOfTetrahedra;
-  fferr(0) << __FILE__ << ':' << __LINE__ << ": WARNING implemention incomplete\n";
 }
 
 template<>
