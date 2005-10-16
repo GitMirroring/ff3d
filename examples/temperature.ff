@@ -19,10 +19,7 @@
 
 //  $Id$
 
-// We solve for the temperature gradient between two
-// objects.
-
-vector n = (20,20,20);
+vector n = (10,10,10);
 vector a = (-5,-5,-5);
 vector b = (5,5,5);
 
@@ -31,19 +28,16 @@ mesh M = structured(n,a,b);
 domain O = domain(S,outside(<1,0,0>) and outside(<0,1,0>));
 
 solve(u) in O by M
-memory(matrix=none),method(type=penalty){
+  memory(matrix=none),
+  method(type=penalty)
+{
+  pde(u)
+    -div(grad(u)) = 0;
 
-    pde(u)
-	-div(grad(u)) = 0;
-
-    // Realistic temperatures, in celsius, on the two boxes.
     u = 10 on <1,0,0>;
     u = 25 on <0,1,0>;
-
-    // Simple Neumann boundary condition on external domain boundaries.
     dnu(u) = 0 on M;
 };
 
-save(opendx,"temperature.dx",u,M);
 save(medit,"temperature",M);
 save(medit,"temperature",u,M);

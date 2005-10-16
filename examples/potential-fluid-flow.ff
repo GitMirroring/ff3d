@@ -26,10 +26,13 @@ vertex b = (5,10,2);
 vector n = (25,50,10);
 
 mesh M = structured(n,a,b);
+
 scene S = pov("potential-fluid-flow.pov");
 domain Omega = domain(S,outside(<1,0,0>)
 		      and outside(<0,1,0>)
 		      and outside(<0,0,1>));
+
+mesh T = tetrahedrize(Omega,M);
 
 // Characteristic function for the domain
 function Ki = 1-one(<0,1,0>);
@@ -37,24 +40,20 @@ function Ki = 1-one(<0,1,0>);
 // Penalisation parameter
 double eps = 1e-3;
 
-solve(phi) in Omega by M krylov(type=cg,precond=diagonal),memory(matrix=none){
-    test(psi)
-	int(Ki*grad(phi)*grad(psi))
-	+ int(M)(1/eps*phi*psi*(one(<1,0,0>) + one(<0,0,1>)))
-	= int(M)(1/eps*psi*one(<1,0,0>));
+solve(phi) in Omega by M
+  krylov(type=cg)
+{
+  test(psi)
+    int(Ki*grad(phi)*grad(psi))
+	+ int[M](1/eps*phi*psi*(one(<1,0,0>) + one(<0,0,1>)))
+	= int[M](1/eps*psi*one(<1,0,0>));
 };
 
-save(medit,"potential-fluid-flow-phi",M);
-save(medit,"potential-fluid-flow-phi",phi,M);
+//M = tetrahedrize(Omega,M);
 
-function u = dx(phi);
-save(medit,"potential-fluid-flow-u",M);
-save(medit,"potential-fluid-flow-u",u,M);
+save(medit,"potential-fluid-flow-phi",T);
+save(medit,"potential-fluid-flow-phi",phi,T);
 
-function v = dy(phi);
-save(medit,"potential-fluid-flow-v",M);
-save(medit,"potential-fluid-flow-v",v,M);
-
-function w = dz(phi);
-save(medit,"potential-fluid-flow-w",M);
-save(medit,"potential-fluid-flow-w",w,M);
+// saving velocity field
+save(medit,"potential-fluid-flow-velocity",T);
+save(medit,"potential-fluid-flow-velocity",[dx(phi),dy(phi),dz(phi)],T);

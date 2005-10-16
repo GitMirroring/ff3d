@@ -39,7 +39,7 @@ mesh obstacle = surface(Omega,M);
 femfunction Ki(M) = 1 - one(<1,0,0>);
 
 // Computes the area of Omega
-double area = int(M)(Ki);
+double area = int[M](Ki);
 
 // Cylinder diameter is 0.2 => Re = 400
 function uin = 12.5;
@@ -97,7 +97,7 @@ do{
 	w = 0 on M zmax;
     };
 
-    qq = int(M)(dx(u)+dy(v)+dz(w))/area;
+    qq = int[M](dx(u)+dy(v)+dz(w))/area;
     solve(q) in Omega by M memory(matrix=none),method(type=eliminate),
     krylov(type=cg,precond=diagonal){
 
@@ -108,7 +108,7 @@ do{
     };
 
     p0 = p0 - q;
-    pp = int(M)(p0)/area;
+    pp = int[M](p0)/area;
     p0 = p0 - pp;
     u0 = u + (dt*dx(q));
     v0 = v + (dt*dy(q));
@@ -120,11 +120,7 @@ do{
 
 // Final results.
 
-save(medit,"navier-stokes-u",M);
-save(medit,"navier-stokes-u",u,M);
-save(medit,"navier-stokes-v",M);
-save(medit,"navier-stokes-v",v,M);
-save(medit,"navier-stokes-w",M);
-save(medit,"navier-stokes-w",w,M);
-save(medit,"navier-stokes-p",M);
-save(medit,"navier-stokes-p",p0,M);
+save(medit,"velocity",M);
+save(medit,"velocity",[u,v,w],M);
+save(medit,"pressure",M);
+save(medit,"pressure",p0,M);

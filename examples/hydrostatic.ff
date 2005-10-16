@@ -19,25 +19,23 @@
 
 //  $Id$
 
-// We solve for the hydrostatic pressure inside a cavity.
-
 vector n = (20,20,20);
 vector a = (-3,-2,-2);
 vector b = (3,2,2);
 
 scene S = pov("hydrostatic.pov");
 mesh M = structured(n,a,b);
-domain O = domain(S,outside(<1,0,0>));
+domain Omega = domain(S,outside(<1,0,0>));
 
-solve(H) in O by M{
-
+solve(H) in Omega by M
+{
     pde(H)
 	-div(grad(H)) = 0;
-
     dnu(H) = 0 on <1,0,0>;
     H = x*y+20 on M;
 };
 
-save(opendx,"hydrostatic.dx",H,M);
+M = tetrahedrize(Omega,M); // visulization mesh
+
 save(medit,"hydrostatic",M);
 save(medit,"hydrostatic",H,M);
