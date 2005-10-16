@@ -71,7 +71,7 @@ public:
     ;
   }
 
-  ~IntegratedOperatorExpression()
+  virtual ~IntegratedOperatorExpression()
   {
     ;
   }
