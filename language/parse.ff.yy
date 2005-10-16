@@ -1050,6 +1050,7 @@ variationalFormula:
 | multiLinearSumExp '=' multiLinearSumExp
 {
   (*$1) -= (*$3);
+  (*$3).clear();
   $$ = new VariationalFormulaExpression($1);
 }
 ;

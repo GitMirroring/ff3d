@@ -160,6 +160,12 @@ private:
 
 public:
 
+  void clear()
+  {
+    __listPlus.clear();
+    __listMinus.clear();
+  }
+
   const MultiLinearFormSumExpression&
   operator-=(MultiLinearFormSumExpression& M)
   {
