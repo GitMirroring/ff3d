@@ -1060,6 +1060,7 @@ protected:
 			     ErrorHandler::unexpected);
 	}
 	}
+	break;
       }
       default: {
 	throw ErrorHandler(__FILE__,__LINE__,
