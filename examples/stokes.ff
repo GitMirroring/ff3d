@@ -33,7 +33,6 @@ function teta0 = 0;
 double eps = 1e-5;
 
 solve(u1,u2,u3,p) in M
-    method(type=penalty),
     krylov(precond=diagonal,type=bicg),
     cg(epsilon=1e-15) {
 
