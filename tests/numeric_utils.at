@@ -115,8 +115,5 @@ constant:     1
 linear:       1
 multi-linear: 0.25
 sin(x*y*z):   0.123705
-]],
-[[MeshTetrahedrizor.cpp:180: WARNING implemention incomplete
-MeshTetrahedrizor.cpp:180: WARNING implemention incomplete
 ]])
 AT_CLEANUP
