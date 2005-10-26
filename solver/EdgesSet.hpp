@@ -30,8 +30,8 @@
  * 
  * @brief  Manages edges set
  * 
- * This class main purpose is to provide a uniq interface to all edges
- * sets, particularly useful for meshes management.
+ * This class main purpose is to provide a unique interface to all
+ * edges sets, particularly useful for meshes management.
  */
 
 class EdgesSet

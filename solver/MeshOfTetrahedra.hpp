@@ -245,7 +245,7 @@ public:
 		   ReferenceCounting<VerticesCorrespondance> correspondances,
 		   ReferenceCounting<Vector<Tetrahedron> > tetrahedra,
 		   ReferenceCounting<BorderMeshType> triangles = 0,
-		   ReferenceCounting<EdgesSet> edges = new EdgesSet(0),
+		   ReferenceCounting<EdgesSet> edges = 0,
 		   ReferenceCounting<FacesSet<Triangle> > faces = 0,
 		   const bool builtLocalizations = true);
 

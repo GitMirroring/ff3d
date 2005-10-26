@@ -30,6 +30,7 @@
 #include <MeshOfTetrahedra.hpp>
 #include <P1TetrahedronFiniteElement.hpp>
 
+#include <EdgesBuilder.hpp>
 #include <FacesBuilder.hpp>
 
 MeshOfTetrahedra::
@@ -54,12 +55,15 @@ MeshOfTetrahedra(ReferenceCounting<VerticesSet> vertices,
       FacesBuilder<MeshOfTetrahedra> facesBuilder(*this);
       __facesSet = facesBuilder.facesSet();
     }
+    if (__edgesSet == 0) {
+      EdgesBuilder<MeshOfTetrahedra> e(*this);
+      __edgesSet = e.edgesSet();
+    }
 
     if (builtLocalizations) {
       this->buildLocalizationTools();
     }
   }
-
 
 void MeshOfTetrahedra::buildLocalizationTools()
 {
