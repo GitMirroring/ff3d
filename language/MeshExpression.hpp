@@ -147,7 +147,10 @@ private:
 
   std::ostream& put(std::ostream& os) const
   {
-    os << (*__meshVariable).name() << ": " << (*(*__meshVariable).expression());
+    os << (*__meshVariable).name();
+    if (StreamCenter::instance().getDebugLevel() > 3) {
+      os << '{' << (*(*__meshVariable).expression()) << '}';
+    }
     return os;
   }
 

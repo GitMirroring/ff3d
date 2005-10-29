@@ -230,7 +230,7 @@ MeshExpressionVariable::~MeshExpressionVariable()
 std::ostream&
 MeshExpressionRead::put(std::ostream& os) const
 {
-  os << "read(" << (*__fileDescriptor).toString() << ',' << (*__filename).value() << ')';
+  os << "read(" << (*__fileDescriptor).toString() << ",\"" << (*__filename).value() << "\")";
   return os;
 }
 

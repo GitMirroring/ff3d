@@ -452,7 +452,7 @@ class FunctionExpressionVariable
 private:
   std::ostream& put(std::ostream& os) const
   {
-    os << (*__functionExpression) << ':';
+    os << (*__functionVariable).name() << ':';
     switch(__discretizationType) {
     case DiscretizationType::LagrangianFEM1: {
       os << "P1";
@@ -467,6 +467,9 @@ private:
 			 "not implemented",
 			 ErrorHandler::unexpected);
     }
+    }
+    if (StreamCenter::instance().getDebugLevel() > 3) {
+      os << '{' << (*__functionExpression) << '}';
     }
     return os;
   }
@@ -797,6 +800,7 @@ public:
       FunctionReferences::const_iterator i = r.__functionReferences.begin();
       if (i != r.__functionReferences.end())
 	os << (*(*i).first) << ':' << (*(*i).second);
+      i++;
       for (; i != r.__functionReferences.end(); ++i) {
 	os << ',' << (*(*i).first) << ':' << (*(*i).second);
       }
