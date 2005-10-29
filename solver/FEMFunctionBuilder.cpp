@@ -91,3 +91,15 @@ FEMFunctionBuilder::build(const DiscretizationType& d,
   (*f) = u;
   return f;
 }
+
+
+ReferenceCounting<FEMFunctionBase>
+FEMFunctionBuilder::build(const DiscretizationType& d,
+			  const Mesh& mesh,
+			  const Vector<real_t>& values) const
+{
+  ReferenceCounting<FEMFunctionBase> f
+    = this->build(d,mesh);
+  (*f) = values;
+  return f;  
+}

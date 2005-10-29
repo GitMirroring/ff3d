@@ -41,6 +41,11 @@ public:
 	const Mesh& mesh,
 	const UserFunction& u) const;
 
+  ReferenceCounting<FEMFunctionBase>
+  build(const DiscretizationType& d,
+	const Mesh& mesh,
+	const Vector<real_t>& values) const;
+
   FEMFunctionBuilder()
   {
     ;
