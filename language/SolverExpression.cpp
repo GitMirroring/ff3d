@@ -143,9 +143,6 @@ void SolverExpressionSolveFDM::execute()
   ffout(2) << "\tUnknowns: " << (*__unknownList) << '\n';
   ffout(2) << "\tProblem:  " << (*__problemExpression) << '\n';
 
-  fferr(0) << __FILE__ << ':' << __LINE__
-	   << ":warning: ONLY FIRST UNKNOWN TYPE IS USED!\n";
-
   // Not very nice coding ...
   DiscretizationType discretization((*(*(*__unknownList).begin())).discretizationType());
 
@@ -285,9 +282,6 @@ void SolverExpressionSolveFEM::execute()
   ffout(2) << "Solving Problem:\n" << '\n';
   ffout(2) << "\tUnknowns: " << (*__unknownList) << '\n';
   ffout(2) << "\tProblem:  " << (*__problemExpression) << '\n';
-
-  fferr(0) << __FILE__ << ':' << __LINE__
-	   << ":warning: ONLY FIRST UNKNOWN TYPE IS USED!\n";
 
   // Not very nice coding ...
   DiscretizationType discretization((*(*(*__unknownList).begin())).discretizationType());
