@@ -619,10 +619,6 @@ value(const real_t& x,
 
 void FunctionExpressionMeshVerticesReferences::execute()
 {
-#warning NOT IMPLEMENTED ANYMORE
-  throw ErrorHandler(__FILE__,__LINE__,
-		     "not implemented anymore!",
-		     ErrorHandler::unexpected);
   (*__mesh).execute();
   (*__referenceSet).execute();
 
@@ -635,22 +631,21 @@ void FunctionExpressionMeshVerticesReferences::execute()
 
   const Mesh& m = *(*__mesh).mesh();
 
-  Vector<real_t>* pValues = new Vector<real_t>(m.numberOfVertices());
-  Vector<real_t>& values = *pValues;
+  Vector<real_t> values(m.numberOfVertices());
   for (size_t i=0; i<values.size(); ++i) {
     const Vertex& v = m.vertex(i);
     std::map<size_t, ReferenceCounting<FunctionExpression> >::const_iterator
       f = this->__functionReferences.find(v.reference());
-    if (f != this->__functionReferences.end()) { // reference was not found in list
+    if (f != this->__functionReferences.end()) {
       values[i] = (*(*f).second).value(v[0], v[1], v[2]);
-    } else {
+    } else { // reference was not found in list
       values[i] = 0;
     }
   }
 
-// #warning ONLY LAGRANGE DEGREE 1 FUNCTIONS ARE SUPPORTED
-//   FEMFunctionBuilder builder;
-//   __femFunction = new FunctionExpressionFEM(__mesh, 0, FunctionExpressionFEM::Lagrange1);
+  FEMFunctionBuilder builder;
+  DiscretizationType d(DiscretizationType::LagrangianFEM1);
+  __femFunction = new FunctionExpressionFEM(__mesh, builder.build(d, m, values));
 }
 
 FunctionExpressionMeshVerticesReferences::
@@ -821,25 +816,19 @@ void FunctionExpressionRead::execute()
 
     const size_t numberOfVertices =  M.numberOfVertices();
     
-    ReferenceCounting<Vector<real_t> > v
-      = new Vector<real_t>(numberOfVertices);
+    Vector<real_t> v(numberOfVertices);
 
     for (size_t i=0; i<numberOfVertices; ++i) {
-      fin >> (*v)[i];
+      fin >> v[i];
     }
     if (fin.bad()) {
       throw ErrorHandler(__FILE__,__LINE__,
 			 "Cannot read all datas in file '"+filename+"'",
 			 ErrorHandler::normal);
     }
-#warning NOT IMPLEMENTED ANYMORE
-    throw ErrorHandler(__FILE__,__LINE__,
-		       "not implemented anymore",
-		       ErrorHandler::unexpected);
-
-//     __femFunction
-//       = new FunctionExpressionFEM(__mesh, v,
-// 				  FunctionExpressionFEM::Lagrange1);
+    FEMFunctionBuilder builder;
+    DiscretizationType d(DiscretizationType::LagrangianFEM1);
+    __femFunction = new FunctionExpressionFEM(__mesh, builder.build(d, M, v));
     break;
   }
   case FileDescriptor::medit: {
@@ -860,25 +849,19 @@ void FunctionExpressionRead::execute()
 			 ErrorHandler::normal);
     }
 
-    ReferenceCounting<Vector<real_t> > v
-      = new Vector<real_t>(numberOfVertices);
-
+    Vector<real_t> v(numberOfVertices);
     for (size_t i=0; i<numberOfVertices; ++i) {
-      fin >> (*v)[i];
+      fin >> v[i];
     }
+
     if (fin.bad()) {
       throw ErrorHandler(__FILE__,__LINE__,
 			 "cannot read all datas in file '"+filename+"'",
 			 ErrorHandler::normal);
     }
-#warning NOT IMPLEMENTED ANYMORE
-    throw ErrorHandler(__FILE__,__LINE__,
-		       "not implemented anymore!",
-		       ErrorHandler::unexpected);
-//     __femFunction
-//       = new FunctionExpressionFEM(__mesh, v,
-// 				  FunctionExpressionFEM::Lagrange1);
-
+    FEMFunctionBuilder builder;
+    DiscretizationType d(DiscretizationType::LagrangianFEM1);
+    __femFunction = new FunctionExpressionFEM(__mesh, builder.build(d,M,v));
     break;
   }
   default: {
