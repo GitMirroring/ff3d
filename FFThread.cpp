@@ -49,6 +49,8 @@ VariableList variableList;
 
 void FFThread::launch()
 {
+  ThreadStaticCenter threadStaticCenter;
+
   try {
     variableList.clear();
     iSet.clear();
@@ -56,13 +58,13 @@ void FFThread::launch()
     this->run();
   }
   catch(ErrorHandler e) {
-    iSet.clear(); // cleans memory to avoid bad exit
     variableList.clear();
+    iSet.clear(); // cleans memory to avoid bad exit
     e.writeErrorMessage();    
   }
   catch(...) {
-    iSet.clear(); // cleans memory to avoid bad exit
     variableList.clear();
+    iSet.clear(); // cleans memory to avoid bad exit
     fferr(0) << "error: Unknown exception caught!\n";
     fferr(0) << "\nUNEXPECTED ERROR: this should not occure, please report it\n";
     fferr(0) << "\nBUG REPORT: Please send bug reports to:\n"
@@ -79,8 +81,6 @@ void FFThread::end()
 
 void FFThread::run()
 {
-  ThreadStaticCenter threadStaticCenter;
-
   Timer totalTime;
   totalTime.start();
 
