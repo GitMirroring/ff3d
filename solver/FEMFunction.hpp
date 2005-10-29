@@ -69,7 +69,7 @@ public:
   }
 
   //! Affects a \a Vector to the FEMUserFunction.
-  void operator=(Vector<real_t>& u)
+  void operator=(const Vector<real_t>& u)
   {
     assert (u.size() == __values.size());
     __values = u;
