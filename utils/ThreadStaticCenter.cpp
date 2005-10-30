@@ -30,6 +30,7 @@
 #include <Information.hpp>
 #include <ParameterCenter.hpp>
 #include <DegreeOfFreedomSetManager.hpp>
+#include <NormalManager.hpp>
 
 ThreadStaticCenter::ThreadStaticCenter()
 {
@@ -37,12 +38,14 @@ ThreadStaticCenter::ThreadStaticCenter()
   Information::create();
   ParameterCenter::create();
   DegreeOfFreedomSetManager::create();
+  NormalManager::create();
 }
 
 ThreadStaticCenter::~ThreadStaticCenter()
 {
-  /// Language utils
+  NormalManager::destroy();
   DegreeOfFreedomSetManager::destroy();
+  /// Language utils
   ParameterCenter::destroy();
   Information::destroy();
 }
