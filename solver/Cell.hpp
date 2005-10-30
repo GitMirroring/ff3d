@@ -60,6 +60,20 @@ protected:
   mutable bool __isFictitious;
 
 public:
+  /** 
+   *  Find the vertex @a P in the cell
+   * 
+   * 
+   * @return bool
+   */
+  inline bool find(const Vertex * P) {
+    for(size_t i=0 ; i<numberOfVertices() ; ++i) {
+      if(__vertices[i]==P) {
+	return true;
+      }
+    }
+    return false;
+  }
 
   /** 
    * Read-only access to the volume of the cell
