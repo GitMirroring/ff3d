@@ -226,6 +226,18 @@ FunctionExpressionFEM::~FunctionExpressionFEM()
 }
 
 
+real_t FunctionExpressionNormalComponent::value(const real_t& x,
+						const real_t& y,
+						const real_t& z) const
+{
+  return (*__normal)(x,y,z);
+}
+
+void FunctionExpressionNormalComponent::execute()
+{
+  __normal = new Normal(__normalType);
+}
+
 ReferenceCounting<FunctionExpression> FunctionExpressionDx::value()
 {
   return this;

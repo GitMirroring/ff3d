@@ -62,6 +62,8 @@
 
 #include <OstreamExpressionList.hpp>
 
+#include <Normal.hpp>
+
 #include <parse.ff.h>
 
 #include <cctype>
@@ -129,6 +131,10 @@ void FFLexer::define(Lexer::KeyWordList& kw)
   kw["dx"] = DX;
   kw["dy"] = DY;
   kw["dz"] = DZ;
+
+  kw["nx"] = NORMALCOMPONENT;
+  kw["ny"] = NORMALCOMPONENT;
+  kw["nz"] = NORMALCOMPONENT;
 
   kw["in"] = IN;
   kw["on"] = ON;
@@ -245,6 +251,26 @@ int FFLexer::isKeyword(const std::string& word)
 // 	fferr(0) << "'medit' keyword is deprecated; use 'mesh' instead\n";
 //       }
       break;
+    }
+    case NORMALCOMPONENT: {
+      const char* c = word.c_str();
+      if (std::strcmp(c,"nx") == 0) {
+	fflval.normalComponent = Normal::x;
+	break;
+      }
+      if (std::strcmp(c,"ny") == 0) {
+
+	fflval.normalComponent = Normal::y;
+	break;
+      }
+      if (std::strcmp(c,"nz") == 0) {
+	fflval.normalComponent = Normal::z;
+	break;
+      }
+      // Should not reach this place
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "unexpected discretization type",
+			 ErrorHandler::unexpected);
     }
     case DISCRETIZATIONTYPE: {
       const char* c = word.c_str();

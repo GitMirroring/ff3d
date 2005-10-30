@@ -89,6 +89,8 @@
 
 #include <VariationalDirichletListExpression.hpp>
 
+#include <Normal.hpp>
+
 #include <Instruction.hpp>
 #include <VariableList.hpp>
 
@@ -198,6 +200,7 @@
   FileDescriptor::FileType fileType;
   FileDescriptor::FormatType formatType;
   DiscretizationType::Type discretizationType;
+  Normal::ComponentType normalComponent;
 }
 
 %token <value> NUM "real_t value" /* real_t precision number */
@@ -383,6 +386,8 @@
 %token IN ON BY INSIDE OUTSIDE POV
 %token COUT CERR
 %token ABS SIN COS TAN ASIN ACOS ATAN SQRT EXP LOG
+
+%token <normalComponent> NORMALCOMPONENT
 
 /* Variable, Function and User Function */
 %token <aString> NAME
@@ -1719,6 +1724,10 @@ functionexp:
 | ZZ
 {
   $$ = new FunctionExpressionValue(FunctionExpressionValue::z);
+}
+| NORMALCOMPONENT
+{
+  $$ = new FunctionExpressionNormalComponent($1);
 }
 | functionexp '(' functionexp ',' functionexp ',' functionexp ')'
 {

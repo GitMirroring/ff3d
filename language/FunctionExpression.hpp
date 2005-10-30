@@ -35,6 +35,7 @@
 #include <FEMFunction.hpp>
 
 #include <DiscretizationType.hpp>
+#include <Normal.hpp>
 
 class Scene;
 
@@ -49,6 +50,7 @@ public:
   enum FunctionType {
     functionValue,
     constant,
+    normalComponent,
     fem,
     dx,
     meshElementsReferences,
@@ -327,6 +329,72 @@ public:
   }
 
   ~FunctionExpressionComposed()
+  {
+    ;
+  }
+};
+
+
+class FunctionExpressionNormalComponent
+  : public FunctionExpression
+{
+private:
+  Normal::ComponentType __normalType;
+
+  ReferenceCounting<Normal> __normal;
+
+  std::ostream& put(std::ostream& os) const
+  {
+    switch(__normalType) {
+    case Normal::undefined: {
+      os << "[undefined normal]";
+      break;
+    }
+    case Normal::x: {
+      os << "nx";
+      break;
+    }
+    case Normal::y: {
+      os << "ny";
+      break;
+    }
+    case Normal::z: {
+      os << "nz";
+      break;
+    }
+    }
+    return os;
+  }
+
+public:
+  void execute();
+
+  ReferenceCounting<FunctionExpression> value()
+  {
+    return this;
+  }
+
+  real_t value(const real_t& x,
+	       const real_t& y,
+	       const real_t& z) const;
+
+  FunctionExpressionNormalComponent(const FunctionExpressionNormalComponent& f)
+    : FunctionExpression(f),
+      __normalType(f.__normalType),
+      __normal(f.__normal)
+  {
+    ;
+  }
+
+  FunctionExpressionNormalComponent(Normal::ComponentType componentType)
+    : FunctionExpression(FunctionExpression::normalComponent),
+      __normalType(componentType),
+      __normal(0)
+  {
+    ;
+  }
+
+  ~FunctionExpressionNormalComponent()
   {
     ;
   }
