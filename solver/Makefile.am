@@ -78,6 +78,8 @@ noinst_HEADERS	= \
 	MeshWriter.hpp \
 	Method.hpp \
 	Neumann.hpp \
+	Normal.hpp \
+	NormalManager.hpp \
 	P1TetrahedronFiniteElement.hpp \
 	P2TetrahedronFiniteElement.hpp \
 	P1Triangle3DFiniteElement.hpp \
@@ -178,6 +180,7 @@ libffsolve_a_SOURCES = \
 	MeshTetrahedrizor.cpp \
 	MeshWriter.cpp \
 	Method.cpp \
+	Normal.cpp \
 	P1TetrahedronFiniteElement.cpp \
 	P2TetrahedronFiniteElement.cpp \
 	P1Triangle3DFiniteElement.cpp \
