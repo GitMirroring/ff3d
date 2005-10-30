@@ -64,7 +64,7 @@ protected:
 	    typename CellType = typename MeshType::CellType>
   class T_iterator
   {
-  private:
+  protected:
     MeshType* __mesh;
     CellType* __iterator;
     size_t __number;
@@ -100,7 +100,7 @@ protected:
       return (__number < i.__number);
     }
 
-    const T_iterator<MeshType, CellType>&
+    virtual T_iterator<MeshType, CellType>&
     operator=(const T_iterator<MeshType, CellType>& i)
     {
       __mesh = i.__mesh;
@@ -110,7 +110,7 @@ protected:
       return *this;
     }
 
-    const T_iterator<MeshType, CellType>&
+    virtual T_iterator<MeshType, CellType>&
     operator=(CellType* iterator)
     {
       __iterator = iterator;
@@ -177,7 +177,7 @@ protected:
       ;
     }
 
-    ~T_iterator()
+    virtual ~T_iterator()
     {
       ;
     }
