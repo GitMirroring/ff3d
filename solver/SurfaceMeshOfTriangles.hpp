@@ -23,6 +23,7 @@
 #include <Vector.hpp>
 #include <Triangle.hpp>
 
+#include <NormalManager.hpp>
 #include <SurfaceMesh.hpp>
 
 #include <Connectivity.hpp>
@@ -48,8 +49,135 @@ public:
 
   typedef struct {} BorderMeshType; /**< BorderMeshType is not defined  */
 
-  typedef Mesh::T_iterator<SurfaceMeshOfTriangles, Triangle> iterator;
-  typedef Mesh::T_iterator<const SurfaceMeshOfTriangles, const Triangle> const_iterator;
+  class iterator
+    : public Mesh::T_iterator<SurfaceMeshOfTriangles, Triangle>
+  {
+  private:
+    typedef Mesh::T_iterator<SurfaceMeshOfTriangles, Triangle> iterator_base;
+
+  public:
+    iterator&
+    operator=(const iterator& i)
+    {
+      iterator_base::operator=(i);
+      NormalManager::instance().update(__iterator);
+
+      return *this;
+    }
+
+    iterator&
+    operator=(CellType* cell)
+    {
+      iterator_base::operator=(cell);
+      NormalManager::instance().update(__iterator);
+
+      return *this;
+    }
+
+    inline iterator_base operator++(int)
+    {
+      iterator_base i = *this;
+      (*this)++;
+      return i;
+    }
+
+    inline iterator& operator++()
+    {
+      this->iterator_base::operator++();
+      NormalManager::instance().update(__iterator);
+      return *this;
+    }
+
+    iterator(SurfaceMeshOfTriangles& m,
+	     iterator_base::Position position = iterator_base::Begin)
+      : iterator_base(m, position)
+    {
+      NormalManager::instance().subscribe(__iterator);
+    }
+
+    iterator(SurfaceMeshOfTriangles& m,
+	     const size_t& cellNumber)
+      : iterator_base(m,cellNumber)
+    {
+      NormalManager::instance().subscribe(__iterator);
+    }
+
+    iterator(const iterator& i)
+      : iterator_base(i)
+    {
+      NormalManager::instance().subscribe(__iterator);
+    }
+
+    ~iterator()
+    {
+      NormalManager::instance().unsubscribe();
+    }
+  };
+
+  class const_iterator
+    : public Mesh::T_iterator<const SurfaceMeshOfTriangles, const Triangle>
+  {
+  private:
+    typedef Mesh::T_iterator<const SurfaceMeshOfTriangles, const Triangle> const_iterator_base;
+
+  public:
+    const_iterator&
+    operator=(const const_iterator& i)
+    {
+      const_iterator_base::operator=(i);
+      NormalManager::instance().update(__iterator);
+
+      return *this;
+    }
+
+    const_iterator&
+    operator=(CellType* iterator)
+    {
+      const_iterator_base::operator=(iterator);
+      NormalManager::instance().update(__iterator);
+
+      return *this;
+    }
+
+    inline const_iterator_base operator++(int)
+    {
+      const_iterator_base i = *this;
+      (*this)++;
+      return i;
+    }
+
+    inline const_iterator& operator++()
+    {
+      this->const_iterator_base::operator++();
+      NormalManager::instance().update(__iterator);
+      return *this;
+    }
+
+    const_iterator(const SurfaceMeshOfTriangles& m,
+		   const_iterator_base::Position position = const_iterator_base::Begin)
+      : const_iterator_base(m, position)
+    {
+      NormalManager::instance().subscribe(__iterator);
+    }
+
+    const_iterator(SurfaceMeshOfTriangles& m,
+		   const size_t& cellNumber)
+      : const_iterator_base(m,cellNumber)
+    {
+      NormalManager::instance().subscribe(__iterator);
+    }
+
+    const_iterator(const const_iterator& i)
+      : const_iterator_base(i)
+    {
+      NormalManager::instance().subscribe(__iterator);
+    }
+
+    ~const_iterator()
+    {
+      NormalManager::instance().unsubscribe();
+    }
+  };
 
 private:
   ReferenceCounting<Vector<Triangle> > __cells;	/**< The set of cells */
