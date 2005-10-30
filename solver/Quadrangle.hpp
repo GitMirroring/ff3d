@@ -23,7 +23,7 @@
 #define  QUADRANGLE_HPP
 
 #include <cmath>
-#include <Cell.hpp>
+#include <SurfElem.hpp>
 
 #include <TinyVector.hpp>
 #include <Edge.hpp>
@@ -35,19 +35,11 @@
  * 
  * @brief  Describes quadrangles in 3d
  * 
- * @todo use numberOfEdges() in constructor instead of 4 when compiler allows it.
  */
-
 class Quadrangle
-  : public Cell
+  : public SurfElem
 {
 private:
-  /**
-   * The mother cell (ie: a 3d element which interacts with the quadrangle)
-   * 
-   */
-  const Cell* __motherCell;
-  size_t __motherCellFaceNumber;
 
   void __computeVolume()
   {
@@ -74,56 +66,23 @@ public:
 
   typedef Edge FaceType;
 
-  /**
-   * Access to the mother cell
-   * 
-   */
-  const Cell& mother() const
-  {
-    assert(__motherCell != 0);
-    return *__motherCell;
-  }
-
-  /**
-   * Access to the mother cell face Number
-   * 
-   */
-  const size_t& motherCellFaceNumber() const
-  {
-    assert(__motherCell != 0);
-    return __motherCellFaceNumber;
-  }
-
-  /**
-   * Sets the mother cell
-   * 
-   */
-  void setMother(const Cell* cell,
-		 const size_t faceNumber)
-  {
-    __motherCell = cell;
-    __motherCellFaceNumber = faceNumber;
-  }
-
   /** 
-   * Returns the "normal" to the face.  This is only a bad
-   * approximation since the quadrangle may not be contained in a
-   * plane.
+   * Returns the *mean* normal to the face.
    * 
    * @return 
    */
-  const inline TinyVector<3> Normal() const
+  const TinyVector<3, real_t> normal() const
   {
     // IN This Function We Assume That The 4 Vertices Are Aligned.
     // Could be better to use the mean value ...
 
     const TinyVector<3>& v0 = *(__vertices[0]);
     const TinyVector<3>& v1 = *(__vertices[1]);
-    //    const TinyVector<3>& v2 = *(__vertices[2]);
+    const TinyVector<3>& v2 = *(__vertices[2]);
     const TinyVector<3>& v3 = *(__vertices[3]);
 
-    const TinyVector<3> A(v1-v0);
-    const TinyVector<3> B(v3-v0);
+    const TinyVector<3> A(v2-v0);
+    const TinyVector<3> B(v3-v1);
     TinyVector<3> N(A^B);
     const real_t n = Norm(N);
     N/=n;
@@ -152,31 +111,12 @@ public:
   }
 
   /** 
-   * operator =
-   * 
-   * @param S 
-   * 
-   * @return 
-   */
-  inline const Quadrangle& operator=(const Quadrangle& S)
-  {
-    Cell::operator=(S);
-
-    __motherCell = S.__motherCell;
-    __motherCellFaceNumber = S.__motherCellFaceNumber;
-
-    return *this;
-  }
-
-  /** 
    * Constructs the structure
    * 
    * 
    */
   Quadrangle()
-    : Cell(NumberOfVertices),
-      __motherCell(0),
-      __motherCellFaceNumber(std::numeric_limits<size_t>::max())
+    : SurfElem(NumberOfVertices)
   {
     __volume = 0.;
   }
@@ -196,9 +136,7 @@ public:
 	     const Vertex& V2,
 	     const Vertex& V3,
 	     const size_t reference=0)
-    : Cell(NumberOfVertices, reference),
-      __motherCell(0),
-      __motherCellFaceNumber(std::numeric_limits<size_t>::max())
+    : SurfElem(NumberOfVertices, reference)
   {
     __vertices[0] = (Vertex*)&V0;
     __vertices[1] = (Vertex*)&V1;
@@ -217,9 +155,7 @@ public:
    */
   Quadrangle(const TinyVector<NumberOfVertices, Vertex*>& vertices,
 	     const size_t reference=0)
-    : Cell(NumberOfVertices, reference),
-      __motherCell(0),
-      __motherCellFaceNumber(std::numeric_limits<size_t>::max())
+    : SurfElem(NumberOfVertices, reference)
   {
     for (size_t i=0; i<NumberOfVertices; ++i) {
       __vertices[i] = vertices[i];
@@ -236,9 +172,7 @@ public:
    * 
    */
   Quadrangle(const Quadrangle& q)
-    : Cell(q),
-      __motherCell(q.__motherCell),
-      __motherCellFaceNumber(q.__motherCellFaceNumber)
+    : SurfElem(q)
   {
     ;
   }

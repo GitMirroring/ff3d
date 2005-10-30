@@ -22,131 +22,108 @@
 #ifndef SURF_ELEM_HPP
 #define SURF_ELEM_HPP
 
-#include <Vertex.hpp>
-#include <QuadratureVertex.hpp>
-class Domain;
+#include <Cell.hpp>
 
-enum ElemType {
-  triangle,
-  quadrangle
-};
+/**
+ * @file   SurfElem.hpp
+ * @author Stephane Del Pino
+ * @date   Sat Oct 29 20:01:07 2005
+ * 
+ * @brief  This class is the base class for Surfacic Elements.
+ * 
+ * @note This is a very old class that definilty needs a lifting ;-)
+ */
 
-/*!
-  \class SurfElem
-  This class is the base class for Surfacic Elements.
-
-  \author Stéphane Del Pino
-  \todo
-  \li Make class more general (others quadrature vertices, ...).
-  \li Move ElemType
-  \li LOTS OF CLEAN-UP
-*/
 class SurfElem
+  : public Cell
 {
 protected:
-  //! The geometry of elements is defined using pointers on vertices.
-  Vertex** vp;
-
-  //! The quadrature vertices of the element.
-  QuadratureVertex **qp;
-
-  //! Number of vertices defining the element
-  size_t nbv;
-
-  //! Number of quadrature vertices.
-  size_t nbqv;
-
-  //! The reference of the SurfElem.
-  int ref;
-
-  //! The type of the element.
-  ElemType type;
+  /**
+   * The mother cell (ie: a 3d element which interacts with the triangle)
+   * 
+   */
+  const Cell* __motherCell;
+  size_t __motherCellFaceNumber;
 
 public:
-
-  //! Access to the pointer on the Vertex \a i.
-  inline Vertex* pVertices(const size_t& i)
-  { 
-    assert ((i>=0)&&(i<nbv));
-    return vp[i];
-  }
-
-  //! Access to the Vertex \a i.
-  inline Vertex& Vertices(const size_t& i)
-  {
-    assert ((i>=0)&&(i<nbv));
-    return *(vp[i]);
-  }
-
-  //! Read-only access to the Vertex \a i.
-  inline const Vertex& Vertices(const size_t& i) const
-  {
-    assert ((i>=0)&&(i<nbv));
-    return *(vp[i]);
-  }
-
-  //! Read-only access to the number of vertices.
-  inline const size_t NbVertices() const
-  {
-    return nbv;
-  }
-
-  //! access to the reference of the SurfElem.
-  inline int& Ref()
-  {
-    return ref;
-  }
-
-  //! Read-only access to the type of the SurfElem.
-  inline const ElemType& Type() const
-  {
-    return type;
-  }
-
-  //! Outputs the SurfElem \a se in the \p std::ostream \a os.
-  inline friend std::ostream& operator << (std::ostream& os,
-					   const SurfElem& se);
-
-  // Virtual functions
-
-  //! Returns to the area of the face.
-  virtual const real_t Area() const = 0;
-
-  //! Returns the normal to the face.
-  virtual const TinyVector<3> Normal() const = 0;
-
-  /*! Computes and returns the number of quadrature vertices that are inside
-    \a Omega.
+  /**
+   * Access to the mother cell
+   * 
    */
-  virtual const size_t& SetQuadratureVertices(const Domain& Omega) = 0;
+  const Cell& mother() const
+  {
+    assert(__motherCell!=0);
+    return *__motherCell;
+  }
+
+  /**
+   * Access to the mother cell face number
+   * 
+   */
+  const size_t motherCellFaceNumber() const
+  {
+    assert(__motherCell!=0);
+    return __motherCellFaceNumber;
+  }
+
+  /**
+   * Sets the mother cell
+   * 
+   */
+  void setMother(const Cell* cell,
+		 const size_t faceNumber)
+  {
+    __motherCell = cell;
+    __motherCellFaceNumber = faceNumber;
+  }
+
+  /** 
+   * Operator equal
+   * 
+   * @param S 
+   * 
+   * @return *this
+   */
+  inline const SurfElem& operator = (const SurfElem& S)
+  {
+    Cell::operator=(S);
+    __motherCell = S.__motherCell;
+    __motherCellFaceNumber = S.__motherCellFaceNumber;
+
+    return *this;
+  }
+
+  /** 
+   *  Returns the normal to the face.
+   * 
+   * 
+   * @return normal
+   */
+  virtual const TinyVector<3,real_t> normal() const = 0;
+
+  SurfElem(const size_t& numberOfVertices,
+	   const size_t& reference = 0)
+    : Cell(numberOfVertices, reference),
+      __motherCell(0),
+      __motherCellFaceNumber(std::numeric_limits<size_t>::max())
+  {
+    ;
+  }
+
+  SurfElem(const SurfElem& s)
+    : Cell(s),
+      __motherCell(s.__motherCell),
+      __motherCellFaceNumber(s.__motherCellFaceNumber)
+  {
+    ;
+  }
 
   //! Virtual destructor
   virtual ~SurfElem()
   {
-    if(nbv>0) {
-      delete [] vp;
-    }
-
-    for (size_t i=0; i<nbqv; ++i)
-      delete qp[i];
-    if (nbqv>0)
-      delete[] qp;
+    ;
   }
 };
 
-//! Outputs the SurfElem \a se in the \p std::ostream \a os.
-inline std::ostream& operator << (std::ostream& s,
-				  const SurfElem& se)
-{
-  for (size_t i=0; i<se.nbv; i++)
-    s << se.vp[i]->X() << ' '
-      << se.vp[i]->Y() << ' '
-      << se.vp[i]->Z() << '\n';
-
-  s << se.vp[0]->X() << ' '
-    << se.vp[0]->Y() << ' '
-    << se.vp[0]->Z() << "\n\n\n"; 
-  return s;
-}
 
 #endif // SURF_ELEM_HPP

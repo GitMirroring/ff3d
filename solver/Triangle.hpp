@@ -22,7 +22,7 @@
 #define  TRIANGLE_HPP
 
 #include <TinyVector.hpp>
-#include <Cell.hpp>
+#include <SurfElem.hpp>
 
 #include <Edge.hpp>
 
@@ -36,15 +36,9 @@
  */
 
 class Triangle
-  : public Cell
+  : public SurfElem
 {
 private:
-  /**
-   * The mother cell (ie: a 3d element which interacts with the triangle)
-   * 
-   */
-  const Cell* __motherCell;
-  size_t __motherCellFaceNumber;
 
   void __computeVolume()
   {
@@ -70,37 +64,6 @@ public:
   static const size_t faces[NumberOfEdges][FaceType::NumberOfVertices];
   static const size_t edges[NumberOfEdges][Edge::NumberOfVertices];
 
-  /**
-   * Access to the mother cell
-   * 
-   */
-  const Cell& mother() const
-  {
-    assert(__motherCell!=0);
-    return *__motherCell;
-  }
-
-  /**
-   * Access to the mother cell face number
-   * 
-   */
-  const size_t motherCellFaceNumber() const
-  {
-    assert(__motherCell!=0);
-    return __motherCellFaceNumber;
-  }
-
-  /**
-   * Sets the mother cell
-   * 
-   */
-  void setMother(const Cell* cell,
-		 const size_t faceNumber)
-  {
-    __motherCell = cell;
-    __motherCellFaceNumber = faceNumber;
-  }
-
   /** 
    * The number of vertices of a triangle
    * 
@@ -120,22 +83,6 @@ public:
   {
     return Cell::triangle3d;
   }
-
-  /** 
-   *  Find the vertex in the triangle
-   * 
-   * 
-   * @return bool
-   */
-  inline bool find(const Vertex * P) {
-    for(size_t i=0 ; i<NumberOfVertices ; ++i) {
-      if(__vertices[i]==P) {
-	return true;
-      }
-    }
-    return false;
-  }
-
   
   /** 
    *  Returns the normal to the face.
@@ -143,7 +90,7 @@ public:
    * 
    * @return normal
    */
-  const inline TinyVector<3> Normal() const
+  const TinyVector<3,real_t> normal() const
   {
     const TinyVector<3>& v0 = *(__vertices[0]);
     const TinyVector<3>& v1 = *(__vertices[1]);
@@ -155,22 +102,6 @@ public:
     const real_t n = Norm(N);
     N/=n;
     return N;
-  }
-
-  /** 
-   * Operator equal
-   * 
-   * @param S 
-   * 
-   * @return *this
-   */
-  inline const Triangle& operator = (const Triangle& S)
-  {
-    Cell::operator=(S);
-    __motherCell = S.__motherCell;
-    __motherCellFaceNumber = S.__motherCellFaceNumber;
-
-    return *this;
   }
 
   /** 
@@ -192,9 +123,7 @@ public:
    * 
    */
   Triangle()
-    : Cell(NumberOfVertices),
-      __motherCell(0),
-      __motherCellFaceNumber(std::numeric_limits<size_t>::max())
+    : SurfElem(NumberOfVertices)
   {
     ;
   }
@@ -208,9 +137,7 @@ public:
    */
   Triangle(const TinyVector<NumberOfVertices, Vertex*>& vertices,
 	   const size_t& reference=0)
-    : Cell(NumberOfVertices, reference),
-      __motherCell(0),
-      __motherCellFaceNumber(std::numeric_limits<size_t>::max())
+    : SurfElem(NumberOfVertices, reference)
   {
     for (size_t i=0; i<NumberOfVertices; ++i) {
       __vertices[i] = vertices[i];
@@ -233,9 +160,7 @@ public:
 	   const Vertex& v1,
 	   const Vertex& v2,
 	   const size_t& reference=0)
-    : Cell(NumberOfVertices, reference),
-      __motherCell(0),
-      __motherCellFaceNumber(std::numeric_limits<size_t>::max())
+    : SurfElem(NumberOfVertices, reference)
   {
     __vertices[0] = (Vertex*)&v0;
     __vertices[1] = (Vertex*)&v1;
@@ -252,9 +177,7 @@ public:
    * 
    */
   Triangle(const Triangle& st)
-    : Cell(st),
-      __motherCell(st.__motherCell),
-      __motherCellFaceNumber(st.__motherCellFaceNumber)
+    : SurfElem(st)
   {
     ;
   }
