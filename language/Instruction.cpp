@@ -140,7 +140,7 @@ void InstructionSaveMesh::execute()
   case FileDescriptor::raw: {
     std::string msh = (*__fileName).value();
     throw ErrorHandler(__FILE__,__LINE__,
-		       "cannot save file '"+msh+"' in raw format",
+		       "cannot use raw format to save a mesh!",
 		       ErrorHandler::normal);
     break;
   }
