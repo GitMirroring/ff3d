@@ -31,11 +31,7 @@
 
 void SolverDriver::run()
 {
-  ffout(2) << "Problem: \n";
-
   PDESolution& u = static_cast<PDESolution&>(__u);
-  ffout(2) << "PDE\n";
-
   ReferenceCounting<Method> M = NULL;
 
   switch (__methodClass) {
