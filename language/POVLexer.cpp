@@ -180,10 +180,19 @@ int POVLexer::yylex()
       }
 
       if (nextChar == '*') {	// multi-line comment
+	in >> readChar;
+	in >> readChar;
+	if (readChar == '*') {
+	  in >> readChar;
+	  if (readChar == '/') { // ff3d-special comment line
+	    while (readChar!='\n')
+	      in >> readChar;
+	    in.unget();
+	    return yylex();	// use recursion
+	  }
+	}
 	bool endOfComment = false;
 	size_t commentLines = 0; // Counts lines within comment
-
-	in >> readChar;
 	while (!endOfComment) {
 	  if(in >> readChar) {
 	    switch (readChar) {
