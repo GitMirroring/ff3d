@@ -38,7 +38,7 @@ public:
     gmsh,
     mesh,
     medit,
-    dataExplorer
+    raw
   };
 
   enum FileType {
@@ -60,13 +60,17 @@ public:
       return FileDescriptor::medit;
     }
     if (std::strcmp(c,"opendx") == 0) {
-      return FileDescriptor::dataExplorer;
+      fferr(0) << "warning: \"opendx\" is deprecated, use \"raw\" keyword instead\n";
+      return FileDescriptor::raw;
+    }
+    if (std::strcmp(c,"raw") == 0) {
+      return FileDescriptor::raw;
     }
 
     throw ErrorHandler(__FILE__,__LINE__,
 		       "Unknown File Type",
 		       ErrorHandler::unexpected);
-    return FileDescriptor::dataExplorer;
+    return FileDescriptor::raw;
   }
 
   static FileDescriptor::FileType fileType(const char* c)
@@ -167,8 +171,8 @@ public:
       return "mesh";
     case medit:
       return "medit";
-    case dataExplorer:
-      return "opendx";
+    case raw:
+      return "raw";
     default:
       assert(false); // never occurs except if a keyword has been forgot
       return "error";

@@ -823,7 +823,7 @@ void FunctionExpressionRead::execute()
   }
 
   switch ((*__fileDescriptor).format()) {
-  case FileDescriptor::dataExplorer: {
+  case FileDescriptor::raw: {
     const Mesh& M = (*(*__mesh).mesh());
 
     const size_t numberOfVertices =  M.numberOfVertices();

@@ -137,19 +137,14 @@ void InstructionSaveMesh::execute()
   const std::string CR = (*__fileDescriptor).cr();
 
   switch((*__fileDescriptor).format()) {
-  case (FileDescriptor::dataExplorer): {
-    //! Does nothing by now.
+  case FileDescriptor::raw: {
     std::string msh = (*__fileName).value();
-    msh += ".dx";
-    std::ofstream fmsh(msh.c_str());
-    if (not(fmsh)) {
-      throw ErrorHandler(__FILE__,__LINE__,
-			 "cannot open file '"+msh+"'",
-			 ErrorHandler::normal);
-    }
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "cannot save file '"+msh+"' in raw format",
+		       ErrorHandler::normal);
     break;
   }
-  case (FileDescriptor::medit): {
+  case FileDescriptor::medit: {
     //! plots the Mesh
     std::string msh = (*__fileName).value();
 
@@ -214,7 +209,7 @@ void InstructionSaveFunction::execute()
   const Mesh& mesh = static_cast<const Mesh&>(*(*__mesh).mesh());
 
   switch((*__fileDescriptor).format()) {
-  case (FileDescriptor::dataExplorer): {
+  case FileDescriptor::raw: {
     std::ofstream fsol((*__fileName).value());
     if (fsol.bad()) {
       throw ErrorHandler(__FILE__,__LINE__,
@@ -242,7 +237,7 @@ void InstructionSaveFunction::execute()
     }
     break;
   }
-  case (FileDescriptor::medit): {
+  case FileDescriptor::medit: {
     //! plots the solution
     std::string sol = (*__fileName).value();
     sol += ".bb";
@@ -291,9 +286,6 @@ execute()
 {
   (*__expression).execute();
 
-  const ReferenceCounting<MeshExpression>& mesh
-    = static_cast<FunctionExpressionFEM&>(*(*__variable).expression()).mesh();
-
   ReferenceCounting<FunctionExpression> f = (*__variable).expression();
 
   FunctionExpressionFEM& femFunction = static_cast<FunctionExpressionFEM&>(*f);
@@ -339,12 +331,12 @@ void InstructionSaveField::execute()
   const Mesh& mesh = static_cast<const Mesh&>(*(*__mesh).mesh());
 
   switch((*__fileDescriptor).format()) {
-  case (FileDescriptor::dataExplorer): {
+  case FileDescriptor::raw: {
     throw ErrorHandler(__FILE__,__LINE__,
 		       "not implemented",
-		       ErrorHandler::unexpected);
+		       ErrorHandler::normal);
   }
-  case (FileDescriptor::medit): {
+  case FileDescriptor::medit: {
     //! plots the solution
     std::string sol = (*__fileName).value();
     sol += ".bb";
