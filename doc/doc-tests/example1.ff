@@ -2,14 +2,12 @@ vector n = (20, 20, 20);
 vertex a = (-1,-1,-1);
 vertex b = ( 1, 1, 1);
 double pi = 4*atan(1);
- 
-scene Sc = pov("example1.pov"); // POV-Ray geometry file
+
+scene S = pov("example1.pov"); // loading POV-Ray geometry file
 
 mesh M = structured(n,a,b);
 
-domain O = domain(Sc,inside(<1,0,0>));
-
-function KiO = one(<1,0,0>);
+domain O = domain(S,inside(<1,0,0>));
 
 function uexact = (x*(x-1) + y*(y-1) + z*(z-1));
 function vexact = sin(pi*x)*sin(pi*y)*sin(pi*z);
@@ -27,12 +25,21 @@ solve(u,v) in O by M method(type=penalty)
      v = vexact on <1,0,0>;
 }
 
-double I=int(M)(KiO*(uexact-u)^2);
-double J=int(M)(KiO*uexact^2);
+function KiO = one(<1,0,0>);
+
+double I=int[M](KiO*(uexact-u)^2);
+double J=int[M](KiO*uexact^2);
 cout << sqrt(I/J) << "\n";
-I = int(M)(KiO*(vexact-v)^2);
-J = int(M)(KiO*vexact^2);
+I = int[M](KiO*(vexact-v)^2);
+J = int[M](KiO*vexact^2);
 cout << sqrt(I/J) << "\n";
 
-save(opendx,"v.dat",KiO*v,M);
-save(opendx,"u.dat",KiO*u,M);
+mesh T = tetrahedrize(O,M);
+
+save(medit, "u", u, T);
+save(medit, "u", T);
+save(medit, "v", v, T);
+save(medit, "v", T);
+
+save(raw, "u.dat", u, M);
+save(raw, "v.dat", v, M);

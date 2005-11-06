@@ -9,10 +9,11 @@
 \usepackage{fancyvrb}
 \usepackage{eclbkbox}
 \usepackage{makeidx}
+\usepackage{subfigure}
 \usepackage{sectsty}
 
-\usepackage[osfeqnnum]{mathpazo}
-\usepackage[mathcal]{euler}
+%\usepackage[osfeqnnum]{mathpazo}
+%\usepackage[mathcal]{euler}
 
 \usepackage[chapter]{tocbibind}
 % pour eviter les probleme dans les url ne marche pas
@@ -64,7 +65,7 @@
 \newcommand{\setQ}{\mathbb{Q}}
 \newcommand{\setR}{\mathbb{R}}
 \newcommand{\setC}{\mathbb{C}}
-\newcommand{\cpp}{{\sl C++}}
+\newcommand{\cpp}{{\sl\sffamily C++}}
 \newcommand{\cc}{{\sl\sffamily C}}
 
 \title{\color{blue} {\ff} Documentation.}
@@ -247,7 +248,7 @@ have to install, the pre-processing and and post-processing tools:
   free to download and use.  Written by P.~\textsc{Frey} and
   can be download from:
   \begin{quotation}
-    \URL{http://www-rocq1.inria.fr/gamma/medit/medit.html}.
+    \URL{http://www.ann.jussieu.fr/~frey/logiciels/medit.html}.
 \end{quotation}
 \item {\dx}, another free visualization software, very powerful and open source but somewhat complex;
   it uses the same pipeline approach as AVS (check full information at
@@ -552,9 +553,9 @@ $\partial\mathcal{O}$ are.
 
 To solve~(\ref{eq:1}) in the domain $\mathcal{O}$ that is the sphere
 centered in $0$ and whose radius is $0.8$ we can write the following
-program (\texttt{example1.txt}).
+program (\texttt{example1.ff}).
 %
-\CodeFichier{example1.txt}
+\CodeFichier{example1.ff}
 %
 The geometry is given in a {\pov} file (example1.pov)
 \CodeFichier{example1.pov}
@@ -573,19 +574,21 @@ possible.
 
 
 Let us go through the example:
-\CodeFichierLignes{example1.txt}{1}{4}
+\CodeFichierLignes{example1.ff}{1}{4}
 %
 Those four lines define \texttt{n}, \texttt{a} and \texttt{b} as
 $\setR^3$ elements and the \emph{double precision number}
 \texttt{pi} as $\pi$. These will be used later to define a box from
 the two points a and b meshed by an $(n_x,n_y,n_z)$ uniform
-Cartesian grid. \CodeFichierLignes{example1.txt}{5}{6} The
-\emph{scene} \texttt{Sc} is defined using the {\pov} description
+Cartesian grid. \CodeFichierLignes{example1.ff}{5}{6} The
+\emph{scene} \texttt{S} is defined using the {\pov} description
 contained in the file \texttt{ex\-am\-ple1.pov}. Since no path was
 given here, the file must be in the current directory, the same that
-contains \texttt{example1.txt}. Note also that {\cpp}-like
-commentaries can be used. \CodeFichierLignes{example1.txt}{7}{8}
+contains \texttt{example1.ff}. Note also that {\cpp}-like
+commentaries can be used.
 
+\CodeFichierLignes{example1.ff}{7}{8}
+%
 Here we construct the background cartesian mesh \texttt{M} of the
 fictitious embedded domain using $20\times20\times20$ vertices in
 each direction (this is given by the value of \texttt{n}). Vectors
@@ -595,33 +598,16 @@ horizontal from left to right and $(Oy)$ is vertical bottom to top
 on the screen then ($Oz$) points towards you. This is the
 \emph{right hand rule}.
 
-\CodeFichierLignes{example1.txt}{9}{10}
-
+\CodeFichierLignes{example1.ff}{9}{10}
+%
 The computational \emph{domain} $\mathtt{O}$ is declared. Its
 definition uses the object of label \texttt{<1,0,0>} of the
-\emph{scene} \texttt{Sc}. Here the computational domain is the
+\emph{scene} \texttt{S}. Here the computational domain is the
 interior of the object.
 
-\CodeFichierLignes{example1.txt}{11}{12}
-
-defines the \emph{function} \texttt{KiO}  as the \emph{indicator}
-function of \emph{objects} whose color is \texttt{<1,0,0>} in the
-{\pov} file:
-\begin{bequation*}
-   \mbox{\texttt{KiO}}(x,y,z) = \left|
-   \begin{array}[l]{l}
-     1 \mbox{ if } (x,y,z) \mbox{ is inside \textbf{at least one} object of
-     color \texttt{<1,0,0>}.} \\
-     0 \mbox{ else.}
-   \end{array}\right.
-\end{bequation*}
-Remark that \texttt{function} allows the declaration of
-\emph{analytical} functions. \emph{There is no approximation at this
-   point!}  \texttt{KiO} is the \emph{exact} function.
-
-\CodeFichierLignes{example1.txt}{14}{15}
-
-Similarly  \texttt{uexact} and \texttt{vexact} are defined as:
+\CodeFichierLignes{example1.ff}{12}{13}
+%
+\texttt{uexact} and \texttt{vexact} are two analytical functions defined as:
 \begin{bequation*}
    \left|
    \begin{array}[l]{l}
@@ -633,13 +619,13 @@ One can see that {\ff} supports the algebra of functions.
 \texttt{x}, \texttt{y} and \texttt{z} have to be seen as functions
 by abuse of notation.
 
-\CodeFichierLignes{example1.txt}{17}{27}
-
+\CodeFichierLignes{example1.ff}{15}{26}
+%
 This instruction bloc defines \emph{both} the PDE problem and how to
-\emph{solve} it! Lets now focus to the details.
+\emph{solve} it! Let us now focus to the details.
 
-\CodeFichierLignes{example1.txt}{16}{17}
-
+\CodeFichierLignes{example1.ff}{15}{16}
+%
 means that we are going to \emph{solve} a \emph{coupled} PDE problem
 whose \emph{unknowns} are the \emph{functions} \texttt{u} and
 \texttt{v}, defined on \texttt{M}, and that to solve the problem we
@@ -651,8 +637,8 @@ options can be passed to the solver.
 
 The next block defines the two coupled PDEs. The first
 
-\CodeFichierLignes{example1.txt}{19}{21}
-
+\CodeFichierLignes{example1.ff}{17}{19}
+%
 defines the PDE on \texttt{u}:
 \begin{bequation*}
    -\partial_x\partial_xu-\partial_y\partial_yu-\partial_z\partial_zu
@@ -666,7 +652,7 @@ provided on line~17.
 
 Then,
 %
-\CodeFichierLignes{example1.txt}{22}{23}
+\CodeFichierLignes{example1.ff}{20}{21}
 %
 defines the \emph{Dirichlet} boundary conditions associated to the
 unknown $u$~: $u=u_{\mathrm{exact}}$ on $\partial\mathcal{O}$, where
@@ -675,8 +661,8 @@ color} is \texttt{<1,0,0>} (red).
 
 Now, the second equation is given, using a more compact form
 
-\CodeFichierLignes{example1.txt}{24}{27}
-
+\CodeFichierLignes{example1.ff}{22}{25}
+%
 Which is
 \begin{bequation*}
    \left|
@@ -697,6 +683,22 @@ Which is
    formulae} better suited and less prone to errors.
 \end{remark}
 
+\CodeFichierLignes{example1.ff}{27}{28}
+defines the \emph{function} \texttt{KiO}  as the \emph{indicator}
+function of \emph{objects} whose color is \texttt{<1,0,0>} in the
+{\pov} file:
+\begin{bequation*}
+   \mbox{\texttt{KiO}}(x,y,z) = \left|
+   \begin{array}[l]{l}
+     1 \mbox{ if } (x,y,z) \mbox{ is inside \textbf{at least one} object of
+     color \texttt{<1,0,0>}.} \\
+     0 \mbox{ else.}
+   \end{array}\right.
+\end{bequation*}
+Remark that \texttt{function} allows the declaration of
+\emph{analytical} functions. \emph{There is no approximation at this
+   point!}  \texttt{KiO} is the \emph{exact} function.
+
 Finally to check the results against the analytical solution we
 print the relative $L^2$ errors\footnote{$\int_\mathcal{O}$ will be
 implemented later}
@@ -710,38 +712,158 @@ and,}\\
    \right.
 \end{bequation*}
 computed the following way:
+%
+\CodeFichierLignes{example1.ff}{30}{35}
 
-\CodeFichierLignes{example1.txt}{30}{35}
+The last lines are the saving instructions of the solution for the
+post-processing step. Visualization is a complex task in 3D, but the
+use of embedded fictitious domain method makes it much more
+difficult. Here is an example of strategy that can be used
+\CodeFichierLignes{example1.ff}{37}{38}
+%
+A visualization mesh \texttt{T} is built. This mesh is defined as the
+``intersection'' of the domain $\mathcal{O}$ and a tetrahedrization of the
+mesh \texttt{M}\footnote{each hexahedron is divided into five
+  tetrahedra.}. The mesh \texttt{T} only contains tetrahedra that do
+intersect the domain $\mathcal{O}$. Doing so, there is no parasite
+values.
+%
+Note also that the mesh \texttt{T}
+\begin{itemize}
+\item does not fit exactly the geometry of $\mathcal{O}$, and
+\item does not contain boundary informations.
+\end{itemize}
+It cannot be used for the computation. Such approach may be possible
+in the future.
 
-and then save the solution in the files \texttt{v.dat} and
-\texttt{u.dat}; the format \texttt{raw} is simply the values at the
-vertices.
+\CodeFichierLignes{example1.ff}{39}{42}
+%
+are the saving instructions in the \texttt{medit} format for the
+post-processing. For each variable, the values and the mesh have to be
+saved separatly.
 
-\CodeFichierLignes{example1.txt}{37}{0}
+\CodeFichierLignes{example1.ff}{44}{0}
+%
+These final lines give an other example of saving the data. This time
+the \texttt{raw} format is used: the only stored information is the
+values of the functions. The saving mesh is \texttt{M}. These files
+can be post-processed using {\dx}, for instance, using the cartesian
+grid structure of \texttt{M}.
 
 \section{Running the program}
 When configured properly running this example will be
-\\\\
-\texttt{./ff3d.exe example1.txt}
-\\\\
- There is no
-graphic interface in {\ff}; only text output. As linear systems are
-solved iteratively, for each iteration we display the residual
-error. Running the above program produces the following output:
-\begin{code}
-   TO FILL
-\end{code}
-Results are shown on figure~\ref{fig:uv}.
+\begin{verbatim}
+ff3d.exe example1.ff
+\end{verbatim}
+(under MS-Windows), and
+\begin{verbatim}
+./ff3d example1.ff
+\end{verbatim}
+under any Unix (if \texttt{ff3d} and \texttt{example1.ff} are in the
+same directory). Since {\ff} is quite verbose, the output is not
+reproduced here.
+
+\section{Post-processing}
+
+Up to now, there is no graphical user interface in {\ff}. Thus one
+needs to learn to use a visualization package also. In this part, we
+give a few hints for a typical visualization of the results. The
+visualization softwares we typically use are {\medit} and {\dx}. We
+recommend to the user to read the manuals of these packages.
+
+\subsection{Using {\medit}}
+\label{sec:using-medit}
+
+{\medit} is a free of charge software. Binaries of this package can be
+downloaded at
+\begin{center}
+  \URL{http://www-rocq1.inria.fr/gamma/medit/medit.html}.
+\end{center}
+The online documentation is in \emph{french}, but the software is very
+simple to use. Running {\ff} on \texttt{example1.ff} produces 4~files
+for visualization, 2 meshes files (\texttt{u.mesh} and
+\texttt{v.mesh}) and 2 data files (\texttt{u.bb} and \texttt{v.bb}).
+To post-process $u$, use the command
+\begin{verbatim}
+medit u
+\end{verbatim}
+in the directory that contains the \texttt{u.*} files. The
+figures~\ref{fig:ex1-u-medit} and~\ref{fig:ex1-v-medit} are obtained
+the following way: once {\medit} is launched
+\begin{itemize}
+\item press \texttt{F1} to cut the mesh,
+\item press \texttt{m} to color the mesh with the data.
+\end{itemize}
+%
+\begin{figure}[ht]
+  \centering
+    \subfigure[$u$ on a cutting plane]
+    {\label{fig:ex1-u-medit}\includegraphics[width=0.4\hsize]{example1-u-medit}}
+    \hfill
+    \subfigure[$v$ on a cutting plane]
+    {\label{fig:ex1-v-medit}\includegraphics[width=0.4\hsize]{example1-v-medit}}
+    \caption{\label{fig:example1-medit}{\medit} post-processing using
+      the visualization mesh \texttt{T}}
+  
+\end{figure}
+%
+One can access the online help of {\medit} pressing the \texttt{h} key
+in the graphic window. As it was previously mentioned the
+visualization mesh \texttt{T} does not fit the exact geometry. It
+contains all the tetrahedra that intersect the computational domain.
+
+\subsection{Using {\dx}}
+\label{sec:using-dx}
+
+Being a professional tool, {\dx} is very powerful but its use complex,
+reading the manual is necessary to get advantage of it and to produce
+good graphics. Lots of material about {\dx} can be found at
+\URL{http://www.opendx.org}.
+
+We will just give here the basic tips to start with {\dx}. First,
+remember that no specific format is implemented by now. We just use
+the \texttt{raw} output, so, only computations on cartesian structured
+grids can be post-process. The process is the following:
+\begin{itemize}
+\item launch {\dx},
+\item click on \texttt{Import Data\ldots},
+\item choose \texttt{Grid or Scattered file}, and then
+\item on \texttt{Describe Data\ldots}
+\end{itemize}
+Another window appears. You will define here the geometry of the
+computation. Set
+\begin{itemize}
+\item the data file (for instance \texttt{u.dat} or
+\texttt{v.dat}) and
+\item the \texttt{Grid size} (just fill the 3 first fields).
+\end{itemize}
+You can optionally set the cell sizes (\texttt{Grid positions}). When
+it is done you need to save this (\texttt{File} and then
+\texttt{Save as\ldots}). You can now close this window.
+
+In the previous window the \texttt{Visualize Data\ldots} button should be
+accessible. Clicking on it will launch a default visualization program.
+
+For $u$ and $v$, following the previous commands leads to the
+figures~\ref{fig:ex1-u-dx} and~\ref{fig:ex1-v-dx}.
+%
 \begin{figure}[ht]
    \begin{center}
-     \includegraphics[angle=-90,width=0.45\hsize]{example1U}
-     \includegraphics[angle=-90,width=0.45\hsize]{example1V}
-     \caption{$u$ and $v$ iso-values on the cutting plane passing by
-       $\left(\frac{1}{2},\frac{1}{2},\frac{1}{2}\right)$ parallel to
-       $(Ox,Oy)$.}
-     \label{fig:uv}
+     \subfigure[$u$ on a cutting plane, and the iso-surface 0.75]
+     {\label{fig:ex1-u-dx}\includegraphics[angle=0,width=0.45\hsize]{example1-u-dx}}
+     \hfill
+     \subfigure[$v$ on a cutting plane, and the iso-surface 0.75]
+     {\label{fig:ex1-v-dx}\includegraphics[angle=0,width=0.45\hsize]{example1-v-dx}}
+     \caption{\label{fig:example1-dx}{\dx} post-processing using the
+       background mesh \texttt{M}}
    \end{center}
 \end{figure}
+%
+The difficulties of the post-processing of embedded fictitious domain
+simulations is enlighten by this example. One sees on
+figure~\ref{fig:example1-dx} that the it is not easy to identify the
+computed values from the parasite values (outside the computational
+domain).
 
 \chapter{FEM and EFDM}
 \label{sec:redfem-efdm}
@@ -872,7 +994,7 @@ $L^\infty(\Omega)$, and $\tilde{\nu}$ is strictly positive in
 $C\setminus\Omega$.
 
 
-To simplify notations lets now call $\tilde{u}$: $u$ and
+To simplify notations let us now call $\tilde{u}$: $u$ and
 $\tilde{\nu}$: $\nu$.
 
 
@@ -949,14 +1071,15 @@ Image synthesis softwares such as {\pov} define \emph{scenes} as a
 collection of simple objects with set operations on them. But they
 also worry about realistic rendering and so a number of features are
 irrelevant for us, such as the camera, the type of light, the
-textures\footnote{One should note that
-   those keywords are or will be \textbf{ignored} by {\ff} compiler, so you don't
-   have to modify the scene you rendered with {\pov}. However during the development phase
-   we suggest that POV lines not used by \ff be started by a /**/ which will tell \ff to ignore the whole line}.  What we need is simply
+textures\footnote{One should note that those keywords are or will be
+  \textbf{ignored} by {\ff} compiler, so you don't have to modify the
+  scene you rendered with {\pov}. However during the development phase
+  we suggest that POV lines not used by {\ff} be started by a /**/ which
+  will tell {\ff} to ignore the whole line}.  What we need is simply
 to define a scene as a collection of objects, know what are the set
 operations that have been applied to them and name each object.
-Therefore, for a scene made of a sphere and a brick, the following
-is sufficient:
+Therefore, for a scene made of a sphere and a brick, the following is
+sufficient:
 %
 \begin{code}
 sphere {
@@ -1023,7 +1146,7 @@ where \texttt{a}, \texttt{b} and \texttt{c} are three \emph{double}.
 The colors in {\pov} being given by values of red, green and blue.
 So to visualize the scene before computation one should choose
 pleasing values \texttt{a}, \texttt{b} and \texttt{c} in $[0,1]$ but
-as far as \ff goes these values are unimportant since they are used
+as far as {\ff} goes these values are unimportant since they are used
 only in comparison tests.
 
 \subsection{{\pov} language basics}
@@ -1404,10 +1527,10 @@ $$
     -\Delta u = f\hbox{ in }\Omega\hbox{ with }u=0\hbox{ on
     }\partial\Omega
 $$
- with a background mesh $M$ will involve
- \\\\
- \texttt{solve(u) in Omega by M}
-\\\\
+with a background mesh $M$ will involve
+\begin{code}
+  solve(u) in Omega by M
+\end{code}
 Alternatively the problem could also be set as
   \begin{equation*}
     \int_{M}\mathbf{1}_{\Omega}\nabla u\cdot\nabla v
@@ -1730,7 +1853,7 @@ and $f_1,f_2,u_0,v_0,u_1,v_1$ given functions such that the
 problem~(\ref{eq:vect-pb}) is well posed.
 
 Here comes the associated code in {\ff}:
-\CodeFichierLignes{example3.txt}{23}{44} The lines 28 and 37 are
+\CodeFichierLignes{example3.ff}{23}{44} The lines 28 and 37 are
 very important! Even if they are redundant they must be provided by
 the user since the Green formula is not computed by {\ff}, but only
 a correspondence is made between PDE operators and variational
@@ -1852,7 +1975,7 @@ that $u=u_0$ on $\Gamma_2$ and
 \end{bequation}
 
 It is this formula~(\ref{eq:doc-vari-formula}) that must be entered
-in the {\ff} code \CodeFichierLignes{example4.txt}{13}{22} Note the
+in the {\ff} code \CodeFichierLignes{example4.ff}{13}{22} Note the
 presence of the \texttt{test(w)} statement. It is here to define a
 (list of) test functions used in the \emph{bilinear} forms. The
 \emph{test function variables} only live within the solve
@@ -1908,7 +2031,7 @@ The associated variational formula is still given
 by~(\ref{eq:associated-var-form}). So, the {\ff} code is written
 immediately by
 
-\CodeFichierLignes{example5.txt}{23}{42}
+\CodeFichierLignes{example5.ff}{23}{42}
 
 This really looks like~(\ref{eq:associated-var-form})!
 \subsection{PDE system syntax.}
@@ -2170,7 +2293,7 @@ With the following options:
        Format & Identifier\\
        \hline
        \hline
-       OpenDX & \texttt{opendx}\\
+       Raw & \texttt{raw}\\
        \hline
        MEdit (mesh) & \texttt{medit}\\
        \hline
@@ -2268,7 +2391,7 @@ structures are implemented:
 \end{code}
 
 The following contains a set of examples:
-\CodeFichier{statements.txt} It produces the following output
+\CodeFichier{statements.ff} It produces the following output
 \begin{output}
    0 1 2 -3 -2 -1 -4 -3 -2 -1
 \end{output}
@@ -2300,16 +2423,16 @@ its two opposite corners $(-1,1,-1)$ and $(1,-1,1)$ and $(10,10,10)$
 specifies the number of discretization points on each edge.
 
 For more clarity one may prefer the following notations:
-\CodeFichierLignes{example2.txt}{1}{4}
+\CodeFichierLignes{example2.ff}{1}{4}
 
 Since the geometry is very simple here one has to create an empty
 \emph{scene}. This {\pov} scene will be describe by an empty file:
 \texttt{"empty.pov"}. The \emph{domain} $\mathtt{O}$ will be
 declared by
 
-\CodeFichierLignes{example2.txt}{6}{7}
+\CodeFichierLignes{example2.ff}{6}{7}
 
-The PDE is specified by \CodeFichierLignes{example2.txt}{9}{15} The
+The PDE is specified by \CodeFichierLignes{example2.ff}{9}{15} The
 last line is used to save the data in the file \texttt{"u.dat"}.
 
 % Local Variables:

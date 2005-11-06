@@ -1,4 +1,4 @@
-file = /home/delpino/doc-tests/u.dat
+file = /home/delpino/ff3d/doc/doc-tests/v.dat
 grid = 20 x 20 x 20
 format = ascii
 interleaving = record
