@@ -65,7 +65,7 @@ private:
       throw ErrorHandler(__FILE__,__LINE__,
 			 "cannot evaluate the expression \""
 			 +stringify(*this)+
-			 "\"\nsince no boundary is defined\n",
+			 "\" in the volume",
 			 ErrorHandler::normal);
     }
   }
@@ -235,7 +235,7 @@ private:
       throw ErrorHandler(__FILE__,__LINE__,
 			 "cannot evaluate the expression \""
 			 +stringify(*this)+
-			 "\"\nsince no boundary is defined\n",
+			 "\" in the volume",
 			 ErrorHandler::normal);
     }
   }
