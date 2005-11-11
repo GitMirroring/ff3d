@@ -56,7 +56,11 @@ private:
    */
   void __buildNormal() const
   {
-    assert(__surfElem != 0);
+    if (__surfElem == 0) {
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "Cannot evaluate normal, no surface is defined",
+			 ErrorHandler::unexpected);
+    }
     if (__normal == 0) {
       __normal = new TinyVector<3, real_t>(__surfElem->normal());
     }
