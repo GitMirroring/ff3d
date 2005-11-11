@@ -54,6 +54,14 @@ void PDEEquationExpression::execute()
   (*__pdeOperatorSum).execute();
   (*__secondMember).execute();
 
+  if ((*__secondMember).hasBoundaryExpression()) {
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "cannot evaluate the expression \""
+		       +stringify((*__secondMember))
+		       +"\" in the volume",
+		       ErrorHandler::normal);
+  }
+
   ReferenceCounting<UserFunction> f
     = new UserFunctionLanguage(__secondMember);
 

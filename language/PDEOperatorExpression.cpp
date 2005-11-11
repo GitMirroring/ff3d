@@ -80,7 +80,12 @@ PDEScalarOperatorExpression::~PDEScalarOperatorExpression()
 }
 
 
-void PDEScalarOperatorExpressionDivMuGrad::execute()
+bool PDEScalarOperatorExpressionDivMuGrad::__checkBoundaryExpression() const
+{
+  return (*__mu).hasBoundaryExpression();
+}
+
+void PDEScalarOperatorExpressionDivMuGrad::__execute()
 {
   (*__mu).execute();
   ReferenceCounting<UserFunction> mu
@@ -88,7 +93,12 @@ void PDEScalarOperatorExpressionDivMuGrad::execute()
   __pdeOperator = new DivMuGrad(mu);
 }
 
-void PDEScalarOperatorExpressionOrderZero::execute()
+bool PDEScalarOperatorExpressionOrderZero::__checkBoundaryExpression() const
+{
+  return (*__Alpha).hasBoundaryExpression();
+}
+
+void PDEScalarOperatorExpressionOrderZero::__execute()
 {
   (*__Alpha).execute();
   ReferenceCounting<UserFunction> alpha
@@ -96,7 +106,19 @@ void PDEScalarOperatorExpressionOrderZero::execute()
   __pdeOperator = new MassOperator(alpha);
 }
 
-void PDEScalarOperatorExpressionOrderOne::execute()
+bool PDEScalarOperatorExpressionOrderOne::__checkBoundaryExpression() const
+{
+  for (size_t i=0; i<3; ++i) {
+    if(__nu[i] != 0) {
+      if ((*__nu[i]).hasBoundaryExpression()) {
+	return true;
+      }
+    }
+  }
+  return false;
+}
+
+void PDEScalarOperatorExpressionOrderOne::__execute()
 {
   this->preexec();
 
@@ -135,10 +157,58 @@ PDEVectorialOperatorExpression(const PDEVectorialOperatorExpression& e)
 
 PDEVectorialOperatorExpression::
 ~PDEVectorialOperatorExpression()
-  {
-    ;
+{
+  ;
+}
+
+bool PDEVectorialOperatorExpressionOrderOne::
+__checkBoundaryExpression() const
+{
+  for(FirstOrderSum::const_iterator i = __sum.begin();
+      i != __sum.end(); ++i) {
+    if ((*(*i).second).__checkBoundaryExpression()) {
+      return true;
+    }
   }
-void PDEVectorialOperatorExpressionOrderTwo::execute()
+  for(FirstOrderSum::const_iterator i = __diff.begin();
+      i != __diff.end(); ++i) {
+    if ((*(*i).second).__checkBoundaryExpression()) {
+      return true;
+    }
+  }
+  return false;
+}
+
+bool PDEVectorialOperatorExpressionOrderTwo::
+__checkBoundaryExpression() const
+{
+  typedef
+    TinyMatrix<3,3,ReferenceCounting<FunctionExpression> > 
+    FunctionMatrix;
+
+  typedef
+    std::map<FunctionVariable*,FunctionMatrix > 
+    FunctionMatrixSet;
+  FunctionMatrixSet matrixSet;
+  
+  typedef
+    PDEVectorialOperatorExpressionOrderOne::FirstOrderSum::const_iterator
+    PDEVectorialOperatorIterator;
+
+  for (FirstOperatorList::const_iterator i = __firstOrderOp.begin();
+       i != __firstOrderOp.end(); ++i) {
+    const PDEVectorialOperatorExpressionOrderOne& pdeOpOrderOne
+      = (*(*i).second);
+    
+    if (pdeOpOrderOne.__checkBoundaryExpression()) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
+void PDEVectorialOperatorExpressionOrderTwo::__execute()
 {
   typedef
     TinyMatrix<3,3,ReferenceCounting<FunctionExpression> > 

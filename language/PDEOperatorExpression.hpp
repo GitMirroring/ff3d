@@ -40,10 +40,25 @@ public:
     vectorial
   };
 
-private:
+protected:
   PDEOperatorType __pdeOperatorType;
 
+  virtual void __execute() = 0;
+
 public:
+  virtual bool __checkBoundaryExpression() const = 0;
+
+  void execute()
+  {
+    this->__execute();
+    if (this->__checkBoundaryExpression()) {
+      throw ErrorHandler(__FILE__, __LINE__,
+			 "cannot evaluate the expression \""
+			 +stringify(*this)+
+			 "\" in the volume",
+			 ErrorHandler::normal);
+    }
+  }
 
   const PDEOperatorType& pdeOperatorType() const
   {
@@ -137,9 +152,11 @@ private:
     os << "div(" << (*__mu) << "*grad(" << (*__unknown).name() << "))";
     return os;
   }
+
+  void __execute();
 public:
 
-  void execute();
+  bool __checkBoundaryExpression() const;
 
   PDEScalarOperatorExpressionDivMuGrad(ReferenceCounting<FunctionVariable> unknown,
 				 ReferenceCounting<FunctionExpression> mu)
@@ -174,9 +191,11 @@ private:
     os << (*__Alpha) << '*' << (*__unknown).name();
     return os;
   }
-public:
 
-  void execute();
+  void __execute();
+
+public:
+  bool __checkBoundaryExpression() const;
 
   PDEScalarOperatorExpressionOrderZero(ReferenceCounting<FunctionVariable> unknown,
 				 ReferenceCounting<FunctionExpression> alpha)
@@ -220,7 +239,11 @@ protected:
     return os;
   }
 
+  void __execute();
+
 public:
+  bool __checkBoundaryExpression() const;
+
   void operator*=(ReferenceCounting<FunctionExpression> f)
   {
     for (size_t i=0; i<3; ++i) {
@@ -237,7 +260,7 @@ public:
     }
   }
 
-  ReferenceCounting<FunctionExpression> nu(const size_t i)
+  ReferenceCounting<FunctionExpression> nu(const size_t i) const
   {
     assert (i<3);
     return __nu[i];
@@ -247,8 +270,6 @@ public:
   {
     return __unknown;
   }
-
-  void execute();
 
   PDEScalarOperatorExpressionOrderOne(ReferenceCounting<FunctionVariable> unknown,
 				ReferenceCounting<FunctionExpression> alpha0,
@@ -314,8 +335,16 @@ protected:
     return os;
   }
 
+  void __execute()
+  {
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "not implemented",
+		       ErrorHandler::unexpected);
+  }
 
 public:
+  bool __checkBoundaryExpression() const;
+
   void operator*=(ReferenceCounting<FunctionExpression> f)
   {
     for (FirstOrderSum::iterator i = __sum.begin();
@@ -361,13 +390,6 @@ public:
     }
   }
 
-  void execute()
-  {
-    throw ErrorHandler(__FILE__,__LINE__,
-		       "not implemented",
-		       ErrorHandler::unexpected);
-  }
-
   void preexec()
   {
     for(FirstOrderSum::iterator i = __sum.begin();
@@ -410,8 +432,10 @@ private:
     return os;
   }
 
+  void __execute();
+
 public:
-  void execute();
+  bool __checkBoundaryExpression() const;
 
   void add(ReferenceCounting<PDEVectorialOperatorExpressionOrderOne> pdeOp,
 	   const int i)
