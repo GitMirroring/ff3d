@@ -43,7 +43,7 @@ template<typename T>
 std::string stringify(const T & t)
 {
   std::ostringstream oss;
-  oss << t << std::ends;
+  oss << t;
   return oss.str();
 }
 
