@@ -47,7 +47,7 @@
 
 ReferenceCounting<RealExpression> RealExpressionVariable::value()
 {
-  return __expression;
+  return (*__expression).value();
 }
 
 void RealExpressionVariable::execute()
@@ -80,12 +80,19 @@ RealExpressionVariable::~RealExpressionVariable()
 ReferenceCounting<RealExpression>
 RealExpressionFunctionEvaluate::value()
 {
-  return this;
+  return new RealExpressionValue(__realValue);
 }
 
 void RealExpressionFunctionEvaluate::execute()
 {
   (*__realFunction).execute();
+  if ((*__realFunction).hasBoundaryExpression()) {
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "Cannot evaluate \""
+		       +stringify(*__realFunction)+
+		       "\": missing boundary",
+		       ErrorHandler::normal);
+  }
   TinyVector<3,real_t> X;
   if (__v == 0) {
     (*__x).execute();
@@ -218,6 +225,16 @@ void RealExpressionIntegrate::execute()
 
   (*__realFunction).execute();
   FunctionExpression& f = (*__realFunction);
+
+  if (M.family() ==Mesh::volume) {
+    if (f.hasBoundaryExpression()) {
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "Cannot evaluate \""
+			 +stringify(f)+
+			 "\": missing boundary",
+			 ErrorHandler::normal);
+    }
+  }
 
   real_t& integral = __realValue;
   integral = 0;

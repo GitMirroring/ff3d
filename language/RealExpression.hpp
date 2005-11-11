@@ -254,7 +254,7 @@ private:
 public:
   ReferenceCounting<RealExpression> value()
   {
-    return this;
+    return new RealExpressionValue(__realValue);
   }
 
   void execute()
@@ -292,7 +292,7 @@ private:
 public:
   ReferenceCounting<RealExpression> value()
   {
-    return this;
+    return new RealExpressionValue(__realValue);
   }
 
   void execute()
@@ -407,7 +407,7 @@ private:
 public:
   ReferenceCounting<RealExpression> value()
   {
-    return this;
+    return new RealExpressionValue(__realValue);
   }
 
   void execute()
