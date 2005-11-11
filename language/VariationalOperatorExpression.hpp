@@ -56,9 +56,28 @@ private:
 
   ReferenceCounting<BoundaryExpression> __border; /**< border */
 
-  virtual void executeRemaining() = 0;
+  /** 
+   * Checks that no boundary expression is used in volumic expression
+   * (normal to the boundary for instance)
+   */
+  void __checkNoBoundaryExpression() const {
+    if (this->__hasBoundaryExpression()) {
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "cannot evaluate the expression \""
+			 +stringify(*this)+
+			 "\"\nsince no boundary is defined\n",
+			 ErrorHandler::normal);
+    }
+  }
 
 protected:
+  /** 
+   * proceed execution
+   * 
+   */
+  virtual void __executeRemaining() = 0;
+  virtual bool __hasBoundaryExpression() const = 0;
+
   char __directionName(const size_t& i) const
   {
     switch(i) {
@@ -100,7 +119,10 @@ public:
     if(__border != 0) {
       (*__border).execute();
     }
-    executeRemaining();
+    __executeRemaining();
+    if(__border == 0) {
+      __checkNoBoundaryExpression();
+    }
   }
 
   /** 
@@ -207,9 +229,20 @@ private:
 
   ReferenceCounting<BoundaryExpression> __border; /**< border */
 
-  virtual void executeRemaining() = 0;
+  virtual void __executeRemaining() = 0;
+  void __checkNoBoundaryExpression() const {
+    if (this->__hasBoundaryExpression()) {
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "cannot evaluate the expression \""
+			 +stringify(*this)+
+			 "\"\nsince no boundary is defined\n",
+			 ErrorHandler::normal);
+    }
+  }
 
 protected:
+  virtual bool __hasBoundaryExpression() const = 0;
+
   char __directionName(const size_t& i) const
   {
     switch(i) {
@@ -247,7 +280,11 @@ public:
     if(__border != 0) {
       (*__border).execute();
     }
-    executeRemaining();
+    __executeRemaining();
+    if(__border == 0) {
+      __checkNoBoundaryExpression();
+    }
+
   }
 
   /** 
@@ -332,6 +369,11 @@ class VariationalMuGradUGradVExpression
 private:
   ReferenceCounting<FunctionExpression> __mu; /**< viscosity \f$\mu\f$*/
 
+  bool __hasBoundaryExpression() const
+  {
+    return (*__mu).hasBoundaryExpression();
+  }
+
 public:
 
   /** 
@@ -346,10 +388,10 @@ public:
   }
 
   /** 
-   * VariationalBilinearOperatorExpression::executeRemaining() overloading
+   * VariationalBilinearOperatorExpression::__executeRemaining() overloading
    * 
    */
-  void executeRemaining()
+  void __executeRemaining()
   {
     (*__mu).execute();
   }
@@ -449,6 +491,11 @@ private:
     return os;
   }
 
+  bool __hasBoundaryExpression() const
+  {
+    return (*__Alpha).hasBoundaryExpression();
+  }
+
 public:
   /** 
    * Access to \f$\alpha\f$
@@ -484,10 +531,10 @@ public:
   }
 
   /** 
-   * VariationalBilinearOperatorExpression::executeRemaining() overloading
+   * VariationalBilinearOperatorExpression::__executeRemaining() overloading
    * 
    */
-  void executeRemaining()
+  void __executeRemaining()
   {
     (*__Alpha).execute();
   }
@@ -579,6 +626,11 @@ private:
     return os;
   }
 
+  bool __hasBoundaryExpression() const
+  {
+    return (*__nu).hasBoundaryExpression();
+  }
+
 public:
   /** 
    * Access to \f$\nu\f$
@@ -603,10 +655,10 @@ public:
   }
 
   /** 
-   * VariationalBilinearOperatorExpression::executeRemaining() overloading
+   * VariationalBilinearOperatorExpression::__executeRemaining() overloading
    * 
    */
-  void executeRemaining()
+  void __executeRemaining()
   {
     (*__nu).execute();
   }
@@ -692,6 +744,11 @@ private:
     return os;
   }
 
+  bool __hasBoundaryExpression() const
+  {
+    return (*__nu).hasBoundaryExpression();
+  }
+
 public:
   /** 
    * Access to \f$\nu\f$
@@ -716,10 +773,10 @@ public:
   }
 
   /** 
-   * VariationalBilinearOperatorExpression::executeRemaining() overloading
+   * VariationalBilinearOperatorExpression::__executeRemaining() overloading
    * 
    */
-  void executeRemaining()
+  void __executeRemaining()
   {
     (*__nu).execute();
   }
@@ -790,20 +847,24 @@ class VariationalAlphaUVExpression
 private:
   ReferenceCounting<FunctionExpression> __Alpha; /**< mass term \f$\alpha\f$*/
 
-public:
-
-  ReferenceCounting<FunctionExpression> alpha()
+  bool __hasBoundaryExpression() const
   {
-    return __Alpha;
+    return (*__Alpha).hasBoundaryExpression();
   }
 
   /** 
-   * VariationalBilinearOperatorExpression::executeRemaining() overloading
+   * VariationalBilinearOperatorExpression::__executeRemaining() overloading
    * 
    */
-  void executeRemaining()
+  void __executeRemaining()
   {
     (*__Alpha).execute();
+  }
+
+public:
+  ReferenceCounting<FunctionExpression> alpha()
+  {
+    return __Alpha;
   }
 
   /** 
@@ -886,26 +947,19 @@ class VariationalFVExpression
 private:
   ReferenceCounting<FunctionExpression> __f; /**< \f$ f\f$*/
 
-public:
-
   /** 
-   * 
-   * Returns the \f$ f\f$ function
-   * 
-   * @return __f
-   */
-  ReferenceCounting<FunctionExpression> f()
-  {
-    return __f;
-  }
-
-  /** 
-   * VariationalLinearOperatorExpression::executeRemaining() overloading
+   * VariationalLinearOperatorExpression::__executeRemaining() overloading
    * 
    */
-  void executeRemaining()
+  void __executeRemaining()
   {
     (*__f).execute();
+  }
+
+
+  bool __hasBoundaryExpression() const
+  {
+    return (*__f).hasBoundaryExpression();
   }
 
   /** 
@@ -922,11 +976,18 @@ public:
     return os;
   }
 
+public:
+
   /** 
-   * Constructor
    * 
+   * Returns the \f$ f\f$ function
    * 
+   * @return __f
    */
+  ReferenceCounting<FunctionExpression> f()
+  {
+    return __f;
+  }
 
   /** 
    * Constructor
@@ -986,6 +1047,38 @@ private:
   ReferenceCounting<FunctionExpression> __f; /**< \f$ f\f$*/
   ReferenceCounting<FunctionExpression> __g; /**< \f$ g\f$*/
   const size_t __number;	/**< \f$ i \f$ in \f$\partial_{x_i}\f$ */
+
+  bool __hasBoundaryExpression() const
+  {
+    return ((*__f).hasBoundaryExpression() or
+	    (*__g).hasBoundaryExpression());
+  }
+
+  /** 
+   * VariationalLinearOperatorExpression::__executeRemaining() overloading
+   * 
+   */
+  void __executeRemaining()
+  {
+    (*__f).execute();
+    (*__g).execute();
+  }
+
+  /** 
+   * put function overloading
+   * 
+   * @param os the input (modified) stream
+   * 
+   * @return os
+   */
+  std::ostream& put(std::ostream& os) const
+  {
+    os << *__f << "*d"<< __directionName(__number)
+       << '(' << *__g
+       << ")*" << (*__testFunction).name();
+    return os;
+  }
+
 public:
   /** 
    * Access to __number
@@ -1018,37 +1111,6 @@ public:
   {
     return __g;
   }
-
-  /** 
-   * VariationalLinearOperatorExpression::executeRemaining() overloading
-   * 
-   */
-  void executeRemaining()
-  {
-    (*__f).execute();
-    (*__g).execute();
-  }
-
-  /** 
-   * put function overloading
-   * 
-   * @param os the input (modified) stream
-   * 
-   * @return os
-   */
-  std::ostream& put(std::ostream& os) const
-  {
-    os << *__f << "*d"<< __directionName(__number)
-       << '(' << *__g
-       << ")*" << (*__testFunction).name();
-    return os;
-  }
-
-  /** 
-   * Constructor
-   * 
-   * 
-   */
 
   /** 
    * 
@@ -1124,6 +1186,36 @@ private:
   ReferenceCounting<FunctionExpression> __f; /**< \f$ f\f$*/
   ReferenceCounting<FunctionExpression> __g; /**< \f$ g\f$*/
 
+  /** 
+   * VariationalLinearOperatorExpression::__executeRemaining() overloading
+   * 
+   */
+  void __executeRemaining()
+  {
+    (*__f).execute();
+    (*__g).execute();
+  }
+
+  bool __hasBoundaryExpression() const
+  {
+    return ((*__f).hasBoundaryExpression() or
+	    (*__g).hasBoundaryExpression());
+  }
+
+  /** 
+   * put function overloading
+   * 
+   * @param os the input (modified) stream
+   * 
+   * @return os
+   */
+  std::ostream& put(std::ostream& os) const
+  {
+    os << *__f << "*grad("<< *__g
+       << ")*grad(" << (*__testFunction).name() << ')';
+    return os;
+  }
+
 public:
   /** 
    * 
@@ -1147,29 +1239,6 @@ public:
     return __g;
   }
 
-  /** 
-   * VariationalLinearOperatorExpression::executeRemaining() overloading
-   * 
-   */
-  void executeRemaining()
-  {
-    (*__f).execute();
-    (*__g).execute();
-  }
-
-  /** 
-   * put function overloading
-   * 
-   * @param os the input (modified) stream
-   * 
-   * @return os
-   */
-  std::ostream& put(std::ostream& os) const
-  {
-    os << *__f << "*grad("<< *__g
-       << ")*grad(" << (*__testFunction).name() << ')';
-    return os;
-  }
 
   /** 
    * Constructor
