@@ -74,6 +74,11 @@ private:
   bool __unknown;
 
 public:
+  virtual bool hasBoundaryExpression() const
+  {
+    return false;
+  }
+
   const FunctionExpression::FunctionType& type() const
   {
     return __type;
@@ -282,6 +287,13 @@ private:
   }
 
 public:
+  bool hasBoundaryExpression() const
+  {
+    return ((*__functionExpressionX).hasBoundaryExpression() or
+	    (*__functionExpressionY).hasBoundaryExpression() or
+	    (*__functionExpressionZ).hasBoundaryExpression());
+  }
+
   ReferenceCounting<FunctionExpression> value()
   {
     return this;
@@ -367,6 +379,11 @@ private:
   }
 
 public:
+  bool hasBoundaryExpression() const
+  {
+    return true;
+  }
+
   void execute();
 
   ReferenceCounting<FunctionExpression> value()
@@ -411,6 +428,11 @@ public:
   };
 
 private:
+  bool hasBoundaryExpression() const
+  {
+    return (*__function).hasBoundaryExpression();
+  }
+
   //! xi
   FunctionExpressionDx::Direction __direction;
 
@@ -473,6 +495,10 @@ private:
   }
 
 public:
+  bool hasBoundaryExpression() const
+  {
+    return (*__function).hasBoundaryExpression();
+  }
 
   ReferenceCounting<MeshExpression> mesh() const;
 
@@ -548,6 +574,11 @@ private:
   DiscretizationType::Type __discretizationType;
 
 public:
+  bool hasBoundaryExpression() const
+  {
+    return (*__functionExpression).hasBoundaryExpression();
+  }
+
   void subscribe()
   {
     (*__functionVariable).subscribe();
@@ -607,6 +638,11 @@ private:
   ReferenceCounting<FunctionExpression> __f2Value;
 
 public:
+  bool hasBoundaryExpression() const
+  {
+    return (*__f1Value).hasBoundaryExpression() or (*__f2Value).hasBoundaryExpression();
+  }
+
   ReferenceCounting<FunctionExpression> value()
   {
     ReferenceCounting<FunctionExpression> b
@@ -673,6 +709,11 @@ private:
   }
 
 public:
+  bool hasBoundaryExpression() const
+  {
+    return (*__r).hasBoundaryExpression();
+  }
+
   ReferenceCounting<FunctionExpression> value()
   {
     ReferenceCounting<FunctionExpression> u
@@ -757,6 +798,14 @@ private:
   }
 
 public:
+  bool hasBoundaryExpression() const
+  {
+    return ((*__v0Function).hasBoundaryExpression() or
+	    (*__v1Function).hasBoundaryExpression() or
+	    (*__v2Function).hasBoundaryExpression() or
+	    (*__convectedFunction).hasBoundaryExpression());
+  }
+
   ReferenceCounting<FunctionExpression> value();
 
   real_t value(const real_t& x,
@@ -861,6 +910,16 @@ public:
     FunctionReferences& functionReferences()
     {
       return __functionReferences;
+    }
+
+    bool hasBoundaryExpression() const
+    {
+      bool found = false;
+      for (FunctionReferences::const_iterator i = __functionReferences.begin();
+	   i != __functionReferences.end(); ++i) {
+	found = (*(*i).second).hasBoundaryExpression();
+      }
+      return found;
     }
 
     friend std::ostream& operator << (std::ostream& os, const ReferencesSet& r)
@@ -1116,6 +1175,11 @@ private:
   ReferenceCounting<FunctionExpression> __f;
   ReferenceCounting<FunctionExpression> __g;
 public:
+  bool hasBoundaryExpression() const
+  {
+    return ((*__f).hasBoundaryExpression() or (*__g).hasBoundaryExpression());
+  }
+
   void execute()
   {
     (*__f).execute();
