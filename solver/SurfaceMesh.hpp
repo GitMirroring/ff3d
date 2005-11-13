@@ -52,6 +52,16 @@ protected:
 
   SurfaceMesh(const SurfaceMesh& s); /**< Forbids copy constructor */
 public:
+
+  /** 
+   * Faces and edges are treated as the same for surfaces meshes
+   * 
+   */
+  void buildFaces()
+  {
+    this->buildEdges();
+  }
+
   /** 
    * Computes fictitious cells (ie: cells that will not be taken into
    * account for computation)
@@ -98,7 +108,7 @@ public:
    * 
    */
   SurfaceMesh(const Mesh::Type t)
-    : Mesh(t, Mesh::surface, 0, 0, 0),
+    : Mesh(t, Mesh::surface, 0),
       __backgroundMesh(0)
   {
     ;
@@ -138,8 +148,7 @@ public:
     : Mesh(t,
 	   Mesh::surface,
 	   vertices,
-	   correspondances,
-	   new EdgesSet(0)),
+	   correspondances),
       __backgroundMesh(0)
   {
     ;

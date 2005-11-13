@@ -23,6 +23,21 @@
 #include <stack>
 
 #include <ConformTransformation.hpp>
+#include <FacesBuilder.hpp>
+
+
+void MeshOfHexahedra::buildEdges()
+{
+  EdgesBuilder<MeshOfHexahedra> edgesBuilder(*this);
+  __edgesSet = edgesBuilder.edgesSet();
+}
+
+void MeshOfHexahedra::buildFaces()
+{
+  FacesBuilder<MeshOfHexahedra> facesBuilder(*this);
+  __facesSet = facesBuilder.facesSet();
+}
+
 
 void MeshOfHexahedra::buildLocalizationTools()
 {
@@ -32,13 +47,9 @@ void MeshOfHexahedra::buildLocalizationTools()
 		       ErrorHandler::normal);
   }
 
-  ConnectivityBuilder<MeshOfHexahedra> builder(*this);
-  builder.generates(Connectivity<MeshOfHexahedra>::CellToCells
-		   +Connectivity<MeshOfHexahedra>::CellToFaces
-		   +Connectivity<MeshOfHexahedra>::CellToEdges);
-  builder.surfaceMesh(__surfaceMesh);
-
   if (__surfaceMesh != 0) {
+    ConnectivityBuilder<MeshOfHexahedra> builder(*this);
+    builder.surfaceMesh(__surfaceMesh);
     (*__surfaceMesh).setBackgroundMesh(this);
   }
 

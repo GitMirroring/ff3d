@@ -29,6 +29,7 @@
 #include <Connectivity.hpp>
 
 #include <ErrorHandler.hpp>
+#include <EdgesBuilder.hpp>
 
 /**
  * @file   SurfaceMeshOfTriangles.hpp
@@ -185,6 +186,11 @@ private:
   Connectivity<SurfaceMeshOfTriangles> __connectivity; /**< Connectivity */
 
 public:
+  void buildEdges()
+  {
+    EdgesBuilder<SurfaceMeshOfTriangles> edgesBuilder(*this);
+    __edgesSet = edgesBuilder.edgesSet();
+  }
 
   /** 
    * Read only access to the mesh connectivity

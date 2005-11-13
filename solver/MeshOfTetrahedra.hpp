@@ -113,14 +113,25 @@ public:
   }
 
   /** 
-   * Returns true if the faces set has been built
+   * Builds internal edges of the mesh
    * 
-   * @return true if __facesSet is not NULL
    */
-  inline bool hasFaces() const
+  void buildEdges();
+
+  /** 
+   * Checks if internal faces set is built
+   * 
+   * @return true if it is built
+   */
+  bool hasFaces() const
   {
-    return __facesSet != 0;
+    return (__facesSet != 0);
   }
+  /** 
+   * Builds internal faces of the mesh
+   * 
+   */
+  void buildFaces();
 
   /** 
    * Read-only access to a face
@@ -131,12 +142,14 @@ public:
    */
   const FaceType& face(const size_t& i) const
   {
+    assert(__facesSet != 0);
     return (*__facesSet)[i];
   }
 
   //! Read-only access to the number of faces.
   inline const size_t& numberOfFaces() const
   {
+    assert(__facesSet != 0);
     return (*__facesSet).numberOfFaces();
   }
 
@@ -147,6 +160,7 @@ public:
 
   const size_t faceNumber(const FaceType& f) const
   {
+    assert(__facesSet != 0);
     return (*__facesSet).number(f);
   }
 
@@ -238,16 +252,11 @@ public:
    * @param correspondances "real" vertices numbers
    * @param tetrahedra given tetrahedra
    * @param triangles a surface mesh
-   * @param edges the set of edges
-   * @param builtLocalizations tells to built or not the localization tools (octree, element to element connectivity,...)
    */
   MeshOfTetrahedra(ReferenceCounting<VerticesSet> vertices,
 		   ReferenceCounting<VerticesCorrespondance> correspondances,
 		   ReferenceCounting<Vector<Tetrahedron> > tetrahedra,
-		   ReferenceCounting<BorderMeshType> triangles = 0,
-		   ReferenceCounting<EdgesSet> edges = 0,
-		   ReferenceCounting<FacesSet<Triangle> > faces = 0,
-		   const bool builtLocalizations = true);
+		   ReferenceCounting<BorderMeshType> triangles = 0);
 
   ~MeshOfTetrahedra()
   {

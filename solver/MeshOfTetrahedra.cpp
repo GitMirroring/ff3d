@@ -37,50 +37,52 @@ MeshOfTetrahedra::
 MeshOfTetrahedra(ReferenceCounting<VerticesSet> vertices,
 		 ReferenceCounting<VerticesCorrespondance> correspondances,
 		 ReferenceCounting<Vector<Tetrahedron> > tetrahedra,
-		 ReferenceCounting<BorderMeshType> triangles,
-		 ReferenceCounting<EdgesSet> edges,
-		 ReferenceCounting<FacesSet<Triangle> > faces,
-		 const bool builtLocalizations)
+		 ReferenceCounting<BorderMeshType> triangles)
     : Mesh(Mesh::tetrahedraMesh,
 	   Mesh::volume,
 	   vertices,
-	   correspondances,
-	   edges),
+	   correspondances),
       __cells(tetrahedra),
+      __octree(0),
       __surfaceMesh(triangles),
-      __facesSet(faces),
+      __facesSet(0),
       __connectivity(*this)
-  {
-    if (__facesSet == 0) {
-      FacesBuilder<MeshOfTetrahedra> facesBuilder(*this);
-      __facesSet = facesBuilder.facesSet();
-    }
-    if (__edgesSet == 0) {
-      EdgesBuilder<MeshOfTetrahedra> e(*this);
-      __edgesSet = e.edgesSet();
-    }
-
-    if (builtLocalizations) {
-      this->buildLocalizationTools();
-    }
+{
+  // Connects the surface mesh to the volume mesh
+  if (__surfaceMesh != 0) {
+    ConnectivityBuilder<MeshOfTetrahedra> builder(*this);
+    builder.surfaceMesh(__surfaceMesh);
+    (*__surfaceMesh).setBackgroundMesh(this);
   }
+}
+
+void MeshOfTetrahedra::buildEdges()
+{
+  EdgesBuilder<MeshOfTetrahedra> edgesBuilder(*this);
+  __edgesSet = edgesBuilder.edgesSet();
+}
+
+void MeshOfTetrahedra::buildFaces()
+{
+  FacesBuilder<MeshOfTetrahedra> facesBuilder(*this);
+  __facesSet = facesBuilder.facesSet();
+}
+
 
 void MeshOfTetrahedra::buildLocalizationTools()
 {
+  ffout(3) << "Generating localization in tetrahedra mesh...\n";
   if (this->numberOfVertices()==0) {
     throw ErrorHandler(__FILE__,__LINE__,
 		       "the mesh contains no vertices\n",
 		       ErrorHandler::normal);
   }
 
-  ConnectivityBuilder<MeshOfTetrahedra> builder(*this);
-  builder.generates(Connectivity<MeshOfTetrahedra>::CellToCells
-		   +Connectivity<MeshOfTetrahedra>::CellToFaces
-		   +Connectivity<MeshOfTetrahedra>::CellToEdges);
-
-  if (__surfaceMesh != 0) {
-    builder.surfaceMesh(__surfaceMesh);
-    (*__surfaceMesh).setBackgroundMesh(this);
+  {
+    // Localization inside a tetrahedra mesh requires the cell to cell
+    // connectivity
+    ConnectivityBuilder<MeshOfTetrahedra> builder(*this);
+    builder.generates(Connectivity<MeshOfTetrahedra>::CellToCells);
   }
 
   // getting bounding box size
@@ -106,6 +108,7 @@ void MeshOfTetrahedra::buildLocalizationTools()
 
     (*__octree).add(i,X);
   }
+  ffout(3) << "Generating localization in tetrahedra mesh: done\n";
 }
 
 MeshOfTetrahedra::const_iterator
@@ -113,6 +116,11 @@ MeshOfTetrahedra::find(const double& x,
 		       const double& y,
 		       const double& z) const
 {
+  if (__octree == 0) { // Builds the octree "on-demand"
+    const_cast<MeshOfTetrahedra*>(this)->buildLocalizationTools();
+  }
+
+  // starts the search
   TinyVector<3,real_t> X(x,y,z);
   Octree<size_t, 3>::iterator i = (*__octree).fuzzySearch(X);
 

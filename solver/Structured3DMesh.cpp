@@ -30,6 +30,21 @@
 #include <Scene.hpp>
 
 #include <FacesBuilder.hpp>
+#include <EdgesBuilder.hpp>
+
+void Structured3DMesh::
+buildEdges()
+{
+  EdgesBuilder<Structured3DMesh> edgesBuilder(*this);
+  __edgesSet = edgesBuilder.edgesSet();
+}
+
+void Structured3DMesh::
+buildFaces()
+{
+  FacesBuilder<Structured3DMesh> facesBuilder(*this);
+  __facesSet = facesBuilder.facesSet();
+}
 
 /*!
   Constructs a Structured3DMesh using \a n0 along the X-axis, \a n1 along
@@ -43,8 +58,7 @@ Structured3DMesh(const Structured3DMeshShape& SMShape,
   : Mesh(Mesh::cartesianHexahedraMesh,
 	 Mesh::volume,
 	 new VerticesSet(SMShape.numberOfVertices()),
-	 correspondances,
-	 new EdgesSet(SMShape.numberOfEdges())),
+	 correspondances),
     __verticesShape(SMShape),
     __cellShape(__verticesShape.shape()-1),
     __cells(SMShape.numberOfCells()),
@@ -81,34 +95,6 @@ Structured3DMesh(const Structured3DMeshShape& SMShape,
     }
   }
 
-  size_t cpt=0;
-  for (size_t i=0; i<nx_1; i++) {
-    for (size_t j=0; j<ny; j++) {
-      for (size_t k=0; k<nz; k++) {
-	(*__edgesSet)[cpt] = Edge(vertex(i,j,k), vertex(i+1,j,k));
-	cpt++;
-      }
-    }
-  }
-
-  for (size_t i=0; i<nx; i++) {
-    for (size_t j=0; j<ny_1; j++) {
-      for (size_t k=0; k<nz; k++) {
-	(*__edgesSet)[cpt] = Edge(vertex(i,j,k), vertex(i,j+1,k));
-	cpt++;
-      }
-    }
-  }
-
-  for (size_t i=0; i<nx; i++) {
-    for (size_t j=0; j<ny; j++) {
-      for (size_t k=0; k<nz_1; k++) {
-	(*__edgesSet)[cpt] = Edge(vertex(i,j,k), vertex(i,j,k+1));
-	cpt++;
-      }
-    }
-  }
-
   // Generating Mesh's cells.
   // As Cells generation needs Vertices's references
   // This must be done after.
@@ -131,7 +117,7 @@ Structured3DMesh(const Structured3DMeshShape& SMShape,
   }
 
   /**
-   * Now generates Faces meshes
+   * Now generates boundary meshes
    * 
    */
   Vector<Quadrangle>* pQuadrangles
@@ -238,14 +224,6 @@ Structured3DMesh(const Structured3DMeshShape& SMShape,
 					       __verticesCorrespondance,
 					       pQuadrangles);
   (*__surfaceMesh).setBackgroundMesh(this);
-
-  FacesBuilder<Structured3DMesh> facesBuilder(*this);
-  __facesSet = facesBuilder.facesSet();
-
-  ConnectivityBuilder<Structured3DMesh> connectivityBuilder(*this);
-  connectivityBuilder.generates(Connectivity<Structured3DMesh>::CellToCells
-			       +Connectivity<Structured3DMesh>::CellToFaces
-			       +Connectivity<Structured3DMesh>::CellToEdges);
 }
 
 //! Saves the mesh into \a filename using gnuplot format.

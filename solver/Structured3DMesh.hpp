@@ -92,6 +92,12 @@ private:
   Structured3DMesh(const Structured3DMesh& M);
 
 public:
+  /** 
+   * Builds the mesh internal edges
+   * 
+   */
+  void buildEdges();
+
   inline bool hasSurfaceMesh() const
   {
     return (__surfaceMesh != 0);
@@ -106,6 +112,12 @@ public:
   {
     return (*__surfaceMesh);
   }
+
+  /** 
+   * Builds the mesh internal faces
+   * 
+   */
+  void buildFaces();
 
   /** 
    * Returns true if the faces set has been built

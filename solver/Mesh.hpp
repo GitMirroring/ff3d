@@ -26,6 +26,7 @@
 
 #include <VerticesSet.hpp>
 #include <VerticesCorrespondance.hpp>
+
 #include <EdgesSet.hpp>
 
 #include <Cell.hpp>
@@ -196,8 +197,7 @@ protected:
   Mesh(const Mesh& M)
     : __type(M.__type),
       __family(M.__family),
-      __verticesSet(M.__verticesSet),
-      __edgesSet(M.__edgesSet)
+      __verticesSet(M.__verticesSet)
   {
     ;
   }
@@ -248,6 +248,24 @@ public:
   }
 
   /** 
+   * builds the faces of a mesh
+   * 
+   */
+  virtual void buildFaces() = 0;
+
+  /** 
+   * tests if the FacesSet has been built
+   * 
+   */
+  virtual bool hasFaces() const = 0;
+
+  /** 
+   * builds the edges of a mesh
+   * 
+   */
+  virtual void buildEdges() = 0;
+
+  /** 
    *  Returns the number of the Edge e in the list
    * 
    * @param e an Edge
@@ -258,6 +276,7 @@ public:
    */
   inline size_t edgeNumber(const Edge& e) const
   {
+    assert(__edgesSet != 0);
     return (*__edgesSet).number(e);
   }
 
@@ -286,20 +305,11 @@ public:
 
   virtual const size_t& numberOfCells() const = 0;
 
-  /** 
-   * Sets the edges set a posteriori
-   * 
-   * @param e the edge set
-   * @remark it up to the user to manage the consistency between data
-   */
-  inline void setEdges(ReferenceCounting<EdgesSet> e)
-  {
-    __edgesSet = e;
-  }
 
   //! Read-only access to the number of edges.
   inline size_t numberOfEdges() const
   {
+    assert(__edgesSet != 0);
     return (*__edgesSet).numberOfEdges();
   }
 
@@ -395,13 +405,12 @@ public:
 
   Mesh(const Mesh::Type& type,
        const Mesh::Family& family,
-       const size_t& numberOfVertices,
-       const size_t& numberOfEdges)
+       const size_t& numberOfVertices)
     : __type(type),
       __family(family),
       __verticesSet(new VerticesSet(numberOfVertices)),
       __verticesCorrespondance(new VerticesCorrespondance(numberOfVertices)),
-      __edgesSet(new EdgesSet(numberOfEdges))
+      __edgesSet(0)
   {
     ;
   }
@@ -409,13 +418,12 @@ public:
   Mesh(const Mesh::Type& type,
        const Mesh::Family& family,
        ReferenceCounting<VerticesSet> vertices,
-       ReferenceCounting<VerticesCorrespondance> correspondance,
-       ReferenceCounting<EdgesSet> edges)
+       ReferenceCounting<VerticesCorrespondance> correspondance)
     : __type(type),
       __family(family),
       __verticesSet(vertices),
       __verticesCorrespondance(correspondance),
-      __edgesSet(edges)
+      __edgesSet(0)
   {
     ;
   }

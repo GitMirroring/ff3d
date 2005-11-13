@@ -126,26 +126,7 @@ __build<Structured3DMesh>(const bool& builtLocalizationTools)
 	cellNumber++;
       }
 
-  // Computes tetrahedra mesh edges
-  std::set<Edge> edges;
-  for (size_t i=0; i<tetrahedra.size(); ++i) {
-    Tetrahedron& T = tetrahedra[i];
-    edges.insert(Edge(T(0),T(1)));
-    edges.insert(Edge(T(0),T(2)));
-    edges.insert(Edge(T(0),T(3)));
-    edges.insert(Edge(T(1),T(2)));
-    edges.insert(Edge(T(1),T(3)));
-    edges.insert(Edge(T(2),T(3)));
-  }
-
-  EdgesSet* edgesSet = new EdgesSet(edges.size());
-  size_t n=0;
-  for (std::set<Edge>::const_iterator i=edges.begin();
-       i != edges.end(); ++i, ++n) {
-    (*edgesSet)[n] = *i;
-  }
-
-  // Computes faces of the mesh
+  // Computes faces of the mesh [needed to build the surface mesh]
   // @note cannot use FacesBuilder, since the mesh is not built ...
   typedef TinyVector<Triangle::NumberOfVertices, size_t> FaceVertices;
   std::map<FaceVertices, FaceVertices> facesIdSet;
@@ -170,25 +151,6 @@ __build<Structured3DMesh>(const bool& builtLocalizationTools)
 	facesIdSet.insert(facesIdSet.end(),
 			  std::make_pair(faceId, face));
       }
-    }
-  }
-
-  ReferenceCounting<FacesSet<Triangle> > pFacesSet
-    = new FacesSet<Triangle>(facesIdSet.size());
-  FacesSet<Triangle>& facesSet = *pFacesSet;
-
-  {
-    size_t i=0;
-    for (std::map<FaceVertices, FaceVertices>::const_iterator
-	   f = facesIdSet.begin(); f != facesIdSet.end(); ++f, ++i) {
-      TinyVector<Triangle::NumberOfVertices, Vertex*> newFace;
-
-      for (size_t k=0; k<Triangle::NumberOfVertices; ++k) {
-	const size_t vertexNumber = f->second[k];
-	newFace[k] = &verticesSet[vertexNumber];
-      }
-
-      facesSet[i] = Triangle(newFace);
     }
   }
 
@@ -250,10 +212,7 @@ __build<Structured3DMesh>(const bool& builtLocalizationTools)
 			   pTetrahedra,
 			   new SurfaceMeshOfTriangles(pVerticesSet,
 						      pCorrespondance,
-						      pBorderTriangles),
-			   edgesSet,
-			   pFacesSet,
-			   builtLocalizationTools);
+						      pBorderTriangles));
 
   __mesh = meshOfTetrahedra;
 }

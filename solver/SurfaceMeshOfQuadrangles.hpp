@@ -27,6 +27,7 @@
 #include <NormalManager.hpp>
 
 #include <ErrorHandler.hpp>
+#include <EdgesBuilder.hpp>
 
 class SurfaceMeshOfQuadrangles
   : public SurfaceMesh
@@ -171,6 +172,12 @@ private:
   ReferenceCounting<Vector<Quadrangle> > __cells;
 
 public:
+  void buildEdges()
+  {
+    EdgesBuilder<SurfaceMeshOfQuadrangles> edgesBuilder(*this);
+    __edgesSet = edgesBuilder.edgesSet();
+  }
+
   //! Returns \p true if the point \a p is inside the mesh.
   inline bool inside(const real_t& x, const real_t& y, const real_t& z) const
   {

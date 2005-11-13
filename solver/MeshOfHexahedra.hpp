@@ -111,14 +111,26 @@ public:
   }
 
   /** 
-   * Returns true if the faces set has been built
+   * Builds the internal edges of the mesh
    * 
-   * @return true if __facesSet is not NULL
    */
-  inline bool hasFaces() const
+  void buildEdges();
+
+  /** 
+   * Builds the internal faces of the mesh
+   * 
+   */
+  bool hasFaces() const
   {
-    return __facesSet != 0;
+    return (__facesSet != 0);
   }
+
+  /** 
+   * Builds the internal faces of the mesh
+   * 
+   */
+  void buildFaces();
+
   /** 
    * Read-only access to a face
    * 
@@ -220,16 +232,16 @@ public:
    * 
    */
   MeshOfHexahedra(const size_t& numberOfVertices,
-		  const size_t& numberOfCells,
-		  const size_t& numberOfEdges = 0)
+		  const size_t& numberOfCells)
     : Mesh(Mesh::hexahedraMesh,
 	   Mesh::volume,
- 	   numberOfVertices,
-	   numberOfEdges), 
+ 	   numberOfVertices), 
       __cells(new Vector<Hexahedron>(numberOfCells)),
+      __surfaceMesh(0),
+      __facesSet(0),
       __connectivity(*this)
   {
-    ;
+    this->buildLocalizationTools();
   }
 
   /** 
@@ -245,17 +257,14 @@ public:
   MeshOfHexahedra(ReferenceCounting<VerticesSet> vertices,
 		  ReferenceCounting<VerticesCorrespondance> correspondances,
 		  ReferenceCounting<Vector<Hexahedron> > hexahedra,
-		  ReferenceCounting<BorderMeshType> surfmesh,
-		  ReferenceCounting<EdgesSet> edges = new EdgesSet(0),
-		  ReferenceCounting<FacesSet<Quadrangle> > faces = 0)
+		  ReferenceCounting<BorderMeshType> surfmesh)
     : Mesh(Mesh::hexahedraMesh,
 	   Mesh::volume,
 	   vertices,
-	   correspondances,
-	   edges),
+	   correspondances),
       __cells(hexahedra),
       __surfaceMesh(surfmesh),
-      __facesSet(faces),
+      __facesSet(0),
       __connectivity(*this)
   {
     this->buildLocalizationTools();
@@ -272,16 +281,14 @@ public:
    */
   MeshOfHexahedra(ReferenceCounting<VerticesSet> vertices,
 		  ReferenceCounting<VerticesCorrespondance> correspondances,
-		  ReferenceCounting<Vector<Hexahedron> > hexahedra,
-		  ReferenceCounting<EdgesSet> edges = new EdgesSet(0),
-		  ReferenceCounting<FacesSet<Quadrangle> > faces = 0)
+		  ReferenceCounting<Vector<Hexahedron> > hexahedra)
     : Mesh(Mesh::hexahedraMesh,
 	   Mesh::volume,
 	   vertices,
-	   correspondances,
-	   edges),
+	   correspondances),
       __cells(hexahedra),
-      __facesSet(faces),
+      __surfaceMesh(0),
+      __facesSet(0),
       __connectivity(*this)
   {
     this->buildLocalizationTools();
