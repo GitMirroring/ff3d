@@ -54,13 +54,12 @@ void FiniteElementMethod::__discretize()
   bool performAssembling =MM.ReserveMatrix(__A,
 					   problem().numberOfUnknown(),
 					   __degreeOfFreedomSet.size());
-  ffout(2) << "reserve \n";
 
   MM.ReserveVector(__b,
 		   problem().numberOfUnknown(),
 		   __degreeOfFreedomSet.size());
 
-  ffout(2) << "Discretizing the PDE Problem ... ";
+  ffout(2) << "Finite element methode: disretization...\n";
 
   ReferenceCounting<FEMDiscretization<MeshType,
                                       TypeOfDiscretization> > FEM
@@ -72,14 +71,13 @@ void FiniteElementMethod::__discretize()
   if (performAssembling) {
     (*FEM).assembleMatrix();
   } else {
-    ffout(2) << "keeping previous operator discretization\n";
+    ffout(2) << "- keeping previous operator discretization\n";
   }
 
   (*FEM).assembleSecondMember();
 
-  ffout(2) << "done\n";
 
-  ffout(2) << "Discretizing Boundary Conditions\n";
+  ffout(2) << "- discretizing boundary conditions\n";
 
   BoundaryConditionDiscretizationFEM<MeshType,
                                      TypeOfDiscretization>* bcd
@@ -90,16 +88,16 @@ void FiniteElementMethod::__discretize()
   bcd->associatesMeshesToBoundaryConditions();
   ReferenceCounting<BoundaryConditionDiscretization> bcDiscretization = bcd;
 
-  ffout(2) << "Second Member Modification\n";
+  ffout(2) << "- second member modification\n";
 
   (*bcDiscretization).setSecondMember(__A,__b);
 
 
-  ffout(2) << "Matrix Modification\n";
+  ffout(2) << "- matrix modification\n";
 
   (*bcDiscretization).setMatrix(__A,__b);
 
-  ffout(2) << "done\n";
+  ffout(2) << "Finite element methode: disretization done\n";
 
   if ((*__A).type() == BaseMatrix::doubleHashedMatrix) {
     Timer t;

@@ -163,7 +163,7 @@ void FictitiousDomainMethod::__discretize()
 		   problem().numberOfUnknown(), 
 		   __degreeOfFreedomSet.size());
 
-  ffout(2) << "Discretizing the PDE Problem ... ";
+  ffout(2) << "Fictitious domain method: discretization...\n";
 
   ReferenceCounting<FEMDiscretization<MeshType, TypeOfDiscretization> > FEM
     = new FEMDiscretization<MeshType,
@@ -179,22 +179,20 @@ void FictitiousDomainMethod::__discretize()
 
   (*FEM).assembleSecondMember();
 
-  ffout(2) << "done\n";
-
-  ffout(2) << "Discretizing Boundary Conditions\n";
+  ffout(2) << "- discretizing boundary conditions\n";
 
   ReferenceCounting<BoundaryConditionDiscretization> bcDiscretization
     = this->discretizeBoundaryConditions();
 
-  ffout(2) << "Second Member Modification\n";
+  ffout(2) << "- second member modification\n";
 
   (*bcDiscretization).setSecondMember(__A,__b);
 
-  ffout(2) << "Matrix Modification\n";
+  ffout(2) << "- matrix modification\n";
 
   (*bcDiscretization).setMatrix(__A,__b);
 
-  ffout(2) << "done\n";
+  ffout(2) << "Fictitious domain method: discretization done\n";
 
   if ((*__A).type() == BaseMatrix::doubleHashedMatrix) {
     Timer t;
@@ -212,7 +210,7 @@ void FictitiousDomainMethod::__discretize()
 #endif // HAVE_PETSC
 
     t.stop();
-    ffout(2) << "Matrix copy: " << t << '\n';
+    ffout(2) << "- matrix copy time: " << t << '\n';
   }
 }
 
