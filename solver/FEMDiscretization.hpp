@@ -99,7 +99,7 @@ public:
   {
     Timer t;
 
-    ffout(2) << "Assembling matrix\n";
+    ffout(2) << "- assembling matrix\n";
     t.start();
 
     const DegreeOfFreedomPositionsSet& dofPositions
@@ -162,9 +162,11 @@ public:
 		       ErrorHandler::unexpected);
     }
     }
-    ffout(2) << "done\n";
+    ffout(2) << "- matrix assembling: done\n";
     t.stop();
-    ffout(3) << "Assembling cost: " << t << '\n';
+    if((this->__A).type() != BaseMatrix::unAssembled) {
+      ffout(3) << "  matrix assembling cost: " << t << '\n';
+    }
   }
 
   /** 
@@ -329,7 +331,7 @@ public:
    */
   void assembleSecondMember()
   {
-    ffout(2) << "Assembling Second Member\n";
+    ffout(2) << "- second member assembling\n";
     //! The elementary vector
     ElementaryVectorType eVect;
     Vector<real_t>& b = (static_cast<Vector<real_t>&>(this->__b));
@@ -548,6 +550,7 @@ public:
 			 ErrorHandler::unexpected);
     }
     }
+    ffout(2) << "- second member assembling: done\n";
   }
 
 public:
@@ -633,7 +636,7 @@ public:
   {
     Timer t;
 
-    ffout(3) << "Assembling matrix\n";
+    ffout(3) << "- matrix assembling\n";
     t.start();
 
     const DegreeOfFreedomPositionsSet& dofPositions = this->__degreeOfFreedomSet.positionsSet();
@@ -697,9 +700,11 @@ public:
 			 ErrorHandler::unexpected);
     }
     }
-    ffout(2) << "done\n";
+    ffout(2) << "- matrix assembling: done\n";
     t.stop();
-    ffout(3) << "Assembling cost: " << t << '\n';
+    if ((this->__A).type() != BaseMatrix::unAssembled) {
+      ffout(3) << "  matrix assembling cost: " << t << '\n';
+    }
   }
 
   /** 
@@ -872,7 +877,7 @@ public:
    */
   void assembleSecondMember()
   {
-    ffout(2) << "Assembling Second Member\n";
+    ffout(2) << "- second member assembling\n";
 
     const DegreeOfFreedomPositionsSet& dofPositions
       = this->__degreeOfFreedomSet.positionsSet();
@@ -1093,6 +1098,7 @@ public:
 			 ErrorHandler::unexpected);
     }
     }
+    ffout(2) << "- second member assembling: done\n";
   }
 
 public:
