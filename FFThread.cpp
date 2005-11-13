@@ -100,7 +100,7 @@ void FFThread::run()
   variableList.clear();
 
   totalTime.stop();
-  ffout(1) << "Thread execution time: " << totalTime << '\n';
+  ffout(1) << "Thread execution costs: " << totalTime << '\n';
 }
 
 FFThread::FFThread(std::istream& in)
