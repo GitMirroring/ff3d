@@ -136,10 +136,14 @@ private:
    */
   void __faceToCellsConstruction()
   {
-    ffout(4) << " - building face to cells mapping... ";
+    ffout(4) << " - building face to cells mapping...\n";
     if (not(__faceToCells.empty())) {
       ffout(4) << "already done\n";
       return;
+    }
+
+    if (not(__mesh.hasFaces())) {
+      __mesh.buildFaces();
     }
 
     for (typename MeshType::const_iterator i(__mesh); not(i.end()); ++i) {
@@ -159,7 +163,6 @@ private:
 	__faceToCells[vertices].push_back(CellFace(i.pointer(),l));
       }
     }
-    __mesh.connectivity().__updateNumberOfFaces(__faceToCells.size());
     ffout(4) << "done\n";
     if (__buildFaceToCells) { // storing or not this connectivity
       ffout(3) << "- Storing face to cells connectivity\n";
@@ -232,7 +235,9 @@ private:
       return;
     }
 
-    __mesh.connectivity().__updateNumberOfCells(__mesh.numberOfCells());
+    if (not(__mesh.hasFaces())) {
+      __mesh.buildFaces();
+    }
 
     typedef
       typename Connectivity<MeshType>::CellToCellsType
@@ -298,6 +303,10 @@ private:
       return;
     }
 
+    if (not(__mesh.hasFaces())) {
+      __mesh.buildFaces();
+    }
+
     typedef
       typename Connectivity<MeshType>::CellToFacesType
       CellToFacesType;
@@ -336,6 +345,10 @@ private:
       return;
     }
 
+    if (not(__mesh.hasEdges())) {
+      __mesh.buildEdges();
+    }
+
     typedef TinyVector<2, size_t> EdgeVerticesList;
     typedef std::pair<const CellType*, size_t> CellEdge;
     typedef std::map<EdgeVerticesList,
@@ -351,9 +364,6 @@ private:
     }
 
     EdgeToCellMapping edgeToCells;
-
-    __mesh.connectivity().__updateNumberOfEdges(__mesh.numberOfEdges());
-    __mesh.connectivity().__updateNumberOfCells(__mesh.numberOfCells());
 
     for (typename MeshType::const_iterator i(__mesh); not(i.end()); ++i) {
       for (size_t l=0; l<CellType::NumberOfEdges; ++l) {
@@ -433,9 +443,6 @@ private:
     typedef
       typename Connectivity<MeshType>::VertexToCellsType
       VertexToCellsType;
-
-    __mesh.connectivity().__updateNumberOfCells(__mesh.numberOfCells());
-    __mesh.connectivity().__updateNumberOfVertices(__mesh.numberOfVertices());
 
     ReferenceCounting<Vector<VertexToCellsType> > pVertexToCells
       = new Vector<VertexToCellsType>(__mesh.numberOfVertices());
@@ -562,21 +569,6 @@ public:
     if (__buildVertexToVerticesGeneralized) {
       this->__vertexToVerticesGeneralizedConstruction();
     }
-
-    if(not(__mesh.connectivity().hasNumberOfVertices())) {
-      __mesh.connectivity().__updateNumberOfVertices(__mesh.numberOfVertices());
-    }
-    if(not(__mesh.connectivity().hasNumberOfEdges())) {
-      assert(__mesh.hasEdges());
-      __mesh.connectivity().__updateNumberOfEdges(__mesh.numberOfEdges());
-    }
-    if(not(__mesh.connectivity().hasNumberOfFaces())) {
-      assert(__mesh.hasFaces());
-      __mesh.connectivity().__updateNumberOfFaces(__mesh.numberOfFaces());
-    }
-    if(not(__mesh.connectivity().hasNumberOfCells())) {
-      __mesh.connectivity().__updateNumberOfCells(__mesh.numberOfCells());
-    }
   }
 
   void surfaceMesh(ReferenceCounting<typename MeshType::BorderMeshType>& surfaceMesh)
@@ -584,8 +576,8 @@ public:
     SurfaceLinker<MeshType::family>(__mesh, *this, surfaceMesh);
   }
 
-  ConnectivityBuilder(MeshType& m)
-    : __mesh(m),
+  ConnectivityBuilder(const MeshType& m)
+    : __mesh(const_cast<MeshType&>(m)), // This allows to built the connectivity "on-demand"
       __buildCellToCells(false),
       __buildCellToFaces(false),
       __buildCellToEdges(false),
