@@ -66,6 +66,9 @@ public:
 
   typedef Edge FaceType;
 
+  static const size_t faces[NumberOfEdges][FaceType::NumberOfVertices];
+  static const size_t edges[NumberOfEdges][Edge::NumberOfVertices];
+
   /** 
    * Returns the *mean* normal to the face.
    * 
