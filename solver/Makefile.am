@@ -192,6 +192,7 @@ libffsolve_a_SOURCES = \
 	Q2HexahedronFiniteElement.cpp \
 	Q1Quadrangle3DFiniteElement.cpp \
 	Q2Quadrangle3DFiniteElement.cpp \
+	Quadrangle.cpp \
 	QuadratureFormula.cpp \
 	SolverDriver.cpp \
 	Structured3DMesh.cpp \
