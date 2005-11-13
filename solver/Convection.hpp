@@ -23,6 +23,7 @@
 
 #include <UserFunction.hpp>
 #include <Structured3DMesh.hpp>
+#include <ConnectivityBuilder.hpp>
 
 #include <limits>
 /**
@@ -74,6 +75,12 @@ public:
     Structured3DMesh::const_iterator h = __mesh.find(X[0], X[1], X[2]);
     if (h.end()) return 0; // we are outside the mesh
 
+    const Connectivity<Structured3DMesh>& connectivity = __mesh.connectivity();
+    if (not(connectivity.hasCellToCells())) {
+      ConnectivityBuilder<Structured3DMesh> c(__mesh);
+      c.generates(Connectivity<Structured3DMesh>::CellToCells);
+    }
+
     TinyVector<3, real_t> X0 = X;
 
     TinyVector<3, real_t> Xhat0;
@@ -82,7 +89,6 @@ public:
       T0.invertT(X0, Xhat0);
     }
 
-    const Connectivity<Structured3DMesh>& connectivity = __mesh.connectivity();
     real_t dt0 = __deltaT;
 
     do {
@@ -222,8 +228,14 @@ public:
     MeshOfTetrahedra::const_iterator t = __mesh.find(X[0], X[1], X[2]);
     if (t.end()) return 0; // we are outside the mesh
 
-    TinyVector<3, real_t> X0 = X;
     const Connectivity<MeshOfTetrahedra>& connectivity = __mesh.connectivity();
+    if (not(connectivity.hasCellToCells())) {
+      ConnectivityBuilder<MeshOfTetrahedra> c(__mesh);
+      c.generates(Connectivity<MeshOfTetrahedra>::CellToCells);
+    }
+
+    TinyVector<3, real_t> X0 = X;
+
     real_t dt0 = __deltaT;
     do {
       TinyVector<3, real_t> X1;
