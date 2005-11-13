@@ -97,10 +97,10 @@ public:
       os << "Timer not stopped\n";
       return os;
     }
-    os << "Time: " << std::difftime(T.__stopTime, T.__startTime) << 's'
-       << "\tCPU Time: " << T.__stopTimeCPU - T.__startTimeCPU << 's';
+    os << "time: " << std::difftime(T.__stopTime, T.__startTime) << 's'
+       << "\tCPU time: " << T.__stopTimeCPU - T.__startTimeCPU << 's';
 #else // __MINGW32__
-    os << "Time: not implemented under windows\n";
+    os << "time: not implemented under windows\n";
 #endif // __MINGW32__
     return os;
   }
