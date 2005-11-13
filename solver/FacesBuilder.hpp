@@ -53,6 +53,7 @@ public:
 
   FacesBuilder(MeshType& mesh)
   {
+    ffout(3) << "- FacesBuilder: building...\n";
     for (typename MeshType::const_iterator i(mesh); not(i.end()); ++i) {
       const CellType& cell = *i;
       for (size_t j=0; j<CellType::NumberOfFaces; ++j) {
@@ -91,6 +92,7 @@ public:
 
       facesSet[i] = FaceType(newFace);
     }
+    ffout(3) << "- FacesBuilder: done\n";
   }
 
   ~FacesBuilder()

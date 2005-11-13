@@ -21,6 +21,7 @@
 #define EDGES_BUILDER_HPP
 
 #include <map>
+#include <set>
 #include <TinyVector.hpp>
 
 /**
@@ -52,6 +53,7 @@ public:
 
   EdgesBuilder(MeshType& mesh)
   {
+    ffout(3) << "- EdgesBuilder: building...\n";
     for (typename MeshType::const_iterator i(mesh); not(i.end()); ++i) {
       const CellType& cell = *i;
       for (size_t j=0; j<CellType::NumberOfEdges; ++j) {
@@ -90,6 +92,7 @@ public:
 
       edgesSet[i] = Edge(*newEdge[0], *newEdge[1]);
     }
+    ffout(3) << "- EdgesBuilder: done\n";
   }
 
   ~EdgesBuilder()
