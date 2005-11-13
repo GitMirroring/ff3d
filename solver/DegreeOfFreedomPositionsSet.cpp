@@ -23,11 +23,68 @@
 #include <FiniteElementTraits.hpp>
 
 #include <DegreeOfFreedomPositionsSet.hpp>
+#include <ConnectivityBuilder.hpp>
 
 class DegreeOfFreedomPositionsSet::Builder
 {
 private:
   DegreeOfFreedomPositionsSet& __dofPositionsSet;
+
+  template <typename FiniteElementType,
+	    typename MeshType>
+  size_t __computeNbDOF(const MeshType& mesh)
+  {
+    size_t nbDOF = 0;
+    size_t neededConnectivities = 0;
+
+    // adds vertices dof
+    if (FiniteElementType::numberOfVertexDegreesOfFreedom > 0) {
+      nbDOF
+	+= FiniteElementType::numberOfVertexDegreesOfFreedom
+	*  mesh.numberOfVertices();
+    }
+    
+    // adds edges dof
+    if (FiniteElementType::numberOfEdgeDegreesOfFreedom > 0) {
+      if (not(mesh.hasEdges())) {
+	const_cast<MeshType&>(mesh).buildEdges();
+      }
+      if (not(mesh.connectivity().hasCellToEdges())) {
+	neededConnectivities += Connectivity<MeshType>::CellToEdges;
+      }
+
+      nbDOF
+	+= FiniteElementType::numberOfEdgeDegreesOfFreedom
+	*  mesh.numberOfEdges();
+    }
+
+    // adds faces dof
+    if (FiniteElementType::numberOfFaceDegreesOfFreedom > 0) {
+      if (not(mesh.hasFaces())) {
+	const_cast<MeshType&>(mesh).buildFaces();
+      }
+      if (not(mesh.connectivity().hasCellToFaces())) {
+	neededConnectivities += Connectivity<MeshType>::CellToFaces;
+      }
+      nbDOF
+	+= FiniteElementType::numberOfFaceDegreesOfFreedom
+	*  mesh.numberOfFaces();
+    }
+
+    // adds cells dof
+    if (FiniteElementType::numberOfVolumeDegreesOfFreedom > 0) {
+      nbDOF
+	+= FiniteElementType::numberOfVolumeDegreesOfFreedom
+	*  mesh.numberOfCells();
+    }
+
+    if (neededConnectivities > 0) {
+      ConnectivityBuilder<MeshType> builder(mesh);
+      builder.generates(neededConnectivities);
+    }
+
+    return nbDOF;
+  }
 
   template<typename MeshType,
 	   typename FiniteElementType>
@@ -40,18 +97,8 @@ private:
     // fills the correspondance table with wrong values
     __dofPositionsSet.__dofNumber = std::numeric_limits<size_t>::max();
 
-    const Connectivity<MeshType>&
-      connectivity = mesh.connectivity();
-
-    const size_t nbDOF
-      = FiniteElementType::numberOfVertexDegreesOfFreedom
-      * connectivity.numberOfVertices()
-      + FiniteElementType::numberOfEdgeDegreesOfFreedom
-      * connectivity.numberOfEdges()
-      +  FiniteElementType::numberOfFaceDegreesOfFreedom
-      *connectivity.numberOfFaces()
-      +  FiniteElementType::numberOfVolumeDegreesOfFreedom
-      *connectivity.numberOfCells();
+    // Computes the number of degrees of freedom
+    const size_t nbDOF = __computeNbDOF<FiniteElementType>(mesh);
 
     __dofPositionsSet.__positions.resize(nbDOF);
 
@@ -62,7 +109,7 @@ private:
     // vertices
     if (FiniteElementType::numberOfVertexDegreesOfFreedom > 0) {
       begin = end;
-      end += connectivity.numberOfVertices();
+      end += mesh.numberOfVertices();
       for (size_t i=begin; i < end; ++i) {
 	__dofPositionsSet.__positions[i] = mesh.vertex(i);
       }
@@ -79,7 +126,7 @@ private:
     // edges
     if (FiniteElementType::numberOfEdgeDegreesOfFreedom > 0) {
       begin = end;
-      end += connectivity.numberOfEdges();
+      end += mesh.numberOfEdges();
       for (size_t i=begin; i < end; ++i) {
 	const Edge& edge = mesh.edge(i-begin);
 	__dofPositionsSet.__positions[i] = 0.5*(edge(0)+edge(1));
@@ -92,6 +139,9 @@ private:
       const size_t outputShift
 	= mesh.numberOfVertices()
 	* FiniteElementType::numberOfVertexDegreesOfFreedom;
+
+      const Connectivity<MeshType>&
+	connectivity = mesh.connectivity();
 
       for (size_t i=0; i<mesh.numberOfCells(); ++i) {
 	const CellType& cell = mesh.cell(i);
@@ -109,7 +159,7 @@ private:
     // faces
     if (FiniteElementType::numberOfFaceDegreesOfFreedom > 0) {
       begin = end;
-      end += connectivity.numberOfFaces();
+      end += mesh.numberOfFaces();
       for (size_t i=begin; i < end; ++i) {
 	typedef typename MeshType::CellType::FaceType FaceType;
 
@@ -134,6 +184,9 @@ private:
 	+ mesh.numberOfEdges()
 	* FiniteElementType::numberOfEdgeDegreesOfFreedom;
 
+      const Connectivity<MeshType>&
+	connectivity = mesh.connectivity();
+
       for (size_t i=0; i<mesh.numberOfCells(); ++i) {
 	const CellType& cell = mesh.cell(i);
 	const typename Connectivity<MeshType>::CellToFacesType&
@@ -151,7 +204,7 @@ private:
     // cells
     if (FiniteElementType::numberOfVolumeDegreesOfFreedom > 0) {
       begin = end;
-      end += connectivity.numberOfCells();
+      end += mesh.numberOfCells();
       size_t i = begin;
       for (typename MeshType::const_iterator icell(mesh);
 	   not(icell.end()); ++icell) {
@@ -236,6 +289,7 @@ public:
   void build(const DiscretizationType& discretizationType,
 	     const Mesh& mesh)
   {
+    ffout(3) << "Computing degrees of freedom positions...\n";
     switch(mesh.type()) {
     case Mesh::cartesianHexahedraMesh: {
       __build(discretizationType, static_cast<const Structured3DMesh&>(mesh));
@@ -251,6 +305,7 @@ public:
 			 ErrorHandler::unexpected);
     }
     }
+    ffout(3) << "Computing degrees of freedom positions: done\n";
   }
 };
 
