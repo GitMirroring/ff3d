@@ -47,24 +47,36 @@ int ffparse();
 std::vector<ReferenceCounting<Instruction> > iSet;
 VariableList variableList;
 
-void FFThread::launch()
+void FFThread::run()
 {
+
   ThreadStaticCenter threadStaticCenter;
 
   try {
+    Timer totalTime;
+    totalTime.start();
+
     variableList.clear();
     iSet.clear();
 
-    this->run();
+    ParametersInitialization();
+    {
+      fflexer = new FFLexer(__in);
+      ffparse();
+      delete fflexer;
+    }
+
+    for (std::vector<ReferenceCounting<Instruction> >::iterator i = iSet.begin();
+	 i != iSet.end(); ++i) {
+      (*(*i)).execute();
+    }
+    totalTime.stop();
+    ffout(1) << "Thread execution costs: " << totalTime << '\n';
   }
   catch(ErrorHandler e) {
-    variableList.clear();
-    iSet.clear(); // cleans memory to avoid bad exit
     e.writeErrorMessage();    
   }
   catch(...) {
-    variableList.clear();
-    iSet.clear(); // cleans memory to avoid bad exit
     fferr(0) << "error: Unknown exception caught!\n";
     fferr(0) << "\nUNEXPECTED ERROR: this should not occure, please report it\n";
     fferr(0) << "\nBUG REPORT: Please send bug reports to:\n"
@@ -72,35 +84,10 @@ void FFThread::launch()
 	     << "or better, use the Bug Tracking System:\n"
 	     << "  http://savannah.nongnu.org/bugs/?group=ff3d\n";
   }
-}
 
-void FFThread::end()
-{
-  this->join();
-}
-
-void FFThread::run()
-{
-  Timer totalTime;
-  totalTime.start();
-
-  ParametersInitialization();
-  {
-    fflexer = new FFLexer(__in);
-    ffparse();
-    delete fflexer;
-  }
-
-  for (std::vector<ReferenceCounting<Instruction> >::iterator i = iSet.begin();
-       i != iSet.end(); ++i) {
-    (*(*i)).execute();
-  }
-
-  iSet.clear();
   variableList.clear();
+  iSet.clear(); // cleans memory to avoid bad exit
 
-  totalTime.stop();
-  ffout(1) << "Thread execution costs: " << totalTime << '\n';
 }
 
 FFThread::FFThread(std::istream& in)

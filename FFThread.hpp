@@ -32,7 +32,7 @@
  * 
  */
 class FFThread
-  : protected Thread
+  : public Thread
 {
 private:
   std::istream& __in;	/**< the stream to process */
@@ -50,18 +50,6 @@ private:
   void run();
 
 public:
-  /** 
-   * This is the function that launches the thread
-   * 
-   */
-  void launch();
-
-  /** 
-   * This is the function that waits for thread to end
-   * (it calls the join() function)
-   */
-  void end();
-
   /** 
    * Constructor
    * 
