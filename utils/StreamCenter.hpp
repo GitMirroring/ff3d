@@ -17,8 +17,8 @@
 
 //  $Id$
 
-#ifndef  _STREAMCENTER_HPP_
-#define  _STREAMCENTER_HPP_
+#ifndef  STREAMCENTER_HPP
+#define  STREAMCENTER_HPP
 
 #include <iostream>
 #include <StaticBase.hpp>
@@ -88,8 +88,7 @@ public:
   {
     delete __log;
   }
-
-}; /**< auto instanciation */
+};
 
 //! these functions are used as short cuts (ie: aliases).
 inline std::ostream& fflog(int i)
@@ -106,5 +105,5 @@ inline std::ostream& fferr(int i)
 {
   return StreamCenter::instance().err(i);
 }
-#endif //_STREAMCENTER_HPP_
 
+#endif //STREAMCENTER_HPP
