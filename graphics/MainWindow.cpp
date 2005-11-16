@@ -55,6 +55,7 @@
 #include <fileopen.xpm>
 #include <fileprint.xpm>
 
+#include <QtCore/QTimer>
 #include <QVTKWidget.h>
 
 #include <vtkRenderer.h>
@@ -206,7 +207,8 @@ void MainWindow::__buildHelpTools()
 }
 
 MainWindow::MainWindow()
-  : QMainWindow(0)
+  : QMainWindow(0),
+    __ffThread(0)
 {
     printer = new QPrinter(QPrinter::HighResolution);
 
@@ -260,7 +262,10 @@ MainWindow::MainWindow()
 
 MainWindow::~MainWindow()
 {
-    delete printer;
+  if (__ffThread !=0) {
+    delete __ffThread;
+  } 
+  delete printer;
 }
 
 
@@ -407,8 +412,10 @@ void MainWindow::run()
   std::stringstream text;
   text << editor->toPlainText().toAscii().constData() << std::ends;
 
-  FFThread* thread =new FFThread(text);
-  thread->launch();
+  __ffThread =new FFThread(text);
+  __ffThread->start();
+  statusBar()->showMessage("Running...", 2000);
+  usleep(500000);
 }
 
 void MainWindow::pause()
@@ -422,7 +429,9 @@ void MainWindow::resume()
 
 void MainWindow::stop()
 {
-  fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
+  if (__ffThread != 0) {
+    __ffThread->cancel();
+  }
 }
 
 

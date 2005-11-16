@@ -73,7 +73,7 @@ int main (int argc, char *argv[])
 #endif // HAVE_GUI_LIBS
 
 #warning FORCED DEACTIVATED GUI
-  RunningOptions::instance().setDisplay(false);
+ RunningOptions::instance().setDisplay(false);
 
   CommandLineParser arguments(argc, argv);
 
@@ -92,8 +92,7 @@ int main (int argc, char *argv[])
     }
 
     FFThread mainThread(fin);
-    mainThread.launch();
-    mainThread.end();
+    mainThread.start();
   }
 
 #ifdef HAVE_GUI_LIBS

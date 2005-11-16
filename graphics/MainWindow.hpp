@@ -22,6 +22,7 @@
 
 #include <QtGui/QMainWindow>
 
+class FFThread;
 class EditorWindow;
 
 class MainWindow
@@ -61,6 +62,7 @@ private:
   QPrinter *printer;
   EditorWindow* editor;
   QString filename;
+  FFThread* __ffThread;
 };
 
 #endif // MAIN_WINDOW_HPP
