@@ -77,7 +77,7 @@ if test x"$QTINCLUDE_DIR" != x ; then
 
 
   # Calculate Qt include path
-  QT_CXXFLAGS="-I$QTINCLUDE_DIR"
+  QT_CXXFLAGS="-I$QTINCLUDE_DIR -I$QTINCLUDE_DIR/QtGui -I$QTINCLUDE_DIR/QtCore"
 
   QT_IS_EMBEDDED="no"
 

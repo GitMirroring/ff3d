@@ -37,7 +37,7 @@ AC_DEFUN([AC_CHECK_GUI],
 	case $ac_gui in
 	"yes")
 	    AC_MSG_RESULT(no)
-	    AC_MSG_ERROR(Building GUI requieres Qt (3.0) and Vtk (4.2) libraries )
+	    AC_MSG_ERROR(Building GUI requieres Qt4 and Vtk-5 libraries )
 	  ;;
 	("auto"|"no")
 	    AC_MSG_RESULT(no)
