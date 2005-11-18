@@ -39,11 +39,5 @@ GUI::GUI(int argc, char* argv[])
 
     this->setActiveWindow( mw );
     this->exec();
-  } else {
-    if (RunningOptions::instance().haveDisplay()) {
-      fferr(0) << "Warning: falling back to text mode as requested\n";
-    } else {
-      fferr(0) << "Warning: Cannot open DISPLAY, falling back to text mode\n";
-    }
   }
 }

@@ -72,8 +72,8 @@ int main (int argc, char *argv[])
 #endif // Q_WS_X11
 #endif // HAVE_GUI_LIBS
 
-#warning FORCED DEACTIVATED GUI
- RunningOptions::instance().setDisplay(false);
+//#warning FORCED DEACTIVATED GUI
+// RunningOptions::instance().setDisplay(false);
 
   CommandLineParser arguments(argc, argv);
 
@@ -84,6 +84,13 @@ int main (int argc, char *argv[])
 #endif // HAVE_GUI_LIBS
 
   if (not(RunningOptions::instance().useGUI())) {
+    if (not(RunningOptions::instance().haveDisplay())) {
+      fferr(0) << "Warning: Cannot open DISPLAY, falling back to text mode\n";
+    }
+    ffout(3) << "=========================\n";
+    ffout(3) << "== Text mode execution ==\n";
+    ffout(3) << "=========================\n";
+
     std::ifstream fin(arguments.filename().c_str());
     if (not(fin)) {
       fferr(0) << "Error: cannot open file \""
