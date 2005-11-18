@@ -84,9 +84,11 @@ int main (int argc, char *argv[])
 #endif // HAVE_GUI_LIBS
 
   if (not(RunningOptions::instance().useGUI())) {
+#ifdef HAVE_GUI_LIBS
     if (not(RunningOptions::instance().haveDisplay())) {
       fferr(0) << "Warning: Cannot open DISPLAY, falling back to text mode\n";
     }
+#endif // HAVE_GUI_LIBS
     ffout(3) << "=========================\n";
     ffout(3) << "== Text mode execution ==\n";
     ffout(3) << "=========================\n";
