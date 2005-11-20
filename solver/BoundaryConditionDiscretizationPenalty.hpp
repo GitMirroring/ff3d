@@ -605,9 +605,13 @@ private:
 	    
 	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++) {
 	    const size_t I = indices[l];
-	    for (size_t m=0; m<FiniteElement::numberOfDegreesOfFreedom; m++) {
-	      const size_t J = indices[m];
-	      __z[J] += WiWj(l,m) * weight * __x[I] / __bc.__epsilon;
+	    if (not(__bc.__dirichletList[I])) {
+	      for (size_t m=0; m<FiniteElement::numberOfDegreesOfFreedom; m++) {
+		const size_t J = indices[m];
+		if (not(__bc.__dirichletList[J])) {
+		  __z[J] += WiWj(l,m) * weight * __x[I] / __bc.__epsilon;
+		}
+	      }
 	    }
 	  }
 	}
@@ -742,9 +746,13 @@ private:
 	    
 	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++) {
 	    const size_t I = indices[l];
-	    for (size_t m=0; m<FiniteElement::numberOfDegreesOfFreedom; m++) {
-	      const size_t J = indices[m];
-	      __z[I] += WiWj(l,m) * weight * __x[J] / __bc.__epsilon;
+	    if (not(__bc.__dirichletList[I])) {
+	      for (size_t m=0; m<FiniteElement::numberOfDegreesOfFreedom; m++) {
+		const size_t J = indices[m];
+		if (not(__bc.__dirichletList[J])) {
+		  __z[I] += WiWj(l,m) * weight * __x[J] / __bc.__epsilon;
+		}
+	      }
 	    }
 	  }
 	}

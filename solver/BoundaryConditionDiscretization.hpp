@@ -61,6 +61,11 @@ public:
     return __dirichletValues[i];
   }
 
+  const Vector<bool>& getDirichletList() const
+  {
+    return __dirichletList;
+  }
+
   virtual void getDiagonal (BaseVector& X) const = 0;
 
   virtual void setMatrix (ReferenceCounting<BaseMatrix> A,

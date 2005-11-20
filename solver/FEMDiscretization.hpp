@@ -212,10 +212,14 @@ public:
 	for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++) {
 	  const size_t I1 // Index of Ith value
 	    = __degreeOfFreedomSet(((*iOperator).second).i(), index[l]);
-	  for (size_t m=0; m<FiniteElement::numberOfDegreesOfFreedom; m++) {
-	    const size_t I2 // Index of Jth value
-	      = __degreeOfFreedomSet(((*iOperator).second).j(), index[m]);
-	    z[I1] += coef*elementaryMatrix(l,m)*x[I2];
+	  if (not((*this->__dirichletList)[I1])) {
+	    for (size_t m=0; m<FiniteElement::numberOfDegreesOfFreedom; m++) {
+	      const size_t I2 // Index of Jth value
+		= __degreeOfFreedomSet(((*iOperator).second).j(), index[m]);
+	      if (not((*this->__dirichletList)[I2])) {
+		z[I1] += coef*elementaryMatrix(l,m)*x[I2];
+	      }
+	    }
 	  }
 	}
       }
@@ -265,10 +269,14 @@ public:
 	for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++) {
 	  const size_t I1 // Index of Ith value
 	    = __degreeOfFreedomSet(((*iOperator).second).i(), index[l]);
-	  for (size_t m=0; m<FiniteElement::numberOfDegreesOfFreedom; m++) {
-	    const size_t I2 // Index of Jth value
-	      = __degreeOfFreedomSet(((*iOperator).second).j(), index[m]);
-	    z[I2] += coef*elementaryMatrix(l,m)*x[I1];
+	  if (not((*this->__dirichletList)[I1])) {
+	    for (size_t m=0; m<FiniteElement::numberOfDegreesOfFreedom; m++) {
+	      const size_t I2 // Index of Jth value
+		= __degreeOfFreedomSet(((*iOperator).second).j(), index[m]);
+	      if (not((*this->__dirichletList)[I2])) {
+		z[I2] += coef*elementaryMatrix(l,m)*x[I1];
+	      }
+	    }
 	  }
 	}
       }
@@ -754,10 +762,14 @@ public:
 	for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++) {
 	  // Number of the degree of freedom
 	  const size_t I1 = this->__degreeOfFreedomSet(((*iOperator).second).i(), index[l]);
-	  for (size_t m=0; m<FiniteElement::numberOfDegreesOfFreedom; m++) {
-	    // Number of the degree of freedom
-	    const size_t I2 = this->__degreeOfFreedomSet(((*iOperator).second).j(), index[m]);
-	    z[I1] += coef*elementaryMatrix(l,m)*x[I2];
+	  if (not((*this->__dirichletList)[I1])) {
+	    for (size_t m=0; m<FiniteElement::numberOfDegreesOfFreedom; m++) {
+	      // Number of the degree of freedom
+	      const size_t I2 = this->__degreeOfFreedomSet(((*iOperator).second).j(), index[m]);
+	      if (not((*this->__dirichletList)[I2])) {
+		z[I1] += coef*elementaryMatrix(l,m)*x[I2];
+	      }
+	    }
 	  }
 	}
       }
@@ -811,10 +823,14 @@ public:
 	for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++) {
 	  // Number of the degree of freedom
 	  const size_t I1 = this->__degreeOfFreedomSet(((*iOperator).second).i(), index[l]);
-	  for (size_t m=0; m<FiniteElement::numberOfDegreesOfFreedom; m++) {
-	    // Number of the degree of freedom
-	    const size_t I2 = this->__degreeOfFreedomSet(((*iOperator).second).j(), index[m]);
-	    z[I2] += coef*elementaryMatrix(l,m)*x[I1];
+	  if (not((*this->__dirichletList)[I1])) {
+	    for (size_t m=0; m<FiniteElement::numberOfDegreesOfFreedom; m++) {
+	      // Number of the degree of freedom
+	      const size_t I2 = this->__degreeOfFreedomSet(((*iOperator).second).j(), index[m]);
+	      if (not((*this->__dirichletList)[I2])) {
+		z[I2] += coef*elementaryMatrix(l,m)*x[I1];
+	      }
+	    }
 	  }
 	}
       }

@@ -171,6 +171,9 @@ void FictitiousDomainMethod::__discretize()
 						  dynamic_cast<MeshType&>(*__mesh),
 						  *__A,*__b, __degreeOfFreedomSet);
 
+  // Set Dirichlet information to the matrix
+  (*FEM).setDirichletList((*bcDiscretization).getDirichletList());
+
   if (performAssembling) {
     (*FEM).assembleMatrix();
   } else {

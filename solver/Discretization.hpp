@@ -57,7 +57,21 @@ protected:
   //! The second member
   BaseVector& __b;
 
+  //! elimination dirichlet informations
+  const Vector<bool>* __dirichletList;
+
 public:
+  /** 
+   * Sets dirichlet vertices list
+   * 
+   * @param dirichletList list of dirichlet vertices
+   */
+  void setDirichletList(const Vector<bool>& dirichletList)
+  {
+    assert(__dirichletList == 0);
+    __dirichletList = &dirichletList;
+  }
+
   //! Computes the matrix using the problem
   virtual void assembleMatrix() = 0;
 
@@ -108,7 +122,8 @@ public:
     : __type(t),
       __problem(p),
       __A(a),
-      __b(bb)
+      __b(bb),
+      __dirichletList(0)
   {
     ;
   }
@@ -117,7 +132,8 @@ public:
     : __type(D.__type),
       __problem(D.__problem),
       __A(D.__A),
-      __b(D.__b)
+      __b(D.__b),
+      __dirichletList(0)
   {
     ;
   }

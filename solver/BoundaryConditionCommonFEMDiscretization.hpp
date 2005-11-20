@@ -119,6 +119,7 @@ protected:
   }
 
 public:
+
   /** 
    * Associates meshes to boundary conditions
    * 
@@ -582,9 +583,13 @@ protected:
 	    
 	for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++) {
 	  const size_t I = indicesI[l];
-	  for (size_t m=0; m<FiniteElement::numberOfDegreesOfFreedom; m++) {
-	    const size_t J = indicesJ[m];
-	    z[I] += WiWj(l,m) * weight * AlphaValue * x[J];
+	  if (not(__dirichletList[I])) {
+	    for (size_t m=0; m<FiniteElement::numberOfDegreesOfFreedom; m++) {
+	      const size_t J = indicesJ[m];
+	      if (not(__dirichletList[J])) {
+		z[I] += WiWj(l,m) * weight * AlphaValue * x[J];
+	      }
+	    }
 	  }
 	}
       }
@@ -683,9 +688,13 @@ protected:
 	    
 	for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++) {
 	  const size_t I = indicesI[l];
-	  for (size_t m=0; m<FiniteElement::numberOfDegreesOfFreedom; m++) {
-	    const size_t J = indicesJ[m];
-	    z[J] += WiWj(l,m) * weight * AlphaValue * x[I];
+	  if (not(__dirichletList[I])) {
+	    for (size_t m=0; m<FiniteElement::numberOfDegreesOfFreedom; m++) {
+	      const size_t J = indicesJ[m];
+	      if (not(__dirichletList[J])) {
+		z[J] += WiWj(l,m) * weight * AlphaValue * x[I];
+	      }
+	    }
 	  }
 	}
       }
@@ -948,9 +957,12 @@ protected:
       }
     }
 
+    Vector<bool> temp(bc.__dirichletList);
+    bc.__dirichletList=false;
     Vector<real_t> y (bc.__dirichletValues.size());
     A.timesX(bc.__dirichletValues,y);
     b -= y;
+    bc.__dirichletList=temp;
 
     for (size_t i=0; i<b.size(); ++i) {
       if (bc.__dirichletList[i]) {

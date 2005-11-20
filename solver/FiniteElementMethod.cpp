@@ -88,13 +88,13 @@ void FiniteElementMethod::__discretize()
   bcd->associatesMeshesToBoundaryConditions();
   ReferenceCounting<BoundaryConditionDiscretization> bcDiscretization = bcd;
 
-  ffout(2) << "- second member modification\n";
+  // Set Dirichlet information to the matrix
+  (*FEM).setDirichletList((*bcDiscretization).getDirichletList());
 
+  ffout(2) << "- second member modification\n";
   (*bcDiscretization).setSecondMember(__A,__b);
 
-
   ffout(2) << "- matrix modification\n";
-
   (*bcDiscretization).setMatrix(__A,__b);
 
   ffout(2) << "Finite element methode: disretization done\n";
@@ -111,6 +111,7 @@ void FiniteElementMethod::__discretize()
 #else  // HAVE_PETSC
     SparseMatrix* aa
       = new SparseMatrix(static_cast<DoubleHashedMatrix&>(*__A));
+    
     __A = aa; // now use sparse matrix
 #endif // HAVE_PETSC
 

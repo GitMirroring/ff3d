@@ -161,12 +161,14 @@ private:
 			  ::__SetSecondMemberDirichlet(D, i, bc));
       }
     }
-    if (A.type() != BaseMatrix::unAssembled) {
-      //! proceed to clean elimination
-      Vector<real_t> y (bc.__dirichletValues.size());
-      A.timesX(bc.__dirichletValues,y);
-      b -= y;
-    }
+
+    //! proceed to clean elimination
+    Vector<bool> temp = bc.__dirichletList;
+    bc.__dirichletList = false;
+    Vector<real_t> y (bc.__dirichletValues.size());
+    A.timesX(bc.__dirichletValues,y);
+    b -= y;
+    bc.__dirichletList = temp;
 
     for (size_t i=0; i<b.size(); ++i) {
       if (bc.__dirichletList[i]) {
