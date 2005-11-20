@@ -1,4 +1,8 @@
 Bugs fixed in 1.0pre8:
+* fixed matrix-free computations. They should now give the same result
+  as assembled-matrices computations up to the machine precision.
+* replaced the 'opendx' keyword by 'raw': 'opendx' keyword was confusing.
+* fixed #14841: "normal vector of surfaces"
 * fixed unknown number in language for vectorial boundary variational formulae
 * important bug fixed: non-symetric systems defined using variational
   formula were not correctly discetized (coeffcients were not stored
