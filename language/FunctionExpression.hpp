@@ -495,11 +495,6 @@ private:
   }
 
 public:
-  bool hasBoundaryExpression() const
-  {
-    return (*__function).hasBoundaryExpression();
-  }
-
   ReferenceCounting<MeshExpression> mesh() const;
 
   const FEMFunctionBase& femFunction() const;
