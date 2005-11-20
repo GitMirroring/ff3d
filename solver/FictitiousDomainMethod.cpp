@@ -171,9 +171,6 @@ void FictitiousDomainMethod::__discretize()
 						  dynamic_cast<MeshType&>(*__mesh),
 						  *__A,*__b, __degreeOfFreedomSet);
 
-  // Set Dirichlet information to the matrix
-  (*FEM).setDirichletList((*bcDiscretization).getDirichletList());
-
   if (performAssembling) {
     (*FEM).assembleMatrix();
   } else {
@@ -186,6 +183,9 @@ void FictitiousDomainMethod::__discretize()
 
   ReferenceCounting<BoundaryConditionDiscretization> bcDiscretization
     = this->discretizeBoundaryConditions();
+
+  // Set Dirichlet information to the matrix
+  (*FEM).setDirichletList((*bcDiscretization).getDirichletList());
 
   ffout(2) << "- second member modification\n";
 
