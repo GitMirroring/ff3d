@@ -18,24 +18,5 @@
 # $Id$
 
 AT_BANNER([Environment])
-
-AT_SETUP([Help option])
-AT_CHECK([$abs_top_builddir/ff3d -h],[],
-[[ff3d - a General PDE solver - Ver. 1.0pre7
-USAGE:  ff3d [ -<flag> [<val>] | --<name>[ <val>] ]... [filename]
- Flag,       Name Args Description
-   -v,  --version      Display version information and exit
-   -h,     --help      Display usage information and exit
-   -H,--more-help      Display more usage information and exit
-  -nw,--no-window      Specifies that no GUI is to be used
-   -V,--verbosity  int Set level of verbosity
-Options are specified by doubled hyphens and their name
-or by a single hyphen and the flag character.
-]])
-AT_CLEANUP
-
-AT_SETUP([Bad filename])
-AT_CHECK([$abs_top_builddir/ff3d -nw -V 0 test.ff],1,[],
-[[Error: cannot open file "test.ff"
-]])
-AT_CLEANUP
+m4_include([environment/help-option.at])
+m4_include([environment/bad-filename.at])

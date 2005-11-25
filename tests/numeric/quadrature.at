@@ -17,8 +17,6 @@
 
 # $Id$
 
-AT_BANNER([Numerics Utils])
-
 AT_SETUP([Quadrature formulae])
 
 AT_DATA([test.ff],
@@ -116,4 +114,5 @@ linear:       1
 multi-linear: 0.25
 sin(x*y*z):   0.123705
 ]])
+
 AT_CLEANUP

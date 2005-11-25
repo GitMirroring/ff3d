@@ -49,3 +49,8 @@ AUTOTEST = autom4te --language=autotest
 $(TESTSUITE): $(srcdir)/*.at
 	$(AUTOTEST) -I$(srcdir) $@.at -o $@.tmp
 	mv $@.tmp $@
+
+SUBDIRS  = \
+	environment \
+	language \
+	numeric

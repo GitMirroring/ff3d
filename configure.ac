@@ -2,7 +2,6 @@
 AC_INIT([freefem3d],[1.0pre7],[stephane.delpino@math.jussieu.fr])
 AC_COPYRIGHT(gpl)
 AC_CONFIG_SRCDIR([config.h.in])
-#AC_CONFIG_HEADER([config.h])
 
 AC_CONFIG_MACRO_DIR(m4)
 
@@ -73,6 +72,10 @@ AC_CONFIG_FILES([Makefile
 		 examples/Makefile
 		 doc/Makefile
 		 doc/doc-tests/Makefile])
-AC_CONFIG_FILES([tests/Makefile tests/atlocal])
+AC_CONFIG_FILES([tests/atlocal
+	         tests/Makefile
+		 tests/environment/Makefile
+		 tests/language/Makefile
+		 tests/numeric/Makefile])
 
 AC_OUTPUT
