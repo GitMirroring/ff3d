@@ -72,7 +72,7 @@ public:
 
   size_t size() const
   {
-    return __numberOfVariables * ((*__correspondance).size());
+    return __numberOfVariables * __numberOfUsedDOFPositions;
   }
 
   size_t operator()(const size_t& variableNumber,
