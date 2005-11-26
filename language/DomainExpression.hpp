@@ -103,7 +103,7 @@ private:
 
   std::ostream& put(std::ostream& os) const
   {
-    os << (*__domainVariable).name() << ": " << (*(*__domainVariable).expression());
+    os << (*__domainVariable).name();
     return os;
   }
 

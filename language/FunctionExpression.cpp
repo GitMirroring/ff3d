@@ -687,7 +687,7 @@ FunctionExpressionMeshVerticesReferences::
 
 std::ostream& FunctionExpressionDomainCharacteristic::put(std::ostream& os) const
 {
-  os << "one(<" << (*__domain) << ')';
+  os << "one(" << (*__domain) << ')';
 
   return os;
 }
