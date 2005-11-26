@@ -1,6 +1,7 @@
+*.bb
+*.dat
+*.mesh
 Makefile
 Makefile.in
 ff3d.log
-*.bb
-*.mesh
-*.dat
+semantic.cache
