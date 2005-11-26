@@ -48,8 +48,6 @@
 
 void FictitiousDomainMethod::Compute(Solution& U)
 {
-  ffout(2) << "Solving the linear system\n";
-
   KrylovSolver K(*__A, *__b, __degreeOfFreedomSet,
 		 new Structured3DMeshShape(dynamic_cast<Structured3DMesh&>(mesh()).shape()));
   

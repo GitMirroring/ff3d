@@ -17,8 +17,8 @@
 
 //  $Id$
 
-#ifndef _BI_CONJUGATE_GRADIENT_STAB_HPP_
-#define _BI_CONJUGATE_GRADIENT_STAB_HPP_
+#ifndef BI_CONJUGATE_GRADIENT_STABILIZED_HPP
+#define BI_CONJUGATE_GRADIENT_STABILIZED_HPP
 
 /*!
   \class BiConjugateGradientStabilized
@@ -52,68 +52,82 @@ class BiConjugateGradientStabilized
     epsilon = __options.value().epsilon();
     max_iter = __options.value().maxiter();
 
+    ffout(2) << "- bi-conjugate gradient stabilized\n";
+    ffout(2) << "  epsilon = "
+	     << std::setiosflags(std::ios_base::scientific)
+	     << epsilon
+	     << std::resetiosflags(std::ios_base::scientific)
+	     << '\n';
+    ffout(2) << "  maximum number of iterations: " << max_iter << '\n';
+
     VectorType r_k_1(b.size());
     A.timesX(x,r_k_1);
     r_k_1 = b - r_k_1;
 
     real_t residu = Norm(r_k_1);
 
-    if(residu == 0)
-      return;
+    if(residu != 0) {
+      real_t resid0 = residu;
 
-    real_t resid0 = residu;
+      VectorType rTilda_0 = r_k_1;
+      VectorType p_k = r_k_1;
 
-    VectorType rTilda_0 = r_k_1;
-    VectorType p_k = r_k_1;
+      VectorType s_k(x.size());
 
-    VectorType s_k(x.size());
+      VectorType Ap_k(x.size());
+      VectorType As_k(x.size());
 
-    VectorType Ap_k(x.size());
-    VectorType As_k(x.size());
+      VectorType r_k(x.size());
 
-    VectorType r_k(x.size());
+      ffout(2) << "   initial residu: "
+	       << std::setiosflags(std::ios_base::scientific)
+	       << resid0
+	       << std::resetiosflags(std::ios_base::scientific)
+	       << '\n';
+      for (int i=1; i<= max_iter; ++i) {
+	ffout(3) << "  - iteration: "
+		 << std::setw(6)
+		 << i
+		 << "\tresidu: "
+		 << std::setiosflags(std::ios_base::scientific)
+		 << residu/resid0;
+	ffout(4) << "\tabsolute: " << residu;
+	ffout(3) << std::resetiosflags(std::ios_base::scientific)
+		 << '\n';
+	A.timesX(p_k,Ap_k);
+	real_t alpha_k = (r_k_1*rTilda_0) / (Ap_k*rTilda_0);
 
-    ffout(2) << "initial residu: " << resid0 << '\n';
-    for (int i=1; i<= max_iter; ++i) {
-      ffout(3) << "biCGstab iteration: " << i << " relative residu: "
-	       << residu/resid0 << '\n';
-      A.timesX(p_k,Ap_k);
-      real_t alpha_k = (r_k_1*rTilda_0) / (Ap_k*rTilda_0);
+	s_k = r_k_1 - alpha_k*Ap_k;
+	A.timesX(s_k,As_k);
 
-      s_k = r_k_1 - alpha_k*Ap_k;
-      A.timesX(s_k,As_k);
+	real_t w_k = (As_k * s_k) / (As_k * As_k);
 
-      real_t w_k = (As_k * s_k) / (As_k * As_k);
+	x += alpha_k * p_k + w_k * s_k;
+	r_k = s_k - (w_k * As_k);
 
-      x += alpha_k * p_k + w_k * s_k;
-      r_k = s_k - (w_k * As_k);
+	real_t beta_k = (r_k * rTilda_0)/(r_k_1 * rTilda_0) * (alpha_k / w_k);
 
-      real_t beta_k = (r_k * rTilda_0)/(r_k_1 * rTilda_0) * (alpha_k / w_k);
+	p_k -= w_k*Ap_k;
+	p_k *= beta_k;
+	p_k += r_k;
 
-      p_k -= w_k*Ap_k;
-      p_k *= beta_k;
-      p_k += r_k;
-
-      if ((residu = (Norm(r_k)))/resid0<epsilon) {
-	if (i==1) {
-	  resid0=residu;
-	} else {
-	  ffout(2) << "leaving biCGstab:\n";
-	  ffout(2) << "\tresidu = " << residu << '\n';
-	  ffout(2) << "\tepsilon= " << epsilon << '\n';
-	  return;
+	if ((residu = (Norm(r_k)))/resid0<epsilon) {
+	  break;
 	}
+
+	r_k_1 = r_k;
       }
 
-      r_k_1 = r_k;
+      if (residu/resid0 > epsilon) {
+	ffout(2) << "  bi_conjugate gradient stabilized: *NOT CONVERGED*\n";
+	ffout(2) << "  - epsilon:          " << epsilon << '\n';
+	ffout(2) << "  - relative residu : " << residu/resid0 << '\n';
+	ffout(2) << "  - absolute residu : " << residu << '\n';
+      }
     }
 
-    fferr(2) << "### NOT CONVERGED ###\nleaving biCGstab:\n";
-    fferr(2) << "\tresidu      = " << residu << '\n';
-    fferr(2) << "\tepsilon     = " << epsilon << '\n';
+    ffout(2) << "- bi-conjugate gradient stabilized: finished\n";
   }
-
 };
   
-#endif // _BI_CONJUGATE_GRADIENT_STAB_HPP_
-
+#endif // BI_CONJUGATE_GRADIENT_STABILIZED_HPP

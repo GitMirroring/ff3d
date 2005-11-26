@@ -50,13 +50,18 @@ private:
 
   //! The matrix to factorize.
   const SparseMatrix& A;
+
 public:
+  std::string name() const
+  {
+    return "incomplete Choleski factorization";
+  }
 
   //! Initializes the IncompleteCholeskiFactorization.
-  void Init();
+  void initializes();
 
   //! Computes \f$ z = (L^*{L^*}^T)^{-1} r \f$.
-  void Computes(const Vector<real_t>& r ,
+  void computes(const Vector<real_t>& r ,
 		Vector<real_t>& z) const;
 
   //! Constructs a IncompleteCholeskiFactorization using the pdeSystem \a Pb.
@@ -86,8 +91,8 @@ public:
 
 //! Computes \f$ z = (L^*{L^*}^T)^{-1} r \f$.
 
-void IncompleteCholeskiFactorization
-::Computes(const Vector<real_t>& r ,
+void IncompleteCholeskiFactorization::
+computes(const Vector<real_t>& r ,
 	   Vector<real_t>& z) const
 {
   const SparseMatrix& Lstar = *__Lstar;
@@ -129,7 +134,7 @@ void IncompleteCholeskiFactorization
 }
 
 //! Initializes the IncompleteCholeskiFactorization.
-void IncompleteCholeskiFactorization::Init()
+void IncompleteCholeskiFactorization::initializes()
 {
   SparseMatrix& Lstar = *__Lstar;  
   const SparseMatrix& LstarRO = Lstar;

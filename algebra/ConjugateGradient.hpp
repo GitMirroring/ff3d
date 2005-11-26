@@ -18,8 +18,8 @@
 //  $Id$
 
 
-#ifndef _CONJUGATEGRADIENT_HPP_
-#define _CONJUGATEGRADIENT_HPP_
+#ifndef CONJUGATE_GRADIENT_HPP
+#define CONJUGATE_GRADIENT_HPP
 
 #include <ConjugateGradientOptions.hpp>
 #include <GetParameter.hpp>
@@ -53,6 +53,14 @@ public:
     __epsilon  = __options.value().epsilon();
     __maxiter = __options.value().maxiter();
 
+    ffout(2) << "- conjugate gradient\n";
+    ffout(2) << "  epsilon = "
+	     << std::setiosflags(std::ios_base::scientific)
+	     << __epsilon
+	     << std::resetiosflags(std::ios_base::scientific)
+	     << '\n';
+    ffout(2) << "  maximum number of iterations: " << __maxiter << '\n';
+
     VectorType h(x.size());
     VectorType b(f);
 
@@ -62,13 +70,15 @@ public:
     real_t gcg=0;
     real_t gcg0=1;
 
+    real_t relativeEpsilon = __epsilon;
+
     for (int i=1; i<=__maxiter; ++i) {
       if (i==1) {
 	A.timesX(x,h);
 
 	cg -= h;
 
-	C.Computes(cg, g);
+	C.computes(cg, g);
 
 	gcg = g * cg;
 
@@ -86,7 +96,7 @@ public:
       cg -= ro*b;
 
       VectorType b2 = b;
-      C.Computes(b2,b);
+      C.computes(b2,b);
       
       x+=ro*h;
       g-=ro*b;
@@ -95,22 +105,41 @@ public:
       gcg = g * cg;
 
       if ((i == 1)&&(gcg != 0)) {
- 	__epsilon*=gcg;
+ 	relativeEpsilon = __epsilon*gcg;
 	gcg0=gcg;
+	ffout(2) << "  initial residu: "
+		 << std::setiosflags(std::ios_base::scientific)
+		 << gcg
+		 << std::resetiosflags(std::ios_base::scientific)
+		 << '\n';
       }
-      ffout(3) << "pcg: iteration "
-	       << i << " gcg= " << gcg/gcg0;
+      ffout(3) << "  - iteration "
+	       << std::setw(6)
+	       << i
+	       << "\tresidu: "
+	       << std::setiosflags(std::ios_base::scientific)
+	       << gcg/gcg0;
       ffout(4) << "\tabsolute: " << gcg;
-      ffout(3) << '\n';
+      ffout(3) << std::resetiosflags(std::ios_base::scientific)
+	       << '\n';
 
-      if (gcg<__epsilon)
-	return;
+      if (gcg<relativeEpsilon) {
+	break;
+      }
+
       gamma=gcg/gamma;
 
       h *= gamma;
       h += g;
     }
+    if (gcg > relativeEpsilon) {
+      ffout(2) << "  conjugate gradient: *NOT CONVERGED*\n";
+      ffout(2) << "  - epsilon:          " << __epsilon << '\n';
+      ffout(2) << "  - relative residu : " << gcg/gcg0 << '\n';
+      ffout(2) << "  - absolute residu : " << gcg << '\n';
+    }
+
+    ffout(2) << "- conjugate gradient: done\n";
   }
 };
-#endif // _CONJUGATEGRADIENT_HPP_
-
+#endif // CONJUGATE_GRADIENT_HPP

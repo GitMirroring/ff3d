@@ -59,7 +59,7 @@ void FiniteElementMethod::__discretize()
 		   problem().numberOfUnknown(),
 		   __degreeOfFreedomSet.size());
 
-  ffout(2) << "Finite element methode: disretization...\n";
+  ffout(2) << "Finite element method: disretization...\n";
 
   ReferenceCounting<FEMDiscretization<MeshType,
                                       TypeOfDiscretization> > FEM
@@ -97,7 +97,7 @@ void FiniteElementMethod::__discretize()
   ffout(2) << "- matrix modification\n";
   (*bcDiscretization).setMatrix(__A,__b);
 
-  ffout(2) << "Finite element methode: disretization done\n";
+  ffout(2) << "Finite element method: disretization done\n";
 
   if ((*__A).type() == BaseMatrix::doubleHashedMatrix) {
     Timer t;
@@ -168,11 +168,7 @@ void FiniteElementMethod::Discretize (ConstReferenceCounting<Problem> Pb)
 void FiniteElementMethod::Compute (Solution& U)
 {
   PDESolution& u = static_cast<PDESolution&>(U);
-
-  ffout(2) << "Solving the linear system\n";
-
   KrylovSolver K(*__A, *__b, __degreeOfFreedomSet);
-
   K.solve(u.values(), problem());
 }
 

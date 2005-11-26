@@ -129,6 +129,12 @@ private:
   mutable std::vector<Vector<real_t> > __dirichletValues;
 
 public:
+  std::string name() const
+  {
+    return "finite differences multigrid";
+  }
+
+
   MultiGrid(const Problem& problem,
 	    const SparseMatrix& A,
 	    const DegreeOfFreedomSet& degreeOfFreedomSet,
@@ -300,7 +306,7 @@ public:
     }
   }
 
-  void Init()
+  void initializes()
   {
     ;
   }
@@ -515,7 +521,7 @@ public:
       multigrid(u,b,currentLevel);
   }
 
-  void Computes(const Vector<real_t>& f,
+  void computes(const Vector<real_t>& f,
 		Vector<real_t>& v) const
   {
     Structured3DVector<real_t> u(__meshShape.shape());

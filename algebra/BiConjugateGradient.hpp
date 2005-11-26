@@ -17,8 +17,8 @@
 
 //  $Id$
 
-#ifndef _BICONJUGATEGRADIENT_HPP_
-#define _BICONJUGATEGRADIENT_HPP_
+#ifndef BI_CONJUGATE_GRADIENT_HPP
+#define BI_CONJUGATE_GRADIENT_HPP
 
 /*!
   \class BiConjugateGradient
@@ -53,6 +53,14 @@ class BiConjugateGradient
     epsilon  = __options.value().epsilon();
     max_iter = __options.value().maxiter();
 
+    ffout(2) << "- bi-conjugate gradient\n";
+    ffout(2) << "  epsilon = "
+	     << std::setiosflags(std::ios_base::scientific)
+	     << epsilon
+	     << std::resetiosflags(std::ios_base::scientific)
+	     << '\n';
+    ffout(2) << "  maximum number of iterations: " << max_iter << '\n';
+
     real_t alpha, beta;
     real_t rho_1 = 0;
     real_t rho_2 = 1;
@@ -76,19 +84,30 @@ class BiConjugateGradient
       residu = 1.;
     real_t resid0 = residu;
 
-    ffout(2) << "initial residu: " << resid0 << '\n';
+    ffout(2) << "   initial residu: "
+	     << std::setiosflags(std::ios_base::scientific)
+	     << resid0
+	     << std::resetiosflags(std::ios_base::scientific)
+	     << '\n';
     for (size_t i = 1; i <= (size_t)max_iter; i++) {
-      ffout(3) << "biCG iteration: " << i << " relative residu: "
-	       << residu/resid0 << '\n';
+      ffout(3) << "  - iteration: "
+	       << std::setw(6)
+	       << i
+	       << "\tresidu: "
+	       << std::setiosflags(std::ios_base::scientific)
+	       << residu/resid0;
+      ffout(4) << "\tabsolute: " << residu;
+      ffout(3) << std::resetiosflags(std::ios_base::scientific)
+	       << '\n';
       // z = P^{-1}(r)
-      P.Computes(r,z);
+      P.computes(r,z);
 
       // zTilda = P^{-T}(rTilda) Here we only use symetric preconditionners.
-      P.Computes(rTilda,zTilda);
+      P.computes(rTilda,zTilda);
 
       rho_1 = z * rTilda;
       if (rho_1 == 0) { 
-	return;
+	break;
       }
 
       if (i == 1) {
@@ -114,24 +133,20 @@ class BiConjugateGradient
 
       rho_2 = rho_1;
       if ((residu = (Norm(r)))/resid0<epsilon) {
-	if (i==1) {
-	  resid0=residu;
-	} else {
-	  ffout(2) << "leaving biCG:\n";
-	  ffout(2) << "\tresidu = " << residu << '\n';
-	  ffout(2) << "\tepsilon= " << epsilon << '\n';
-	  return;
-	}
+	break;
       }
     }
 
-    fferr(2) << "### NOT CONVERGED ###\nleaving CG:\n";
-    fferr(2) << "\tresidu      = " << residu << '\n';
+    if (residu/resid0 > epsilon) {
+      ffout(2) << "  bi_conjugate gradient: *NOT CONVERGED*\n";
+      ffout(2) << "  - epsilon:          " << epsilon << '\n';
+      ffout(2) << "  - relative residu : " << residu/resid0 << '\n';
+      ffout(2) << "  - absolute residu : " << residu << '\n';
+    }
 
-    fferr(2) << "\tepsilon     = " << epsilon << '\n';
+    ffout(2) << "- bi-conjugate gradient: finished\n";
   }
 
 };
   
-#endif // _BICONJUGATEGRADIENT_HPP_
-
+#endif // BI_CONJUGATE_GRADIENT_HPP

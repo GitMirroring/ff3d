@@ -48,14 +48,19 @@ private:
 
 public:
 
+  std::string name() const
+  {
+    return "none";
+  }
+
   //! Initializes the IdentityPredond.
-  void Init()
+  void initializes()
   {
     ;
   }
 
   //! Computes \f$ z = P^{-1} r \f$ in the special case where P=I :-)
-  void Computes(const Vector<real_t>& r ,
+  void computes(const Vector<real_t>& r ,
 		Vector<real_t>& z) const
   {
     z=r;

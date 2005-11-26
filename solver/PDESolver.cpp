@@ -22,7 +22,6 @@
 const Solution& PDESolver::Solve ()
 {
   (*__method).Discretize(__problem);
-  ffout(2) << "Solving\n";
   (*__method).Compute(__unknown);
 
   return __unknown;

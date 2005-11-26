@@ -46,8 +46,13 @@ private:
   const BaseMatrix& A;
 public:
 
+  std::string name() const
+  {
+    return "diagonal";
+  }
+
   //! Initializes the DiagPrecond.
-  void Init()
+  void initializes()
   {
     Vector<real_t> diagonal(A.size());
     A.getDiagonal(diagonal);
@@ -60,7 +65,7 @@ public:
   }
 
   //! Computes \f$ z = P^{-1} r \f$.
-  void Computes(const Vector<real_t>& r ,
+  void computes(const Vector<real_t>& r ,
 		Vector<real_t>& z) const
   {
     assert ((P.size() == r.size())&&(P.size() == z.size()));

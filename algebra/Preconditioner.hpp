@@ -61,39 +61,13 @@ protected:
 
 public:
   //! Initialization of the Preconditioner.
-  virtual void Init() = 0;
+  virtual void initializes() = 0;
 
   //! Computes \f$ z = P^{-1} r \f$.
-  virtual void Computes(const Vector<real_t>& r ,
+  virtual void computes(const Vector<real_t>& r ,
 			Vector<real_t>& z) const = 0;
 
-  /*! Returns a string containing the name of the preconditioner.
-    \todo Make this virtual !
-   */
-  const std::string TypeName() const
-  {
-    std::string name;
-    switch (__type) {
-    case Preconditioner::diagonale: {
-      name = "Diagonale";
-      break;
-    }
-    case Preconditioner::incompleteCholeskiFactorization: {
-      name = "Incomplete Choleski Factorization";
-      break;
-    }
-    case Preconditioner::multigrid: {
-      name = "Multigrid";
-      break;
-    }
-    default: {
-      throw ErrorHandler(__FILE__,__LINE__,
-			 "unknown preconditioner",
-			 ErrorHandler::unexpected);
-    }
-    }
-    return name;
-  }
+  virtual std::string name() const = 0;
 
   /*! Constructs a preconditioner for the PDEProblem \a Pb using the
     Preconditioner::Type \a type.

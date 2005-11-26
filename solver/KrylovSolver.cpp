@@ -91,8 +91,10 @@ void KrylovSolverDim(BaseVector& u,
 		       ErrorHandler::unexpected);
   }
   }
-
-  (*P).Init();
+  ffout(2) << "- preconditioner: " << (*P).name() << '\n';
+  ffout(2) << "- preconditioner initialization\n" << std::flush;
+  (*P).initializes();
+  ffout(2) << "  preconditioner initialization: done\n";
 
   switch (type) {
   case (KrylovSolverOptions::conjugateGradient): {
@@ -146,10 +148,13 @@ void KrylovSolver::solve(BaseVector& u, const Problem& problem)
   Timer t;
   t.start();
 
+  ffout(2) << "Krylov solver\n";
+  ffout(2) << "- number of unknowns: "
+	   << static_cast<Vector<real_t>&>(u).size() << '\n';
+  
   KrylovSolverDim(u, __A, __b, problem, __meshShape, __type, __pType,
 		  __degreeOfFreedomSet);
   // measure the time
   t.stop();
-  ffout(2) << "Krylov solver:\n"  << t << '\n';
+  ffout(2) << "Krylov solver cost:"  << t << '\n';
 }
-
