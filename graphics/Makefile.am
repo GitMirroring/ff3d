@@ -19,6 +19,14 @@ GUISOURCES= \
 	moc_SyntaxHighLighter.cpp \
 	VTKDriver.cpp
 
+BUILT_SOURCES= \
+	moc_ContourWidget.cpp \
+	moc_EditorWindow.cpp \
+	moc_MainWindow.cpp \
+	moc_QRealSpinBox.cpp \
+	moc_SyntaxHighLighter.cpp
+
+
 moc_%.cpp: %.hpp
 	$(MOC) $< -o $@
 
