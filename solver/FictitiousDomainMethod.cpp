@@ -48,12 +48,18 @@
 
 void FictitiousDomainMethod::Compute(Solution& U)
 {
+  Structured3DMesh& m = dynamic_cast<Structured3DMesh&>(mesh());
+
   KrylovSolver K(*__A, *__b, __degreeOfFreedomSet,
-		 new Structured3DMeshShape(dynamic_cast<Structured3DMesh&>(mesh()).shape()));
+		 new Structured3DMeshShape(m.shape()));
   
   PDESolution& u = static_cast<PDESolution&>(U);
 
   K.solve(u.values(), problem());
+  for (size_t i=0; i<m.numberOfCells();++i) {
+    Cell& k = m.cell(i);
+    k.setFictitious(false); // reset fictitious state!
+ }
 }
 
 
@@ -97,8 +103,6 @@ __computesDegreesOfFreedom(ConstReferenceCounting<Problem> givenProblem)
 
   for (size_t i=0; i<m.numberOfCells();++i) {
     typename MeshType::CellType& k = m.cell(i);
-    k.setFictitious(false); // reset fictitious state!
-
     unsigned numberIn = 0;
 
     // Computation of the caracteristic function
