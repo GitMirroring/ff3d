@@ -53,12 +53,12 @@ class BiConjugateGradientStabilized
     max_iter = __options.value().maxiter();
 
     ffout(2) << "- bi-conjugate gradient stabilized\n";
-    ffout(2) << "  epsilon = "
+    ffout(3) << "  epsilon = "
 	     << std::setiosflags(std::ios_base::scientific)
 	     << epsilon
 	     << std::resetiosflags(std::ios_base::scientific)
 	     << '\n';
-    ffout(2) << "  maximum number of iterations: " << max_iter << '\n';
+    ffout(3) << "  maximum number of iterations: " << max_iter << '\n';
 
     VectorType r_k_1(b.size());
     A.timesX(x,r_k_1);

@@ -18,8 +18,8 @@
 //  $Id$
 
 
-#ifndef _TIMER_HPP_
-#define _TIMER_HPP_
+#ifndef TIMER_HPP
+#define TIMER_HPP
 
 #ifndef __MINGW32__
 #include <sys/time.h>  // std::time()
@@ -98,7 +98,7 @@ public:
       return os;
     }
     os << "time: " << std::difftime(T.__stopTime, T.__startTime) << 's'
-       << "\tCPU time: " << T.__stopTimeCPU - T.__startTimeCPU << 's';
+       << " - CPU time: " << T.__stopTimeCPU - T.__startTimeCPU << 's';
 #else // __MINGW32__
     os << "time: not implemented under windows\n";
 #endif // __MINGW32__
@@ -119,5 +119,4 @@ public:
   }
 };
 
-#endif // _TIMER_HPP_
-
+#endif // TIMER_HPP

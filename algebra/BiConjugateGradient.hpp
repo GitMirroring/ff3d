@@ -54,12 +54,12 @@ class BiConjugateGradient
     max_iter = __options.value().maxiter();
 
     ffout(2) << "- bi-conjugate gradient\n";
-    ffout(2) << "  epsilon = "
+    ffout(3) << "  epsilon = "
 	     << std::setiosflags(std::ios_base::scientific)
 	     << epsilon
 	     << std::resetiosflags(std::ios_base::scientific)
 	     << '\n';
-    ffout(2) << "  maximum number of iterations: " << max_iter << '\n';
+    ffout(3) << "  maximum number of iterations: " << max_iter << '\n';
 
     real_t alpha, beta;
     real_t rho_1 = 0;

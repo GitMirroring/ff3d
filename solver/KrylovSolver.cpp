@@ -156,5 +156,7 @@ void KrylovSolver::solve(BaseVector& u, const Problem& problem)
 		  __degreeOfFreedomSet);
   // measure the time
   t.stop();
-  ffout(2) << "Krylov solver cost:"  << t << '\n';
+  ffout(2) << "Krylov solver: done";
+  ffout(3) << " [cost: "  << t << ']';
+  ffout(2) << '\n';
 }

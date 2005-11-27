@@ -54,12 +54,12 @@ public:
     __maxiter = __options.value().maxiter();
 
     ffout(2) << "- conjugate gradient\n";
-    ffout(2) << "  epsilon = "
+    ffout(3) << "  epsilon = "
 	     << std::setiosflags(std::ios_base::scientific)
 	     << __epsilon
 	     << std::resetiosflags(std::ios_base::scientific)
 	     << '\n';
-    ffout(2) << "  maximum number of iterations: " << __maxiter << '\n';
+    ffout(3) << "  maximum number of iterations: " << __maxiter << '\n';
 
     VectorType h(x.size());
     VectorType b(f);

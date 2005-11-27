@@ -97,16 +97,14 @@ public:
    */
   void assembleMatrix()
   {
-    Timer t;
-
-    ffout(2) << "- assembling matrix\n";
-    t.start();
-
-    const DegreeOfFreedomPositionsSet& dofPositions
-      = this->__degreeOfFreedomSet.positionsSet();
+    const DegreeOfFreedomPositionsSet& dofPositions = this->__degreeOfFreedomSet.positionsSet();
   
     switch ((this->__A).type()) {
     case BaseMatrix::doubleHashedMatrix: {
+      Timer t;
+      t.start();
+
+      ffout(2) << "- assembling matrix\n";
 
       DoubleHashedMatrix& A = dynamic_cast<DoubleHashedMatrix&>(this->__A);
 
@@ -148,6 +146,11 @@ public:
 	  }
 	}
       }
+
+      ffout(2) << "- assembling matrix: done\n";
+      t.stop();
+      ffout(3) << " [cost: " << t << ']';
+      ffout(2) << '\n';
       break;
     }
     case BaseMatrix::unAssembled: {
@@ -161,11 +164,6 @@ public:
 			 "unexpected matrix type",
 		       ErrorHandler::unexpected);
     }
-    }
-    ffout(2) << "- matrix assembling: done\n";
-    t.stop();
-    if((this->__A).type() != BaseMatrix::unAssembled) {
-      ffout(3) << "  matrix assembling cost: " << t << '\n';
     }
   }
 
@@ -339,7 +337,10 @@ public:
    */
   void assembleSecondMember()
   {
-    ffout(2) << "- second member assembling\n";
+    Timer t;
+    t.start();
+
+    ffout(2) << "- assembling second member\n";
     //! The elementary vector
     ElementaryVectorType eVect;
     Vector<real_t>& b = (static_cast<Vector<real_t>&>(this->__b));
@@ -558,7 +559,10 @@ public:
 			 ErrorHandler::unexpected);
     }
     }
-    ffout(2) << "- second member assembling: done\n";
+    ffout(2) << "- assembling second member: done\n";
+    t.stop();
+    ffout(3) << " [cost: " << t << ']';
+    ffout(2) << '\n';
   }
 
 public:
@@ -642,59 +646,63 @@ public:
    */
   void assembleMatrix()
   {
-    Timer t;
-
-    ffout(3) << "- matrix assembling\n";
-    t.start();
-
     const DegreeOfFreedomPositionsSet& dofPositions = this->__degreeOfFreedomSet.positionsSet();
     
     switch ((this->__A).type()) {
     case BaseMatrix::doubleHashedMatrix: {
+      Timer t;
+      t.start();
+
+      ffout(2) << "- assembling matrix\n";
 
       DoubleHashedMatrix& A = dynamic_cast<DoubleHashedMatrix&>(this->__A);
 
       MeshType::iterator icell0(this->__mesh);
       ConformTransformation T0(*icell0);
       JacobianTransformation J(T0);
-	generatesElementaryMatrix(this->__eSet,J);
+      generatesElementaryMatrix(this->__eSet,J);
 
-	for(MeshType::const_iterator icell(this->__mesh);
-	    not(icell.end()); ++icell) {
-	  const CellType& K = *icell;
-	  ConformTransformation T(K);
-	  TinyVector<3> massCenter;
-	  T.value(FiniteElement::massCenter(), massCenter);
+      for(MeshType::const_iterator icell(this->__mesh);
+	  not(icell.end()); ++icell) {
+	const CellType& K = *icell;
+	ConformTransformation T(K);
+	TinyVector<3> massCenter;
+	T.value(FiniteElement::massCenter(), massCenter);
 
-	  TinyVector<FiniteElement::numberOfDegreesOfFreedom,
-                     size_t> index;
-	  const size_t cellNumber = icell.number();
+	TinyVector<FiniteElement::numberOfDegreesOfFreedom,
+	  size_t> index;
+	const size_t cellNumber = icell.number();
 
-	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
-	    index[l] = dofPositions(cellNumber,l);
-	  }
-	  for(typename DiscretizedOperators<ElementaryMatrixType>
-		::iterator iOperator = this->__discretizedOperators.begin();
-	      iOperator != this->__discretizedOperators.end(); ++iOperator) {
+	for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
+	  index[l] = dofPositions(cellNumber,l);
+	}
+	for(typename DiscretizedOperators<ElementaryMatrixType>
+	      ::iterator iOperator = this->__discretizedOperators.begin();
+	    iOperator != this->__discretizedOperators.end(); ++iOperator) {
 
-	    const real_t coef = ((*iOperator).second)(massCenter);
+	  const real_t coef = ((*iOperator).second)(massCenter);
 
-	    const ElementaryMatrixType& elementaryMatrix
-	      = (*(*iOperator).first);
+	  const ElementaryMatrixType& elementaryMatrix
+	    = (*(*iOperator).first);
 
-	    for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++) {
-	      const size_t I1 // Index of Ith value
-		= this->__degreeOfFreedomSet(((*iOperator).second).i(), index[l]);
-	      for (size_t m=0; m<FiniteElement::numberOfDegreesOfFreedom; m++) {
-		const size_t I2 // Index of Jth value
-		  = this->__degreeOfFreedomSet(((*iOperator).second).j(), index[m]);
+	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++) {
+	    const size_t I1 // Index of Ith value
+	      = this->__degreeOfFreedomSet(((*iOperator).second).i(), index[l]);
+	    for (size_t m=0; m<FiniteElement::numberOfDegreesOfFreedom; m++) {
+	      const size_t I2 // Index of Jth value
+		= this->__degreeOfFreedomSet(((*iOperator).second).j(), index[m]);
 
-		A(I1,I2) += coef*elementaryMatrix(l,m);
-	      }
+	      A(I1,I2) += coef*elementaryMatrix(l,m);
 	    }
 	  }
 	}
-	break;
+      }
+      ffout(2) << "- assembling matrix: done";
+      t.stop();
+      ffout(3) << " [cost: " << t << ']';
+      ffout(2) << '\n';
+
+      break;
     }
     case BaseMatrix::unAssembled: {
       UnAssembledMatrix& A = dynamic_cast<UnAssembledMatrix&>(this->__A);
@@ -707,11 +715,6 @@ public:
 			 "unexpected matrix type",
 			 ErrorHandler::unexpected);
     }
-    }
-    ffout(2) << "- matrix assembling: done\n";
-    t.stop();
-    if ((this->__A).type() != BaseMatrix::unAssembled) {
-      ffout(3) << "  matrix assembling cost: " << t << '\n';
     }
   }
 
@@ -893,7 +896,10 @@ public:
    */
   void assembleSecondMember()
   {
-    ffout(2) << "- second member assembling\n";
+    Timer t;
+    t.start();
+
+    ffout(2) << "- assembling second member\n";
 
     const DegreeOfFreedomPositionsSet& dofPositions
       = this->__degreeOfFreedomSet.positionsSet();
@@ -1114,7 +1120,10 @@ public:
 			 ErrorHandler::unexpected);
     }
     }
-    ffout(2) << "- second member assembling: done\n";
+    ffout(2) << "- assembling second member: done";
+    t.stop();
+    ffout(3) << " [cost: " << t << ']';
+    ffout(2) << '\n';
   }
 
 public:
