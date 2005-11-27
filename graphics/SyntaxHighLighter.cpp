@@ -85,6 +85,9 @@ highlightBlock(QTextBlock block)
       range.start = i;
       range.length = expression.matchedLength();
       range.format = __mappings[pattern];
+      range.format.setFontFamily("Courier New");
+      range.format.setFontPointSize(10);
+
       overrides << range;
 
       i = text.indexOf(expression, i + expression.matchedLength());
@@ -92,6 +95,5 @@ highlightBlock(QTextBlock block)
   }
 
   layout->setAdditionalFormats(overrides);
-  const_cast<QTextDocument *>(block.document())->markContentsDirty(
-								   block.position(), block.length());
+  const_cast<QTextDocument *>(block.document())->markContentsDirty(block.position(), block.length());
 }
