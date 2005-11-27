@@ -90,7 +90,7 @@ void SceneExpressionPOVRay::execute()
    * VERY IMPORTANT: PARSER/LEXER MUST KNOW WHICH SCENE IT'S WORKING ON *
    **********************************************************************/
   pScene = __scene;
-  ffout(2) << "Parsing " << filename << ' ';
+  ffout(2) << "Parsing POVRay file: \"" << filename << "\"\n";
 
   // Initialize Lexer to read geometry.
   povlexer = new POVLexer(POVin);
@@ -98,13 +98,12 @@ void SceneExpressionPOVRay::execute()
   // Parse the file to read geometry.
   povparse ();
 
-  ffout(2) << " done\n";
-
-  ffout(3) << "Scene is composed of " << (*pScene).nbObjects()
-	    << " objects:\n";
+  ffout(3) << "- the scene is composed of " << (*pScene).nbObjects()
+	    << " object(s)\n";
   for (size_t i=0; i<(*__scene).nbObjects(); i++)
-    ffout(4) << (*__scene).object(i) << '\n';
+    ffout(4) << '\t' << (*__scene).object(i) << '\n';
 
+  ffout(2) << "Parsing POVRay file: done\n";
 
   Information::instance().setScene(__scene);
 }

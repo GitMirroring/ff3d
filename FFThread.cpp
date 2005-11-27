@@ -55,23 +55,26 @@ void FFThread::run()
   try {
     Timer totalTime;
     totalTime.start();
+    ffout(1) << "FreeFEM3D computing thread: started\n";
 
     variableList.clear();
     iSet.clear();
 
+    ffout(2) << "Parsing data\n";
     ParametersInitialization();
     {
       fflexer = new FFLexer(__in);
       ffparse();
       delete fflexer;
     }
+    ffout(2) << "Parsing data: done\n";
 
     for (std::vector<ReferenceCounting<Instruction> >::iterator i = iSet.begin();
 	 i != iSet.end(); ++i) {
       (*(*i)).execute();
     }
     totalTime.stop();
-    ffout(1) << "Thread execution costs: " << totalTime << '\n';
+    ffout(1) << "FreeFEM3D computing thread: done [costs: " << totalTime << "]\n";
   }
   catch(ErrorHandler e) {
     e.writeErrorMessage();    
@@ -87,7 +90,6 @@ void FFThread::run()
 
   variableList.clear();
   iSet.clear(); // cleans memory to avoid bad exit
-
 }
 
 FFThread::FFThread(std::istream& in)

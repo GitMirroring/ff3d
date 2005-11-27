@@ -197,8 +197,6 @@ void SolverExpressionSolveFDM::execute()
 
   sd.run();
 
-  ffout(2) << "solver finished\n";
-
   u.getUserFunction(UL);
 
   UnknownListExpressionSet& UList
@@ -339,8 +337,6 @@ void SolverExpressionSolveFEM::execute()
 		  SolverDriver::standardFEM);
 
   sd.run();
-
-  ffout(2) << "solver finished\n";
 
   u.getUserFunction(UL);
 
