@@ -22,6 +22,7 @@ noinst_HEADERS = \
 	RunningOptions.hpp \
 	StaticBase.hpp \
 	StaticCenter.hpp \
+	StaticPow.hpp \
 	StreamCenter.hpp \
 	StringEquality.hpp \
 	StringParameter.hpp \

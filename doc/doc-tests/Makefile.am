@@ -22,5 +22,14 @@
 
 SUFFIXES	= .cpp .hpp .idl .c .h .f .F .o .moc 
 
-EXTRA_DIST	= example1.general example1.txt example3.txt example5.txt statements.txt \
-		  example1.pov example2.txt example4.txt scalar.net void.pov
+EXTRA_DIST	= \
+	example1.ff \
+	example1.general \
+	example1.pov \
+	example2.ff \
+	example3.ff \
+	example4.ff \
+	example5.ff \
+	statements.ff \
+	scalar.net \
+	void.pov

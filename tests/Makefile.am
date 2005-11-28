@@ -17,10 +17,22 @@
 
 # $Id$
 
+AT_FILES = \
+	environment.at \
+	language.at \
+	numeric.at \
+	testsuite.at \
+	environment/bad-filename.at \
+	environment/help-option.at \
+	language/normal-bad-use.at \
+	numeric/quadrature.at
+
+
 EXTRA_DIST = \
 	$(TESTSUITE_AT) \
 	atlocal.in \
-	package.m4
+	package.m4 \
+	$(AT_FILES)
 
 CLEANFILES =  testsuite.log
 
@@ -31,24 +43,23 @@ DISTCLEANFILES = atconfig atlocal $(TESTSUITE)
 
 $(srcdir)/package.m4: $(top_srcdir)/configure.ac
 	{					\
-	  @echo '# Signature of the current package.'; \
-	  @echo 'm4_define([AT_PACKAGE_NAME],      [@PACKAGE_NAME@])'; \
-	  @echo 'm4_define([AT_PACKAGE_TARNAME],   [@PACKAGE_TARNAME@])'; \
-	  @echo 'm4_define([AT_PACKAGE_VERSION],   [@PACKAGE_VERSION@])'; \
-	  @echo 'm4_define([AT_PACKAGE_STRING],    [@PACKAGE_STRING@])'; \
-	  @echo 'm4_define([AT_PACKAGE_BUGREPORT], [@PACKAGE_BUGREPORT@])'; \
+	  echo '# Signature of the current package.'; \
+	  echo 'm4_define([AT_PACKAGE_NAME],      [@PACKAGE_NAME@])'; \
+	  echo 'm4_define([AT_PACKAGE_TARNAME],   [@PACKAGE_TARNAME@])'; \
+	  echo 'm4_define([AT_PACKAGE_VERSION],   [@PACKAGE_VERSION@])'; \
+	  echo 'm4_define([AT_PACKAGE_STRING],    [@PACKAGE_STRING@])'; \
+	  echo 'm4_define([AT_PACKAGE_BUGREPORT], [@PACKAGE_BUGREPORT@])'; \
 	} >$(srcdir)/package.m4
 
 
 
-TESTSUITE = $(srcdir)/testsuite
+TESTSUITE = testsuite
 check-local: atconfig atlocal $(TESTSUITE)
 	$(SHELL) $(TESTSUITE)
 
 AUTOTEST = autom4te --language=autotest
-$(TESTSUITE): $(srcdir)/*.at
-	$(AUTOTEST) -I$(srcdir) $@.at -o $@.tmp
-	mv $@.tmp $@
+$(TESTSUITE): $(AT_FILES)
+	$(AUTOTEST) -I$(srcdir) $(srcdir)/$@.at -o $@
 
 SUBDIRS  = \
 	environment \

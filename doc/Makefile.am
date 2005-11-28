@@ -23,16 +23,25 @@
 SUFFIXES	= .cpp .hpp .idl .c .h .f .F .o .moc .tex .eps .pdf .ps .dvi
 
 SUBDIRS		= . doc-tests
-EXTRA_DIST	= freefem3dDoc.tex  freefem3dDocBody.tex \
-		  example1U.eps  scene1.eps example1V.eps \
-		  example1U.pdf  scene1.pdf example1V.pdf \
-		  eclbkbox.sty
+EXTRA_DIST	= \
+	freefem3dDoc.tex \
+	example1-u-medit.pdf \
+	example1-u-medit.ps \
+	example1-u-dx.pdf \
+	example1-u-dx.ps \
+	example1-v-medit.pdf \
+	example1-v-medit.ps \
+	example1-v-dx.pdf \
+	example1-v-dx.ps \
+	scene1.eps \
+	scene1.pdf \
+	eclbkbox.sty
 
 all: freefem3dDoc.pdf freefem3dDoc.dvi freefem3dDoc.ps
 	make mostlyclean
 
-freefem3dDoc.pdf: freefem3dDoc.tex parameters.tex freefem3dDocBody.tex example1U.pdf  scene1.pdf example1V.pdf
-freefem3dDoc.ps: freefem3dDoc.tex parameters.tex freefem3dDocBody.tex example1U.eps  scene1.eps example1V.eps
+freefem3dDoc.pdf: freefem3dDoc.tex parameters.tex example1-u-medit.pdf example1-u-dx.pdf example1-v-medit.pdf example1-v-dx.pdf scene1.pdf
+freefem3dDoc.ps: freefem3dDoc.tex parameters.tex example1-u-medit.ps example1-u-dx.ps example1-v-medit.ps example1-v-dx.ps scene1.eps
 
 .tex.pdf:
 	make mostlyclean

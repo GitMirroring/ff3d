@@ -19,4 +19,4 @@
 
 SUFFIXES	= .cpp .hpp .idl .c .h .f .F .o .moc 
 
-EXTRA_DIST	= utils.at
+EXTRA_DIST	= quadrature.at

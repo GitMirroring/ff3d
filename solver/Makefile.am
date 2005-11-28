@@ -36,14 +36,18 @@ noinst_HEADERS	= \
 	DegreeOfFreedomSetManager.hpp \
 	Dirichlet.hpp \
 	Discretization.hpp \
+	DiscretizationType.hpp \
 	DiscretizedOperators.hpp \
 	DivMuGrad.hpp \
 	Domain.hpp \
 	Edge.hpp \
+	EdgesBuilder.hpp \
 	EdgesSet.hpp \
 	ElementaryMatrixSet.hpp \
 	EliminatedFictitiousDomain.hpp \
 	EliminatedFictitiousDomainOptions.hpp \
+	FacesBuilder.hpp \
+	FacesSet.hpp \
 	FatBoundary.hpp \
 	FatBoundaryOptions.hpp \
 	FEMDiscretization.hpp \
