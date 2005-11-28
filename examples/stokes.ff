@@ -32,16 +32,16 @@ domain Omega = domain(S,outside(<1,0,0>));
 function teta0 = 0;
 double eps = 1e-5;
 
-solve(u1,u2,u3,p) in M
+solve(u1,u2,u3,p) in Omega by M
     krylov(precond=diagonal,type=bicg),
-    cg(epsilon=1e-15) {
+    cg(epsilon=1e-5) {
 
 	test(U1,U2,U3,P)
 	  int(grad(u1)*grad(U1) - p*dx(U1)
 	      +grad(u2)*grad(U2) - p*dy(U2)
 	      +grad(u3)*grad(U3) - p*dz(U3)
-	      +eps*grad(p)*grad(P) + eps*p*P
-	      +dx(u1)*P + dy(u2)*P + dz(u3)*P) = 0;
+	      -eps*grad(p)*grad(P) - eps*p*P
+	      -dx(u1)*P - dy(u2)*P - dz(u3)*P) = 0;
 
 	u1 = 0 on M xmin;
 	u1 = 0 on M xmax;
@@ -49,22 +49,18 @@ solve(u1,u2,u3,p) in M
 	u1 = 1 on M ymax;
 	u1 = 0 on M zmin;
 	u1 = 0 on M zmax;
-//	u1 = 0 on <1,0,0>;
+	u1 = 0 on <1,0,0>;
 
 	u2 = 0 on M;
-//	u2 = 0 on <1,0,0>;
+	u2 = 0 on <1,0,0>;
 
 	u3 = 0 on M;
-//	u3 = 0 on <1,0,0>;
+	u3 = 0 on <1,0,0>;
     };
 
-save(medit,"stokes-u",M);
-save(medit,"stokes-u",[u1, u2, u3],M);
-
-function module = sqrt(u1^2+ u2^2+ u3^2);
-
-save(medit,"stokes-u2",M);
-save(medit,"stokes-u2",module,M);
-
-save(medit,"stokes-p",M);
-save(medit,"stokes-p",p,M);
+// Post-processing
+mesh T = tetrahedrize(Omega,M);
+save(medit,"stokes-u",T);
+save(medit,"stokes-u",[u1, u2, u3],T);
+save(medit,"stokes-p",T);
+save(medit,"stokes-p",p,T);
