@@ -47,7 +47,7 @@
 
 template <typename MeshType,
 	  DiscretizationType::Type TypeOfDiscretization>
-void FiniteElementMethod::__discretize()
+void FiniteElementMethod::__discretizeOnMesh()
 {
   MemoryManager MM;
 
@@ -125,15 +125,15 @@ void FiniteElementMethod::__discretize()
 {
   switch (mesh().type()) {
   case Mesh::cartesianHexahedraMesh: {
-    this->__discretize<Structured3DMesh, TypeOfDiscretization>();
+    this->__discretizeOnMesh<Structured3DMesh, TypeOfDiscretization>();
     break;
   }
   case Mesh::hexahedraMesh: {
-    this->__discretize<MeshOfHexahedra, TypeOfDiscretization>();
+    this->__discretizeOnMesh<MeshOfHexahedra, TypeOfDiscretization>();
     break;
   }
   case Mesh::tetrahedraMesh: {
-    this->__discretize<MeshOfTetrahedra, TypeOfDiscretization>();
+    this->__discretizeOnMesh<MeshOfTetrahedra, TypeOfDiscretization>();
     break;
   }
   default: {

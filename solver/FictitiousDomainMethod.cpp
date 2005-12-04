@@ -153,7 +153,7 @@ computesDegreesOfFreedom(ConstReferenceCounting<Problem> givenProblem)
 
 template <typename MeshType,
 	  DiscretizationType::Type TypeOfDiscretization>
-void FictitiousDomainMethod::__discretize()
+void FictitiousDomainMethod::__discretizeOnMesh()
 {
   MemoryManager MM;
 
@@ -225,7 +225,7 @@ void FictitiousDomainMethod::__discretize()
 
   switch (this->mesh().type()) {
   case Mesh::cartesianHexahedraMesh: {
-    this->__discretize<Structured3DMesh, TypeOfDiscretization>();
+    this->__discretizeOnMesh<Structured3DMesh, TypeOfDiscretization>();
     break;
   }
   default: {

@@ -23,7 +23,7 @@
 template <DiscretizationType::Type TypeOfDiscretization,
 	  typename MeshType>
 ReferenceCounting<BoundaryConditionDiscretization>
-PenalizedFictitousDomain::__discretizeBoundaryConditions()
+PenalizedFictitousDomain::__discretizeBoundaryConditionsOnMesh()
 {
   BoundaryConditionDiscretizationPenalty<MeshType,
                                          TypeOfDiscretization>* bcDiscretization
@@ -43,8 +43,8 @@ PenalizedFictitousDomain::__discretizeBoundaryConditions()
 {
   switch (mesh().type()) {
   case Mesh::cartesianHexahedraMesh: {
-    return this->__discretizeBoundaryConditions<TypeOfDiscretization,
-                                                Structured3DMesh>();
+    return this->__discretizeBoundaryConditionsOnMesh<TypeOfDiscretization,
+                                                      Structured3DMesh>();
     break;
   }
   default: {

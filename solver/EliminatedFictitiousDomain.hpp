@@ -53,7 +53,7 @@ private:
    */
   template <DiscretizationType::Type TypeOfDiscretization,
 	    typename MeshType>
-  ReferenceCounting<BoundaryConditionDiscretization> __discretizeBoundaryConditions();
+  ReferenceCounting<BoundaryConditionDiscretization> __discretizeBoundaryConditionsOnMesh();
 
   /** 
    * Discretize the boundary conditions using the specific MeshType.

@@ -77,7 +77,7 @@ private:
    */
   template <typename MeshType,
 	    DiscretizationType::Type TypeOfDiscretization>
-  void __discretize();
+  void __discretizeOnMesh();
 
   /** 
    * Effectively discretizes the problem
