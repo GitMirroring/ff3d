@@ -19,6 +19,7 @@
 
 #include <Structured3DMesh.hpp>
 #include <MeshOfTetrahedra.hpp>
+#include <MeshOfHexahedra.hpp>
 
 #include <FiniteElementTraits.hpp>
 
@@ -83,6 +84,7 @@ private:
       builder.generates(neededConnectivities);
     }
 
+    ffout(3) << "- number of degrees of freedom positions: " << nbDOF << '\n';
     return nbDOF;
   }
 
@@ -289,7 +291,7 @@ public:
   void build(const DiscretizationType& discretizationType,
 	     const Mesh& mesh)
   {
-    ffout(3) << "Computing degrees of freedom positions...\n";
+    ffout(2) << "Computing degrees of freedom positions...\n";
     switch(mesh.type()) {
     case Mesh::cartesianHexahedraMesh: {
       __build(discretizationType, static_cast<const Structured3DMesh&>(mesh));
@@ -299,13 +301,17 @@ public:
       __build(discretizationType, static_cast<const MeshOfTetrahedra&>(mesh));
       break;
     }
+    case Mesh::hexahedraMesh: {
+      __build(discretizationType, static_cast<const MeshOfHexahedra&>(mesh));
+      break;
+    }
     default: {
       throw ErrorHandler(__FILE__,__LINE__,
 			 "not implemented",
 			 ErrorHandler::unexpected);
     }
     }
-    ffout(3) << "Computing degrees of freedom positions: done\n";
+    ffout(2) << "Computing degrees of freedom positions: done\n";
   }
 };
 
