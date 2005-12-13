@@ -104,7 +104,6 @@ MeshOfHexahedra::const_iterator MeshOfHexahedra::find(const double& x,
   MeshOfHexahedra::const_iterator h(*this);
   size_t numberOfCell = 1;
   do {
-    fferr(0) << "Visiting cell n°" << numberOfCell++ << '\n';
     // treating next cell
     h = toVisitStack.top();
 
@@ -123,9 +122,6 @@ MeshOfHexahedra::const_iterator MeshOfHexahedra::find(const double& x,
 	Hmax[l] = std::max(Hmax[l], H(k)[l]);
       }
     }
-
-    fferr(0) << "Cell is:\n";
-    fferr(0) << '\t' << Hmin << '-' << Hmax << '\n';
 
     ConformTransformationQ1Hexahedron T(H);
 
@@ -162,11 +158,6 @@ MeshOfHexahedra::const_iterator MeshOfHexahedra::find(const double& x,
       }
     }
   } while (not(found) and not(toVisitStack.empty()));
-
-  if (not(found)) {
-    fferr(0) << "#### Really did not found ####\n";
-    h = 0;
-  }
 
   return  h;
 }

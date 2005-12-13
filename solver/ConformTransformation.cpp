@@ -53,9 +53,6 @@ ConformTransformationQ1Hexahedron::invertT(const real_t& x,
 
     //! Computing F(Xhat) - (x,y,z).
     value(Xhat,f);
-    fferr(0) << "\n\nIteration N°:" << niter << '\n';
-    fferr(0) << "Seeking (" << x << ',' << y << ',' << z << ")\n";
-    fferr(0) << "F(Xhat) = "  << f << '\n';
     f[0] -= x;
     f[1] -= y;
     f[2] -= z;
@@ -74,25 +71,17 @@ ConformTransformationQ1Hexahedron::invertT(const real_t& x,
     for (size_t i=0; i<3; ++i)
       J(2,i) = X[i];
 
-    fferr(0) << "f = " << f << '\n';
-    fferr(0) << "Xhat = " << Xhat << '\n';
-    fferr(0) << "Jacobian:\n";
-    fferr(0) << J << '\n';
 
     delta = f/J;
-    fferr(0) << "delta= " << delta << '\n';
 
     Xhat -= delta;
-    fferr(0) << "\t=> new Xhat = " << Xhat << '\n';
     
     if ((niter>maxiter)or(Norm(f)>10)) {
       value(Xhat,X);
-      fferr(0) << "false: " <<  Xhat << " -> " << X << '\n';
       return false;
     }
   } while(Norm(f)>1E-2);
   value(Xhat,X);
-  fferr(0) << "#### FOUND " << Xhat << " -> " << X << '\n';
   return true;
 }
 
