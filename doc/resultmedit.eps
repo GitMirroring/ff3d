@@ -1,0 +1,4075 @@
+%!PS-Adobe-3.0 EPSF-3.0
+%%Title: (Acr19.tmp)
+%%Version: 1 4
+%%CreationDate: (D:20030130010243+01'00')
+%%DocumentData: Clean7Bit
+%%LanguageLevel: 2
+%%BoundingBox: 182 348 420 586
+%%Pages: 0
+%%DocumentProcessColors: Cyan Magenta Yellow Black
+%%DocumentSuppliedResources: (atend)
+%%EndComments
+0 0 moveto 595 0 lineto 595 842 lineto 0 842 lineto closepath clip newpath
+%%BeginProlog
+%%EndProlog
+%%BeginSetup
+%%BeginResource: l2check
+%%Copyright: Copyright 1993 Adobe Systems Incorporated. All Rights Reserved.
+systemdict /languagelevel known
+{ systemdict /languagelevel get 1 eq }
+{ true }
+ifelse
+{
+initgraphics /Helvetica findfont 18 scalefont setfont
+72 600 moveto (Error: Your printer driver needs to be configured) dup show
+72 580 moveto (for printing to a PostScript Language Level 1 printer.) dup show
+exch = =
+/Helvetica-Bold findfont 16 scalefont setfont
+72 520 moveto (Windows and Unix) show
+/Times-Roman findfont 16 scalefont setfont
+72 500 moveto (Select \252Language Level 1\272 in the PostScript options section) show
+72 480 moveto (of the Acrobat print dialog.) show
+/Helvetica-Bold findfont 16 scalefont setfont
+72 440 moveto (Macintosh) show
+/Times-Roman findfont 16 scalefont setfont
+72 420 moveto (In the Chooser, select your printer driver.) show
+72 400 moveto (Then select your printer and click the Setup button.) show
+72 380 moveto (Follow any on-screen dialogs that may appear.) show
+showpage
+quit
+}
+if
+%%EndResource
+/currentpacking where{pop currentpacking true setpacking}if
+%%BeginResource: procset pdfvars
+%%Copyright: Copyright 1987-2001 Adobe Systems Incorporated. All Rights Reserved.
+%%Version: 5.0 6
+%%Title: definition of dictionary of variables used by PDF & PDFText procsets
+userdict /PDF 160 dict put
+userdict /PDFVars 89 dict dup begin put
+/docSetupDone false def
+/InitAll 0 def
+/TermAll 0 def
+/DocInitAll 0 def
+/DocTermAll 0 def
+/_pdfEncodings 2 array def
+/_pdf_str1 1 string def
+/_pdf_i 0 def
+/_pdf_na 0 def
+/_pdf_showproc 0 def
+/_italMtx [1 0 .212557 1 0 0] def
+/_italMtx_WMode1 [1 -.212557 0 1 0 0] def
+/_italMtxType0 [1 0 .1062785 1 0 0] def
+/_italMtx_WMode1Type0 [1 -.1062785 0 1 0 0] def
+/_basefont 0 def
+/_basefonto 0 def
+/_pdf_oldCIDInit null def
+/_pdf_FontDirectory 30 dict def
+/_categories 10 dict def
+/_sa? true def
+/_ColorSep5044? false def
+/nulldict 0 dict def
+/_processColors 0 def
+/overprintstack null def
+/_defaulttransfer currenttransfer def
+/_defaultflatness currentflat def
+/_defaulthalftone null def
+/_defaultcolortransfer null def
+/_defaultblackgeneration null def
+/_defaultundercolorremoval null def
+/_defaultcolortransfer null def
+PDF begin
+[/c/cs/cm/d/d0/f/h/i/j/J/l/m/M/n/q/Q/re/ri/S/sc/sh/Tf/w/W
+/applyInterpFunc/applystitchFunc/domainClip/encodeInput
+/initgs/int/limit/rangeClip
+/defineRes/findRes/setSA/pl
+%% to keep CoolType entries in GlyphDirProcs safe from collisions with Win PS driver
+/? /! /| /: /+ /GetGlyphDirectory
+/pdf_flushFilters /pdf_readstring /pdf_dictOp /pdf_image /pdf_maskedImage
+/pdf_shfill /pdf_sethalftone
+] {null def} bind forall
+end
+end
+%%EndResource
+PDFVars begin PDF begin
+%%BeginResource: procset pdfutil
+%%Copyright: Copyright 1993-1999 Adobe Systems Incorporated. All Rights Reserved.
+%%Version: 4.0 2
+%%Title: Basic utilities used by other PDF procsets
+/bd {bind def} bind def
+/ld {load def} bd
+/bld {
+dup length dict begin
+{ null def } forall
+bind
+end
+def
+} bd
+/dd { PDFVars 3 1 roll put } bd
+/xdd { exch dd } bd
+/Level2?
+systemdict /languagelevel known
+{ systemdict /languagelevel get 2 ge } { false } ifelse
+def
+/Level1? Level2? not def
+/Level3?
+systemdict /languagelevel known
+{systemdict /languagelevel get 3 eq } { false } ifelse
+def
+/getifknown {
+2 copy known { get true } { pop pop false } ifelse
+} bd
+/here {
+currentdict exch getifknown
+} bd
+/isdefined? { where { pop true } { false } ifelse } bd
+%%EndResource
+%%BeginResource: procset pdf
+%%Version: 5.0 7
+%%Copyright: Copyright 1998-2001 Adobe Systems Incorporated. All Rights Reserved.
+%%Title: General operators for PDF, common to all Language Levels.
+/cm { matrix astore concat } bd
+/d /setdash ld
+/f /fill ld
+/h /closepath ld
+/i {dup 0 eq {pop _defaultflatness} if setflat} bd
+/j /setlinejoin ld
+/J /setlinecap ld
+/M /setmiterlimit ld
+/n /newpath ld
+/S /stroke ld
+/w /setlinewidth ld
+/W /clip ld
+/initgs {
+0 setgray
+[] 0 d
+0 j
+0 J
+10 M
+1 w
+false setSA
+/_defaulttransfer load settransfer
+0 i
+/RelativeColorimetric ri
+newpath
+} bd
+/int {
+dup 2 index sub 3 index 5 index sub div 6 -2 roll sub mul
+exch pop add exch pop
+} bd
+/limit {
+dup 2 index le { exch } if pop
+dup 2 index ge { exch } if pop
+} bd
+/domainClip {
+Domain aload pop 3 2 roll
+limit
+} [/Domain] bld
+/applyInterpFunc {
+0 1 DimOut 1 sub
+{
+dup C0 exch get exch
+dup C1 exch get exch
+3 1 roll
+1 index sub
+3 index
+N exp mul add
+exch
+currentdict /Range_lo known
+{
+dup Range_lo exch get exch
+Range_hi exch get
+3 2 roll limit
+}
+{
+pop
+}
+ifelse
+exch
+} for
+pop
+} [/DimOut /C0 /C1 /N /Range_lo /Range_hi] bld
+/encodeInput {
+NumParts 1 sub
+0 1 2 index
+{
+dup Bounds exch get
+2 index gt
+{ exit }
+{ dup
+3 index eq
+{ exit }
+{ pop } ifelse
+} ifelse
+} for
+3 2 roll pop
+dup Bounds exch get exch
+dup 1 add Bounds exch get exch
+2 mul
+dup Encode exch get exch
+1 add Encode exch get
+int
+} [/NumParts /Bounds /Encode] bld
+/rangeClip {
+exch dup Range_lo exch get
+exch Range_hi exch get
+3 2 roll
+limit
+} [/Range_lo /Range_hi] bld
+/applyStitchFunc {
+Functions exch get exec
+currentdict /Range_lo known {
+0 1 DimOut 1 sub {
+DimOut 1 add -1 roll
+rangeClip
+} for
+} if
+} [/Functions /Range_lo /DimOut] bld
+/pdf_flushfilters
+{
+aload length
+{ dup status
+1 index currentfile ne and
+{ dup flushfile closefile }
+{ pop }
+ifelse
+} repeat
+} bd
+/pdf_readstring
+{
+1 index dup length 1 sub get
+exch readstring pop
+exch pdf_flushfilters
+} bind def
+/pdf_dictOp
+{
+3 2 roll
+10 dict copy
+begin
+_Filters dup length 1 sub get def
+currentdict exch exec
+_Filters pdf_flushfilters
+end
+} [/_Filters] bld
+/pdf_image {{image} /DataSource pdf_dictOp} bd
+/pdf_imagemask {{imagemask} /DataSource pdf_dictOp} bd
+/pdf_shfill {{sh} /DataSource pdf_dictOp} bd
+/pdf_sethalftone {{sethalftone} /Thresholds pdf_dictOp} bd
+/pdf_maskedImage
+{
+10 dict copy begin
+/miDict currentdict def
+/DataDict DataDict 10 dict copy def
+DataDict begin
+/DataSource
+_Filters dup length 1 sub get
+def
+miDict image
+_Filters pdf_flushfilters
+end
+end
+} [/miDict /DataDict /_Filters] bld
+/RadialShade {
+40 dict begin
+/background exch def
+/ext1 exch def
+/ext0 exch def
+/BBox exch def
+/r2 exch def
+/c2y exch def
+/c2x exch def
+/r1 exch def
+/c1y exch def
+/c1x exch def
+/rampdict exch def
+gsave
+BBox length 0 gt {
+newpath
+BBox 0 get BBox 1 get moveto
+BBox 2 get BBox 0 get sub 0 rlineto
+0 BBox 3 get BBox 1 get sub rlineto
+BBox 2 get BBox 0 get sub neg 0 rlineto
+closepath
+clip
+newpath
+} if
+c1x c2x eq
+{
+c1y c2y lt {/theta 90 def}{/theta 270 def} ifelse
+}
+{
+/slope c2y c1y sub c2x c1x sub div def
+/theta slope 1 atan def
+c2x c1x lt c2y c1y ge and { /theta theta 180 sub def} if
+c2x c1x lt c2y c1y lt and { /theta theta 180 add def} if
+}
+ifelse
+gsave
+clippath
+c1x c1y translate
+theta rotate
+-90 rotate
+{ pathbbox } stopped
+{ 0 0 0 0 } if
+/yMax exch def
+/xMax exch def
+/yMin exch def
+/xMin exch def
+grestore
+xMax xMin eq yMax yMin eq or
+{
+grestore
+end
+}
+{
+rampdict begin
+40 dict begin
+background length 0 gt { background sssetbackground gsave clippath fill grestore } if
+gsave
+c1x c1y translate
+theta rotate
+-90 rotate
+/c2y c1x c2x sub dup mul c1y c2y sub dup mul add sqrt def
+/c1y 0 def
+/c1x 0 def
+/c2x 0 def
+ext0 {
+0 getrampcolor
+c2y r2 add r1 lt
+{
+c1x c1y r1 360 0 arcn
+xMin yMin moveto
+xMax yMin lineto
+xMax yMax lineto
+xMin yMax lineto
+xMin yMin lineto
+eofill
+}
+{
+c2y r1 add r2 le
+{
+c1x c1y r1 0 360 arc
+fill
+}
+{
+c2x c2y r2 0 360 arc fill
+r1 r2 eq
+{
+/p1x r1 neg def
+/p1y c1y def
+/p2x r1 def
+/p2y c1y def
+p1x p1y moveto p2x p2y lineto p2x yMin lineto p1x yMin lineto
+fill
+}
+{
+/AA r2 r1 sub c2y div def
+/theta AA 1 AA dup mul sub sqrt div 1 atan def
+/SS1 90 theta add dup sin exch cos div def
+/p1x r1 SS1 SS1 mul SS1 SS1 mul 1 add div sqrt mul neg def
+/p1y p1x SS1 div neg def
+/SS2 90 theta sub dup sin exch cos div def
+/p2x r1 SS2 SS2 mul SS2 SS2 mul 1 add div sqrt mul def
+/p2y p2x SS2 div neg def
+r1 r2 gt
+{
+/L1maxX p1x yMin p1y sub SS1 div add def
+/L2maxX p2x yMin p2y sub SS2 div add def
+}
+{
+/L1maxX 0 def
+/L2maxX 0 def
+}ifelse
+p1x p1y moveto p2x p2y lineto L2maxX L2maxX p2x sub SS2 mul p2y add lineto
+L1maxX L1maxX p1x sub SS1 mul p1y add lineto
+fill
+}
+ifelse
+}
+ifelse
+} ifelse
+} if
+c1x c2x sub dup mul
+c1y c2y sub dup mul
+add 0.5 exp
+0 dtransform
+dup mul exch dup mul add 0.5 exp 72 div
+0 72 matrix defaultmatrix dtransform dup mul exch dup mul add sqrt
+72 0 matrix defaultmatrix dtransform dup mul exch dup mul add sqrt
+1 index 1 index lt { exch } if pop
+/hires exch def
+hires mul
+/numpix exch def
+/numsteps NumSamples def
+/rampIndxInc 1 def
+/subsampling false def
+numpix 0 ne
+{
+NumSamples numpix div 0.5 gt
+{
+/numsteps numpix 2 div round cvi dup 1 le { pop 2 } if def
+/rampIndxInc NumSamples 1 sub numsteps div def
+/subsampling true def
+} if
+} if
+/xInc c2x c1x sub numsteps div def
+/yInc c2y c1y sub numsteps div def
+/rInc r2 r1 sub numsteps div def
+/cx c1x def
+/cy c1y def
+/radius r1 def
+newpath
+xInc 0 eq yInc 0 eq rInc 0 eq and and
+{
+0 getrampcolor
+cx cy radius 0 360 arc
+stroke
+NumSamples 1 sub getrampcolor
+cx cy radius 72 hires div add 0 360 arc
+0 setlinewidth
+stroke
+}
+{
+0
+numsteps
+{
+dup
+subsampling { round cvi } if
+getrampcolor
+cx cy radius 0 360 arc
+/cx cx xInc add def
+/cy cy yInc add def
+/radius radius rInc add def
+cx cy radius 360 0 arcn
+eofill
+rampIndxInc add
+}
+repeat
+pop
+} ifelse
+ext1 {
+c2y r2 add r1 lt
+{
+c2x c2y r2 0 360 arc
+fill
+}
+{
+c2y r1 add r2 le
+{
+c2x c2y r2 360 0 arcn
+xMin yMin moveto
+xMax yMin lineto
+xMax yMax lineto
+xMin yMax lineto
+xMin yMin lineto
+eofill
+}
+{
+c2x c2y r2 0 360 arc fill
+r1 r2 eq
+{
+/p1x r2 neg def
+/p1y c2y def
+/p2x r2 def
+/p2y c2y def
+p1x p1y moveto p2x p2y lineto p2x yMax lineto p1x yMax lineto
+fill
+}
+{
+/AA r2 r1 sub c2y div def
+/theta AA 1 AA dup mul sub sqrt div 1 atan def
+/SS1 90 theta add dup sin exch cos div def
+/p1x r2 SS1 SS1 mul SS1 SS1 mul 1 add div sqrt mul neg def
+/p1y c2y p1x SS1 div sub def
+/SS2 90 theta sub dup sin exch cos div def
+/p2x r2 SS2 SS2 mul SS2 SS2 mul 1 add div sqrt mul def
+/p2y c2y p2x SS2 div sub def
+r1 r2 lt
+{
+/L1maxX p1x yMax p1y sub SS1 div add def
+/L2maxX p2x yMax p2y sub SS2 div add def
+}
+{
+/L1maxX 0 def
+/L2maxX 0 def
+}ifelse
+p1x p1y moveto p2x p2y lineto L2maxX L2maxX p2x sub SS2 mul p2y add lineto
+L1maxX L1maxX p1x sub SS1 mul p1y add lineto
+fill
+}
+ifelse
+}
+ifelse
+} ifelse
+} if
+grestore
+grestore
+end
+end
+end
+} ifelse
+} bd
+/GenStrips {
+40 dict begin
+/background exch def
+/ext1 exch def
+/ext0 exch def
+/BBox exch def
+/y2 exch def
+/x2 exch def
+/y1 exch def
+/x1 exch def
+/rampdict exch def
+gsave
+BBox length 0 gt {
+newpath
+BBox 0 get BBox 1 get moveto
+BBox 2 get BBox 0 get sub 0 rlineto
+0 BBox 3 get BBox 1 get sub rlineto
+BBox 2 get BBox 0 get sub neg 0 rlineto
+closepath
+clip
+newpath
+} if
+x1 x2 eq
+{
+y1 y2 lt {/theta 90 def}{/theta 270 def} ifelse
+}
+{
+/slope y2 y1 sub x2 x1 sub div def
+/theta slope 1 atan def
+x2 x1 lt y2 y1 ge and { /theta theta 180 sub def} if
+x2 x1 lt y2 y1 lt and { /theta theta 180 add def} if
+}
+ifelse
+gsave
+clippath
+x1 y1 translate
+theta rotate
+{ pathbbox } stopped
+{ 0 0 0 0 } if
+/yMax exch def
+/xMax exch def
+/yMin exch def
+/xMin exch def
+grestore
+xMax xMin eq yMax yMin eq or
+{
+grestore
+end
+}
+{
+rampdict begin
+20 dict begin
+background length 0 gt { background sssetbackground gsave clippath fill grestore } if
+gsave
+x1 y1 translate
+theta rotate
+/xStart 0 def
+/xEnd x2 x1 sub dup mul y2 y1 sub dup mul add 0.5 exp def
+/ySpan yMax yMin sub def
+/numsteps NumSamples def
+/rampIndxInc 1 def
+/subsampling false def
+xStart 0 transform
+xEnd 0 transform
+3 -1 roll
+sub dup mul
+3 1 roll
+sub dup mul
+add 0.5 exp 72 div
+0 72 matrix defaultmatrix dtransform dup mul exch dup mul add sqrt
+72 0 matrix defaultmatrix dtransform dup mul exch dup mul add sqrt
+1 index 1 index lt { exch } if pop
+mul
+/numpix exch def
+numpix 0 ne
+{
+NumSamples numpix div 0.5 gt
+{
+/numsteps numpix 2 div round cvi dup 1 le { pop 2 } if def
+/rampIndxInc NumSamples 1 sub numsteps div def
+/subsampling true def
+} if
+} if
+ext0 {
+0 getrampcolor
+xMin xStart lt
+{ xMin yMin xMin neg ySpan rectfill } if
+} if
+/xInc xEnd xStart sub numsteps div def
+/x xStart def
+0
+numsteps
+{
+dup
+subsampling { round cvi } if
+getrampcolor
+x yMin xInc ySpan rectfill
+/x x xInc add def
+rampIndxInc add
+}
+repeat
+pop
+ext1 {
+xMax xEnd gt
+{ xEnd yMin xMax xEnd sub ySpan rectfill } if
+} if
+grestore
+grestore
+end
+end
+end
+} ifelse
+} bd
+%%EndResource
+%%BeginResource: procset pdflev2
+%%Version: 5.0 15
+%%Copyright: Copyright 1987-2001 Adobe Systems Incorporated. All Rights Reserved.
+%%LanguageLevel: 2
+%%Title: PDF operators, with code specific for Level 2
+/docinitialize {
+PDF begin
+/_defaulthalftone currenthalftone dd
+/_defaultblackgeneration currentblackgeneration dd
+/_defaultundercolorremoval currentundercolorremoval dd
+/_defaultcolortransfer [currentcolortransfer] dd
+/_defaulttransfer currenttransfer dd
+end
+PDFVars /docSetupDone true put
+} bd
+/initialize {
+PDFVars /docSetupDone get {
+_defaulthalftone sethalftone
+/_defaultblackgeneration load setblackgeneration
+/_defaultundercolorremoval load setundercolorremoval
+_defaultcolortransfer aload pop setcolortransfer
+} if
+false setoverprint
+} bd
+/terminate { } bd
+/c /curveto ld
+/cs /setcolorspace ld
+/l /lineto ld
+/m /moveto ld
+/q /gsave ld
+/Q /grestore ld
+/sc /setcolor ld
+/setSA/setstrokeadjust ld
+/re {
+4 2 roll m
+1 index 0 rlineto
+0 exch rlineto
+neg 0 rlineto
+h
+} bd
+/concattransferfuncs {
+[ 3 1 roll /exec load exch /exec load ] cvx
+} bd
+/concatandsettransfer {
+/_defaulttransfer load concattransferfuncs settransfer
+} bd
+/concatandsetcolortransfer {
+_defaultcolortransfer aload pop
+8 -1 roll 5 -1 roll concattransferfuncs 7 1 roll
+6 -1 roll 4 -1 roll concattransferfuncs 5 1 roll
+4 -1 roll 3 -1 roll concattransferfuncs 3 1 roll
+concattransferfuncs
+setcolortransfer
+} bd
+/defineRes/defineresource ld
+/findRes/findresource ld
+currentglobal
+true systemdict /setglobal get exec
+[/Function /ExtGState /Form /Shading /FunctionDictionary /MadePattern /PatternPrototype /DataSource /Image]
+{ /Generic /Category findresource dup length dict copy /Category defineresource pop }
+forall
+systemdict /setglobal get exec
+/ri
+{
+/findcolorrendering isdefined?
+{
+mark exch
+findcolorrendering
+counttomark 2 eq
+{ type /booleantype eq
+{ dup type /nametype eq
+{ dup /ColorRendering resourcestatus
+{ pop pop
+dup /DefaultColorRendering ne
+{
+/ColorRendering findresource
+setcolorrendering
+} if
+} if
+} if
+} if
+} if
+cleartomark
+}
+{ pop
+} ifelse
+} bd
+/knownColorants? {
+pop false
+} bd
+/getrampcolor {
+/indx exch def
+0 1 NumComp 1 sub {
+dup
+Samples exch get
+dup type /stringtype eq { indx get } if
+exch
+Scaling exch get aload pop
+3 1 roll
+mul add
+} for
+setcolor
+} bd
+/sssetbackground { aload pop setcolor } bd
+%%EndResource
+%%BeginResource: procset pdftext
+%%Version: 5.0 6
+%%Copyright: Copyright 1987-2001 Adobe Systems Incorporated. All Rights Reserved.
+%%Title: Text operators for PDF
+PDF /PDFText 78 dict dup begin put
+/docinitialize
+{
+/resourcestatus where {
+pop
+/CIDParams /ProcSet resourcestatus {
+pop pop
+false /CIDParams /ProcSet findresource /SetBuildCompatible get exec
+} if
+} if
+PDF begin
+PDFText /_pdfDefineIdentity-H known
+{ PDFText /_pdfDefineIdentity-H get exec}
+if
+end
+} bd
+/initialize {
+PDFText begin
+} bd
+/terminate { end } bd
+Level2?
+{
+/_safeput
+{
+3 -1 roll load 3 1 roll put
+}
+bd
+}
+{
+/_safeput
+{
+2 index load dup dup length exch maxlength ge
+{ dup length 5 add dict copy
+3 index xdd
+}
+{ pop }
+ifelse
+3 -1 roll load 3 1 roll put
+}
+bd
+}
+ifelse
+/pdf_has_composefont? systemdict /composefont known def
+/CopyFont {
+{
+1 index /FID ne 2 index /UniqueID ne and
+{ def } { pop pop } ifelse
+} forall
+} bd
+/Type0CopyFont
+{
+exch
+dup length dict
+begin
+CopyFont
+[
+exch
+FDepVector
+{
+dup /FontType get 0 eq
+{
+1 index Type0CopyFont
+/_pdfType0 exch definefont
+}
+{
+/_pdfBaseFont exch
+2 index exec
+}
+ifelse
+exch
+}
+forall
+pop
+]
+/FDepVector exch def
+currentdict
+end
+} bd
+Level2? {currentglobal true setglobal} if
+/cHexEncoding
+[/c00/c01/c02/c03/c04/c05/c06/c07/c08/c09/c0A/c0B/c0C/c0D/c0E/c0F/c10/c11/c12
+/c13/c14/c15/c16/c17/c18/c19/c1A/c1B/c1C/c1D/c1E/c1F/c20/c21/c22/c23/c24/c25
+/c26/c27/c28/c29/c2A/c2B/c2C/c2D/c2E/c2F/c30/c31/c32/c33/c34/c35/c36/c37/c38
+/c39/c3A/c3B/c3C/c3D/c3E/c3F/c40/c41/c42/c43/c44/c45/c46/c47/c48/c49/c4A/c4B
+/c4C/c4D/c4E/c4F/c50/c51/c52/c53/c54/c55/c56/c57/c58/c59/c5A/c5B/c5C/c5D/c5E
+/c5F/c60/c61/c62/c63/c64/c65/c66/c67/c68/c69/c6A/c6B/c6C/c6D/c6E/c6F/c70/c71
+/c72/c73/c74/c75/c76/c77/c78/c79/c7A/c7B/c7C/c7D/c7E/c7F/c80/c81/c82/c83/c84
+/c85/c86/c87/c88/c89/c8A/c8B/c8C/c8D/c8E/c8F/c90/c91/c92/c93/c94/c95/c96/c97
+/c98/c99/c9A/c9B/c9C/c9D/c9E/c9F/cA0/cA1/cA2/cA3/cA4/cA5/cA6/cA7/cA8/cA9/cAA
+/cAB/cAC/cAD/cAE/cAF/cB0/cB1/cB2/cB3/cB4/cB5/cB6/cB7/cB8/cB9/cBA/cBB/cBC/cBD
+/cBE/cBF/cC0/cC1/cC2/cC3/cC4/cC5/cC6/cC7/cC8/cC9/cCA/cCB/cCC/cCD/cCE/cCF/cD0
+/cD1/cD2/cD3/cD4/cD5/cD6/cD7/cD8/cD9/cDA/cDB/cDC/cDD/cDE/cDF/cE0/cE1/cE2/cE3
+/cE4/cE5/cE6/cE7/cE8/cE9/cEA/cEB/cEC/cED/cEE/cEF/cF0/cF1/cF2/cF3/cF4/cF5/cF6
+/cF7/cF8/cF9/cFA/cFB/cFC/cFD/cFE/cFF] def
+Level2? {setglobal} if
+/modEnc {
+/_enc xdd
+/_icode 0 dd
+counttomark 1 sub -1 0
+{
+index
+dup type /nametype eq
+{
+_enc _icode 3 -1 roll put
+_icode 1 add
+}
+if
+/_icode xdd
+} for
+cleartomark
+_enc
+} bd
+/trEnc {
+/_enc xdd
+255 -1 0 {
+exch dup -1 eq
+{ pop /.notdef }
+{ Encoding exch get }
+ifelse
+_enc 3 1 roll put
+} for
+pop
+_enc
+} bd
+/TE {
+/_i xdd
+StandardEncoding 256 array copy modEnc
+_pdfEncodings exch _i exch put
+} bd
+/TZ
+{
+/_usePDFEncoding xdd
+findfont
+dup length 6 add dict
+begin
+{
+1 index /FID ne { def } { pop pop } ifelse
+} forall
+/pdf_origFontName FontName def
+/FontName exch def
+currentdict /PaintType known
+{ PaintType 2 eq {/PaintType 0 def} if }
+if
+_usePDFEncoding 0 ge
+{
+/Encoding _pdfEncodings _usePDFEncoding get def
+pop
+}
+{
+_usePDFEncoding -1 eq
+{
+counttomark 0 eq
+{ pop }
+{
+Encoding 256 array copy
+modEnc /Encoding exch def
+}
+ifelse
+}
+{
+256 array
+trEnc /Encoding exch def
+}
+ifelse
+}
+ifelse
+pdf_EuroProcSet pdf_origFontName known
+{
+pdf_origFontName pdf_AddEuroGlyphProc
+} if
+Level2?
+{
+currentdict /pdf_origFontName undef
+} if
+FontName currentdict
+end
+definefont pop
+}
+bd
+Level2?
+{
+/TZG
+{
+currentglobal true setglobal
+2 index _pdfFontStatus
+{
+2 index findfont
+false setglobal
+3 index findfont
+true setglobal
+ne
+{
+2 index findfont dup rcheck
+{
+dup length dict begin
+{
+1 index /FID ne { def } { pop pop } ifelse
+} forall
+currentdict end
+}
+if
+3 index exch definefont pop
+}
+if
+} if
+setglobal
+TZ
+} bd
+}
+{
+/TZG {TZ} bd
+} ifelse
+Level2?
+{
+currentglobal false setglobal
+userdict /pdftext_data 5 dict put
+pdftext_data
+begin
+/saveStacks
+{
+pdftext_data
+begin
+/vmmode currentglobal def
+false setglobal
+count array astore /os exch def
+end
+countdictstack array dictstack pdftext_data exch /ds exch put
+cleardictstack pdftext_data /dscount countdictstack put
+pdftext_data /vmmode get setglobal
+} bind def
+/restoreStacks
+{
+pdftext_data /vmmode currentglobal put false setglobal
+clear cleardictstack
+pdftext_data /ds get dup
+pdftext_data /dscount get 1 2 index length 1 sub
+{ get begin dup } for
+pop pop
+pdftext_data /os get aload pop
+pdftext_data /vmmode get setglobal
+} bind def
+/testForClonePrinterBug
+{
+currentglobal true setglobal
+/undefinedCategory /Generic /Category findresource
+dup length dict copy /Category defineresource pop
+setglobal
+pdftext_data /saveStacks get exec
+pdftext_data /vmmode currentglobal put false setglobal
+/undefined /undefinedCategory { resourcestatus } stopped
+pdftext_data exch /bugFound exch put
+pdftext_data /vmmode get setglobal
+pdftext_data /restoreStacks get exec
+pdftext_data /bugFound get
+} bind def
+end
+setglobal
+/pdf_resourcestatus
+pdftext_data /testForClonePrinterBug get exec
+{
+{
+pdftext_data /saveStacks get exec
+pdftext_data /os get dup dup length 1 sub
+dup 1 sub dup 0 lt { pop 0 } if
+exch 1 exch { get exch dup } for
+pop pop
+{ resourcestatus }
+stopped
+{
+clear cleardictstack pdftext_data /restoreStacks get exec
+{ pop pop } stopped pop false
+}
+{
+count array astore pdftext_data exch /results exch put
+pdftext_data /restoreStacks get exec pop pop
+pdftext_data /results get aload pop
+}
+ifelse
+}
+}
+{ { resourcestatus } }
+ifelse
+bd
+}
+if
+Level2?
+{
+/_pdfUndefineResource
+{
+currentglobal 3 1 roll
+_pdf_FontDirectory 2 index 2 copy known
+{undef}
+{pop pop}
+ifelse
+1 index (pdf) exch _pdfConcatNames 1 index
+1 index 1 _pdfConcatNames 1 index
+5 index 1 _pdfConcatNames 1 index
+4
+{
+2 copy pdf_resourcestatus
+{
+pop 2 lt
+{2 copy findresource gcheck setglobal undefineresource}
+{pop pop}
+ifelse
+}
+{ pop pop}
+ifelse
+} repeat
+setglobal
+} bd
+}
+{
+/_pdfUndefineResource { pop pop} bd
+}
+ifelse
+Level2?
+{
+/_pdfFontStatus
+{
+currentglobal exch
+/Font pdf_resourcestatus
+{pop pop true}
+{false}
+ifelse
+exch setglobal
+} bd
+}
+{
+/_pdfFontStatusString 50 string def
+_pdfFontStatusString 0 (fonts/) putinterval
+/_pdfFontStatus
+{
+FontDirectory 1 index known
+{ pop true }
+{
+_pdfFontStatusString 6 42 getinterval
+cvs length 6 add
+_pdfFontStatusString exch 0 exch getinterval
+{ status } stopped
+{pop false}
+{
+{ pop pop pop pop true}
+{ false }
+ifelse
+}
+ifelse
+}
+ifelse
+} bd
+}
+ifelse
+Level2?
+{
+/_pdfCIDFontStatus
+{
+/CIDFont /Category pdf_resourcestatus
+{
+pop pop
+/CIDFont pdf_resourcestatus
+{pop pop true}
+{false}
+ifelse
+}
+{ pop false }
+ifelse
+} bd
+}
+if
+/_pdfString100 100 string def
+/_pdfComposeFontName
+{
+dup length 1 eq
+{
+0 get
+1 index
+type /nametype eq
+{
+_pdfString100 cvs
+length dup dup _pdfString100 exch (-) putinterval
+_pdfString100 exch 1 add dup _pdfString100 length exch sub getinterval
+2 index exch cvs length
+add 1 add _pdfString100 exch 0 exch getinterval
+exch pop
+true
+}
+{
+pop pop
+false
+}
+ifelse
+}
+{
+false
+}
+ifelse
+dup {exch cvn exch} if
+} bd
+/_pdfConcatNames
+{
+exch
+_pdfString100 cvs
+length dup dup _pdfString100 exch (-) putinterval
+_pdfString100 exch 1 add dup _pdfString100 length exch sub getinterval
+3 -1 roll exch cvs length
+add 1 add _pdfString100 exch 0 exch getinterval
+cvn
+} bind def
+/_pdfTextTempString 50 string def
+/_pdfRegOrderingArray [(Adobe-Japan1) (Adobe-CNS1) (Adobe-Korea1) (Adobe-GB1)] def
+/_pdf_CheckCIDSystemInfo
+{
+1 index _pdfTextTempString cvs
+(Identity) anchorsearch
+{
+pop pop pop pop true
+}
+{
+false
+_pdfRegOrderingArray
+{
+2 index exch
+anchorsearch
+{ pop pop pop true exit}
+{ pop }
+ifelse
+}
+forall
+exch pop
+exch /CIDFont findresource
+/CIDSystemInfo get
+3 -1 roll /CMap findresource
+/CIDSystemInfo get
+exch
+3 -1 roll
+{
+2 copy
+/Supplement get
+exch
+dup type /dicttype eq
+{/Supplement get}
+{pop 0 }
+ifelse
+ge
+}
+{ true }
+ifelse
+{
+dup /Registry get
+2 index /Registry get eq
+{
+/Ordering get
+exch /Ordering get
+dup type /arraytype eq
+{
+1 index type /arraytype eq
+{
+true
+1 index length 1 sub -1 0
+{
+dup 2 index exch get exch 3 index exch get ne
+{ pop false exit}
+if
+} for
+exch pop exch pop
+}
+{ pop pop false }
+ifelse
+}
+{
+eq
+}
+ifelse
+}
+{ pop pop false }
+ifelse
+}
+{ pop pop false }
+ifelse
+}
+ifelse
+} bind def
+pdf_has_composefont?
+{
+/_pdfComposeFont
+{
+2 copy _pdfComposeFontName not
+{
+2 index
+}
+if
+(pdf) exch _pdfConcatNames
+dup _pdfFontStatus
+{ dup findfont 5 2 roll pop pop pop true}
+{
+4 1 roll
+1 index /CMap pdf_resourcestatus
+{
+pop pop
+true
+}
+{false}
+ifelse
+1 index true exch
+{
+_pdfCIDFontStatus not
+{pop false exit}
+if
+}
+forall
+and
+{
+1 index 1 index 0 get _pdf_CheckCIDSystemInfo
+{
+3 -1 roll pop
+2 index 3 1 roll
+composefont true
+}
+{
+pop pop exch pop false
+}
+ifelse
+}
+{
+_pdfComposeFontName
+{
+dup _pdfFontStatus
+{
+exch pop
+1 index exch
+findfont definefont true
+}
+{
+pop exch pop
+false
+}
+ifelse
+}
+{
+exch pop
+false
+}
+ifelse
+}
+ifelse
+{ true }
+{
+dup _pdfFontStatus
+{ dup findfont true }
+{ pop false }
+ifelse
+}
+ifelse
+}
+ifelse
+} bd
+}
+{
+/_pdfComposeFont
+{
+_pdfComposeFontName not
+{
+dup
+}
+if
+dup
+_pdfFontStatus
+{exch pop dup findfont true}
+{
+1 index
+dup type /nametype eq
+{pop}
+{cvn}
+ifelse
+eq
+{pop false}
+{
+dup _pdfFontStatus
+{dup findfont true}
+{pop false}
+ifelse
+}
+ifelse
+}
+ifelse
+} bd
+}
+ifelse
+/_pdfStyleDicts 4 dict dup begin
+/Adobe-Japan1 4 dict dup begin
+Level2?
+{
+/Serif
+/HeiseiMin-W3-83pv-RKSJ-H _pdfFontStatus
+{/HeiseiMin-W3}
+{
+/HeiseiMin-W3 _pdfCIDFontStatus
+{/HeiseiMin-W3}
+{/Ryumin-Light}
+ifelse
+}
+ifelse
+def
+/SansSerif
+/HeiseiKakuGo-W5-83pv-RKSJ-H _pdfFontStatus
+{/HeiseiKakuGo-W5}
+{
+/HeiseiKakuGo-W5 _pdfCIDFontStatus
+{/HeiseiKakuGo-W5}
+{/GothicBBB-Medium}
+ifelse
+}
+ifelse
+def
+/HeiseiMaruGo-W4-83pv-RKSJ-H _pdfFontStatus
+{/HeiseiMaruGo-W4}
+{
+/HeiseiMaruGo-W4 _pdfCIDFontStatus
+{/HeiseiMaruGo-W4}
+{
+/Jun101-Light-RKSJ-H _pdfFontStatus
+{ /Jun101-Light }
+{ SansSerif }
+ifelse
+}
+ifelse
+}
+ifelse
+/RoundSansSerif exch def
+/Default Serif def
+}
+{
+/Serif /Ryumin-Light def
+/SansSerif /GothicBBB-Medium def
+{
+(fonts/Jun101-Light-83pv-RKSJ-H) status
+}stopped
+{pop}{
+{ pop pop pop pop /Jun101-Light }
+{ SansSerif }
+ifelse
+/RoundSansSerif exch def
+}ifelse
+/Default Serif def
+}
+ifelse
+end
+def
+/Adobe-Korea1 4 dict dup begin
+/Serif /HYSMyeongJo-Medium def
+/SansSerif /HYGoThic-Medium def
+/RoundSansSerif SansSerif def
+/Default Serif def
+end
+def
+/Adobe-GB1 4 dict dup begin
+/Serif /STSong-Light def
+/SansSerif /STHeiti-Regular def
+/RoundSansSerif SansSerif def
+/Default Serif def
+end
+def
+/Adobe-CNS1 4 dict dup begin
+/Serif /MKai-Medium def
+/SansSerif /MHei-Medium def
+/RoundSansSerif SansSerif def
+/Default Serif def
+end
+def
+end
+def
+/TZzero
+{
+/_wmode xdd
+/_styleArr xdd
+/_regOrdering xdd
+3 copy
+_pdfComposeFont
+{
+5 2 roll pop pop pop
+}
+{
+[
+0 1 _styleArr length 1 sub
+{
+_styleArr exch get
+_pdfStyleDicts _regOrdering 2 copy known
+{
+get
+exch 2 copy known not
+{ pop /Default }
+if
+get
+}
+{
+pop pop pop /Unknown
+}
+ifelse
+}
+for
+]
+exch pop
+2 index 3 1 roll
+_pdfComposeFont
+{3 -1 roll pop}
+{
+findfont dup /FontName get exch
+}
+ifelse
+}
+ifelse
+dup /WMode 2 copy known
+{ get _wmode ne }
+{ pop pop _wmode 1 eq}
+ifelse
+{
+exch _wmode _pdfConcatNames
+dup _pdfFontStatus
+{ exch pop dup findfont false}
+{ exch true }
+ifelse
+}
+{
+dup /FontType get 0 ne
+}
+ifelse
+{
+dup /FontType get 3 eq _wmode 1 eq and
+{
+_pdfVerticalRomanT3Font dup length 10 add dict copy
+begin
+/_basefont exch
+dup length 3 add dict
+begin
+{1 index /FID ne {def}{pop pop} ifelse }
+forall
+/Encoding Encoding dup length array copy
+dup 16#27 /quotesingle put
+dup 16#60 /grave put
+_regOrdering /Adobe-Japan1 eq
+{dup 16#5c /yen put dup 16#a5 /yen put dup 16#b4 /yen put}
+if
+def
+FontName
+currentdict
+end
+definefont
+def
+/Encoding _basefont /Encoding get def
+/_fauxfont true def
+}
+{
+dup length 3 add dict
+begin
+{1 index /FID ne {def}{pop pop} ifelse }
+forall
+FontType 0 ne
+{
+/Encoding Encoding dup length array copy
+dup 16#27 /quotesingle put
+dup 16#60 /grave put
+_regOrdering /Adobe-Japan1 eq
+{dup 16#5c /yen put}
+if
+def
+/_fauxfont true def
+} if
+} ifelse
+/WMode _wmode def
+dup dup /FontName exch def
+currentdict
+end
+definefont pop
+}
+{
+pop
+}
+ifelse
+/_pdf_FontDirectory 3 1 roll _safeput
+}
+bd
+Level2?
+{
+/Tf {
+_pdf_FontDirectory 2 index 2 copy known
+{get exch 3 -1 roll pop}
+{pop pop}
+ifelse
+selectfont
+} bd
+}
+{
+/Tf {
+_pdf_FontDirectory 2 index 2 copy known
+{get exch 3 -1 roll pop}
+{pop pop}
+ifelse
+exch findfont exch
+dup type /arraytype eq
+{makefont}
+{scalefont}
+ifelse
+setfont
+} bd
+}
+ifelse
+/cshow where
+{
+pop /pdf_cshow /cshow load dd
+/pdf_remove2 {pop pop} dd
+}
+{
+/pdf_cshow {exch forall} dd
+/pdf_remove2 {} dd
+} ifelse
+/pdf_xshow
+{
+/_pdf_na xdd
+/_pdf_i 0 dd
+currentpoint
+/_pdf_y xdd
+/_pdf_x xdd
+{
+pdf_remove2
+_pdf_str1 exch 0 exch put
+_pdf_str1 /_pdf_showproc load exec
+{_pdf_na _pdf_i get} stopped
+{ pop pop }
+{
+_pdf_x _pdf_y moveto
+0
+rmoveto
+}
+ifelse
+_pdf_i 1 add /_pdf_i xdd
+currentpoint
+/_pdf_y xdd
+/_pdf_x xdd
+}
+exch
+pdf_cshow
+} bd
+/pdf_yshow
+{
+/_pdf_na xdd
+/_pdf_i 0 dd
+currentpoint
+/_pdf_y xdd
+/_pdf_x xdd
+{
+pdf_remove2
+_pdf_str1 exch 0 exch put
+_pdf_str1 /_pdf_showproc load exec
+{_pdf_na _pdf_i get} stopped
+{ pop pop }
+{
+_pdf_x _pdf_y moveto
+0 exch
+rmoveto
+}
+ifelse
+_pdf_i 1 add /_pdf_i xdd
+currentpoint
+/_pdf_y xdd
+/_pdf_x xdd
+}
+exch
+pdf_cshow
+} bd
+/pdf_xyshow
+{
+/_pdf_na xdd
+/_pdf_i 0 dd
+currentpoint
+/_pdf_y xdd
+/_pdf_x xdd
+{
+pdf_remove2
+_pdf_str1 exch 0 exch put
+_pdf_str1 /_pdf_showproc load exec
+{_pdf_na _pdf_i get} stopped
+{ pop pop }
+{
+{_pdf_na _pdf_i 1 add get} stopped
+{ pop pop pop}
+{
+_pdf_x _pdf_y moveto
+rmoveto
+}
+ifelse
+}
+ifelse
+_pdf_i 2 add /_pdf_i xdd
+currentpoint
+/_pdf_y xdd
+/_pdf_x xdd
+}
+exch
+pdf_cshow
+} bd
+/pdfl1xs {/_pdf_showproc /show load dd pdf_xshow} bd
+/pdfl1ys {/_pdf_showproc /show load dd pdf_yshow} bd
+/pdfl1xys {/_pdf_showproc /show load dd pdf_xyshow} bd
+Level2? _ColorSep5044? not and
+{
+/pdfxs {{xshow} stopped {pdfl1xs} if} bd
+/pdfys {{yshow} stopped {pdfl1ys} if} bd
+/pdfxys {{xyshow} stopped {pdfl1xys} if} bd
+}
+{
+/pdfxs /pdfl1xs load dd
+/pdfys /pdfl1ys load dd
+/pdfxys /pdfl1xys load dd
+} ifelse
+/pdf_charpath {false charpath} bd
+/pdf_xcharpath {/_pdf_showproc /pdf_charpath load dd pdf_xshow} bd
+/pdf_ycharpath {/_pdf_showproc /pdf_charpath load dd pdf_yshow} bd
+/pdf_xycharpath {/_pdf_showproc /pdf_charpath load dd pdf_xyshow} bd
+/pdf_strokepath
+{
+{
+pdf_remove2
+_pdf_str1 exch 0 exch put
+_pdf_str1 false charpath
+currentpoint S moveto
+} bind
+exch pdf_cshow
+} bd
+/pdf_xstrokepath {/_pdf_showproc {pdf_charpath S} dd pdf_xshow} bd
+/pdf_ystrokepath {/_pdf_showproc {pdf_charpath S} dd pdf_yshow} bd
+/pdf_xystrokepath {/_pdf_showproc {pdf_charpath S} dd pdf_xyshow} bd
+Level2? {currentglobal true setglobal} if
+/d0/setcharwidth ld
+/nND {{/.notdef} repeat} bd
+/T3Defs {
+/BuildChar
+{
+1 index /Encoding get exch get
+1 index /BuildGlyph get exec
+}
+def
+/BuildGlyph {
+exch begin
+GlyphProcs exch get exec
+end
+} def
+/_pdfT3Font true def
+} bd
+/_pdfBoldRomanWidthProc
+{
+stringwidth 1 index 0 ne { exch .03 add exch }if setcharwidth
+0 0
+} bd
+/_pdfType0WidthProc
+{
+dup stringwidth 0 0 moveto
+2 index true charpath pathbbox
+0 -1
+7 index 2 div .88
+setcachedevice2
+pop
+0 0
+} bd
+/_pdfType0WMode1WidthProc
+{
+dup stringwidth
+pop 2 div neg -0.88
+2 copy
+moveto
+0 -1
+5 -1 roll true charpath pathbbox
+setcachedevice
+} bd
+/_pdfBoldBaseFont
+11 dict begin
+/FontType 3 def
+/FontMatrix[1 0 0 1 0 0]def
+/FontBBox[0 0 1 1]def
+/Encoding cHexEncoding def
+/_setwidthProc /_pdfBoldRomanWidthProc load def
+/_bcstr1 1 string def
+/BuildChar
+{
+exch begin
+_basefont setfont
+_bcstr1 dup 0 4 -1 roll put
+dup
+_setwidthProc
+3 copy
+moveto
+show
+_basefonto setfont
+moveto
+show
+end
+}bd
+currentdict
+end
+def
+pdf_has_composefont?
+{
+/_pdfBoldBaseCIDFont
+11 dict begin
+/CIDFontType 1 def
+/CIDFontName /_pdfBoldBaseCIDFont def
+/FontMatrix[1 0 0 1 0 0]def
+/FontBBox[0 0 1 1]def
+/_setwidthProc /_pdfType0WidthProc load def
+/_bcstr2 2 string def
+/BuildGlyph
+{
+exch begin
+_basefont setfont
+_bcstr2 1 2 index 256 mod put
+_bcstr2 0 3 -1 roll 256 idiv put
+_bcstr2 dup _setwidthProc
+3 copy
+moveto
+show
+_basefonto setfont
+moveto
+show
+end
+}bd
+currentdict
+end
+def
+/_pdfDefineIdentity-H
+{
+/Identity-H /CMap PDFText /pdf_resourcestatus get exec
+{
+pop pop
+}
+{
+/CIDInit/ProcSet findresource begin 12 dict begin
+begincmap
+/CIDSystemInfo
+3 dict begin
+/Registry (Adobe) def
+/Ordering (Identity) def
+/Supplement 0 def
+currentdict
+end
+def
+/CMapName /Identity-H def
+/CMapVersion 1 def
+/CMapType 1 def
+1 begincodespacerange
+<0000> <ffff>
+endcodespacerange
+1 begincidrange
+<0000> <ffff> 0
+endcidrange
+endcmap
+CMapName currentdict/CMap defineresource pop
+end
+end
+} ifelse
+} def
+} if
+/_pdfVerticalRomanT3Font
+10 dict begin
+/FontType 3 def
+/FontMatrix[1 0 0 1 0 0]def
+/FontBBox[0 0 1 1]def
+/_bcstr1 1 string def
+/BuildChar
+{
+exch begin
+_basefont setfont
+_bcstr1 dup 0 4 -1 roll put
+dup
+_pdfType0WidthProc
+moveto
+show
+end
+}bd
+currentdict
+end
+def
+Level2? {setglobal} if
+/MakeBoldFont
+{
+dup /ct_SyntheticBold known
+{
+dup length 3 add dict begin
+CopyFont
+/ct_StrokeWidth .03 0 FontMatrix idtransform pop def
+/ct_SyntheticBold true def
+currentdict
+end
+definefont
+}
+{
+dup dup length 3 add dict
+begin
+CopyFont
+/PaintType 2 def
+/StrokeWidth .03 0 FontMatrix idtransform pop def
+/dummybold currentdict
+end
+definefont
+dup /FontType get dup 9 ge exch 11 le and
+{
+_pdfBoldBaseCIDFont
+dup length 3 add dict copy begin
+dup /CIDSystemInfo get /CIDSystemInfo exch def
+/_Type0Identity /Identity-H 3 -1 roll [ exch ] composefont
+/_basefont exch def
+/_Type0Identity /Identity-H 3 -1 roll [ exch ] composefont
+/_basefonto exch def
+currentdict
+end
+/CIDFont defineresource
+}
+{
+_pdfBoldBaseFont
+dup length 3 add dict copy begin
+/_basefont exch def
+/_basefonto exch def
+currentdict
+end
+definefont
+}
+ifelse
+}
+ifelse
+} bd
+/MakeBold {
+1 index
+_pdf_FontDirectory 2 index 2 copy known
+{get}
+{exch pop}
+ifelse
+findfont
+dup
+/FontType get 0 eq
+{
+dup /WMode known {dup /WMode get 1 eq }{false} ifelse
+version length 4 ge
+and
+{version 0 4 getinterval cvi 2015 ge }
+{true}
+ifelse
+{/_pdfType0WidthProc}
+{/_pdfType0WMode1WidthProc}
+ifelse
+_pdfBoldBaseFont /_setwidthProc 3 -1 roll load put
+{MakeBoldFont} Type0CopyFont definefont
+}
+{
+dup /_fauxfont known not 1 index /SubstMaster known not and
+{
+_pdfBoldBaseFont /_setwidthProc /_pdfBoldRomanWidthProc load put
+MakeBoldFont
+}
+{
+2 index 2 index eq
+{ exch pop }
+{
+dup length dict begin
+CopyFont
+currentdict
+end
+definefont
+}
+ifelse
+}
+ifelse
+}
+ifelse
+pop pop
+dup /dummybold ne
+{/_pdf_FontDirectory exch dup _safeput }
+{ pop }
+ifelse
+}bd
+/MakeItalic {
+_pdf_FontDirectory exch 2 copy known
+{get}
+{exch pop}
+ifelse
+dup findfont
+dup /FontInfo 2 copy known
+{
+get
+/ItalicAngle 2 copy known
+{get 0 eq }
+{ pop pop true}
+ifelse
+}
+{ pop pop true}
+ifelse
+{
+exch pop
+dup /FontType get 0 eq Level2? not and
+{ dup /FMapType get 6 eq }
+{ false }
+ifelse
+{
+dup /WMode 2 copy known
+{
+get 1 eq
+{ _italMtx_WMode1Type0 }
+{ _italMtxType0 }
+ifelse
+}
+{ pop pop _italMtxType0 }
+ifelse
+}
+{
+dup /WMode 2 copy known
+{
+get 1 eq
+{ _italMtx_WMode1 }
+{ _italMtx }
+ifelse
+}
+{ pop pop _italMtx }
+ifelse
+}
+ifelse
+makefont
+dup /FontType get 42 eq Level2? not or
+{
+dup length dict begin
+CopyFont
+currentdict
+end
+}
+if
+1 index exch
+definefont pop
+/_pdf_FontDirectory exch dup _safeput
+}
+{
+pop
+2 copy ne
+{
+/_pdf_FontDirectory 3 1 roll _safeput
+}
+{ pop pop }
+ifelse
+}
+ifelse
+}bd
+/MakeBoldItalic {
+/dummybold exch
+MakeBold
+/dummybold
+MakeItalic
+}bd
+Level2?
+{
+/pdf_CopyDict
+{1 index length add dict copy}
+def
+}
+{
+/pdf_CopyDict
+{
+1 index length add dict
+1 index wcheck
+{ copy }
+{ begin
+{def} forall
+currentdict
+end
+}
+ifelse
+}
+def
+}
+ifelse
+/pdf_AddEuroGlyphProc
+{
+currentdict /CharStrings known
+{
+CharStrings /Euro known not
+{
+dup
+/CharStrings
+CharStrings 1 pdf_CopyDict
+begin
+/Euro pdf_EuroProcSet 4 -1 roll get def
+currentdict
+end
+def
+/pdf_PSBuildGlyph /pdf_PSBuildGlyph load def
+/pdf_PathOps /pdf_PathOps load def
+/Symbol eq
+{
+/Encoding Encoding dup length array copy
+dup 160 /Euro put def
+}
+if
+}
+{ pop
+}
+ifelse
+}
+{ pop
+}
+ifelse
+}
+def
+Level2? {currentglobal true setglobal} if
+/pdf_PathOps 4 dict dup begin
+/m {moveto} def
+/l {lineto} def
+/c {curveto} def
+/cp {closepath} def
+end
+def
+/pdf_PSBuildGlyph
+{
+gsave
+8 -1 roll pop
+7 1 roll
+currentdict /PaintType 2 copy known {get 2 eq}{pop pop false} ifelse
+dup 9 1 roll
+{
+currentdict /StrokeWidth 2 copy known
+{
+get 2 div
+5 1 roll
+4 -1 roll 4 index sub
+4 1 roll
+3 -1 roll 4 index sub
+3 1 roll
+exch 4 index add exch
+4 index add
+5 -1 roll pop
+}
+{
+pop pop
+}
+ifelse
+}
+if
+setcachedevice
+pdf_PathOps begin
+exec
+end
+{
+currentdict /StrokeWidth 2 copy known
+{ get }
+{ pop pop 0 }
+ifelse
+setlinewidth stroke
+}
+{
+fill
+}
+ifelse
+grestore
+} def
+/pdf_EuroProcSet 13 dict def
+pdf_EuroProcSet
+begin
+/Courier-Bold
+{
+600 0 6 -12 585 612
+{
+385 274 m
+180 274 l
+179 283 179 293 179 303 c
+179 310 179 316 180 323 c
+398 323 l
+423 404 l
+197 404 l
+219 477 273 520 357 520 c
+409 520 466 490 487 454 c
+487 389 l
+579 389 l
+579 612 l
+487 612 l
+487 560 l
+449 595 394 612 349 612 c
+222 612 130 529 98 404 c
+31 404 l
+6 323 l
+86 323 l
+86 304 l
+86 294 86 284 87 274 c
+31 274 l
+6 193 l
+99 193 l
+129 77 211 -12 359 -12 c
+398 -12 509 8 585 77 c
+529 145 l
+497 123 436 80 356 80 c
+285 80 227 122 198 193 c
+360 193 l
+cp
+600 0 m
+}
+pdf_PSBuildGlyph
+} def
+/Courier-BoldOblique /Courier-Bold load def
+/Courier
+{
+600 0 17 -12 578 584
+{
+17 204 m
+97 204 l
+126 81 214 -12 361 -12 c
+440 -12 517 17 578 62 c
+554 109 l
+501 70 434 43 366 43 c
+266 43 184 101 154 204 c
+380 204 l
+400 259 l
+144 259 l
+144 270 143 281 143 292 c
+143 299 143 307 144 314 c
+418 314 l
+438 369 l
+153 369 l
+177 464 249 529 345 529 c
+415 529 484 503 522 463 c
+522 391 l
+576 391 l
+576 584 l
+522 584 l
+522 531 l
+473 566 420 584 348 584 c
+216 584 122 490 95 369 c
+37 369 l
+17 314 l
+87 314 l
+87 297 l
+87 284 88 272 89 259 c
+37 259 l
+cp
+600 0 m
+}
+pdf_PSBuildGlyph
+} def
+/Courier-Oblique /Courier load def
+/Helvetica
+{
+556 0 24 -19 541 703
+{
+541 628 m
+510 669 442 703 354 703 c
+201 703 117 607 101 444 c
+50 444 l
+25 372 l
+97 372 l
+97 301 l
+49 301 l
+24 229 l
+103 229 l
+124 67 209 -19 350 -19 c
+435 -19 501 25 509 32 c
+509 131 l
+492 105 417 60 343 60 c
+267 60 204 127 197 229 c
+406 229 l
+430 301 l
+191 301 l
+191 372 l
+455 372 l
+479 444 l
+194 444 l
+201 531 245 624 348 624 c
+433 624 484 583 509 534 c
+cp
+556 0 m
+}
+pdf_PSBuildGlyph
+} def
+/Helvetica-Oblique /Helvetica load def
+/Helvetica-Bold
+{
+556 0 12 -19 563 710
+{
+563 621 m
+537 659 463 710 363 710 c
+216 710 125 620 101 462 c
+51 462 l
+12 367 l
+92 367 l
+92 346 l
+92 337 93 328 93 319 c
+52 319 l
+12 224 l
+102 224 l
+131 58 228 -19 363 -19 c
+417 -19 471 -12 517 18 c
+517 146 l
+481 115 426 93 363 93 c
+283 93 254 166 246 224 c
+398 224 l
+438 319 l
+236 319 l
+236 367 l
+457 367 l
+497 462 l
+244 462 l
+259 552 298 598 363 598 c
+425 598 464 570 486 547 c
+507 526 513 517 517 509 c
+cp
+556 0 m
+}
+pdf_PSBuildGlyph
+} def
+/Helvetica-BoldOblique /Helvetica-Bold load def
+/Symbol
+{
+750 0 20 -12 714 685
+{
+714 581 m
+650 645 560 685 465 685 c
+304 685 165 580 128 432 c
+50 432 l
+20 369 l
+116 369 l
+115 356 115 347 115 337 c
+115 328 115 319 116 306 c
+50 306 l
+20 243 l
+128 243 l
+165 97 300 -12 465 -12 c
+560 -12 635 25 685 65 c
+685 155 l
+633 91 551 51 465 51 c
+340 51 238 131 199 243 c
+555 243 l
+585 306 l
+184 306 l
+183 317 182 326 182 336 c
+182 346 183 356 184 369 c
+614 369 l 644 432 l
+199 432 l
+233 540 340 622 465 622 c
+555 622 636 580 685 520 c
+cp
+750 0 m
+}
+pdf_PSBuildGlyph
+} def
+/Times-Bold
+{
+500 0 16 -14 478 700
+{
+367 308 m
+224 308 l
+224 368 l
+375 368 l
+380 414 l
+225 414 l
+230 589 257 653 315 653 c
+402 653 431 521 444 457 c
+473 457 l
+473 698 l
+444 697 l
+441 679 437 662 418 662 c
+393 662 365 700 310 700 c
+211 700 97 597 73 414 c
+21 414 l
+16 368 l
+69 368 l
+69 359 68 350 68 341 c
+68 330 68 319 69 308 c
+21 308 l
+16 262 l
+73 262 l
+91 119 161 -14 301 -14 c
+380 -14 443 50 478 116 c
+448 136 l
+415 84 382 40 323 40 c
+262 40 231 77 225 262 c
+362 262 l
+cp
+500 0 m
+}
+pdf_PSBuildGlyph
+} def
+/Times-BoldItalic
+{
+500 0 9 -20 542 686
+{
+542 686 m
+518 686 l
+513 673 507 660 495 660 c
+475 660 457 683 384 683 c
+285 683 170 584 122 430 c
+58 430 l
+34 369 l
+105 369 l
+101 354 92 328 90 312 c
+34 312 l
+9 251 l
+86 251 l
+85 238 84 223 84 207 c
+84 112 117 -14 272 -14 c
+326 -14 349 9 381 9 c
+393 9 393 -10 394 -20 c
+420 -20 l
+461 148 l
+429 148 l
+416 109 362 15 292 15 c
+227 15 197 55 197 128 c
+197 162 204 203 216 251 c
+378 251 l
+402 312 l
+227 312 l
+229 325 236 356 241 369 c
+425 369 l
+450 430 l
+255 430 l
+257 435 264 458 274 488 c
+298 561 337 654 394 654 c
+437 654 484 621 484 530 c
+484 516 l
+516 516 l
+cp
+500 0 m
+}
+pdf_PSBuildGlyph
+} def
+/Times-Italic
+{
+500 0 23 -10 595 692
+{
+399 317 m
+196 317 l
+199 340 203 363 209 386 c
+429 386 l
+444 424 l
+219 424 l
+246 514 307 648 418 648 c
+448 648 471 638 492 616 c
+529 576 524 529 527 479 c
+549 475 l
+595 687 l
+570 687 l
+562 674 558 664 542 664 c
+518 664 474 692 423 692 c
+275 692 162 551 116 424 c
+67 424 l
+53 386 l
+104 386 l
+98 363 93 340 90 317 c
+37 317 l
+23 279 l
+86 279 l
+85 266 85 253 85 240 c
+85 118 137 -10 277 -10 c
+370 -10 436 58 488 128 c
+466 149 l
+424 101 375 48 307 48 c
+212 48 190 160 190 234 c
+190 249 191 264 192 279 c
+384 279 l
+cp
+500 0 m
+}
+pdf_PSBuildGlyph
+} def
+/Times-Roman
+{
+500 0 10 -12 484 692
+{
+347 298 m
+171 298 l
+170 310 170 322 170 335 c
+170 362 l
+362 362 l
+374 403 l
+172 403 l
+184 580 244 642 308 642 c
+380 642 434 574 457 457 c
+481 462 l
+474 691 l
+449 691 l
+433 670 429 657 410 657 c
+394 657 360 692 299 692 c
+204 692 94 604 73 403 c
+22 403 l
+10 362 l
+70 362 l
+69 352 69 341 69 330 c
+69 319 69 308 70 298 c
+22 298 l
+10 257 l
+73 257 l
+97 57 216 -12 295 -12 c
+364 -12 427 25 484 123 c
+458 142 l
+425 101 384 37 316 37 c
+256 37 189 84 173 257 c
+335 257 l
+cp
+500 0 m
+}
+pdf_PSBuildGlyph
+} def
+end
+Level2? {setglobal} if
+currentdict readonly pop end
+%%EndResource
+PDFText begin
+[userdict /pdf_svglb currentglobal put true setglobal
+39/quotesingle 96/grave 128/Adieresis/Aring/Ccedilla/Eacute/Ntilde/Odieresis
+/Udieresis/aacute/agrave/acircumflex/adieresis/atilde/aring/ccedilla/eacute
+/egrave/ecircumflex/edieresis/iacute/igrave/icircumflex/idieresis/ntilde
+/oacute/ograve/ocircumflex/odieresis/otilde/uacute/ugrave/ucircumflex
+/udieresis/dagger/degree/cent/sterling/section/bullet/paragraph/germandbls
+/registered/copyright/trademark/acute/dieresis/.notdef/AE/Oslash
+/.notdef/plusminus/.notdef/.notdef/yen/mu/.notdef/.notdef
+/.notdef/.notdef/.notdef/ordfeminine/ordmasculine/.notdef/ae/oslash
+/questiondown/exclamdown/logicalnot/.notdef/florin/.notdef/.notdef
+/guillemotleft/guillemotright/ellipsis/space/Agrave/Atilde/Otilde/OE/oe
+/endash/emdash/quotedblleft/quotedblright/quoteleft/quoteright/divide
+/.notdef/ydieresis/Ydieresis/fraction/currency/guilsinglleft/guilsinglright
+/fi/fl/daggerdbl/periodcentered/quotesinglbase/quotedblbase/perthousand
+/Acircumflex/Ecircumflex/Aacute/Edieresis/Egrave/Iacute/Icircumflex
+/Idieresis/Igrave/Oacute/Ocircumflex/.notdef/Ograve/Uacute/Ucircumflex
+/Ugrave/dotlessi/circumflex/tilde/macron/breve/dotaccent/ring/cedilla
+/hungarumlaut/ogonek/caron
+0 TE
+[1/dotlessi/caron 39/quotesingle 96/grave 
+127/bullet/Euro/bullet/quotesinglbase/florin/quotedblbase/ellipsis
+/dagger/daggerdbl/circumflex/perthousand/Scaron/guilsinglleft/OE
+/bullet/Zcaron/bullet/bullet/quoteleft/quoteright/quotedblleft
+/quotedblright/bullet/endash/emdash/tilde/trademark/scaron
+/guilsinglright/oe/bullet/zcaron/Ydieresis/space/exclamdown/cent/sterling
+/currency/yen/brokenbar/section/dieresis/copyright/ordfeminine
+/guillemotleft/logicalnot/hyphen/registered/macron/degree/plusminus
+/twosuperior/threesuperior/acute/mu/paragraph/periodcentered/cedilla
+/onesuperior/ordmasculine/guillemotright/onequarter/onehalf/threequarters
+/questiondown/Agrave/Aacute/Acircumflex/Atilde/Adieresis/Aring/AE/Ccedilla
+/Egrave/Eacute/Ecircumflex/Edieresis/Igrave/Iacute/Icircumflex/Idieresis
+/Eth/Ntilde/Ograve/Oacute/Ocircumflex/Otilde/Odieresis/multiply/Oslash
+/Ugrave/Uacute/Ucircumflex/Udieresis/Yacute/Thorn/germandbls/agrave
+/aacute/acircumflex/atilde/adieresis/aring/ae/ccedilla/egrave/eacute
+/ecircumflex/edieresis/igrave/iacute/icircumflex/idieresis/eth/ntilde
+/ograve/oacute/ocircumflex/otilde/odieresis/divide/oslash/ugrave/uacute
+/ucircumflex/udieresis/yacute/thorn/ydieresis
+1 TE
+end
+
+userdict /pdf_svglb get setglobal
+currentdict readonly pop
+end end
+/currentpacking where {pop setpacking}if
+PDFVars/DocInitAll{[PDF PDFText]{/docinitialize get exec}forall }put
+PDFVars/InitAll{[PDF PDFText]{/initialize get exec}forall initgs}put
+PDFVars/TermAll{[PDFText PDF]{/terminate get exec}forall}put
+PDFVars begin PDF begin
+PDFVars/DocInitAll get exec PDFVars/InitAll get exec
+PDFVars/TermAll get exec end end
+
+%%EndSetup
+ PDF /docinitialize get exec
+PDFVars begin PDF begin PDFVars/InitAll get exec
+0 0 595 842 rectclip
+%%BeginResource: font T8
+10 dict begin
+T3Defs
+/FontType 3 def
+/FontName /N11 def
+/FontMatrix [1 
+0 
+0 
+-1 
+0 
+0 ]def
+/FontBBox [1 
+-20 
+82 
+62 ]def
+/Encoding [
+1 nND
+/A1 
+8 nND
+/AA 
+29 nND
+/B4 /B5 
+1 nND
+/B7 
+1 nND
+/B9 /BA 
+1 nND
+/BC /BD /BE /BF /BG /BH /BI 
+1 nND
+/BK /BL /BM 
+2 nND
+/BP 
+4 nND
+/BU 
+2 nND
+/BX /BY 
+5 nND
+/C4 
+7 nND
+/CC 
+2 nND
+/CF 
+9 nND
+/CP /CQ /CR /CS /CT /CU /CV /CW /CX 
+2 nND
+/D0 /D1 /D2 /D3 /D4 
+1 nND
+/D6 /D7 /D8 /D9 /DA /DB 
+1 nND
+/DD /DE 
+133 nND] def
+/GlyphProcs 47 dict begin
+/.notdef {250 0 d0} bind def
+/A1 {
+69 0 4 0 64 60 setcachedevice
+q
+60 0 0 60 4.10001 -0.100006 cm
+q
+n
+0 0 1 1 re
+<<
+/ImageType 1
+/Width 60
+/Height 60
+/ImageMatrix [60 0 0 -60 0 60] 
+/BitsPerComponent 1
+/Decode [0 1 ] 
+/DataSource
+1 dict begin /_i 0 def currentdict end mark exch { begin {
+<~s8W,ps8W-!s8W,gs8W-!s8W,gs8W-!s8W,WJ,fQKs8W,WJ,fQKs8W,75QCc`s8W,7
+5QCc`s8W+L+92B@s8W+L+92B@s8W*A&-)\0s8W*A&-)\0s8W(;#QOi(s8W(;#QOi(
+s8W#l"98E$s8W#l"98E$s8Vom!WW3"s8Vom!WW3"s8VWg!<<*!s8V]i!<<*!s8V-Z
+!.Y%Ks8V9^!.Y%Ks8U.>J3X)6s8UFFJ3X)6s8S/[^`WUVs8S_k^`WUVs8O2@i",kf
+s8P=`i",kfs8G7_n-B!ns8INJn-B!ns87BHp]LQrs8;osp]LQrs7lWoquQits7u]p
+quQits7--hrW)uus7?9jrW)uus5X.Zrr@QKs6'F^rr@QKs2Y0>s+!?6s3L`Fs+!?6
+s,[3[s1f`Vs.B>ks1f`Vru_:@s54Ffs$-P`s54Ffs$-P`s6pR!rdXtJs6p9nrdXtJ
+s7cj!r;Zfss7c]rr;Zfss83!!q>^Kps82otq>^Kps8E'!oDejjs8E#uoDejjs8N*!
+kPtS^s8N(KhuE`W!!!"K^]4?7!!!!`^]4?7!!!!`J,fQL!!!!@J,fQL!!!!@z!!!!0
+z!!!!0~>
+} _i 1 eq{ /_i 0 def pop ()}{_i get /_i _i 1 add def} ifelse
+end } bind aload pop ] cvx
+ >>
+imagemask
+Q
+Q
+} bind def
+/AA {
+60 0 4 0 55 59 setcachedevice
+q
+51 0 0 59 4.10001 -0.100006 cm
+q
+n
+0 0 1 1 re
+<<
+/ImageType 1
+/Width 51
+/Height 59
+/ImageMatrix [51 0 0 -59 0 59] 
+/BitsPerComponent 1
+/Decode [0 1 ] 
+/DataSource
+1 dict begin /_i 0 def currentdict end mark exch { begin {
+<~s8VQhs8W-!s*t)6s8W,s"8E-$s8VR1rrN0"s1j-a^jlCaJH,Z-5QC`as8VR1s8E-#
+s7d-)qud!!p]pio#QOi%"97j$s8W'!s6pR!s8E'!i#i"!rrE)7+92B@!.Vd+s8W*!
+J&!0+s8N(KJ3X)6s+!=a5QCc`J3SQKs8W+L5Cbuus8RU6J3X)6s+!=a5QCc`J3SQK
+s8W+L5Cbuus8RU6J3X)6s+!=a5QCc`J3Uh6s8W+LJ&!0+s8N(K^`WUVrr@Q,+92B@
+!<:t!s8W*!s55"!s8N*!n.5R!rW3&g&-)\/!WVp*s8W'#s7cj!s83!!r!39%r!39$
+#QOi%&-)V6s8W!-s8N3$s7d]9rr`<$p`KP9KE(uH5QCb9s8VjYs8Tq8s6tO<s5F"X
+nGiMQiW&rIs.;OFs8V'XT:bWQs5EuBTD8Hdj8V?9q#CBSs$*.Ns8V-Z5EG_ls2Y+'
+a8CGea8CG&!.Y$a!.VcaJ,d:aJ%u&6s1eVa^]8la^]8lB!.Y$a!<:sWJ,d:arr~>
+} _i 1 eq{ /_i 0 def pop ()}{_i get /_i _i 1 add def} ifelse
+end } bind aload pop ] cvx
+ >>
+imagemask
+Q
+Q
+} bind def
+/B4 {
+32 0 8 -20 27 62 setcachedevice
+q
+19 0 0 82 8.10001 -20.1 cm
+q
+n
+0 0 1 1 re
+<<
+/ImageType 1
+/Width 19
+/Height 82
+/ImageMatrix [19 0 0 -82 0 82] 
+/BitsPerComponent 1
+/Decode [0 1 ] 
+/DataSource
+1 dict begin /_i 0 def currentdict end mark exch { begin {
+<~s8S_kru_:?5QCY2s7lWonc/XJs8U":s+gXSL]@Abs8F,?rZD1<5QCXGs7ehYpj`>5
+J,f$<s7$'gi;`i9s8V'Xs2"a8_>jPOs8R`Os+C@OKE(t(s8R`Os+C@O#QOf/s8N?(
+rs/T(#QOf/s8N?(rs/T(#QOf/s8N?(rs/T(#QOf/s8N?(rs/T(#QOf/s8R`Os+C@O
+KE(t(s8R`Os+C@O_>jPOs8Tq8s5F"XiW&r9s8VTgs7$'gn:1K5J,f:.s85+]r'15\
++92<^s8NW0s+gXSL]@Cls8V'Xs7--hq#CBlJ,fL4s8O2@s.9~>
+} _i 1 eq{ /_i 0 def pop ()}{_i get /_i _i 1 add def} ifelse
+end } bind aload pop ] cvx
+ >>
+imagemask
+Q
+Q
+} bind def
+/B5 {
+32 0 4 -20 23 62 setcachedevice
+q
+19 0 0 82 4.10001 -20.1 cm
+q
+n
+0 0 1 1 re
+<<
+/ImageType 1
+/Width 19
+/Height 82
+/ImageMatrix [19 0 0 -82 0 82] 
+/BitsPerComponent 1
+/Decode [0 1 ] 
+/DataSource
+1 dict begin /_i 0 def currentdict end mark exch { begin {
+<~5QCa*s8S/[s2Y0>j8]/Ls8VTgs7h*Dr'15Z5QC^)s8NW0rt#/0L]@C0s8R`Os24m:
+_>jPos8V'Xs5<qWnGiOXs8VS<s6tO<n:1K55QCLCs7ehYpcnfR5QCLCs83u=r#bt:
++926\s83u=r#bt:+926\s83u=r#bt:+926\s83u=r#bt:+926\s83u=r#bt65QCLC
+s7ehYpcnfR5QCLCs6tO<n:1K-J,f$<s7$'gi;`i9s8V'Xs2"a8_uKahs8RlSs+gXS
+&-)Y?s8F,?r'15Z5QCM.s7$'gnc/XLs8U.>s,[3[+92@*s8N~>
+} _i 1 eq{ /_i 0 def pop ()}{_i get /_i _i 1 add def} ifelse
+end } bind aload pop ] cvx
+ >>
+imagemask
+Q
+Q
+} bind def
+/B7 {
+65 0 5 -6 59 48 setcachedevice
+q
+54 0 0 54 5.10001 -6.10001 cm
+q
+n
+0 0 1 1 re
+<<
+/ImageType 1
+/Width 54
+/Height 54
+/ImageMatrix [54 0 0 -54 0 54] 
+/BitsPerComponent 1
+/Decode [0 1 ] 
+/DataSource
+1 dict begin /_i 0 def currentdict end mark exch { begin {
+<~s8W,Fs8W-!s8RlSs8W-!s+gXSs8W-!L]@DSs8W+Ss8W-!s8RlSs8W-!s+gXSs8W-!
+L]@DSs8W+Ss8W-!s8RlSs8W-!s+gXSs8W-!L]@DSs8W+Ss8W-!s8RlSs8W-!s+gXS
+s8W-!L]@DSs8W+Ss8W-!s8RlSs8W-!s+gXSs8W-!L]@DSs8W+Ss8W-!s8RlSs8W-!
+s+gXSs8W-!L]@DSs8W+Ss8W+Lz!!`K(z!rr<$!!!!$J,fQL!!!9(s8RlSs8W-!s+gXS
+s8W-!L]@DSs8W+Ss8W-!s8RlSs8W-!s+gXSs8W-!L]@DSs8W+Ss8W-!s8RlSs8W-!
+s+gXSs8W-!L]@DSs8W+Ss8W-!s8RlSs8W-!s+gXSs8W-!L]@DSs8W+Ss8W-!s8RlS
+s8W-!s+gXSs8W-!L]@DSs8W+Ss8W-!s8RlSs8W-!s+gXSs8W-!L]@DSs8W+Ss8W-!
+s8UFFs8N~>
+} _i 1 eq{ /_i 0 def pop ()}{_i get /_i _i 1 add def} ifelse
+end } bind aload pop ] cvx
+ >>
+imagemask
+Q
+Q
+} bind def
+/B9 {
+28 0 1 16 23 21 setcachedevice
+q
+22 0 0 5 1.10001 15.9 cm
+q
+n
+0 0 1 1 re
+<<
+/ImageType 1
+/Width 22
+/Height 5
+/ImageMatrix [22 0 0 -5 0 5] 
+/BitsPerComponent 1
+/Decode [0 1 ] 
+/DataSource
+1 dict begin /_i 0 def currentdict end mark exch { begin {
+<~!!!*$!!<3$!rr<'!!!*~>
+} _i 1 eq{ /_i 0 def pop ()}{_i get /_i _i 1 add def} ifelse
+end } bind aload pop ] cvx
+ >>
+imagemask
+Q
+Q
+} bind def
+/BA {
+23 0 7 0 16 9 setcachedevice
+q
+9 0 0 9 7.10001 -0.100006 cm
+q
+n
+0 0 1 1 re
+<<
+/ImageType 1
+/Width 9
+/Height 9
+/ImageMatrix [9 0 0 -9 0 9] 
+/BitsPerComponent 1
+/Decode [0 1 ] 
+/DataSource
+1 dict begin /_i 0 def currentdict end mark exch { begin {
+<~j8XZ0!.Ouu!.Ouu!.TP!j8T~>
+} _i 1 eq{ /_i 0 def pop ()}{_i get /_i _i 1 add def} ifelse
+end } bind aload pop ] cvx
+ >>
+imagemask
+Q
+Q
+} bind def
+/BC {
+42 0 3 -2 38 56 setcachedevice
+q
+35 0 0 58 3.10001 -2.10001 cm
+q
+n
+0 0 1 1 re
+<<
+/ImageType 1
+/Width 35
+/Height 58
+/ImageMatrix [35 0 0 -58 0 58] 
+/BitsPerComponent 1
+/Decode [0 1 ] 
+/DataSource
+1 dict begin /_i 0 def currentdict end mark exch { begin {
+<~s83-%s8V!Ws8W+Mn3?sQ#Q,\DrZD.Ns85+]L]@-6s+C@@J,d@bn:1JSs5<qWi;_a8
+s5<pms8V#,_#OGmJ&)*ai.$=Xs6r7(s8VRQJcGc>5Crk7n3;L(s6r7(s8VRQ!WW2h
+*s)EAn/h]2s6q*2s8VR1!WW2h*s)EAn/h]2s6q*2s8VR1!WW2h*s)EAn/h]2s6q*2
+s8VR1!WW2h*s)EAn/h]2s6q*2s8VR1!WW2h*s)EAn/h]2s6q+]s8VRQJcGc>5Crk7
+n3;L(s6r7's8V"A_#OGmJ&)*ai.&QBs58Cbs8V$Wi.(dBs6tO<_>j"Ss2"a15Q?B9
+r#bqDs8EQ.&-)Y7r#bt=Jabo(s53nWs8W!%s8N~>
+} _i 1 eq{ /_i 0 def pop ()}{_i get /_i _i 1 add def} ifelse
+end } bind aload pop ] cvx
+ >>
+imagemask
+Q
+Q
+} bind def
+/BD {
+42 0 7 0 35 56 setcachedevice
+q
+28 0 0 56 7.10001 -0.100006 cm
+q
+n
+0 0 1 1 re
+<<
+/ImageType 1
+/Width 28
+/Height 56
+/ImageMatrix [28 0 0 -56 0 56] 
+/BitsPerComponent 1
+/Decode [0 1 ] 
+/DataSource
+1 dict begin /_i 0 def currentdict end mark exch { begin {
+<~s8G7_s85+]s7ehYs56-Arr>:`!!#7`!!#7`!8p*As56-As56-As56-As56-As56-A
+s56-As56-As56-As56-As56-As56-As56-As56-As56-As56-As56-As56-As56-A
+s56-As56-As56-As56-As56-As56-As56-As56-As56-As56-As56-As56-As56-A
+s56-As56-As56-As56-As56-As56-As56-As56-As56-As56-As56-As56-As56-A
+s1f`VJ,fQ[J,fQ[J,fQ[~>
+} _i 1 eq{ /_i 0 def pop ()}{_i get /_i _i 1 add def} ifelse
+end } bind aload pop ] cvx
+ >>
+imagemask
+Q
+Q
+} bind def
+/BE {
+42 0 4 0 37 56 setcachedevice
+q
+33 0 0 56 4.10001 -0.100006 cm
+q
+n
+0 0 1 1 re
+<<
+/ImageType 1
+/Width 33
+/Height 56
+/ImageMatrix [33 0 0 -56 0 56] 
+/BitsPerComponent 1
+/Decode [0 1 ] 
+/DataSource
+1 dict begin /_i 0 def currentdict end mark exch { begin {
+<~s6pR!s8RTMs8W&u!.Y%H+2AuunGhtgs7--a#QNiaqucu>s8E'!ci<tFs,[3[!<8\k
+rrE'$s8N*!!<<(LIfOuuJ:@QKs+#S!J,b%K!.Y$!IfOuuJ:E+Ls+#UZs8RV!s8W+L
+J,fQK!<<*!rrE*!s8N*!s8W'!s8W,u"98E$qud!!s83-%s8Vj)s8W,o+92B@n/q]1
+s56-As8Tlas8W,7s8W-!KE(uOrs/T(s8EQ/s8W!=s8W,o5QCc`n:1K<s7$'gs8V'X
+rdXscs8INJL]@@'rt#/-J,UPir;Z[Zs8;olJ,fHHnc/Xas6p!g!<:sW!!*&7!!!$!
+J,fQMrr<$!!WN-"!!3*"!!!'"~>
+} _i 1 eq{ /_i 0 def pop ()}{_i get /_i _i 1 add def} ifelse
+end } bind aload pop ] cvx
+ >>
+imagemask
+Q
+Q
+} bind def
+/BF {
+42 0 3 -2 38 56 setcachedevice
+q
+35 0 0 58 3.10001 -2.10001 cm
+q
+n
+0 0 1 1 re
+<<
+/ImageType 1
+/Width 35
+/Height 58
+/ImageMatrix [35 0 0 -58 0 58] 
+/BitsPerComponent 1
+/Decode [0 1 ] 
+/DataSource
+1 dict begin /_i 0 def currentdict end mark exch { begin {
+<~s7cj!s8Tk7s8W+L!'gM_#Oi9(r'0r]s7h*A"97okrWE2is8E'!i#ht"s54Ff!<:sf
+rrE)W&,uY0i",hfs54Ff!<;O1rrE)o5Q:``s8W*"s8W,u!WW3"rW3'!s8E-#s8W!%
+s8W,s#QOi(p^dE)s7d]9s8VS<s8W+Ms8W,W"98E$huJ9,s8VR1s8W,o&-)\0rWE3#
+s8E'!s8W*!s8W-!J:IV!s+#V!s8RU6s8W+L5QCc`^d%l!s1f`Vs8TkViW&qn++Sk@
+^`NP@s1f]V5QAM@!'gM!*rnP*^`NP@s1gi!J,b$`J:ITLIt@Y"J:EX[rrE)>s8E'!
+iW&lXs6tO9#QOQ0n.5Qu!!#7`s*t+Ls8VQns8N~>
+} _i 1 eq{ /_i 0 def pop ()}{_i get /_i _i 1 add def} ifelse
+end } bind aload pop ] cvx
+ >>
+imagemask
+Q
+Q
+} bind def
+/BG {
+42 0 2 0 39 57 setcachedevice
+q
+37 0 0 57 2.10001 -0.100006 cm
+q
+n
+0 0 1 1 re
+<<
+/ImageType 1
+/Width 37
+/Height 57
+/ImageMatrix [37 0 0 -57 0 57] 
+/BitsPerComponent 1
+/Decode [0 1 ] 
+/DataSource
+1 dict begin /_i 0 def currentdict end mark exch { begin {
+<~s8W,>s8W-!a8c2>s+gXSs8N?(s8W*(s8W,u#QOi(r!39%s7cj!s8Vj!s8W,g#QOi(
+i!9;^s5XFbs8U:Js8W+X#QOi(S-T)os#^Pds8G+cs8W(G#QOi%r!39%q"tBss7uQt
+s8V]g#QOhar!39%kPPSbs3LTJs8S/X#QOgrr!39%5Ptcdr]g;cs87BE#QO`%r!38s
+s83-%nc/Lls7?9g#QNuer!38Bs83-%ci<nJs.B>h#QGnGr!36%!!!!(z#64`(!!iQ(
+r!39%s83-%s8W!%s8W,s#QOi(r!39%s83-%s8W!%s8W,s#QOi(r!39%s83-%s8W!%
+s8W,o"98E!!!!9(qu?^%s82is#6~>
+} _i 1 eq{ /_i 0 def pop ()}{_i get /_i _i 1 add def} ifelse
+end } bind aload pop ] cvx
+ >>
+imagemask
+Q
+Q
+} bind def
+/BH {
+42 0 4 -2 37 56 setcachedevice
+q
+33 0 0 58 4.10001 -2.10001 cm
+q
+n
+0 0 1 1 re
+<<
+/ImageType 1
+/Width 33
+/Height 58
+/ImageMatrix [33 0 0 -58 0 58] 
+/BitsPerComponent 1
+/Decode [0 1 ] 
+/DataSource
+1 dict begin /_i 0 def currentdict end mark exch { begin {
+<~q>^Kds7h*D_uKKBr!38s!!!9(p](:)s7cQo+92*9!.Y%D!!*'!p](Ers7q0es8Vop
+s8W,ps8W-!q>^Kps7u]ps8Vops8W,ps8W-!q>^Kps7u]ps8Vops8W,ps8W-!q>^Kp
+s7uEps8Vo1!WW2qL[]fnp`K8Qs7h*A&-)G)rWiK!s8E9'q>^Hss8W-!!WW3"rrN0"
+s8N*!s8W+Ls8W-!JH,ZLs+#V!s8RV!s8W+LJ,fQKJ:GE8s+#TLs8RV!!.Y$!IfOuu
+J:@QKs+#S!J,b%K!<<(LrrN0"!<4/@rrE(ks8N-"O8o4\s3L`E"96FArWiJ`s83-%
+iW&Z`s6tO-+92*X^jlC`!!*'!s*t4Os8V"!s8N~>
+} _i 1 eq{ /_i 0 def pop ()}{_i get /_i _i 1 add def} ifelse
+end } bind aload pop ] cvx
+ >>
+imagemask
+Q
+Q
+} bind def
+/BI {
+42 0 3 -2 38 56 setcachedevice
+q
+35 0 0 58 3.10001 -2.10001 cm
+q
+n
+0 0 1 1 re
+<<
+/ImageType 1
+/Width 35
+/Height 58
+/ImageMatrix [35 0 0 -58 0 58] 
+/BitsPerComponent 1
+/Decode [0 1 ] 
+/DataSource
+1 dict begin /_i 0 def currentdict end mark exch { begin {
+<~s8Tl!s8W&u&-)\)!!E9$n/oLHs1j-Zs8RZMi;`fZs1j-`#QK=(r"&gXJ,BiWJ:I>9
+s+#Ug+90.Vn3?s3s56-As8V"As8W,7J,fQK^jlCas1j-as8RV!s8W+Ls8W-!JGoZN
+s+'kEJ,]N-p`KM9a8QVL!0@-brrA\k"9/?Cs+11M5QAP!!'gM!rr@QK^jc?6s1gi!
+J,eFk!.Y%,561``i#_t!s54t!s8V"!!<<)W*ru?@i#dLLs54uLs8V"!JH,Z-++XCk
+i#dLLs55!7J,eFK^jlCB5JVdKi'6.Ls56-"J,d<6i'77WJ+,]&_#O0Os+(.E+9)BA
+r"&f0s8E9&#QOf)p^dE)^]6V!s53nWs8W!!s8N~>
+} _i 1 eq{ /_i 0 def pop ()}{_i get /_i _i 1 add def} ifelse
+end } bind aload pop ] cvx
+ >>
+imagemask
+Q
+Q
+} bind def
+/BK {
+42 0 3 -2 38 56 setcachedevice
+q
+35 0 0 58 3.10001 -2.10001 cm
+q
+n
+0 0 1 1 re
+<<
+/ImageType 1
+/Width 35
+/Height 58
+/ImageMatrix [35 0 0 -58 0 58] 
+/BitsPerComponent 1
+/Decode [0 1 ] 
+/DataSource
+1 dict begin /_i 0 def currentdict end mark exch { begin {
+<~s83-%s8V!Ws8W+L!'gM`"8EE,rZD+Es85+]"98.Gs+C@Hs8Tq8nGiOIs7--hi;_d9
+s7$'Is8VTgiW&rIs5<qWnGhGHs7$'HJ,f$<i.(dbs55"!iW&BXs2"a)"96:=n,`QE
+s7cSD&-)D)4s0h&!";*lrVurus8N'"s8W,7!<<*!huH"As53l!s8RTL#QOf7!!E9!
+++OClpj_3%s7$'X!.Wr,quD5_s8E!__uKae5D0"9^d!VSs6q*8s8Vj9&-)\)*tSDO
+r#ZILs83rLs8W'?&-)\/*tSDOrZ;CFs8G6<s8W'_L]@DP5D0"9r-uQ_s7lWPs8VTg
+n:1Jss7d]9KE(iSr"&i-!!",@s1eVas8Virs8N~>
+} _i 1 eq{ /_i 0 def pop ()}{_i get /_i _i 1 add def} ifelse
+end } bind aload pop ] cvx
+ >>
+imagemask
+Q
+Q
+} bind def
+/BL {
+42 0 3 -2 38 56 setcachedevice
+q
+35 0 0 58 3.10001 -2.10001 cm
+q
+n
+0 0 1 1 re
+<<
+/ImageType 1
+/Width 35
+/Height 58
+/ImageMatrix [35 0 0 -58 0 58] 
+/BitsPerComponent 1
+/Decode [0 1 ] 
+/DataSource
+1 dict begin /_i 0 def currentdict end mark exch { begin {
+<~s83-%s8V!Ws8W+L!'gM`"8Eu<r!3-1s7d-(#QO98rr`;j5Q?<7i'76ms1j-a_#M3"
+s1nYbJ,d<6JH,YbIt7S!^jc@as56*As8V"A!<<)W561``i'.5As56*As8V"A!<<)W
+*ru?@i#_t!s54t!s8V"!!<<)W++XCk^`S+,s1f_,J,d;+^jlC"+5hYKJ03^!s*u3\
+5Q:^*p`KMY+8d5[+<URnr*UWH"7Y4js1e`p5QCKhi'78As56-As8Tl!s8W,7J,fQK
+^jlCas1j-as8Tn7s8W+Ls7$'gJcFYXs+13c5Q:ic^d%i$s1gku#QMS(r"&hCJ+t,c
+i;`:2s5X.;J,f"fJH,ZE!!E9$rW!K/s8Tl!s8N~>
+} _i 1 eq{ /_i 0 def pop ()}{_i get /_i _i 1 add def} ifelse
+end } bind aload pop ] cvx
+ >>
+imagemask
+Q
+Q
+} bind def
+/BM {
+23 0 7 0 16 36 setcachedevice
+q
+9 0 0 36 7.10001 -0.100006 cm
+q
+n
+0 0 1 1 re
+<<
+/ImageType 1
+/Width 9
+/Height 36
+/ImageMatrix [9 0 0 -36 0 36] 
+/BitsPerComponent 1
+/Decode [0 1 ] 
+/DataSource
+1 dict begin /_i 0 def currentdict end mark exch { begin {
+<~j8XZ0!.Ouu!.Ouu!.TP!j8]/Zs8W-!s8W-!s8W-!s8W-!s8W-!s8W-!s8W-!s8W-!
+s8V-ZJH#V!!.Ouu!.OuuJH+[0~>
+} _i 1 eq{ /_i 0 def pop ()}{_i get /_i _i 1 add def} ifelse
+end } bind aload pop ] cvx
+ >>
+imagemask
+Q
+Q
+} bind def
+/BP {
+65 0 5 10 59 32 setcachedevice
+q
+54 0 0 22 5.10001 9.89999 cm
+q
+n
+0 0 1 1 re
+<<
+/ImageType 1
+/Width 54
+/Height 22
+/ImageMatrix [54 0 0 -22 0 22] 
+/BitsPerComponent 1
+/Decode [0 1 ] 
+/DataSource
+1 dict begin /_i 0 def currentdict end mark exch { begin {
+<~J,fQL!!!6(z!!<3$z"+U@O!!!!(s8W-!s8W-!s8W-!s8W-!s8W-!s8W-!s8W-!s8W-!
+s8W-!s8W-!s8W-!s8W-!s8W-!s8W-!s8W-!s8W-!s8W-!s8W-!s8W-!s8W-!s8W-!
+s8W-!s8W-!s8W-!s8RTLz#64`(!!!!$z!!!+Oz!!`~>
+} _i 1 eq{ /_i 0 def pop ()}{_i get /_i _i 1 add def} ifelse
+end } bind aload pop ] cvx
+ >>
+imagemask
+Q
+Q
+} bind def
+/BU {
+59 0 3 0 53 57 setcachedevice
+q
+50 0 0 57 3.10001 -0.100006 cm
+q
+n
+0 0 1 1 re
+<<
+/ImageType 1
+/Width 50
+/Height 57
+/ImageMatrix [50 0 0 -57 0 57] 
+/BitsPerComponent 1
+/Decode [0 1 ] 
+/DataSource
+1 dict begin /_i 0 def currentdict end mark exch { begin {
+<~z+92?@!!!!$s8N'!!!!$!s8E"Js+!?6rrE*!i#i"!!<<)g&-)Y0s8Vj!s8N*!s83!!
+rrE*!qud!!!<<)u!WW0"s8W'!s8N*!s8E#urrE*!rW)uu!<<)u!<<'!s8W&us8N*!
+s8E#urrE*!rW)uu!<<)u!<<'!s8W'!s8N*!s82otrrE*!qud!!!<<)o#QOf(s8VR!
+s8N*!s55"!rrE*!^d%l!!<<'!J,fNK!!!-$s8N'!!!E9$rrE*!J:IV!!<<)W+92?@
+s8Vj)s8N*!s83-%rrE*!rWE3#!<<)u!WW0"s8W*!s8N*!s8N*!rrE*!rr@QK!<<*!
+J:IS!s8W+L5Q:``s8RU6rrE*!s+!?6!<<*!J3X&6s8W+L5Q:``s8RU6rrE*!s+!?6
+!<<*!J:IS!s8W*!J,]NKs8N(KrrE*!rW)uu!<<)u!WW0"s8Vuts8N*!s7c]rrrE*!
+i!9;]!.Y$!&,uV0!!!!`rr<$!!!*'!z#QOf~>
+} _i 1 eq{ /_i 0 def pop ()}{_i get /_i _i 1 add def} ifelse
+end } bind aload pop ] cvx
+ >>
+imagemask
+Q
+Q
+} bind def
+/BX {
+57 0 3 0 54 57 setcachedevice
+q
+51 0 0 57 3.10001 -0.100006 cm
+q
+n
+0 0 1 1 re
+<<
+/ImageType 1
+/Width 51
+/Height 57
+/ImageMatrix [51 0 0 -57 0 57] 
+/BitsPerComponent 1
+/Decode [0 1 ] 
+/DataSource
+1 dict begin /_i 0 def currentdict end mark exch { begin {
+<~z!!E6$z"9/?$!!!!$s8E"Js6p-jrrE*!rWE3#!<<*!JcG`Ms8W,8s8N*!s8V'XrrE*!
+s7--h!<<*!nc/Uhs8W,hs8N*!s8VoprrE*!s7u]p!<<*!q>^Hps8W,os8N*!s8W#s
+rrE*!5Q(Q]!<<'`r;Zcss8P=]s8N*!s$-P`rrE*!5QCc`!<<'`s8W*!s8G7_s8N*!
+r]gG_rrE)s5QCc`!<;OQs8W*!!!#7`s8N'!!'gM`rr<$!5QCc`!<;OQs8W*!s85+]
+s8N*!r]gG_rrE)u5QCc`!<<'`s8W*!s8P=`s8N*!s$-OUrrE*!5Q@AU!<<'`s.B;k
+s8P=`+9)?@s8W*`rrE*!s8P=`!<<*!s$-M`s8W-!5Q:``s8W'_rrE*!s8G7_!<<*!
+r]gD_s8W,sJ,]NKs8W"HrrE*!s7h*D!<<*!pj`;Ds8W,gJ,]NKs8TlarrE*!s+#Uu
+!.Y%D!<3$!zrr<$!!!!$!z!!*$~>
+} _i 1 eq{ /_i 0 def pop ()}{_i get /_i _i 1 add def} ifelse
+end } bind aload pop ] cvx
+ >>
+imagemask
+Q
+Q
+} bind def
+/BY {
+54 0 3 0 50 57 setcachedevice
+q
+47 0 0 57 3.10001 -0.100006 cm
+q
+n
+0 0 1 1 re
+<<
+/ImageType 1
+/Width 47
+/Height 57
+/ImageMatrix [47 0 0 -57 0 57] 
+/BitsPerComponent 1
+/Decode [0 1 ] 
+/DataSource
+1 dict begin /_i 0 def currentdict end mark exch { begin {
+<~z!!`K(!!!!(z!!iK'J,eF3rrE*!rWiH's8W*$rrE*!s+C=Os8W,:rrE*!s5X+Zs8W,Z
+rrE*!s7?6js8W,jrrE*!s7?6js8W,jrrE*!s7-*hs8W,prrE*!s7uZps8INDrrE)u
+J,0*Es8INJrrE)uJ,fNKs8INJrrE)uJ,fNKs87BHrrE)sJ,fNKs7h*DrrE)WJ,fNK
+!!%NKrr<$!J,fNK!!%NKrrE)WJ,fNKs7h*DrrE)sJ,fNKs87BHrrE)uJ,fNKs8INJ
+rrE)uJ,fNKs8INJrrE)uJ,fNKs8INJrrE*!s8W*!s8W-!rrE*!s8W*!s8W-!rrE*!
+s8W*!s8W-!rrE*!s8W*!s8W-!rrE*!s8W*!s8W-!rrE*!s8W*!s8W-!rrE*!s8W&u
+5QCc`!!!!`s8N'!!'gM`!!!!`s8N~>
+} _i 1 eq{ /_i 0 def pop ()}{_i get /_i _i 1 add def} ifelse
+end } bind aload pop ] cvx
+ >>
+imagemask
+Q
+Q
+} bind def
+/C4 {
+52 0 3 0 48 57 setcachedevice
+q
+45 0 0 57 3.10001 -0.100006 cm
+q
+n
+0 0 1 1 re
+<<
+/ImageType 1
+/Width 45
+/Height 57
+/ImageMatrix [45 0 0 -57 0 57] 
+/BitsPerComponent 1
+/Decode [0 1 ] 
+/DataSource
+1 dict begin /_i 0 def currentdict end mark exch { begin {
+<~!!!!@s8N'!!$D7@!!!!@s8W&u5QCc`rrE*!s8W*!s8W-!rrE*!s8W*!s8W-!rrE*!
+s8W*!s8W-!rrE*!s8W*!s8W-!rrE*!s8W*!s8W-!rrE*!s8W*!s8W-!rrE*!s8W*!
+s8W-!rrE*!s8W*!s8W-!rrE*!s8W*!s8W-!rrE*!s8W*!s8W-!rrE*!s8W*!s8W-!
+rrE*!s8W*!s8W-!rrE*!s8W*!s8W-!rrE*!s8W*!s8W-!rrE*!s8W*!s8W-!rrE*!
+s8W*!s8W,^rrE*!s6'C^s8W,^rrE*!s6'C^s8W,^rrE*!s2Y->s8W,FrrE*!s3L]F
+s8W,FrrE*!s,[0[s8W+[rrE*!s,[0[s8W*0rrE*!rt#,0s8W'/rrE*!r"&f-s8VR!
+rrE*!i#hpuJ,]Kjz!$;1@!!!!@z!$;~>
+} _i 1 eq{ /_i 0 def pop ()}{_i get /_i _i 1 add def} ifelse
+end } bind aload pop ] cvx
+ >>
+imagemask
+Q
+Q
+} bind def
+/CC {
+60 0 3 0 56 57 setcachedevice
+q
+53 0 0 57 3.10001 -0.100006 cm
+q
+n
+0 0 1 1 re
+<<
+/ImageType 1
+/Width 53
+/Height 57
+/ImageMatrix [53 0 0 -57 0 57] 
+/BitsPerComponent 1
+/Decode [0 1 ] 
+/DataSource
+1 dict begin /_i 0 def currentdict end mark exch { begin {
+<~^]4?7!!"+Vz!$AuVz+2C,=!<:t!_>jK8s83sks8E'!rXXearW3'!&!-bi!WW1\O8o1[
+s8S.@s8E'!s,WfPrW3'!c_(7:!WW2GTE"lks8UE;s8E'!s3DeerW3'!a$9V'!WW2_
+5QC]`s8V7Hs8E'!s5uWHrW3'!kPtS]!WW3"s8W'!s8W-!s8E'!s8W-!rW3'!s8W,u
+!WW3"s8W'!s8W-!s8E'!s8W-!rW3'!s8W,u!WW3"s8W'!s8W-!s8E'!s8W-!rW3'!
+s8W,u!WW3"s8W'!s8W-!s8E'!s8W-!rW3'!s8W,u!WW3"s8W'!s8W-!s8E'!s8W-!
+rW3'!s8W,u!WW3"s8W'!s8W-!s8E'!s8W-!rW3'!s8W,u!WW3"s8W'!s8W-!s8E'!
+s8W-!rW3'!s8W,u!WW3"s8W'!s8W-!s8E'!s8W-!rW3'!s8W,u!WW3"s8W'!s8W-!
+s7cSDs8W,W!!!!@s8V!W!!",@s53kW!$D4~>
+} _i 1 eq{ /_i 0 def pop ()}{_i get /_i _i 1 add def} ifelse
+end } bind aload pop ] cvx
+ >>
+imagemask
+Q
+Q
+} bind def
+/CF {
+85 0 2 -2 82 57 setcachedevice
+q
+80 0 0 59 2.10001 -2.10001 cm
+q
+n
+0 0 1 1 re
+<<
+/ImageType 1
+/Width 80
+/Height 59
+/ImageMatrix [80 0 0 -59 0 59] 
+/BitsPerComponent 1
+/Decode [0 1 ] 
+/DataSource
+1 dict begin /_i 0 def currentdict end mark exch { begin {
+<~!!!,r!!!Q/z"8Dir&,lP/!!!,r!!!Q/!!)coJ,eF-s8V!^quQitn-B!np`KJ9s8Vj!
+s8W!]rW3'!p]pj!r."\Gs8Vj!s8W"HrrE*!qud!!r;Zcss8W!!s8W#srr@QKqud!!
+q#CAEJ,fKKs8Vops+#V!rW3'!q>^JF5QC]`s8Vops1gl!quHcsoDej+5QCW]s8V]j
+s1f`VquHcsoDejK+92*9J,e^3s55"!q1*tpkPtS?+92.eJ,e^3s6pR!nUNk(ci=%7
+&-)7:5QB(0s6pR!o>!Tjci=%?#QNi"+9.u5s7cj!kMRH^TE"rd#QNuF+9.u5s83!!
+kMQmN5QCc]"96^:&-"los83!!cgVJF5QCc_!WUL8#QB5Qs8E'!TD/ZjJ,fQJ!WSee
+#QB5Qs8N*!TD/Zhs8W-!!<5:]"8r3!s8N*!5PtW]s8W-!!.R62"8Mors8RUuJ,TKE
+s8W-!J:<"I!Vucqs8RU5J,TK=s8W-!^c_Ys!;$6js8Tkss8N)js8W-!^`<CS!9=+Z
+s8V!ps8RU^s8W-!i#2RpJ7no^s8V!`s8RU^s8W-!n,r^j^^pJFs8VQjs8TkFs8W-!
+n,r^j^^pJFs8Virs8TkVs8W-!p]pj!i#i"!s8Vj!s8V"!s8W-!r!39%i'78As8W!-
+s8VRQs8W-!r"&i-n3?sQs8W'/s8VS<s8W-!rZD1?pj`>Ds8W'?s8VkDs8W-!ru_:@
+q#CBos8W*`s8W#ss8N~>
+} _i 1 eq{ /_i 0 def pop ()}{_i get /_i _i 1 add def} ifelse
+end } bind aload pop ] cvx
+ >>
+imagemask
+Q
+Q
+} bind def
+/CP {
+42 0 3 -1 41 38 setcachedevice
+q
+38 0 0 39 3.10001 -1.10001 cm
+q
+n
+0 0 1 1 re
+<<
+/ImageType 1
+/Width 38
+/Height 39
+/ImageMatrix [38 0 0 -39 0 39] 
+/BitsPerComponent 1
+/Decode [0 1 ] 
+/DataSource
+1 dict begin /_i 0 def currentdict end mark exch { begin {
+<~s55"!s8N'$s8W!=_#OH0s6tO<n:13Ts56->&-(Q0r"&hc+8uNFi#hq's55"!"97jT
+rr`;rJ,]WNs8W*$s8W-!"98E$rr`<$s8N3$s8RTOs8Vio"98D:*s;QC!WN9%r!36(
+s6pR!"97:Drr`;:5Q:icJ:IS$s+(.L"93oOrr_ins8N2m!WW0%o)\mk"7lQnrWD`m
+s8E,l!<;s!o76l9KCaVCq8)705N0HAn/mGD&,ZD<n/q[\J+u5~>
+} _i 1 eq{ /_i 0 def pop ()}{_i get /_i _i 1 add def} ifelse
+end } bind aload pop ] cvx
+ >>
+imagemask
+Q
+Q
+} bind def
+/CQ {
+46 0 2 -1 42 58 setcachedevice
+q
+40 0 0 59 2.10001 -1.10001 cm
+q
+n
+0 0 1 1 re
+<<
+/ImageType 1
+/Width 40
+/Height 59
+/ImageMatrix [40 0 0 -59 0 59] 
+/BitsPerComponent 1
+/Decode [0 1 ] 
+/DataSource
+1 dict begin /_i 0 def currentdict end mark exch { begin {
+<~r"&i-rr<T0s8N'0s8W*!&-)\0n.5R!s83E-s8W!-s8W,s&-)\0r"&i-s83E-s8W!-
+s8W,s&-)\0r"&i-s83E-s8W!-s8W,s&-)\0r"&i-s83E-s8W!-s8W,s&-)\0r"&i-
+s83Dc+926LJ-Z,P%NiOer!\)5J,BTPn3?gOs7d]6"9890r!39$#Q,,4rWi?3s8N3!
+&-)Y3r"&i-!W3K.rrN$.s8RZJ&-)Z[r"&i-JG]rXs+("Xs8RWI&-)Z[r"&i-JG]rX
+s+("Xs8RWI&-)Z[r"&i-JG]rXs+1(Ys8N,t&-)Y1r"&i-"8i]0rWE''s8E9$#QO]4
+qucus&,[%>p`KDos6r8N3.Kldr-f`=s8;ls#QOi(i'75~>
+} _i 1 eq{ /_i 0 def pop ()}{_i get /_i _i 1 add def} ifelse
+end } bind aload pop ] cvx
+ >>
+imagemask
+Q
+Q
+} bind def
+/CR {
+37 0 3 -1 34 38 setcachedevice
+q
+31 0 0 39 3.10001 -1.10001 cm
+q
+n
+0 0 1 1 re
+<<
+/ImageType 1
+/Width 31
+/Height 39
+/ImageMatrix [31 0 0 -39 0 39] 
+/BitsPerComponent 1
+/Decode [0 1 ] 
+/DataSource
+1 dict begin /_i 0 def currentdict end mark exch { begin {
+<~s83!!s53m,s+1(irWiIar"&f4p`KJ;n3?gQn3?gQi.(Y,^jl7a_#OB=JH,W[JH,ZL
+JH,ZLJcGcM!WW3"!WW3"!WW3"!WW3"!WW3"!WW3"!WW3"!WW3"!WW3"!WW3"JcGcM
+JH,ZLJH,ZL_#OH1^jlC[i.(dsi'785n3?s5p`KOVr"&ggrWiHFs+C)2s53nWs7cj!~>
+} _i 1 eq{ /_i 0 def pop ()}{_i get /_i _i 1 add def} ifelse
+end } bind aload pop ] cvx
+ >>
+imagemask
+Q
+Q
+} bind def
+/CS {
+46 0 3 -1 43 58 setcachedevice
+q
+40 0 0 59 3.10001 -1.10001 cm
+q
+n
+0 0 1 1 re
+<<
+/ImageType 1
+/Width 40
+/Height 59
+/ImageMatrix [40 0 0 -59 0 59] 
+/BitsPerComponent 1
+/Decode [0 1 ] 
+/DataSource
+1 dict begin /_i 0 def currentdict end mark exch { begin {
+<~s8W,g5QCc]!'gM`quAt]s82j]s8W,75QCc`n3?sQs6r8Qs8VRQs8W,g5QCc`n3?sQ
+s6r8Qs8VRQs8W,g5QCc`n3?sQs6r8Qs8VRQs8W,g5QCc`n3?sQs6r8Qs8VRQs8W,g
+5QCWdn3?s2!:W5QJbX1Krs/N75Pu&lJ3WfNs1gkg5QBY+n3?s25N%%kn3=^<s6r7g
+s8VRQJH,Z=5Cie6n3;L(s6r5Rs8VRQ!WW2h56:fan36sRs6r5Rs8VRQ!WW2h56:fa
+n36sRs6r5Rs8VRQ!WW2h5Crk7n3;I's6r7's8VRQ_#OH(5J[=!n3>i\s56-"J,eFk
+n3?rg5PQ?#J3WrBrt#_?#Q?CWs+C)c!<:sXn,WL`#Ojq~>
+} _i 1 eq{ /_i 0 def pop ()}{_i get /_i _i 1 add def} ifelse
+end } bind aload pop ] cvx
+ >>
+imagemask
+Q
+Q
+} bind def
+/CT {
+37 0 2 -1 34 38 setcachedevice
+q
+32 0 0 39 2.10001 -1.10001 cm
+q
+n
+0 0 1 1 re
+<<
+/ImageType 1
+/Width 32
+/Height 39
+/ImageMatrix [32 0 0 -39 0 39] 
+/BitsPerComponent 1
+/Decode [0 1 ] 
+/DataSource
+1 dict begin /_i 0 def currentdict end mark exch { begin {
+<~s7cj!s53nWs+Bf*rWi?Cr"&c;p`KJ?n3?pXi.(cZi.(cZ_#OFc_#OGNJH,YcJH,Yb
+JcGbc!WW28!WW28!WW28zz!WW3"!WW3"!WW3"!WW3"!WW3"JcGcMJcGcMJH,ZLJH,ZL
+_#OH4^jlC^i.(e%n3?sKpcnfKp`KOrrX]%Lrs/Rbs+1(is53m,s83!!~>
+} _i 1 eq{ /_i 0 def pop ()}{_i get /_i _i 1 add def} ifelse
+end } bind aload pop ] cvx
+ >>
+imagemask
+Q
+Q
+} bind def
+/CU {
+25 0 1 0 29 59 setcachedevice
+q
+28 0 0 59 1.10001 -0.100006 cm
+q
+n
+0 0 1 1 re
+<<
+/ImageType 1
+/Width 28
+/Height 59
+/ImageMatrix [28 0 0 -59 0 59] 
+/BitsPerComponent 1
+/Decode [0 1 ] 
+/DataSource
+1 dict begin /_i 0 def currentdict end mark exch { begin {
+<~s8RZMs82kHs6r2os58,Ds1n+7s+0YMs+0YMrr_a$rr_a$rWi?crWiK'rWiK'rWiK'
+rWiK'rWiK'rWiK'rWiK'rWiK'rWiK'rWiK'rWiK'rWiK'rWiK'!!!-$!!!-$!!!-$
+rWiK'rWiK'rWiK'rWiK'rWiK'rWiK'rWiK'rWiK'rWiK'rWiK'rWiK'rWiK'rWiK'
+rWiK'rWiK'rWiK'rWiK'rWiK'rWiK'rWiK'rWiK'rWiK'rWiK'rWiK'rWiK'rWiK'
+rWiK'rWiK'rWiK'qud!!J,fiSJ,fiSJ,fiS~>
+} _i 1 eq{ /_i 0 def pop ()}{_i get /_i _i 1 add def} ifelse
+end } bind aload pop ] cvx
+ >>
+imagemask
+Q
+Q
+} bind def
+/CV {
+42 0 2 -18 40 38 setcachedevice
+q
+38 0 0 56 2.10001 -18.1 cm
+q
+n
+0 0 1 1 re
+<<
+/ImageType 1
+/Width 38
+/Height 56
+/ImageMatrix [38 0 0 -56 0 56] 
+/BitsPerComponent 1
+/Decode [0 1 ] 
+/DataSource
+1 dict begin /_i 0 def currentdict end mark exch { begin {
+<~s8W,s&-),0n-B!/"2i%V#N1YqrX\K?KDZhd5D/_qr#bCs5Pu&ln3?g]s58D+#QN_3
+rWiJ]J,T]Qi.(_2s58D+#QN_3rWiJ]J,T]Qi.(_2s6r8N&-),`r"&i&5PuW'r#b\u
+s83DsJ,fEOi;`iP^]XW:q="pps7--hs8VWhs8W,hs8W-!nc/Xhs7$'gs8VTgs8W,g
+5QCc`p](:Ys7cQo#QO]%!!3-!!!!"Kqu?]s5Oa1&J03_Ls6pQ8s8W!-KE(uN%tjo^
+rW`].s8N</s8W*(#QOi(#7(;/rs&f/s8N<+s8W''KE(uN&&J;Gr#``Ss7d]*J,f"f
+p`KOOs8E-""98CO!"],0p]1?o~>
+} _i 1 eq{ /_i 0 def pop ()}{_i get /_i _i 1 add def} ifelse
+end } bind aload pop ] cvx
+ >>
+imagemask
+Q
+Q
+} bind def
+/CW {
+46 0 2 0 43 58 setcachedevice
+q
+41 0 0 58 2.10001 -0.100006 cm
+q
+n
+0 0 1 1 re
+<<
+/ImageType 1
+/Width 41
+/Height 58
+/ImageMatrix [41 0 0 -58 0 58] 
+/BitsPerComponent 1
+/Decode [0 1 ] 
+/DataSource
+1 dict begin /_i 0 def currentdict end mark exch { begin {
+<~r"&i-s8N'0s8W-!!"],0s8N'0s8W-!n.5R!s8W!-s8W-!r"&i-s8W!-s8W-!r"&i-
+s8W!-s8W-!r"&i-s8W!-s8W-!r"&i-s8W!-s8W-!r"&i-s8W!-s8W-!r"&i-s8W!-
+s8W-!r"&i-s8W!-s8W-!r"&i-s8W!-n.5R!r"$RFs8W!-&&A5Fr!ksLJ,fETJ+,]&
+r!<>l5QCW^s6r8Qqucuo+926@s7d]9r!38s+926Ds7d]9r!38s+926Ls7d]9r"&i&
++926Ls7d]9r"&i&+926Ls7d]9r"&i&+926Ls7d]9r"&i&+926Ls7d]9r"&i&+926L
+s7d]9r"&i&+926Ls7d]9r"&i&+926Ls7d]9r"&i&+926Ls7d]9r"&i&+926Ls7d]9
+r"&i&+926Ls7d]9p]pig&,uV04obS4!!#1_!.OtK4obS4~>
+} _i 1 eq{ /_i 0 def pop ()}{_i get /_i _i 1 add def} ifelse
+end } bind aload pop ] cvx
+ >>
+imagemask
+Q
+Q
+} bind def
+/CX {
+23 0 2 0 20 56 setcachedevice
+q
+18 0 0 56 2.10001 -0.100006 cm
+q
+n
+0 0 1 1 re
+<<
+/ImageType 1
+/Width 18
+/Height 56
+/ImageMatrix [18 0 0 -56 0 56] 
+/BitsPerComponent 1
+/Decode [0 1 ] 
+/DataSource
+1 dict begin /_i 0 def currentdict end mark exch { begin {
+<~r."b9+9170s54Ffi",kG&-(Pus6q-1r."bHs8W-!s8W-!s8W-!s8W-!s8W-!s8W-!
+s8W-!s83E-!"])0&,uV?s7d-)r"&i*&-)P<s83E-r"&i*&-)P<s83E-r"&i*&-)P<
+s83E-r"&i*&-)P<s83E-r"&i*&-)P<s83E-r"&i*&-)P<s83E-r"&i*&-)P<s83E-
+p]pg!!'^G`56([J~>
+} _i 1 eq{ /_i 0 def pop ()}{_i get /_i _i 1 add def} ifelse
+end } bind aload pop ] cvx
+ >>
+imagemask
+Q
+Q
+} bind def
+/D0 {
+23 0 2 0 20 58 setcachedevice
+q
+18 0 0 58 2.10001 -0.100006 cm
+q
+n
+0 0 1 1 re
+<<
+/ImageType 1
+/Width 18
+/Height 58
+/ImageMatrix [18 0 0 -58 0 58] 
+/BitsPerComponent 1
+/Decode [0 1 ] 
+/DataSource
+1 dict begin /_i 0 def currentdict end mark exch { begin {
+<~r"&f-&,uV?rr<T0n.5Qs&-)P<s83E-r"&i*&-)P<s83E-r"&i*&-)P<s83E-r"&i*
+&-)P<s83E-r"&i*&-)P<s83E-r"&i*&-)P<s83E-r"&i*&-)P<s83E-r"&i*&-)P<
+s83E-r"&i*&-)P<s83E-r"&i*&-)P<s83E-r"&i*&-)P<s83E-r"&i*&-)P<s83E-
+r"&i*&-)D0rr<$`!!#4`!'^~>
+} _i 1 eq{ /_i 0 def pop ()}{_i get /_i _i 1 add def} ifelse
+end } bind aload pop ] cvx
+ >>
+imagemask
+Q
+Q
+} bind def
+/D1 {
+69 0 2 0 66 37 setcachedevice
+q
+64 0 0 37 2.10001 -0.100006 cm
+q
+n
+0 0 1 1 re
+<<
+/ImageType 1
+/Width 64
+/Height 37
+/ImageMatrix [64 0 0 -37 0 37] 
+/BitsPerComponent 1
+/Decode [0 1 ] 
+/DataSource
+1 dict begin /_i 0 def currentdict end mark exch { begin {
+<~r"&9-s55"!!"ZjIs*t@S!"TUUrZ?^k!"M6OI"/s3n-jg93<.odr!<>l1&p0]quQie
+,QH\Oqucuo#QO9Xqucuo#QO9Xr!38s&-),`r!38s&-),`r!38s&-),`r"&i&+91gp
+r"&i&+91gpr"&i&+91gpr"&i&+91gpr"&i&+91gpr"&i&+91gpr"&i&+91gpr"&i&
++91gpr"&i&+91gpr"&i&+91gpr"&i&+91gpr"&i&+91gpr"&i&+91gpr"&i&+91gp
+r"&i&+91gpr"&i&+91gpr"&i&+91gpr"&i&+91gpr"&i&+91gpr"&i&+91gpr"&i&
++91gpp]pig&-(Q0!!#1_!.4bH!!#1_!.4bH!!#1_!.4bH~>
+} _i 1 eq{ /_i 0 def pop ()}{_i get /_i _i 1 add def} ifelse
+end } bind aload pop ] cvx
+ >>
+imagemask
+Q
+Q
+} bind def
+/D2 {
+46 0 2 0 43 37 setcachedevice
+q
+41 0 0 37 2.10001 -0.100006 cm
+q
+n
+0 0 1 1 re
+<<
+/ImageType 1
+/Width 41
+/Height 37
+/ImageMatrix [41 0 0 -37 0 37] 
+/BitsPerComponent 1
+/Decode [0 1 ] 
+/DataSource
+1 dict begin /_i 0 def currentdict end mark exch { begin {
+<~r"&9-s8N'0^]XW:!"TUUs8N'/5N%%kn-jg95QCWes6r8QquQie5QCW`s7d]9qucuo
++926Ds7d]9r!38s+926Ds7d]9r"&i&+926Ls7d]9r"&i&+926Ls7d]9r"&i&+926L
+s7d]9r"&i&+926Ls7d]9r"&i&+926Ls7d]9r"&i&+926Ls7d]9r"&i&+926Ls7d]9
+r"&i&+926Ls7d]9r"&i&+926Ls7d]9r"&i&+926Ls7d]9r"&i&+92*@s6pR!!!#1_
+!.OtK4obS4!!#1_!.O~>
+} _i 1 eq{ /_i 0 def pop ()}{_i get /_i _i 1 add def} ifelse
+end } bind aload pop ] cvx
+ >>
+imagemask
+Q
+Q
+} bind def
+/D3 {
+42 0 2 -1 39 38 setcachedevice
+q
+37 0 0 39 2.10001 -1.10001 cm
+q
+n
+0 0 1 1 re
+<<
+/ImageType 1
+/Width 37
+/Height 39
+/ImageMatrix [37 0 0 -39 0 39] 
+/BitsPerComponent 1
+/Decode [0 1 ] 
+/DataSource
+1 dict begin /_i 0 def currentdict end mark exch { begin {
+<~s82ots8VQgJ,fPbr#bt=#QG&/rX]$]s83u=_>j9ps5<qHJ,f"fi.(dr5N)SApclRo
+s7d\Os8Vj9JcGcJ%tXc\r""AYs83CYs8W!-!WW2t#6Fl)r!*9&s83*&s8W!%!WW2t
+#6Fl)r!*9&s83*&s8W!%!WW2t#D)pTr""AYs83CXs8Vj)_#OH0+2IpVp`JFDs6r8B
+J,f"fn3?s2J+t,c_#O<Cs+14M#QG&/s+1(Ys8V!W5QCc]!WW0~>
+} _i 1 eq{ /_i 0 def pop ()}{_i get /_i _i 1 add def} ifelse
+end } bind aload pop ] cvx
+ >>
+imagemask
+Q
+Q
+} bind def
+/D4 {
+46 0 2 -16 42 37 setcachedevice
+q
+40 0 0 53 2.10001 -16.1 cm
+q
+n
+0 0 1 1 re
+<<
+/ImageType 1
+/Width 40
+/Height 53
+/ImageMatrix [40 0 0 -53 0 53] 
+/BitsPerComponent 1
+/Decode [0 1 ] 
+/DataSource
+1 dict begin /_i 0 def currentdict end mark exch { begin {
+<~r"%^-rr<R[#QFc6++aFl%"I2bp^$oh5PtQ^p`KD9s83E*#QO],r"&i,#Q,,4rWE'/
+s8N3!&-)Y1r"&i-!W3K.rrN$.s8RWI&-)Z[r"&i-JG]rXs+("Xs8RWI&-)Z[r"&i-
+JG]rXs+("Xs8RWI&-)Z[r"&i-!W3K.rrN$.s8N,t&-)V2r"&i,"8iE(r!3-)s83E*
+"98-,quQie+8cHFn3?gVJ&)*^%Ng9%r!rc4s83Dc5QCWls8W,s&-)\0r"&i-s83E-
+s8W!-s8W,s&-)\0r"&i-s83E-s8W!-s8W,s&-)\0r"&i-s7cj!s8N'!5QC``!'gM`
+!!#7`rr~>
+} _i 1 eq{ /_i 0 def pop ()}{_i get /_i _i 1 add def} ifelse
+end } bind aload pop ] cvx
+ >>
+imagemask
+Q
+Q
+} bind def
+/D6 {
+33 0 2 0 30 37 setcachedevice
+q
+28 0 0 37 2.10001 -0.100006 cm
+q
+n
+0 0 1 1 re
+<<
+/ImageType 1
+/Width 28
+/Height 37
+/ImageMatrix [28 0 0 -37 0 37] 
+/BitsPerComponent 1
+/Decode [0 1 ] 
+/DataSource
+1 dict begin /_i 0 def currentdict end mark exch { begin {
+<~p`JGo!$?_U!$3+%!$$4on/1p2r#,8?r"8]7r"JuMquctKr!39%r!39%r!39%r!39%
+r"&i-r"&i-r"&i-r"&i-r"&i-r"&i-r"&i-r"&i-r"&i-r"&i-r"&i-r"&i-r"&i-
+r"&i-r"&i-r"&i-r"&i-r"&i-r"&i-r"&i-p]pj!!!!Q0!!!Q0!!!Q0~>
+} _i 1 eq{ /_i 0 def pop ()}{_i get /_i _i 1 add def} ifelse
+end } bind aload pop ] cvx
+ >>
+imagemask
+Q
+Q
+} bind def
+/D7 {
+33 0 3 -1 29 38 setcachedevice
+q
+26 0 0 39 3.10001 -1.10001 cm
+q
+n
+0 0 1 1 re
+<<
+/ImageType 1
+/Width 26
+/Height 39
+/ImageMatrix [26 0 0 -39 0 39] 
+/BitsPerComponent 1
+/Decode [0 1 ] 
+/DataSource
+1 dict begin /_i 0 def currentdict end mark exch { begin {
+<~rrDusqu@T6n:(H<iW$^n_uJZpL]?lDO8o"T&-)G)&-)G)&-)S-#QO`%#QO`%"98<!
+!<<*!J04gkJ,oWL^]5JVhuF#^n,NRjqu?ctrr<'!s7cSDs8RV!s8V#,5QC4;5QCLC
+5QCLC+927'+927'+927'&-)Pl&-)QW#QORK"98.G"97lj!<;$X$pTCE*WQ`N5JVdK~>
+} _i 1 eq{ /_i 0 def pop ()}{_i get /_i _i 1 add def} ifelse
+end } bind aload pop ] cvx
+ >>
+imagemask
+Q
+Q
+} bind def
+/D8 {
+32 0 1 -1 27 51 setcachedevice
+q
+26 0 0 52 1.10001 -1.10001 cm
+q
+n
+0 0 1 1 re
+<<
+/ImageType 1
+/Width 26
+/Height 52
+/ImageMatrix [26 0 0 -52 0 52] 
+/BitsPerComponent 1
+/Decode [0 1 ] 
+/DataSource
+1 dict begin /_i 0 def currentdict end mark exch { begin {
+<~s6'F^s6'F^s6'F^s6'F^s6'F^s2Y0>s2Y0>s2Y0>s+gXSs+gXSs+gXSrs/T(rWiK'
+r!39%p]pj!huEcW!!!$!!!!$!rWiK'rWiK'rWiK'rWiK'rWiK'rWiK'rWiK'rWiK'
+rWiK'rWiK'rWiK'rWiK'rWiK'rWiK'rWiK'rWiK'rWiK'rWiK'rWiHfrWiHfrWiHf
+rWiHfrWiHfrWiHfrWiHfrWiHfrWiHfrr`6brr`7Ms+C6!s+1+Js1nF0s6p'hs8E9'~>
+} _i 1 eq{ /_i 0 def pop ()}{_i get /_i _i 1 add def} ifelse
+end } bind aload pop ] cvx
+ >>
+imagemask
+Q
+Q
+} bind def
+/D9 {
+46 0 2 -1 43 37 setcachedevice
+q
+41 0 0 38 2.10001 -1.10001 cm
+q
+n
+0 0 1 1 re
+<<
+/ImageType 1
+/Width 41
+/Height 38
+/ImageMatrix [41 0 0 -38 0 38] 
+/BitsPerComponent 1
+/Decode [0 1 ] 
+/DataSource
+1 dict begin /_i 0 def currentdict end mark exch { begin {
+<~r"&i&+9)<OrW"&?!"]&/+9)<OrW"&?n.5QW+926Ls7d]9r"&i&+926Ls7d]9r"&i&
++926Ls7d]9r"&i&+926Ls7d]9r"&i&+926Ls7d]9r"&i&+926Ls7d]9r"&i&+926L
+s7d]9r"&i&+926Ls7d]9r"&i&+926Ls7d]9r"&i&+926Ls7d]9r"&i&+926Ls7d]9
+r"&i&+926Ls6q-1r"&hs+926Ls6q-1r"&hc+92<Ns55"!rWiJ=+92?Gs+gp[rr`9<
+!.Y$ar&=\+s53m%!.Y%H"8Eu<~>
+} _i 1 eq{ /_i 0 def pop ()}{_i get /_i _i 1 add def} ifelse
+end } bind aload pop ] cvx
+ >>
+imagemask
+Q
+Q
+} bind def
+/DA {
+44 0 2 -1 41 36 setcachedevice
+q
+39 0 0 37 2.10001 -1.10001 cm
+q
+n
+0 0 1 1 re
+<<
+/ImageType 1
+/Width 39
+/Height 37
+/ImageMatrix [39 0 0 -37 0 37] 
+/BitsPerComponent 1
+/Decode [0 1 ] 
+/DataSource
+1 dict begin /_i 0 def currentdict end mark exch { begin {
+<~!!%Ma!<<+L^]=E8J%u*S#QO9(p^dE"+8cZLr'1)as87BG#QO`%rWiK$s8N3$q>^Hs
+s7u]p!WV]is+14As8RZMoDej+s6'F^_#NTts1j-)s8V#,ci=%'J'\/pn3<QFs6r7F
+s8VR1TE"rd+$]f*p`Da#s83@Vs8W!,J,fQH%Y+NYrWN9$s8E0$s8W&us8W-!!WW3"
+rrN0"s8R`Os8W+Os8W-!KE(uOs2Y0>s8U.>rr~>
+} _i 1 eq{ /_i 0 def pop ()}{_i get /_i _i 1 add def} ifelse
+end } bind aload pop ] cvx
+ >>
+imagemask
+Q
+Q
+} bind def
+/DB {
+60 0 2 -1 57 36 setcachedevice
+q
+55 0 0 37 2.10001 -1.10001 cm
+q
+n
+0 0 1 1 re
+<<
+/ImageType 1
+/Width 55
+/Height 37
+/ImageMatrix [55 0 0 -37 0 37] 
+/BitsPerComponent 1
+/Decode [0 1 ] 
+/DataSource
+1 dict begin /_i 0 def currentdict end mark exch { begin {
+<~!!(pW+2@mW!8mi!^]=E8huFk7!Up?o!<;Nnp^dCUs83u6&-%4\r'1)is2"a7J,BiW
+_>jLarWiJ=s8;or#QMU>r;Za$s1n[4s8N3$^jl1[rr`:_J,0-E"94I4q>^JGrt%Ed
+s8RZM3'[$7s+1205P+pT_#?;8kPtRtrd5gNs8Tl`Hk49ts589P&'t:Ui-bM7ci=%'
+4T5SHs8VRKrs,1rs6r&K#G;%rp_j)65QCcY'E<\Ls8Vj-s+<Q9s83!!J:IV!r!38;
+J,fQH#QMShs8W''s1n[7s8EQ/i;`iWrX]%es8W-!&-(Vgs8W*@s7--hs8S_koDeg~>
+} _i 1 eq{ /_i 0 def pop ()}{_i get /_i _i 1 add def} ifelse
+end } bind aload pop ] cvx
+ >>
+imagemask
+Q
+Q
+} bind def
+/DD {
+44 0 2 -17 41 36 setcachedevice
+q
+39 0 0 53 2.10001 -17.1 cm
+q
+n
+0 0 1 1 re
+<<
+/ImageType 1
+/Width 39
+/Height 53
+/ImageMatrix [39 0 0 -53 0 53] 
+/BitsPerComponent 1
+/Decode [0 1 ] 
+/DataSource
+1 dict begin /_i 0 def currentdict end mark exch { begin {
+<~!!%Ma!<<+L^]=E8J%u*S#QO9(p^dE"5Pu&lr."\Ns87BG#QO`%rWE2us8N3$q>^Hs
+s7u]pJcG?As+14As8RWLoDej+s6'F^_#NTts58CQs8V#,ci=%'5EGjEn3<QFs6r7F
+s8Vj95QCcY+$]f*p^TOgs83@Vs8W!,J,fQJ"TSN%rWN9$s8E#us8W*"s8W-!!WW3"
+s+C@Os8R`Os8W+Os8W-!a8c2>s2Y0>s8UFFs8W,Fs8W-!O8o7[s.B>ks8S_ks8W*`
+s8W-!5QCb9r]gG_!WITKrrN%Is8N,ts8W*"q>^Kp"7cEks,Z4?s8U-[s8W,W&-)\0
+n3?sQrr~>
+} _i 1 eq{ /_i 0 def pop ()}{_i get /_i _i 1 add def} ifelse
+end } bind aload pop ] cvx
+ >>
+imagemask
+Q
+Q
+} bind def
+/DE {
+37 0 2 0 33 36 setcachedevice
+q
+31 0 0 36 2.10001 -0.100006 cm
+q
+n
+0 0 1 1 re
+<<
+/ImageType 1
+/Width 31
+/Height 36
+/ImageMatrix [31 0 0 -36 0 36] 
+/BitsPerComponent 1
+/Decode [0 1 ] 
+/DataSource
+1 dict begin /_i 0 def currentdict end mark exch { begin {
+<~^]4?:^]4?:^jl7a_>jE<_uKKBa8bWNci<JVO8n-&O8m"FTDsFkTDsHATDnrlTDerm
+TDerms83-%s7d-)s7d-)s6q-1s56-As1j-as1j-as+(.FrrN/qrrN/qrWE2rr!38t
+p]pihp^dDpn/q]%i'78%i'78%^jlC%JH,Y%!<;s!!!!!$!!!!$~>
+} _i 1 eq{ /_i 0 def pop ()}{_i get /_i _i 1 add def} ifelse
+end } bind aload pop ] cvx
+ >>
+imagemask
+Q
+Q
+} bind def
+currentdict end def
+FontName currentdict end
+definefont pop
+%%EndResource
+[/T8/N11 -1 TZ
+0 0 595 842 re
+W
+n
+q
+235.843 0 0 235.389 183.106 349.55 cm
+q
+n
+0 0 1 1 re
+q
+W
+[/CIEBasedABC  9 dict 
+dup /CreationDate (20030130010335) put
+dup /RenderingIntent (RelativeColorimetric) put
+dup /Description (RGB Display Profile) put
+dup /ColorSpace (RGB ) put
+dup /Copyright (Copyright 2003 Adobe Systems Incorporated) put
+dup /DecodeLMN [
+ {2.2227 exp}bind {2.2227 exp}bind {2.2227 exp}bind] put
+dup /MatrixLMN [0.4360 0.2224 0.0139 0.3851 0.7169 0.0971 0.1431 0.0606 0.7139] put
+dup /WhitePoint [0.9642 1.0000 0.8249] put]
+/E3 exch /ColorSpace defineRes
+
+cs 
+<<
+/ImageType 1
+/Width 236
+/Height 236
+/ImageMatrix [236 0 0 -236 0 236] 
+/BitsPerComponent 8
+/Decode [0 1 0 1 0 1 ] 
+/_Filters [currentfile /ASCII85Decode filter dup /DCTDecode filter dup 
+] >>
+pdf_image s4IA>!"M;*Ddm8XA:OX[!!3,S!/(=^$47+J$4[FO%M]E]%2B]m%Ls*g*#9;+()@l/
+'c.Z&(DRl.+<_sQ+<)g]/hSY)5!;%l5!V@u5X7S"5X7R8%h/sY&J#Nd&/,`g&J#Ql
+&el#m(EsY3)&F)5/0>fM)]KkM-7L/a,:Orm0.\Y-00;6U4$,\m5X7S"5X7S"s1eUH
+#QX2kliR84!!3`5!tbS6h#IQX&-'QK56(Za"T\W)!<E3$z!!!*$!<NB-"pYD?$4?k7
+!<iK)!<E3%z!!!!"!!36*"U52;#mq%O!!*3'!s/T,"U>5;"To/h!<<05!sBb[0a0j?
+@1si)JMIEDOeK$H,:""%_.#2WEe;\+#:5O3nDWnIF#=`-Z@aJlP>l']_P;32(Xc=C
+Ab*0\_p`bgo0t*lUkQ1@`73l?V7":mjn2YdG(u<[[`6n\p,>KCB6T,tVmj^ukP#Pg
+!WiB("9\f0"U52:"pHjb!!3`7+YaT45uD'1+qk,8JWUY?YsK\O;UOti,\#_QJs&K"
+'k;;AnKeATU9]CV-8iZg7$CTF(M#s72KWNio!="edrj^B7[0^&[$ASZjRf:V`RX)C
+<b?N0QDV+1f&lZR2b-q^GDDN_\&\O&!"8r1!!3`7&HG#qoTYM1,q1+&8P2Q"P#@H7
+,a>*f8L5f2P"A8;,a)&g8L0OrP"?rK,a(_k8L0HsP"?p`Uln:q.3t'J8kC:k;ub5:
+P`eTa.3t'J8kC:k;NaTsPbaI6,q1-9/#hN;KBbQ8&'Z#XM4+$h-HU*Ld:r(Fg@j-M
+TZt_i_t2(%qkI;BMBiYSe"jM-]!kM;ltrQ<J3-UmleA%h\Q@?5_'SGZOWjpbrr?F!
+$4-Q*Q91L%qpGBYN[XZ!?C<*p=4UQ2RqXIBL`l2hZ`\EEEq7,ig`cua_,uIMJmU-$
+IC+J<fK0Z.Uk$\5>7<:<POV*F3(P0Q,qq5.C8re[P"@)o,a(bt8L0I`P"?pq,a(_J
+8L0HkJ,dpgP`eTa.3t'J8kC;I_7Z0)8P>p+!@5JN;4"nG[!852=FF<459SJ1gr9de
+NgdD%iBb_00]hj%P6?fG4/,5u?N'u?Qe!lG]t:c,^h\'JYql1$AjP)&Xfg#Oc;2B>
+pSu+@iWGSZh#Nb5EKRlt3cm_Hf[+il>1*PhR0Q$ggA_-pP/Y]94Lo8p6QCG@qS(e<
+c;WB5l2+R#/t(SfiP=l2e:#H-4<U&DmbV?$YK9C>W$Fk9E7#^Qh#'$#aV&_9:CJ:M
+pO5=19%F%R`n8)cVAn@3^Q@XH'Cn]&7\UdrUQXj<pcfj`Ob+j?7fgo_^Ap@n%0$<-
+4@H^C9M;#"q&0*ZjK0t(f5n>PqCUl;a8#RqJfkSFcG'n_nc&TbVZ[\/Zh00`EVPU`
+qi_W8GTXKl`1PnX5'm#NC17Bt1ZD]o#D>VDpI/[_lorT4ei174A'=g@`Bk!Lq!9$6
+ge[#rE`"/IPD6\>d;GRJ`SZoT)9O;d,9J.&"HAn9omWRM\D&ST:9lnK'Ck$bB@\&g
+J8MEk-Wh:$j7)YCE-XY,2*IDco=R1X?otj3Y'K'e2h"]r$@$Xib]_)QrU3hM]8g1r
+h-KmVYu4,0Q+='[7hOeCo2_pX(b[VV[.8DHO,E%LdT`JBpeKoM!%2tT&s+"@G-Tqq
+a`7;Nn*rFh&breSo0sAh;>_*q*hYZ[19p3B(,Ys:5m0_64@8$;Ofm9ZZjg89Ln9&C
+6tTt?=/`CKlkn/BT./jsWt>'E5>N.=h)G6FmLI/uP"V*R=3n(:mW?6\9ReG6X#9SJ
+JYeWeT?c3Gb>([7%uPD5hGT.'U\l]f*..Xf5a'I0lE&18dL7;798r'sQ@cXR`c2ZC
+iec<@rm`9W8]lP_de&ce:bNIkpCYIQ.[d6%1`5]>2(>6^knkHNrq.D\h#N+lUE=it
+O?W:7ahq:>*;H'sP"@.QZ20Y)p=?`kK%?=mEd,!JC#HE8:K7i?f&po"1]lXon)!HS
+chP.kP+R;^r+R1ag*G7bdf#trf,NFIFX2Af'/A%'NNt`u"<Gb\\j&2Vb'TU39Lo/j
+mL\!35*F7h:=;]cT6ZS-%Z[,^2&o(Pr*:.[U/8GblePc'P2asXZ9:[qqn,`!.b7Np
+Z:c>.M.<Cefo9LVOu>DYlCL/S!:VsiP7I%-;Tl>ZT`]2q5>G='Dr-d>aNK>8\DIr%
+!%*GVpX0=d[']423Q"uH,B;c)UcJ,aSOdI/LN,OLr?(C!f3b`p*7,VP%ZV/4Pa!+C
+EEQs`%<K"LIYm+I\+tN(o,4=B)%Wd#+,T/+LrYCfQ]l5&!:;?L%(Ab4`VmMUVqfWU
++>e6H@n66`YKN27]4uCQA),<Zo@J32)6\%$=rb^j>iQ&U3V\jLDh<&?n'T0]Rh>G*
++$9i.?UVYt5BLX)21s4\If3.hg'Qg(%5t]4>19JMYs</cCLujR876C]1[`lN3gj"N
+=S^W`S\T)ddNli/a'S'iE0MYH"seC%gg&tmT..MZ0eF'TeZp@(40cH1qSbI.jMW)Z
+rrAfX9]a=a7/K/5P6'd`M.lt"O5=rRp>@>>bq`JbcNF]R_o_%3*sBdR>9$#Rc""u0
+6TU]$nfsc^$.#uAm0WVaI]bod*P?tu+:q^A*&P.XraBub*>G8dZaHR<p9[VJSaLQ^
+80I<#';<uEO7.KP4s-4+g-bp!QY6BuESkufDu/akDUJ?VP!4MJXQM\#mt,LAYo_Nj
+q>nLPQ[=X<P-m"HL6$0J@CiuK!%"neMki1aJC1E+]q_s1kD^AiNgVKmJiM2$J:(2P
+_ap@C4+ZMk54mbpVe:)9is,CQj;KnH#-3/^rEWeJ[Q"enrD/9(Ye"^E4?U%qrE_/I
+[:U?g0?m'6P-UGSe+Ak_Z%^MdW&c!rJ9gsb-kGJOQkAm8,`\nW8'u;t7oB6b!/a]_
+j9L&h5B6\q1m1kCo`4hR\)K7Apeh5,+NX'Ze4U]ROfsSfrTPh%9/EW(!E7`.d,XMR
+`M^JeBPh_b/jBH:rr2u;B6Bm;N7(lM"Gq_UCVMgiii7Aq4C"a\rEK..T^?p^oa8nU
+@Ud7C&8,rH880S3\Fshq\,[R\H\Z,$>3@*-mqFNKS*`!Eg#:Y.9kCiY/oq#Z3/uf`
+r=@ai]I,\!*YR;LnI0[4RlqO&)33.oZol&_27r'kZRiB-GV\ZjfE?*@Nl[RK=`],E
+$`@?NeXq-sC_._4YNV?$?ene/*`c1+Pe8&1ink@F`5n"_Bis%uKFaeiBnN,K=Lkr-
+S:f/9f5RA,o$M9`*Mbd6c_f@t>r<NJ0,oIUjnuO@LXH*%MmDGif^dD^C]fr\/@!:;
+CNe]=7EqnLK>Tm0oC,*b3>L>r>[gCp)D.jlf,o1f5d0F.r8ZU$iDXG#eZP8/mMqfG
+<G.Tl^FbmD-EkCYEs#ci)ufmBF?Eoi^LWmp*liNOD#u#%/?lU'!4uOs:'ZFU)Oeh7
+%/.6dCDtAkVEE<iQIlU+Yl9*<k5<B<puWQ:M4=RNY)G?GE+S$hK(SVVE>uPIL(1bb
+AWDa\O!J\m`\GHXBl.MI#m3Zk+5X&+3NmKqf]Nh@T4oA)H.8eR?L#F`\WK]#41p'E
+\J#Tf6eZPtL2:8cfmZ(p=gb?8[]qH!KAVLaoIDW\CReS[e6B:=DQr/sl+=n>m<dW!
+[E%"R+qHn&'lLXZ4*Kc(fe*MKr6H8YL_2W>5K]H5Go6!E@uN]tVdLgHBQQ">geYK:
+clQH4\ZUbl)]V(%&MpuOJ@$k_b=e;^lPm78)bJenRJ;"Xqg^[B[K,+`1hm,]2"9$e
+N^W?hUH!U@!#)@'8);^Z,T.Xanb;`!2$.mpk^Ou)8AgppdV(];-ogpDJ:68ZKePmF
+F@L*2on\GMrT.]Bp^Gi29-OI?!$#[R0!?7>@2T"17"2qtiS-dHP"Fqgs4$\+"/FRt
+A:2\;_+d5lD*AFOO14n[Oh3H58L,`1P"A8F3lHH*\EFjh8LJ3&7mAkZ;sL-$"e\CM
+e"fa!#J,\ZNu'I6GK2qiDGQF&h(KacZ.haD&e'jA5)CANY@KQ[EFu$:oM#7&o"GFJ
+X/1C@5h2T=C#jp7DMi7O/RWXJcknV@rQ%2l<os;iGU&T:QsYKeAEIpRaP#O`n4(E7
+gDUV@bdX!Y4jdHbD>,lL%/,c'_=C@X+DV".m;R7Zr_fqC;eiO6;eG3-)C:II\T6*Z
+\Nt<@d.7$r`H%BH^[19#?[YV&#CDsl%;S_MT*(l7>h^7X6u@+$i4&;fl&??Te&gL2
+B!*_kD0ooJ_]skLR,c]Q-,Y+'?+>:hm]#g8($&aML(Tb+6tkWdL-/asK5VhT3Jb`Y
+!?q&-p'p8bg3ns",WLO.-tn)/ku9RU5R_QpdTV*]4=`X/Ve^J/%reV4oM2Rdapka_
+:j6kGp6R^WRH3a7E-!"pZ=/\F%*k7g4X+IpaVhW?cii-8)sDDH`LN#IO9f6L#orsF
+,s[;Bcj8EUJaaRl_J5V'e/`=UGHbsnLA`b15XZ_8V8OHsLb96K?MlCHB:$8A?Pr#N
+Z"];/9ocXV1;pi0#.V^Yg-*#jn"R/<.O7'tg[0&c5=TbEOkp/bLGcBn_AUZ^O$-O(
+4m]_^D4=ei>!'"+#ih-)EdZFE@`u[oQLqonpkXTX.A%tDeT5!Rk@qW@4@^?;kS="n
+k;eRV@F(#PFO5(5#A"kDhTH#[_6/(;5*4,5#sFDil^+sYf/Pe94&4C@A,,htV`:&G
+m.L0%#suP&>qBO$6KcYfrr?9](-RabA-hq?c&O$]H"\J*J4j$EmV+4!*&e=7nif4Z
+`bUMk^a/1cpm1n!&"8C]ko]$;^ug-;*^m+$1@aF13;NB""O6[E`k/j5Se!OtO8>*$
+OB?TZ#FP=Zp$Rfih>,R-#pnW?\gr#8`KCi3ksdmO=V50Sjm;:90qe(;$:uMSVI_$9
+8La\ioT]eKRrRp14sO&aguqX4h/nl3rb]!c$2CKqU83rD,q2pABm(6LF0WZ25a>af
+p@"`qrpsAWGmUen)%PSX&R^XfS960BN8;&Vk=eNnGCe5SLIl:9\A+(bD[ua)nQ%I$
+)b#C`0&o\lGL:FI::77-^`fKY*tI8`"!F^0:F)"<@3@2-]TKIRENdhCi;We!\4A!1
+2fScs,h0/AM/\W+6LrPF+?N<HWYcfODU<q*-e`hNkm\B=6ajY;88DOB[rF0F'%P9?
+k;3(S/OlM!-amV57!Mbpe]M?[o>W'Kii:mk<6oRY!=]#k"u]S.#=]^JcB%^@]CU[f
+mJZbBUU\r]7]cniGILV$l'bB:-4+dEdg,)cj1YnmrXS&HTTae'C3+oE-4d$PU%H(k
+S,m>6@Q)keV?e<*bpjmUTM,eFk#d)!mfbXs_(V/Wc_fO66.]0-o1NH2p*^2g)t/,2
+no<r7,@Q";gUK@6)4_fHau'GL63P"1:>sOUXqRkOSV=nXA%)rnm\sI2Z-Ic?b<WCE
+b6`9mmt6![5f]/7/&s<+;Z.ISReLjumT5'gR/K)BUE,)YJ^AVL"e%rg\?W=E[-Jri
+c#]9D4;Wha&i9^.i.s=X%op5HG"?S64l.ba)_gE8V"=4L,D5!ZF8V,l&>=O^#\B6<
+5_*<f+2uXGb%o_H"HC\jdNE9p"p]9ZQ;l79]qbiK6c=3jGZ\f/Nba;>%Q_d.Ui9=k
+Z5glpUq+*Q!!DX0rZuV*a!Eig2@'fm!%7;nE/76:[TQh-3-o^\>'CEG@.3CU/>g4>
+qDJ@<)ZKfHn+\E"=:I2NgB!s,[$I8.d!o1s,!i;tF*RV9J$6c$M\)P"]6B<r>[AMA
+#6NAu+!:3KL\cP)F=)e9._lt0(ERfCli+Jq-[-'fn/pu:qSLk\[)pIu_t+hN`;(tp
+7Qar$1#maqXH<75g@WK4P3CRuP"?pss46h,P"?rRB*<Dg5De4o<7Dk^hE56(I\4GN
+,b<GJ8L0!::6J4o%([A;Ai$rBn,62)mtYAPio**:mrn)l^keB>]:a&(.po7'7TG+U
+Z/g*I(HoO(+K@`h]3+GI4Lo/HoK4V\%/@'GMHm7/b"P7:Y;qLf/=?J[X-k80B#d'P
+f`Al0#7Wk*&uPr'6aYVg2im6VWGh<(";/r-:HqA@5KtY][+/\Gg2;1UR0D$`ID\I`
+N^=VoI&A&&)#[ti*K=f;r3fOb/7md1bH%=@+m4'ZDs*b:i&SB0\MHKlN-j8:^cptJ
+pBCt:4gm_rm4S6Q&:TE'Z\1g8!Pb-JTK%Jj&YX"Ub*s@=<:hmF_uN:5lAi.:BPH(8
+IaEK>29?X=eE4P^U<)GKl$UNo,%l!<4dlJcI5Bo`M%0u7DddO6rr=HrCUd$?^&J(A
+Nh7gX-0'4s?3)<d4gXdJK9RBf514WAH[sN2)M>58H#$(ZP5`nIoRCuRKYZc&*^@K/
+OgN70:dtT+M%)FXO6g)4#m$*:E)TVg_e[Q[L.am;#nE(#SYnn;a?)=GK&\+BdRV_-
+'c/c5j24NfC%mT+3_$+`]XA2\5i_5V`#]r9lMg[BqZer@^N'pi*B/8c7nEa.JUTk;
+Uk[L#ik72Z*q):>.+lP-F^tS+*n).mkkt=Zm]'W"LMU_VNXH@CI+8")9C34hfe%9#
+dLlZlh7a8(R.tP]S?\0NV6BT'0oVdi\IO^HI1L,(/c]d*l_inT#7;`.!M==^)T`*[
+J(0_q,*TLDOs%imPJR&BGh-*8ljj?;E,p^BjW;hpm!9.,R:(k7X6a4hmSCcWo)A\s
+]?,.:<S@3fX;VBS&`5jak=7-cE_2:@fDU(XYH+bZe&1t;j/9d`J)PC[p\V0Bp3tTl
+4jT=nP"@7V73n$f.KA#lP`eTa0]Kq2dm#$$nu8QPkqMquINYVcPL2rIP"8JB,a+aC
+19`Pc+%BN]r=S[jB=gsfm\nlr`t**qZY9<pc>u,%9%3&6,;SgO[QtgYK3?uW4,&T@
+m\\7R0eVY0C\]9jhYk=P\VS=J=bKPam(YGPI$Qs.&raUf[D6nqCEMrkVtYZtr*(XN
+nD;2Q]BI'_k>,gN=b^Kb]tW+)DS1F<Cs-CiSRf"M"RU`q7[cWp:MF#T$i#8ci1BHq
+np_>JI/.$QM&qlOPgiecF+$X6+TCi>[-P58<L0o7$oW18]h!e%mk]Yn@!AF6`M'!$
+&9`[KO)Yd>NE;E/bo=?j]u5L_4RNgh583fhQ1I,:ie\XX+kAh#4J+^P3&4V<J<t1=
+#5`R.l"XXgmXI@gk3<VA>gbWK5P]0Gp?mO`qLQ(0blkkHm4]R:mEn\E!8L/:Q@$>U
+o@U8Qf7(JEW[5Wd!'b^NB;Y5#g^Ee-]R:jmWe#5,XuC3;@f[#m9U#:T;?.MN[)4i?
+>[cNZ5187fITCSC's\4#1Lg[S$aodFB9VEJF'3"2'P0FdLtE3uZ"M8I^n!IHnjfn\
+bcHQ/\Y'7K!e%6!Z,l#41m\#nTq@o=I+u[I[56IqYJ&8-D!m>15uOhX!!\V;#T=b6
+FkRSYB&l0^M?>-06PTT5D#!;Rb'IBd2bb3=9XKU<b==XLA+<:AWrVR++Lq;B*olIL
+;lP)_pGhnkIqd8SX'I5pW4Kh4g>hT62']WiFEqB4adP:[RSi&*KcSpM,Ah=A]8MN3
+_:38("Z*iia3<fWrrB8!lC8/lCb\"^)3H]qrZCI+N00d*`b4K6^P_W>S",Ob+3i['
+@pHYOKs?"8AjPf3<S@"f(3J72jKoO)!`p($"9A\h7LmFerrD`^?1p';4F3F>1i)Yc
+T*^Og-/fI0\$>:KM,HnkXM%1NP"L6(d.EQc8L6'skg+e_quN'?(CeV@nH=:)2"#%$
+L^3B?4[,s18L0CnP#3ik3@B??S8P>O0EJ.o-]'rJ*oQ`p)7\GVpU!]KFFu:KNe7o3
+]Ios(#-<t.Bfj>'E>n%,kEVZ`9$+35dj!]NJ3_r_6[q)kIe)[tmR*E>`:N#M*+X!:
+^Y$_b0uYd(kOD[N/Ii]BKUr4"pFZ17$@/u_+'!h][N%7ji]1V>H%i)+6'(sh*5^OP
+=d\!rGroB%YEf:EA!0?MdJ=/c3./Tg)(-DsOC98S]bnI7EV!9BStI(gNe,u!a?45`
+C0Mi<SU_:j0[CZ`1*ro"%<I(V"e_LTT?_BF$FW]Zg$FJ)C"og23<!u@qnh]F/5kX+
+Img^'Gcu!SAft4]nn\Ob%=P*>h%:lULs[F@H?sT6^hiA*GBYr2.L^_a!;8AY1]+qZ
+i\W'CA"+TTae,?O^We74j`AHp39TD^Or/!G:>kk;S=g,j`m:T#r.7"b;s\D=.VU3T
+[G&5Y)A_Op<]tR7d3^C<]2oY1^>8pZL2J^f8H/'!@mZU/!QXe,iA9lZ:Er30SFFLV
+64f/*&(#j1n[kkYP_FV$Bi[30-34\Q-epnIi/L[%:@@KQU\EN:qp6m<[$]?u*HX?(
+F`VXm("i7S!"6.]:X,N-eX;od;22Nn3+XLh&5KOckg+*hO;oNtiaC)uX`kbY*K715
+?j#ZW#INgpPKG&h]54$(CWIc=*;1u79Oea84.6NX+&0EHrR<k,3@WoH`Ts9U3@r08
+&4!Z?B^"m(M3.uP^[(mk2`R!Rj@DIAli+JiA0&.ic-QLrPLooVA/?-D:PYS=rrB!"
+dF`_-*Z4D,N.6%@Gg,!/<Gaq_\[$A;FoMGKpTF8k!!@eF>ZX=ef6&!a#3Js1=F:6k
+b3bMX_]r9[0A`&V)_h):W_"J%K&n8@8La\eoTYM1,q20qTcO>fn-0TV)9^'lT.gmR
+6Hpd?A@k>$h;@"N'O@lml@/eqCjD5d:&k=sFHWG_8L-$;).;1lLCXG4;88o:>!7Pi
+7$7;^8_r91Hj\4l8!aE2U9[*Ao,@Q7#R>R?bifp<EO);'C(IaEqGZJCrbE#t$e?qJ
+6VV_\J\"(1H]<LD]b(V<H7okQD0YFm;=H$)^+>eU\G9Ba+4Qp_5K1t24r98*\FIZ"
+akUVQ1`.$.fr<`63eR@/jD"@geR+YCiaciN*4tWEr_M(gB9N1:)I;=VS_WeA13tj$
+#BQm\#p5s]oqu*1`%<Ni))288=@gp(a6SfV+'1NW-d?,7/7Ue<ksP5'-7T3BQG!4c
+J+H@4H]<OV\)%!bpAEW:<dK`.(@@5sOQZPiXCG2;^g6=hpuCsjma]Y];rSYWXqRM;
+T.S42GrT@J"e37b<+31nBn*K$aX>ej`;]gJWt*4kV;l7@I\cj9NK-DYT-@K.@Cf"2
+S\ERp*#WHn2DslIr7KkR24m#=_he%EOm_rc&,:?%*+4jKHLI`biQV@k^_?,3>&*3`
+Me+"nQZm])g)V(Bdq9XObZ:#h1``A1g\\S.?tH0M$/37EY2&c#l-`f7="(?a)1#&3
+>j!c#,/=[7Y+':Z>3DLS]V\NK>iW0tgcuIQT*5&/^6YS:#>Y-h>?q?.HBnu_KX%/o
+Nt^N[H#+,:OuUM3p&h@dN]%--QWp6Wk2>8"8*Oj?kP-VCP$K%N(dph;KLH)f,a(aA
+;Fr-sTE!@3P`eTa.79"%kq+!.1\k#"*mMV@K&/UR@3gmKCB"8\rZt)@cu>biO/+sL
+;>ocFJg;3T+XIlO8L0CnP"?rK,a(_k8L0HsP"?p`f=qP+q=Q6WLa.7gG.qB]\"]1u
+^E)@*gKgM?gY5N?CS\#njS=2TmQaqR+f)j![)+1g"o!;c.(5;mmB!^Yd3Co"ac0l.
+!o.PGa$GQ!L-CYG6+,EpbGT:``e15Dm65AP\#3_>$ocW\8$bMUE3f(_&jonA5JbJ>
+8+:,F=hkA*;hJC/f9Z3E#T?LIIZ(T2;r%>ZHVAc;+?/&sh=P'PgpAZtR1(lK(,pEr
+hE+6TG+XZ9b%9q9ot?C@CCCXA/s2fOr/33]-d:V4pL,5D(VG*41e)q%asP/!56D5f
+faOj4CNT4X5QY#*9h_FmeA2T-J/',be&E.Wh6!m2a31\j/#D=;DeC-+4S>%rK+oQJ
+&3eViP"OHi,a(_J8L0HkJ,e!iP`eTa.3t'J8l7,BcNhC/Uln>Ymr.cPQA%;>?(a7R
+E.6mo`M)(Dn4>YnP(YrG'-k?NhN3!@hUCZdkpj;[bp8HD$:uM+;NaTsPbaI6,qqR/
+2u9HC[7ro93../Z&ld:NkbSN7o<=&R=+:A@0K_qR%lB^t7jkk=8OL*8P"?oJ,a(_k
+8L0HsP"?p`rrE)KoTYM1,q1+&8P2Q"P#@H7,a>+C:5=Me,c2M*kT.BBO1?j\I3BYA
+;>oco,b+5++Gg:mLea[H$'FU=+Z-mFNPi\JIcQc"RA?Psf5Pm#48m;n+\<rB8mjlR
+GP,29>c+1M?M!+Xn=S^(]uOc(cM2W0PJ>Hn^>lu;k57>jC2&RamH`S"R<Pmr^M>BF
+CHuApBI5m]Nr4c>=CmZj8G)XB06368>Ln+cPWn6jfjCO6Rbd5<\WRg^5+?%[4"XNV
+/tn-K/'N!Mg"B0#R*9gKc-L/BdM]F]AK7'`!G%2T]N"MP/AANaR=gE%nEFgk6_CJ-
+7clG.ZJDa,4'SVQ,%1'ZkM<ljc$gP)X'5!U`R^@mRI&Mi,J&S(JkMKPqSShDZRE``
+?Y*;eT*lOe^"-^T[]nTV(,`3'/r>Q4<NF]Wn%lgUA$q?>]#ptlA)t#MCYI$@[-8j3
+Vb&11W+XY3MsFR/mr9)ldR-ChG)^=0,lPPiJ'K%;q6TroD*Mq250p^ok^'tXg%kJK
+H_dS>eb#)h8L5f2P"A8;,a)&g8L0OrP"?rK,a(_k8L0Hs`N=>/i1gg$#B9/n+2(Ao
+PH?PM'*m6=$Bf%=K=W;?n:ikmo]L&V4@b`fi0(J<>So-^G<d2sBMrMpi_H<EPm76g
+4SeO@r*W,H8O(%#\.&)?)>8sk\b<`65C)"Dh;?=fqp3*&QMS4C72r%N/g59V9D0I^
+D#8=&U4*%AcUZ/rT5q?^&g]+<L6ogQDRIEcX"Uq()PTgJgZgolIF(LW>8"Q<Ngl)k
+ln\.ig`$F(ed0u7es87<T:-7J+/OG-p$;JZhc=%IDY6#NIc")IQ+QnMnimh6ZQmA-
+0oilsrr>JJ*E0*"@.eh][\qdCl#Cj*51YX94+\TeoH1_&q5W(QB:s@H00$@B>uk/+
+X_?CaY&<tkTY,!HZ6S,^HS*iqqX='hkMUuTl2!(1:SI">)u%A.]r$-+MK!FUqRG=(
+i=E:7.`lh@gK4[Fnf;;Rg`=>V*?^>3@]\>8\is><Xh<P(fUd+c>Su/K:jB3p7cCfC
+!8#/&[GAU4V=_F7QhRGN=&%P1lP&4qrWoLJ4aWsYR*48:ZM"f(WXE"gf00,$/HGA)
+6[)3i&]n%JVuG$>=/1oBIb+2j4k4HCrG@bBH@Dc+T/F,A=W;c<JJ$ko5Nt<an:+6V
+-i<!O5QBCD~>
+
+Q
+n
+Q
+Q
+[/DeviceGray] cs 0 sc
+PDFVars/TermAll get exec end end
+%%PageTrailer
+%%EndPage
+%%Trailer
+%%DocumentSuppliedResources:
+%%+ font T8
+%%+ procset (Adobe Acrobat - PDF o

@@ -1,0 +1,17 @@
+vector n = (20,20,20);
+vector a = (-1,-1,-1);
+vector b = (1,1,1);
+
+scene S = pov("sphere.pov");
+mesh M = structured(n,a,b);
+domain O = domain(S,inside(<1,0,0>));
+
+function nu=1;
+
+ solve(u) in O by M {
+    pde(u) u-div(nu*grad(u))=0;
+    dnu(u) = 1 on <1,0,0>; 
+    }
+save(medit,"penal",M);
+save(medit,"penal",u,M);
+

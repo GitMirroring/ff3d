@@ -74,7 +74,7 @@
 \textsc{Pironneau}} \\
   \URL{http://www.freefem.org}}
 
-\date{Version 1.0pre7 (\today)}
+\date{\color{black} Version 1.0pre7 (\today)}
 
 \makeindex
 
@@ -273,6 +273,7 @@ by the simple command:
 \begin{verbatim}
 apt-get install freefem3d
 \end{verbatim}
+For more details with the Windows OS see Appendix \ref{appendixA}.
 
 \subsection{Getting the sources (optional)}
 \label{sec:getting-the-sources}
@@ -692,7 +693,7 @@ function of \emph{objects} whose color is \texttt{<1,0,0>} in the
    \begin{array}[l]{l}
      1 \mbox{ if } (x,y,z) \mbox{ is inside \textbf{at least one} object of
      color \texttt{<1,0,0>}.} \\
-     0 \mbox{ else.}
+     0 \mbox{ elsewhere.}
    \end{array}\right.
 \end{bequation*}
 Remark that \texttt{function} allows the declaration of
@@ -763,13 +764,20 @@ under any Unix (if \texttt{ff3d} and \texttt{example1.ff} are in the
 same directory). Since {\ff} is quite verbose, the output is not
 reproduced here.
 
-\section{Post-processing}
+The PDE system is discretized by the embedded fictitious domain method (EFDM)
+combined with the $Q^1$-Finite Element Method on the uniform grid of the fictious
+domain.  Unless otherwise specified the linear system is solved by a Conjugate
+Gradient Method not preconditioned.
 
+\section{Post-processing}
+This is the weakest point of \ff! \\
 Up to now, there is no graphical user interface in {\ff}. Thus one
 needs to learn to use a visualization package also. In this part, we
 give a few hints for a typical visualization of the results. The
 visualization softwares we typically use are {\medit} and {\dx}. We
-recommend to the user to read the manuals of these packages.
+recommend to the user to read the manuals of these packages.  Furthermore
+to obtained good looking picture one may have to add instructions
+specifically for graphics such as surface meshes.
 
 \subsection{Using {\medit}}
 \label{sec:using-medit}
@@ -804,7 +812,7 @@ the following way: once {\medit} is launched
     {\label{fig:ex1-v-medit}\includegraphics[width=0.4\hsize]{example1-v-medit}}
     \caption{\label{fig:example1-medit}{\medit} post-processing using
       the visualization mesh \texttt{T}}
-  
+
 \end{figure}
 %
 One can access the online help of {\medit} pressing the \texttt{h} key
@@ -873,108 +881,7 @@ implemented in an Embedded Fictitious domain (EFDM) it is wise to
 read the present chapter to understand some of the peculiarities of
 \ff.
 
-\section{Finite Element Method}
-\label{sec:fem}
-
-The Finite Element Method (FEM) is a Galerkin method applied to the
-variational formulation of the problem. In the case of~(\ref{eq:1})
-for instance, the variational formulation consists in finding
-$u,v\in H^1(\Omega)$ satisfying the boundary conditions
-($u_{|_\Gamma}=u_\Gamma$, $v_{|_\Gamma}=v_\Gamma$) and
-%
-\begin{bequation}
-   \label{eq:2}
-\int_\Omega\left(\nabla u\cdot\nabla\hat{u}+v\hat{u}+
-(v+u)\hat{v}+\nabla v\cdot\nabla\hat{v}\right) -
-\int_\Omega\left(f\hat{u} + g\hat{v}\right)=0 ~~\forall \hat{u},
-\hat{v} \in H^1_0(\Omega),
-\end{bequation}
-where $H^1_0$ is the subspace of $H^1$ of functions which vanishes
-on the boundaries and $H^1$ is the space of square integrable
-functions with square integrable derivatives.
-
-
-The Galerkin method consists in approximating the problem by
-replacing $H^1(\Omega)$ by a finite subspace, a special case is the
-FEM of order 1 on a tetraedra grid:
-\begin{bequation}
-   \label{eq:Hh}
-   H_h = \{w_h\hbox{ continuous, piecewise linear on the tetraedrisation of
-}\Omega\}.
-\end{bequation}
-Then, the discretized problem can be: find $u_h,v_h\in H_h$ such
-that $u_h=u_\Gamma$ and $v_h=v_\Gamma$ on $\Gamma$ and such that:
-\begin{bspliteqn}
-   \label{eq:3}
-\int_\Omega\left(\nabla u_h\cdot\nabla\hat{u}_h + v_h\hat{u}_h +
-(v_h+u_h)\hat{v}_h+\nabla v_h\cdot\nabla\hat{v}_h\right) \\
-- \int_\Omega\left(f\hat{u}_h + g\hat{v}_h\right) = 0 ~~\forall
-\hat{u}_h, \hat{v}_h \in H_h \cap H_0^1(\Omega).
-\end{bspliteqn}
-Dirichlet boundary conditions can be implemented by
-\emph{elimination} or by \emph{penalty}; in this later case, the
-discrete problem is: find $u_h,v_h\in H_h$ such that
-%
-\begin{bspliteqn}
-   \label{eq:4}
-\int_\Omega\left(\nabla u_h\cdot\nabla\hat{u}_h + v_h\hat{u}_h +
-(v_h+u_h)\hat{v}_h+\nabla v_h\cdot\nabla\hat{v}_h\right)
-- \int_\Omega\left(f\hat{u}_h + g\hat{v}_h\right)\\
-+ \frac{1}{\epsilon}\int_{\Gamma}(u_h-u_{\Gamma h})\hat{u}_h +
-(v_h-v_{\Gamma h})\hat{v}_h =0 ~~\forall \hat{u}_h, \hat{v}_h \in
-H_h,
-\end{bspliteqn}
-%
-where $\epsilon$ is a small parameter and $\Gamma$ denotes the
-boundary of $\Omega$.
-
-\section{Embedding of a Fictitious Domain Method}
-\label{sec:efdm}
-
-\subsection{A first approach}
-
-The Embedding of a Fictitious Domain Method (EFDM) tries to avoid
-the difficulty of dividing $\Omega$ into non-overlapping tetraedra
-and so extends all functions in a simpler domain $C$ containing
-$\Omega$.
-
-So we denote by
-\begin{bequation}
-   \label{eq:Vh}
-   V_h = \{w_h\hbox{ continuous, piecewise linear on the tetraedrisation of
-}C\}
-\end{bequation}
-%
-and solve for $u_h,v_h\in V_h$:
-%
-\begin{bspliteqn}
-\label{eq:fict1} \int_C\mathbf{1}_\Omega\left(\nabla
-u_h\cdot\nabla\hat{u}_h + v_h\hat{u}_h + (v_h+u_h)\hat{v}_h+\nabla
-v_h\cdot\nabla\hat{v}_h\right)
-- \int_C\mathbf{1}_\Omega\left(f\hat{u}_h + g\hat{v}_h\right)\\
-+ \frac{1}{\epsilon}\int_{\Gamma}(u_h-u_{\Gamma h})\hat{u}_h +
-(v_h-v_{\Gamma h})\hat{v}_h =0 ~~\forall \hat{u}_h, \hat{v}_h \in
-V_h.
-\end{bspliteqn}
-\begin{remark}
-   One should note that~(\ref{eq:fict1}) does \emph{not} have a \emph{unique}
-   solution in $V_h$. This comes from the fact that the operator contained
-   in~(\ref{eq:fict1}) coincides with the $\mathbf{0}$ operator in
-$C\setminus\Omega$. In
-   other words, (\ref{eq:fict1}) could be written as
-   $\mathbf{0}\binom{u}{v}=0$ in $C\setminus\Omega$ and~(\ref{eq:4}). One
-cannot use
-   \emph{direct method} to solve the associated \emph{linear system} but since
-   we use a \emph{Conjugate Gradient}-like method the solution of the discrete
-   problem will converge to the solution of the continuous problem \textbf{in
-     $\mathbf{\Omega}$}.
- \end{remark}
-
-The program given in~\ref{sec:the-program-pdes} uses this approach.
-
-\subsection{A second approach}
-
-Let us look to the simpler problem:
+Let us look at a simple problem:
 \begin{bequation}
    \label{eq:laplace1}
    \left|
@@ -984,9 +891,71 @@ Let us look to the simpler problem:
      \end{array}
    \right.
 \end{bequation}
-where $\Gamma=\partial\Omega$.
+where $\Gamma=\partial\Omega$ is the boundary of $\Omega$ and $\nu$
+is positive everywhere.
 
-Now, we define $C$ such that $\Omega\subset C$ and
+The implementations below are made with $\Omega$ a sphere centered
+at the origin of radius 0.5 embedded (for numerical purpose only) in
+the cube $(-1,1)^3$, $f=1$ and $u_\Gamma=0$.
+
+
+\section{Finite Element Method}
+\label{sec:fem}
+
+The Finite Element Method (FEM) is a Galerkin method applied to the
+variational formulation of the problem. In the case
+of~(\ref{eq:laplace1}) the variational formulation consists in
+finding $u\in H^1(\Omega)$ satisfying the boundary condition
+($u_{|_\Gamma}=u_\Gamma$) and
+%
+\begin{bequation}
+   \label{eq:2}
+\int_\Omega\left(\nu\nabla u\cdot\nabla w -f w\right) =0 ~~\forall
+w\in H^1_0(\Omega),
+\end{bequation}
+where $H^1_0$ is the subspace of $H^1$ of functions which vanishes
+on the boundaries and $H^1$ is the space of square integrable
+functions with square integrable derivatives.
+\\\\
+The Galerkin method consists in approximating the problem by
+replacing $H^1(\Omega)$ by a finite subspace and a special case is
+the FEM of order 1 on a tetrahedral mesh of $\Omega$:
+\begin{bequation}
+   \label{eq:Hh}
+   H_h = \{w_h\in C^0(\Omega)\hbox{ and piecewise linear on each tetrahedron of
+   the mesh of }\Omega\}.
+\end{bequation}
+Alternatively continuous piecewise linear functions in each variable
+$x_i$ can be used in conjunction with a covering of $\Omega$ by box
+like quadrangular elements.
+
+ Then, the discretized problem can be: find $u_h\in H_h$
+such that $u_h=u_\Gamma$ at the vertices of $\Gamma$ and such that:
+\begin{bspliteqn}
+   \label{eq:3}
+\int_\Omega\left(\nabla u_h\cdot\nabla w_h -f w_h\right) = 0
+~~\forall w_h\in H_h \cap H_0^1(\Omega).
+\end{bspliteqn}
+Dirichlet boundary conditions can be implemented by
+\emph{elimination} or by \emph{penalty}; in this later case, the
+discrete problem is: find $u_h\in H_h$ such that
+%
+\begin{bspliteqn}
+   \label{eq:4}
+\int_\Omega\left(\nabla u_h\cdot\nabla w_h -f w_h\right) +
+\frac{1}{\epsilon}\sum_{\{i:q^i\hbox{ vertex of }\Gamma\}}
+(u_h(q^i)-u_{\Gamma }(q^i))w_h(q^i) =0 ~~\forall w_h \in H_h,
+\end{bspliteqn}
+%
+where $\epsilon$ is a small parameter and $\Gamma$ denotes the
+boundary of $\Omega$.
+
+\section{Embedding of a Fictitious Domain Method}
+\label{sec:efdm}
+
+\subsection{Dirichlet Conditions}
+
+So let $C$ such that $\Omega\subset C$ and
 $\partial\Omega\cap\partial C = \emptyset$. Let $\tilde{u}\in
 H_0^1(C)$ such that $\tilde{u}=u$ in $H^1(\Omega)$, and let
 $\tilde{\nu}\in L^\infty(C)$ such that $\tilde{\nu}=\nu$ in
@@ -997,9 +966,44 @@ $C\setminus\Omega$.
 To simplify notations let us now call $\tilde{u}$: $u$ and
 $\tilde{\nu}$: $\nu$.
 
+The Embedding of a Fictitious Domain Method (EFDM) tries to avoid
+the difficulty of dividing $\Omega$ into non-overlapping tetraedra
+and so extends all functions in a simpler domain $C$ containing
+$\Omega$.
 
-One can note that penalty amounts to trade the Dirichlet boundary
-condition for the Fourrier condition:
+Let us denote by
+\begin{bequation}
+   \label{eq:Vh}
+   V_h = \{w_h\hbox{ continuous, piecewise linear on the tetrahedral mesh of
+}C\}
+\end{bequation}
+%
+and solve for $u_h,v_h\in V_h$:
+%
+\begin{bspliteqn}
+\label{eq:fict1} \int_C\mathbf{1}_\Omega\left(\nu\nabla
+u_h\cdot\nabla w_h -f w_h\right)
+ + \frac{1}{\epsilon}\int_{\Gamma}(u_h-u_{\Gamma
+h})w_h=0 ~~\forall w_h \in V_h.
+\end{bspliteqn}
+This is essentially the same as (\ref{eq:4}) except that the
+triangulation is not conform with $\Gamma$ and so the sum on
+vertices has been replaced by an integral. But one should note
+that~(\ref{eq:fict1}) does \emph{not} have a \emph{unique} solution
+in $V_h$ because the bilinear form is not strongly elliptic on $C$.
+Hence one cannot use \emph{direct method} to solve the associated
+\emph{linear system} but since  we use a \emph{Conjugate
+Gradient}-like method the solution of the discrete problem will
+converge to the solution of the continuous problem \textbf{in
+$\mathbf{\Omega}$}.
+\\\\
+
+The program given in~\ref{sec:the-program-pdes} uses this approach.
+
+\subsubsection{Boundary Penalization}
+
+One notes that penalty amounts to trade the Dirichlet boundary
+condition for the Fourier condition:
 %
 \begin{bequation}
    \label{eq:robin}
@@ -1009,13 +1013,13 @@ n}\right] =0
 where $[\cdot]$ stands for the jump across $\Gamma$.
 
 
-Neumann and Robin jump conditions such as in the problem
+Indeed a Robin jump condition such as in
 %
 \begin{bequation}
 \label{eq:5} \left|
 \begin{array}[l]{l}
 \nabla\cdot(\nu\nabla u )=f\hin C\setminus\Gamma\\
-\displaystyle \beta u +\left[\frac{\partial u}{\partial
+\displaystyle \beta u +\left[\nu\frac{\partial u}{\partial
 n}\right]=g\mbox{ on }\Gamma,
 \end{array}
 \right.
@@ -1029,34 +1033,165 @@ has the variational formulation: find $u\in H^1_0(C)$
 g)\hat u=0
    ~~\forall \hat u\in H^1_0(C).
 \end{bequation}
-Therefore Neumann and Robin conditions require an extension of the
-operator so that $\nu\partial_n u=0$ on $\Gamma^+$ ($n^+$ being the
-outer normal). One way is to take $\nu<<1$ outside $\Omega$.
 
-\subsection{Generalities}
+\subsubsection{Domain Penalization} A much simpler method is to
+extend $u_\Gamma$ into $\tilde u_\Gamma$ in $C-\Omega$ and to solve
+\begin{bequation}
+   \label{eq:6}
+   \int_C(\nu\nabla u\cdot\nabla\hat u-f\hat{u})
+   + \frac1\epsilon\int_{C-\Omega}(u -\tilde u_\Gamma)\hat u=0
+   ~~\forall \hat u\in H^1_0(C).
+\end{bequation}
+However in theory the precision is less than with the first method.
+
+\subsection{Implementation by hand}
 In {\ff} you may either do the EFDM by yourself or let it be done
 automatically by specifying the domain (see section~\ref{??}). There
 are others approaches to EFDM
 \cite{kuznetsov}\cite{glowinski}\cite{bruneau}.
 
+Should you decide to do it yourself then to solve (\ref{eq:fict1})
+you would use a program like
 
-\textbf{Add others remarks and Robin/Neumann boundary conditions
-description?}
+\CodeFichier{penal1.ff}
 
+It uses a weak formulation of the PDE
+\footnote{By taking $\nu$ small
+but positive in $C-\Omega$, the jump of $\nu\frac{\partial
+u}{\partial n}$ is approximately the part inside $\Omega$ so on could
+have implemented the same using the PDE in strong form with
+ the approximate  condition $\frac u\epsilon + \nu\frac{\partial
+u}{\partial n}=0$}. \\
+
+To solve (\ref{eq:6}) one would write
+
+\CodeFichier{penal2.ff}
+
+\begin{figure}[ht]
+  \centering
+    \subfigure[$u$ on a 3 cutting plane computed by penal1.ff]
+    {\label{fig:penal1}\includegraphics[width=0.3\hsize]{penal1}}
+    \hfill
+    \subfigure[$u$ on a 3 cutting plane computed by penal2.ff]
+    {\label{fig:penal2}\includegraphics[width=0.3\hsize]{penal2}}
+      \hfill
+     \subfigure[$u$ on a 3 cutting plane computed by penal3.ff]
+    {\label{fig:penal3}\includegraphics[width=0.3\hsize]{penal3}}
+    \caption{Solution of (\ref{eq:laplace1}) with Dirichlet conditions by boundary
+    penalization (left) and domain penalization (center)
+    and \ff built-in penalization (right). The color scales are different
+    for each picture.}
+\end{figure}
+\begin{remark}
+The file \texttt{penal.pov} contains
+\begin{verbatim}
+sphere{
+    <0,0,0>,0.5
+    pigment {color rgb <1,0,0>}
+} sphere{
+    <0,0,0>,0.9
+    pigment {color rgb <0,1,0>}
+}
+\end{verbatim}
+The second sphere is here only to comply with \ff syntax for
+fictitious domains.
+\end{remark}
+
+\subsubsection{What \ff does}
+Notice that the implementations above require the weak forms of the
+PDEs and a good knowledge of the fictitious domain methods.  \ff
+simplifies the formulation by using strong forms and it implements
+the first method (boundary penalization) when the following is
+invoked to solve (\ref{eq:laplace1}):
+
+\CodeFichier{penal3.ff}
+
+\section{Neumann Boundary Conditions}
+For Neumann problem the fictitious domain method is much more
+natural. Consider
+\begin{bequation}
+   \label{eq:laplace1b}
+   \left|
+     \begin{array}[l]{l}
+       u-\nabla\cdot\nu\nabla u = f\mbox{ in }\Omega\\
+       \nu\frac{\partial u}{\partial n}|_\Gamma=g.
+     \end{array}
+   \right.
+\end{bequation}
+The variational formulation is: find $u\in H^1(\Omega)$ such that
+\begin{bequation}
+   \label{eq:2b}
+\int_\Omega\left(u w + \nu\nabla u\cdot\nabla w \right)
+    = \int_\Omega f w +\int_\Gamma g w ~~\forall
+w\in H^1(\Omega).
+\end{bequation}
+Any $w\in H^1(\Omega)$ can be extended into $\tilde w\in H^1(C)$, so
+(\ref{eq:2b}) can be written: find $\tilde u\in H^1(C)$
+\begin{bequation}
+   \label{eq:2c}
+\int_C\left( I_\Omega(\tilde u w + \nu\nabla\tilde u\cdot\nabla w -f
+w \right) = \int_\Gamma g w ~~\forall w\in H^1(C).
+\end{bequation}
+The numerical approximation is by the finite element method on a
+triangulation of $C$ with, say the space $V_h$ of continuous
+piecewise linear functions: find $u_h\in V_h$ solution of
+\begin{bequation}
+   \label{eq:2d}
+\int_C\left(\alpha u_h w_h + \mu\nabla u_h\cdot\nabla w_h -f w_h
+\right) = \int_\Gamma g w_h ~~\forall w_h\in V_h.
+\end{bequation}
+where $\alpha=1, \mu=\nu$ in $\Omega$ and very small outside and $f$
+is extended by zero outside $\Omega$.
+
+It is implemented automatically in \ff by writing (see
+\texttt{penal4.ff})
+
+\texttt{dnu(u) = g on(<1,0,0>)}
+
+but is can also be done manually as in
+
+\CodeFichier{penal5.ff}
+
+\begin{figure}[ht]
+  \centering
+    \subfigure[$u$ on a 3 cutting plane computed by penal1.ff]
+    {\label{fig:penal4}\includegraphics[width=0.45\hsize]{penal4}}
+    \hfill
+    \subfigure[$u$ on a 3 cutting plane computed by penal2.ff]
+    {\label{fig:penal5}\includegraphics[width=0.45\hsize]{penal5}}
+    \caption{Solution of (\ref{eq:laplace2}) with Neumann boundary conditions
+    by the fictitious domain method (left) automatically implemented by \ff
+    and by the same but implemented by hand (right). The color scales are different
+    in each picture.}
+\end{figure}
 
 \chapter{Solving problems with {\ff}}
 \label{sec:solvpb-w-ff3d}
 
 \section{Geometry definition}
-A PDE problem is defined by a set of PDEs and a computation domain.
-As it is described in section~\ref{sec:redfem-efdm}, FEM uses a
-tetraedrisation of the domain. To build the tetraedrization of the
-domain is a complex task that we avoid here by using EFDM.
+A PDE problem is defined by a set of functional equalities betwen
+functions and their derivatives in a computational domain and its
+boundary. As  described in section~\ref{sec:redfem-efdm}, FEM uses a
+tetrahedrisation of the domain. To cover the domain by tetrahedra
+(or boxe like quadrangular elements) is a complex task that we avoid
+by using the \emph{Embedded Fictitious Domain Method} (EFDM).
 
+In some PDE problems the domain is infinite, so embedding such
+domain is not the same as enclosing a compact set into a bigger
+cube.  Thus for a given set $D$ one has to distinguish between
+\emph{external} problems where the PDEs are solved in $R^3-D$ and
+and \emph{internal} problems which are set in $D$ itself.  In both
+cases $D$ is plunged inside a cube (or a box) $C$ but in the first
+case the points of interests are those of $C-D$ which in the second
+case it is those in $D$.  Two keywords will deal with this
+fundamental difference:
 
-EFDM will require to define functions which take different values
-inside and outside objects and also to compute boundary integrals on
-the objects.
+\texttt{domain O = outside(D)} or \texttt{ = inside(D)}
+
+ EFDM will
+require to define functions which take different values inside and
+outside objects and also to compute boundary integrals on the
+objects.
 
 
 In {\ff}, the geometry of the domain is given using \emph{Virtual
@@ -1085,7 +1220,9 @@ sufficient:
 sphere {
    <0,0,0>, 1.5
    pigment { color rgb <0,1,0> }
-} box {
+}
+
+box {
    <0,0,0>,
    <2,2,2>
    pigment { color rgb <0,0,1> }
@@ -1268,7 +1405,7 @@ then, the $n-1$ objects are extruded from the first one.
 \section{Language Basics}
 \label{sec:blueb-instr}
 
-{\ff} tries to look like {\cpp} in a reasonable way! So, people
+{\ff} derives its syntax from {\cpp} in a reasonable way! So, people
 familiar to {\cc} or {\cpp} should  learn the language easily (the
 biggest difficulty being that one does not know which subset of \cpp
 is implemented). At the same time, someone unfamiliar with those
@@ -1277,7 +1414,7 @@ languages should not be afraid since it is a
    it manipulates ``real-life'' objects.} language.
 
  Knowing that we will explain step-by-step this language, let us first
- recall important rules:
+ recall some important rules:
 \Red{
    \begin{itemize}
    \item Every variable must be declared before being used.
@@ -1296,7 +1433,7 @@ can be declared in {\ff}: \texttt{double} and
 types such as \emph{boolean} or \emph{string} but they are only used
 internally {(up to now)}.
 
-Variable declaration follows the general syntaxe
+Variable declaration follows the general syntax
 \begin{code}
    <typeid> <variableid>;
 \end{code}
@@ -1373,6 +1510,7 @@ vector w = 2*(1,1,1)+(-2*2.5,1,2);
 \end{code}
 then \texttt{w} will contain $(-3,3,4)$.
 
+
 \subsection{Complex types.}
 By complex types we do not mean imaginary types nor ``composed''
 types such as structures or classes but types whose behavior needs
@@ -1414,7 +1552,7 @@ assigning a \texttt{double} to the function, such as in
 \begin{code}
 function cos1 = cos(1);
 \end{code}
-However computimg speed could be slower compared to a
+However computing speed could be slower compared to a
 \begin{code}
 double cos1 = cos(1);
 \end{code}
@@ -1479,7 +1617,7 @@ interpolation to calculate $f(1,1,1)$.
 
 \section{Instructions for the Geometry}
 
-\paragraph{scene:}
+\subsection{scene:}
 VR data comes from a {\pov} file. The geometry informations
 contained in this file are stored in a \texttt{scene} variable.
 
@@ -1506,7 +1644,7 @@ Line 4, the \emph{current} scene is set to \texttt{S1}! Line 5 makes
 the function \texttt{f} be the \emph{indicator} function of the
 object \texttt{<1,0,0>} \emph{of scene \texttt{S1}}.
 
-\paragraph{domain:}\index{domain!definition|(} How to define a
+\subsection{domain:}\index{domain!definition|(} How to define a
 computational domain?
 
 The use of the \texttt{domain} keyword is always associated to
@@ -1588,23 +1726,29 @@ and finally
   \texttt{||}, as it is the case for every boolean operation.
 \end{remark}
 \index{domain!definition|)}
-\paragraph{mesh:}
+
+\subsection{Meshes}
+The \emph{embedding Fictitious Domain} is a box defined by two
+points (i.e. vectors) which are at both end of the main diagonal of
+the box, and a vector with integer coordinates to tell how many
+intervals there will be on each edge.  For example
+
+\begin{code}
+vector n = (20,30,40);
+vector a = (0,0,0);
+vector b = (1,2,3);
+mesh M = structured(n,a,b);
+\end{code}
+puts 20 intervals on the $x$-edge of the box $(0,1)\times(0,2)\times(0,3)$
+and 30 intervals on the $y$-edge and 40 on the $z$-edge.
+
 There are two kinds of meshes in {\ff}: volume and surface. The
 volume meshes are only \emph{cartesian
    structured} meshes, \emph{i.e.}  a squared box regularly meshed by
 squared hexahedra. Surface meshes are composed of triangles or
 quadrangles living in $\setR^3$, they are only used to compute
-integrals in the fictitious domain method. Here is how to deal with
-them.
-\begin{code}
-   vector n = (10,10,10);
-   vector a = (0,0,0);
-   vector b = (1,1,1);
-   mesh M = structured(n,a,b);
-\end{code}
-With this code, \texttt{M} will be a \emph{uniform} grid of the box
-$]0,1[^3$ using 10 vertices in each direction.
-
+integrals in the fictitious domain method.
+\\\\
 To construct a \emph{surface} mesh, one needs a \emph{structured}
 mesh and can write
 \begin{code}
@@ -1622,7 +1766,7 @@ mesh; all of them having previously been declared.
 \section{Problem definition}
 \label{sec:bluepde-instr}
 
-\subsection{The solver bloc}
+\subsection{The Solver Bloc}
 \label{sec:solver}
 
 \paragraph{solve:}
@@ -2232,7 +2376,7 @@ uv=\int_\Omega v$, where $\Gamma_i$ is the border referenced by
 for all $v$, makes $u$ the $L^2$ projection of $fg$ on the finite
 element space.
 
-\subsection{convection operator.}
+\subsection{Convection Operator}
 The convection operator
 \begin{bequation}
    \partial_t\varphi+u_i\cdot\partial_{x_i}\varphi,
@@ -2326,7 +2470,7 @@ With the following options:
          \hline
          MS-DOS/Windows&\texttt{dos}\\
          \hline
-         Machintoch&\texttt{mac}\\
+         Mac OS &\texttt{mac}\\
          \hline
          Binary&\texttt{binary}\\
          \hline
@@ -2367,7 +2511,7 @@ produces the following output:
 Syntax for statements in {\ff} follows the rules of {\cc} or {\cpp}.
 
 
-\paragraph{Conditional statements.}
+\subsection{Conditional statements.}
 
 In {\ff}, only the \texttt{if} statement is implemented. Its syntax
 is
@@ -2376,7 +2520,7 @@ is
    [ else  { <instruction>; | <bloc> } ]
 \end{code}
 
-\paragraph{Loops.}
+\subsection{Loops.}
 
 Standard \texttt{do-while}, \texttt{while} and \texttt{for}
 structures are implemented:
@@ -2441,6 +2585,115 @@ last line is used to save the data in the file \texttt{"u.dat"}.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
+\chapter{Appendix A}
+\label{appendixA}
+
+\section{Using ff3d within Windows and Cygwin}
+
+\begin{description}
+\item[Step 1] Download and install the unix-in-windows software
+\texttt{cygwin}.  (Note that this step is not essential and that
+if you do not want to do it, you can download cygwin1.dll which is
+the dynamic lib for cygwin compatibility and place it next to
+ff3d.exe.)
+
+\item[Step 2] Download and install a graphic package
+compatible with ff3d such as \texttt{medit, openDX, T3D}.
+
+\item[Step 3] Download ff3d and the examples.
+
+\item[Step 4] Optional: download and install \texttt{POV-Ray}
+\end{description}
+
+\begin{figure}[ht]
+\vskip-7cm
+  \centering
+     \includegraphics[width=10cm]{folder}
+     \caption{Subfolders displayed in Windows}
+\end{figure}
+
+\subsection{Run an Example}
+\begin{enumerate}
+\item Create a folder and for this illustration call it
+\texttt{test3d}
+\item Put in folder  \texttt{test3d} the files \texttt{ff3d.exe,
+example1.pov, example1.txt} and (optional) \texttt{medit.exe}.
+\item Copy the full name (path and folder name) from the title of
+the folder window as shown in black on figure 1.
+%
+\begin{figure}[ht]
+  \centering
+    \includegraphics[width=10cm]{cygwin}
+    \caption{\label{fig:cygwin} \ff in the windows-cygwin environment}
+\end{figure}
+%
+\item Start \texttt{cygwin} (or open a dos command window)
+and do a change directory command\\
+\texttt{cd "paste name here"}
+\item type the command\\
+\texttt{./ff3d example1.txt} \\
+The following should appear
+%
+\item Do a graphic command on the new files generated by ff3d in
+this case \texttt{u.dat,v.dat}
+\end{enumerate}
+
+\begin{figure}[ht]
+ \begin{center}
+    \subfigure[output generated by T3D]
+    {\label{fig:folders}
+    \includegraphics[width=6cm]{t3D}}
+    \hfill
+    \subfigure[Output generated by medit]
+    {\label{fig:ex1-v-medit}
+    \includegraphics[width=6cm]{resultmedit}}
+    \caption{\label{fig:cygwin} Two ways to display results in Windows
+    (the two figures do not display the same case).}
+\end{center}
+\end{figure}
+
+\subsection{Graphics}
+
+Creating good graphics with the results of \texttt{ff3d} is
+difficult; it is one of the weak point of the fictitious domain
+method.  There is provision in \texttt{ff3d} for creating surface
+meshes that can be read by \texttt{medit}. For example if the
+following is added at the end of the file \texttt{example1.txt}:
+
+\begin{verbatim}
+save(medit,"uu",gsphere,dos);   // to save the mesh
+save(medit,"uu",u,gsphere,dos); // to save the values
+\end{verbatim}
+ where \texttt{gsphere} is defined in the
+\texttt{.pov} file which then becomes
+\begin{verbatim}
+ sphere {<0,0,0>, 0.5 pigment { color rgb <1,0,0> }}
+ cylinder { <0, 0,0>,<0.3, 0.3, 0.3>, 0.2 pigment{ color rgb <2,0,0> }}
+\end{verbatim}
+and the file \texttt{example1.txt} contains the lines:
+\begin{verbatim}
+ mesh  sphere = surface(<1,0,0>,O,M);
+ mesh gsphere = surface(<2,0,0>,gO,M);
+
+\end{verbatim}
+
+
+\begin{figure}[ht]
+ \vskip-3cm
+ \begin{center}
+    \subfigure[output generated by medit]
+    {\label{fig:folders}
+    \includegraphics[width=5cm]{uu}}
+    \hfill
+    \subfigure[Geometry displayed with POV-Ray]
+    {\label{fig:pov}
+    \includegraphics[width=9cm]{onesphere}}
+    \caption{\texttt{POV-Ray} is also quite powerful. For instance on the right
+above is a visualization of the computational domain using a
+transparent texture for the computational box.  The cylinder on
+which the solution is displayed could have been included as well.}
+\end{center}
+\end{figure}
 
 \printindex
 %%\input{freefem3dDoc.ind}

@@ -1,0 +1,9 @@
+solve(u) in O by M
+{
+ test(w)
+   int(grad(u)*grad(w))+int[<1,0,0>](10000*u*w)=int(w);
+   u=0 on M;
+}
+save(medit,"penal",M);
+save(medit,"penal",u,M);
+save(raw,"u.dat",u,M);
