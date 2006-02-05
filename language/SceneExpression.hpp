@@ -17,8 +17,8 @@
 
 //  $Id$
 
-#ifndef _SCENE_EXPRESSION_HPP_
-#define _SCENE_EXPRESSION_HPP_
+#ifndef SCENE_EXPRESSION_HPP
+#define SCENE_EXPRESSION_HPP
 
 #include <Expression.hpp>
 #include <StringExpression.hpp>
@@ -42,6 +42,7 @@ public:
   enum SceneType {
     undefined,
     povray,
+    transform,
     variable
   };
 
@@ -111,6 +112,27 @@ public:
   ~SceneExpressionVariable();
 };
 
+class FieldExpression;
+class SceneExpressionTransform
+  : public SceneExpression
+{
+private:
+  ReferenceCounting<SceneExpression> __sceneExpression;
+  ReferenceCounting<FieldExpression> __fieldExpression;
+
+  std::ostream& put(std::ostream& os) const;
+
+public:
+  void execute();
+
+  SceneExpressionTransform(const SceneExpressionTransform& s);
+
+  SceneExpressionTransform(ReferenceCounting<SceneExpression> sceneExpression,
+			   ReferenceCounting<FieldExpression> fieldExpression);
+
+  ~SceneExpressionTransform();
+};
+
 class SceneExpressionUndefined
   : public SceneExpression
 {
@@ -135,5 +157,4 @@ public:
   ~SceneExpressionUndefined();
 };
 
-#endif // _SCENE_EXPRESSION_HPP_
-
+#endif // SCENE_EXPRESSION_HPP

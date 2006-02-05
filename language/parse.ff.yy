@@ -874,6 +874,11 @@ sceneexp:
 {
   $$ = new SceneExpressionVariable($1);
 }
+| TRANSFORM '(' sceneexp ',' fieldexp ')'
+{
+  $$ = new SceneExpressionTransform($3,$5);
+}
+
 ;
 
 domainexp:

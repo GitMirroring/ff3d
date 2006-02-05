@@ -18,6 +18,7 @@
 //  $Id$
 
 #include <SceneExpression.hpp>
+#include <FieldExpression.hpp>
 #include <Variable.hpp>
 
 #include <Scene.hpp>
@@ -156,6 +157,45 @@ SceneExpressionVariable::~SceneExpressionVariable()
 {
   ;
 }
+
+
+std::ostream& SceneExpressionTransform::put(std::ostream& os) const
+{
+  os << "transform(" << (*__sceneExpression) << ',' << (*__fieldExpression) << ')';
+  return os;
+}
+
+void SceneExpressionTransform::execute()
+{
+  throw ErrorHandler(__FILE__, __LINE__,
+		     "not yet implemented",
+		     ErrorHandler::unexpected);
+}
+
+SceneExpressionTransform::
+SceneExpressionTransform(const SceneExpressionTransform& s)
+  : SceneExpression(s),
+    __sceneExpression(s.__sceneExpression),
+    __fieldExpression(s.__fieldExpression)
+{
+}
+
+SceneExpressionTransform::
+SceneExpressionTransform(ReferenceCounting<SceneExpression> sceneExpression,
+			 ReferenceCounting<FieldExpression> fieldExpression)
+  : SceneExpression(0, SceneExpression::transform),
+    __sceneExpression(sceneExpression),
+    __fieldExpression(fieldExpression)
+{
+  ;
+}
+
+SceneExpressionTransform::
+~SceneExpressionTransform()
+{
+  ;
+}
+
 
 
 SceneExpressionUndefined
