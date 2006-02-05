@@ -166,16 +166,16 @@ void MainWindow::__buildEditorTools()
 {
     QMenu * editorMenu = new QMenu(tr("&Editor"), this);
     menuBar()->addMenu(editorMenu);
-    editorMenu->addAction(tr("&Undo"), editor, SLOT(undo()), tr("Ctrl+Z"));
-    editorMenu->addAction(tr("&Redo"), editor, SLOT(redo()), tr("Ctrl+Y"));
+    editorMenu->addAction(tr("&Undo"), __editor, SLOT(undo()), tr("Ctrl+Z"));
+    editorMenu->addAction(tr("&Redo"), __editor, SLOT(redo()), tr("Ctrl+Y"));
     editorMenu->addSeparator();
-    editorMenu->addAction(tr("Cu&t"),  editor, SLOT(cut()),  tr("Ctrl+X"));
-    editorMenu->addAction(tr("&Copy"), editor, SLOT(copy()), tr("Ctrl+C"));
-    editorMenu->addAction(tr("&Paste"),editor, SLOT(paste()),tr("Ctrl+V"));
+    editorMenu->addAction(tr("Cu&t"),  __editor, SLOT(cut()),  tr("Ctrl+X"));
+    editorMenu->addAction(tr("&Copy"), __editor, SLOT(copy()), tr("Ctrl+C"));
+    editorMenu->addAction(tr("&Paste"),__editor, SLOT(paste()),tr("Ctrl+V"));
     editorMenu->addSeparator();
-    editorMenu->addAction(tr("Select All"), editor, SLOT(selectAll()));
+    editorMenu->addAction(tr("Select All"), __editor, SLOT(selectAll()));
     editorMenu->addSeparator();
-    editorMenu->addAction(tr("Change &Font"),editor, SLOT(fontDialogue()));
+    editorMenu->addAction(tr("Change &Font"),__editor, SLOT(fontDialogue()));
     
 //     editorMenu->addAction(fileNewAction);
 }
@@ -216,12 +216,12 @@ MainWindow::MainWindow()
     QTabWidget* tabWidget = new QTabWidget(this);
 
 
-    editor = new EditorWindow;
-    editor->setFocus();
+    __editor = new EditorWindow;
+    __editor->setFocus();
 
     setCentralWidget(tabWidget);
   
-    tabWidget->addTab(editor,tr("Editor"));
+    tabWidget->addTab(__editor,tr("Editor"));
 
     QVTKWidget* graphicWindow = new QVTKWidget;
     tabWidget->addTab(graphicWindow, tr("Graphics"));
@@ -242,9 +242,10 @@ MainWindow::MainWindow()
 
     // console
     QDockWidget* consoleDock = new QDockWidget("console", this);
-    QTextEdit * console = new QTextEdit;
-    console->setReadOnly(true);
-    consoleDock->setWidget(console);
+    __console = new QTextEdit;
+    __console->setReadOnly(true);
+    __console->setUndoRedoEnabled(false);
+    consoleDock->setWidget(__console);
     this->addDockWidget(Qt::BottomDockWidgetArea, consoleDock);
 
     // Build menus
@@ -293,8 +294,8 @@ void MainWindow::load(const QString &fileName)
 	return;
 
     QTextStream ts(&f);
-    editor->setPlainText(ts.readAll());
-    editor->setWindowModified(FALSE);
+    __editor->setPlainText(ts.readAll());
+    __editor->setWindowModified(FALSE);
     setWindowTitle(fileName);
     statusBar()->showMessage("Loaded document " + fileName, 2000);
 }
@@ -307,7 +308,7 @@ void MainWindow::save()
 	return;
     }
 
-    const QString& text = editor->toPlainText();
+    const QString& text = __editor->toPlainText();
     QFile f(filename);
     if (!f.open(QIODevice::WriteOnly)) {
 	statusBar()->showMessage(QString("Could not write to %1").arg(filename),
@@ -319,7 +320,7 @@ void MainWindow::save()
     t << text;
     f.close();
 
-    editor->setWindowModified(FALSE);
+    __editor->setWindowModified(FALSE);
 
     setWindowTitle(filename);
 
@@ -382,7 +383,7 @@ void MainWindow::print()
 
 void MainWindow::closeEvent(QCloseEvent* ce)
 {
-  if (!editor->isWindowModified()) {
+  if (!__editor->isWindowModified()) {
     ce->accept();
     return;
   }
@@ -410,10 +411,17 @@ void MainWindow::closeEvent(QCloseEvent* ce)
 void MainWindow::run()
 {
   std::stringstream text;
-  text << editor->toPlainText().toAscii().constData() << std::ends;
+  text << __editor->toPlainText().toAscii().constData() << std::ends;
 
   __ffThread =new FFThread(text);
   __ffThread->start();
+  for (int i=0; i<100; ++i) {
+    QString str("viens");
+    QString n;
+    n.setNum(i);
+    str+=n;
+    __console->append(str);
+  }
   statusBar()->showMessage("Running...", 2000);
   usleep(500000);
 }

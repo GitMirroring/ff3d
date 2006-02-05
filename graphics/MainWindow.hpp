@@ -24,6 +24,7 @@
 
 class FFThread;
 class EditorWindow;
+class QTextEdit;
 
 class MainWindow
   : public QMainWindow
@@ -60,7 +61,8 @@ private:
   void __buildHelpTools();
 
   QPrinter *printer;
-  EditorWindow* editor;
+  EditorWindow* __editor;
+  QTextEdit* __console;
   QString filename;
   FFThread* __ffThread;
 };
