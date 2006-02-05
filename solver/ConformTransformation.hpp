@@ -111,7 +111,7 @@ public:
   typedef ConformTransformationP1Triangle AssociatedTransformation;
 
 private:
-  ConformTransformationP1Triangle& __T;
+  const ConformTransformationP1Triangle& __T;
 
   TinyMatrix<3,3> __invJacobian;
 
@@ -158,20 +158,19 @@ public:
     return __det;
   }
 
-  ConformTransformationP1TriangleJacobian(ConformTransformationP1Triangle& T)
+  ConformTransformationP1TriangleJacobian(const ConformTransformationP1Triangle& T)
     : __T(T),
       __invJacobian(0),
       __det(0)
   {
-    throw ErrorHandler(__FILE__,__LINE__,
-		       "not implemented",
-		       ErrorHandler::unexpected);
+//     throw ErrorHandler(__FILE__,__LINE__,
+// 		       "not implemented",
+// 		       ErrorHandler::unexpected);
 
     //     for (size_t i=0; i<3; ++i)
     //       __invJacobian(i,i) = 1./(__T.__h[i]);
 
-    //     __det = __T.__h[0] * __T.__h[1] * __T.__h[2];
-
+    __det = 2*__T.__T.volume();
   }
 
 };
@@ -248,7 +247,7 @@ public:
   typedef ConformTransformationQ1Quadrangle AssociatedTransformation;
 
 private:
-  ConformTransformationQ1Quadrangle& __T;
+  const ConformTransformationQ1Quadrangle& __T;
 
   TinyMatrix<3,3> __invJacobian;
 
@@ -295,19 +294,12 @@ public:
     return __det;
   }
 
-  ConformTransformationQ1QuadrangleJacobian(ConformTransformationQ1Quadrangle& T)
+  ConformTransformationQ1QuadrangleJacobian(const ConformTransformationQ1Quadrangle& T)
     : __T(T),
       __invJacobian(0),
       __det(0)
   {
-    throw ErrorHandler(__FILE__,__LINE__,
-		       "not implemented",
-		       ErrorHandler::unexpected);
-
-    //     for (size_t i=0; i<3; ++i)
-    //       __invJacobian(i,i) = 1./(__T.__h[i]);
-
-    //     __det = __T.__h[0] * __T.__h[1] * __T.__h[2];
+    __det = __T.__Q.volume();
   }
 };
 
