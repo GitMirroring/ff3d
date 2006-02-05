@@ -199,8 +199,8 @@ protected:
 
     typedef
       typename FiniteElementTraits<BoundaryCellType,
-      TypeOfDiscretization>::Transformation
-      BoundaryConformTransformation;
+      TypeOfDiscretization>::JacobianTransformation
+      BoundaryConformTransformationJacobian;
 
     typedef
       typename FiniteElementTraits<BoundaryCellType,
@@ -228,6 +228,7 @@ protected:
 	 not(icell.end()); ++icell) {
       const BoundaryCellType& cell = *icell;
       const BoundaryConformTransformation boundaryT(cell);
+      const BoundaryConformTransformationJacobian boundaryJ(boundaryT);
 
       const CellType& K
 	= static_cast<const CellType&>(cell.mother());
@@ -248,7 +249,7 @@ protected:
 
 	const real_t weight
 	  = referenceBoundaryQuadrature.weight(k)
-	  * cell.volume();
+	  * boundaryJ.jacobianDet();
 
 	TinyVector<3> coordinates;
 	T.invertT(q, coordinates);
@@ -340,6 +341,11 @@ protected:
       BoundaryConformTransformation;
 
     typedef
+      typename FiniteElementTraits<BoundaryCellType,
+      TypeOfDiscretization>::JacobianTransformation
+      BoundaryConformTransformationJacobian;
+
+    typedef
       typename FiniteElementTraits<BoundaryCellType,TypeOfDiscretization>::Type
       BoundaryFiniteElement;
 
@@ -362,6 +368,7 @@ protected:
 	 not(icell.end()); ++icell) {
       const BoundaryCellType& cell = *icell;
       const BoundaryConformTransformation boundaryT(cell);
+      const BoundaryConformTransformationJacobian boundaryJ(boundaryT);
 
       const CellType& K
 	= static_cast<const CellType&>(cell.mother());
@@ -381,7 +388,7 @@ protected:
 
 	const real_t weight
 	  = referenceBoundaryQuadrature.weight(k)
-	  * cell.volume();
+	  * boundaryJ.jacobianDet();
 
 	TinyVector<3, real_t> coordinates;
 	T.invertT(q, coordinates);
@@ -424,6 +431,11 @@ protected:
 
     typedef
       typename FiniteElementTraits<BoundaryCellType,
+      TypeOfDiscretization>::JacobianTransformation
+      BoundaryConformTransformationJacobian;
+
+    typedef
+      typename FiniteElementTraits<BoundaryCellType,
       TypeOfDiscretization>::Type
       BoundaryFiniteElement;
 
@@ -448,6 +460,7 @@ protected:
 	 not(icell.end()); ++icell) {
       const BoundaryCellType& cell = *icell;
       const BoundaryConformTransformation boundaryT(cell);
+      const BoundaryConformTransformationJacobian boundaryJ(boundaryT);
 
       const CellType& K
 	= static_cast<const CellType&>(cell.mother());
@@ -467,7 +480,7 @@ protected:
 
 	const real_t weight
 	  = referenceBoundaryQuadrature.weight(k)
-	  * cell.volume();
+	  * boundaryJ.jacobianDet();
 
 	TinyVector<3> coordinates;
 	T.invertT(q, coordinates);
@@ -510,6 +523,11 @@ protected:
 
     typedef
       typename FiniteElementTraits<BoundaryCellType,
+                                   TypeOfDiscretization>::JacobianTransformation
+      BoundaryConformTransformationJacobian;
+
+    typedef
+      typename FiniteElementTraits<BoundaryCellType,
                                    TypeOfDiscretization>::Type
       BoundaryFiniteElement;
 
@@ -534,6 +552,7 @@ protected:
 	 not(icell.end()); ++icell) {
       const BoundaryCellType& cell = *icell;
       const BoundaryConformTransformation boundaryT(cell);
+      const BoundaryConformTransformationJacobian boundaryJ(boundaryT);
 
       const CellType& K = static_cast<const CellType&>(cell.mother());
 
@@ -554,7 +573,7 @@ protected:
 
 	const real_t weight
 	  = referenceBoundaryQuadrature.weight(k)
-	  * cell.volume();
+	  * boundaryJ.jacobianDet();
 
 	TinyVector<3> coordinates;
 	T.invertT(q, coordinates);
@@ -615,6 +634,11 @@ protected:
 
     typedef
       typename FiniteElementTraits<BoundaryCellType,
+                                   TypeOfDiscretization>::JacobianTransformation
+      BoundaryConformTransformationJacobian;
+
+    typedef
+      typename FiniteElementTraits<BoundaryCellType,
                                    TypeOfDiscretization>::Type
       BoundaryFiniteElement;
 
@@ -639,6 +663,7 @@ protected:
 	 not(icell.end()); ++icell) {
       const BoundaryCellType& cell = *icell;
       const BoundaryConformTransformation boundaryT(cell);
+      const BoundaryConformTransformationJacobian boundaryJ(boundaryT);
 
       const CellType& K = static_cast<const CellType&>(cell.mother());
 
@@ -659,7 +684,7 @@ protected:
 
 	const real_t weight
 	  = referenceBoundaryQuadrature.weight(k)
-	  * cell.volume();
+	  * boundaryJ.jacobianDet();
 
 	TinyVector<3> coordinates;
 	T.invertT(q, coordinates);

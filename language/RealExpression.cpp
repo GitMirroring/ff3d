@@ -173,11 +173,13 @@ real_t RealExpressionIntegrate::__integrate(const MeshType& M,
     const CellType& C = *iCell;
     typename FiniteElementTraits<CellType,
                                  DiscretizationType::LagrangianFEM1>::Transformation T(C);
+    typename FiniteElementTraits<CellType,
+                                 DiscretizationType::LagrangianFEM1>::JacobianTransformation J(T);
 
     TinyVector<3, real_t> X;
     for (size_t i=0; i<QuadratureType::numberOfQuadraturePoints; ++i) {
       T.value(Q[i],X);
-      integral += C.volume()*Q.weight(i)*f.value(X[0],X[1],X[2]);
+      integral += J.jacobianDet()*Q.weight(i)*f.value(X[0],X[1],X[2]);
     }
   }
   return integral;
