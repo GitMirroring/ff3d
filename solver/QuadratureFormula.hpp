@@ -67,7 +67,7 @@ public:
 private:
   void __setQuadratureVertices()
   {
-    __weight = 1.0/numberOfQuadraturePoints;
+    __weight = 1./(2.*numberOfQuadraturePoints);
 
     __integrationVertices[0][0] = 0;
     __integrationVertices[0][1] = 0.5;
@@ -134,17 +134,17 @@ private:
     const real_t c = 0.111690794839005;
     const real_t d = 0.054975871827661;
     __integrationVertices[0] = TinyVector<3, real_t>(    a,    a,0);
-    __weight[0] = 2.*c;
+    __weight[0] = c;
     __integrationVertices[1] = TinyVector<3, real_t>(1-2*a,    a,0);
-    __weight[1] = 2.*c;
+    __weight[1] = c;
     __integrationVertices[2] = TinyVector<3, real_t>(    a,1-2*a,0);
-    __weight[2] = 2.*c;
+    __weight[2] = c;
     __integrationVertices[3] = TinyVector<3, real_t>(    b,    b,0);
-    __weight[3] = 2.*d;
+    __weight[3] = d;
     __integrationVertices[4] = TinyVector<3, real_t>(1-2*b,    b,0);
-    __weight[4] = 2.*d;
+    __weight[4] = d;
     __integrationVertices[5] = TinyVector<3, real_t>(    b,1-2*b,0);
-    __weight[5] = 2.*d;
+    __weight[5] = d;
   }
 };
 
@@ -427,7 +427,7 @@ public:
 private:
   void __setQuadratureVertices()
   {
-    __weight = 1./numberOfQuadraturePoints;
+    __weight = 1./(6.*numberOfQuadraturePoints);
 
     TinyVector<4, real_t> mu;
     mu[0] = 0.585410196624969;
@@ -530,8 +530,6 @@ private:
     __weight[13] = 5./567.;
     __integrationVertices[14] = TinyVector<3, real_t>(f,f,e);
     __weight[14] = 5./567.;
-
-    __weight *= 6.;
   }
 };
 
