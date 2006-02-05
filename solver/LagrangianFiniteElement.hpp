@@ -207,11 +207,9 @@ public:
 
     for (size_t k=0; k<numberOfQuadraturePoints; ++k) { // Loop on integration vertices
       for (size_t j=0; j<numberOfDegreesOfFreedom; ++j) {
-	const real_t& fj
-	  = W(j,k);
 	for (size_t i=0; i<=j; ++i) {
 	  tmp(i,j)
-	    += fj * W(i,k);
+	    += W(i,k) * W(j,k) * QuadratureType::instance().weight(k);
 	}
       }
     }
@@ -221,7 +219,6 @@ public:
       for (size_t i=j+1; i<numberOfDegreesOfFreedom; ++i)
 	tmp(i,j) = tmp(j,i);
 
-    tmp /= numberOfDegreesOfFreedom;
     matElem += tmp;
   }
 
@@ -249,11 +246,10 @@ public:
 	  + dzW(j,k)*T.invJacobian(2,n);
 	for (size_t i=0; i<numberOfDegreesOfFreedom; ++i) {
 	  tmp(i,j)
-	    += fj * W(i,k);
+	    += fj * W(i,k)  * QuadratureType::instance().weight(k);
 	}
       }
     }
-    tmp /= numberOfDegreesOfFreedom;
     matElem += tmp;
   }
 
@@ -281,11 +277,10 @@ public:
 	  + dzW(i,k)*T.invJacobian(2,n);
 	for (size_t j=0; j<numberOfDegreesOfFreedom; ++j) {
 	  tmp(i,j)
-	    += fi * W(j,k);
+	    += fi * W(j,k) * QuadratureType::instance().weight(k);
 	}
       }
     }
-    tmp /= numberOfDegreesOfFreedom;
     matElem += tmp;
   }
 
@@ -315,14 +310,15 @@ public:
 	  + dzW(j,k)*T.invJacobian(2,n);
 	for (size_t i=0; i<numberOfDegreesOfFreedom; ++i) {
 	  tmp(i,j)
-	    += fj * (  dxW(i,k)*T.invJacobian(0,m)
-		       + dyW(i,k)*T.invJacobian(1,m)
-		       + dzW(i,k)*T.invJacobian(2,m) );
+	    += fj
+	    * (  dxW(i,k)*T.invJacobian(0,m)
+	       + dyW(i,k)*T.invJacobian(1,m)
+	       + dzW(i,k)*T.invJacobian(2,m) )
+	    * QuadratureType::instance().weight(k);
 	}
       }
     }
 
-    tmp /= numberOfDegreesOfFreedom;
     matElem += tmp;
   }
 
@@ -343,10 +339,11 @@ public:
 
     for (size_t k=0; k<numberOfQuadraturePoints; ++k)
       for (size_t j=0; j<numberOfDegreesOfFreedom; ++j) {
-	vectElem[j] += W(j,k)*f[k];
+	vectElem[j]
+	  += W(j,k)
+	  *  f[k]
+	  *  QuadratureType::instance().weight(k);
       }
-
-    vectElem /= numberOfDegreesOfFreedom;
   }
 
   /** 
