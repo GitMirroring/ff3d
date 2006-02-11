@@ -30,7 +30,17 @@
 #include <cstdlib>
 #include <cstdio>
 
-#include <libgen.h>
+std::string baseName(const std::string& str)
+{
+  size_t begin = 0;
+  size_t end = str.length()-1;
+
+  for (size_t i=0; i<str.length(); ++i) {
+    if (str[i] == '/') begin = i;
+  }
+
+  return str.substr(begin,end);
+}
 
 void CommandLineParser::__treatOption(const int& optionNumber,
 				      int& argumentNumber)
@@ -169,7 +179,7 @@ void CommandLineParser::showMoreHelp() const
 
 void CommandLineParser::showUsage() const
 {
-  ffout(0) << "USAGE:  " << basename(this->__arguments[0])
+  ffout(0) << "USAGE:  " << baseName(this->__arguments[0])
 	   << " [ -<flag> [<val>] | --<name>[ <val>] ]... [filename]\n";
   size_t maxLongLenght = 0;
   size_t maxShortLenght = 0;
