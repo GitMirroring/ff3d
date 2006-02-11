@@ -1,5 +1,5 @@
 # Process this file with autoconf to produce a configure script.
-AC_INIT([freefem3d],[1.0pre7],[stephane.delpino@math.jussieu.fr])
+AC_INIT([freefem3d],[1.0pre8],[stephane.delpino@math.jussieu.fr])
 AC_COPYRIGHT(gpl)
 AC_CONFIG_SRCDIR([config.h.in])
 
