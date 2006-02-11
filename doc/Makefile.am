@@ -25,16 +25,40 @@ SUFFIXES	= .cpp .hpp .idl .c .h .f .F .o .moc .tex .eps .pdf .ps .dvi
 SUBDIRS		= . doc-tests
 EXTRA_DIST	= \
 	freefem3dDoc.tex \
-	example1-u-medit.pdf \
-	example1-u-medit.ps \
+	cygwin.eps \
+	cygwin.pdf \
 	example1-u-dx.pdf \
 	example1-u-dx.ps \
-	example1-v-medit.pdf \
-	example1-v-medit.ps \
+	example1-u-medit.pdf \
+	example1-u-medit.ps \
 	example1-v-dx.pdf \
 	example1-v-dx.ps \
+	example1-v-medit.pdf \
+	example1-v-medit.ps \
+	folder.eps \
+	folder.pdf \
+	onesphere.eps \
+	onesphere.pdf \
+	penal1.ps  \
+	penal1.pdf \
+	penal2.ps  \
+	penal2.pdf \
+	penal3.ps  \
+	penal3.pdf \
+	penal4.ps  \
+	penal4.pdf \
+	penal5.ps  \
+	penal5.pdf \
+	resultmedit.eps \
+	resultmedit.pdf \
 	scene1.eps \
 	scene1.pdf \
+	t3D.eps \
+	t3D.pdf \
+	u.eps \
+	u.pdf \
+	uu.eps \
+	uu.pdf \
 	eclbkbox.sty
 
 all: freefem3dDoc.pdf freefem3dDoc.dvi freefem3dDoc.ps

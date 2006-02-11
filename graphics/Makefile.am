@@ -1,10 +1,21 @@
 # -*- Mode: makefile  -*-
 # $Id$
 
+noinst_HEADERS	= \
+	ContourWidget.hpp \
+	EditorWindow.hpp \
+	FFSyntaxHighlighter.hpp \
+	MainWindow.cpp \
+	GUI.hpp \
+	QRealSpinBox.hpp \
+	SyntaxHighLighter.hpp \
+	VTKDriver.hpp \
+	fileopen.xpm \
+	fileprint.xpm \
+	filesave.xpm
+
 if BUILT_GUI
 AM_CXXFLAGS=@QT_CXXFLAGS@ @VTK_CXXFLAGS@
-
-noinst_LIBRARIES = libffgraphics.a
 
 GUISOURCES= \
 	EditorWindow.cpp \
@@ -26,25 +37,20 @@ BUILT_SOURCES= \
 	moc_QRealSpinBox.cpp \
 	moc_SyntaxHighLighter.cpp
 
-
-moc_%.cpp: %.hpp
-	$(MOC) $< -o $@
-
-CLEANFILES=moc_*
-
-noinst_HEADERS	= \
-	ContourWidget.hpp \
-	EditorWindow.hpp \
-	FFSyntaxHighlighter.hpp \
-	MainWindow.cpp \
-	GUI.hpp \
-	QRealSpinBox.hpp \
-	SyntaxHighLighter.hpp \
-	VTKDriver.hpp \
-	fileopen.xpm \
-	fileprint.xpm \
-	filesave.xpm
-
 libffgraphics_a_SOURCES=$(GUISOURCES)
 
-endif
+noinst_LIBRARIES = libffgraphics.a
+
+else ! BUILT_GUI
+
+GUISOURCES =
+BUILT_SOURCES =
+noinst_LIBRARIES = 
+
+endif ! BUILT_GUI
+
+
+moc_%.cpp: %.hpp
+	$(MOC) $< -o $@ || echo "" > $@
+
+CLEANFILES=moc_*
