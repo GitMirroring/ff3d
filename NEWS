@@ -1,15 +1,30 @@
 Bugs fixed in 1.0pre8:
-* fixed matrix-free computations. They should now give the same result
-  as assembled-matrices computations up to the machine precision.
-* replaced the 'opendx' keyword by 'raw': 'opendx' keyword was confusing.
-* fixed #14841: "normal vector of surfaces"
-* fixed unknown number in language for vectorial boundary variational formulae
-* important bug fixed: non-symetric systems defined using variational
+* Fixed natural boundary conditions for P1 (unstructured meshes)
+  thanks to the report of Pierre Michaud.
+* Replaced the 'opendx' keyword by 'raw': 'opendx' keyword was confusing
+  since it is not available yet.
+* Fixed #14841: "normal vector of surfaces"
+* Fixed unknown number in language for vectorial boundary variational
+  formulae
+* Important bug fixed: non-symetric systems defined using variational
   formula were not correctly discetized (coeffcients were not stored
   correctly in the matrix)
 
 New in 1.0pre8:
-* 
+* Added P2 and Q2 finite elements [this is still under development]
+* Added "normal" component functions: nx,ny and nz.
+* Began non-regression testsuite using autotest
+* For clarity, changed syntax for integrals:
+	"int(set)(f)" to "int[set](f)"
+  this also applies for boundary terms in variational formulae
+* Cleaned-up output
+* Improved exception handling
+* Faces and edges list are built on-demand, this should lower memory
+  use.
+* Matrix-free computations should now give the same result as
+  assembled-matrices computations up to the machine precision.
+* Improved GUI and ported it to Qt4 and Vtk5 [this code is still
+  experimental]
 
 
 Bugs fixed in 1.0pre7:
