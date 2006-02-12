@@ -58,7 +58,7 @@ check-local: atconfig atlocal $(TESTSUITE)
 	$(SHELL) $(TESTSUITE)
 
 AUTOTEST = autom4te --language=autotest
-$(TESTSUITE): $(AT_FILES)
+$(TESTSUITE): $(AT_FILES) $(srcdir)/package.m4
 	$(AUTOTEST) -I$(srcdir) $(srcdir)/$@.at -o $@
 
 SUBDIRS  = \
