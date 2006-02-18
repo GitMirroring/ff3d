@@ -14,6 +14,7 @@ noinst_HEADERS = \
 	IntegerParameter.hpp \
 	LabeledEnum.hpp \
 	Octree.hpp \
+	OStream.hpp \
 	Parameter.hpp \
 	ParameterCenter.hpp \
 	ParametersInitialization.hpp \

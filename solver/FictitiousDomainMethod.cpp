@@ -85,7 +85,7 @@ template <typename MeshType>
 void FictitiousDomainMethod::
 __computesDegreesOfFreedom(ConstReferenceCounting<Problem> givenProblem)
 {
-  ffout(2) << "Adding Characteristic function of the domain to PDEs ... " << std::flush;
+  ffout(2) << "Adding Characteristic function of the domain to PDEs\n";
   Vector<bool> dofVertices;
 
   dofVertices.resize(mesh().numberOfVertices());
@@ -128,7 +128,7 @@ __computesDegreesOfFreedom(ConstReferenceCounting<Problem> givenProblem)
 
   ConstReferenceCounting<UserFunction> u = new FEM0UserFunction(__mesh, kiValues);
   __problem = (*givenProblem) * u;
-  ffout(2) << "done\n";
+  ffout(2) << "Adding Characteristic function of the domain to PDEs: done\n";
 
   ffout(0) << "Using "<< this->__degreeOfFreedomSet.numberOfUsedDOFPositions() << " DOF over "
 	   << this->__degreeOfFreedomSet.numberOfDOFPositions() << " available!\n";

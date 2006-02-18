@@ -20,7 +20,10 @@
 #ifndef  STREAMCENTER_HPP
 #define  STREAMCENTER_HPP
 
+#include <sstream>
 #include <iostream>
+
+#include <OStream.hpp>
 #include <StaticBase.hpp>
 
 class StreamCenter
@@ -32,42 +35,42 @@ private:
   int __debugLevel;
 
   //! used as a black hole to write unwanted output.
-  std::ostream __nullStream;
+  OStream __nullStream;
 
   //! Mainly used to write output in a file.
-  std::ostream* __log;
+  OStream __log;
 
   //! standard output
-  std::ostream* __out;
+  OStream __out;
 
   //! error output
-  std::ostream* __err;
+  OStream __err;
 
   //! forbides the copy constructor.
   StreamCenter(const StreamCenter& SC);
 
 public:
 
-  inline std::ostream& log(int i)
+  inline OStream& log(int i)
   {
     if (i<=__debugLevel)
-      return *__log;
+      return __log;
     else
       return __nullStream;
   }
 
-  inline std::ostream& out(int i)
+  inline OStream& out(int i)
   {
     if (i<=__debugLevel)
-      return *__out;
+      return __out;
     else
       return __nullStream;
   }
 
-  inline std::ostream& err(int i)
+  inline OStream& err(int i)
   {
     if (i<=__debugLevel)
-      return *__err;
+      return __err;
     else
       return __nullStream;
   }
@@ -86,22 +89,22 @@ public:
 
   ~StreamCenter()
   {
-    delete __log;
+    ;
   }
 };
 
 //! these functions are used as short cuts (ie: aliases).
-inline std::ostream& fflog(int i)
+inline OStream& fflog(int i)
 {
   return StreamCenter::instance().log(i);
 }
 
-inline std::ostream& ffout(int i)
+inline OStream& ffout(int i)
 {
   return StreamCenter::instance().out(i);
 }
 
-inline std::ostream& fferr(int i)
+inline OStream& fferr(int i)
 {
   return StreamCenter::instance().err(i);
 }

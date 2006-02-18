@@ -642,10 +642,10 @@ __calculateIntersection(MeshedObject& O0,
   // GENERATION DES MAILLAGES
   __createTrianglesIntersection<booleanTest>(0, O1, O2, toTreatHexahedra,
 					     triangleListIntersectionNew, listVertexIntersectionNew);
-  ffout(4)<<"nb triangles in intersection 0 "<<triangleListIntersectionNew.size()<<"\n"<<std::flush;
+  ffout(4)<<"nb triangles in intersection 0 "<<triangleListIntersectionNew.size()<<'\n';
   __createTrianglesIntersection<booleanTest>(1, O2, O1, toTreatHexahedra,
 					     triangleListIntersectionNew, listVertexIntersectionNew);
-  ffout(4)<<"nb triangles in intersection 1 "<<triangleListIntersectionNew.size()<<"\n"<<std::flush;
+  ffout(4)<<"nb triangles in intersection 1 "<<triangleListIntersectionNew.size()<<'\n';
 
   pairTriangleToIntersectionPoints.clear();
   
@@ -691,7 +691,7 @@ void SurfaceMeshGenerator::Internals::__constructionFinalMesh(const MeshedObject
   ntr+=listOfVertexMesh.size();
   
   s_mesh.setNumberOfVertices(ntr);
-  ffout(4)<<"nb tot vertices "<<s_mesh.numberOfVertices()<<"\n"<<std::flush;
+  ffout(4)<<"nb tot vertices "<<s_mesh.numberOfVertices()<<'\n';
   //! copies vertices into the s_mesh.
   int i = 0;
   /* for(size_t v=0 ; v<ntr ; ++v) {
@@ -721,7 +721,7 @@ void SurfaceMeshGenerator::Internals::__constructionFinalMesh(const MeshedObject
   //  ffout(4)<<"ncell "<<ncell<<" n0 "<<n0<<" n1 "<<n1<<"\n";
   
   s_mesh.setNumberOfCells(ncell);
-  ffout(4)<<"nb tot cells "<<s_mesh.numberOfCells()<<" \n"<<std::flush;
+  ffout(4)<<"nb tot cells "<<s_mesh.numberOfCells()<<'\n';
   
   for(size_t size=0 ; size< triangleList.size() ; ++size) {
     const Triangle& T=triangleList[size];
@@ -1341,7 +1341,7 @@ __createLocalListIntersection(const size_t& objectNumber,
 	  size_t r=0;
 	  size_t sum=cutTriangle[0]+cutTriangle[1]+cutTriangle[2];
 	  if(sum>5) {
-	    ffout(4)<<"sum "<<sum<<"\n"<<std::flush;
+	    ffout(4)<<"sum "<<sum<<'\n';
 	  }
 
 	  switch (sum) {
@@ -2650,7 +2650,7 @@ __createTrianglesIntersection(const size_t numobject,
   
   ConnectivityBuilder<SurfaceMeshOfTriangles> builder(surfmesh);
   builder.generates(Connectivity<SurfaceMeshOfTriangles>::CellToCells);
-  //ffout(4)<<"numero "<<numobject<<" "<<objectNumber<<"\n"<<std::flush;
+  //ffout(4)<<"numero "<<numobject<<" "<<objectNumber<<'\n';
   size_t objectNumber=0;
   if(numobject==0)
     objectNumber=1;
@@ -2717,7 +2717,7 @@ __createTrianglesIntersection(const size_t numobject,
   __putRefByFront(numobject,O1,O2,surfmesh,toTreatHexahedra);
   
   size_t nbinters=listVertexIntersectionNew.size();
-  ffout(4)<<"size listVertexIntersectionNew "<<nbinters<<"\n"<<std::flush;
+  ffout(4)<<"size listVertexIntersectionNew "<<nbinters<<'\n';
   
   for(std::set<const Cell*>::iterator i=toTreatHexahedra.begin();
       i!=toTreatHexahedra.end() ; ++i) {
@@ -3279,7 +3279,7 @@ ReferenceCounting<Vector<Triangle> >
 SurfaceMeshGenerator::Internals::
 __marchingTetrahedra(MeshedObject& O)
 {
-  ffout(3) << "Marching tetrahedra..." << std::flush;
+  ffout(3) << "Marching tetrahedra\n";
   EdgePairList triangleListes;
   EdgePairList localTriangleListesEdges;
   VerticesList verticesListes;
@@ -3289,7 +3289,7 @@ __marchingTetrahedra(MeshedObject& O)
 		  verticesListes, cellListObject);
 
   __dataStructureConvertion(O, triangleListes, verticesListes, cellListObject);
-  ffout(3) << " done\n";
+  ffout(3) << "Marching tetrahedra: done\n";
   return 0;
 }
 

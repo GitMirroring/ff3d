@@ -92,7 +92,7 @@ void KrylovSolverDim(BaseVector& u,
   }
   }
   ffout(2) << "- preconditioner: " << (*P).name() << '\n';
-  ffout(2) << "- preconditioner initialization\n" << std::flush;
+  ffout(2) << "- preconditioner initialization\n";
   (*P).initializes();
   ffout(2) << "  preconditioner initialization: done\n";
 

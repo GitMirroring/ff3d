@@ -18,22 +18,16 @@
 //  $Id$
 
 #include <StreamCenter.hpp>
-#include <fstream>
 
 //! Null stream.
 class StreamCenter__NullStream : public std::streambuf {};
 
 StreamCenter::StreamCenter()
   : __debugLevel(1),
-    __nullStream(new StreamCenter__NullStream),
-    __log(new std::ofstream("ff3d.log")),
-    __out(&std::cout),
-    __err(&std::cerr)
+    __nullStream(OStream::null),
+    __log(OStream::null),
+    __out(OStream::standard),
+    __err(OStream::error)
 {
-  if (not(*__log)) {
-    // fferr() function is not already available, must use std::cerr
-    std::cerr << "warning: cannot open 'ff3d.log'\n";
-    delete __log;
-    __log = &__nullStream;
-  }
+  ;
 }
