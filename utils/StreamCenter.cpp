@@ -19,9 +19,6 @@
 
 #include <StreamCenter.hpp>
 
-//! Null stream.
-class StreamCenter__NullStream : public std::streambuf {};
-
 StreamCenter::StreamCenter()
   : __debugLevel(1),
     __nullStream(OStream::null),
