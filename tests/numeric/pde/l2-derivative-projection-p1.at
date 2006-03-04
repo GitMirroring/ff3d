@@ -17,7 +17,7 @@
 
 # $Id$
 
-AT_SETUP([L2-projection derivatives           (P1-FEM)])
+AT_SETUP([L2-projection derivatives (P1-FEM)])
 
 AT_DATA([test.ff],
 [[
