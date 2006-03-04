@@ -27,7 +27,7 @@ vertex n = (3,7,6);
 
 mesh M = structured(n,a,b);
 
-function uexact = x+2*y-6*z;
+function uexact = x+2*y-6*z+3*x*y+2*x*z-y*z+2*x*y*z;
 
 solve(u) in M
   cg(epsilon=1E-20),
@@ -38,7 +38,7 @@ solve(u) in M
 }
 
 double l2error = sqrt(int[M]((u-uexact)^2));
-if (l2error < 1E-10)
+if (l2error < 1E-8)
   cout << "ok\n";
 else
   cout << "oops: l2 error is " << l2error << "\n";
