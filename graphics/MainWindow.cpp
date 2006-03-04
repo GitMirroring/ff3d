@@ -349,7 +349,7 @@ void MainWindow::print()
     statusBar()->showMessage("Printing aborted", 2000);
     return;
   }
-  fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
+  fferr(1) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
 // 	QPaintDeviceMetrics metrics(p.device());
 // 	int dpiy = metrics.logicalDpiY();
 // 	int margin = (int) ((2/2.54)*dpiy); // 2 cm margins
@@ -428,11 +428,11 @@ void MainWindow::run()
 
 void MainWindow::pause()
 {
-  fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
+  fferr(1) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
 }
 void MainWindow::resume()
 {
-  fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
+  fferr(1) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
 }
 
 void MainWindow::stop()

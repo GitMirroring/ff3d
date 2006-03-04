@@ -283,9 +283,9 @@ void VTKDriver::plot(const Mesh& m,
 {
   if (not(RunningOptions::instance().useGUI())) {
     if (not(RunningOptions::instance().haveDisplay())) {
-      fferr(0) << "warning: could not open DISPLAY, not processing plot()\n";
+      fferr(1) << "warning: could not open DISPLAY, not processing plot()\n";
     } else {
-      fferr(0) << "warning: not processing plot() when using '-nw' option\n";
+      fferr(1) << "warning: not processing plot() when using '-nw' option\n";
     }
     return;
   }

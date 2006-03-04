@@ -3004,7 +3004,7 @@ __createSurface(MeshedObject& O,
   }
     
   if (verticesListes.size()==0) {
-    fferr(0) << "\nwarning :\n"
+    fferr(1) << "\nwarning :\n"
 	     << "meshing object " << S << " a problem occured ...\n"
 	     << "Check that:\n"
 	     << "- the object is not to small compare to the background mesh\n"

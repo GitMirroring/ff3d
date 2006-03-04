@@ -60,7 +60,7 @@ public:
       return FileDescriptor::medit;
     }
     if (std::strcmp(c,"opendx") == 0) {
-      fferr(0) << "warning: \"opendx\" is deprecated, use \"raw\" keyword instead\n";
+      fferr(1) << "warning: \"opendx\" is deprecated, use \"raw\" keyword instead\n";
       return FileDescriptor::raw;
     }
     if (std::strcmp(c,"raw") == 0) {

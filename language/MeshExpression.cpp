@@ -549,10 +549,9 @@ __getCell<Tetrahedron>(const MeshOfTetrahedra& m,
 template <typename MeshType>
 void MeshExpressionTransform::__transform(const Mesh& M)
 {
-  throw ErrorHandler(__FILE__,__LINE__,
-		     "implementation not finished: "
-		     "THIS CODE IS NOT AT THE RIGHT PLACE",
-		     ErrorHandler::unexpected);
+  fferr(1) << "warning:" << __FILE__ << ':' << __LINE__
+	   << ":\n\timplementation not finished and"
+	   << "\n\tthe code is not at the right place\n";
 
   const MeshType& m = static_cast<const MeshType&>(M);
 

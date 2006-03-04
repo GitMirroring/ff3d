@@ -628,8 +628,9 @@ int FFLexer::yylex()
 	      break;
 	    }
 	    default: {
-	      fferr(0) << linenumber << ": Unknown escape sequence\n";
-	      exit(1);
+	      throw ErrorHandler(__FILE__,linenumber,
+				 "unknown escape sequence",
+				 ErrorHandler::compilation);
 	    }
 	    }
 	    break;
@@ -639,8 +640,9 @@ int FFLexer::yylex()
 	  }
 	  }
 	} else {
-	  fferr(2) << linenumber <<": opened string never closed\n";
-	  exit(1);
+	      throw ErrorHandler(__FILE__,linenumber,
+				 "opened string never closed",
+				 ErrorHandler::compilation);
 	}
       }
       is << std::ends;

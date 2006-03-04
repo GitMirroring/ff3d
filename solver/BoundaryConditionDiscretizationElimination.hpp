@@ -73,7 +73,7 @@ private:
       const BoundaryQuadratureType& referenceBoundaryQuadrature
 	= BoundaryQuadratureType::instance();
 
-      fferr(0) << __FILE__ << ":" << __LINE__
+      fferr(1) << __FILE__ << ":" << __LINE__
 	       << "\n########################################################\n"
 	       << "Implementation not finished! use of dofPosition required\n"
 	       << "########################################################\n";

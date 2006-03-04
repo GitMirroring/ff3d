@@ -231,7 +231,7 @@ public:
     : FEMFunctionBase(mesh, DiscretizationType::Type(FiniteElementTraits::DiscretizationType)),
       __mesh(mesh)
   {
-    fferr(0) << __FILE__ << ':' << __LINE__
+    fferr(1) << __FILE__ << ':' << __LINE__
 	     << ":warning: FEMFunction copy not optimized!\n";
     for (size_t i=0; i<__values.size(); i++) {
       const TinyVector<3>& X = __dofPositionsSet.vertex(i);

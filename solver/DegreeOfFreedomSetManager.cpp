@@ -88,7 +88,7 @@ public:
   ~Internal()
   {
     if (__meshesDOFPositions.size() > 0) {
-      fferr(0) << __FILE__ << ':' << __LINE__
+      fferr(1) << __FILE__ << ':' << __LINE__
 	       << ":warning: degrees of freedom set manager is not empty!\n";
     }
   }

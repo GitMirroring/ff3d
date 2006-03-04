@@ -34,7 +34,7 @@ QRealSpinBox::QRealSpinBox(QWidget* parent)
   __validator(new QDoubleValidator( -2e10, 2e10, 2, this))
 {
   this->setRange(int(-2e10), int(2e10));
-  fferr(0) << __FILE__ << ':' << __LINE__ << ":warning: Validator not inactivated\n";
+  fferr(1) << __FILE__ << ':' << __LINE__ << ":warning: Validator not inactivated\n";
 //   this->setValidator( __validator ); 
   this->setValue( 0.0 );
 }
@@ -50,7 +50,7 @@ QRealSpinBox::QRealSpinBox(const real_t& minValue,
 {
   this->setRange(int( minValue * std::pow( 10., decimals )), int( maxValue * std::pow( 10., decimals ) ));
   this->setSingleStep(int(rint(step * std::pow(10., decimals))));
-  fferr(0) << __FILE__ << ':' << __LINE__ << ":warning: Validator not inactivated\n";
+  fferr(1) << __FILE__ << ':' << __LINE__ << ":warning: Validator not inactivated\n";
 //   setValidator( __validator ); 
   this->setValue( 0.5*(minValue+maxValue) );
 }
