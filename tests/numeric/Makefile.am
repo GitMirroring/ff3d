@@ -20,3 +20,6 @@
 SUFFIXES	= .cpp .hpp .idl .c .h .f .F .o .moc 
 
 EXTRA_DIST	= quadrature.at
+
+SUBDIRS  = \
+	pde

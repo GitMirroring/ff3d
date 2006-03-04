@@ -25,8 +25,11 @@ AT_FILES = \
 	environment/bad-filename.at \
 	environment/help-option.at \
 	language/normal-bad-use.at \
-	numeric/quadrature.at
-
+	numeric/quadrature.at \
+	numeric/pde/l2-projection-p1.at \
+	numeric/pde/l2-projection-cartesian-q1.at \
+	numeric/pde/laplace-dirichlet-p1.at \
+	numeric/pde/laplace-dirichlet-cartesian-q1.at
 
 EXTRA_DIST = \
 	$(TESTSUITE_AT) \
@@ -58,7 +61,7 @@ check-local: atconfig atlocal $(TESTSUITE)
 	$(SHELL) $(TESTSUITE)
 
 AUTOTEST = autom4te --language=autotest
-$(TESTSUITE): $(AT_FILES) $(srcdir)/package.m4
+$(TESTSUITE): $(srcdir)/package.m4 $(AT_FILES) 
 	$(AUTOTEST) -I$(srcdir) $(srcdir)/$@.at -o $@
 
 SUBDIRS  = \
