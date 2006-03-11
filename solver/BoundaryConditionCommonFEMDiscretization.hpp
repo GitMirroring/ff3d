@@ -755,7 +755,7 @@ protected:
   template <typename VectorType>
   static void
   __StandardGetDiagonalVariationalBorderBilinearOperator(const BoundaryConditionCommonFEMDiscretization<MeshType,
-							                                                TypeOfDiscretization>& __bc,
+							 TypeOfDiscretization>& __bc,
 							 VectorType& z)
   {
     const BoundaryConditionSurfaceMeshAssociation& bcMeshAssociation = *__bc.__bcMeshAssociation;
@@ -791,8 +791,8 @@ protected:
 			       ErrorHandler::unexpected);
 	  }
 	  }
-	  break;
 	}
+	break;
       }
       default: {
 	throw ErrorHandler(__FILE__,__LINE__,
