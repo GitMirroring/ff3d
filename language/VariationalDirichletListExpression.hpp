@@ -59,6 +59,16 @@ private:
   }
 
 public:
+  bool hasPOVBoundary() const
+  {
+    for (ListType::const_iterator i = __list.begin();
+	 i != __list.end(); ++i) {
+      if ((*(*i)).hasPOVBoundary())
+	return true;
+    }
+    return false;
+  }
+
   typedef ListType::iterator iterator;
   typedef ListType::const_iterator const_iterator;
 

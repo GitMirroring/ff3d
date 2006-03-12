@@ -60,6 +60,11 @@ private:
   BoundaryConditionExpression::BoundaryConditionType __boundaryConditionType;
 
 public:
+  bool hasPOVBoundary() const
+  {
+    return (*__boundary).hasPOVBoundary();
+  }
+
   ReferenceCounting<BoundaryCondition> boundaryCondition();
 
   const BoundaryConditionExpression::BoundaryConditionType& boundaryConditionType() const

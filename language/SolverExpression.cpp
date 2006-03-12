@@ -276,6 +276,13 @@ void SolverExpressionSolveFEM::execute()
   (*__solverOptions).execute();
   (*__problemExpression).execute();
 
+  if ((*__problemExpression).hasPOVBoundary()) {
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "cannot use POVRay references in standard FEM discretization.\n"
+		       "You probably forgot to specify the domain in the 'solve' bloc.\n"
+		       "Refere to the Fictitious Domain part of the documentation",
+		       ErrorHandler::normal);
+  }
 
   ffout(2) << "Solving Problem:\n" << '\n';
   ffout(2) << "\tUnknowns: " << (*__unknownList) << '\n';

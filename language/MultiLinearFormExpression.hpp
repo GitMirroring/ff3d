@@ -72,6 +72,11 @@ private:
   }
 
 public:
+  bool hasPOVBoundary() const
+  {
+    return (*__boundary).hasPOVBoundary();
+  }
+
   ReferenceCounting<BoundaryExpression> boundaryExpression()
   {
     return __boundary;
@@ -159,6 +164,20 @@ private:
   }
 
 public:
+  bool hasPOVBoundary() const
+  {
+    for (ListType::const_iterator i = __listMinus.begin();
+	 i != __listMinus.end(); ++i) {
+      if ((**i).hasPOVBoundary()) return true;
+    }
+
+    for (ListType::const_iterator i = __listPlus.begin();
+	 i != __listPlus.end(); ++i) {
+      if ((**i).hasPOVBoundary()) return true;
+    }
+
+    return false;
+  }
 
   void clear()
   {

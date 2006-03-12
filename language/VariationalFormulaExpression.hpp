@@ -132,6 +132,13 @@ private:
 public:
 
   /** 
+   * Returns true if one of the boundaries is defined by a POVRef
+   * 
+   * @return true if one of the boundaries is defined by a POVRef
+   */
+  bool hasPOVBoundary() const;
+
+  /** 
    * Expression::execute() overloading
    * 
    */

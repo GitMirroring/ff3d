@@ -49,6 +49,12 @@ PDEProblemExpression::~PDEProblemExpression()
 }
 
 
+bool PDEProblemExpressionDescription::
+hasPOVBoundary() const
+{
+  return (*__bcList).hasPOVBoundary();
+}
+
 ReferenceCounting<PDEEquationExpression>
 PDEProblemExpressionDescription::pdeEquation()
 {
@@ -60,7 +66,6 @@ PDEProblemExpressionDescription::bcList()
 {
   return __bcList;
 }
-
 
 std::ostream& PDEProblemExpressionDescription::put(std::ostream& os) const
 {

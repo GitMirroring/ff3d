@@ -347,6 +347,14 @@ __splitBoundaryList(BoundaryConditionSet& bcSet, PDECondition* pde, Boundary* b)
   }
 }
 
+bool VariationalProblemExpression::
+hasPOVBoundary() const
+{
+  if ((*__dirichletList).hasPOVBoundary()) return true;
+  if ((*__variationalFormula).hasPOVBoundary()) return true;
+  return false;
+}
+
 void VariationalProblemExpression::
 execute()
 {

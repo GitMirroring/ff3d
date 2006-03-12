@@ -138,6 +138,17 @@ private:
 public:
 
   /** 
+   */
+  /** 
+   * Checks if the problem expression contains POVRay references. If
+   * it does the execution is stopped. This verification is required
+   * by standard FEM.
+   * 
+   * @return true of the 
+   */
+  bool hasPOVBoundary() const;
+
+  /** 
    * 
    * Access to the variational problem
    * 

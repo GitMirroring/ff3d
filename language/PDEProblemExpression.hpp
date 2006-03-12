@@ -50,6 +50,15 @@ protected:
   ReferenceCounting<PDEProblem> __pdeProblem;
 
 public:
+  /** 
+   * Checks if the PDEProblemExpression contains POVRay references. If
+   * it does the execution is stopped. This verification is required
+   * by standard FEM.
+   * 
+   * @return true if the problem has boundary conditions on a POV boundary
+   */
+  virtual bool hasPOVBoundary() const = 0;
+
   ReferenceCounting<PDEProblem> pdeProblem();
 
   const PDEProblemExpression::PDEProblemType& pdeProblemType() const
@@ -75,6 +84,15 @@ private:
   ReferenceCounting<BoundaryConditionListExpression> __bcList;
 
 public:
+  /** 
+   * Checks if the PDEProblemExpressionDescription contains POVRay
+   * references. If it does the execution is stopped. This
+   * verification is required by standard FEM.
+   * 
+   * @return true if the problem has boundary conditions on a POV boundary
+   */
+  bool hasPOVBoundary() const;
+
   void execute();
 
   ReferenceCounting<PDEEquationExpression> pdeEquation();
@@ -88,66 +106,6 @@ public:
   PDEProblemExpressionDescription(const PDEProblemExpressionDescription& e);
 
   ~PDEProblemExpressionDescription();
-};
-
-class PDEProblemExpressionVariable
-  : public PDEProblemExpression
-{
-private:
-  ReferenceCounting<PDEProblemVariable> __pdeproblemVariable;
-
-  std::ostream& put(std::ostream& os) const
-  {
-    os << (*__pdeproblemVariable).name() << ": " << (*(*__pdeproblemVariable).expression());
-    return os;
-  }
-
-public:
-  void execute()
-  {
-    ;
-  }
-
-  PDEProblemExpressionVariable(ReferenceCounting<PDEProblemVariable> r);
-
-  PDEProblemExpressionVariable(const PDEProblemExpressionVariable& e);
-
-  ~PDEProblemExpressionVariable();
-};
-
-class PDEProblemExpressionUndefined
-  : public PDEProblemExpression
-{
-private:
-  std::ostream& put(std::ostream& os) const
-  {
-    os << "undefined pdeproblem";
-    return os;
-  }
-
-public:
-
-  void execute()
-  {
-    ;
-  }
-
-  PDEProblemExpressionUndefined()
-    : PDEProblemExpression(PDEProblemExpression::undefined)
-  {
-    ;
-  }
-
-  PDEProblemExpressionUndefined(const PDEProblemExpressionUndefined& m)
-    : PDEProblemExpression(m)
-  {
-    ;
-  }
-
-  ~PDEProblemExpressionUndefined()
-  {
-    ;
-  }
 };
 
 #endif // _PDEPROBLEM_EXPRESSION_HPP_

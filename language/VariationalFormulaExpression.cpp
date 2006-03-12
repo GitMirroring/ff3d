@@ -21,6 +21,12 @@
 
 #include <PDESystem.hpp>
 
+bool VariationalFormulaExpression::
+hasPOVBoundary() const
+{
+  return (*__givenMultiLinearExpression).hasPOVBoundary();
+}
+
 void VariationalFormulaExpression::
 __getBandLForms2D(MultiLinearExpressionSum::iterator begin,
 		  MultiLinearExpressionSum::iterator end,

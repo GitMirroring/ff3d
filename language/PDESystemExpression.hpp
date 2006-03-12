@@ -17,8 +17,8 @@
 
 //  $Id$
 
-#ifndef _PDESYSTEM_EXPRESSION_HPP_
-#define _PDESYSTEM_EXPRESSION_HPP_
+#ifndef PDE_SYSTEM_EXPRESSION_HPP
+#define PDE_SYSTEM_EXPRESSION_HPP
 
 #include <Expression.hpp>
 #include <Variable.hpp>
@@ -27,23 +27,33 @@
 
 #include <PDEProblemExpression.hpp>
 
-/*!
-  \class PDESystemExpression
 
-  This class defines the base class of PDESystem expressions.
-
-  \author Stephane Del Pino
+/**
+ * @file   PDESystemExpression.hpp
+ * @author Stephane Del Pino
+ * @date   Sat Mar 11 18:54:22 2006
+ * 
+ * @brief This class allows manipulation of systems of PDEs and the
+ * associated boundary conditions
+ * 
  */
 class PDESystem;
 class PDESystemExpression
   : public ProblemExpression
 {
 private:
-  ReferenceCounting<PDESystem> __pdeSystem;
+  ReferenceCounting<PDESystem> __pdeSystem; /**< The PDE system */
 
   typedef std::list<ReferenceCounting<PDEProblemExpression> > SystemList;
-  SystemList __system;
+  SystemList __system;		/**< The system of PDE problems */
 
+  /** 
+   * Allows to write a PDESystemExpression
+   * 
+   * @param os given stream
+   * 
+   * @return os
+   */
   std::ostream& put(std::ostream& os) const
   {
     for (SystemList::const_iterator i = __system.begin(); i!= __system.end();
@@ -53,26 +63,65 @@ private:
   }
 
 public:
+  /** 
+   * Checks if the PDESystemExpression contains POVRay references. If
+   * it does the execution is stopped. This verification is required
+   * by standard FEM.
+   */
+  bool hasPOVBoundary() const;
+
+  /** 
+   * Returns the number of equations of the system
+   * 
+   * @return the system size
+   */
   const size_t size() const
   {
     return __system.size();
   }
 
+  /** 
+   * Access to the PDE system
+   * 
+   * @return the PDE system
+   */
   ReferenceCounting<PDESystem> pdeSystem();
 
+  /** 
+   * Execute the expression
+   * 
+   */
   void execute();
 
+  /** 
+   * Addes a PDE problem to the system
+   * 
+   * @param p the given PDE problem
+   */
   void add(ReferenceCounting<PDEProblemExpression> p)
   {
     __system.push_back(p);
   }
-    
+
+  /** 
+   * The default constructor
+   * 
+   */    
   PDESystemExpression();
 
+  /** 
+   * The copy constructor
+   * 
+   * @param S a given PDE system
+   * 
+   */
   PDESystemExpression(const PDESystemExpression& S);
 
+  /** 
+   * The destructor
+   * 
+   */
   ~PDESystemExpression();
 };
 
-#endif // _PDESYSTEM_EXPRESSION_HPP_
-
+#endif // PDE_SYSTEM_EXPRESSION_HPP

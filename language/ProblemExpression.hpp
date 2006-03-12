@@ -37,6 +37,13 @@ private:
 public:
 
   /** 
+   * Checks if the ProblemExpression contains POVRay references. If
+   * it does the execution is stopped. This verification is required
+   * by standard FEM.
+   */
+  virtual bool hasPOVBoundary() const = 0;
+
+  /** 
    * 
    * Access to the problem type
    * 

@@ -51,6 +51,8 @@ protected:
   ReferenceCounting<BoundaryConditionSet> __boundaryConditionSet;
 
 public:
+  virtual bool hasPOVBoundary() const = 0;
+
   ReferenceCounting<BoundaryConditionSet> boundaryConditionSet();
 
   const BoundaryConditionListExpression::BoundaryConditionListType&
@@ -81,13 +83,14 @@ class BoundaryConditionListExpressionSet
   : public BoundaryConditionListExpression
 {
 private:
-  typedef std::list<ReferenceCounting<BoundaryConditionExpression> > BoundaryConditionList;
-  BoundaryConditionList __boundaryConditionList;
+  typedef std::list<ReferenceCounting<BoundaryConditionExpression> > BoundaryConditionExpressionList;
+  BoundaryConditionExpressionList __boundaryConditionExpressionList;
 
   std::ostream& put(std::ostream& os) const
   {
-    for (BoundaryConditionList::const_iterator i = __boundaryConditionList.begin();
-	 i != __boundaryConditionList.end(); ++i)
+    for (BoundaryConditionExpressionList::const_iterator
+	   i = __boundaryConditionExpressionList.begin();
+	 i != __boundaryConditionExpressionList.end(); ++i)
       os  << (*(*i)) << '\n';
     return os;
   }
@@ -97,11 +100,13 @@ private:
 			   Boundary* b);
 
 public:
+  bool hasPOVBoundary() const;
+
   void execute();
 
   void add(ReferenceCounting<BoundaryConditionExpression> b)
   {
-    __boundaryConditionList.push_back(b);
+    __boundaryConditionExpressionList.push_back(b);
   }
 
   BoundaryConditionListExpressionSet(const BoundaryConditionListExpressionSet& e);

@@ -25,6 +25,15 @@ ReferenceCounting<PDESystem> PDESystemExpression::pdeSystem()
   return __pdeSystem;
 }
 
+bool PDESystemExpression::hasPOVBoundary() const
+{
+  for (SystemList::const_iterator i = __system.begin(); i!= __system.end();
+       ++i) {
+    if ((*(*i)).hasPOVBoundary()) return true;
+  }
+  return false;
+}
+
 void PDESystemExpression::execute()
 {
   size_t dimension = 0;

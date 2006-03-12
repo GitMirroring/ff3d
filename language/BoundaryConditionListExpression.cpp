@@ -68,13 +68,27 @@ __splitBoundaryList(BoundaryConditionSet& bcSet, PDECondition* pde, Boundary* b)
   }
 }
 
+bool BoundaryConditionListExpressionSet::hasPOVBoundary() const
+{
+  for (BoundaryConditionExpressionList::const_iterator
+	 i = __boundaryConditionExpressionList.begin();
+       i != __boundaryConditionExpressionList.end(); ++i) {
+    if ((*(*i)).hasPOVBoundary()) {
+      return true;
+    }
+  }
+  return false;
+}
+
+
 void BoundaryConditionListExpressionSet::execute()
 {
   __boundaryConditionSet = new BoundaryConditionSet();
   BoundaryConditionSet& bcSet = (*__boundaryConditionSet);
 
-  for (BoundaryConditionList::iterator i = __boundaryConditionList.begin();
-       i != __boundaryConditionList.end(); ++i) {
+  for (BoundaryConditionExpressionList::iterator
+	 i = __boundaryConditionExpressionList.begin();
+       i != __boundaryConditionExpressionList.end(); ++i) {
     (*(*i)).execute();
     BoundaryCondition& b = *(*(*i)).boundaryCondition();
     if (b.boundary().type() == Boundary::list) {
@@ -91,7 +105,7 @@ void BoundaryConditionListExpressionSet::execute()
 BoundaryConditionListExpressionSet::
 BoundaryConditionListExpressionSet(const BoundaryConditionListExpressionSet& e)
   : BoundaryConditionListExpression(e),
-    __boundaryConditionList(e.__boundaryConditionList)
+    __boundaryConditionExpressionList(e.__boundaryConditionExpressionList)
 {
   ;
 }

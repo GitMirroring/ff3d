@@ -57,6 +57,8 @@ protected:
   ReferenceCounting<Boundary> __boundary;
 
 public:
+  virtual bool hasPOVBoundary() const = 0;
+
   const BoundaryExpression::BoundaryType& boundaryType() const
   {
     return __boundaryType;
@@ -87,6 +89,11 @@ private:
   std::ostream& put(std::ostream& os) const;
 
 public:
+  bool hasPOVBoundary() const
+  {
+    return false;
+  }
+
   void execute();
 
   BoundaryExpressionSurfaceMesh(ReferenceCounting<MeshExpression> m);
@@ -112,6 +119,11 @@ private:
   std::ostream& put(std::ostream& os) const;
 
 public:
+  bool hasPOVBoundary() const
+  {
+    return true;
+  }
+
   void execute();
 
   BoundaryExpressionPOVRay(ReferenceCounting<Vector3Expression> r)
@@ -153,6 +165,11 @@ private:
   std::ostream& put(std::ostream& os) const;
 
 public:
+  bool hasPOVBoundary() const
+  {
+    return false;
+  }
+
   void execute();
 
   void add(ReferenceCounting<RealExpression> reference)
@@ -198,6 +215,17 @@ private:
   std::ostream& put(std::ostream& os) const;
 
 public:
+  bool hasPOVBoundary() const
+  {
+    for (List::const_iterator i = __boundaries.begin();
+	 i != __boundaries.end(); ++i) {
+      if ((*(*i)).hasPOVBoundary()) {
+	return true;
+      }
+    }
+    return false;
+  }
+
   void execute();
 
   void add(ReferenceCounting<BoundaryExpression> boundary)
