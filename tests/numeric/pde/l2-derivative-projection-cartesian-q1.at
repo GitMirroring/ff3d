@@ -36,24 +36,24 @@ solve(dxu) in M
   cg(epsilon=1E-20),
   krylov(precond=diagonal)
 {
-  test(v)
-   int(dxu*v) = int(dx(u)*v);
+  pde(dxu)
+   dxu = dx(u);
 }
 
 solve(dyu) in M
   cg(epsilon=1E-20),
   krylov(precond=diagonal)
 {
-  test(v)
-   int(dyu*v) = int(dy(u)*v);
+  pde(dyu)
+   dyu = dy(u);
 }
 
 solve(dzu) in M
   cg(epsilon=1E-20),
   krylov(precond=diagonal)
 {
-  test(v)
-   int(dzu*v) = int(dz(u)*v);
+  pde(dzu)
+   dzu = dz(u);
 }
 
 double l2errorx = sqrt(int[M]((dxu-ux)^2));

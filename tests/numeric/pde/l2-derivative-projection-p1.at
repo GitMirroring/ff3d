@@ -25,7 +25,7 @@ vertex a = (0,0,0);
 vertex b = (1,2,3);
 vertex n = (3,7,6);
 
-mesh M = tetrahedrize(structured(n,a,b));
+mesh M = structured(n,a,b);
 
 femfunction u(M) = x+2*y-6*z;
 function ux = 1;
@@ -36,24 +36,24 @@ solve(dxu) in M
   cg(epsilon=1E-20),
   krylov(precond=diagonal)
 {
-  test(v)
-   int(dxu*v) = int(dx(u)*v);
+  pde(dxu)
+   dxu = dx(u);
 }
 
 solve(dyu) in M
   cg(epsilon=1E-20),
   krylov(precond=diagonal)
 {
-  test(v)
-   int(dyu*v) = int(dy(u)*v);
+  pde(dyu)
+   dyu = dy(u);
 }
 
 solve(dzu) in M
   cg(epsilon=1E-20),
   krylov(precond=diagonal)
 {
-  test(v)
-   int(dzu*v) = int(dz(u)*v);
+  pde(dzu)
+   dzu = dz(u);
 }
 
 double l2errorx = sqrt(int[M]((dxu-ux)^2));
