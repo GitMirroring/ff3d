@@ -74,7 +74,10 @@ private:
 public:
   bool hasPOVBoundary() const
   {
-    return (*__boundary).hasPOVBoundary();
+    if (__boundary != 0)
+      return (*__boundary).hasPOVBoundary();
+    else
+      return false;
   }
 
   ReferenceCounting<BoundaryExpression> boundaryExpression()
