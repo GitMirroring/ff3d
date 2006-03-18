@@ -1,0 +1,15 @@
+;; Object variational/
+;; SEMANTICDB Tags save file
+(semanticdb-project-database-file "variational/"
+  :tables (list 
+   (semanticdb-table "Makefile.am"
+    :major-mode 'makefile-mode
+    :tags '(("SUFFIXES" variable (:default-value (".cpp" ".hpp" ".idl" ".c" ".h" ".f" ".F" ".o" ".moc")) nil [848 895]) ("EXTRA_DIST" variable (:default-value ("l2-projection-p1.at" "l2-projection-cartesian-q1.at" "l2-derivative-projection-p1.at" "l2-derivative-projection-cartesian-q1.at" "laplace-dirichlet-p1.at" "laplace-dirichlet-cartesian-q1.at")) nil [896 1107]))
+    :file "Makefile.am"
+    :pointmax 1107
+    )
+   )
+  :file "semantic.cache"
+  :semantic-tag-version "2.0pre3"
+  :semanticdb-version "2.0pre3"
+  )
