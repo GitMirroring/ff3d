@@ -25,7 +25,7 @@ vertex a = (0,0,0);
 vertex b = (1,2,3);
 vertex n = (3,7,6);
 
-mesh M = structured(n,a,b);
+mesh M = tetrahedrize(structured(n,a,b));
 
 femfunction u(M) = x+2*y-6*z;
 function ux = 1;
