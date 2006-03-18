@@ -31,7 +31,13 @@ AT_FILES = \
 	numeric/pde/l2-derivative-projection-cartesian-q1.at \
 	numeric/pde/l2-derivative-projection-p1.at \
 	numeric/pde/laplace-dirichlet-cartesian-q1.at \
-	numeric/pde/laplace-dirichlet-p1.at
+	numeric/pde/laplace-dirichlet-p1.at \
+	numeric/variational/l2-projection-cartesian-q1.at \
+	numeric/variational/l2-projection-p1.at \
+	numeric/variational/l2-derivative-projection-cartesian-q1.at \
+	numeric/variational/l2-derivative-projection-p1.at \
+	numeric/variational/laplace-dirichlet-cartesian-q1.at \
+	numeric/variational/laplace-dirichlet-p1.at
 
 EXTRA_DIST = \
 	$(TESTSUITE_AT) \

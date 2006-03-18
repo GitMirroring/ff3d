@@ -77,6 +77,7 @@ AC_CONFIG_FILES([tests/atlocal
 		 tests/environment/Makefile
 		 tests/language/Makefile
 		 tests/numeric/Makefile
-		 tests/numeric/pde/Makefile])
+		 tests/numeric/pde/Makefile
+		 tests/numeric/variational/Makefile])
 
 AC_OUTPUT
