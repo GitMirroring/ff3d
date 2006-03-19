@@ -1,4 +1,6 @@
 Bugs fixed in 1.0pre9:
+* Fixed P1: first order and second order derivative right hand side
+  for variational formulae
 * Fixed #16041: related to bad error message
 
 New in 1.0pre9:
@@ -161,3 +163,8 @@ Bugs fixed in 1.0pre2:
 
 New in 1.0pre2:
 * ff3d is distcheck clean now (prudhomm@debian.org)
+
+Local variables:
+mode: outline
+paragraph-separate: "[ 	]*$"
+end:

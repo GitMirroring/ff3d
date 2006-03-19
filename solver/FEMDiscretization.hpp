@@ -456,19 +456,17 @@ public:
 	    gValues[i] = G(dofPositions.vertex(i));
 	  }
 
-	  typename MeshType::const_iterator icell0(this->__mesh);
-	  ConformTransformation T0(*icell0);
-	  JacobianTransformation J(T0);
-
-	  ElementaryMatrixType edxUV = 0;
-	  generatesElementaryMatrix(PDEOperator::firstorderop,
-				    J, edxUV, fv.number());
 
 	  for (typename MeshType::const_iterator icell(this->__mesh);
 	       not(icell.end()); ++icell) {
 	    const CellType& K = *icell;
 
 	    ConformTransformation T(K);
+	    JacobianTransformation J(T);
+
+	    ElementaryMatrixType edxUV = 0;
+	    generatesElementaryMatrix(PDEOperator::firstorderop,
+				      J, edxUV, fv.number());
 
 	    TinyVector<3> massCenter;
 	    T.value(FiniteElement::massCenter(), massCenter);
@@ -507,19 +505,16 @@ public:
 	    gValues[i] = G(dofPositions.vertex(i));
 	  }
 
-	  typename MeshType::const_iterator icell0(this->__mesh);
-	  ConformTransformation T0(*icell0);
-	  JacobianTransformation J(T0);
-
-	  ElementaryMatrixType e = 0;
-	  generatesElementaryMatrix(PDEOperator::divmugrad,
-				    J, e);
-
 	  for(typename MeshType::const_iterator icell(this->__mesh);
 	      not(icell.end()); ++icell) {
 	    const CellType& K = *icell;
 
 	    ConformTransformation T(K);
+	    JacobianTransformation J(T);
+
+	    ElementaryMatrixType e = 0;
+	    generatesElementaryMatrix(PDEOperator::divmugrad,
+				      J, e);
 
 	    TinyVector<3> massCenter;
 	    T.value(FiniteElement::massCenter(), massCenter);
