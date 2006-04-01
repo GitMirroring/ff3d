@@ -1,4 +1,5 @@
 Bugs fixed in 1.0pre9:
+* Fixed Debian Bug#358053: FTBFS with G++ 4.1: extra qualification
 * Fixed P1: first order and second order derivative right hand side
   for variational formulae
 * Fixed #16041: related to bad error message

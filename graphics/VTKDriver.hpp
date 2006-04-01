@@ -50,8 +50,8 @@ private:
    * @return a vtkDoubleArray that contains the values
    */
   vtkDoubleArray*
-  VTKDriver::__getValues(const Mesh& m,
-			 ReferenceCounting<UserFunction> u);
+  __getValues(const Mesh& m,
+	      ReferenceCounting<UserFunction> u);
 
   template <typename MeshType>
   void __plot(const MeshType& m,
