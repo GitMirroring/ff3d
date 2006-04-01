@@ -35,3 +35,10 @@ m4_include([numeric/variational/l2-derivative-projection-p1.at])
 m4_include([numeric/variational/l2-derivative-projection-cartesian-q1.at])
 m4_include([numeric/variational/laplace-dirichlet-p1.at])
 m4_include([numeric/variational/laplace-dirichlet-cartesian-q1.at])
+
+AT_BANNER([  -> Systems of PDEs])
+m4_include([numeric/pde-system/laplacian-order1-cartesian-q1.at])
+
+AT_BANNER([  -> Systems variational formulae])
+m4_include([numeric/variational-system/laplacian-order1-1-cartesian-q1.at])
+m4_include([numeric/variational-system/laplacian-order1-2-cartesian-q1.at])
