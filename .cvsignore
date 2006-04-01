@@ -47,5 +47,6 @@ semantic.cache
 src
 stamp-h
 stamp-h1
+testsuite/
 testy2mb
 tmp*
