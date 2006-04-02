@@ -37,8 +37,13 @@ m4_include([numeric/variational/laplace-dirichlet-p1.at])
 m4_include([numeric/variational/laplace-dirichlet-cartesian-q1.at])
 
 AT_BANNER([  -> Systems of PDEs])
+m4_include([numeric/pde-system/laplacian-order1-p1.at])
 m4_include([numeric/pde-system/laplacian-order1-cartesian-q1.at])
 
 AT_BANNER([  -> Systems variational formulae])
+m4_include([numeric/variational-system/laplacian-order1-1-p1.at])
 m4_include([numeric/variational-system/laplacian-order1-1-cartesian-q1.at])
+m4_include([numeric/variational-system/laplacian-order1-2-p1.at])
 m4_include([numeric/variational-system/laplacian-order1-2-cartesian-q1.at])
+m4_include([numeric/variational-system/laplacian-order1-3-p1.at])
+m4_include([numeric/variational-system/laplacian-order1-3-cartesian-q1.at])

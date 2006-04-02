@@ -17,7 +17,7 @@
 
 # $Id$
 
-AT_SETUP([Laplacian/order 1 -- 1 -- (cartesian Q1-FEM)])
+AT_SETUP([Laplacian/order 1 [ver.1] (cartesian Q1-FEM)])
 
 AT_DATA([test.ff],
 [[
@@ -31,27 +31,43 @@ double a1 = 01;
 double b1 = 02;
 double c1 = 03;
 double d1 = 04;
+double e1 = 05;
+double f1 = 06;
+double g1 = 07;
+double h1 = 08;
 
-double a2 = 05;
-double b2 = 06;
-double c2 = 07;
-double d2 = 08;
+double a2 = 09;
+double b2 = 10;
+double c2 = 11;
+double d2 = 12;
+double e2 = 13;
+double f2 = 14;
+double g2 = 15;
+double h2 = 16;
 
 double a3 = 09;
 double b3 = 10;
 double c3 = 11;
 double d3 = 12;
+double e3 = 13;
+double f3 = 14;
+double g3 = 15;
+double h3 = 16;
 
-double ap = 13;
-double bp = 14;
-double cp = 15;
-double dp = 16;
+double ap = 17;
+double bp = 18;
+double cp = 19;
+double dp = 20;
+double ep = 21;
+double fp = 22;
+double gp = 23;
+double hp = 24;
 
-function u1exact = a1*x+b1*y+c1*z+d1;
-function u2exact = a2*x+b2*y+c2*z+d2;
-function u3exact = a3*x+b3*y+c3*z+d3;
+function u1exact = a1*x + b1*y + c1*z + d1*y*z + e1*x*z + f1*x*y + g1*x*y*z + h1;
+function u2exact = a2*x + b2*y + c2*z + d2*y*z + e2*x*z + f2*x*y + g2*x*y*z + h2;
+function u3exact = a3*x + b3*y + c3*z + d3*y*z + e3*x*z + f3*x*y + g3*x*y*z + h3;
 
-function pexact = ap*x+bp*y+cp*z+dp;
+function pexact = ap*x + bp*y + cp*z + dp*y*z + ep*x*z + fp*x*y + gp*x*y*z + hp;
 
 solve(u1,u2,u3,p) in M
   krylov(type=bicg),
@@ -63,15 +79,15 @@ solve(u1,u2,u3,p) in M
    +int(grad(u3)*grad(v3) +dz(p)*v3)
    +int(grad(p)*grad(q) +dx(u1)*q+dy(u2)*q+dz(u3)*q)
    =
-    int(ap*v1)
-   +int(bp*v2)
-   +int(cp*v3)
-   +int(q*a1+q*b2+q*c3);
+    int((ap+ep*z+fp*y+gp*y*z)*v1)
+   +int((bp+dp*z+fp*x+gp*x*z)*v2)
+   +int((cp+dp*y+ep*x+gp*x*y)*v3)
+   +int(q*(a1+e1*z+f1*y+g1*y*z + b2+d2*z+f2*x+g2*x*z  + c3+d3*y+e3*x+g3*x*y));
 
    u1 = u1exact on M;
    u2 = u2exact on M;
    u3 = u3exact on M;
-   p = pexact on M;
+   p  = pexact  on M;
 }
 
 

@@ -39,8 +39,13 @@ AT_FILES = \
 	numeric/variational/laplace-dirichlet-cartesian-q1.at \
 	numeric/variational/laplace-dirichlet-p1.at \
 	numeric/pde-system/laplacian-order1-cartesian-q1.at \
-	numeric/variational-system/laplacian-order1-1-cartesian-q1.at\
-	numeric/variational-system/laplacian-order1-2-cartesian-q1.at
+	numeric/pde-system/laplacian-order1-p1.at \
+	numeric/variational-system/laplacian-order1-1-cartesian-q1.at \
+	numeric/variational-system/laplacian-order1-1-p1.at \
+	numeric/variational-system/laplacian-order1-2-cartesian-q1.at \
+	numeric/variational-system/laplacian-order1-2-p1.at \
+	numeric/variational-system/laplacian-order1-3-cartesian-q1.at \
+	numeric/variational-system/laplacian-order1-3-p1.at
 
 EXTRA_DIST = \
 	$(TESTSUITE_AT) \
