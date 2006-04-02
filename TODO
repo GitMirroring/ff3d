@@ -1,38 +1,41 @@
 $Id$
 
-*) Rearrange code for surface meshes and internal faces groups. This
-   sould lead to remove the motherCell() function in Triangle and
-   Quadrangle!
+* Code
+  Rearrange code for surface meshes and internal faces groups. This
+  sould lead to remove the motherCell() function in Triangle and
+  Quadrangle!
 
-*) Display sumary of ./configure run
+o [delpino] Configuration
+  Display sumary of ./configure run
 
-*) Optimization. Use AutoPointer instead of ReferenceCounting for
-   Discretizations : should be faster but need modifying Autopointer ...
+* Optimization
+  Use AutoPointer instead of ReferenceCounting for Discretizations :
+  should be faster but need modifying Autopointer...
 
-*) Code design: Should change boundary conditions in solver part
-   merging variational problems and pde problems to simplify code and
-   then avoid bugs.
+o [delpino] Code design
+  Should change boundary conditions in solver part merging variational
+  problems and pde problems to simplify code and then avoid bugs.
 
-*) Algebra:
-- TinyMatrix() should be initialized to nothing (actually it is 0)
+* Algebra:
+  TinyMatrix() should be initialized to nothing (actually it is 0)
 
-*)Boundary conditions:
+* Boundary conditions
 - Fat boundary method.
 - Lagrange multipliers surface/volume.
 
-*)DDM and parallel computing:
-- ALL :-(
+* DDM and parallel computing:
+  everything is to implement
 
-*)CSG & VR:
-- Finish POV-Ray parser rewrite.
+* CSG & VR
+  Finish POV-Ray parser rewrite.
 
-*)Language:
-- Make version 3 of it, spliting the syntaxical and sementical analysis.
+* Language
+  Make version 3 of it, spliting the syntaxical and sementical analysis.
 
-*)Mesh:
-- Improve surface mesh generation (Mainly needed for Lagrange multipliers
-  methods)
-- Improve reading and writing of mesh for more flexibility.
+o [Pascal & Cecile] Mesh
+- Surface mesh generation
+  Improve it: mainly needed for Lagrange multipliers methods
 
-*)Others:
-- Simplify postreatment (User point of view)
+* Others:
+- post-treatment
+  simplify it
