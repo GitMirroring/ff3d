@@ -351,7 +351,7 @@ public:
 };
 
 /**
- * @class  TinyMatrix<N, T>
+ * @class  TinyMatrix<N,N,T>
  * @author Stéphane Del Pino
  * @date   Thu Aug  7 18:31:38 2003
  * 
@@ -931,7 +931,7 @@ public:
 
 
 /**
- * @class   TinyMatrix<1,1, T>
+ * @class   TinyMatrix<1,1,T>
  * @author Stéphane Del Pino
  * @date   Thu Aug  7 19:06:05 2003
  * 

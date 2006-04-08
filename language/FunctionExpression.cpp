@@ -118,9 +118,9 @@ real_t FunctionExpressionFEM::value(const real_t& x,
 }
 
 
-real_t FunctionExpressionFEM::dx(const double& x,
-				 const double& y,
-				 const double& z,
+real_t FunctionExpressionFEM::dx(const real_t& x,
+				 const real_t& y,
+				 const real_t& z,
 				 const FunctionExpressionDx::Direction& d) const
 {
   const TinyVector<3, real_t> X(x,y,z);

@@ -1164,13 +1164,6 @@ public:
 };
 
 /**
- * @class  VariationalFdxGVExpression
- * @author Stephane Del Pino
- * @date   Sun Jun 23 19:51:48 2002
- * 
- * 
- */
-/**
  * @class  VariationalOperatorExpression
  * @author Stephane Del Pino
  * @date   Sun Nov 21 18:20:15 2004
@@ -1178,7 +1171,6 @@ public:
  * @brief  \f$ b(v) = \int f\nabla g\cdot\nabla v \f$
  * 
  */
-
 class VariationalFgradGgradVExpression
   : public VariationalLinearOperatorExpression
 {
@@ -1243,16 +1235,9 @@ public:
   /** 
    * Constructor
    * 
-   * 
-   */
-
-  /** 
-   * 
-   * 
    * @param f the function \f$ f\f$
    * @param g the function \f$ g \f$
    * @param t a test function
-   * @param n the number of the derivative variable (\f$ i\f$)
    * @param border the border where it is computed
    * 
    */

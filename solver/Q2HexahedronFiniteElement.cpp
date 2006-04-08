@@ -33,7 +33,7 @@ facesDOF[Hexahedron::NumberOfFaces][Q2HexahedronFiniteElement::numberOfFaceLivin
 
 
 real_t
-Q2HexahedronFiniteElement::W(const size_t& i, const TinyVector<3>& X) const
+Q2HexahedronFiniteElement::W(const size_t& i, const TinyVector<3, real_t>& X) const
 {
   const real_t& x = X[0];
   const real_t& y = X[1];
@@ -135,7 +135,7 @@ Q2HexahedronFiniteElement::W(const size_t& i, const TinyVector<3>& X) const
 }
 
 real_t
-Q2HexahedronFiniteElement::dxW(const size_t& i, const TinyVector<3>& X) const
+Q2HexahedronFiniteElement::dxW(const size_t& i, const TinyVector<3, real_t>& X) const
 {
   const real_t& x = X[0];
   const real_t& y = X[1];
@@ -237,7 +237,7 @@ Q2HexahedronFiniteElement::dxW(const size_t& i, const TinyVector<3>& X) const
 }
 
 real_t
-Q2HexahedronFiniteElement::dyW(const size_t& i, const TinyVector<3>& X) const
+Q2HexahedronFiniteElement::dyW(const size_t& i, const TinyVector<3, real_t>& X) const
 {
   const real_t& x = X[0];
   const real_t& y = X[1];
@@ -339,7 +339,7 @@ Q2HexahedronFiniteElement::dyW(const size_t& i, const TinyVector<3>& X) const
 }
 
 real_t 
-Q2HexahedronFiniteElement::dzW(const size_t& i, const TinyVector<3>& X) const
+Q2HexahedronFiniteElement::dzW(const size_t& i, const TinyVector<3, real_t>& X) const
 {
   const real_t& x = X[0];
   const real_t& y = X[1];

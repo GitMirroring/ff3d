@@ -57,6 +57,11 @@ private:
   //! This contains the list of kewords used for options management
   IdentifierSet __optionsKeyWords;
 public:
+  /** 
+   * Fills @a kw the keyword/token associatino list
+   * 
+   * @param kw keywords list
+   */
   static void define(KeyWordList& kw);
 
   //! Allow to change the variable name.

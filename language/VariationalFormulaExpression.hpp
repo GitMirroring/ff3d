@@ -72,6 +72,7 @@ private:
    * 
    * @param listType a list
    * @param delimiter typically '+' or '-'
+   * @param first true if the variational term is the first to write
    * @param os given stream
    * 
    * @return modified stream

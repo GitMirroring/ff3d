@@ -72,7 +72,8 @@ public:
    * Constructs a PenalizedFictitousDomain discretization using a
    * given mesh and a given degree of freedom set
    * 
-   * @param M a given mesh
+   * @param discretizationType the type of discretization
+   * @param mesh a given mesh
    * @param dof a given degree of freedom set
    * 
    */

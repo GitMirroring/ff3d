@@ -228,7 +228,6 @@ public:
    * 
    * @param numberOfVertices the number of vertices
    * @param numberOfCells the number of cells
-   * @param numberOfEdges the number of edges
    * 
    */
   MeshOfHexahedra(const size_t& numberOfVertices,
@@ -251,7 +250,6 @@ public:
    * @param correspondances "real" vertices numbers
    * @param hexahedra the hexahedra
    * @param surfmesh the surface mesh
-   * @param edges a set of edges
    * 
    */
   MeshOfHexahedra(ReferenceCounting<VerticesSet> vertices,
@@ -276,7 +274,6 @@ public:
    * @param vertices a set of vertices
    * @param correspondances "real" vertices numbers
    * @param hexahedra the hexahedra
-   * @param edges a set of edges
    * 
    */
   MeshOfHexahedra(ReferenceCounting<VerticesSet> vertices,

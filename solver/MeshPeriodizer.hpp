@@ -76,6 +76,7 @@ public:
    * Constructor
    * 
    * @param inputMesh the mesh to tetrahedrize
+   * @param referencesMapping periodic references mapping
    * 
    */
   MeshPeriodizer(ConstReferenceCounting<Mesh> inputMesh,

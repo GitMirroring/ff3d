@@ -22,7 +22,7 @@
 TinyVector<3, real_t> Q2Quadrangle3DFiniteElement::__massCenter(0.5, 0.5, 0.0);
 
 real_t
-Q2Quadrangle3DFiniteElement::W(const size_t& i, const TinyVector<3>& X) const
+Q2Quadrangle3DFiniteElement::W(const size_t& i, const TinyVector<3, real_t>& X) const
 {
   const real_t& x = X[0];
   const real_t& y = X[1];
@@ -71,7 +71,7 @@ Q2Quadrangle3DFiniteElement::W(const size_t& i, const TinyVector<3>& X) const
 }
 
 real_t
-Q2Quadrangle3DFiniteElement::dxW(const size_t& i, const TinyVector<3>& X) const
+Q2Quadrangle3DFiniteElement::dxW(const size_t& i, const TinyVector<3, real_t>& X) const
 {
   const real_t& x = X[0];
   const real_t& y = X[1];
@@ -117,7 +117,7 @@ Q2Quadrangle3DFiniteElement::dxW(const size_t& i, const TinyVector<3>& X) const
 }
 
 real_t
-Q2Quadrangle3DFiniteElement::dyW(const size_t& i, const TinyVector<3>& X) const
+Q2Quadrangle3DFiniteElement::dyW(const size_t& i, const TinyVector<3, real_t>& X) const
 {
   const real_t& x = X[0];
   const real_t& y = X[1];
@@ -163,7 +163,7 @@ Q2Quadrangle3DFiniteElement::dyW(const size_t& i, const TinyVector<3>& X) const
 }
 
 real_t 
-Q2Quadrangle3DFiniteElement::dzW(const size_t& i, const TinyVector<3>& X) const
+Q2Quadrangle3DFiniteElement::dzW(const size_t& i, const TinyVector<3, real_t>& X) const
 {
   const real_t& x = X[0];
   const real_t& y = X[1];

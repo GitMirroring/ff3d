@@ -140,7 +140,8 @@ public:
    * Constructs a FictitiousDomainMethod using a mesh and a given
    * degree of freedom set.
    * 
-   * @param M a given mesh
+   * @param discretization a discretization type
+   * @param mesh a given mesh
    * @param dof a given degree of freedom set
    * 
    */

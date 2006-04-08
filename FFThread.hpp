@@ -53,7 +53,7 @@ public:
   /** 
    * Constructor
    * 
-   * @param filename the filename to process
+   * @param fin input stream
    * 
    */
   FFThread(std::istream& fin);

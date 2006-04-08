@@ -101,7 +101,7 @@ public:
   /** 
    * Copies an EdgesSet
    * 
-   * @param E the given EdgesSet
+   * @param F the given FacesSet
    */
   FacesSet(const FacesSet& F)
     : __faces(F.__faces)

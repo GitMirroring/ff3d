@@ -140,6 +140,7 @@ public:
    * 
    * @param t the surface mesh type
    * @param vertices a set of vertices
+   * @param correspondance vertices association table
    * 
    */
   SurfaceMesh(const Mesh::Type t,
