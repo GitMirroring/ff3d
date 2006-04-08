@@ -89,7 +89,7 @@ private:
 	case Boundary::surfaceMesh: {
 	  const BoundarySurfaceMesh& b
 	    = dynamic_cast<const BoundarySurfaceMesh&>(bc[i].boundary());
-	  const SurfaceMeshOfTriangles* t = b.surfaceMesh();
+	  const SurfaceMesh* t = b.surfaceMesh();
 	  __boundaryMesh[bc[i].boundaryReference()] = t;
 	  break;
 	}
@@ -136,7 +136,7 @@ private:
       case Boundary::surfaceMesh: {
 	const BoundarySurfaceMesh& b
 	  = dynamic_cast<const BoundarySurfaceMesh&>(borderOperator.boundary());
-	const SurfaceMeshOfTriangles* t = b.surfaceMesh();
+	const SurfaceMesh* t = b.surfaceMesh();
 	__boundaryMesh[borderOperator.boundaryReference()] = t;
 	break;
       }

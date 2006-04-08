@@ -20,7 +20,10 @@
 #include <MeshExpression.hpp>
 
 #include <Mesh.hpp>
-#include <SurfaceMeshOfTriangles.hpp>
+
+#include <MeshOfHexahedra.hpp>
+#include <MeshOfTetrahedra.hpp>
+#include <Structured3DMesh.hpp>
 
 #include <BoundaryExpression.hpp>
 
@@ -68,9 +71,43 @@ void BoundaryExpressionSurfaceMesh::execute()
 
   Mesh* m = (*__surfaceMeshExpression).mesh();
 
-  assert((*m).type() == Mesh::surfaceMeshTriangles);
-  __boundary
-    = new BoundarySurfaceMesh(dynamic_cast<SurfaceMeshOfTriangles*>(m));
+  switch (m->family()) {
+  case Mesh::volume: {
+    switch (m->type()) {
+    case Mesh::cartesianHexahedraMesh: {
+      const Structured3DMesh& mesh = dynamic_cast<const Structured3DMesh&>(*m);
+      __boundary = new BoundarySurfaceMesh(mesh.surfaceMesh());
+      break;
+    }
+    case Mesh::tetrahedraMesh: {
+      const MeshOfTetrahedra& mesh = dynamic_cast<const MeshOfTetrahedra&>(*m);
+      __boundary = new BoundarySurfaceMesh(mesh.surfaceMesh());
+      break;
+    }
+    case Mesh::hexahedraMesh: {
+      const MeshOfHexahedra& mesh = dynamic_cast<const MeshOfHexahedra&>(*m);
+      __boundary = new BoundarySurfaceMesh(mesh.surfaceMesh());
+      break;
+    }
+    default: {
+      throw ErrorHandler(__BASE_FILE__,__LINE__,
+			 "Unexpected volume mesh type",
+			 ErrorHandler::unexpected);
+    }
+    }
+    break;
+  }
+  case Mesh::surface: {
+    assert((*m).type() == Mesh::surfaceMeshTriangles);
+    __boundary
+      = new BoundarySurfaceMesh(dynamic_cast<const SurfaceMeshOfTriangles&>(*m));
+  }
+  default: {
+    throw ErrorHandler(__BASE_FILE__,__LINE__,
+		       "Unexpected mesh family",
+		       ErrorHandler::unexpected);
+  }
+  }
 }
 
 BoundaryExpressionSurfaceMesh::

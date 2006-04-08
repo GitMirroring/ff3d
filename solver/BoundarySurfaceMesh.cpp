@@ -25,7 +25,7 @@ void BoundarySurfaceMesh::put(std::ostream& os) const
   os << "Surface Mesh";
 }
 
-ReferenceCounting<SurfaceMeshOfTriangles>
+ConstReferenceCounting<SurfaceMesh>
 BoundarySurfaceMesh::surfaceMesh() const
 {
   return __surfaceMesh;
@@ -40,7 +40,7 @@ BoundarySurfaceMesh(const BoundarySurfaceMesh& B)
 }
 
 BoundarySurfaceMesh::
-BoundarySurfaceMesh(ReferenceCounting<SurfaceMeshOfTriangles> sm)
+BoundarySurfaceMesh(const SurfaceMesh& sm)
   : Boundary(Boundary::surfaceMesh),
     __surfaceMesh(sm)
 {

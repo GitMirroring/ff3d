@@ -33,22 +33,22 @@
 #include <Boundary.hpp>
 #include <ReferenceCounting.hpp>
 
-class SurfaceMeshOfTriangles;
+class SurfaceMesh;
 
 class BoundarySurfaceMesh
   : public Boundary
 {
 private:
-  ReferenceCounting<SurfaceMeshOfTriangles> __surfaceMesh;
+  ConstReferenceCounting<SurfaceMesh> __surfaceMesh;
 
   void put(std::ostream& os) const;
 
 public:
-  ReferenceCounting<SurfaceMeshOfTriangles> surfaceMesh() const;
+  ConstReferenceCounting<SurfaceMesh> surfaceMesh() const;
 
-  BoundarySurfaceMesh(const BoundarySurfaceMesh& B);
+  BoundarySurfaceMesh(const BoundarySurfaceMesh& b);
 
-  BoundarySurfaceMesh(ReferenceCounting<SurfaceMeshOfTriangles> sm);
+  BoundarySurfaceMesh(const SurfaceMesh& s);
 
   ~BoundarySurfaceMesh();
 };

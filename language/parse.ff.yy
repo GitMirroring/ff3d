@@ -1573,22 +1573,9 @@ singleBoundaryexp:
 }
 | MESHID
 {
-  switch ((*$1->expression()).typeOfMesh()) {
-  case MeshExpression::structured: {
-    BoundaryExpressionReferences* b = new BoundaryExpressionReferences(); 
-    for (size_t i=0; i<6; ++i) {
-      b->add(new RealExpressionValue(i));
-    }
-    $$ = b;
-    break;
-  }
-  default: {
-    ReferenceCounting<MeshExpression> m
-      = new MeshExpressionVariable($1);
-    $$ = new BoundaryExpressionSurfaceMesh(m);
-    break;
-  }
-  }
+  ReferenceCounting<MeshExpression> m
+    = new MeshExpressionVariable($1);
+  $$ = new BoundaryExpressionSurfaceMesh(m);
 }
 | MESHID face
 {
