@@ -59,16 +59,16 @@ solve(u1,u2,u3,p) in M
 {
   pde(u1)
     -div(grad(u1))+dx(p) = ap;
-    u1 = u1exact on 0,1,2,3,4,5;
+    u1 = u1exact on M;
   pde(u2)
     -div(grad(u2))+dy(p) = bp;
     u2 = u2exact on 0,1,2,3,4,5;
   pde(u3)
     -div(grad(u3))+dz(p) = cp;
-    u3 = u3exact on 0,1,2,3,4,5;
+    u3 = u3exact on M;
   pde(p)
     -div(grad(p))+dx(u1)+dy(u2)+dz(u3) = a1+b2+c3;
-    p = pexact on 0,1,2,3,4,5;
+    p = pexact on M;
 }
 
 

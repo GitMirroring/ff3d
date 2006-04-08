@@ -34,7 +34,7 @@ solve(u) in M
 {
   pde(u)
    -div(grad(u)) = 0;
-  u = uexact on 0,1,2,3,4,5;
+  u = uexact on M;
 }
 
 double l2error = sqrt(int[M]((u-uexact)^2));

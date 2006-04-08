@@ -68,10 +68,10 @@ solve(u1,u2,u3,p) in M
    +int(cp*v3)
    +int(q*a1+q*b2+q*c3);
 
-   u1 = u1exact on 0,1,2,3,4,5;
-   u2 = u2exact on 0,1,2,3,4,5;
-   u3 = u3exact on 0,1,2,3,4,5;
-   p  = pexact  on 0,1,2,3,4,5;
+   u1 = u1exact on M;
+   u2 = u2exact on M;
+   u3 = u3exact on M;
+   p  = pexact  on M;
 }
 
 
