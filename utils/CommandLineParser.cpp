@@ -135,7 +135,7 @@ void CommandLineParser::showDescription() const
     "\n"
     "ff3d, as well as his cousins, is a PDE solver driven by a\n"
     "user-friendly language. It is to solve many kind of problems such as\n"
-    "elastcity, fluids (Stokes and Navier-Stokes) and a lot more. The user\n"
+    "elasticity, fluids (Stokes and Navier-Stokes) and a lot more. The user\n"
     "has to enter the equation associated to the problem, giving either the\n"
     "PDE in strong formulation or weak(variational) formulation.\n"
     ""
