@@ -21,9 +21,9 @@ AT_SETUP([Laplacian full Dirichlet  (P1-FEM)])
 
 AT_DATA([test.ff],
 [[
-vertex a = (0,0,0);
-vertex b = (1,2,3);
-vertex n = (3,7,6);
+vertex a = (1,0,0);
+vertex b = (3,2,3);
+vertex n = (5,7,6);
 
 mesh M = tetrahedrize(structured(n,a,b));
 
