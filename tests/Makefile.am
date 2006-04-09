@@ -36,6 +36,8 @@ AT_FILES = \
 	numeric/variational/l2-projection-p1.at \
 	numeric/variational/l2-derivative-projection-cartesian-q1.at \
 	numeric/variational/l2-derivative-projection-p1.at \
+	numeric/variational/l2-rhs-f-grad-g-cartesian-q1.at \
+	numeric/variational/l2-rhs-f-grad-g-p1.at \
 	numeric/variational/laplace-dirichlet-cartesian-q1.at \
 	numeric/variational/laplace-dirichlet-p1.at \
 	numeric/pde-system/laplacian-order1-cartesian-q1.at \
