@@ -101,6 +101,7 @@ void BoundaryExpressionSurfaceMesh::execute()
     assert((*m).type() == Mesh::surfaceMeshTriangles);
     __boundary
       = new BoundarySurfaceMesh(dynamic_cast<const SurfaceMeshOfTriangles&>(*m));
+    break;
   }
   default: {
     throw ErrorHandler(__BASE_FILE__,__LINE__,
