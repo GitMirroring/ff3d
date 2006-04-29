@@ -25,7 +25,7 @@
 1) License issue and Warranty
    ==========================
 
-  Copyright (C) 2001, 2002, 2003, 2004 Stéphane Del Pino
+  Copyright (C) 2001-2006 Stéphane Del Pino
 
   ff3d is free software; you can redistribute it and/or modify
   it under the terms of the GNU General Public License as published by
@@ -44,83 +44,81 @@
 2) Description
    ===========
 
-FreeFEM3D (aka ff3d) is a 3D solver of partial differential equations.
-It is a member of the familly of the freefem programs (see
-http://www.freefem.org).
+  FreeFEM3D (aka ff3d) is a 3D solver of partial differential
+  equations (PDE).  It is a member of the familly of the freefem
+  programs (see http://www.freefem.org).
 
-ff3d, as well as his cousins, is PDE solver driven by a user-friendly
-language. It is in some sense a general solver for vectorial PDEs of
-degree two (and a bit more). This makes possible to solve many kind of
-problems such as elastcity, fluids (Stokes and Navier-Stokes) and a
-lot more. The user only has to enter the equation associated to the
-problem, giving either the PDE or the associate variational
-formulation.
+  ff3d, as well as its cousins, is a PDE solver driven by a
+  user-friendly language. It solves many kind of problems such as
+  elasticity, fluids (Stokes and Navier-Stokes) and a lot more. The
+  user has to enter the equation associated with the problem, giving
+  either the PDE in strong formulation or weak (variational)
+  formulation.
 
-Since up to now, no free volumic mesher can be found, ff3d does not
-use standard Finite Elements but a Fictitious Domain approach. The
-geometry is described using CSG. This description is done using
-the POV-Ray language but others such as VRML may be added.
+  ff3d does not use standard Finite Elements method but a Fictitious
+  Domain approach. The geometry is described using Constructive Solid
+  Geometry (CSG). This description is done using the POV-Ray language
+  but others such as VRML could be added.
 
-The processing of the results is still let to the user. One can use
-various graphic tools: OpenDx being the most powerful free software
-on the market nowadays. The implementation of a VTK base visualization
-module is underway.
+  The processing of the results is left to the user.  One can use
+  various graphic tools: OpenDX being the most powerful free software
+  on the market nowadays. The implementation of a VTK base
+  visualization module is underway.
 
-The goal of ff3d is to provide a good teaching tool as well as to give
-a research toolbox (the code is written in C++ and its design is such
-that new methods can be easily implemented).
-
+  The goal of ff3d is to provide a good teaching tool and a research
+  toolbox (the code is written in C++ and its design is such that new
+  methods can be easily implemented).
 
 3) Documentation
    =============
 
-A user documentation is available at
+  A user documentation is available at
 	http://www.freefem.org/docs/freefem3dDoc.pdf
-It is written in latex. Solver options are automagically generated
-browsing the code.
+  It is written in latex. Solver options are automagically generated
+  browsing the code.
 
-Documentation examples are given in the 'doc/doc-tests' directory.
+  Documentation examples are given in the 'doc/doc-tests' directory.
 
-Developer documentation does not exist by now, but a doxygen tree is
-browsable at
+  Developer documentation does not exist by now, but a doxygen tree is
+  browsable at
 	http://www.freefem.org/ff3d/doxygen/
 
 
 4) Getting the sources
    ===================
 
-Since ff3d is licensed under GNU GPL (see paragraph 1), it sources are
-distributed. FreeFEM3D is a non-GNU project hosted by Savannah
-	http://savannah.nongnu.org
-Sources are archived using a cvs repository. 
+  Since ff3d is licensed under GNU GPL (see paragraph 1), it sources are
+  distributed. FreeFEM3D is a non-GNU project hosted by Savannah
+  	http://savannah.nongnu.org
+  Sources are archived using a cvs repository. 
 
   a) cvs repository
      -------------- 
-To download the sources using cvs, one must install cvs (see
-http://www.cvshome.org) and ssh.
+  To download the sources using cvs, one must install cvs (see
+  http://www.cvshome.org) and ssh.
 
-The following two commands will get the sources for you:
-  export CVS_RSH=ssh
-  cvs -z3 -d:ext:anoncvs@subversions.gnu.org:/cvsroot/ff3d co ff3d
+  The following two commands will get the sources for you:
+        export CVS_RSH=ssh
+	cvs -z3 -d:ext:anoncvs@subversions.gnu.org:/cvsroot/ff3d co ff3d
 
-To get your source tree up to date, in your ff3d directory, just enter
-  export CVS_RSH=ssh
-  cvs update
+  To get your source tree up to date, in your ff3d directory, just enter
+        export CVS_RSH=ssh
+	cvs update
 
   b) tarballs
      --------
-People that only need official releases, may find more convinient to
-only get tarballs. They are provided at
+  People that only need official releases, may find more convinient to
+  only get tarballs. They are provided at
 	http://www.freefem.org/ff3d/sources/
 
 5) Getting binaries
    ================
 
-If one does not want to get into the compiling task, binairies are
-available. At the moment they are not automatically generated, so they
-may not be up to date. Check them at:
+  If one does not want to get into the compiling task, binairies are
+  available. At the moment they are not automatically generated, so they
+  may not be up to date. Check them at:
 	http://www.freefem.org/ff3d/binaries.html
-GNU/Linux, Mac-OS X and MS-Windows binaries are available.
+  GNU/Linux, Mac-OS X and MS-Windows binaries are available.
 
 
 6) Compiling the sources
@@ -129,49 +127,49 @@ GNU/Linux, Mac-OS X and MS-Windows binaries are available.
   a) Generalities
      ------------
 
-Note that g++-3.x is required to compile ff3d!
-[ Previous versions (g++-2.x) compilers are NOT supported! ]
+  Note that g++-3.x is required to compile ff3d!
+  [ Previous versions (g++-2.x) compilers are NOT supported! ]
 
-If you got the sources using cvs, to generate the configure script,
-you will also need:
-- autoconf (version higher than 2.50)
-- automake (version 1.6 recommanded)
-- libtools
+  If you got the sources using cvs, to generate the configure script,
+  you will also need:
+  - autoconf (version higher than 2.50)
+  - automake (version 1.6 recommanded)
+  - libtools
 
-The following softwares are required
-- g++ (version >= 3)
-- bison
+  The following softwares are required
+  - g++ (version >= 3)
+  - bison
 
-The following are optional (but recommended)
-- autogen
-- vtk (version >= 4)
+  The following are optional (but recommended)
+  - autogen
+  - vtk (version >= 4)
 
-The compilation procedure is the following.
+  The compilation procedure is the following.
 
-If you got the sources using *cvs* you have to generate the
-'configure' script by yourself. To do so, go to the ff3d directory and
-execute
+  If you got the sources using *cvs* you have to generate the
+  'configure' script by yourself. To do so, go to the ff3d directory and
+  execute
 	autoreconf -i
-This will generate the 'configure' script for you.
+  This will generate the 'configure' script for you.
 
 => Note that the configure script is part of the tarball distribution.
 
-One has now to execute it giving options
+  One has now to execute it giving options
 	./configure --help
-will list them. Use the '--enable-debug' if you want to develop new
-functionalities.
+  will list them. Use the '--enable-debug' if you want to develop new
+  functionalities.
 
   b) Mac OS-X
      --------
 
-To build sources, we recommand the usage of fink
+  To build sources, we recommand the usage of fink
 	http://fink.sourceforge.net/
-This will help you in installing the required softwares.
+  This will help you in installing the required softwares.
 
   c) MS-Windows
      ----------
 
-One has to install cygwin to compile ff3d. Get it at
+  One has to install cygwin to compile ff3d. Get it at
 	http://cygwin.com/
 
 7) More informations
@@ -180,22 +178,22 @@ One has to install cygwin to compile ff3d. Get it at
   a) Mailing lists
      -------------
 
-Four mailing lists are related to ff3d. They are also hosted by
-Savannah. One can subscribe to them at
+  Four mailing lists are related to ff3d. They are also hosted by
+  Savannah. One can subscribe to them at
 	http://savannah.nongnu.org/mail/?group=ff3d
 
   b) contact us
      ----------
 
-The best way to contact us, is to write at
+  The best way to contact us, is to write at
 	ff3d-users@nongnu.org
 
-If you want to ask question non specific to ff3d, one can write email
-to
+  If you want to ask question non specific to ff3d, one can write email
+  to
 	freefem@ann.jussieu.fr
 
 -- 
-Comments are welcome.
+  Comments are welcome.
 
   Project leader:
 	- Olivier Pironneau <Olivier.Pironneau@math.jussieu.fr>
