@@ -73,7 +73,9 @@ public:
   real_t operator()(const TinyVector<3>& X) const
   {
     Structured3DMesh::const_iterator h = __mesh.find(X[0], X[1], X[2]);
-    if (h.end()) return 0; // we are outside the mesh
+    if (h.end()) {
+      return 0; // we are outside the mesh
+    }
 
     const Connectivity<Structured3DMesh>& connectivity = __mesh.connectivity();
     if (not(connectivity.hasCellToCells())) {
@@ -83,6 +85,8 @@ public:
 
     TinyVector<3, real_t> X0 = X;
 
+    TinyVector<3, real_t> entryPoint = X;
+
     TinyVector<3, real_t> Xhat0;
     {
       ConformTransformationQ1CartesianHexahedron T0(*h);
@@ -90,6 +94,8 @@ public:
     }
 
     real_t dt0 = __deltaT;
+
+    const size_t faceNumberConverter[6] = {4,2,1,3,0,5};
 
     do {
       const CartesianHexahedron& H = (*h);
@@ -104,6 +110,7 @@ public:
 
       TinyVector<3, real_t> Xhat1;
       T.invertT(X1, Xhat1);
+
       if((   Xhat1[0] >= 0)
 	 and(Xhat1[1] >= 0)
 	 and(Xhat1[2] >= 0)
@@ -114,7 +121,7 @@ public:
 	X0 = X1;
       } else {
 
-	TinyVector<3, real_t> deltaX = Xhat1-Xhat0;
+	const TinyVector<3, real_t> deltaX = Xhat1-Xhat0;
 	
 	// Get the planes which are required to compute intersection
 	TinyVector<3, real_t> x0 = 0;
@@ -126,7 +133,7 @@ public:
 	TinyVector<3, real_t> coef = std::numeric_limits<real_t>::max();
 	for (size_t i=0; i<3; ++i) {
 	  if (std::abs(deltaX[i])>0) {
-	    coef[i] = (x0[i]-Xhat0[i])/deltaX[i];
+	    coef[i] = std::abs((x0[i]-Xhat0[i])/deltaX[i]);
 	  }
 	}
 
@@ -137,19 +144,22 @@ public:
 	}
 
 	const size_t outGoingFace
-	  = 2*minimumCoefficentNumber
-	  + ((deltaX[minimumCoefficentNumber]>0)?1:0);
+	  = faceNumberConverter[2*minimumCoefficentNumber + ((deltaX[minimumCoefficentNumber]>0)?1:0)];
 
 	const real_t dt = dt0*coef[minimumCoefficentNumber];
+
+	Xhat0 += coef[minimumCoefficentNumber] * deltaX;
 	dt0-=dt;
+
+	h = connectivity.cells(*h)[outGoingFace];
+	if (h.end()) {
+	  T.value(Xhat0,X0);
+	  dt0=0;
+	} // takes the value on the border when going outside
 
 	// X0 is not updated. We compute the value of Xhat0 in the next cell
 	// This make the periodic boundary conditions valid
-	Xhat0 += coef[minimumCoefficentNumber] * deltaX;
 	Xhat0[minimumCoefficentNumber] = 1-x0[minimumCoefficentNumber];
-
-	h = connectivity.cells(*h)[outGoingFace];
-	if (h.end()) { dt0=0; } // takes the value on the border when going outside
       }
     } while (dt0>0);
     return __v(X0);
