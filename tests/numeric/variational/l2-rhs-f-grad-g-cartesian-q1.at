@@ -17,7 +17,7 @@
 
 # $Id$
 
-AT_SETUP([L2 rhs: f*grad g           (cartesian Q1-FEM)])
+AT_SETUP([L2 rhs: f*grad g          (cartesian Q1-FEM)])
 
 AT_DATA([test.ff],
 [[
