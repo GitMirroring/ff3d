@@ -19,4 +19,4 @@
 
 SUFFIXES	= .cpp .hpp .idl .c .h .f .F .o .moc 
 
-EXTRA_DIST	= normal-bad-use.at
+EXTRA_DIST	= normal-bad-use.at boundary-bad-use.at

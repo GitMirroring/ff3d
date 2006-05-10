@@ -5,7 +5,7 @@ noinst_HEADERS	= \
 	ContourWidget.hpp \
 	EditorWindow.hpp \
 	FFSyntaxHighlighter.hpp \
-	MainWindow.cpp \
+	MainWindow.hpp \
 	GUI.hpp \
 	QRealSpinBox.hpp \
 	SyntaxHighLighter.hpp \
