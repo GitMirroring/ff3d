@@ -20,8 +20,11 @@
 #ifndef FFTHREAD_HPP
 #define FFTHREAD_HPP
 
-#include <iostream>
 #include <Thread.hpp>
+#include <ThreadStaticCenter.hpp>
+
+#include <config.h>
+#include <iostream>
 
 /**
  * @file   FFThread.hpp
@@ -34,14 +37,15 @@
 class FFThread
   : public Thread
 {
+#ifdef HAVE_GUI_LIBS
 private:
-  std::istream& __in;	/**< the stream to process */
+  QTextEdit* __console;
+public:
+  void setConsole(QTextEdit* console);
+#endif // HAVE_GUI_LIBS
 
-  /**
-   * Forbidden copy constructor
-   * 
-   */
-  FFThread(const FFThread&);  
+private:
+  std::istream* __in;	/**< the stream to process */
 
   /** 
    * The threaded member function
@@ -50,13 +54,21 @@ private:
   void run();
 
 public:
+
+  /**
+   * Forbidden copy constructor
+   * 
+   */
+  FFThread(const FFThread&);  
+
+
+  void setInput(std::istream& fin);
+
   /** 
    * Constructor
    * 
-   * @param fin input stream
-   * 
    */
-  FFThread(std::istream& fin);
+  FFThread();
 
   /** 
    * Destructor

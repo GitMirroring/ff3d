@@ -76,6 +76,8 @@
 
 #include <MainWindow.hpp>
 
+#include <QtGui/QTextCharFormat>
+
 void MainWindow::__buildFileTools()
 {
     QAction * fileNewAction;
@@ -413,15 +415,18 @@ void MainWindow::run()
   std::stringstream text;
   text << __editor->toPlainText().toAscii().constData() << std::ends;
 
-  __ffThread =new FFThread(text);
+  QTextCharFormat defaultFormat;
+  defaultFormat.setFontFamily("Courier New");
+  defaultFormat.setFontPointSize(8);
+
+  __console->mergeCurrentCharFormat(defaultFormat);
+  __console->append("Running");
+  
+  __ffThread =new FFThread;
+  __ffThread->setInput(text);
+  __ffThread->setConsole(__console);
   __ffThread->start();
-  for (int i=0; i<100; ++i) {
-    QString str("viens");
-    QString n;
-    n.setNum(i);
-    str+=n;
-    __console->append(str);
-  }
+
   statusBar()->showMessage("Running...", 2000);
   usleep(500000);
 }
@@ -438,7 +443,8 @@ void MainWindow::resume()
 void MainWindow::stop()
 {
   if (__ffThread != 0) {
-    __ffThread->cancel();
+    //    __ffThread->terminate();
+    delete __ffThread;
   }
 }
 

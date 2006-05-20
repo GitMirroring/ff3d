@@ -32,7 +32,6 @@
 #include <StaticCenter.hpp>
 #include <RunningOptions.hpp>
 
-#include <StreamCenter.hpp>
 #include <cstddef>
 
 #include <string>
@@ -77,30 +76,23 @@ int main (int argc, char *argv[])
 
   CommandLineParser arguments(argc, argv);
 
-  StreamCenter::instance().setDebugLevel(arguments.verbosityLevel());
+  RunningOptions::instance().setVerbosity(arguments.verbosityLevel());
 
 #ifdef HAVE_GUI_LIBS
   gui = new GUI(argc, argv);
 #endif // HAVE_GUI_LIBS
 
   if (not(RunningOptions::instance().useGUI())) {
-#ifdef HAVE_GUI_LIBS
-    if (not(RunningOptions::instance().haveDisplay())) {
-      fferr(0) << "Warning: Cannot open DISPLAY, falling back to text mode\n";
-    }
-#endif // HAVE_GUI_LIBS
-    ffout(3) << "=========================\n";
-    ffout(3) << "== Text mode execution ==\n";
-    ffout(3) << "=========================\n";
-
     std::ifstream fin(arguments.filename().c_str());
+
     if (not(fin)) {
-      fferr(0) << "Error: cannot open file \""
-	       << arguments.filename() << "\"\n";
+      std::cerr << "Error: cannot open file \""
+		<< arguments.filename() << "\"\n";
       return 1;
     }
 
-    FFThread mainThread(fin);
+    FFThread mainThread;
+    mainThread.setInput(fin);
     mainThread.start();
   }
 

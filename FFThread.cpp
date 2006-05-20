@@ -20,7 +20,6 @@
 #include <FFThread.hpp>
 
 #include <StreamCenter.hpp>
-#include <ThreadStaticCenter.hpp>
 #include <Timer.hpp>
 
 #include <ReferenceCounting.hpp>
@@ -35,8 +34,25 @@
 
 #include <ErrorHandler.hpp>
 
+#include <RunningOptions.hpp>
+
 #include <vector>
 #include <fstream>
+
+// ****************** GUI CONSOLE REDIRECTION ***************
+#ifdef HAVE_GUI_LIBS
+
+#include <QtGui/QTextEdit>
+
+void FFThread::
+setConsole(QTextEdit* console)
+{
+  __console = console;
+}
+
+#endif // HAVE_GUI_LIBS
+
+// **********************************************************
 
 // The lexer pointer.
 Lexer* fflexer;
@@ -49,8 +65,31 @@ VariableList variableList;
 
 void FFThread::run()
 {
-
   ThreadStaticCenter threadStaticCenter;
+
+#ifdef HAVE_GUI_LIBS
+  if (__console != 0) {
+    StreamCenter::instance().setConsole(__console);
+  }
+#endif // HAVE_GUI_LIBS
+
+  StreamCenter::instance().setDebugLevel(RunningOptions::instance().getVerbosity());
+
+#ifdef HAVE_GUI_LIBS
+  if (not(RunningOptions::instance().haveDisplay())) {
+    fferr(0) << "Warning: Cannot open DISPLAY, falling back to text mode\n";
+  }
+#endif // HAVE_GUI_LIBS
+
+#ifdef HAVE_GUI_LIBS
+  if (__console == 0) {
+#endif // HAVE_GUI_LIBS
+    ffout(3) << "=========================\n";
+    ffout(3) << "== Text mode execution ==\n";
+    ffout(3) << "=========================\n";
+#ifdef HAVE_GUI_LIBS
+  }
+#endif // HAVE_GUI_LIBS
 
   try {
     Timer totalTime;
@@ -63,7 +102,7 @@ void FFThread::run()
     ffout(2) << "Parsing data\n";
     ParametersInitialization();
     {
-      fflexer = new FFLexer(__in);
+      fflexer = new FFLexer(*__in);
       ffparse();
       delete fflexer;
     }
@@ -92,8 +131,17 @@ void FFThread::run()
   iSet.clear(); // cleans memory to avoid bad exit
 }
 
-FFThread::FFThread(std::istream& in)
-  : __in(in)
+void FFThread::setInput(std::istream& fin)
+{
+  __in = &fin;
+}
+
+FFThread::FFThread()
+  : 
+#ifdef HAVE_GUI_LIBS
+  __console(0),
+#endif // HAVE_GUI_LIBS
+  __in(0)
 {
   ;
 }
