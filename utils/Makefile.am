@@ -1,9 +1,13 @@
 # -*- Mode: makefile  -*-
 # $Id$
 
+if BUILT_GUI
+AM_CXXFLAGS=@QT_CXXFLAGS@
+endif # BUILT_GUI
 
 noinst_HEADERS = \
 	AutoPointer.hpp \
+	Console.hpp \
 	CommandLineOption.hpp \
 	CommandLineParser.hpp \
 	DoubleParameter.hpp \
@@ -38,6 +42,7 @@ noinst_HEADERS = \
 noinst_LIBRARIES = libffutils.a
 
 libffutils_a_SOURCES= \
+	Console.cpp \
 	CommandLineParser.cpp \
 	ErrorHandler.cpp \
 	ParameterCenter.cpp \
@@ -45,8 +50,8 @@ libffutils_a_SOURCES= \
 	ParametersInitialization.cpp \
 	ParametrizableObject.cpp \
 	ReferenceCounting.cpp \
+	StaticCenter.cpp \
 	StreamCenter.cpp \
-	ThreadStaticCenter.cpp \
 	ZoneCopy.cpp
 
 SUFFIXES = .cpp .hpp .c .h .f .F .o .moc
