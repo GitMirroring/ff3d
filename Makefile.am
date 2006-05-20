@@ -1,8 +1,17 @@
 bin_PROGRAMS=ff3d
 
 if BUILT_GUI
+
 AM_CXXFLAGS=@QT_CXXFLAGS@
 LIBGUI_LDADD=@VTK_LDADD@ @QT_LDADD@ graphics/libffgraphics.a
+
+BUILT_SOURCES= \
+	moc_FFThread.cpp
+
+else # BUILT_GUI
+
+BUILT_SOURCES=
+
 endif # BUILT_GUI
 
 if USES_PETSC
@@ -11,9 +20,17 @@ endif # USES_PETSC
 
 TRAPFPESOURCES = trapFPE.c
 
-ff3d_SOURCES = $(TRAPFPESOURCES) main.cpp FFThread.cpp 	utils/StaticCenter.cpp
+ff3d_SOURCES = \
+	$(TRAPFPESOURCES)\
+	main.cpp \
+	FFThread.cpp \
+	utils/ThreadStaticCenter.cpp \
+	$(BUILT_SOURCES)
 
 noinst_HEADERS = FFThread.hpp
+
+moc_%.cpp: %.hpp
+	$(MOC) $< -o $@ || echo "" > $@
 
 #libraries are inter-dependent should try to separate them.
 ff3d_LDADD = \
