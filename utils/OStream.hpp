@@ -21,6 +21,7 @@
 #define OSTREAM_HPP
 
 #include <iostream>
+#include <Console.hpp>
 
 class OStream
 {
@@ -28,7 +29,9 @@ public:
   enum Type {
     standard,
     error,
-    null
+    null,
+    qt_standard,
+    qt_error
   };
 
 private:
@@ -42,17 +45,30 @@ private:
       std::cout << t;
       break;
     }
-    case error:  {
+    case error: {
       std::cerr << t;
       break;
     }
-    case null:  {
+    case qt_standard: {
+      Console::instance().writeStd(t);
+      break;
+    }
+    case qt_error: {
+      Console::instance().writeError(t);
+      break;
+    }
+    case null: {
       break;
     }
     }
   }
 
 public:
+  void setType(const OStream::Type& type)
+  {
+    __type = type;
+  }
+
   template <typename T>
   OStream& operator<<(const T& t)
   {
