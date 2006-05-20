@@ -1,10 +1,10 @@
 Bugs fixed in 1.0pre9:
-* Fixed "on M" for non-cartesian meshes
+* Fixed advection operator on cartesian meshes
+* Language: fixed "on M" for non-cartesian meshes boundary conditions
 * Fixed Debian Bug#358053: FTBFS with G++ 4.1: extra qualification
 * Fixed P1: first order and second order derivative right hand side
   for variational formulae
 * Fixed #16041: related to bad error message
-* Fixed characteristics method for meshes of hexahedra
 
 New in 1.0pre9:
 
