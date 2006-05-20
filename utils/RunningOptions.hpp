@@ -39,7 +39,29 @@ private:
   bool __haveDisplay;		/**< true if DISPLAY can be opened (unix only) */
   bool __useGUI;		/**< true if GUI is to be used */
 
+  size_t __verbosity;		/**< Verbolity */
+
 public:
+  /** 
+   * Sets the level of verbosity of the code
+   * 
+   * @param verbosity level of verbosity
+   */
+  void setVerbosity(const size_t& verbosity)
+  {
+    __verbosity = verbosity;
+  }
+
+  /** 
+   * Sets the level of verbosity of the code
+   * 
+   * @param verbosity level of verbosity
+   */
+  const size_t& getVerbosity()
+  {
+    return __verbosity;
+  }
+
   /** 
    * Readonly access to __haveDisplay
    * 
