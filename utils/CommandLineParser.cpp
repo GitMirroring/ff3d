@@ -20,7 +20,6 @@
 #include <CommandLineParser.hpp>
 #include <CommandLineOption.hpp>
 
-#include <StreamCenter.hpp>
 #include <RunningOptions.hpp>
 
 #include <config.h>
@@ -69,19 +68,19 @@ void CommandLineParser::__treatOption(const int& optionNumber,
   case CommandLineParser::verbosity: {
     if (argumentNumber+1>=__numberOfArguments) {
       this->showHelp();
-      fferr(0) << "\nerror: missing verbosity argument\n";
+      std::cerr << "\nerror: missing verbosity argument\n";
       std::exit(1);  
     }
     argumentNumber++;
     if (sscanf(__arguments[argumentNumber], "%d", &__verbosity) <= 0) {
       this->showHelp();
-      fferr(0) << "\nerror: expecting an integer as verbosity argument\n";
+      std::cerr << "\nerror: expecting an integer as verbosity argument\n";
       std::exit(1);  
     }
     break;
   }
   default: {
-    fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
+    std::cerr << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
     std::exit(1);
   }
   }
@@ -95,7 +94,7 @@ void CommandLineParser::showHelp() const
 
 void CommandLineParser::showBugReport() const
 {
-  ffout(0)
+  std::cout
     << "\nBUG REPORT: Please send bug reports to:\n"
     "  ff3d-dev@nongnu.org or freefem@ann.jussieu.fr\n"
     "or better, use the Bug Tracking System:\n"
@@ -104,12 +103,12 @@ void CommandLineParser::showBugReport() const
 
 void CommandLineParser::showLicence() const
 {
-  ffout(0)
-    <<
-    "\nLICENCE: This program is free software; you can redistribute it and/or\n"
-    "modify it under the terms of the GNU General Public License as published\n"
-    "by the Free Software Foundation; either version 2, or (at your option)\n"
-    "any later version."
+  std::cout <<
+    "\nLICENCE:\n"
+    "This program is free software; you can redistribute it and/or modify it\n"
+    "under the terms of the GNU General Public License as published by the\n"
+    "Free Software Foundation; either version 2, or (at your option) any later\n"
+    "version."
     "\n"
     "This program is distributed in the hope that it will be useful, but\n"
     "WITHOUT ANY WARRANTY; without even the implied warranty of\n"
@@ -128,37 +127,37 @@ void CommandLineParser::showLicence() const
 
 void CommandLineParser::showDescription() const
 {
-  ffout(0) <<
-    "\nDESCRIPTION:"
-    "FreeFEM3D (aka ff3d) is a 3D solver of partial differential"
-    "equations (PDE).  It is a member of the familly of the freefem"
-    "programs (see http://www.freefem.org)."
-    ""
-    "ff3d, as well as its cousins, is a PDE solver driven by a"
-    "user-friendly language. It solves many kind of problems such as"
-    "elasticity, fluids (Stokes and Navier-Stokes) and a lot more. The"
-    "user has to enter the equation associated with the problem, giving"
-    "either the PDE in strong formulation or weak (variational)"
-    "formulation."
-    ""
-    "ff3d does not use standard Finite Elements method but a Fictitious"
-    "Domain approach. The geometry is described using Constructive Solid"
-    "Geometry (CSG). This description is done using the POV-Ray language"
-    "but others such as VRML could be added."
-    ""
-    "The processing of the results is left to the user.  One can use"
-    "various graphic tools: OpenDX being the most powerful free software"
-    "on the market nowadays. The implementation of a VTK base"
-    "visualization module is underway."
-    ""
-    "The goal of ff3d is to provide a good teaching tool and a research"
-    "toolbox (the code is written in C++ and its design is such that new"
-    "methods can be easily implemented).";
+  std::cout <<
+    "\nDESCRIPTION:\n"
+    "FreeFEM3D (aka ff3d) is a 3D solver of partial differential\n"
+    "equations (PDE).  It is a member of the familly of the freefem\n"
+    "programs (see http://www.freefem.org).\n"
+    "\n"
+    "ff3d, as well as its cousins, is a PDE solver driven by a\n"
+    "user-friendly language. It solves many kind of problems such as\n"
+    "elasticity, fluids (Stokes and Navier-Stokes) and a lot more. The\n"
+    "user has to enter the equation associated with the problem, giving\n"
+    "either the PDE in strong formulation or weak (variational)\n"
+    "formulation.\n"
+    "\n"
+    "ff3d does not use standard Finite Elements method but a Fictitious\n"
+    "Domain approach. The geometry is described using Constructive Solid\n"
+    "Geometry (CSG). This description is done using the POV-Ray language\n"
+    "but others such as VRML could be added.\n"
+    "\n"
+    "The processing of the results is left to the user.  One can use\n"
+    "various graphic tools: OpenDX being the most powerful free software\n"
+    "on the market nowadays. The implementation of a VTK base\n"
+    "visualization module is underway.\n"
+    "\n"
+    "The goal of ff3d is to provide a good teaching tool and a research\n"
+    "toolbox (the code is written in C++ and its design is such that new\n"
+    "methods can be easily implemented).\n";
 }
 
 void CommandLineParser::showCredits() const
 {
-  ffout(0) <<
+  std::cout <<
     "\nCREDITS:\n"
     "Project leader\n"
     "  Olivier Pironneau     <Olivier.Pironneau@math.jussieu.fr>\n"
@@ -181,8 +180,8 @@ void CommandLineParser::showMoreHelp() const
 
 void CommandLineParser::showUsage() const
 {
-  ffout(0) << "USAGE:  " << baseName(this->__arguments[0])
-	   << " [ -<flag> [<val>] | --<name>[ <val>] ]... [filename]\n";
+  std::cout << "USAGE:  " << baseName(this->__arguments[0])
+	    << " [ -<flag> [<val>] | --<name>[ <val>] ]... [filename]\n";
   size_t maxLongLenght = 0;
   size_t maxShortLenght = 0;
   size_t maxArgLenght = 0;
@@ -192,27 +191,27 @@ void CommandLineParser::showUsage() const
     maxArgLenght = std::max(maxArgLenght, __options[i]->arguments().size());
   }
 
-  ffout(0) << std::setw(maxShortLenght+2)<< "Flag" << ','
-	   << std::setw(maxLongLenght) << "Name"  <<' '
-	   << std::setw(maxArgLenght+1) << "Args"
-	   << " Description\n";
+  std::cout << std::setw(maxShortLenght+2)<< "Flag" << ','
+	    << std::setw(maxLongLenght) << "Name"  <<' '
+	    << std::setw(maxArgLenght+1) << "Args"
+	    << " Description\n";
 
   for (size_t i=0; i<__options.size(); ++i) {
-    ffout(0) << std::setw(maxShortLenght+2)
-	     << __options[i]->shortName() << ','
-	     << std::setw(maxLongLenght)
-	     << __options[i]->longName()  <<' '
-	     << std::setw(maxArgLenght+1)  << __options[i]->arguments()
-	     << " " << __options[i]->description() << '\n';
+    std::cout << std::setw(maxShortLenght+2)
+	      << __options[i]->shortName() << ','
+	      << std::setw(maxLongLenght)
+	      << __options[i]->longName()  <<' '
+	      << std::setw(maxArgLenght+1)  << __options[i]->arguments()
+	      << " " << __options[i]->description() << '\n';
   }
-  ffout(0) << "Options are specified by doubled hyphens and their name\n"
-	   << "or by a single hyphen and the flag character.\n";
+  std::cout << "Options are specified by doubled hyphens and their name\n"
+	    << "or by a single hyphen and the flag character.\n";
 }
 
 void CommandLineParser::showVersion() const
 {
-  ffout(0) << "ff3d - a General PDE solver - Ver. "
-	   << VERSION << '\n';
+  std::cout << "ff3d - a General PDE solver - Ver. "
+	    << VERSION << '\n';
 }
 
 void CommandLineParser::__parse()
@@ -225,7 +224,7 @@ void CommandLineParser::__parse()
 	  OptionsLexerType::const_iterator iOption = __longOptionsLexer.find(opt);
 	  if (iOption == __longOptionsLexer.end()) {
 	    this->showHelp();
-	    fferr(0) << "\nerror: unknown long argument '" << opt << "'\n";
+	    std::cerr << "\nerror: unknown long argument '" << opt << "'\n";
 	    std::exit(1);
 	    break;
 	  } else {
@@ -235,7 +234,7 @@ void CommandLineParser::__parse()
 	  OptionsLexerType::const_iterator iOption = __shortOptionsLexer.find(opt);
 	  if (iOption == __shortOptionsLexer.end()) {
 	    this->showHelp();
-	    fferr(0) << "\nerror: unknown short argument '" << opt << "'\n";
+	    std::cerr << "\nerror: unknown short argument '" << opt << "'\n";
 	    std::exit(1);
 	    break;
 	  } else {
@@ -244,16 +243,16 @@ void CommandLineParser::__parse()
 	}
       } else {
 	this->showHelp();
-	fferr(0) << "\nerror: '-' is not a valid option\n";
+	std::cerr << "\nerror: '-' is not a valid option\n";
 	std::exit(1);
 	break;
       }
     } else { // reading filename
       if (__filename.size() != 0) {
 	this->showHelp();
-	fferr(0) << "\nerror: reading '" << opt
-		 << "' filename '" <<__filename
-		 << "' was already specified\n";
+	std::cerr << "\nerror: reading '" << opt
+		  << "' filename '" <<__filename
+		  << "' was already specified\n";
 	std::exit(1);
       }
       __filename = opt;
@@ -311,8 +310,8 @@ CommandLineParser(int argc,
   if (not(RunningOptions::instance().useGUI())) {
     if (not(this->hasFilename())) {
       this->showHelp();
-      fferr(0) << "\nerror: when no GUI is used, filename is mandatory\n";
-      fferr(0) << "    Check your DISPLAY variable or remove '-nw' option\n";
+      std::cerr << "\nerror: when no GUI is used, filename is mandatory\n";
+      std::cerr << "    Check your DISPLAY variable or remove '-nw' option\n";
       std::exit(1);
     }
   }
