@@ -26,6 +26,12 @@
 #include <config.h>
 #include <iostream>
 
+#ifdef HAVE_GUI_LIBS
+class QTextEdit;
+
+#include <QtCore/QThread>
+#endif // HAVE_GUI_LIBS
+
 /**
  * @file   FFThread.hpp
  * @author Stephane Del Pino
@@ -35,7 +41,11 @@
  * 
  */
 class FFThread
+#ifdef HAVE_GUI_LIBS
+  : public QThread
+#else  // HAVE_GUI_LIBS
   : public Thread
+#endif // HAVE_GUI_LIBS
 {
 #ifdef HAVE_GUI_LIBS
 private:

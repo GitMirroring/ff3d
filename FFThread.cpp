@@ -148,5 +148,9 @@ FFThread::FFThread()
 
 FFThread::~FFThread()
 {
+#ifdef HAVE_GUI_LIBS
+  this->wait();
+#else  // HAVE_GUI_LIBS
   this->join();
+#endif // HAVE_GUI_LIBS
 }

@@ -443,7 +443,7 @@ void MainWindow::resume()
 void MainWindow::stop()
 {
   if (__ffThread != 0) {
-    //    __ffThread->terminate();
+    __ffThread->terminate();
     delete __ffThread;
   }
 }
