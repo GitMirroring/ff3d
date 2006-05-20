@@ -26,8 +26,14 @@
 #include <OStream.hpp>
 #include <StaticBase.hpp>
 
+#include <config.h>
+
+#ifdef HAVE_GUI_LIBS
+class QTextEdit;
+#endif // HAVE_GUI_LIBS
+
 class StreamCenter
-  : public StaticBase<StreamCenter>
+  : public ThreadStaticBase<StreamCenter>
 {
 private:
   friend class StaticCenter;
@@ -50,6 +56,15 @@ private:
   StreamCenter(const StreamCenter& SC);
 
 public:
+
+#ifdef HAVE_GUI_LIBS
+  /** 
+   * Sets the graphic console 
+   *
+   * @param console the graphic console
+   */
+  void setConsole(QTextEdit* console);
+#endif // HAVE_GUI_LIBS
 
   inline OStream& log(int i)
   {

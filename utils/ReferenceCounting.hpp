@@ -40,13 +40,13 @@
 //! Used by logs.
 #endif // NDEBUG
 
-#include <StaticBase.hpp>
+#include <ThreadStaticBase.hpp>
 
 template <typename T>
 class ReferenceCounting;
 
 class ReferenceCountingCenter
-  : public StaticBase<ReferenceCountingCenter>
+  : public ThreadStaticBase<ReferenceCountingCenter>
 {
 private:
   template <typename T>

@@ -27,10 +27,10 @@
 #include <ConformTransformation.hpp>
 
 #include <LagrangianFiniteElement.hpp>
-#include <StaticBase.hpp>
+#include <ThreadStaticBase.hpp>
 
 class P2Triangle3DFiniteElement
-  : public StaticBase<P2Triangle3DFiniteElement>,
+  : public ThreadStaticBase<P2Triangle3DFiniteElement>,
     public LagrangianFiniteElement<6, P2Triangle3DFiniteElement,
 				   QuadratureFormulaP2Triangle3D>
 {

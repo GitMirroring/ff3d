@@ -27,10 +27,10 @@
 #include <ConformTransformation.hpp>
 
 #include <LagrangianFiniteElement.hpp>
-#include <StaticBase.hpp>
+#include <ThreadStaticBase.hpp>
 
 class P2TetrahedronFiniteElement
-  : public StaticBase<P2TetrahedronFiniteElement>,
+  : public ThreadStaticBase<P2TetrahedronFiniteElement>,
     public LagrangianFiniteElement<10, P2TetrahedronFiniteElement,
 				   QuadratureFormulaP2Tetrahedron>
 {

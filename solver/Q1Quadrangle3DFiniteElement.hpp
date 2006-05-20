@@ -27,10 +27,10 @@
 #include <ConformTransformation.hpp>
 
 #include <LagrangianFiniteElement.hpp>
-#include <StaticBase.hpp>
+#include <ThreadStaticBase.hpp>
 
 class Q1Quadrangle3DFiniteElement
-  : public StaticBase<Q1Quadrangle3DFiniteElement>,
+  : public ThreadStaticBase<Q1Quadrangle3DFiniteElement>,
     public LagrangianFiniteElement<4, Q1Quadrangle3DFiniteElement,
 				   QuadratureFormulaQ1Quadrangle3D>
 {

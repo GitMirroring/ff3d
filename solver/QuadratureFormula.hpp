@@ -21,12 +21,12 @@
 #define QUADRATURE_FORMULA_HPP
 
 #include <TinyVector.hpp>
-#include <StaticBase.hpp>
+#include <ThreadStaticBase.hpp>
 
 #include <ErrorHandler.hpp>
 
 class QuadratureFormulaP1Triangle3D
-  : public StaticBase<QuadratureFormulaP1Triangle3D>
+  : public ThreadStaticBase<QuadratureFormulaP1Triangle3D>
 {
 public:
   enum {
@@ -84,7 +84,7 @@ private:
 };
 
 class QuadratureFormulaP2Triangle3D
-  : public StaticBase<QuadratureFormulaP2Triangle3D>
+  : public ThreadStaticBase<QuadratureFormulaP2Triangle3D>
 {
 public:
   enum {
@@ -149,7 +149,7 @@ private:
 };
 
 class QuadratureFormulaQ1Quadrangle3D
-  : public StaticBase<QuadratureFormulaQ1Quadrangle3D>
+  : public ThreadStaticBase<QuadratureFormulaQ1Quadrangle3D>
 {
 public:
   enum {
@@ -207,7 +207,7 @@ private:
 };
 
 class QuadratureFormulaQ2Quadrangle3D
-  : public StaticBase<QuadratureFormulaQ2Quadrangle3D>
+  : public ThreadStaticBase<QuadratureFormulaQ2Quadrangle3D>
 {
 public:
   enum {
@@ -270,7 +270,7 @@ private:
 
 
 class QuadratureFormulaQ1Hexahedron
-  : public StaticBase<QuadratureFormulaQ1Hexahedron>
+  : public ThreadStaticBase<QuadratureFormulaQ1Hexahedron>
 {
 public:
   enum {
@@ -327,7 +327,7 @@ private:
 };
 
 class QuadratureFormulaQ2Hexahedron
-  : public StaticBase<QuadratureFormulaQ2Hexahedron>
+  : public ThreadStaticBase<QuadratureFormulaQ2Hexahedron>
 {
 public:
   enum {
@@ -387,7 +387,7 @@ private:
 };
 
 class QuadratureFormulaP1Tetrahedron
-  : public StaticBase<QuadratureFormulaP1Tetrahedron>
+  : public ThreadStaticBase<QuadratureFormulaP1Tetrahedron>
 {
 public:
   enum {
@@ -451,7 +451,7 @@ private:
 };
 
 class QuadratureFormulaP2Tetrahedron
-  : public StaticBase<QuadratureFormulaP2Tetrahedron>
+  : public ThreadStaticBase<QuadratureFormulaP2Tetrahedron>
 {
 public:
   enum {

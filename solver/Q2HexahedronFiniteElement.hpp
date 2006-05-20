@@ -27,10 +27,10 @@
 #include <ConformTransformation.hpp>
 
 #include <LagrangianFiniteElement.hpp>
-#include <StaticBase.hpp>
+#include <ThreadStaticBase.hpp>
 
 class Q2HexahedronFiniteElement
-  : public StaticBase<Q2HexahedronFiniteElement>,
+  : public ThreadStaticBase<Q2HexahedronFiniteElement>,
     public LagrangianFiniteElement<27, Q2HexahedronFiniteElement,
 				   QuadratureFormulaQ2Hexahedron>
 {

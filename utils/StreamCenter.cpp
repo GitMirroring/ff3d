@@ -19,6 +19,21 @@
 
 #include <StreamCenter.hpp>
 
+#ifdef HAVE_GUI_LIBS
+#include <QtGui/QTextEdit>
+
+void StreamCenter::
+setConsole(QTextEdit* console)
+{
+  Console::instance().setConsole(console);
+  __out.setType(OStream::qt_standard);
+  __err.setType(OStream::qt_error);
+}
+
+#endif // HAVE_GUI_LIBS
+
+
+
 StreamCenter::StreamCenter()
   : __debugLevel(1),
     __nullStream(OStream::null),
