@@ -28,7 +28,7 @@ void ErrorHandler::writeErrorMessage()
   }
   case normal: {
     fferr(3) << '\n' << __filename << ':' << __lineNumber
-	     << ":remark: emited the following message\n";
+	     << ":remark: emitted the following message\n";
     fferr(0) << "error: " << __errorMessage << '\n';
     break;
   }
