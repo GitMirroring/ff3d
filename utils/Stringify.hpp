@@ -40,11 +40,17 @@
  * @return a string
  */
 template<typename T> 
-std::string stringify(const T & t)
+inline std::string stringify(const T & t)
 {
   std::ostringstream oss;
   oss << t;
   return oss.str();
+}
+
+template<> 
+inline std::string stringify<std::string>(const std::string& t)
+{
+  return t;
 }
 
 #endif // STRINGIFY_HPP
