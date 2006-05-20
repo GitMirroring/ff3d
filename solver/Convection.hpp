@@ -85,8 +85,6 @@ public:
 
     TinyVector<3, real_t> X0 = X;
 
-    TinyVector<3, real_t> entryPoint = X;
-
     TinyVector<3, real_t> Xhat0;
     {
       ConformTransformationQ1CartesianHexahedron T0(*h);
