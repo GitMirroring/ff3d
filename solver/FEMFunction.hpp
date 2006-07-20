@@ -20,121 +20,60 @@
 #ifndef FEM_FUNCTION_HPP
 #define FEM_FUNCTION_HPP
 
-#include <UserFunction.hpp>
-#include <DegreeOfFreedomPositionsSet.hpp>
-#include <DegreeOfFreedomSetManager.hpp>
-
 #include <FiniteElementTraits.hpp>
+#include <FEMFunctionBase.hpp>
 
-class FunctionExpression;
-
-struct FEMFunctionBase
-  : public UserFunction
-{
-protected:
-  //! degree of freedom set
-  const DegreeOfFreedomPositionsSet& __dofPositionsSet;
-
-  //! The vector of vertices values.
-  Vector<real_t> __values;
-
-  const DiscretizationType::Type __type;
-
-public:
-  /** 
-   * The type of the finite elememt function
-   * 
-   * @return __type
-   */
-  const DiscretizationType::Type& type() const
-  {
-    return __type;
-  }
-
-  const Vector<real_t>& values() const
-  {
-    return __values;
-  }
-
-  //! Access to the value at the ith degree of freedom
-  inline real_t& operator[](const size_t& i)
-  {
-    return __values[i];
-  }
-
-  //! Read only Access to the value at the ith degree of freedom
-  inline const real_t& operator[](const size_t& i) const
-  {
-    return __values[i];
-  }
-
-  //! Affects a \a Vector to the FEMUserFunction.
-  void operator=(const Vector<real_t>& u)
-  {
-    assert (u.size() == __values.size());
-    __values = u;
-  }
-
-  //! Affects a \a UserFunction to the FEMUserFunction.
-  void operator=(const UserFunction& u)
-  {
-    for (size_t i=0; i<__values.size(); i++) {
-      const TinyVector<3>& X = __dofPositionsSet.vertex(i);
-      __values[i] = u(X);
-    }
-  }
-
-  virtual TinyVector<3, real_t> gradient(const TinyVector<3>& V) const = 0;
-
-  virtual real_t dx(const TinyVector<3>& V) const = 0;
-  virtual real_t dy(const TinyVector<3>& V) const = 0;
-  virtual real_t dz(const TinyVector<3>& V) const = 0;
-
-  virtual void dump(std::ostream& os,
-		    const std::string& CR) const = 0;
-
-  FEMFunctionBase(const Mesh& mesh,
-		  DiscretizationType::Type discretizationType)
-    : __dofPositionsSet(DegreeOfFreedomSetManager::instance().getDOFPositionsSet(mesh,discretizationType)),
-      __values(__dofPositionsSet.number()),
-      __type(discretizationType)
-  {
-    ;
-  }
-
-  virtual ~FEMFunctionBase()
-  {
-    DegreeOfFreedomSetManager::instance().unsubscribe(__dofPositionsSet);
-  }
-};
-
+/**
+ * @file   FEMFunction.hpp
+ * @author Stephane Del Pino
+ * @date   Wed Jul 19 16:15:18 2006
+ * 
+ * @brief This class manages fem functions for various finite element
+ * types
+ * 
+ */
 template <typename MeshType,
 	  typename FiniteElementTraits>
 class FEMFunction
   : public FEMFunctionBase
 {
 private:
-  typedef typename MeshType::CellType CellType;
-  typedef typename FiniteElementTraits::Transformation Transformation;
-  typedef typename FiniteElementTraits::Type FiniteElementType;
+  typedef typename MeshType::CellType 
+  CellType;			/**< @typedef type of cells of the
+				   mesh */
+  typedef
 
-  const MeshType& __mesh;
+  typename FiniteElementTraits::Transformation
+  Transformation;		/**< @typedef type of the conform
+				   transformation */
 
-  FEMFunction(const FEMFunction<MeshType, FiniteElementTraits>& f);
+  typedef
+  typename FiniteElementTraits::Type
+  FiniteElementType;		/**< @typedef type of the finite
+				   element */
+
+  ConstReferenceCounting<MeshType>
+  __mesh;			/**< the mesh where the function
+				   leaves */
+
+  /** 
+   * Copy constructor
+   * 
+   * @param f given function
+   * @note forbidden to avoid wild copies
+   */
+  FEMFunction(const FEMFunction<MeshType,FiniteElementTraits>& f);
 public:
-
-  void dump(std::ostream& os, const std::string& CR) const
+  /** 
+   * Evaluates the FEMFunction at point \a x.
+   * 
+   * @param x the position of evaluation
+   * 
+   * @return \f$ f(x) \f$
+   */
+  real_t operator()(const TinyVector<3,real_t>& x) const
   {
-    for (size_t i=0; i<__values.size(); ++i) {
-      os << __values[i] << CR;
-    }
-  }
-
-
-  //! Evaluates the FEMFunction at point \a X.
-  real_t operator()(const TinyVector<3, real_t>& X) const
-  {
-    typename MeshType::const_iterator icell = __mesh.find(X);
+    typename MeshType::const_iterator icell = __mesh->find(x);
     if (icell.end()) {
       return 0;
     }
@@ -142,20 +81,52 @@ public:
     const CellType& K = *icell;
     Transformation T(K);
 
-    TinyVector<3, real_t> Xhat;
-    T.invertT(X, Xhat);
+    TinyVector<3, real_t> xhat;
+    T.invertT(x, xhat);
 
     real_t value = 0;
     for (size_t l=0; l<FiniteElementType::numberOfDegreesOfFreedom; ++l) {
-      value += __values[__dofPositionsSet(icell.number(),l)]*FiniteElementType::instance().W(l,Xhat);
+      value += __values[__dofPositionsSet(icell.number(),l)]*FiniteElementType::instance().W(l,xhat);
     }
 
     return value;
   }
 
-  TinyVector<3, real_t> gradient(const TinyVector<3>& X) const
+  /** 
+   * Affects a function to a FEMFunction
+   * 
+   * @param f original function
+   */
+  void operator=(const ScalarFunctionBase& f)
   {
-    typename MeshType::const_iterator icell = __mesh.find(X);
+    if (f.type() == this->type()) {
+      const FEMFunctionBase& femBase = dynamic_cast<const FEMFunctionBase&>(f);
+      if ((femBase.discretizationType() == this->discretizationType()) and
+	  (femBase.baseMesh() == this->baseMesh())) {
+	// if the function is of the same kind: just copy values
+	const FEMFunction<MeshType,FiniteElementTraits>& fem
+	  = dynamic_cast<const FEMFunction<MeshType,FiniteElementTraits>&>(femBase);
+	__values = fem.__values;
+	return;
+      }
+    }
+    for (size_t i=0; i<__values.size(); i++) {
+      const TinyVector<3>& x = __dofPositionsSet.vertex(i);
+      __values[i] = f(x);
+    }
+  }
+
+  /** 
+   * Evaluates the function's gradient at position @a x
+   * 
+   * @param x position of evaluation
+   * 
+   * @return @f$ \nabla f (x) \nabla @f$
+   */
+  TinyVector<3,real_t>
+  gradient(const TinyVector<3,real_t>& x) const
+  {
+    typename MeshType::const_iterator icell = __mesh->find(x);
     if (icell.end()) {
       return 0;
     }
@@ -163,32 +134,32 @@ public:
     const CellType& K = *icell;
     Transformation T(K);
 
-    TinyVector<3, real_t> Xhat;
-    T.invertT(X, Xhat);
+    TinyVector<3, real_t> xhat;
+    T.invertT(x, xhat);
 
     TinyVector<3, real_t> referenceGradient = 0;
     for (size_t l=0; l<FiniteElementType::numberOfDegreesOfFreedom; ++l) {
       const real_t value = __values[__dofPositionsSet(icell.number(),l)];
-      referenceGradient[0] += value*FiniteElementType::instance().dxW(l,Xhat);
-      referenceGradient[1] += value*FiniteElementType::instance().dyW(l,Xhat);
-      referenceGradient[2] += value*FiniteElementType::instance().dzW(l,Xhat);
+      referenceGradient[0] += value*FiniteElementType::instance().dxW(l,xhat);
+      referenceGradient[1] += value*FiniteElementType::instance().dyW(l,xhat);
+      referenceGradient[2] += value*FiniteElementType::instance().dzW(l,xhat);
     }
 
     TinyMatrix<3,3, real_t> J;
     {
       TinyVector<3, real_t> temp;
 
-      T.dx(X,temp);
+      T.dx(x,temp);
       for(size_t i=0; i<3; ++i) {
 	J(0,i) = temp[i];
       }
 
-      T.dy(X,temp);
+      T.dy(x,temp);
       for(size_t i=0; i<3; ++i) {
 	J(1,i) = temp[i];
       }
 
-      T.dz(X,temp);
+      T.dz(x,temp);
       for(size_t i=0; i<3; ++i) {
 	J(2,i) = temp[i];
       }
@@ -200,47 +171,75 @@ public:
     return result;
   }
 
-
-
-  real_t dx(const TinyVector<3>& X) const
+  /** 
+   * Evaluates first derivative of the function
+   * 
+   * @param x position of evaluation
+   * 
+   * @return @f$ \partial_x f at position x @f$
+   */
+  real_t dx(const TinyVector<3>& x) const
   {
-    return gradient(X)[0];
+    return gradient(x)[0];
   }
 
-  real_t dy(const TinyVector<3>& X) const
+  /** 
+   * Evaluates second derivative of the function
+   * 
+   * @param x position of evaluation
+   * 
+   * @return @f$ \partial_y f at position x @f$
+   */
+  real_t dy(const TinyVector<3>& x) const
   {
-    return gradient(X)[1];
+    return gradient(x)[1];
   }
 
-  real_t dz(const TinyVector<3>& X) const
+  /** 
+   * Evaluates third derivative of the function
+   * 
+   * @param x position of evaluation
+   * 
+   * @return @f$ \partial_z f at position x @f$
+   */
+  real_t dz(const TinyVector<3>& x) const
   {
-    return gradient(X)[2];
+    return gradient(x)[2];
   }
 
-  //! Constructs a FEMUserFunction using a pointer on a Mesh and a UserFunction
-  FEMFunction(const MeshType& mesh)
+  /** 
+   * Constructor
+   * 
+   * @param mesh mesh supporting the function
+   */
+  FEMFunction(ConstReferenceCounting<MeshType> mesh)
     : FEMFunctionBase(mesh, DiscretizationType::Type(FiniteElementTraits::DiscretizationType)),
       __mesh(mesh)
   {
     ;
   }
 
-  //! Constructs a FEMUserFunction using a pointer on a Mesh and a UserFunction
-  FEMFunction(const MeshType& mesh,
-	      const UserFunction& F)
+  /** 
+   * Constructor
+   * 
+   * @param mesh mesh supporting the function
+   * @param f function of initialization
+   */
+  FEMFunction(ConstReferenceCounting<MeshType> mesh,
+	      const ScalarFunctionBase& f)
     : FEMFunctionBase(mesh, DiscretizationType::Type(FiniteElementTraits::DiscretizationType)),
       __mesh(mesh)
   {
-    fferr(1) << __FILE__ << ':' << __LINE__
-	     << ":warning: FEMFunction copy not optimized!\n";
-    for (size_t i=0; i<__values.size(); i++) {
-      const TinyVector<3>& X = __dofPositionsSet.vertex(i);
-      __values[i] = F(X);
-    }
+    (*this) = f;
   }
 
-  //! Constructs a FEMUserFunction using a pointer on a Mesh and a real_t
-  FEMFunction(const MeshType& mesh,
+  /** 
+   * Constructor
+   * 
+   * @param mesh mesh supporting the function
+   * @param d value of initialization
+   */
+  FEMFunction(ConstReferenceCounting<MeshType> mesh,
 	      const real_t& d)
     : FEMFunctionBase(mesh, DiscretizationType::Type(FiniteElementTraits::DiscretizationType)),
       __mesh(mesh)
@@ -248,22 +247,25 @@ public:
     __values = d;
   }
 
-  /*!
-    Constructs a FEMUserFunction using a pointer on a Mesh and a Vector of data.
-    \warning Will have to change this for the vectorial case.
-  */
-  FEMFunction(const MeshType& mesh,
-	      const Vector<real_t>& F)
+  /** 
+   * Constructor
+   * 
+   * @param mesh given mesh
+   * @param values given values
+   */
+  FEMFunction(ConstReferenceCounting<MeshType> mesh,
+	      const Vector<real_t>& values)
     : FEMFunctionBase(mesh, DiscretizationType::Type(FiniteElementTraits::DiscretizationType)),
       __mesh(mesh)
   {
-    assert(__values.size() == F.size());
-    for (size_t i=0; i<__values.size(); i++) {
-      __values[i] = F[i];
-    }
+    assert(__values.size() == values.size());
+    __values = values;
   }
 
-  //! Destructor.
+  /** 
+   * Destructor
+   * 
+   */
   ~FEMFunction()
   {
     ;

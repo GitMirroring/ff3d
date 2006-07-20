@@ -1,0 +1,192 @@
+#ifndef FEM_FUNCTION_BASE_HPP
+#define FEM_FUNCTION_BASE_HPP
+
+#include <ScalarFunctionBase.hpp>
+
+#include <DegreeOfFreedomPositionsSet.hpp>
+#include <DegreeOfFreedomSetManager.hpp>
+
+#include <DiscretizationType.hpp>
+
+#include <Vector.hpp>
+
+class Mesh;
+
+/**
+ * @file   FEMFunctionBase.hpp
+ * @author Stephane Del Pino
+ * @date   Wed Jul 19 17:34:19 2006
+ * 
+ * @brief  base class for finite element functions
+ * 
+ * 
+ */
+class FEMFunctionBase
+  : public ScalarFunctionBase
+{
+protected:
+  ConstReferenceCounting<Mesh>
+  __baseMesh;			/**< reference to the mesh through the
+				   Mesh (basis) class */
+
+  const DegreeOfFreedomPositionsSet&
+  __dofPositionsSet;		/**< degree of freedom position set */
+
+  Vector<real_t> __values;	/**< vector of values */
+
+  const DiscretizationType::Type
+  __discretizationType;		/**< type of discretization*/
+
+  const std::string __name;	/**< name of the function */
+
+  /** 
+   * output of the FEMFunction
+   * 
+   * @param os output stream
+   * 
+   * @return os
+   */
+  std::ostream& put(std::ostream& os) const
+  {
+    os << __name;
+    return os;
+  }
+
+public:
+  /** 
+   * Access to the mesh through its base class
+   * 
+   * @return __baseMesh
+   */
+  ConstReferenceCounting<Mesh> baseMesh() const
+  {
+    return __baseMesh;
+  }
+
+  /** 
+   * The type of the finite elememt function
+   * 
+   * @return __discretizationType
+   */
+  const DiscretizationType::Type& discretizationType() const
+  {
+    return __discretizationType;
+  }
+
+  /** 
+   * Read-only access to the set of values
+   * 
+   * @return __values
+   */
+  const Vector<real_t>& values() const
+  {
+    return __values;
+  }
+
+  /** 
+   * access to the value at the ith degree of freedom
+   * 
+   * @param i number of the degree of freedom
+   * 
+   * @return __values[i]
+   */
+  inline real_t& operator[](const size_t& i)
+  {
+    return __values[i];
+  }
+
+  /** 
+   * Read only Access to the value at the ith degree of freedom
+   * 
+   * @param i number of the degree of freedom
+   * 
+   * @return __values[i]
+   */
+  inline const real_t& operator[](const size_t& i) const
+  {
+    return __values[i];
+  }
+
+  /** 
+   * Affects the vector values
+   * 
+   * @param values new values
+   */
+  void operator=(const Vector<real_t>& values)
+  {
+    assert (values.size() == __values.size());
+    __values = values;
+  }
+
+  /** 
+   * Affects a function to a FEMFunction
+   * 
+   * @param f original function
+   */
+  virtual void operator=(const ScalarFunctionBase& f) = 0;
+
+  /** 
+   * Returns the gradient of a FEMFunction at position @a x
+   * 
+   * @param x position of evaluation
+   * 
+   * @return @f$ \nabla f (x) @f$
+   */
+  virtual TinyVector<3,real_t>
+  gradient(const TinyVector<3,real_t>& x) const = 0;
+
+  /** 
+   * Evaluates first derivative of the function
+   * 
+   * @param x position of evaluation
+   * 
+   * @return @f$ \partial_x f at position x @f$
+   */
+  virtual real_t dx(const TinyVector<3, real_t>& V) const = 0;
+
+  /** 
+   * Evaluates second derivative of the function
+   * 
+   * @param x position of evaluation
+   * 
+   * @return @f$ \partial_y f at position x @f$
+   */
+  virtual real_t dy(const TinyVector<3, real_t>& V) const = 0;
+
+  /** 
+   * Evaluates third derivative of the function
+   * 
+   * @param x position of evaluation
+   * 
+   * @return @f$ \partial_z f at position x @f$
+   */
+  virtual real_t dz(const TinyVector<3, real_t>& V) const = 0;
+
+  /** 
+   * Constructor
+   * 
+   * @param mesh the mesh supporting the function
+   * @param discretizationType the type of discretization
+   */
+  FEMFunctionBase(const Mesh* mesh,
+		  DiscretizationType::Type discretizationType)
+    : ScalarFunctionBase(ScalarFunctionBase::femfunction),
+      __baseMesh(mesh),
+      __dofPositionsSet(DegreeOfFreedomSetManager::instance().getDOFPositionsSet(*mesh,discretizationType)),
+      __values(__dofPositionsSet.number()),
+      __discretizationType(discretizationType)
+  {
+    ;
+  }
+
+  /** 
+   * Destructor
+   * 
+   */
+  virtual ~FEMFunctionBase()
+  {
+    DegreeOfFreedomSetManager::instance().unsubscribe(__dofPositionsSet);
+  }
+};
+
+#endif // FEM_FUNCTION_BASE_HPP
