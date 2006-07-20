@@ -17,10 +17,9 @@
 
 //  $Id$
 
-#ifndef _PARSE_HPP_
-#define _PARSE_HPP_
+#ifndef   PARSE_POV_HPP
+#define   PARSE_POV_HPP
 
 #include <TransType.h>
 
-#endif // _PARSE_HPP_
-
+#endif // PARSE_POV_HPP
