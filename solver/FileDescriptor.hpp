@@ -48,7 +48,15 @@ public:
     Binary
   };
 
-  static FileDescriptor::FormatType formatType(const char* c)
+  /** 
+   * Gets the format type according to its name
+   * 
+   * @param c name of the format
+   * 
+   * @return the type of the format
+   */
+  static FileDescriptor::FormatType
+  formatType(const char* c)
   {
     if (std::strcmp(c,"gmsh") == 0) {
       return FileDescriptor::gmsh;
@@ -73,7 +81,15 @@ public:
     return FileDescriptor::raw;
   }
 
-  static FileDescriptor::FileType fileType(const char* c)
+  /** 
+   * Gets the file type according to its name
+   * 
+   * @param c file type name
+   * 
+   * @return the file type
+   */
+  static FileDescriptor::FileType
+  fileType(const char* c)
   {
     if (std::strcmp(c,"unix") == 0) {
       return FileDescriptor::Unix;
@@ -94,21 +110,41 @@ public:
   }
 
 private:
-  const FileDescriptor::FormatType __formatType;
-  const FileDescriptor::FileType __fileType;
+  const FileDescriptor::FormatType
+  __formatType;			/**< Format type */
+  const FileDescriptor::FileType
+  __fileType;			/**< File type */
 
 public:
-  const FileDescriptor::FormatType& format() const
+  /** 
+   * Read-only access to the format
+   * 
+   * @return __formatType
+   */
+  const FileDescriptor::FormatType&
+  format() const
   {
     return __formatType;
   }
 
-  const FileDescriptor::FileType& type() const
+  /** 
+   * Read-only access to the file type
+   * 
+   * @return __fileType
+   */
+  const FileDescriptor::FileType&
+  type() const
   {
     return __fileType;
   }
 
-  const std::string cr() const
+  /** 
+   * Access to the valid cardriage return string
+   * 
+   * @return CR
+   */
+  const std::string
+  cr() const
   {
     std::string CR;
 
@@ -141,27 +177,11 @@ public:
     }
     return CR;
   }
-
-  FileDescriptor(const FileDescriptor::FormatType& format,
-		 const FileDescriptor::FileType& type)
-    : __formatType(format),
-      __fileType(type)
-  {
-    ;
-  }
-
-  FileDescriptor(const FileDescriptor& f)
-    : __formatType(f.__formatType),
-      __fileType(f.__fileType)
-  {
-    ;
-  }
-
-  ~FileDescriptor()
-  {
-    ;
-  }
-
+  /** 
+   * Converts format type to a string
+   * 
+   * @return the format name
+   */
   std::string toString() const 
   {
     switch (__formatType) {
@@ -177,6 +197,41 @@ public:
       assert(false); // never occurs except if a keyword has been forgot
       return "error";
     }
+  }
+
+  /** 
+   * Constructor
+   * 
+   * @param format given file format
+   * @param type given file type
+   */
+  FileDescriptor(const FileDescriptor::FormatType& format,
+		 const FileDescriptor::FileType& type)
+    : __formatType(format),
+      __fileType(type)
+  {
+    ;
+  }
+
+  /** 
+   * Copy constructor
+   * 
+   * @param f given file descriptor
+   */
+  FileDescriptor(const FileDescriptor& f)
+    : __formatType(f.__formatType),
+      __fileType(f.__fileType)
+  {
+    ;
+  }
+
+  /** 
+   * Destructor
+   * 
+   */
+  ~FileDescriptor()
+  {
+    ;
   }
 };
 
