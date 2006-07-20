@@ -21,61 +21,68 @@
 #define VARIATIONAL_OPERATOR_MU_GRADU_GRADV_HPP
 
 #include <VariationalBilinearOperator.hpp>
-#include <UserFunction.hpp>
+#include <ScalarFunctionBuilder.hpp>
+#include <ScalarFunctionBase.hpp>
 /**
  * @file   VariationalOperatorMuGradUGradV.hpp
  * @author Stephane Del Pino
  * @date   Thu May 30 22:14:40 2002
  * 
- * @brief  \f$ a(u,v) = \int\nabla u\cdot\nabla v\f$
- * 
+ * @brief  @f$ a(u,v) = \int\mu\nabla u\cdot\nabla v@f$
  * 
  */
 class VariationalMuGradUGradVOperator
   : public VariationalBilinearOperator
 {
 private:
-  ReferenceCounting<UserFunction> __mu;	/**< viscosity: \f$\mu\f$  */
+  ConstReferenceCounting<ScalarFunctionBase>
+  __mu;				/**< viscosity: @f$\mu@f$  */
 
 public:
 
   /** 
    * 
-   * Access to \f$\mu\f$
+   * Access to @f$\mu@f$
    * 
    * @return *__mu
    */
-  const UserFunction& mu() const
+  const ScalarFunctionBase& mu() const
   {
     return *__mu;
   }
 
   /** 
-   * "Multiplies" the operator by a function
+   * "multiplies" the operator by a coefficient
    * 
-   * @param u the given function
+   * @param c the given coefficient
    * 
-   * @return the new operator
+   * @return @f$ \int c\mu \nabla u\cdot \nabla v@f$
    */
   ReferenceCounting<VariationalBilinearOperator>
-  operator * (ConstReferenceCounting<UserFunction> u) const
+  operator*(const ConstReferenceCounting<ScalarFunctionBase>& c) const
   {
-    VariationalMuGradUGradVOperator* newOperator = new VariationalMuGradUGradVOperator(*this);
-    (*newOperator).__mu = new MulUserFunction(__mu, u);
+    VariationalMuGradUGradVOperator* newOperator
+      = new VariationalMuGradUGradVOperator(*this);
+
+    ScalarFunctionBuilder functionBuilder;
+    functionBuilder.setFunction(__mu);
+    functionBuilder.setBinaryOperation(BinaryOperation::product,c);
+
+    newOperator->__mu = functionBuilder.getBuiltFunction();
+
     return newOperator;
   }
 
   /** 
    * Constructor
    * 
-   * @param unknownNumber 
-   * @param testFunctionNumber 
-   * @param mu \f$\mu\f$
-   * 
+   * @param unknownNumber unknown number
+   * @param testFunctionNumber  test function number
+   * @param mu viscosity @f$\mu@f$
    */
-  VariationalMuGradUGradVOperator(const size_t unknownNumber,
-				  const size_t testFunctionNumber,
-				  ReferenceCounting<UserFunction> mu)
+  VariationalMuGradUGradVOperator(const size_t& unknownNumber,
+				  const size_t& testFunctionNumber,
+				  ConstReferenceCounting<ScalarFunctionBase> mu)
     : VariationalBilinearOperator(VariationalBilinearOperator::muGradUGradV,
 				  unknownNumber, testFunctionNumber),
       __mu(mu)
@@ -86,8 +93,7 @@ public:
   /** 
    * Copy constructor
    * 
-   * @param V a VariationalMuGradUGradVOperator
-   * 
+   * @param V given VariationalMuGradUGradVOperator
    */
   VariationalMuGradUGradVOperator(const VariationalMuGradUGradVOperator& V)
     : VariationalBilinearOperator(V),
@@ -106,6 +112,4 @@ public:
   }
 };
 
-
 #endif // VARIATIONAL_OPERATOR_MU_GRADU_GRADV_HPP
-

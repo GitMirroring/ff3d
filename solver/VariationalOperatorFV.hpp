@@ -21,59 +21,62 @@
 #define VARIATIONAL_OPERATOR_FV_HPP
 
 #include <VariationalLinearOperator.hpp>
-
-#include <UserFunction.hpp>
+#include <ScalarFunctionBuilder.hpp>
+#include <ScalarFunctionBase.hpp>
 
 /**
  * @file   VariationalOperatorFV.hpp
  * @author Stephane Del Pino
  * @date   Sun Jun  2 21:55:49 2002
  * 
- * @brief  \f$ l(v) = \int fv \f$
+ * @brief  @f$ l(v) = \int fv @f$
  * 
  */
 class VariationalOperatorFV
   : public VariationalLinearOperator
 {
 private:
-  ReferenceCounting<UserFunction> __f; /**< the \f$ f\f$ function */
+  ConstReferenceCounting<ScalarFunctionBase> __f; /**< the @f$ f@f$ function */
 
 public:
   /** 
-   * 
-   * Access to \f$ f\f$
+   * Access to @f$ f@f$
    * 
    * @return *__f
    */
-  const UserFunction& f() const
+  const ScalarFunctionBase& f() const
   {
     return *__f;
   }
 
   /** 
-   * "Multiplies" the operator by a function
+   * "multiplies" the operator by a coefficient
    * 
-   * @param u the given function
+   * @param c the given coefficient
    * 
-   * @return the new operator
+   * @return @f$ \int cfv @f$
    */
   ReferenceCounting<VariationalLinearOperator>
-  operator * (ConstReferenceCounting<UserFunction> u) const
+  operator*(const ConstReferenceCounting<ScalarFunctionBase>& c) const
   {
-    VariationalOperatorFV* newOperator = new VariationalOperatorFV(*this);
-    (*newOperator).__f = new MulUserFunction(__f, u);
+    VariationalOperatorFV* newOperator
+      = new VariationalOperatorFV(*this);
+    ScalarFunctionBuilder functionBuilder;
+    functionBuilder.setFunction(__f);
+    functionBuilder.setBinaryOperation(BinaryOperation::product,c);
+
+    newOperator->__f = functionBuilder.getBuiltFunction();
     return newOperator;
   }
 
   /** 
    * Constructor
    * 
-   * @param testFunctionNumber 
-   * @param f 
-   * 
+   * @param testFunctionNumber tes function number
+   * @param f @f$ f @f$
    */
-  VariationalOperatorFV(const size_t testFunctionNumber,
-			ReferenceCounting<UserFunction> f)
+  VariationalOperatorFV(const size_t& testFunctionNumber,
+			ConstReferenceCounting<ScalarFunctionBase> f)
     : VariationalLinearOperator(VariationalLinearOperator::FV,
 				testFunctionNumber),
       __f(f)
@@ -84,8 +87,7 @@ public:
   /** 
    * Copy constructor
    * 
-   * @param fv another VariationalOperatorFV
-   * 
+   * @param fv given VariationalOperatorFV
    */
   VariationalOperatorFV(const VariationalOperatorFV& fv)
     : VariationalLinearOperator(fv),
@@ -97,7 +99,6 @@ public:
   /** 
    * Destructor
    * 
-   * 
    */
   ~VariationalOperatorFV()
   {
@@ -106,4 +107,3 @@ public:
 };
 
 #endif // VARIATIONAL_OPERATOR_FV_HPP
-

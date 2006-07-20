@@ -46,6 +46,8 @@
 
 #include <BoundaryConditionDiscretization.hpp>
 
+#include <ScalarFunctionFEM0.hpp>
+
 void FictitiousDomainMethod::Compute(Solution& U)
 {
   Structured3DMesh& m = dynamic_cast<Structured3DMesh&>(mesh());
@@ -55,7 +57,7 @@ void FictitiousDomainMethod::Compute(Solution& U)
   
   PDESolution& u = static_cast<PDESolution&>(U);
 
-  K.solve(u.values(), problem());
+  K.solve(problem(), u.values());
   for (size_t i=0; i<m.numberOfCells();++i) {
     Cell& k = m.cell(i);
     k.setFictitious(false); // reset fictitious state!
@@ -126,7 +128,7 @@ __computesDegreesOfFreedom(ConstReferenceCounting<Problem> givenProblem)
     }
   }
 
-  ConstReferenceCounting<UserFunction> u = new FEM0UserFunction(__mesh, kiValues);
+  ConstReferenceCounting<ScalarFunctionBase> u = new ScalarFunctionFEM0(__mesh, kiValues);
   __problem = (*givenProblem) * u;
   ffout(2) << "Adding Characteristic function of the domain to PDEs: done\n";
 

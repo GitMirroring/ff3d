@@ -78,29 +78,29 @@ private:
 				   const MeshType& M)
   {
     for (size_t i=0; i<bc.nbBoundaryCondition(); ++i) {
-      if (__boundaryMesh.find(bc[i].boundaryReference())
+      if (__boundaryMesh.find(bc[i].boundary())
 	  == __boundaryMesh.end()) {
-	switch(bc[i].boundary().type()) {
+	switch(bc[i].boundary()->type()) {
 	case Boundary::povRay: {
-	  __boundaryMesh[bc[i].boundaryReference()] = 0;
+	  __boundaryMesh[bc[i].boundary()] = 0;
 	  __hasPOVReference = true;
 	  break;
 	}
 	case Boundary::surfaceMesh: {
 	  const BoundarySurfaceMesh& b
-	    = dynamic_cast<const BoundarySurfaceMesh&>(bc[i].boundary());
+	    = dynamic_cast<const BoundarySurfaceMesh&>(*bc[i].boundary());
 	  const SurfaceMesh* t = b.surfaceMesh();
-	  __boundaryMesh[bc[i].boundaryReference()] = t;
+	  __boundaryMesh[bc[i].boundary()] = t;
 	  break;
 	}
 	case Boundary::references: {
 	  const BoundaryReferences& b
-	    = dynamic_cast<const BoundaryReferences&>(bc[i].boundary());
+	    = dynamic_cast<const BoundaryReferences&>(*bc[i].boundary());
 	  
 	  MeshExtractor<typename MeshType::BorderMeshType>
 	    extractor(M.surfaceMesh());
 
-	  __boundaryMesh[bc[i].boundaryReference()]
+	  __boundaryMesh[bc[i].boundary()]
 	    = extractor(b.references());
 	  break;
 	}
@@ -125,29 +125,29 @@ private:
   void __storesBoundariesAndMeshes(const VariationalBorderOperator& borderOperator,
 				   const MeshType& M)
   {
-    if (__boundaryMesh.find(borderOperator.boundaryReference())
+    if (__boundaryMesh.find(borderOperator.boundary())
 	== __boundaryMesh.end()) {
-      switch(borderOperator.boundary().type()) {
+      switch(borderOperator.boundary()->type()) {
       case Boundary::povRay: {
-	__boundaryMesh[borderOperator.boundaryReference()] = 0;
+	__boundaryMesh[borderOperator.boundary()] = 0;
 	__hasPOVReference = true;
 	break;
       }
       case Boundary::surfaceMesh: {
 	const BoundarySurfaceMesh& b
-	  = dynamic_cast<const BoundarySurfaceMesh&>(borderOperator.boundary());
+	  = dynamic_cast<const BoundarySurfaceMesh&>(*borderOperator.boundary());
 	const SurfaceMesh* t = b.surfaceMesh();
-	__boundaryMesh[borderOperator.boundaryReference()] = t;
+	__boundaryMesh[borderOperator.boundary()] = t;
 	break;
       }
       case Boundary::references: {
 	const BoundaryReferences& b
-	  = dynamic_cast<const BoundaryReferences&>(borderOperator.boundary());
+	  = dynamic_cast<const BoundaryReferences&>(*borderOperator.boundary());
 	  
 	MeshExtractor<typename MeshType::BorderMeshType>
 	  extractor(M.surfaceMesh());
 
-	__boundaryMesh[borderOperator.boundaryReference()]
+	__boundaryMesh[borderOperator.boundary()]
 	  = extractor(b.references());
 	break;
       }

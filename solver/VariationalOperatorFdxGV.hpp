@@ -21,55 +21,74 @@
 #define VARIATIONAL_OPERATOR_F_DX_G_V_HPP
 
 #include <VariationalLinearOperator.hpp>
-#include <UserFunction.hpp>
+#include <ScalarFunctionBuilder.hpp>
+#include <ScalarFunctionBase.hpp>
 
+/**
+ * @file   VariationalOperatorFdxGV.hpp
+ * @author Stephane Del Pino
+ * @date   Thu Jul 20 12:35:07 2006
+ * 
+ * @brief  describes the term @f$ \int f\partial_{x_i}g\,v @f$
+ * 
+ */
 class VariationalOperatorFdxGV
   : public VariationalLinearOperator
 {
 private:
-  ReferenceCounting<UserFunction> __f; /**< the \f$ f\f$ function */
-  ReferenceCounting<UserFunction> __g; /**< the \f$ g\f$ function */
-  const size_t __i;	/**< The \f$ i \f$ in \f$\partial_{x_i}\f$  */
+  ConstReferenceCounting<ScalarFunctionBase>
+  __f;				/**< the @f$ f@f$ function */
+  ConstReferenceCounting<ScalarFunctionBase>
+  __g;				/**< the @f$ g@f$ function */
+  const size_t __i;		/**< The @f$ i @f$ in @f$\partial_{x_i}@f$  */
 public:
   /** 
-   * 
-   * Access to \f$ f\f$
+   * Access to @f$ f@f$
    * 
    * @return *__f
    */
-  const UserFunction& f() const
+  const ScalarFunctionBase& f() const
   {
     return *__f;
   }
 
   /** 
-   * 
-   * Access to \f$ g\f$
+   * Access to @f$ g@f$
    * 
    * @return *__g
    */
-  const UserFunction& g() const
+  const ScalarFunctionBase& g() const
   {
     return *__g;
   }
 
+  /** 
+   * gets the derivation direction of @f$ g @f$
+   * 
+   * @return __i
+   */
   const size_t& number() const
   {
     return __i;
   }
 
   /** 
-   * "Multiplies" the operator by a function
+   * "multiplies" the operator by a coeficient
    * 
-   * @param u the given function
+   * @param c the given coefficient
    * 
-   * @return the new operator
+   * @return @f$ \int cf\partial_{x_i}g\,v @f$
    */
   ReferenceCounting<VariationalLinearOperator>
-  operator * (ConstReferenceCounting<UserFunction> u) const
+  operator*(const ConstReferenceCounting<ScalarFunctionBase>& u) const
   {
-    VariationalOperatorFdxGV* newOperator = new VariationalOperatorFdxGV(*this);
-    (*newOperator).__f = new MulUserFunction(__f, u);
+    VariationalOperatorFdxGV* newOperator
+      = new VariationalOperatorFdxGV(*this);
+    ScalarFunctionBuilder functionBuilder;
+    functionBuilder.setFunction(__f);
+    functionBuilder.setBinaryOperation(BinaryOperation::product,u);
+
+    (*newOperator).__f = functionBuilder.getBuiltFunction();
     return newOperator;
   }
 
@@ -77,15 +96,14 @@ public:
    * Constructor
    * 
    * @param testFunctionNumber the test function number
-   * @param f the given \f$ f \f$ function
-   * @param g the given \f$ g \f$ function
-   * @param i the index in \f$ \int f \partial_{x_i} g \f$
-   * 
+   * @param f the given @f$ f @f$ function
+   * @param g the given @f$ g @f$ function
+   * @param i the index in @f$ \int f \partial_{x_i} g @f$
    */
-  VariationalOperatorFdxGV(const size_t testFunctionNumber,
-			   ReferenceCounting<UserFunction> f,
-			   ReferenceCounting<UserFunction> g,
-			   const size_t i)
+  VariationalOperatorFdxGV(const size_t& testFunctionNumber,
+			   ConstReferenceCounting<ScalarFunctionBase> f,
+			   ConstReferenceCounting<ScalarFunctionBase> g,
+			   const size_t& i)
     : VariationalLinearOperator(VariationalLinearOperator::FdxGV,
 				testFunctionNumber),
       __f(f),
@@ -99,7 +117,6 @@ public:
    * Copy constructor
    * 
    * @param V another VariationalOperatorFdxGV
-   * 
    */
   VariationalOperatorFdxGV(const VariationalOperatorFdxGV& V)
     : VariationalLinearOperator(V),
@@ -113,7 +130,6 @@ public:
   /** 
    * Destructor
    * 
-   * 
    */
   ~VariationalOperatorFdxGV()
   {
@@ -122,4 +138,3 @@ public:
 };
 
 #endif // VARIATIONAL_OPERATOR_F_DX_G_V_HPP
-

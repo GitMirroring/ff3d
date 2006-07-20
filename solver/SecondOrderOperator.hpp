@@ -36,97 +36,148 @@
  *
  * \par example: if \f$ A = I \f$, the operator is the Laplacian.
  */
-
 class SecondOrderOperator
   : public PDEOperator
 {
 public:
-  typedef TinyMatrix<3,3, ReferenceCounting<UserFunction> > Matrix;
+  typedef
+  TinyMatrix<3,3, ConstReferenceCounting<ScalarFunctionBase> >
+  Matrix;			/**< @typedef matrix of functions */
 
 private:
-  /*!
-    Coeficients of \f$ A \f$: \f$ a_{ij} \f$.
-  */
-  ReferenceCounting<SecondOrderOperator::Matrix> __A; 
+  ConstReferenceCounting<SecondOrderOperator::Matrix>
+  __A;				/**< \f$ A \f$: \f$ A_{ij} \f$ */
 
 public:
-  const UserFunction& coefficient(const size_t i)
-  {
-    assert (i<9);
-    
-    return (*(*__A)(i/3,i%3));
-  }
-
-  const bool isSet(const int&i, const int&j) const
+  /** 
+   * Checks if a coefficient of @f$ A @f$ is set
+   * 
+   * @param i line
+   * @param j column
+   * 
+   * @return true if @f$ A_{ij} @f$ has been set
+   */
+  bool isSet(const int&i,
+	     const int&j) const
   {
     return ((*__A)(i,j) != 0);
   }
 
-  std::string TypeName() const
+  /** 
+   * Writes the name of the operator
+   * 
+   * @return "SecondOrderOperator"
+   */
+  std::string typeName() const
   {
-    return std::string("SecondOrderOperator");
+    return "SecondOrderOperator";
   }
 
-  //! Read-only access to operator coefs.
-  const UserFunction& A(const int&i, const int&j) const
+  /** 
+   * Read-only access to the coefficient @f$ A_{ij} @f$
+   * 
+   * @param i line number
+   * @param j column number
+   * 
+   * @return @f$ A_{ij} @f$
+   */
+  ConstReferenceCounting<ScalarFunctionBase>
+  A(const int&i, const int&j) const
   {
-    return *(*__A)(i,j);
+    return (*__A)(i,j);
   }
 
-  //! Read-only access to operator coefs.
-  const SecondOrderOperator::Matrix& A() const
+  /** 
+   * Read-only access to the matrix @f$ A @f$
+   * 
+   * @return __A
+   */
+  ConstReferenceCounting<SecondOrderOperator::Matrix>
+  A() const
   {
-    return *__A;
+    return __A;
   }
 
-  //! Returns a pointer on a SecondOrderOperator that was "multiplied" by u
-  ReferenceCounting<PDEOperator> operator * (ConstReferenceCounting<UserFunction> u) const
- {
+  /** 
+   * "multiplies" the operator by a coefficient
+   * 
+   * @param c coefficient
+   * 
+   * @return @f$ \nabla \cdot c A \nabla @f$
+   */
+  ConstReferenceCounting<PDEOperator>
+  operator*(const ConstReferenceCounting<ScalarFunctionBase>& c) const
+  {
     ReferenceCounting<SecondOrderOperator::Matrix> A2
       = new SecondOrderOperator::Matrix;
 
     for (size_t i=0; i<3; ++i)
       for (size_t j=0; j<3; ++j) {
-	if ((*__A)(i,j) != 0)
-	  (*A2)(i,j) = new MulUserFunction((*__A)(i,j), u);
+	if ((*__A)(i,j) != 0) {
+	  ScalarFunctionBuilder functionBuilder;
+	  functionBuilder.setFunction((*__A)(i,j));
+	  functionBuilder.setBinaryOperation(BinaryOperation::product,c);
+	  (*A2)(i,j) = functionBuilder.getBuiltFunction();
+	}
       }
 
     return (new SecondOrderOperator(A2));
   }
 
   //! Returns a pointer on the opposed SecondOrderOperator operator.
-  ReferenceCounting<PDEOperator> operator - () const
+  /** 
+   * gets the opposite operator
+   * 
+   * @return @f$ -\nabla\cdot A\nabla @f$
+   */
+  ConstReferenceCounting<PDEOperator>
+  operator-() const
  {
-    ReferenceCounting<SecondOrderOperator::Matrix> A2
-      = new SecondOrderOperator::Matrix;
+   ReferenceCounting<SecondOrderOperator::Matrix> A2
+     = new SecondOrderOperator::Matrix;
 
     for (size_t i=0; i<3; ++i)
       for (size_t j=0; j<3; ++j) {
-	if ((*__A)(i,j) != 0)
-	  (*A2)(i,j) = new UnaryMinusUserFunction((*__A)(i,j));
+	if ((*__A)(i,j) != 0) {
+	  ScalarFunctionBuilder functionBuilder;
+	  functionBuilder.setFunction((*__A)(i,j));
+	  functionBuilder.setUnaryMinus();
+	  (*A2)(i,j) = functionBuilder.getBuiltFunction();
+	}
       }
 
     return (new SecondOrderOperator(A2));
   }
 
-  //! Constructs the operator using the \a Mesh and a given function matrix \a initA.
-  SecondOrderOperator(ReferenceCounting<SecondOrderOperator::Matrix> initA)
+  /** 
+   * Constructor
+   * 
+   * @param A given matrix
+   */
+  SecondOrderOperator(ReferenceCounting<SecondOrderOperator::Matrix> A)
     : PDEOperator(PDEOperator::secondorderop,
 		  9),
-      __A(initA)
+      __A(A)
   {
     ;
   }
 
-  //! Copy constructor.
-  SecondOrderOperator(const SecondOrderOperator& D)
-    : PDEOperator(D),
-      __A(D.__A)
+  /** 
+   * Copy constructor
+   * 
+   * @param O given operator
+   */
+  SecondOrderOperator(const SecondOrderOperator& O)
+    : PDEOperator(O),
+      __A(O.__A)
   {
     ;
   }
 
-  //! Destrutor.
+  /** 
+   * Destructor
+   * 
+   */
   ~SecondOrderOperator()
   {
     ;

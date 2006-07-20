@@ -23,72 +23,91 @@
 #define PDE_HPP
 
 #include <VectorialPDEOperator.hpp>
-#include <UserFunction.hpp>
+#include <ScalarFunctionBuilder.hpp>
+#include <ScalarFunctionBase.hpp>
 
-/*!
-  \class PDE
-
-  This class describles a scalar PDE. But the unknown \a u can be part of a
-  PDE system so be a vector function.
-
-  \author Stéphane Del Pino
-*/
+/**
+ * @file   PDE.hpp
+ * @author Stephane Del Pino
+ * @date   Wed Jul 19 19:32:23 2006
+ * 
+ * @brief  Partial differential equation
+ * 
+ */
 class PDE
 {
 private:
-  //! The PDEOperator applied to u
-  ConstReferenceCounting<VectorialPDEOperator> __vectorPDEOperator;
+  ConstReferenceCounting<VectorialPDEOperator>
+  __vectorPDEOperator;		/**< PDE operators applied  */
 
-  //! The second member of the equation.
-  ConstReferenceCounting<UserFunction> __secondMember;
+  ConstReferenceCounting<ScalarFunctionBase>
+  __secondMember;		/**< second member */
 
-public:
-  ConstReferenceCounting<PDE> operator * (ConstReferenceCounting<UserFunction> u) const
+  /** 
+   * Consructor
+   * 
+   */
+  PDE()
   {
+    ;
+  }
+public:
+  /** 
+   * "multiplies" a PDE by a coefficient @a c
+   * 
+   * @param c the coefficient
+   * 
+   * @return the new PDE
+   */
+  ReferenceCounting<PDE>
+  operator * (const ConstReferenceCounting<ScalarFunctionBase>& c) const
+  {
+    ScalarFunctionBuilder functionBuilder;
+    functionBuilder.setFunction(__secondMember);
+    functionBuilder.setBinaryOperation(BinaryOperation::product,
+				       c);
+
     PDE* newPDE = new PDE();
-    (*newPDE).__secondMember = new MulUserFunction(__secondMember, u);
-    (*newPDE).__vectorPDEOperator = (*__vectorPDEOperator) * u;
+    (*newPDE).__secondMember = functionBuilder.getBuiltFunction();
+
+    (*newPDE).__vectorPDEOperator = (*__vectorPDEOperator) * c;
     return newPDE;
   }
 
-  //! read-only access to the second member function
-  ConstReferenceCounting<UserFunction> secondMember() const
+  /** 
+   * Read only access to the second member
+   * 
+   * 
+   * @return 
+   */
+  ConstReferenceCounting<ScalarFunctionBase>
+  secondMember() const
   {
     return __secondMember;
   }
 
-  // Access to the ith component of the vectorial PDE operator
-  ConstReferenceCounting<PDEOperatorSum> operator [] (const size_t i) const
+  /** 
+   * Read-only access to the operators applied to the ith variable of
+   * the PDE
+   * 
+   * @param i the unknown number
+   * 
+   * @return an operator sum
+   */
+  ConstReferenceCounting<PDEOperatorSum>
+  operator [] (const size_t& i) const
   {
     assert (i<(*__vectorPDEOperator).size());
     return (*__vectorPDEOperator)[i];
   }
 
-  PDE()
-  {
-    ;
-  }
-
-  PDE(const VectorialPDEOperator& A,
-      const UserFunction& f)
-    : __vectorPDEOperator(&A),
-      __secondMember(&f)
-  {
-    ;
-  }
-
-  PDE(const PDE& pde)
-    : __vectorPDEOperator(pde.__vectorPDEOperator),
-      __secondMember(pde.__secondMember)
-  {
-    ;
-  }
-
-  ~PDE()
-  {
-    ;
-  }
-
+  /** 
+   * Affects a PDE
+   * 
+   * @param pde original PDE
+   * 
+   * @return the copied PDE
+   */
   const PDE& operator = (const PDE& pde)
   {
     __vectorPDEOperator=pde.__vectorPDEOperator;
@@ -96,13 +115,56 @@ public:
     return *this;
   }
 
-  friend std::ostream& operator << (std::ostream& os,
-				    const PDE& pde)
+  /** 
+   * Output of a pde
+   * 
+   * @param os output stream
+   * @param pde the pde to write
+   * 
+   * @return os
+   */
+  friend std::ostream&
+  operator << (std::ostream& os,
+	       const PDE& pde)
   {
     os << *(pde.__vectorPDEOperator) << " = " << "pde.secondMember" << '\n';
     return os;
   }
 
+  /** 
+   * Constructor
+   * 
+   * @param A vectorial PDE operator
+   * @param f second member
+   */
+  PDE(const VectorialPDEOperator& A,
+      const ConstReferenceCounting<ScalarFunctionBase>& f)
+    : __vectorPDEOperator(&A),
+      __secondMember(f)
+  {
+    ;
+  }
+
+  /** 
+   * Copy constructor
+   * 
+   * @param pde 
+   */
+  PDE(const PDE& pde)
+    : __vectorPDEOperator(pde.__vectorPDEOperator),
+      __secondMember(pde.__secondMember)
+  {
+    ;
+  }
+
+  /** 
+   * Destructor
+   * 
+   */
+  ~PDE()
+  {
+    ;
+  }
 };
 
 #endif // PDE_HPP

@@ -20,15 +20,47 @@
 #include <Domain.hpp>
 
 #include <ConformTransformation.hpp>
-#include <UserFunction.hpp>
+#include <ScalarFunctionBase.hpp>
 
 real_t
-ConformTransformationQ1Hexahedron::integrate(const UserFunction& f) const
+ConformTransformationQ1Hexahedron::integrate(const ScalarFunctionBase& f) const
 {
   throw ErrorHandler(__FILE__,__LINE__,
 		     "not implemented",
 		     ErrorHandler::unexpected);
   return 0;
+}
+
+bool
+ConformTransformationQ1Hexahedron::
+__inside(const real_t& x,
+	 const real_t& y,
+	 const real_t& z,
+	 TinyVector<6, bool>& faces) const
+{
+  bool inside = true;
+  faces = false;
+  for (size_t i = 0 ; i<Hexahedron::NumberOfFaces; ++i) {
+    TinyVector<3, real_t> faceMassCenter(0,0,0);
+    TinyVector<Hexahedron::FaceType::NumberOfVertices, Vertex*> face;
+
+    for (size_t n=0; n<Hexahedron::FaceType::NumberOfVertices; ++n) {
+      const Vertex& v = __H(Hexahedron::faces[i][n]);
+      faceMassCenter += v;
+      face[n] = const_cast<Vertex*>(&v);
+    }
+    Quadrangle Q(face);
+    faceMassCenter *= (1./Hexahedron::FaceType::NumberOfVertices);
+    TinyVector<3,real_t> normal = Q.normal();
+
+    TinyVector<3, real_t> X(x,y,z);
+    X -= faceMassCenter;
+    if (X*normal > 0) { // must look in that direction
+      faces[i] = true;
+      inside = false;
+    }
+ }
+  return inside;
 }
 
 //! Computes Xhat, the point which transformed is (x,y,z)
@@ -45,8 +77,11 @@ ConformTransformationQ1Hexahedron::invertT(const real_t& x,
   TinyVector<3,real_t> X;
   TinyVector<3,real_t> f;
   TinyVector<3> delta;
-  const size_t maxiter = 100;
+  const size_t maxiter = 1000;
   size_t niter = 0;
+
+  fferr(1) << "====================================================\n";
+  fferr(1) << "Looking for (" << x << ", " << y << ", " << z << ")\n";
 
   do {
     niter++;
@@ -61,32 +96,51 @@ ConformTransformationQ1Hexahedron::invertT(const real_t& x,
     TinyMatrix<3,3,real_t> J;
     dx(Xhat,X);
     for (size_t i=0; i<3; ++i)
-      J(0,i) = X[i];
+      J(i,0) = X[i];
 
     dy(Xhat,X);
     for (size_t i=0; i<3; ++i)
-      J(1,i) = X[i];
+      J(i,1) = X[i];
 
     dz(Xhat,X);
     for (size_t i=0; i<3; ++i)
-      J(2,i) = X[i];
+      J(i,2) = X[i];
 
 
     delta = f/J;
 
+    // Uses relaxation to help convergence (the functional is not convexe)
     Xhat -= delta;
     
     if ((niter>maxiter)or(Norm(f)>10)) {
-      value(Xhat,X);
+      value(Xhat,f);
+      fferr(1) << "NOT CONV.:  " << f << " ->  Xhat[ " << niter << "] = " << Xhat<< '\n';
       return false;
     }
-  } while(Norm(f)>1E-2);
-  value(Xhat,X);
+  } while(Norm(f)>1E-8);
+  bool found = true;
+  for (size_t i = 0; i<Xhat.size(); ++i) {
+    if ((Xhat[i] < 0) or (Xhat[i]>1)) {
+      value(Xhat,f);
+      fferr(1) << "NOT FOUND:  " << f << " ->  Xhat[ " << niter << "] = " << Xhat<< '\n';
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "Implementation not finished",
+			 ErrorHandler::unexpected);
+#warning Implementation not finished
+//       bool isInside = this->__inside(x,y,z, Xhat);
+//       assert(isInside == found);
+      return false;
+    }
+  }
+  value(Xhat,f);
+  fferr(1) << "Found:      " << f << " -> Xhat[ " << niter << "] = " << Xhat<< '\n';
   return true;
 }
 
+
+
 real_t
-ConformTransformationP1Tetrahedron::integrate(const UserFunction& f) const
+ConformTransformationP1Tetrahedron::integrate(const ScalarFunctionBase& f) const
 {
   throw ErrorHandler(__FILE__,__LINE__,
 		     "not implemented",
@@ -98,6 +152,7 @@ real_t
 ConformTransformationQ1CartesianHexahedron::
 integrateCharacteristic(const Domain& d) const
 {
+  return 1;
   // Here we use order 4 Lobatto quadrature
 
   TinyVector<4, real_t>  x;
@@ -131,7 +186,7 @@ integrateCharacteristic(const Domain& d) const
 
 
 real_t
-ConformTransformationP1Triangle::integrate(const UserFunction& f) const
+ConformTransformationP1Triangle::integrate(const ScalarFunctionBase& f) const
 {
   throw ErrorHandler(__FILE__,__LINE__,
 		     "not implemented",
@@ -141,11 +196,10 @@ ConformTransformationP1Triangle::integrate(const UserFunction& f) const
 }
 
 real_t
-ConformTransformationQ1Quadrangle::integrate(const UserFunction& f) const
+ConformTransformationQ1Quadrangle::integrate(const ScalarFunctionBase& f) const
 {
   throw ErrorHandler(__FILE__,__LINE__,
 		     "not implemented",
 		     ErrorHandler::unexpected);
   return 0.;
 }
-

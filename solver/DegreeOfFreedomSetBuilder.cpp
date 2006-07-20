@@ -116,7 +116,7 @@ DegreeOfFreedomSetBuilder(const size_t& numberOfVariables,
 
   fferr(1) << __FILE__ << ':' << __LINE__ << ": NOT FINISHED (PERIODIC BC)\n";
   for (size_t i=0; i<__dofPositionSet.number(); ++i) {
-    correspondance[i] = i;// = vc[i];
+    correspondance[i] = vc[i];
   }
 
   __degreeOfFreedomSet

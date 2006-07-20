@@ -20,6 +20,20 @@
 #ifndef FEM_DISCRETIZATION_HPP
 #define FEM_DISCRETIZATION_HPP
 
+#include <ElementaryMatrixSet.hpp>
+
+#include <BaseFEMDiscretization.hpp>
+
+#include <Mesh.hpp>
+#include <Structured3DMesh.hpp>
+
+#include <Timer.hpp>
+
+#include <DoubleHashedMatrix.hpp>
+#include <UnAssembledMatrix.hpp>
+
+#include <ErrorHandler.hpp>
+
 /**
  * @file   FEMDiscretization.hpp
  * @author Stephane Del Pino
@@ -36,25 +50,6 @@
  * @todo re-implement rhs discretization using the same design than
  * for left part.
  */
-
-#include <ElementaryMatrixSet.hpp>
-
-#include <BaseFEMDiscretization.hpp>
-
-#include <Mesh.hpp>
-#include <Structured3DMesh.hpp>
-
-#include <Timer.hpp>
-
-#include <DoubleHashedMatrix.hpp>
-#include <UnAssembledMatrix.hpp>
-
-#warning Should not use language classes here
-#include <FunctionExpression.hpp>
-#include <MeshExpression.hpp>
-
-#include <ErrorHandler.hpp>
-
 template <typename GivenMeshType,
 	  DiscretizationType::Type TypeOfDiscretization>
 class FEMDiscretization
@@ -378,7 +373,7 @@ public:
 
 	for (size_t i=0; i<this->problem().numberOfUnknown(); ++i) {
 	  ElementaryVectorType f;
-	  const UserFunction& F = pdeSystem.secondMember(i);
+	  const ScalarFunctionBase& F = pdeSystem.secondMember(i);
 
 	  for (size_t l=0; l<QuadratureType::numberOfQuadraturePoints; ++l)
 	    f[l] = F(quadrature[l]);
@@ -405,7 +400,7 @@ public:
 	  const VariationalOperatorFV& fv
 	    = dynamic_cast<const VariationalOperatorFV&>(*(*i));
 
-	  const UserFunction& F = fv.f();
+	  const ScalarFunctionBase& F = fv.f();
 	  const size_t testFunctionNumber = fv.testFunctionNumber();
 
 	  for(typename MeshType::const_iterator icell(this->__mesh);
@@ -446,8 +441,8 @@ public:
 	  const VariationalOperatorFdxGV& fv
 	    = dynamic_cast<const VariationalOperatorFdxGV&>(*(*i));
 
-	  const UserFunction& F = fv.f();
-	  const UserFunction& G = fv.g();
+	  const ScalarFunctionBase& F = fv.f();
+	  const ScalarFunctionBase& G = fv.g();
 	  const size_t testFunctionNumber = fv.testFunctionNumber();
 
 	  Vector<real_t> gValues (dofPositions.number());
@@ -495,8 +490,8 @@ public:
 	  const VariationalOperatorFgradGgradV& fv
 	    = dynamic_cast<const VariationalOperatorFgradGgradV&>(*(*i));
 
-	  const UserFunction& F = fv.f();
-	  const UserFunction& G = fv.g();
+	  const ScalarFunctionBase& F = fv.f();
+	  const ScalarFunctionBase& G = fv.g();
 	  const size_t testFunctionNumber = fv.testFunctionNumber();
 
 	  Vector<real_t> gValues (dofPositions.number());
@@ -931,7 +926,7 @@ public:
 	}
 
 	for (size_t i=0; i<pdeSystem.numberOfUnknown(); ++i) {
-	  const UserFunction& F = pdeSystem.secondMember(i);
+	  const ScalarFunctionBase& F = pdeSystem.secondMember(i);
 
 	  TinyVector<QuadratureType::numberOfQuadraturePoints> f;
 
@@ -961,7 +956,7 @@ public:
 	  const VariationalOperatorFV& fv
 	    = dynamic_cast<const VariationalOperatorFV&>(*(*i));
 
-	  const UserFunction& F = fv.f();
+	  const ScalarFunctionBase& F = fv.f();
 	  const size_t testFunctionNumber = fv.testFunctionNumber();
 
 	  for(MeshType::const_iterator icell(this->__mesh);
@@ -1004,8 +999,8 @@ public:
 	  const VariationalOperatorFdxGV& fv
 	    = dynamic_cast<const VariationalOperatorFdxGV&>(*(*i));
 
-	  const UserFunction& F = fv.f();
-	  const UserFunction& G = fv.g();
+	  const ScalarFunctionBase& F = fv.f();
+	  const ScalarFunctionBase& G = fv.g();
 	  const size_t testFunctionNumber = fv.testFunctionNumber();
 
 	  Vector<real_t> gValues (dofPositions.number());
@@ -1054,8 +1049,8 @@ public:
 	  const VariationalOperatorFgradGgradV& fv
 	    = dynamic_cast<const VariationalOperatorFgradGgradV&>(*(*i));
 
-	  const UserFunction& F = fv.f();
-	  const UserFunction& G = fv.g();
+	  const ScalarFunctionBase& F = fv.f();
+	  const ScalarFunctionBase& G = fv.g();
 	  const size_t testFunctionNumber = fv.testFunctionNumber();
 
 	  Vector<real_t> gValues (dofPositions.number());

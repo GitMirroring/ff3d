@@ -20,7 +20,7 @@
 #include <MeshOfHexahedra.hpp>
 #include <ConnectivityBuilder.hpp>
 #include <set>
-#include <stack>
+#include <queue>
 
 #include <ConformTransformation.hpp>
 #include <FacesBuilder.hpp>
@@ -45,6 +45,13 @@ void MeshOfHexahedra::buildLocalizationTools()
     throw ErrorHandler(__FILE__,__LINE__,
 		       "the mesh contains no vertices\n",
 		       ErrorHandler::normal);
+  }
+
+  {
+    // Localization inside a hexahedra mesh requires the cell to cell
+    // connectivity
+    ConnectivityBuilder<MeshOfHexahedra> builder(*this);
+    builder.generates(Connectivity<MeshOfHexahedra>::CellToCells);
   }
 
   if (__surfaceMesh != 0) {
@@ -90,25 +97,26 @@ MeshOfHexahedra::const_iterator MeshOfHexahedra::find(const double& x,
   Octree<size_t, 3>::iterator i = (*__octree).fuzzySearch(X);
 
   size_t cellNumber = (*i).value();
-  
+
   MeshOfHexahedra::const_iterator h0(*this, cellNumber);
 
   bool found=false;
 
   std::set<MeshOfHexahedra::const_iterator> visited;
   std::set<MeshOfHexahedra::const_iterator> toVisitSet;
-  std::stack<MeshOfHexahedra::const_iterator> toVisitStack;
+  std::queue<MeshOfHexahedra::const_iterator> toVisitQueue;
 
   toVisitSet.insert(h0);
-  toVisitStack.push(h0);
+  toVisitQueue.push(h0);
   MeshOfHexahedra::const_iterator h(*this);
   size_t numberOfCell = 1;
+  TinyVector<3, real_t> Xhat;
   do {
     // treating next cell
-    h = toVisitStack.top();
+    h = toVisitQueue.front();
 
     toVisitSet.erase(h);
-    toVisitStack.pop();
+    toVisitQueue.pop();
     visited.insert(h);
 
     const Hexahedron& H = *h;
@@ -124,40 +132,30 @@ MeshOfHexahedra::const_iterator MeshOfHexahedra::find(const double& x,
     }
 
     ConformTransformationQ1Hexahedron T(H);
+    found = T.invertT(x,y,z, Xhat);
 
-    TinyVector<3, real_t> Xhat;
-    TinyVector<6,bool> neighbours = false;
-    found = false;
-    if (not(T.invertT(x,y,z, Xhat))) {
-      const double epsilon=1E-5;
-      bool inside = true;
-      for (size_t k=0; k<3; ++k) {
-	neighbours[2*k] = (Xhat[k]<-epsilon);
-	neighbours[2*k+1] = (Xhat[k]>1+epsilon);
-
-	inside &= not(neighbours[2*k] or neighbours[2*k+1]);
-      }
-      found = inside;
-    } else {
-      found = true;
-    }
-
-    if(!found) {
+    if (not found) {
       for (size_t k=0; k<6; ++k) {
-	if (neighbours[k]) {
-	  h = __connectivity.cells(*h)[k];
-	  if (not(h.end())) {
-	    if (visited.find(h) == visited.end()) {
-	      if (toVisitSet.find(h) == toVisitSet.end()) {
-		toVisitSet.insert(h);
-		toVisitStack.push(h);
-	      }
+	MeshOfHexahedra::const_iterator icell(*this);
+	icell = __connectivity.cells(*h)[k];
+	if (not(icell.end())) {
+	  if (visited.find(icell) == visited.end()) {
+	    if (toVisitSet.find(icell) == toVisitSet.end()) {
+	      toVisitSet.insert(icell);
+	      toVisitQueue.push(icell);
 	    }
 	  }
 	}
       }
     }
-  } while (not(found) and not(toVisitStack.empty()));
+  } while (not(found) and not(toVisitQueue.empty()));
+
+  if (not(found)) {
+    fferr(1) << "Not Found\n";
+    throw ErrorHandler(__FILE__, __LINE__, "vertex not found",ErrorHandler::unexpected);
+  } else {
+    fferr(1) << "Found vertex: " << Xhat << '\n';
+  }
 
   return  h;
 }

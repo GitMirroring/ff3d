@@ -42,7 +42,7 @@
 
 #include <Timer.hpp>
 
-void KrylovSolverDim(BaseVector& u,
+void KrylovSolverDim(ReferenceCounting<Vector<real_t> > u,
 		     const BaseMatrix& A, const BaseVector& b,
 		     const Problem& problem,
 		     ReferenceCounting<Structured3DMeshShape> meshShape,
@@ -99,23 +99,17 @@ void KrylovSolverDim(BaseVector& u,
   switch (type) {
   case (KrylovSolverOptions::conjugateGradient): {
     ConjugateGradient cg(static_cast<const Vector<real_t>&>(b),
-			 A,
-			 *P,
-			 static_cast<Vector<real_t>&>(u));
+			 A, *P, *u);
     break;
   }
   case (KrylovSolverOptions::biConjugateGradient): {
     BiConjugateGradient bicg(static_cast<const Vector<real_t>&>(b),
-			     A,
-			     *P,
-			     static_cast<Vector<real_t>&>(u));
+			     A, *P, *u);
     break;
   }
   case (KrylovSolverOptions::biConjugateGradientStabilized): {
     BiConjugateGradientStabilized bicgstab(static_cast<const Vector<real_t>&>(b),
-					   A,
-					   *P,
-					   static_cast<Vector<real_t>&>(u));
+					   A, *P, *u);
     break;
   }
 //   case (KrylovSolverOptions::multiGrid): {
@@ -142,15 +136,15 @@ void KrylovSolverDim(BaseVector& u,
   }
 }
 
-void KrylovSolver::solve(BaseVector& u, const Problem& problem)
+void KrylovSolver::solve(const Problem& problem,
+			 ReferenceCounting<Vector<real_t> > u)
 {
   // initializing the timer.
   Timer t;
   t.start();
 
   ffout(2) << "Krylov solver\n";
-  ffout(2) << "- number of unknowns: "
-	   << static_cast<Vector<real_t>&>(u).size() << '\n';
+  ffout(2) << "- number of unknowns: " << u->size() << '\n';
   
   KrylovSolverDim(u, __A, __b, problem, __meshShape, __type, __pType,
 		  __degreeOfFreedomSet);

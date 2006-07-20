@@ -21,72 +21,90 @@
 #define VARIATIONAL_OPERATOR_ALPHA_DX_U_DX_V_HPP
 
 #include <VariationalBilinearOperator.hpp>
-#include <UserFunction.hpp>
+#include <ScalarFunctionBuilder.hpp>
+#include <ScalarFunctionBase.hpp>
+
 /**
  * @file   VariationalOperatorAlphaDxUDxV.hpp
  * @author Stephane Del Pino
  * @date   Sun Jun 23 18:02:04 2002
  * 
- * @brief  \f$ a(u,v) = \int\alpha\partial_{x_j} u \partial_{x_i} v \f$
+ * @brief  @f$ a(u,v) = \int\alpha\partial_{x_j} u \partial_{x_i} v @f$
  * 
  * 
  */
-
 class VariationalAlphaDxUDxVOperator
   : public VariationalBilinearOperator
 {
 private:
-  ReferenceCounting<UserFunction> __Alpha; /**< \f$\alpha\f$ */
+  ConstReferenceCounting<ScalarFunctionBase>
+  __Alpha;			/**< @f$\alpha@f$ */
 
-  const size_t __i;		/**< \f$ i \f$ in \f$\partial_{x_i}\f$ */
-  const size_t __j;		/**< \f$ j \f$ in \f$\partial_{x_j}\f$ */
+  const size_t __i;		/**< @f$ i @f$ in @f$\partial_{x_i}@f$ */
+  const size_t __j;		/**< @f$ j @f$ in @f$\partial_{x_j}@f$ */
 public:
   /** 
-   * Access to *__Alpha
-   * 
+   * Access to @f$\alpha@f$
    * 
    * @return *__Alpha
    */
-  const UserFunction& alpha() const
+  const ScalarFunctionBase& alpha() const
   {
     return *__Alpha;
   }
 
   /** 
-   * Access to __i
-   * 
+   * Access to the first derivative component number
    * 
    * @return __i
    */
-  const size_t i() const
+  const size_t& i() const
   {
     return __i;
   }
 
   /** 
-   * Access to __j
-   * 
+   * Access to the second derivative component number
    * 
    * @return __j
    */
-  const size_t j() const
+  const size_t& j() const
   {
     return __j;
   }
 
   /** 
+   * "multiplies" the operator by a coefficient
+   * 
+   * @param c the given coefficient
+   * 
+   * @return @f$ \int c\alpha\partial_{x_i}u\partial_{x_j}v @f$
+   */
+  ReferenceCounting<VariationalBilinearOperator>
+  operator*(const ConstReferenceCounting<ScalarFunctionBase>& c) const
+  {
+    VariationalAlphaDxUDxVOperator* newOperator
+      = new VariationalAlphaDxUDxVOperator(*this);
+    ScalarFunctionBuilder functionBuilder;
+    functionBuilder.setFunction(__Alpha);
+    functionBuilder.setBinaryOperation(BinaryOperation::product,c);
+
+    (*newOperator).__Alpha = functionBuilder.getBuiltFunction();
+    return newOperator;
+  }
+
+  /** 
    * Constructor
    * 
-   * @param unknownNumber 
-   * @param testFunctionNumber 
-   * @param alpha 
-   * @param i 
-   * @param j 
-   * 
+   * @param unknownNumber the unknown number
+   * @param testFunctionNumber the test function number
+   * @param alpha the diffusion coefficient
+   * @param i first derivative component number (in @f$\partial_{x_i}@f$)
+   * @param j second derivative component number (in @f$\partial_{x_j}@f$)
    */
-  VariationalAlphaDxUDxVOperator(const size_t unknownNumber,
-				 const size_t testFunctionNumber,
-				 ReferenceCounting<UserFunction> alpha,
+  VariationalAlphaDxUDxVOperator(const size_t& unknownNumber,
+				 const size_t& testFunctionNumber,
+				 ConstReferenceCounting<ScalarFunctionBase> alpha,
 				 const size_t& i,
 				 const size_t& j)
     : VariationalBilinearOperator(VariationalBilinearOperator::alphaDxUDxV,
@@ -99,25 +117,9 @@ public:
   }
 
   /** 
-   * "Multiplies" the operator by a function
-   * 
-   * @param u the given function
-   * 
-   * @return the new operator
-   */
-  ReferenceCounting<VariationalBilinearOperator>
-  operator * (ConstReferenceCounting<UserFunction> u) const
-  {
-    VariationalAlphaDxUDxVOperator* newOperator = new VariationalAlphaDxUDxVOperator(*this);
-    (*newOperator).__Alpha = new MulUserFunction(__Alpha, u);
-    return newOperator;
-  }
-
-  /** 
    * Copy Constructor
    * 
-   * @param V 
-   * 
+   * @param V original operator
    */
   VariationalAlphaDxUDxVOperator(const VariationalAlphaDxUDxVOperator& V)
     : VariationalBilinearOperator(V),
@@ -129,7 +131,6 @@ public:
   }
 
   /** 
-   * 
    * Destructor
    * 
    */
@@ -140,4 +141,3 @@ public:
 };
 
 #endif // VARIATIONAL_OPERATOR_ALPHA_DX_U_DX_V_HPP
-

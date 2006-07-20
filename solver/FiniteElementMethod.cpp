@@ -169,6 +169,6 @@ void FiniteElementMethod::Compute (Solution& U)
 {
   PDESolution& u = static_cast<PDESolution&>(U);
   KrylovSolver K(*__A, *__b, __degreeOfFreedomSet);
-  K.solve(u.values(), problem());
+  K.solve(problem(), u.values());
 }
 

@@ -21,6 +21,7 @@
 #define VARIATIONAL_LINEAR_BORDER_OPERATOR_HPP
 
 #include <VariationalBorderOperator.hpp>
+
 /**
  * @file   VariationalLinearBorderOperator.hpp
  * @author Stephane Del Pino
@@ -30,7 +31,6 @@
  * 
  * Linear Border Operators, ie: right hand side of the equation
  */
-
 class VariationalLinearBorderOperator
   : public VariationalBorderOperator
 {
@@ -40,16 +40,17 @@ public:
   };
 
 private:
-  const VariationalLinearBorderOperator::Type __type;	/**< linearBorder oerator type */
+  const VariationalLinearBorderOperator::Type
+  __type;			/**< linearBorder oerator type */
 
 public:
   /** 
-   * 
    * Returns the type of the operator
    * 
    * @return __type
    */
-  const VariationalLinearBorderOperator::Type& type() const
+  const VariationalLinearBorderOperator::Type&
+  type() const
   {
     return __type;
   }
@@ -62,8 +63,8 @@ public:
    * @param boundary the boundary where the linear operator is defined
    */
   VariationalLinearBorderOperator(VariationalLinearBorderOperator::Type t,
-				  const size_t testFunctionNumber,
-				  ReferenceCounting<Boundary> boundary)
+				  const size_t& testFunctionNumber,
+				  ConstReferenceCounting<Boundary> boundary)
     : VariationalBorderOperator(testFunctionNumber, boundary),
       __type(t)
   {
@@ -74,7 +75,6 @@ public:
    * Copy constructor
    * 
    * @param V another VariationalLinearBorderOperator
-   * 
    */
   VariationalLinearBorderOperator(const VariationalLinearBorderOperator& V)
     : VariationalBorderOperator(V),

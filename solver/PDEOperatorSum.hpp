@@ -19,8 +19,8 @@
 
 // Implement the sum of scalar PDE Operators
 
-#ifndef _PDEOPERATORSUM_HPP_
-#define _PDEOPERATORSUM_HPP_
+#ifndef PDE_OPERATOR_SUM_HPP
+#define PDE_OPERATOR_SUM_HPP
 
 #include <vector>
 
@@ -28,62 +28,103 @@
 
 #include <PDEOperator.hpp>
 #include <ReferenceCounting.hpp>
-/*!
-  \class PDEOperatorSum
 
-  This class is used to descibe the sum of PDEOperators.
-
-  \author Stéphane Del Pino.
-*/
+/**
+ * @file   PDEOperatorSum.hpp
+ * @author Stephane Del Pino
+ * @date   Wed Jul 19 23:47:35 2006
+ * 
+ * @brief  descibe the sum of PDEOperators
+ * 
+ */
 class PDEOperatorSum
 {
-  //! The list of PDEOperator sum.
-  std::vector<ReferenceCounting<PDEOperator> > __operators;
+private:
+  typedef
+  std::vector<ConstReferenceCounting<PDEOperator> >
+  OperatorList;			/**< @typedef list of PDEOperator sum. */
+
+  OperatorList __operators;	/**< list of operators in the sum */
 
 public:
-  //! returns the number of operators contained in the sum.
-  size_t nbOperators() const
+  /** 
+   * Read-only access to the numberof operators in the sum
+   * 
+   * @return 
+   */
+  size_t numberOfOperators() const
   {
     return __operators.size();
   }
 
-  ReferenceCounting<PDEOperatorSum> operator* (ConstReferenceCounting<UserFunction> u) const
+  /** 
+   * "multiplies" a PDEOperatorSum by a coefficient
+   * 
+   * @param c the coefficient
+   * 
+   * @return the new PDEOperatorSum
+   */
+  ReferenceCounting<PDEOperatorSum>
+  operator* (const ConstReferenceCounting<ScalarFunctionBase>& c) const
   {
     PDEOperatorSum* newPDEOperatorSum = new PDEOperatorSum();
     newPDEOperatorSum->__operators.reserve(__operators.size());
 
-    for (std::vector<ReferenceCounting<PDEOperator> >::const_iterator i = __operators.begin();
+    for (OperatorList::const_iterator i = __operators.begin();
 	 i != __operators.end(); ++i) {
-      newPDEOperatorSum->add((*(*i))*u);
+      newPDEOperatorSum->add((*(*i))*c);
     }
 
     return newPDEOperatorSum;
   }
 
-  //! Returns the ith embeded operator.
-  ReferenceCounting<PDEOperator> operator[](const size_t& i) const
+  /** 
+   * Read-only access to the ith PDEOperator
+   * 
+   * @param i the number of the PDEOperator
+   * 
+   * @return __operators[i]
+   */
+  ConstReferenceCounting<PDEOperator>
+  operator[](const size_t& i) const
   {
     assert (i<__operators.size());
     return (__operators[i]);
   }
 
-  const PDEOperatorSum& operator = (const PDEOperatorSum& pdeOpSum)
+  /** 
+   * Affects a PDEOperatorSum
+   * 
+   * @param pdeOperatorSum 
+   * 
+   * @return the new PDEOperatorSum
+   */
+  const PDEOperatorSum&
+  operator=(const PDEOperatorSum& pdeOperatorSum)
   {
-    __operators.resize(pdeOpSum.__operators.size());
-    std::copy(pdeOpSum.__operators.begin(),
-	      pdeOpSum.__operators.end(),
+    __operators.resize(pdeOperatorSum.__operators.size());
+    std::copy(pdeOperatorSum.__operators.begin(),
+	      pdeOperatorSum.__operators.end(),
 	      __operators.begin());
 
     return *this; 
   }
 
-  friend std::ostream& operator << (std::ostream& os,
-				    const PDEOperatorSum& pdeOpSum)
+  /** 
+   * Writes the PDEOperatorSum
+   * 
+   * @param os output stream
+   * @param pdeOperatorSum the PDE operator sum
+   * 
+   * @return os
+   */
+  friend std::ostream&
+  operator << (std::ostream& os, const PDEOperatorSum& pdeOperatorSum)
   {
-    if (pdeOpSum.__operators.size() > 0) {
-      os << *(pdeOpSum.__operators[0]);
-      for (size_t i=1; i<pdeOpSum.__operators.size(); ++i)
-	os << '+' << *(pdeOpSum.__operators[i]);
+    if (pdeOperatorSum.__operators.size() > 0) {
+      os << *(pdeOperatorSum.__operators[0]);
+      for (size_t i=1; i<pdeOperatorSum.__operators.size(); ++i)
+	os << '+' << *(pdeOperatorSum.__operators[i]);
     } else {
       os << 0;
     }
@@ -91,23 +132,33 @@ public:
     return os;
   }
 
-  void add(ReferenceCounting<PDEOperator> anOperator)
+  /** 
+   * Add a PDE operator to the list
+   * 
+   * @param pdeOperator the operator to add
+   */
+  void add(ConstReferenceCounting<PDEOperator> pdeOperator)
   {
-    __operators.push_back(anOperator);
+    __operators.push_back(pdeOperator);
   }
 
-  //! Default constructor.
+  /** 
+   * Constructor
+   * 
+   */
   PDEOperatorSum()
   {
     ;
   }
 
-  //! Destructor.
+  /** 
+   * Destructor
+   * 
+   */
   ~PDEOperatorSum()
   {
     ;
   }
 };
 
-#endif // _PDEOPERATORSUM_HPP_
-
+#endif // PDE_OPERATOR_SUM_HPP

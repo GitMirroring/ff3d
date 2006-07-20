@@ -7,6 +7,7 @@ endif # USES_PETSC
 
 noinst_HEADERS	= \
 	BaseFEMDiscretization.hpp \
+	BinaryOperation.hpp \
 	Boundary.hpp \
 	BoundaryList.hpp \
 	BoundaryCondition.hpp \
@@ -52,8 +53,10 @@ noinst_HEADERS	= \
 	FatBoundaryOptions.hpp \
 	FEMDiscretization.hpp \
 	FEMFunction.hpp \
+	FEMFunctionBase.hpp \
 	FEMFunctionBuilder.hpp \
 	FictitiousDomainMethod.hpp \
+	FileDescriptor.hpp \
 	FiniteElementMethod.hpp \
 	FiniteElementTraits.hpp \
 	FirstOrderOperator.hpp \
@@ -82,7 +85,6 @@ noinst_HEADERS	= \
 	MeshWriter.hpp \
 	Method.hpp \
 	Neumann.hpp \
-	Normal.hpp \
 	NormalManager.hpp \
 	P1TetrahedronFiniteElement.hpp \
 	P2TetrahedronFiniteElement.hpp \
@@ -107,6 +109,40 @@ noinst_HEADERS	= \
 	Quadrangle.hpp \
 	QuadratureFormula.hpp \
 	Reference.hpp \
+	ScalarFunctionAnd.hpp \
+	ScalarFunctionBase.hpp \
+	ScalarFunctionBuilder.hpp \
+	ScalarFunctionCFunction.hpp \
+	ScalarFunctionComposed.hpp \
+	ScalarFunctionConstant.hpp \
+	ScalarFunctionDerivative.hpp \
+	ScalarFunctionDifference.hpp \
+	ScalarFunctionDivision.hpp \
+	ScalarFunctionDomainCharacteristic.hpp \
+	ScalarFunctionEqual.hpp \
+	ScalarFunctionGreaterEqual.hpp \
+	ScalarFunctionGreaterThan.hpp \
+	ScalarFunctionIntegrate.hpp \
+	ScalarFunctionLinearBasis.hpp \
+	ScalarFunctionLowerEqual.hpp \
+	ScalarFunctionLowerThan.hpp \
+	ScalarFunctionMaxComputer.hpp \
+	ScalarFunctionMeshCharacteristic.hpp \
+	ScalarFunctionMeshElementsReferences.hpp \
+	ScalarFunctionNormal.hpp \
+	ScalarFunctionNot.hpp \
+	ScalarFunctionNotEqual.hpp \
+	ScalarFunctionObjectCharacteristic.hpp \
+	ScalarFunctionOr.hpp \
+	ScalarFunctionPower.hpp \
+	ScalarFunctionProduct.hpp \
+	ScalarFunctionReaderBase.hpp \
+	ScalarFunctionReaderBuilder.hpp \
+	ScalarFunctionReaderMedit.hpp \
+	ScalarFunctionSum.hpp \
+	ScalarFunctionFEM0.hpp \
+	ScalarFunctionUnaryMinus.hpp \
+	ScalarFunctionXor.hpp \
 	SecondOrderOperator.hpp \
 	Solution.hpp \
 	Solver.hpp \
@@ -121,7 +157,6 @@ noinst_HEADERS	= \
 	SurfaceMeshOfTriangles.hpp \
 	Tetrahedron.hpp \
 	Triangle.hpp \
-	UserFunction.hpp \
 	VariationalBilinearBorderOperator.hpp \
 	VariationalBilinearOperator.hpp \
 	VariationalBorderOperator.hpp \
@@ -184,7 +219,6 @@ libffsolve_a_SOURCES = \
 	MeshTetrahedrizor.cpp \
 	MeshWriter.cpp \
 	Method.cpp \
-	Normal.cpp \
 	P1TetrahedronFiniteElement.cpp \
 	P2TetrahedronFiniteElement.cpp \
 	P1Triangle3DFiniteElement.cpp \
@@ -198,13 +232,26 @@ libffsolve_a_SOURCES = \
 	Q2Quadrangle3DFiniteElement.cpp \
 	Quadrangle.cpp \
 	QuadratureFormula.cpp \
+	ScalarFunctionBuilder.cpp \
+	ScalarFunctionComposed.cpp \
+	ScalarFunctionDerivative.cpp \
+	ScalarFunctionDomainCharacteristic.cpp \
+	ScalarFunctionFEM0.cpp \
+	ScalarFunctionIntegrate.cpp \
+	ScalarFunctionMaxComputer.cpp \
+	ScalarFunctionMeshCharacteristic.cpp \
+	ScalarFunctionMeshElementsReferences.cpp \
+	ScalarFunctionNormal.cpp \
+	ScalarFunctionObjectCharacteristic.cpp \
+	ScalarFunctionReaderBase.cpp \
+	ScalarFunctionReaderBuilder.cpp \
+	ScalarFunctionReaderMedit.cpp \
 	SolverDriver.cpp \
 	Structured3DMesh.cpp \
 	SurfaceMeshGenerator.cpp \
 	Tetrahedron.cpp \
 	Triangle.cpp \
 	triangulation.cpp \
-	UserFunction.cpp \
 	Vertex.cpp
 
 SUFFIXES = .cpp .hpp .c .h .f .F .o .moc

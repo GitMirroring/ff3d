@@ -31,6 +31,7 @@
 #include <VariationalLinearOperator.hpp>
 
 #include <BoundaryConditionSet.hpp>
+
 /**
  * @file   VariationalProblem.hpp
  * @author Stephane Del Pino
@@ -38,9 +39,9 @@
  * 
  * @brief  Describes variational problems
  * 
- * 
+ * this class describes problems of the form: find @f$ u @f$ such that
+ * @f$ a(u,v)=l(v)\forall v@f$
  */
-
 class VariationalProblem
   : public Problem
 {
@@ -48,21 +49,24 @@ private:
   typedef std::list <ConstReferenceCounting<VariationalBilinearOperator> >
   BilinearOperatorListType;
 
-  BilinearOperatorListType __bilinearOperatorList; /**< list of bilinear operators */
+  BilinearOperatorListType
+  __bilinearOperatorList;	/**< list of bilinear operators */
 
   typedef std::list <ConstReferenceCounting<VariationalLinearOperator> >
   LinearOperatorListType;
 
-  LinearOperatorListType __linearOperatorList; /**< list of linear operators */
+  LinearOperatorListType
+  __linearOperatorList;		/**< list of linear operators */
 
 
   typedef std::list <ConstReferenceCounting<VariationalBilinearBorderOperator> >
   BilinearBorderOperatorListType;
 
   BilinearBorderOperatorListType
-  __bilinearBorderOperatorList; /**< list of bilinear border operators, ie
-				   operators living on the border for
-				   natural BC as an example */
+  __bilinearBorderOperatorList; /**< list of bilinear border
+				   operators, ie operators living on
+				   the border for natural BC as an
+				   example */
 
   typedef std::list <ConstReferenceCounting<VariationalLinearBorderOperator> >
   LinearBorderOperatorListType;
@@ -216,7 +220,8 @@ public:
    * 
    * @return the modified problem
    */
-  ReferenceCounting<Problem> operator * (ConstReferenceCounting<UserFunction> u) const
+  ReferenceCounting<Problem>
+  operator*(const ConstReferenceCounting<ScalarFunctionBase>& u) const
   {
     VariationalProblem* newVariationalProblem = new VariationalProblem(*this);
 
@@ -282,7 +287,7 @@ public:
    * 
    * @return __numberOfUnknow
    */
-  const size_t numberOfUnknown() const
+  size_t numberOfUnknown() const
   {
     return __bc.size();
   }
@@ -314,8 +319,7 @@ public:
   /** 
    * Copy constructor
    * 
-   * @param V a variational problem
-   * 
+   * @param V original variational problem
    */
   VariationalProblem(const VariationalProblem& V)
     : Problem(V),
@@ -339,4 +343,3 @@ public:
 };
 
 #endif // VARIATIONAL_PROBLEM_HPP
-

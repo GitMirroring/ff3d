@@ -56,7 +56,7 @@ ElementaryMatrixSet(const Problem& problem)				  \
       const PDE& pde = pdeSystem[i].pde();				  \
       for (size_t j=0; j<pdeSystem.numberOfEquations(); ++j) {		  \
 	const PDEOperatorSum& pdeOpSum = *(pde[j]);			  \
-	for (size_t k=0; k<pdeOpSum.nbOperators(); ++k) {		  \
+	for (size_t k=0; k<pdeOpSum.numberOfOperators(); ++k) {		  \
 	  switch ((*pdeOpSum[k]).type()) {				  \
 	  case PDEOperator::firstorderop: {				  \
 	    __firstOrderOperator = true;				  \
@@ -71,8 +71,8 @@ ElementaryMatrixSet(const Problem& problem)				  \
 	  case PDEOperator::secondorderop: {				  \
 	    __secondOrderOperator = true;				  \
 									  \
-	    SecondOrderOperator& so					  \
-	      = dynamic_cast<SecondOrderOperator&>(*pdeOpSum[k]);	  \
+	    const SecondOrderOperator& so					  \
+	      = dynamic_cast<const SecondOrderOperator&>(*pdeOpSum[k]);	  \
 									  \
 	    for (size_t m=0; m<3; ++m)					  \
 	      for (size_t n=0; n<3; ++n) {				  \
@@ -118,14 +118,14 @@ ElementaryMatrixSet(const Problem& problem)				  \
 	__firstOrderOperator = true;					  \
 	const VariationalNuUdxVOperator& I				  \
 	  = static_cast<const VariationalNuUdxVOperator&>(*(*i));	  \
-	__firstOrderUdxVList[I.number()] = true;			  \
+	__firstOrderUdxVList[I.i()] = true;			          \
 	break;								  \
       }									  \
       case VariationalBilinearOperator::nuDxUV: {			  \
 	__firstOrderOperator = true;					  \
 	const VariationalNuDxUVOperator& I				  \
 	  = static_cast<const VariationalNuDxUVOperator&>(*(*i));	  \
-	__firstOrderDxUVList[I.number()] = true;			  \
+	__firstOrderDxUVList[I.i()] = true;			          \
 	break;								  \
       }									  \
       case VariationalBilinearOperator::alphaUV: {			  \

@@ -18,14 +18,13 @@
 //  $Id$
 
 
-#ifndef PDEOPERATOR_HPP
-#define PDEOPERATOR_HPP
+#ifndef PDE_OPERATOR_HPP
+#define PDE_OPERATOR_HPP
 
 #include <ReferenceCounting.hpp>
-#include <UserFunction.hpp>
+#include <ScalarFunctionBase.hpp>
 
 #include <string>
-
 /**
  * @file   PDEOperator.hpp
  * @author Stéphane Del Pino
@@ -33,9 +32,8 @@
  * 
  * @brief  base PDE operators class
  * 
- * The class PDEOperator is the base class for PDE Operators.
+ * The class PDEOperator is the base class for PDE operators
  */
-
 class UserFunction;
 class PDEOperator
 {
@@ -49,58 +47,95 @@ public:
   };
 
 protected:
-  //! The type of the Operator.
-  const PDEOperator::Type __type;
+  const PDEOperator::Type __type; /**< type of the operator */
 
-  /*!  This is used for "composed" operators to provied an efficient
-  way to know how many elementary matrices are needed to discretize
-  it.
-   */
-  size_t __numberOfSubOperators;
+  size_t __numberOfSubOperators; /**< This is used for "composed"
+				    operators to provied an efficient
+				    way to know how many elementary
+				    matrices are needed to discretize
+				    it */
 public:
-
-  virtual const UserFunction& coefficient(const size_t i) = 0;
-
+  /** 
+   * Read only access to the number of sub-operators
+   * 
+   * @return __numberOfSubOperators
+   */
   const size_t& numberOfSubOperators() const
   {
     return __numberOfSubOperators;
   }
 
-  /*!
-    Return the name of the PDEOperator
-    \remark An overloaded virtual function would provide better implemenation.
+  /** 
+   * Return the name of the PDEOperator
+   * 
+   * @return a string of the name of the operator
    */
-  virtual std::string TypeName() const = 0;
+  virtual std::string
+  typeName() const = 0;
 
-  //! Returns the PDEOperator type.
-  const PDEOperator::Type& type() const
+  /** 
+   * Read-only access to the type of the operator
+   * 
+   * @return __type
+   */
+  const PDEOperator::Type&
+  type() const
   {
     return __type;
   }
 
-  //! Each operator can be "multiplied" by a function
-  virtual ReferenceCounting<PDEOperator> operator * (ConstReferenceCounting<UserFunction> u) const = 0; 
+  /** 
+   * Each operator can be "multiplied" by a coefficient @a c
+   * 
+   * @param c the coefficient
+   * 
+   * @return the new operator
+   */
+  virtual ConstReferenceCounting<PDEOperator>
+  operator*(const ConstReferenceCounting<ScalarFunctionBase>& c) const=0; 
 
-  //! Each operator should now to compute its oposit
-  virtual ReferenceCounting<PDEOperator> operator - () const = 0; 
+  /** 
+   * Each operator should know to compute its opposite
+   * 
+   * @return the opposite of the operator
+   */
+  virtual ConstReferenceCounting<PDEOperator>
+  operator-() const=0; 
 
-  friend std::ostream& operator << (std::ostream& os,
-				    const PDEOperator& pdeOp)
+  /** 
+   * Writes a PDEOperator to a stream
+   * 
+   * @param os the output stream
+   * @param pdeOperator a PDEOperator
+   * 
+   * @return os
+   */
+  friend std::ostream&
+  operator << (std::ostream& os, const PDEOperator& pdeOperator)
   {
-    os << pdeOp.TypeName();
+    os << pdeOperator.typeName();
     return os;
   }
 
-  //! Constructs a PDEOperator of type \a T.
-  PDEOperator(const PDEOperator::Type& aType,
-	      const size_t theNumberOfSubOperators)
-    : __type(aType),
-      __numberOfSubOperators(theNumberOfSubOperators)
+  /** 
+   * Constructor
+   * 
+   * @param type the type of the operator
+   * @param theNumberOfSubOperators the number of sub-operators
+   */
+  PDEOperator(const PDEOperator::Type& type,
+	      const size_t& numberOfSubOperators)
+    : __type(type),
+      __numberOfSubOperators(numberOfSubOperators)
   {
     ;
   }
 
-  //! Copies the PDEOperator \a P.
+  /** 
+   * Copy constructor
+   * 
+   * @param P a given PDEOperator
+   */
   PDEOperator(const PDEOperator& P)
     : __type(P.__type),
       __numberOfSubOperators(P.__numberOfSubOperators)
@@ -108,12 +143,14 @@ public:
     ;
   }
 
-
-  //! Virtual destructor.
+  /** 
+   * Destructor
+   * 
+   */
   virtual ~PDEOperator()
   {
     ;
   }
 };
 
-#endif // PDEOPERATOR_HPP
+#endif // PDE_OPERATOR_HPP

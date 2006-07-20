@@ -23,7 +23,7 @@
 #include <ReferenceCounting.hpp>
 #include <Domain.hpp>
 
-class UserFunction;
+class ScalarFunctionBase;
 class BoundaryConditionSet;
 
 /**
@@ -33,9 +33,7 @@ class BoundaryConditionSet;
  * 
  * @brief  describes a problem
  * 
- * 
  */
-
 class Problem
 {
 public:
@@ -45,15 +43,17 @@ public:
   };
   
 private:
-  ReferenceCounting<Domain> __omega; /**< \f$\Omega\f$ domain of computation */
+  ConstReferenceCounting<Domain>
+  __omega;			/**< @f$\Omega@f$ domain of computation */
 
-  const Problem::Type __type;	/**< the type of the problem */
+  const Problem::Type
+  __type;			/**< type of the problem */
   
 public:
   /** 
    * Sets the domain of computation
    * 
-   * @param omega \f$\Omega\f$
+   * @param omega @f$\Omega@f$
    */
   void setDomain(ReferenceCounting<Domain> omega)
   {
@@ -61,43 +61,43 @@ public:
   }
 
   /** 
-   * 
    * Access to the problem type
    * 
    * @return __type
    */
-  const Problem::Type type() const
+  const Problem::Type&
+  type() const
   {
     return __type;
   }
 
   /** 
-   * 
    * Access to the domain of computation
    * 
    * @return __omega 
    */
-  ConstReferenceCounting<Domain> domain() const
+  ConstReferenceCounting<Domain>
+  domain() const
   {
     return __omega;
   }
 
   /** 
-   * 
    * Access to the number of unknown
    * 
    * @return number of unknown
    */
-  virtual const size_t numberOfUnknown() const = 0;
+  virtual size_t numberOfUnknown() const = 0;
 
   /** 
-   * Multiplies the problem definition by a function
+   * "multiplies" the problem definition by a function
    * 
-   * @param u the given function
+   * @param c the given coefficient
    * 
    * @return the now modified problem
    */
-  virtual ReferenceCounting<Problem> operator * (ConstReferenceCounting<UserFunction> u) const = 0;
+  virtual ReferenceCounting<Problem>
+  operator*(const ConstReferenceCounting<ScalarFunctionBase>& c) const=0;
 
   /** 
    * Access to the boundary condition set associated to the ith unknown
@@ -106,7 +106,8 @@ public:
    * 
    * @return boundary condition set associated to the ith unknown
    */
-  virtual const BoundaryConditionSet& boundaryConditionSet(const size_t& i) const = 0;
+  virtual const BoundaryConditionSet&
+  boundaryConditionSet(const size_t& i) const = 0;
 
   /** 
    * Constructor
@@ -114,8 +115,8 @@ public:
    * @param t the type of the problem
    * @param omega a pointer to the domain where the problem is posed
    */
-  Problem(Problem::Type t,
-	  ReferenceCounting<Domain> omega)
+  Problem(const Problem::Type& t,
+	  ConstReferenceCounting<Domain> omega)
     : __omega(omega),
       __type(t)
   {

@@ -19,62 +19,78 @@
 
 // this class allows to define Neumann Boundary Conditions
 
-#ifndef _NEUMANN_HPP_
-#define _NEUMANN_HPP_
+#ifndef NEUMANN_HPP
+#define NEUMANN_HPP
 
 #include <TinyVector.hpp>
 #include <TinyMatrix.hpp>
 
 #include <PDECondition.hpp>
+#include <ScalarFunctionBase.hpp>
 
-#include <UserFunction.hpp>
-/*!
-  \class Neumann
-
-   This class sets Neumann boundary conditions
-   \f$ A \nabla u\cdot n = g \f$ on \f$ \gamma \f$.
-
-   where \f$ A \f$ is the matrix associated to the operator
-   \f$ \nabla\cdot A\nabla \f$ and \f$ n \f$ the normal to 
-   \f$ \gamma \f$. So \f$ g \f$, the given data is the \b
-   conormal derivative of \f$ u \f$.
-
-   \author Stéphane Del Pino
+/**
+ * @file   Neumann.hpp
+ * @author Stephane Del Pino
+ * @date   Wed Jul 19 19:21:48 2006
+ * 
+ * @brief Neumann boundary conditions @f$ A \nabla u\cdot n = g @f$ on
+ * @f$ \gamma @f$
+ * 
+ * @f$ A @f$ is the matrix associated to the operator
+ * @f$\nabla\cdot A\nabla @f$ and @f$ n @f$ the normal
+ * to @f$ \gamma @f$.
+ * 
+ * So @f$ g @f$ is the @b conormal derivative of @f$ u @f$.
  */
 class Neumann
   : public PDECondition
 {
 private:
   //! The function to impose as a Neumann boundary condition.
-  ReferenceCounting<UserFunction> __g;
+  ConstReferenceCounting<ScalarFunctionBase>
+  __g;				/**< @f$ g @f$ */
 
 public:
-
-  inline const real_t g(const TinyVector<3,real_t>& X) const
-  {
-    return (*__g)(X);
-  }
-
-  inline ReferenceCounting<UserFunction> gReference() const
+  /** 
+   * Read-only access to the second member
+   * 
+   * @return @f$ g @f$
+   */
+  ConstReferenceCounting<ScalarFunctionBase>
+  g() const
   {
     return __g;
   }
 
-  const std::string typeName() const
+  /** 
+   * Gets the condition name
+   * 
+   * @return "Neumann"
+   */
+  std::string typeName() const
   {
-    return std::string("Neumann");
+    return "Neumann";
   }
 
-  //! Constructs a Neumann boundary condition.
-  Neumann(ReferenceCounting<UserFunction> uf,
+  /** 
+   * Constructor
+   * 
+   * @param g the conormal derivative
+   * @param unknownNumber unknown number
+   */
+  Neumann(ConstReferenceCounting<ScalarFunctionBase> g,
 	  const size_t unknownNumber)
     : PDECondition(PDECondition::neumann, unknownNumber),
-      __g(uf)
+      __g(g)
   {
     ;
   }
 
-  //! Copy a Neumann boundary condition.
+  /** 
+   * Copy constructor
+   * 
+   * @param N given Neumann
+   */
   Neumann(const Neumann& N)
     : PDECondition(N),
       __g(N.__g)
@@ -82,13 +98,14 @@ public:
     ;
   }
 
-  //! Destrutor.
+  /** 
+   * Destructor
+   * 
+   */
   ~Neumann()
   {
     ;
   }
 };
 
-
-#endif // _NEUMANN_HPP_
-
+#endif // NEUMANN_HPP

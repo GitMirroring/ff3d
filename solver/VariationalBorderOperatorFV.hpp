@@ -25,40 +25,39 @@
  * @author Stéphane Del Pino
  * @date   Tue Jul 23 15:15:31 2002
  * 
- * @brief  Defines \f$ \int_\Gamma fv \f$
+ * @brief  Defines @f$ \int_\Gamma fv @f$
  * 
- * Defines \f$ \int_\Gamma fv \f$, where \f$\Gamma\f$ is a border of a
+ * Defines @f$ \int_\Gamma fv @f$, where @f$\Gamma@f$ is a border of a
  * domain
  */
 class VariationalBorderOperatorFV
   : public VariationalLinearBorderOperator
 {
 private:
-  ReferenceCounting<UserFunction> __f;
+  ConstReferenceCounting<ScalarFunctionBase>
+  __f;				/**< function @f$ f @f$ */
 
 public:
-
   /** 
    * Access to the function f
    * 
    * @return *__f
    */
-  const UserFunction& f() const
+  const ScalarFunctionBase& f() const
   {
     return *__f;
   }
 
   /** 
-   * Constructor of the term \f$ \int f v \f$
+   * Constructor of the term @f$ \int f v @f$
    * 
    * @param testFunctionNumber test function number
-   * @param f the function \f$ f\f$
+   * @param f the function @f$ f @f$
    * @param border the border where to compute the integral
-   * 
    */
-  VariationalBorderOperatorFV(const size_t testFunctionNumber,
-			      ReferenceCounting<UserFunction> f,
-			      ReferenceCounting<Boundary> border)
+  VariationalBorderOperatorFV(const size_t& testFunctionNumber,
+			      ConstReferenceCounting<ScalarFunctionBase> f,
+			      ConstReferenceCounting<Boundary> border)
     : VariationalLinearBorderOperator(VariationalLinearBorderOperator::FV,
 				      testFunctionNumber, border),
       __f(f)
@@ -70,7 +69,6 @@ public:
    * Copy constructor
    * 
    * @param V a VariationalBorderOperatorFV
-   * 
    */
   VariationalBorderOperatorFV(const VariationalBorderOperatorFV& V)
     : VariationalLinearBorderOperator(V),

@@ -17,21 +17,17 @@
 
 //  $Id$
 
+#ifndef KRYLOV_SOLVER_HPP
+#define KRYLOV_SOLVER_HPP
 
-#ifndef _KRYLOVSOLVER_HPP_
-#define _KRYLOVSOLVER_HPP_
-
-/*!
-  \class KrylovSolver
-  This is used to drive the linear system resolution.
-
-  \author Stéphane Del Pino
- */
+#include <ReferenceCounting.hpp>
 
 #include <KrylovSolverOptions.hpp>
 #include <GetParameter.hpp>
 
 #include <Structured3DMeshShape.hpp>
+
+#include <Vector.hpp>
 
 class BaseMatrix;
 class BaseVector;
@@ -39,25 +35,44 @@ class BaseVector;
 class DegreeOfFreedomSet;
 class Problem;
 
+/**
+ * @file   KrylovSolver.hpp
+ * @author Stephane Del Pino
+ * @date   Wed Jul 19 18:58:02 2006
+ * 
+ * @brief  This object class drives the linear system resolution
+ * 
+ */
 class KrylovSolver
 {
 private:
-  const BaseMatrix& __A;
-  const BaseVector& __b;
+  const BaseMatrix& __A;	/**< the matrix  */
+  const BaseVector& __b;	/**< the second member */
 
-  const DegreeOfFreedomSet& __degreeOfFreedomSet;
+  const DegreeOfFreedomSet&
+  __degreeOfFreedomSet;		/**< The degree of freedom set */
 
-  KrylovSolverOptions::Type __type;
+  KrylovSolverOptions::Type
+  __type;			/**< the type of the solver */
 
-  KrylovSolverOptions::PreconditionerType __pType;
+  KrylovSolverOptions::PreconditionerType
+  __pType;			/**< the preconditioner type */
 
-  ReferenceCounting<Structured3DMeshShape> __meshShape;
+  ReferenceCounting<Structured3DMeshShape>
+  __meshShape;			/**< the mesh shape */
 
-  GetParameter<KrylovSolverOptions> __options;
+  GetParameter<KrylovSolverOptions>
+  __options;			/**< the solver options */
 
-  template <int N>
-  void run();
 public:
+  /** 
+   * Constructor
+   * 
+   * @param A given matric
+   * @param b given second member
+   * @param degreeOfFreedomSet degree of freedom set
+   * @param meshShape mesh shape
+   */
   KrylovSolver(const BaseMatrix& A,
 	       const BaseVector& b,
 	       const DegreeOfFreedomSet& degreeOfFreedomSet,
@@ -71,8 +86,13 @@ public:
     __pType = __options.value().precond();
   }
 
-  void solve(BaseVector& u, const Problem& problem);
+  /** 
+   * Solves the problem
+   * 
+   * @param problem given problem
+   * @param u unknowns vector
+   */
+  void solve(const Problem& problem, ReferenceCounting<Vector<real_t> > u);
 };
 
-#endif // _KRYLOVSOLVER_HPP_
-
+#endif // KRYLOVSOLVER_HPP

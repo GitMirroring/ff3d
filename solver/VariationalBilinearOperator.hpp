@@ -31,7 +31,6 @@
  * 
  * Bilinear operators, ie: left hand side of the equation
  */
-
 class VariationalBilinearOperator
   : public VariationalOperator
 {
@@ -45,19 +44,20 @@ public:
   };
 
 private:
-  const VariationalBilinearOperator::Type __type; /**< bilinear operator type */
+  const VariationalBilinearOperator::Type
+  __type;			/**< bilinear operator type */
 
-  const size_t __unknownNumber;	/**< the number of the considered unknown */
+  const size_t __unknownNumber;	/**< number of the considered unknown */
 
 public:
 
   /** 
-   * 
    * Returns the type of the operator
    * 
    * @return __type
    */
-  const VariationalBilinearOperator::Type type() const
+  const VariationalBilinearOperator::Type&
+  type() const
   {
     return __type;
   }
@@ -65,10 +65,9 @@ public:
   /** 
    * Returns the number of the considered unknown
    * 
-   * 
    * @return __unknownNumber
    */
-  const size_t unknownNumber() const
+  const size_t& unknownNumber() const
   {
     return __unknownNumber;
   }
@@ -81,7 +80,7 @@ public:
    * @return the new VariationalBilinearOperator
    */
   virtual ReferenceCounting<VariationalBilinearOperator>
-  operator * (ConstReferenceCounting<UserFunction> u) const = 0;
+  operator*(const ConstReferenceCounting<ScalarFunctionBase>& u) const = 0;
 
   /** 
    * Constructor
@@ -89,11 +88,10 @@ public:
    * @param t the type of the variational bilinear border operator
    * @param unknownNumber the unknown number
    * @param testFunctionNumber the test function number
-   * 
    */
-  VariationalBilinearOperator(VariationalBilinearOperator::Type t,
-			      const size_t unknownNumber,
-			      const size_t testFunctionNumber)
+  VariationalBilinearOperator(const VariationalBilinearOperator::Type& t,
+			      const size_t& unknownNumber,
+			      const size_t& testFunctionNumber)
     : VariationalOperator(testFunctionNumber),
       __type(t),
       __unknownNumber(unknownNumber)
@@ -105,7 +103,6 @@ public:
    * Copy constructor
    * 
    * @param V a VariationalBilinearOperator
-   * 
    */
   VariationalBilinearOperator(const VariationalBilinearOperator& V)
     : VariationalOperator(V),

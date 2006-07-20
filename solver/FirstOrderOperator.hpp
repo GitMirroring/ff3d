@@ -18,105 +18,160 @@
 //  $Id$
 
 
-#ifndef _FIRST_ORDER_OP_
-#define _FIRST_ORDER_OP_
+#ifndef FIRST_ORDER_OPERATOR_HPP
+#define FIRST_ORDER_OPERATOR_HPP
 
 #include <PDEOperator.hpp>
-/*!
-  \class FirstOrderOperator
 
-  The class FirstOrderOp describes first order partial differencial
-  operators: \f$ \nu\cdot\nabla \f$ where \f$ \nu \f$ is a dimension 3
-  function vector.
-  
-  \par example:
-  if \f$ \nu = (1,1,1) \f$, the operator is the divergence.
-
-  \author Stéphane Del Pino
+/**
+ * @file   FirstOrderOperator.hpp
+ * @author Stephane Del Pino
+ * @date   Wed Jul 19 18:41:41 2006
+ * 
+ * @brief First order operator
+ * 
+ * This class describes the first order partial differencial
+ * operators: @f$ \nu\cdot\nabla @f$ where @f$ \nu @f$ is a dimension
+ * 3 function vector.
+ * 
+ * @par example: if @f$ \nu = (1,1,1) @f$, the operator is
+ * @f$\partial_x+\partial_y+\partial_z@f$.
+ * 
  */
 class FirstOrderOperator
   : public PDEOperator
 {
 public:
-  typedef TinyVector<3, ReferenceCounting<UserFunction> >  Vector;
-  /*!
-    Coeficients of \f$ \nu \f$: \f$ \nu_i \f$.
-  */
+  typedef TinyVector<3,ConstReferenceCounting<ScalarFunctionBase> > Vector;
+
 private:
-  ReferenceCounting<FirstOrderOperator::Vector> __nu;
+  ConstReferenceCounting<FirstOrderOperator::Vector>
+  __nu;				/**< coefficients vector */
 
 public:
-  const UserFunction& coefficient(const size_t i)
-  {
-    assert (i<3);
-    
-    return (*(*__nu)[i]);
-  }
-
-  std::string TypeName() const
+  /** 
+   * Gets operator name
+   * 
+   * @return "FirstOrderOperator"
+   */
+  std::string
+  typeName() const
   {
     return std::string("FirstOrderOperator");
   }
 
-  //! Read-only access to operator coefs.
-  const UserFunction& nu(const int&i) const
+  /** 
+   * Checks if component @a i of @f$ \nu @f$ is set
+   * 
+   * @param i number of the component
+   * 
+   * @return @a true if @f$ \nu_i @f$ has been set
+   */
+  bool isSet(const int&i) const
   {
-    return *(*__nu)[i];
+    return ((*__nu)[i] != 0);
   }
 
-  //! Read-only access to operator coefs.
-  const FirstOrderOperator::Vector& nu() const
+  /** 
+   * Read-only access to operator coefficient @a i
+   * 
+   * @param i number of the component
+   * 
+   * @return @f$ \nu_i @f$ 
+   */
+  ConstReferenceCounting<ScalarFunctionBase>
+  nu(const size_t& i) const
+  {
+    return (*__nu)[i];
+  }
+
+  /** 
+   * Read-only access to operator coefficients
+   * 
+   * @return @f$ \nu @f$ 
+   */
+  ConstReferenceCounting<FirstOrderOperator::Vector>
+  nu() const
   {
     return *__nu;
   }
 
-  //! Returns a pointer on the "multiplied" by u FirstOrderOperator
-  ReferenceCounting<PDEOperator> operator * (ConstReferenceCounting<UserFunction> u) const
+  /** 
+   * Returns a pointer on the "multiplied" by u FirstOrderOperator
+   * 
+   * @param c the multiplicative coefficient
+   * 
+   * @return @f$ (c\nu)\cdot\nabla @f$
+   */
+  ConstReferenceCounting<PDEOperator>
+  operator*(const ConstReferenceCounting<ScalarFunctionBase>& c) const
   {
     ReferenceCounting<FirstOrderOperator::Vector> __nu2
       = new FirstOrderOperator::Vector;
 
-    for (size_t i=0; i<3; ++i)
-      (*__nu2)[i] = new MulUserFunction((*__nu)[i], u);
+    for (size_t i=0; i<3; ++i) {
+      ScalarFunctionBuilder functionBuilder;
+      functionBuilder.setFunction((*__nu)[i]);
+      functionBuilder.setBinaryOperation(BinaryOperation::product,c);
+      (*__nu2)[i] = functionBuilder.getBuiltFunction();
+    }
 
-    return (new FirstOrderOperator(__nu2));
+    return new FirstOrderOperator(__nu2);
   }
 
-  //! Returns a pointer on the opposed FirstOrderOperator operator.
-  ReferenceCounting<PDEOperator> operator - () const
+  /** 
+   * Returns a pointer on the opposed FirstOrderOperator operator.
+   * 
+   * @return @f$ -\nu\cdot\nabla @f$
+   */
+  ConstReferenceCounting<PDEOperator>
+  operator-() const
   {
     ReferenceCounting<FirstOrderOperator::Vector> __nu2
       = new FirstOrderOperator::Vector;
 
-    for (size_t i=0; i<3; ++i)
-      (*__nu2)[i] = new UnaryMinusUserFunction((*__nu)[i]);
-
-    return (new FirstOrderOperator(__nu2));
+    for (size_t i=0; i<3; ++i) {
+      ScalarFunctionBuilder functionBuilder;
+      functionBuilder.setFunction((*__nu)[i]);
+      functionBuilder.setUnaryMinus();
+      (*__nu2)[i] = functionBuilder.getBuiltFunction();
+    }
+    return new FirstOrderOperator(__nu2);
   }
 
-  //! Constructs the operator using the \a Mesh and a given function matrix \a initA.
-  FirstOrderOperator(ReferenceCounting<FirstOrderOperator::Vector> initNu)
+  /** 
+   * Constructor
+   * 
+   * @param nu given @f$ nu @f$
+   */
+  FirstOrderOperator(ReferenceCounting<FirstOrderOperator::Vector> nu)
     : PDEOperator(PDEOperator::firstorderop,
 		  3),
-      __nu(initNu)
+      __nu(nu)
   {
     ;
   }
 
-  //! Copy constructor.
-  FirstOrderOperator(const FirstOrderOperator& D)
-    : PDEOperator(D),
-      __nu(D.__nu)
+  /** 
+   * Copy constructor
+   * 
+   * @param o given first order operator
+   */
+  FirstOrderOperator(const FirstOrderOperator& o)
+    : PDEOperator(o),
+      __nu(o.__nu)
   {
     ;
   }
 
-  //! Destrutor.
+  /** 
+   * Destructor
+   * 
+   */
   ~FirstOrderOperator()
   {
     ;
   }
 };
 
-#endif // _FIRST_ORDER_OP_
-
+#endif // FIRST_ORDER_OPERATOR_HPP

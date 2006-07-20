@@ -20,6 +20,9 @@
 #include <EliminatedFictitiousDomain.hpp>
 #include <BoundaryConditionDiscretizationElimination.hpp>
 
+#include <ScalarFunctionBase.hpp>
+#include <Mesh.hpp>
+
 template <DiscretizationType::Type TypeOfDiscretization,
 	  typename MeshType>
 ReferenceCounting<BoundaryConditionDiscretization>

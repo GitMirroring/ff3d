@@ -21,73 +21,77 @@
 #define VARIATIONAL_OPERATOR_F_GRAD_G_GRAD_V_HPP
 
 #include <VariationalLinearOperator.hpp>
-
-#include <UserFunction.hpp>
+#include <ScalarFunctionBuilder.hpp>
+#include <ScalarFunctionBase.hpp>
 
 /**
  * @file   VariationalOperatorFgradGgradV.hpp
  * @author Stephane Del Pino
  * @date   Sun Jun  2 21:55:49 2002
  * 
- * @brief  \f$ l(v) = \int \nabla f\cdot \nabla v \f$
+ * @brief  @f$ l(v) = \int f\nabla g\cdot \nabla v @f$
  * 
  */
 class VariationalOperatorFgradGgradV
   : public VariationalLinearOperator
 {
 private:
-  ReferenceCounting<UserFunction> __f; /**< the \f$ f\f$ function */
-  ReferenceCounting<UserFunction> __g; /**< the \f$ g\f$ function */
+  ConstReferenceCounting<ScalarFunctionBase>
+  __f;				/**< the @f$ f@f$ function */
+  ConstReferenceCounting<ScalarFunctionBase>
+  __g;				/**< the @f$ g@f$ function */
 
 public:
   /** 
-   * 
-   * Access to \f$ f\f$
+   * Access to @f$ f@f$
    * 
    * @return *__f
    */
-  const UserFunction& f() const
+  const ScalarFunctionBase& f() const
   {
     return *__f;
   }
 
   /** 
-   * 
-   * Access to \f$ g\f$
+   * Access to @f$ g@f$
    * 
    * @return *__g
    */
-  const UserFunction& g() const
+  const ScalarFunctionBase& g() const
   {
     return *__g;
   }
 
   /** 
-   * "Multiplies" the operator by a function
+   * "multiplies" the operator by a coefficient
    * 
-   * @param u the given function
+   * @param c the given coefficient
    * 
-   * @return the new operator
+   * @return @f$ \int cf\nabla g \cdot\nabla v @f$
    */
   ReferenceCounting<VariationalLinearOperator>
-  operator * (ConstReferenceCounting<UserFunction> u) const
+  operator*(const ConstReferenceCounting<ScalarFunctionBase>& u) const
   {
-    VariationalOperatorFgradGgradV* newOperator = new VariationalOperatorFgradGgradV(*this);
-    (*newOperator).__f = new MulUserFunction(__f, u);
+    VariationalOperatorFgradGgradV* newOperator
+      = new VariationalOperatorFgradGgradV(*this);
+    ScalarFunctionBuilder functionBuilder;
+    functionBuilder.setFunction(__f);
+    functionBuilder.setBinaryOperation(BinaryOperation::product,u);
+
+    (*newOperator).__f = functionBuilder.getBuiltFunction();
     return newOperator;
   }
 
   /** 
    * Constructor
    * 
-   * @param testFunctionNumber 
-   * @param f 
-   * @param g 
-   * 
+   * @param testFunctionNumber test function number
+   * @param f @f$ f @f$
+   * @param g @f$ g @f$
    */
-  VariationalOperatorFgradGgradV(const size_t testFunctionNumber,
-				 ReferenceCounting<UserFunction> f,
-				 ReferenceCounting<UserFunction> g)
+  VariationalOperatorFgradGgradV(const size_t& testFunctionNumber,
+				 ConstReferenceCounting<ScalarFunctionBase> f,
+				 ConstReferenceCounting<ScalarFunctionBase> g)
     : VariationalLinearOperator(VariationalLinearOperator::FgradGgradV,
 				testFunctionNumber),
       __f(f),
@@ -99,8 +103,7 @@ public:
   /** 
    * Copy constructor
    * 
-   * @param fv another VariationalOperatorFgradGgradV
-   * 
+   * @param fv given VariationalOperatorFgradGgradV
    */
   VariationalOperatorFgradGgradV(const VariationalOperatorFgradGgradV& fv)
     : VariationalLinearOperator(fv),
@@ -113,7 +116,6 @@ public:
   /** 
    * Destructor
    * 
-   * 
    */
   ~VariationalOperatorFgradGgradV()
   {
@@ -122,4 +124,3 @@ public:
 };
 
 #endif // VARIATIONAL_OPERATOR_F_GRAD_G_GRAD_V_HPP
-

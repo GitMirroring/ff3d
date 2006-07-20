@@ -19,75 +19,82 @@
 
 // this class allows to define Fourrier Boundary Conditions
 
-#ifndef _FOURRIER_HPP_
-#define _FOURRIER_HPP_
+#ifndef FOURRIER_HPP
+#define FOURRIER_HPP
 
 #include <TinyVector.hpp>
 #include <TinyMatrix.hpp>
 
 #include <PDECondition.hpp>
 
-/*! \class Fourrier
-   This class sets Fourrier or Robin boundary conditions:
-   \f$\alpha u + A\nabla u \cdot n = g \f$ on \f$\gamma\f$.
-
-   The \f$ A\nabla u \cdot n \f$ is the \b conormal derivative arising from
-   the operator \f$ \nabla \cdot A\nabla \f$ when applying the Green formula
-   on the \em variationnal problem associated to the \em PDE problem.
-
-   \author Stéphane Del Pino.
+/**
+ * @file   Fourrier.hpp
+ * @author Stephane Del Pino
+ * @date   Wed Jul 19 18:51:29 2006
+ * 
+ * @brief This class sets Fourrier or Robin boundary conditions:
+ * @f$\alpha u + A\nabla u \cdot n = g @f$ on @f$\gamma@f$.
+ * 
+ * @f$ A\nabla u \cdot n @f$ is the @b conormal derivative arising
+ * from the operator @f$ \nabla \cdot A\nabla @f$ when applying the
+ * Green formula on the @em variationnal problem associated to the \em
+ * PDE problem.
  */
 class Fourrier
   : public PDECondition
 {
 private:
-  //! The \f$\alpha\f$ coeficient
-  ReferenceCounting<UserFunction> __Alpha;
+  ConstReferenceCounting<ScalarFunctionBase>
+  __Alpha;			/**< The @f$\alpha@f$ coeficient */
 
-  //! The function to impose as a Fourrier Boundary Condition
-  ReferenceCounting<UserFunction> __g;
+  ConstReferenceCounting<ScalarFunctionBase>
+  __g;				/**< The function to impose as a
+				   Fourrier Boundary Condition */
 
 public:
-
-  inline const UserFunction& alpha() const
-  {
-    return *__Alpha;
-  }
-
-  inline const UserFunction& g() const
-  {
-    return *__g;
-  }
-
-  inline ReferenceCounting<UserFunction> alphaReference() const
+  /** 
+   * Read only access to the mass coefficient
+   * 
+   * @return @f$\alpha@f$
+   */
+  ConstReferenceCounting<ScalarFunctionBase>
+  alpha() const
   {
     return __Alpha;
   }
 
-  inline ReferenceCounting<UserFunction> gReference() const
+  /** 
+   * Rad-only access to the second member
+   * 
+   * 
+   * @return @f$ g @f$
+   */
+  ConstReferenceCounting<ScalarFunctionBase>
+  g() const
   {
     return __g;
   }
 
-  inline const real_t alpha(const TinyVector<3,real_t>& X) const
+  /** 
+   * Gets the type name of the condition
+   * 
+   * @return "Fourrier"
+   */
+  std::string typeName() const
   {
-    return (*__Alpha)(X);
+    return "Fourrier";
   }
 
-  inline const real_t g(const TinyVector<3,real_t>& X) const
-  {
-    return (*__g)(X);
-  }
-
-  const std::string typeName() const
-  {
-    return std::string("fourrier");
-  }
-
-  //! Constructs a Fourrier boundary condition.
-  Fourrier(ReferenceCounting<UserFunction> ualpha,
-	   ReferenceCounting<UserFunction> ug,
-	   const size_t unknownNumber)
+  /** 
+   * Constructs the condition
+   * 
+   * @param ualpha @f$\alpha@f$
+   * @param ug @f$ g @f$
+   * @param unknownNumber the unknown number
+   */
+  Fourrier(ConstReferenceCounting<ScalarFunctionBase> ualpha,
+	   ConstReferenceCounting<ScalarFunctionBase> ug,
+	   const size_t& unknownNumber)
     : PDECondition(PDECondition::fourrier,
 		   unknownNumber),
       __Alpha(ualpha),
@@ -96,7 +103,11 @@ public:
     ;
   }
 
-  //! Copy constructor.
+  /** 
+   * Copy constructor
+   * 
+   * @param F given Fourrier condition
+   */
   Fourrier(const Fourrier& F)
     : PDECondition(F),
       __Alpha(F.__Alpha),
@@ -105,13 +116,14 @@ public:
     ;
   }
 
-  //! Destrutor
+  /** 
+   * Destructor
+   * 
+   */
   ~Fourrier()
   {
     ;
   }
 };
 
-
-#endif // _FOURRIER_HPP_
-
+#endif // FOURRIER_HPP

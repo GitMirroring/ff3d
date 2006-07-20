@@ -21,53 +21,65 @@
 #define VARIATIONAL_OPERATOR_ALPHA_U_V_HPP
 
 #include <VariationalBilinearOperator.hpp>
-#include <UserFunction.hpp>
+#include <ScalarFunctionBuilder.hpp>
+#include <ScalarFunctionBase.hpp>
 
+/**
+ * @file   VariationalOperatorAlphaUV.hpp
+ * @author Stephane Del Pino
+ * @date   Thu Jul 20 12:12:23 2006
+ * 
+ * @brief  describes term @f$ \int \alpha uv @f$
+ * 
+ */
 class VariationalAlphaUVOperator
   : public VariationalBilinearOperator
 {
 private:
-  ReferenceCounting<UserFunction> __Alpha; /**< Mass term \f$\alpha\f$ */
+  ConstReferenceCounting<ScalarFunctionBase>
+  __Alpha;			/**< mass term \f$\alpha\f$ */
 
 public:
-
   /** 
    * Access to \f$\alpha\f$
    * 
    * @return *__Alpha
    */
-  const UserFunction& alpha() const
+  const ScalarFunctionBase& alpha() const
   {
     return *__Alpha;
   }
 
   /** 
-   * "Multiplies" the operator by a function
+   * "multiplies" the operator by a coefficient
    * 
-   * @param u the given function
+   * @param c the given coefficient
    * 
-   * @return the new operator
+   * @return @f$ \int c\alpha uv @f$
    */
   ReferenceCounting<VariationalBilinearOperator>
-  operator * (ConstReferenceCounting<UserFunction> u) const
+  operator*(const ConstReferenceCounting<ScalarFunctionBase>& c) const
   {
     VariationalAlphaUVOperator* newOperator = new VariationalAlphaUVOperator(*this);
-    (*newOperator).__Alpha = new MulUserFunction(__Alpha, u);
+    ScalarFunctionBuilder functionBuilder;
+    functionBuilder.setFunction(__Alpha);
+    functionBuilder.setBinaryOperation(BinaryOperation::product,c);
+
+    (*newOperator).__Alpha = functionBuilder.getBuiltFunction();
+
     return newOperator;
   }
 
   /** 
    * Constructor
    * 
-   * @param unknownNumber 
-   * @param testFunctionNumber 
-   * @param alpha 
-   * 
-   * @return 
+   * @param unknownNumber the unknown number
+   * @param testFunctionNumber the test function number
+   * @param alpha the mass coefficient
    */
-  VariationalAlphaUVOperator(const size_t unknownNumber,
-			     const size_t testFunctionNumber,
-			     ReferenceCounting<UserFunction> alpha)
+  VariationalAlphaUVOperator(const size_t& unknownNumber,
+			     const size_t& testFunctionNumber,
+			     ConstReferenceCounting<ScalarFunctionBase> alpha)
     : VariationalBilinearOperator(VariationalBilinearOperator::alphaUV,
 				  unknownNumber, testFunctionNumber),
       __Alpha(alpha)
@@ -78,8 +90,7 @@ public:
   /** 
    * Copy constructor
    * 
-   * @param V 
-   * 
+   * @param V a given operator
    */
   VariationalAlphaUVOperator(const VariationalAlphaUVOperator& V)
     : VariationalBilinearOperator(V),
@@ -89,7 +100,6 @@ public:
   }
 
   /** 
-   * 
    * Destructor
    * 
    */
@@ -100,4 +110,3 @@ public:
 };
 
 #endif // VARIATIONAL_OPERATOR_ALPHA_U_V_HPP
-

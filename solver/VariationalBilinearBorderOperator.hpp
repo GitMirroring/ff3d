@@ -31,7 +31,6 @@
  * 
  * Bilinear operators, ie: left hand side in the equation
  */
-
 class VariationalBilinearBorderOperator
   : public VariationalBorderOperator
 {
@@ -41,19 +40,20 @@ public:
   };
 
 private:
-  const VariationalBilinearBorderOperator::Type __type; /**< bilinear operator type */
+  const VariationalBilinearBorderOperator::Type
+  __type;			/**< bilinear operator type */
 
-  const size_t __unknownNumber;	/**< the number of the considered unknown */
+  const size_t __unknownNumber;	/**< number of the considered unknown */
 
 public:
 
   /** 
-   * 
    * Returns the type of the operator
    * 
    * @return __type
    */
-  const VariationalBilinearBorderOperator::Type type() const
+  const VariationalBilinearBorderOperator::Type
+  type() const
   {
     return __type;
   }
@@ -61,10 +61,9 @@ public:
   /** 
    * Returns the number of the considered unknown
    * 
-   * 
    * @return __unknownNumber
    */
-  const size_t unknownNumber() const
+  const size_t& unknownNumber() const
   {
     return __unknownNumber;
   }
@@ -76,12 +75,11 @@ public:
    * @param unknownNumber the unknown number
    * @param testFunctionNumber the test function number
    * @param border the boundary where the integral is computed
-   * 
    */
   VariationalBilinearBorderOperator(VariationalBilinearBorderOperator::Type t,
 				    const size_t unknownNumber,
 				    const size_t testFunctionNumber,
-				    ReferenceCounting<Boundary> border)
+				    ConstReferenceCounting<Boundary> border)
     : VariationalBorderOperator(testFunctionNumber, border),
       __type(t),
       __unknownNumber(unknownNumber)
@@ -93,7 +91,6 @@ public:
    * Copy constructor
    * 
    * @param V a VariationalBilinearOperatorBorder
-   * 
    */
   VariationalBilinearBorderOperator(const VariationalBilinearBorderOperator& V)
     : VariationalBorderOperator(V),
@@ -114,4 +111,3 @@ public:
 };
 
 #endif // VARIATIONAL_BILINEAR_BORDER_OPERATOR_HPP
-

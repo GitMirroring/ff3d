@@ -20,6 +20,8 @@
 #ifndef VARIATIONAL_BORDER_OPERATOR_HPP
 #define VARIATIONAL_BORDER_OPERATOR_HPP
 
+#include <Boundary.hpp>
+
 /**
  * @file   VariationalBorderOperator.hpp
  * @author Stephane Del Pino
@@ -29,46 +31,33 @@
  * 
  * Variational border operators
  */
-
-#include <Boundary.hpp>
-
 class VariationalBorderOperator
 {
 private:
   const size_t __testFunctionNumber; /**< test function number */
 
-  ReferenceCounting<Boundary>
-  __boundary; /**< The boundary where the integral is computed */
+  ConstReferenceCounting<Boundary>
+  __boundary;			/**< The boundary where the integral is computed */
 
 public:
 
   /** 
-   * read only access to the boundary
-   * 
-   * @return *__boundary
-   */
-  const Boundary& boundary() const
-  {
-    return *__boundary;
-  }
-
-  /** 
-   * Access to the boundary reference
+   * Read-only access to the boundary
    * 
    * @return __boundary
    */
-  ReferenceCounting<Boundary> boundaryReference() const
+  ConstReferenceCounting<Boundary>
+  boundary() const
   {
     return __boundary;
   }
 
   /** 
-   * 
    * Returns the test function number
    * 
    * @return __testFunctionNumber
    */
-  const size_t testFunctionNumber() const
+  const size_t& testFunctionNumber() const
   {
     return __testFunctionNumber;
   }
@@ -79,8 +68,8 @@ public:
    * @param number number of the test function
    * @param boundary the boundary where the variational border operator is defined
    */
-  VariationalBorderOperator(const size_t number,
-			    ReferenceCounting<Boundary> boundary)
+  VariationalBorderOperator(const size_t& number,
+			    ConstReferenceCounting<Boundary> boundary)
     : __testFunctionNumber(number),
       __boundary(boundary)
   {

@@ -27,7 +27,6 @@
  * 
  * @brief  Variational Operator
  * 
- * 
  */
 class VariationalOperator
 {
@@ -36,12 +35,11 @@ private:
 
 public:
   /** 
-   * 
    * Returns the test function number
    * 
    * @return __testFunctionNumber
    */
-  const size_t testFunctionNumber() const
+  const size_t& testFunctionNumber() const
   {
     return __testFunctionNumber;
   }
@@ -51,7 +49,7 @@ public:
    * 
    * @param number number of the test function
    */
-  VariationalOperator(const size_t number)
+  VariationalOperator(const size_t& number)
     : __testFunctionNumber(number)
   {
     ;
@@ -79,4 +77,3 @@ public:
 };
 
 #endif // VARIATIONAL_OPERATOR_HPP
-

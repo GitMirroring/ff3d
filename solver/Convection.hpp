@@ -21,9 +21,14 @@
 #ifndef CONVECTION_HPP
 #define CONVECTION_HPP
 
-#include <UserFunction.hpp>
+#include <ScalarFunctionBase.hpp>
+
 #include <Structured3DMesh.hpp>
+#include <MeshOfTetrahedra.hpp>
+
 #include <ConnectivityBuilder.hpp>
+
+#include <ConformTransformation.hpp>
 
 #include <limits>
 /**
@@ -38,19 +43,36 @@
  * This template class is specialized for allowed mesh types
  */
 template <typename MeshType>
-class Convection : public UserFunction {};
+class Convection : public ScalarFunctionBase {};
 
 /**
- * @class  Convection<Structured3DMesh>
+ * @file   Convection.hpp
+ * @author Stephane Del Pino
+ * @date   Wed Jul 19 15:10:28 2006
  * 
- * @brief  this is the specialization for cartesian meshes
+ * @brief Specialization of the convection operator in the case of
+ * underlying cartesian structured mesh
  * 
  */
 template <>
 class Convection<Structured3DMesh>
-  : public UserFunction
+  : public ScalarFunctionBase
 {
 private:
+  /** 
+   * writes the function to an ostream
+   * 
+   * @param os the given ostream
+   * 
+   * @return os
+   */
+  std::ostream& put(std::ostream& os) const
+  {
+    os << "convect([" << __u0 << ',' << __u1 << ',' << __u2 << "],"
+       << __deltaT << ',' << __phi << ')';
+    return os;
+  }
+
   //! The time interval for the equation integration.
   const real_t __deltaT;
 
@@ -58,16 +80,16 @@ private:
   const Structured3DMesh& __mesh;
 
   //! The \f$ u_x\f$ function.
-  const UserFunction& __u0;
+  const ScalarFunctionBase& __u0;
 
   //! The \f$ u_y\f$ function.
-  const UserFunction& __u1;
+  const ScalarFunctionBase& __u1;
 
   //! The \f$ u_z\f$ function.
-  const UserFunction& __u2;
+  const ScalarFunctionBase& __u2;
 
-  //! \a __v The scalar function that is to convect.
-  const UserFunction& __v;
+  //! \a __phi The scalar function that is to convect.
+  const ScalarFunctionBase& __phi;
 public:
   //! Ealuates the convected function at position \a X.
   real_t operator()(const TinyVector<3>& X) const
@@ -160,57 +182,83 @@ public:
 	Xhat0[minimumCoefficentNumber] = 1-x0[minimumCoefficentNumber];
       }
     } while (dt0>0);
-    return __v(X0);
+    return __phi(X0);
   }
 
-  //! Copy constructor
+  /** 
+   * Copy constructor
+   * 
+   * @param C a given convection function
+   */
   Convection(const Convection<Structured3DMesh>& C)
-    : __deltaT(C.__deltaT),
+    : ScalarFunctionBase(ScalarFunctionBase::convection),
+      __deltaT(C.__deltaT),
       __mesh(C.__mesh),
       __u0(C.__u0),
       __u1(C.__u1),
       __u2(C.__u2),
-      __v(C.__v)
+      __phi(C.__phi)
   {
     ;
   }
 
-  //! Constructs the convection operator.
-  Convection(const UserFunction& toConvect,
-	     const UserFunction& u,
-	     const UserFunction& v,
-	     const UserFunction& w,
+  /** 
+   * Constructor
+   * 
+   * @param phi the function to convect
+   * @param u the first componenet of the velocity field
+   * @param v the second componenet of the velocity field
+   * @param w the third componenet of the velocity field
+   * @param dt the time step
+   * @param M the mesh
+   */
+  Convection(const ScalarFunctionBase& phi,
+	     const ScalarFunctionBase& u,
+	     const ScalarFunctionBase& v,
+	     const ScalarFunctionBase& w,
 	     const real_t& dt,
 	     const Structured3DMesh& M)
-    : __deltaT(dt),
+    : ScalarFunctionBase(ScalarFunctionBase::convection),
+      __deltaT(dt),
       __mesh(M),
       __u0(u),
       __u1(v),
       __u2(w),
-      __v(toConvect)
+      __phi(phi)
   {
     ;
   }
 
-
+  /** 
+   * Destructor
+   * 
+   */
   ~Convection()
   {
     ;
   }
 };
 
-
 /**
- * @class  Convection<MeshOfTetrahedra>
+ * @file   Convection.hpp
+ * @author Stephane Del Pino
+ * @date   Wed Jul 19 15:11:46 2006
  * 
  * @brief  this is the specialization for tetrahedra meshes
  * 
  */
 template <>
 class Convection<MeshOfTetrahedra>
-  : public UserFunction
+  : public ScalarFunctionBase
 {
 private:
+  std::ostream& put(std::ostream& os) const
+  {
+    os << "convect([" << __u0 << ',' << __u1 << ',' << __u2 << "],"
+       << __deltaT << ',' << __phi << ')';
+    return os;
+  }
+
   //! The time interval for the equation integration.
   const real_t __deltaT;
 
@@ -218,16 +266,16 @@ private:
   const MeshOfTetrahedra& __mesh;
 
   //! The \f$ u_x\f$ function.
-  const UserFunction& __u0;
+  const ScalarFunctionBase& __u0;
 
   //! The \f$ u_y\f$ function.
-  const UserFunction& __u1;
+  const ScalarFunctionBase& __u1;
 
   //! The \f$ u_z\f$ function.
-  const UserFunction& __u2;
+  const ScalarFunctionBase& __u2;
 
-  //! \a __v The scalar function that is to convect.
-  const UserFunction& __v;
+  //! \a __phi The scalar function that is to convect.
+  const ScalarFunctionBase& __phi;
 public:
   //! Ealuates the convected function at position \a X.
   real_t operator()(const TinyVector<3>& X) const
@@ -287,39 +335,57 @@ public:
 	if (t.end()) { dt0=0; } // takes the value on the border when going outside
       }
     } while (dt0>0);
-    return __v(X0);
+    return __phi(X0);
   }
 
-  //! Copy constructor
+  /** 
+   * Copy constructor
+   * 
+   * @param C given convection function
+   */
   Convection(const Convection<MeshOfTetrahedra>& C)
-    : __deltaT(C.__deltaT),
+    : ScalarFunctionBase(ScalarFunctionBase::convection),
+      __deltaT(C.__deltaT),
       __mesh(C.__mesh),
       __u0(C.__u0),
       __u1(C.__u1),
       __u2(C.__u2),
-      __v(C.__v)
+      __phi(C.__phi)
   {
     ;
   }
 
-  //! Constructs the convection operator.
-  Convection(const UserFunction& toConvect,
-	     const UserFunction& u,
-	     const UserFunction& v,
-	     const UserFunction& w,
+  /** 
+   * Constructor
+   * 
+   * @param phi the function to convect
+   * @param u the first componenet of the velocity field
+   * @param v the second componenet of the velocity field
+   * @param w the third componenet of the velocity field
+   * @param dt the time step
+   * @param M the mesh
+   */
+  Convection(const ScalarFunctionBase& phi,
+	     const ScalarFunctionBase& u,
+	     const ScalarFunctionBase& v,
+	     const ScalarFunctionBase& w,
 	     const real_t& dt,
 	     const MeshOfTetrahedra& M)
-    : __deltaT(dt),
+    : ScalarFunctionBase(ScalarFunctionBase::convection),
+      __deltaT(dt),
       __mesh(M),
       __u0(u),
       __u1(v),
       __u2(w),
-      __v(toConvect)
+      __phi(phi)
   {
     ;
   }
 
-
+  /** 
+   * Destructor
+   * 
+   */
   ~Convection()
   {
     ;
@@ -327,4 +393,3 @@ public:
 };
 
 #endif // CONVECTION_HPP
-

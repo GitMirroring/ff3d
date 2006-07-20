@@ -38,9 +38,8 @@
 
 #include <ErrorHandler.hpp>
 
-
-class UserFunction;
 class Domain;
+class ScalarFunctionBase;
 
 class ConformTransformationP1Triangle
 {
@@ -92,7 +91,7 @@ public:
   /*!  Computes the integrale of the function f on an element using
     the reference element
   */
-  real_t integrate(const UserFunction& f) const;
+  real_t integrate(const ScalarFunctionBase& f) const;
 
   ConformTransformationP1Triangle(const Triangle& T)
     : __T(T),
@@ -228,7 +227,7 @@ public:
   /*!  Computes the integrale of the function f on an element using
     the reference element
   */
-  real_t integrate(const UserFunction& f) const;
+  real_t integrate(const ScalarFunctionBase& f) const;
 
   ConformTransformationQ1Quadrangle(const Quadrangle& Q)
     : __Q(Q),
@@ -324,6 +323,9 @@ private:
 
   TinyVector<8, TinyVector<3, real_t> > __vertices;
 
+  bool __inside(const real_t& x, const real_t& y, const real_t& z,
+		TinyVector<6, bool>& faces) const;
+
 public:
 
   inline void dx(const TinyVector<3, real_t>& X,
@@ -407,7 +409,7 @@ public:
    * Computes the integrale of the function f on an element using the
    * reference element
    */
-  real_t integrate(const UserFunction& f) const;
+  real_t integrate(const ScalarFunctionBase& f) const;
 
   ConformTransformationQ1Hexahedron(const Hexahedron& H)
     : __H(H),
@@ -619,7 +621,7 @@ public:
   /*!  Computes the integrale of the function f on an element using
     the reference element
   */
-  real_t integrate(const UserFunction& f) const;
+  real_t integrate(const ScalarFunctionBase& f) const;
 
   /*!
    * Computes the integrale of the characteristic function of a domain
@@ -797,7 +799,7 @@ public:
   /*!  Computes the integrale of the function f on an element using
     the reference element
   */
-  real_t integrate(const UserFunction& f) const;
+  real_t integrate(const ScalarFunctionBase& f) const;
 
   ConformTransformationP1Tetrahedron(const Tetrahedron& T)
     : __T(T),

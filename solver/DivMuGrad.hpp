@@ -20,83 +20,125 @@
 // Implement the - div(µ·grad(·)) operator, in the domain.
 // using finit differences on a Structured3DMesh
 
-#ifndef _DIVMUGRAD_
-#define _DIVMUGRAD_
+#ifndef DIV_MU_GRAD_HPP
+#define DIV_MU_GRAD_HPP
 
 #include <PDEOperator.hpp>
-/*!
-  \class DivMuGrad
-  This class describes second order partial differencial operators of the form:
- 
-  \f$ \nabla\cdot \mu \nabla \f$ where 
-  \f$
-  \begin{array}{ll}
-  \mu: &\Omega \to R   \\
-       &x \mapsto \mu(x)
-  \end{array}
-  \f$.
-  
-  \par example:
-  if \f$ \mu = 1 \f$, the operator is the Laplacian.
+#include <ScalarFunctionBase.hpp>
+#include <ScalarFunctionBuilder.hpp>
 
-  \author Stéphane Del Pino
-*/
-
+/**
+ * @file   DivMuGrad.hpp
+ * @author Stephane Del Pino
+ * @date   Wed Jul 19 16:10:23 2006
+ * 
+ * @brief This class describes second order partial differencial
+ * operators of the form: \f$ \nabla\cdot \mu \nabla \f$
+ * 
+ * This class describes second order partial differencial operators of
+ * the form: \f$ \nabla\cdot \mu \nabla \f$ where
+ *
+ * \f$
+ * \begin{array}{ll}
+ * \mu: &\Omega \to R   \\
+ *      &x \mapsto \mu(x)
+ * \end{array}
+ * \f$.
+ *
+ * \par example: if \f$ \mu = 1 \f$, the operator is the Laplacian.
+ * 
+ * 
+ */
 class DivMuGrad
   : public PDEOperator
 {
-  //! The function \f$ \mu \f$
-  ReferenceCounting<UserFunction> __mu;
+  ConstReferenceCounting<ScalarFunctionBase>
+  __mu;				/**< @f$ \mu @f$ */
 
 public:
-
-  const UserFunction& coefficient(const size_t i)
+  /** 
+   * Access to the ith coefficient of the operator
+   * 
+   * @param i the coefficient number
+   * 
+   * @return @f$ \mu @f$
+   */
+  ConstReferenceCounting<ScalarFunctionBase>
+  coefficient(const size_t& i)
   {
     assert (i<1);
-    return (*__mu);
+    return __mu;
   }
 
-  //! The name of the type of operator.
-  std::string TypeName() const
+  /** 
+   * Gets the name of the operator
+   * 
+   * @return "DivMuGrad"
+   */
+  std::string typeName() const
   {
-    return std::string("DivMuGrad");
+    return "DivMuGrad";
   }
 
-  //! Access to the function \f$ \mu \f$.
-  UserFunction& mu()
+  /** 
+   * read-only access to the coefficient
+   * 
+   * @return @f$ \mu @f$
+   */
+  ConstReferenceCounting<ScalarFunctionBase>
+  mu() const
   {
-    return *__mu;
+    return __mu;
   }
 
-  //! Read-only access to the function \f$ \mu \f$.
-  const UserFunction& mu() const
+  /** 
+   * "multiplies" the operator by a coefficient @a c
+   * 
+   * @param c the coefficient
+   * 
+   * @return @f$ \nabla\cdot c\mu \nabla @f$
+   */
+  ConstReferenceCounting<PDEOperator>
+  operator*(const ConstReferenceCounting<ScalarFunctionBase>& c) const
   {
-    return *__mu;
+    ScalarFunctionBuilder functionBuilder;
+    functionBuilder.setFunction(__mu);
+    functionBuilder.setBinaryOperation(BinaryOperation::product,c);
+    return new DivMuGrad(functionBuilder.getBuiltFunction());
   }
 
-  ReferenceCounting<PDEOperator> operator * (ConstReferenceCounting<UserFunction> u) const
+  /** 
+   * Returns the opposite operator
+   * 
+   * @return @f$ -\nabla\cdot\mu\nabla @f$
+   */
+  ConstReferenceCounting<PDEOperator>
+  operator-() const
   {
-    ReferenceCounting<UserFunction> newMu = new MulUserFunction(__mu,u);
-    return (new DivMuGrad(newMu));
+    ScalarFunctionBuilder functionBuilder;
+    functionBuilder.setFunction(__mu);
+    functionBuilder.setUnaryMinus();    
+    return new DivMuGrad(functionBuilder.getBuiltFunction());
   }
 
-  //! Returns a pointer on the opposed DivMuGrad operator.
-  ReferenceCounting<PDEOperator> operator - () const
-  {
-    ReferenceCounting<UserFunction> newMu = new UnaryMinusUserFunction(__mu);
-    return (new DivMuGrad(newMu));
-  }
-
-  //! Constructs a function \a initMu.
-  DivMuGrad(ReferenceCounting<UserFunction> initMu)
+  /** 
+   * Constructor
+   * 
+   * @param mu the coefficient
+   */
+  DivMuGrad(ConstReferenceCounting<ScalarFunctionBase> mu)
     : PDEOperator(PDEOperator::divmugrad,
 		  1),
-      __mu(initMu)
+      __mu(mu)
   {
     ;
   }
 
-  //! Copy constructor.
+  /** 
+   * Copy constructor
+   * 
+   * @param D given DivMuGrad
+   */
   DivMuGrad(const DivMuGrad& D)
     : PDEOperator(D),
       __mu(D.__mu)
@@ -104,12 +146,14 @@ public:
     ;
   }
 
-  //! Destrutor.
+  /** 
+   * Destructor
+   * 
+   */
   ~DivMuGrad()
   {
     ;
   }
 };
 
-#endif // _DIVMUGRAD_
-
+#endif // DIV_MU_GRAD_HPP

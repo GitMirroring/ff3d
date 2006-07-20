@@ -17,58 +17,89 @@
 
 //  $Id$
 
-#ifndef PDEPROBLEM_H
-#define PDEPROBLEM_H
+#ifndef PDE_PROBLEM_HPP
+#define PDE_PROBLEM_HPP
 
 #include <PDE.hpp>
 #include <BoundaryConditionSet.hpp>
 
 #include <StreamCenter.hpp>
 
- /*!
-  \class PDEProblem
-
-  This is the base to define PDE problems.
-
-  \author Stéphane Del Pino
-*/
+/**
+ * @file   PDEProblem.hpp
+ * @author Stephane Del Pino
+ * @date   Thu Jul 20 00:00:39 2006
+ * 
+ * @brief  this class defines PDE problems
+ * 
+ */
 class PDEProblem
 {
 private:
-  //! A given PDE.
-  ConstReferenceCounting<PDE> __pde;
+  ConstReferenceCounting<PDE> __pde; /**< a given PDE */
 
-  //! A set of boudary conditions.
-  ReferenceCounting<BoundaryConditionSet> __boundaryConditionSet;
+  ReferenceCounting<BoundaryConditionSet>
+  __boundaryConditionSet;	/**< a given boundary condition set */
 
 public:
-  //! Read only access function to the ith equation of the PDEProblem
+  /** 
+   * Read only access to the PDE
+   * 
+   * @return *__pde
+   */
   const PDE& pde() const
   {
     return *__pde;
   }
 
-  //! Read only access function to the boundary condition set
-  const BoundaryConditionSet& boundaryConditionSet() const
+  /** 
+   * Read-only access to the boundary condition set
+   * 
+   * @return *__boundaryConditionSet
+   */
+  const BoundaryConditionSet&
+  boundaryConditionSet() const
   {
     return *__boundaryConditionSet;
   }
 
-  ReferenceCounting<PDEProblem> operator * (ConstReferenceCounting<UserFunction> u) const
+  /** 
+   * "multiplies" a PDE problem by a coefficient @a c
+   * 
+   * @param c the coefficient
+   * 
+   * @return the new PDEProblem
+   */
+  ReferenceCounting<PDEProblem>
+  operator*(const ConstReferenceCounting<ScalarFunctionBase>& c) const
   {
     PDEProblem* newPDEProblem = new PDEProblem(*this);
-    (*newPDEProblem).__pde = (*__pde) * u;
+    newPDEProblem->__pde = (*__pde) * c;
     return newPDEProblem;
   }
 
-  friend std::ostream& operator << (std::ostream& os,
-				    const PDEProblem& P)
+  /** 
+   * Writes the PDE problem to a stream
+   * 
+   * @param os given stream
+   * @param P the problem
+   * 
+   * @return os
+   */
+  friend std::ostream&
+  operator << (std::ostream& os, const PDEProblem& P)
   {
     os << *P.__pde << '\n';
     os << *P.__boundaryConditionSet;
     return os;
   }
 
+  /** 
+   * Constructor
+   * 
+   * @param pde given PDE
+   * @param boundaryConditionSet a boundary condition set
+   */
   PDEProblem(ReferenceCounting<PDE> pde,
 	     ReferenceCounting<BoundaryConditionSet> boundaryConditionSet)
     : __pde(pde),
@@ -77,18 +108,26 @@ public:
     ;
   }
 
-  PDEProblem(const PDEProblem& pdePb)
-    : __pde(pdePb.__pde),
-      __boundaryConditionSet(pdePb.__boundaryConditionSet)
+  /** 
+   * Copy constructor
+   * 
+   * @param pdeProblem a given PDE problem
+   */
+  PDEProblem(const PDEProblem& pdeProblem)
+    : __pde(pdeProblem.__pde),
+      __boundaryConditionSet(pdeProblem.__boundaryConditionSet)
   {
     ;
   }
 
+  /** 
+   * Destructor
+   * 
+   */
   virtual ~PDEProblem()
   {
     ;
   }
 };
 
-#endif
-
+#endif // PDE_PROBLEM_HPP

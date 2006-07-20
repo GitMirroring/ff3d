@@ -23,63 +23,96 @@
 #include <vector>
 #include <BoundaryCondition.hpp>
 
-/*!
-  \class BoundaryConditionSet
-
-  This class is used to describe sets of boundary conditions.
-
-  \author Stéphane Del Pino
-*/
+/**
+ * @file   BoundaryConditionSet.hpp
+ * @author Stephane Del Pino
+ * @date   Wed Jul 19 14:56:53 2006
+ * 
+ * @brief This class is used to describe sets of boundary conditions.
+ * 
+ * 
+ */
 class BoundaryConditionSet
 {
 private:
-  //! The list of Boundary Conditions.
-  std::vector<ReferenceCounting<BoundaryCondition> > __boundaryConditionSet;
+  std::vector<ConstReferenceCounting<BoundaryCondition> >
+  __boundaryConditionSet;	/**< list of boundary conditions */
 
 public:
-
-  //! Add a boundary condition to the list.
-  void addBoundaryCondition(ReferenceCounting<BoundaryCondition> BC)
+  /** 
+   *  Add a boundary condition to the list.
+   * 
+   * @param bc a boundary condition
+   */
+  void addBoundaryCondition(ConstReferenceCounting<BoundaryCondition> bc)
   {
-    __boundaryConditionSet.push_back(BC);
+    __boundaryConditionSet.push_back(bc);
   }
 
-
-  //! read only access to the number of boundary condition.
-  const size_t nbBoundaryCondition() const
+  /** 
+   * read only access to the number of boundary condition.
+   * 
+   * @return 
+   */
+  size_t nbBoundaryCondition() const
   {
     return __boundaryConditionSet.size();
   }
 
-  //! returns the ith boundary condition.
+  /** 
+   * Access to the ith boundary condition
+   * 
+   * @param i the number of the boundary condition to access
+   * 
+   * @return __boundaryConditionSet[i]
+   */
   const BoundaryCondition& operator[] (const size_t i) const
   {
     assert(i<__boundaryConditionSet.size());
     return *(__boundaryConditionSet[i]);
   }
 
-  //! writes the ComponentBoundaryConditions.
-  friend std::ostream& operator << (std::ostream& os,
-				    const BoundaryConditionSet& bcSet)
+  /** 
+   * writes the ComponentBoundaryConditions.
+   * 
+   * @param os output stream
+   * @param bcSet boundary condition ste
+   * 
+   * @return os
+   */
+  friend std::ostream&
+  operator << (std::ostream& os,
+	       const BoundaryConditionSet& bcSet)
   {
     for(size_t i=0; i<bcSet.__boundaryConditionSet.size(); ++i)
       os << *(bcSet.__boundaryConditionSet[i]) << '\n';
     return os;
   }
 
-  //! Copy contructor.
+  /** 
+   * Copy constructor
+   * 
+   * @param bcSet a given boundary condition
+   */
   BoundaryConditionSet(const BoundaryConditionSet& bcSet)
     : __boundaryConditionSet(bcSet.__boundaryConditionSet)
   {
     ;
   }
 
-  //! Default constructor is void.
+  /** 
+   * Default constructor
+   * 
+   */
   BoundaryConditionSet()
   {
     ;
   }
 
+  /** 
+   * Destructor
+   * 
+   */
   ~BoundaryConditionSet()
   {
     ;

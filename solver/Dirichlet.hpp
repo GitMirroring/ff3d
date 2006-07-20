@@ -19,39 +19,58 @@
 
 // this class allows to define Dirichlet Boundary Conditions
 
-#ifndef _DIRICHLET_HPP_
-#define _DIRICHLET_HPP_
+#ifndef DIRICHLET_HPP
+#define DIRICHLET_HPP
 
 #include <PDECondition.hpp>
-#include <UserFunction.hpp>
-/*!
-  \class Dirichlet
-  Dirichlet conditons
+#include <ScalarFunctionBase.hpp>
 
-  \author Stéphane Del Pino
-*/
+/**
+ * @file   Dirichlet.hpp
+ * @author Stephane Del Pino
+ * @date   Wed Jul 19 15:16:37 2006
+ * 
+ * @brief  Dirichlet condition
+ * 
+ */
 class Dirichlet
   : public PDECondition
 {
 private:
   //! The function to impose as a Dirichlet Boundary Condition.
-  ReferenceCounting<UserFunction> __g;
+  ConstReferenceCounting<ScalarFunctionBase> __g;
 
 public:
-
-  const real_t g(const TinyVector<3>& X) const
+  /** 
+   * evaluates __g at the position @a x
+   * 
+   * @param x evaluation point
+   * 
+   * @return \f$ g(x) \f$
+   */
+  real_t g(const TinyVector<3>& X) const
   {
     return (*__g)(X);
   }
 
-  const std::string typeName() const
+  /** 
+   * returns the name of the condition
+   * 
+   * @return "Dirichlet"
+   */
+  std::string typeName() const
   {
-    return std::string("Dirichlet");
+    return "Dirichlet";
   }
 
-  //! Constructs a DirichletPenalized.
-  Dirichlet(ReferenceCounting<UserFunction> g,
-	    const size_t unknownNumber)
+  /** 
+   * Constructor
+   * 
+   * @param g the dirichlet given function
+   * @param unknownNumber the unknown function number
+   */
+  Dirichlet(ConstReferenceCounting<ScalarFunctionBase> g,
+	    const size_t& unknownNumber)
     : PDECondition(PDECondition::dirichlet,
 		   unknownNumber),
       __g(g)
@@ -59,20 +78,28 @@ public:
     ;
   }
 
-  //! Copy constructor.
-  Dirichlet(const Dirichlet& D)
-    : PDECondition(D),
-      __g(D.__g)
+  /** 
+   * Copy constructor
+   * 
+   * @param d a given dirichlet condition
+   * 
+   * @return 
+   */
+  Dirichlet(const Dirichlet& d)
+    : PDECondition(d),
+      __g(d.__g)
   {
     ;
   }
 
-  //! Destructor.
+  /** 
+   * Destructor
+   * 
+   */
   ~Dirichlet()
   {
     ;
   }
 };
 
-#endif // _DIRICHLET_HPP_
-
+#endif // DIRICHLET_HPP

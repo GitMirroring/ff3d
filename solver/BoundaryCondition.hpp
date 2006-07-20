@@ -23,65 +23,96 @@
 #include <Boundary.hpp>
 #include <PDECondition.hpp>
 
-/*!
-  \class BoundaryCondition
-
-  This class is used to describe sets of boundary conditions applied to a
-  scalar unknown.
-
-  \author Stéphane Del Pino
-*/
-
+/**
+ * @file   BoundaryCondition.hpp
+ * @author Stephane Del Pino
+ * @date   Wed Jul 19 14:51:31 2006
+ * 
+ * @brief This class is used to describe sets of boundary conditions
+ * applied to a scalar unknown.
+ * 
+ */
 class BoundaryCondition
 {
 private:
   //! a PDE like condition.
-  ReferenceCounting<PDECondition> __pdeCondition;
+  ConstReferenceCounting<PDECondition> __pdeCondition;
 
   //! The associated boundary.
-  ReferenceCounting<Boundary> __boundary;
+  ConstReferenceCounting<Boundary> __boundary;
 
 public:
-
-  //! read only access to the boundary.
-  const Boundary& boundary() const
-  {
-    return *__boundary;
-  }
-
-  //! Access to the boundary Reference.
-  ReferenceCounting<Boundary> boundaryReference() const
+  /** 
+   * read only access to the boundary.
+   * 
+   * @return __boundary
+   */
+  ConstReferenceCounting<Boundary>
+  boundary() const
   {
     return __boundary;
   }
 
-  //! read only access to the condition.
-  const PDECondition& condition() const
-  {
-    return *__pdeCondition;
-  }
-
-  //! Access to the boundary Reference.
-  ReferenceCounting<PDECondition> pdeConditionReference() const
+  /** 
+   * read only access to the condition.
+   * 
+   * @return __pdeCondition
+   */
+  ConstReferenceCounting<PDECondition>
+  condition() const
   {
     return __pdeCondition;
   }
 
-  //! Writes the boundary condition.
-  friend std::ostream& operator << (std::ostream& os,
-				    const BoundaryCondition&  BC)
+  /** 
+   * writes the boundary condition.
+   * 
+   * @param os given output stream
+   * @param bc given boundary condition
+   * 
+   * @return os
+   */
+  friend std::ostream&
+  operator << (std::ostream& os,
+	       const BoundaryCondition& bc)
   {
     os << "Boundary Condition\n";
-    os << *BC.__pdeCondition;
-    os << *BC.__boundary;
+    os << *bc.__pdeCondition;
+    os << *bc.__boundary;
     return os;
   }
 
-  //! Constucts a BC using a Boundary and a Condition.
-  BoundaryCondition(ReferenceCounting<PDECondition> pdeCondition,
-		    ReferenceCounting<Boundary> aBoundary)
+  /** 
+   * Constructor
+   * 
+   * @param pdeCondition a PDE condition
+   * @param aBoundary a boundary
+   */
+  BoundaryCondition(ConstReferenceCounting<PDECondition> pdeCondition,
+		    ConstReferenceCounting<Boundary> aBoundary)
     : __pdeCondition(pdeCondition),
       __boundary(aBoundary)
+  {
+    ;
+  }
+
+  /** 
+   * Copy constructor
+   * 
+   * @param b a boundary condition
+   */
+  BoundaryCondition(const BoundaryCondition& b)
+    : __pdeCondition(b.__pdeCondition),
+      __boundary(b.__boundary)
+  {
+    ;
+  }
+
+  /** 
+   * Destructor
+   * 
+   */
+  ~BoundaryCondition()
   {
     ;
   }

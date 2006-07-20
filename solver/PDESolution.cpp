@@ -17,4 +17,41 @@
 
 //  $Id$
 
+#include <PDESolution.hpp>
+#include <FEMFunctionBase.hpp>
 
+void
+PDESolution::
+setUserFunction (const std::vector<ConstReferenceCounting<ScalarFunctionBase> >& U)
+{
+  Vector<real_t>& v = *__values;
+  for(size_t j=0; j<__degreeOfFreedomSet.numberOfDOFPositions(); ++j) {
+    if (__degreeOfFreedomSet.isDOFVertex(j)) {
+      for (size_t i=0; i<__degreeOfFreedomSet.numberOfVariables(); ++i) {
+#warning BAD!!!BAD!!!BAD!!!BAD!!!BAD!!!BAD!!!BAD!!!
+	const FEMFunctionBase& fem = dynamic_cast<const FEMFunctionBase&>(*U[i]);
+	v[__degreeOfFreedomSet(i,j)]=fem[j];
+      }
+    }
+  }
+}
+
+void
+PDESolution::
+getUserFunction(std::vector<ConstReferenceCounting<ScalarFunctionBase> >& U) const
+{
+  const Vector<real_t>& v = *__values;
+  for(size_t j=0; j<__degreeOfFreedomSet.numberOfDOFPositions(); ++j) {
+    if (__degreeOfFreedomSet.isDOFVertex(j)) {
+      for (size_t i=0; i<__degreeOfFreedomSet.numberOfVariables(); ++i) {
+	FEMFunctionBase& fem = static_cast<FEMFunctionBase&>(const_cast<ScalarFunctionBase&>(*U[i]));
+	fem[j] =  v[__degreeOfFreedomSet(i,j)];
+      }
+    } else {
+      for (size_t i=0; i<__degreeOfFreedomSet.numberOfVariables(); ++i) {
+	FEMFunctionBase& fem = static_cast<FEMFunctionBase&>(const_cast<ScalarFunctionBase&>(*U[i]));
+	fem[j] =  0;
+      }
+    }
+  }
+}

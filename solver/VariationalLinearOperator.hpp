@@ -21,6 +21,7 @@
 #define VARIATIONAL_LINEAR_OPERATOR_HPP
 
 #include <VariationalOperator.hpp>
+
 /**
  * @file   VariationalLinearOperator.hpp
  * @author Stephane Del Pino
@@ -30,7 +31,6 @@
  * 
  * Linear operators, ie: right hand side of the equation
  */
-
 class VariationalLinearOperator
   : public VariationalOperator
 {
@@ -42,11 +42,11 @@ public:
   };
 
 private:
-  const VariationalLinearOperator::Type __type;	/**< linear oerator type */
+  const VariationalLinearOperator::Type
+  __type;			/**< linear oerator type */
 
 public:
   /** 
-   * 
    * Returns the type of the operator
    * 
    * @return __type
@@ -64,17 +64,16 @@ public:
    * @return the new VariationalLinearOperator
    */
   virtual ReferenceCounting<VariationalLinearOperator>
-  operator * (ConstReferenceCounting<UserFunction> u) const = 0;
+  operator*(const ConstReferenceCounting<ScalarFunctionBase>& u) const = 0;
 
   /** 
    * Constructor
    * 
-   * @param t 
-   * @param testFunctionNumber 
-   * 
+   * @param t the linear operator type
+   * @param testFunctionNumber the test function number
    */
-  VariationalLinearOperator(VariationalLinearOperator::Type t,
-			    const size_t testFunctionNumber)
+  VariationalLinearOperator(const VariationalLinearOperator::Type& t,
+			    const size_t& testFunctionNumber)
     : VariationalOperator(testFunctionNumber),
       __type(t)
   {
@@ -84,8 +83,7 @@ public:
   /** 
    * Copy constructor
    * 
-   * @param V another VariationalLinearOperator
-   * 
+   * @param V original VariationalLinearOperator
    */
   VariationalLinearOperator(const VariationalLinearOperator& V)
     : VariationalOperator(V),
@@ -105,4 +103,3 @@ public:
 };
 
 #endif // VARIATIONAL_LINEAR_OPERATOR_HPP
-

@@ -21,95 +21,103 @@
 #define VARIATIONAL_OPERATOR_NU_DX_U_V_HPP
 
 #include <VariationalBilinearOperator.hpp>
-#include <UserFunction.hpp>
+#include <ScalarFunctionBuilder.hpp>
+#include <ScalarFunctionBase.hpp>
+
 /**
  * @file   VariationalOperatorNuDxUV.hpp
  * @author Stephane Del Pino
  * @date   Sun Jun 23 13:48:04 2002
  * 
- * @brief  \f$ a(u,v) = \int\nu\partial_{x_i} u v\f$
- * 
+ * @brief  @f$ a(u,v) = \int\nu\partial_{x_i} u v@f$
  * 
  */
-
 class VariationalNuDxUVOperator
   : public VariationalBilinearOperator
 {
 private:
-  ReferenceCounting<UserFunction> __nu;	/**< \f$\nu\f$ */
+  ConstReferenceCounting<ScalarFunctionBase>
+  __nu;				/**< @f$\nu@f$ */
 
-  const size_t __number;
+  const size_t __i;		/**< @f$ i@f$ in @f$\partial_{x_i}@f$ */
 public:
   /** 
-   * Access to \f$\nu\f$
-   * 
+   * Access to @f$\nu@f$
    * 
    * @return *__nu
    */
-  const UserFunction& nu() const
+  const ScalarFunctionBase& nu() const
   {
     return *__nu;
   }
 
-  const size_t& number() const
+  /** 
+   * Access to @f$ i @f$
+   * 
+   * @return __i
+   */
+  const size_t& i() const
   {
-    return __number;
+    return __i;
   }
 
   /** 
-   * "Multiplies" the operator by a function
+   * "multiplies" the operator by a coefficient
    * 
-   * @param u the given function
+   * @param c the given coefficient
    * 
-   * @return the new operator
+   * @return @f$ \int c\nu\partial_{x_i} u\, v @f$
    */
   ReferenceCounting<VariationalBilinearOperator>
-  operator * (ConstReferenceCounting<UserFunction> u) const
+  operator*(const ConstReferenceCounting<ScalarFunctionBase>& c) const
   {
-    VariationalNuDxUVOperator* newOperator = new VariationalNuDxUVOperator(*this);
-    (*newOperator).__nu = new MulUserFunction(__nu, u);
+    VariationalNuDxUVOperator* newOperator
+      = new VariationalNuDxUVOperator(*this);
+
+    ScalarFunctionBuilder functionBuilder;
+    functionBuilder.setFunction(__nu);
+    functionBuilder.setBinaryOperation(BinaryOperation::product,c);
+
+    newOperator->__nu = functionBuilder.getBuiltFunction();
+
     return newOperator;
   }
 
   /** 
    * Constructor
    * 
-   * @param unknownNumber 
-   * @param testFunctionNumber 
-   * @param nu \f$\nu\f$
-   * @param number the \f$ i\f$ in \f$\partial_{x_i}\f$
-   * 
-   * @return 
+   * @param unknownNumber unknown number
+   * @param testFunctionNumber test function number
+   * @param nu @f$\nu@f$
+   * @param i the @f$ i@f$ in @f$\partial_{x_i}@f$
    */
-  VariationalNuDxUVOperator(const size_t unknownNumber,
-			    const size_t testFunctionNumber,
-			    ReferenceCounting<UserFunction> nu,
-			    const size_t& number)
+  VariationalNuDxUVOperator(const size_t& unknownNumber,
+			    const size_t& testFunctionNumber,
+			    ConstReferenceCounting<ScalarFunctionBase> nu,
+			    const size_t& i)
     : VariationalBilinearOperator(VariationalBilinearOperator::nuDxUV,
 				  unknownNumber, testFunctionNumber),
       __nu(nu),
-      __number(number)
+      __i(i)
   {
     ;
   }
 
   /** 
-   * Copyt constructor
+   * Copy constructor
    * 
-   * @param V 
-   * 
+   * @param V given VariationalNuDxUVOperator
    */
   VariationalNuDxUVOperator(const VariationalNuDxUVOperator& V)
     : VariationalBilinearOperator(V),
       __nu(V.__nu),
-      __number(V.__number)
+      __i(V.__i)
   {
     ;
   }
 
   /** 
    * Destructor
-   * 
    * 
    */
   ~VariationalNuDxUVOperator()
@@ -119,4 +127,3 @@ public:
 };
 
 #endif // VARIATIONAL_OPERATOR_NU_DX_U_V_HPP
-

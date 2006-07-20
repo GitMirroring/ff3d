@@ -17,20 +17,21 @@
 
 //  $Id$
 
-#ifndef PDECONDITION_H
-#define PDECONDITION_H
+#ifndef PDE_CONDITION_HPP
+#define PDE_CONDITION_HPP
 
 #include <string>
 
 #include <StreamCenter.hpp>
-/*!
-  \class PDECondition
 
-  Defines the boundary condition type.
-
-  \author Stéphane Del Pino
-*/
-
+/**
+ * @file   PDECondition.hpp
+ * @author Stephane Del Pino
+ * @date   Wed Jul 19 23:32:15 2006
+ * 
+ * @brief  defines boundary condition type
+ * 
+ */
 class PDECondition
 {
 public:
@@ -42,38 +43,59 @@ public:
   };
 
 private:
-  //! The type.
-  const PDECondition::Type __type;
+  const PDECondition::Type __type; /**< type of condition */
 
-  //! The number of the associated unknown.
-  const size_t __unknownNumber;
+  const size_t __unknownNumber;	/**< number of the associated unknown */
   
-  //! type name.
-  virtual const std::string typeName() const = 0;
+  /** 
+   * gets type name of a boundary condition
+   * 
+   * @return a string containing the name
+   */
+  virtual std::string
+  typeName() const = 0;
 public:
 
-  const size_t unknownNumber() const
+  /** 
+   * Read-only access to the unknown number
+   * 
+   * @return __unknownNumber
+   */
+  const size_t& unknownNumber() const
   {
     return __unknownNumber;
   }
   
-
-  //! read only access to the type.
-  const PDECondition::Type& type() const
+  /** 
+   * Read-only access to the type of condition
+   * 
+   * @return __type
+   */
+  const PDECondition::Type&
+  type() const
   {
     return __type;
   }
 
-  //! Constructs the condition for a given type.
-  PDECondition(const PDECondition::Type& cType,
-	       const size_t unknownNumber)
-    : __type(cType),
+  /** 
+   * Constructor
+   * 
+   * @param type type of condition
+   * @param unknownNumber unknown number
+   */
+  PDECondition(const PDECondition::Type& type,
+	       const size_t& unknownNumber)
+    : __type(type),
       __unknownNumber(unknownNumber)
   {
     ;
   }
 
-  //! Copy constructor.
+  /** 
+   * Copy constructor
+   * 
+   * @param C given condition
+   */
   PDECondition(const PDECondition& C)
     : __type(C.__type),
       __unknownNumber(C.__unknownNumber)
@@ -81,21 +103,29 @@ public:
     ;
   }
 
-  //! writes the condition.
-  friend std::ostream& operator << (std::ostream& os,
-				    const PDECondition& BC)
+  /** 
+   * Writes the condition
+   * 
+   * @param os output stream
+   * @param bc the condition to write
+   * 
+   * @return os
+   */
+  friend std::ostream&
+  operator << (std::ostream& os, const PDECondition& bc)
   {
-    os << BC.typeName();
+    os << bc.typeName();
     return os;
   }
 
-  //! destructor.
+  /** 
+   * Destructor
+   * 
+   */
   virtual ~PDECondition()
   {
     ;
   }
-
 };
 
-#endif // PDECONDITION_H
-
+#endif // PDE_CONDITION_HPP

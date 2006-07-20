@@ -21,52 +21,83 @@
 // It means a PDE operator that can be applied to a vectorial function.
 
 
-#ifndef VECTORIALPDEOPERATOR_HPP
-#define VECTORIALPDEOPERATOR_HPP
+#ifndef VECTORIAL_PDE_OPERATOR_HPP
+#define VECTORIAL_PDE_OPERATOR_HPP
 
 #include <vector>
 #include <PDEOperatorSum.hpp>
 
-/*!
-  \class VectorialPDEOperator
-
-  This class descibes a vectorial PDE operator. This means that 
-
-  \author Stéphane Del Pino
-*/
+/**
+ * @file   VectorialPDEOperator.hpp
+ * @author Stephane Del Pino
+ * @date   Thu Jul 20 13:01:22 2006
+ * 
+ * @brief  descibes a vectorial PDE operator
+ * 
+ */
 class VectorialPDEOperator
 {
 private:
-  std::vector<ReferenceCounting<PDEOperatorSum> > __vectorPDEOperator;
+  std::vector<ReferenceCounting<PDEOperatorSum> >
+  __vectorPDEOperator;		/**< vector of PDEOperatorSum
+				   associated to each unknown */
 
 public:
-  const size_t size() const
+  /** 
+   * Read-only access to the size of the vector @em ie: the number of
+   * unknowns
+   * 
+   * @return the number of equations
+   */
+  size_t size() const
   {
     return __vectorPDEOperator.size();
   }
 
-  //! access to the ith Component of the vectorial PDE operator
-  PDEOperatorSum& operator [] (const size_t i)
+  /** 
+   * access to the ith Component of the vectorial PDE operator
+   * 
+   * @param i the desired componenent
+   * 
+   * @return __vectorPDEOperator[i]
+   */
+  PDEOperatorSum&
+  operator[](const size_t& i)
   {
     assert(i<__vectorPDEOperator.size());
     return (*__vectorPDEOperator[i]);
   }
 
-  //! Read-only access to the ith Component of the vectorial PDE operator
-  const PDEOperatorSum& operator [] (const size_t i) const
+  /** 
+   * read-only access to the ith Component of the vectorial PDE operator
+   * 
+   * @param i the desired componenent
+   * 
+   * @return __vectorPDEOperator[i]
+   */
+  const PDEOperatorSum&
+  operator[](const size_t& i) const
   {
     assert(i<__vectorPDEOperator.size());
     return (*__vectorPDEOperator[i]);
   }
 
-  friend std::ostream& operator << (std::ostream& os,
-				    const VectorialPDEOperator& vectPDEOp)
+  /** 
+   * Writes the VectorialPDEOperator to a stream
+   * 
+   * @param os output sream
+   * @param vectorialPDEOperator the VectorialPDEOperator to write
+   * 
+   * @return os
+   */
+  friend std::ostream&
+  operator << (std::ostream& os, const VectorialPDEOperator& vectorialPDEOperator)
   {
-    if (vectPDEOp.__vectorPDEOperator.size() > 0) {
-      for(size_t i=0; i<vectPDEOp.__vectorPDEOperator.size(); ++i) {
+    if (vectorialPDEOperator.__vectorPDEOperator.size() > 0) {
+      for(size_t i=0; i<vectorialPDEOperator.__vectorPDEOperator.size(); ++i) {
 	if (i!=0)
 	  os << " + ";
-	os << '(' << *(vectPDEOp.__vectorPDEOperator[i]) << ")(u_" << i << ')';
+	os << '(' << *(vectorialPDEOperator.__vectorPDEOperator[i]) << ")(u_" << i << ')';
       }
     } else {
       os << 0;
@@ -74,38 +105,68 @@ public:
     return os;
   }
 
-  ReferenceCounting<VectorialPDEOperator> operator * (ConstReferenceCounting<UserFunction> u) const
+  /** 
+   * "multiplies" the VectorialPDEOperator by a coefficient
+   * 
+   * @param c the coefficient
+   * 
+   * @return a new VectorialPDEOperator whose all PDEOperatorSum have
+   * been "multiplied" by the coefficient
+   */
+  ConstReferenceCounting<VectorialPDEOperator>
+  operator*(const ConstReferenceCounting<ScalarFunctionBase>& c) const
   {
     VectorialPDEOperator* newVectorialPDEOperator = new VectorialPDEOperator(this->size());
 
     for (size_t i=0; i<__vectorPDEOperator.size(); ++i)
-      (*newVectorialPDEOperator).__vectorPDEOperator[i] = (*__vectorPDEOperator[i]) * u;
+      (*newVectorialPDEOperator).__vectorPDEOperator[i] = (*__vectorPDEOperator[i]) * c;
 
     return newVectorialPDEOperator;
   }
 
-  const VectorialPDEOperator& operator += (const VectorialPDEOperator& VPDEOp)
+  /** 
+   * addes a VectorialPDEOperator to the current
+   * 
+   * @param vectorialPDEOperator given vectorial PDE operator
+   * 
+   * @return modified VectorialPDEOperator
+   */
+  const VectorialPDEOperator&
+  operator+=(const VectorialPDEOperator& vectorialPDEOperator)
   {
-    assert(__vectorPDEOperator.size() == VPDEOp.__vectorPDEOperator.size());
+    assert(__vectorPDEOperator.size() == vectorialPDEOperator.__vectorPDEOperator.size());
 
     for (size_t i=0; i<__vectorPDEOperator.size(); ++i)
-      for (size_t j=0; j<(*(VPDEOp.__vectorPDEOperator[i])).nbOperators(); ++j)
-	(*__vectorPDEOperator[i]).add((*(VPDEOp.__vectorPDEOperator[i]))[j]);
+      for (size_t j=0; j< vectorialPDEOperator.__vectorPDEOperator[i]->numberOfOperators(); ++j)
+	(*__vectorPDEOperator[i]).add((*(vectorialPDEOperator.__vectorPDEOperator[i]))[j]);
 
     return *this;
   }
 
-  const VectorialPDEOperator& operator -= (const VectorialPDEOperator& VPDEOp)
+  /** 
+   * substracts a VectorialPDEOperator to the current
+   * 
+   * @param vectorialPDEOperator given vectorial PDE operator
+   * 
+   * @return modified VectorialPDEOperator
+   */
+  const VectorialPDEOperator&
+  operator-=(const VectorialPDEOperator& vectorialPDEOperator)
   {
-    assert(__vectorPDEOperator.size() == VPDEOp.__vectorPDEOperator.size());
+    assert(__vectorPDEOperator.size() == vectorialPDEOperator.__vectorPDEOperator.size());
 
     for (size_t i=0; i<__vectorPDEOperator.size(); ++i)
-      for (size_t j=0; j<(*VPDEOp.__vectorPDEOperator[i]).nbOperators(); ++j)
-	(*__vectorPDEOperator[i]).add((*VPDEOp.__vectorPDEOperator[i])[j]);
+      for (size_t j=0; j<vectorialPDEOperator.__vectorPDEOperator[i]->numberOfOperators(); ++j)
+	(*__vectorPDEOperator[i]).add((*vectorialPDEOperator.__vectorPDEOperator[i])[j]);
 
     return *this;
   }
 
+  /** 
+   * Constructor
+   * 
+   * @param dimension number of equations
+   */
   VectorialPDEOperator(const size_t& dimension)
     : __vectorPDEOperator(dimension)
   {
@@ -113,15 +174,23 @@ public:
       __vectorPDEOperator[i] = new PDEOperatorSum();
   }
   
+  /** 
+   * Constructor
+   * 
+   */
   VectorialPDEOperator()
   {
     ;
   }
 
+  /** 
+   * Destructor
+   * 
+   */
   ~VectorialPDEOperator()
   {
     ;
   }
 };
 
-#endif // VECTORIALPDEOPERATOR_HPP
+#endif // VECTORIAL_PDE_OPERATOR_HPP

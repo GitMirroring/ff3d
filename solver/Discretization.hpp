@@ -18,24 +18,27 @@
 //  $Id$
 
 
-#ifndef   DISCRETIZATION_HPP
-#define   DISCRETIZATION_HPP
+#ifndef DISCRETIZATION_HPP
+#define DISCRETIZATION_HPP
 
 #include <ReferenceCounting.hpp>
 
 #include <BaseVector.hpp>
+#include <Vector.hpp>
+
 #include <BaseMatrix.hpp>
 
 #include <PDESystem.hpp>
 
-/*!
-  \class Discretization
-
-  this class is used to define discretizations of PDEProblems.
-
-  \author Stephane Del Pino
-*/
-
+/**
+ * @file   Discretization.hpp
+ * @author Stephane Del Pino
+ * @date   Wed Jul 19 15:48:26 2006
+ * 
+ * @brief this class is used to define discretizations of PDEProblems.
+ * 
+ * 
+ */
 class Discretization
 {
 public:
@@ -72,40 +75,77 @@ public:
     __dirichletList = &dirichletList;
   }
 
-  //! Computes the matrix using the problem
+  /** 
+   * Computes the matrix using the problem
+   * 
+   */
   virtual void assembleMatrix() = 0;
 
-  //! Computes the second memeber using the problem
+  /** 
+   * Computes the second memeber using the problem
+   * 
+   */
   virtual void assembleSecondMember() = 0;
 
-  //! Provides interface for to allow computation without matrix
-  virtual void getDiagonal(BaseVector&) const = 0;
+  /** 
+   * Provides interface for to allow computation without matrix
+   * 
+   * @param u the vector representing the diagonal
+   */
+  virtual void getDiagonal(BaseVector& u) const = 0;
 
-  //! Provides interface for to allow computation without matrix
-  virtual void transposedTimesX(const BaseVector&, BaseVector&) const = 0;
+  /** 
+   *  Provides interface for to allow computation without matrix
+   * 
+   * @param x the vector @f$ x @f$
+   * @param v the result @f$ A^T x @f$
+   */
+  virtual void transposedTimesX(const BaseVector& x, BaseVector& v) const = 0;
 
-  //! Provides interface for to allow computation without matrix
-  virtual void timesX(const BaseVector&, BaseVector&) const = 0;
+  /** 
+   *  Provides interface for to allow computation without matrix
+   * 
+   * @param x the vector @f$ x @f$
+   * @param v the result @f$ A x @f$
+   */
+  virtual void timesX(const BaseVector& x, BaseVector& v) const = 0;
 
-  //! Gives the Problem
+  /** 
+   * Read only access to the problem
+   * 
+   * @return __problem
+   */
   const Problem& problem() const
   {
     return __problem;
   }
 
-  //! Which is the discretization type
-  const Discretization::Type& type() const
+  /** 
+   * Read only access to the discretization type
+   * 
+   * @return __type
+   */
+  const Discretization::Type&
+  type() const
   {
     return __type;
   }
 
-  //! Access to the matrix.
+  /** 
+   * Access to the matrix
+   * 
+   * @return __A
+   */
   BaseMatrix& A()
   {
     return __A;
   }
 
-  //! Access to the second member.
+  /** 
+   * Access to the second member
+   * 
+   * @return __b
+   */
   BaseVector& b()
   {
     return __b;
@@ -115,30 +155,47 @@ public:
     The constructor.
     The matrix A and the second member b should be computed here.
    */
-  Discretization(const Discretization::Type  t,
+  /** 
+   * Constructor
+   * 
+   * @param t discretization type
+   * @param p given problem
+   * @param A matrix to build
+   * @param b second member
+   */
+  Discretization(const Discretization::Type& t,
 		 const Problem& p,
-		 BaseMatrix& a,
-		 BaseVector& bb)
+		 BaseMatrix& A,
+		 BaseVector& b)
     : __type(t),
       __problem(p),
-      __A(a),
-      __b(bb),
+      __A(A),
+      __b(b),
       __dirichletList(0)
   {
     ;
   }
 
-  Discretization(const Discretization& D)
-    : __type(D.__type),
-      __problem(D.__problem),
-      __A(D.__A),
-      __b(D.__b),
+  /** 
+   * Copy constructor
+   * 
+   * @param d discretization
+   */
+  Discretization(const Discretization& d)
+    : __type(d.__type),
+      __problem(d.__problem),
+      __A(d.__A),
+      __b(d.__b),
       __dirichletList(0)
   {
     ;
   }
 
-  //! The virtual destructor
+  /** 
+   * Destructor
+   * 
+   * 
+   */
   virtual ~Discretization()
   {
     ;

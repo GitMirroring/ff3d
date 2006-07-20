@@ -184,9 +184,9 @@ protected:
   template <typename MatrixType,
 	    typename BoundaryMeshType>
   void
-  __setVariationalBoundaryConditionsAlphaUV(const UserFunction& alpha,
-					    const size_t equationNumber,
-					    const size_t unknownNumber,
+  __setVariationalBoundaryConditionsAlphaUV(const ScalarFunctionBase& alpha,
+					    const size_t& equationNumber,
+					    const size_t& unknownNumber,
 					    MatrixType& A,
 					    const BoundaryMeshType& surfaceMesh) const
   {
@@ -328,8 +328,8 @@ protected:
   template <typename VectorType,
 	    typename BoundaryMeshType>
   void
-  __getDiagonalNaturalBoundaryConditions(const UserFunction& alpha,
-					 const size_t equationNumber,
+  __getDiagonalNaturalBoundaryConditions(const ScalarFunctionBase& alpha,
+					 const size_t& equationNumber,
 					 VectorType& z,
 					 const BoundaryMeshType& surfaceMesh) const
   {
@@ -417,8 +417,8 @@ protected:
   template <typename VectorType,
 	    typename BoundaryMeshType>
   void
-  __setVariationalBoundaryConditionsFV(const UserFunction& g,
-				       const size_t equationNumber,
+  __setVariationalBoundaryConditionsFV(const ScalarFunctionBase& g,
+				       const size_t& equationNumber,
 				       VectorType& b,
 				       const BoundaryMeshType& boundaryMesh) const
   {
@@ -507,7 +507,7 @@ protected:
   template <typename VectorType,
 	    typename BoundaryMeshType>
   void
-  __variationalBoundaryConditionsAlphaUVTimesX(const UserFunction& alpha,
+  __variationalBoundaryConditionsAlphaUVTimesX(const ScalarFunctionBase& alpha,
 					       const size_t& equationNumber,
 					       const size_t& unknownNumber,
 					       const VectorType& x,
@@ -618,7 +618,7 @@ protected:
   template <typename VectorType,
 	    typename BoundaryMeshType>
   void
-  __variationalBoundaryConditionsAlphaUVTransposedTimesX(const UserFunction& alpha,
+  __variationalBoundaryConditionsAlphaUVTransposedTimesX(const ScalarFunctionBase& alpha,
 							 const size_t& equationNumber,
 							 const size_t& unknownNumber,
 							 const VectorType& x,

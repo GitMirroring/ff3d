@@ -94,39 +94,39 @@ public:
    * @param BC the boundary condition itself
    * @param S the mesh
    */
-  void addPDEBoundaryConditionAndMesh(const size_t i,
-				      const BoundaryCondition* BC,
+  void addPDEBoundaryConditionAndMesh(const size_t& i,
+				      const BoundaryCondition* bc,
 				      const SurfaceMesh* S) {
 
-    switch (BC->condition().type()) {
+    switch (bc->condition()->type()) {
     case PDECondition::dirichlet: {
-      const Dirichlet& D = dynamic_cast<const Dirichlet&>((*BC).condition());
+      const Dirichlet& D = dynamic_cast<const Dirichlet&>(*bc->condition());
       __dirichletMeshAssociation[i].insert(std::pair<const Dirichlet*,
 					   const SurfaceMesh*>(&D,S));
       break;
     }
     case PDECondition::neumann: {
-      const Neumann& N = dynamic_cast<const Neumann&>((*BC).condition());
+      const Neumann& N = dynamic_cast<const Neumann&>(*bc->condition());
 
       ConstReferenceCounting<VariationalLinearBorderOperator>
-	LV = new VariationalBorderOperatorFV(i, N.gReference(), (*BC).boundaryReference());
+	LV = new VariationalBorderOperatorFV(i, N.g(), bc->boundary());
 
       __lboMeshAssociation.insert(std::pair<ConstReferenceCounting<VariationalLinearBorderOperator>,
  				  const SurfaceMesh*>(LV,S));
       break;
     }
     case PDECondition::fourrier: {
-      const Fourrier& F = dynamic_cast<const Fourrier&>((*BC).condition());
+      const Fourrier& F = dynamic_cast<const Fourrier&>(*bc->condition());
 
       ConstReferenceCounting<VariationalLinearBorderOperator>
-	LV = new VariationalBorderOperatorFV(i, F.gReference(), (*BC).boundaryReference());
+	LV = new VariationalBorderOperatorFV(i, F.g(), bc->boundary());
 
       __lboMeshAssociation.insert(std::pair<ConstReferenceCounting<VariationalLinearBorderOperator>,
  				  const SurfaceMesh*>(LV,S));
 
       ConstReferenceCounting<VariationalBilinearBorderOperator>
 	BLV = new VariationalBorderOperatorAlphaUV(i,F.unknownNumber(),
-						   F.alphaReference(), (*BC).boundaryReference());
+						   F.alpha(), bc->boundary());
 
       __bboMeshAssociation.insert(std::pair<ConstReferenceCounting<VariationalBilinearBorderOperator>,
 				  const SurfaceMesh*>(BLV, S));
@@ -142,7 +142,7 @@ public:
    * 
    * @param i 
    */
-  DirichletMeshAssociation& bc(const size_t i)
+  DirichletMeshAssociation& bc(const size_t& i)
   {
     assert(i<__dirichletMeshAssociation.size());
     return __dirichletMeshAssociation[i];
@@ -154,7 +154,7 @@ public:
    * 
    * @param i 
    */
-  const DirichletMeshAssociation& bc(const size_t i) const
+  const DirichletMeshAssociation& bc(const size_t& i) const
   {
     assert(i<__dirichletMeshAssociation.size());
     return __dirichletMeshAssociation[i];
@@ -165,7 +165,7 @@ public:
    * 
    * @param i 
    */
-  void bcSetSize(const size_t i)
+  void bcSetSize(const size_t& i)
   {
     __dirichletMeshAssociation.resize(i);
   }
@@ -281,9 +281,9 @@ public:
 	= P.boundaryConditionSet(i);
 
       for(size_t j=0; j<bcSet.nbBoundaryCondition(); ++j) {
-	const BoundaryCondition& BC = bcSet[j];
-	const Boundary& B = BC.boundary();
-	this->addPDEBoundaryConditionAndMesh(i,&BC,bma[B]);
+	const BoundaryCondition& bc = bcSet[j];
+	const Boundary& b = *bc.boundary();
+	this->addPDEBoundaryConditionAndMesh(i,&bc,bma[b]);
       }
     }
 
@@ -292,13 +292,13 @@ public:
       const VariationalProblem& VP = dynamic_cast<const VariationalProblem&>(P);
       for (VariationalProblem::bilinearBorderOperatorConst_iterator i = VP.beginBilinearBorderOperator();
 	   i != VP.endBilinearBorderOperator(); ++i) {
-	const Boundary& B = dynamic_cast<const Boundary&>((*(*i)).boundary());
-	this->bilinearBorderOperatorAdd(*i,bma[B]);
+	const Boundary& b = dynamic_cast<const Boundary&>(*(*i)->boundary());
+	this->bilinearBorderOperatorAdd(*i,bma[b]);
       }
       for (VariationalProblem::linearBorderOperatorConst_iterator i = VP.beginLinearBorderOperator();
 	   i != VP.endLinearBorderOperator(); ++i) {
-	const Boundary& B = dynamic_cast<const Boundary&>((*(*i)).boundary());
-	this->linearBorderOperatorAdd(*i,bma[B]);
+	const Boundary& b = dynamic_cast<const Boundary&>(*(*i)->boundary());
+	this->linearBorderOperatorAdd(*i,bma[b]);
       }
     }
   }

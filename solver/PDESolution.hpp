@@ -29,78 +29,51 @@
 
 #include <vector>
 
-#include <UserFunction.hpp>
+#include <ScalarFunctionBase.hpp>
 #include <FEMFunction.hpp>
 
-class PDESolution 
+class PDESolution
   : public Solution
 {
 private:
   const DegreeOfFreedomSet& __degreeOfFreedomSet;
 
-  BaseVector* pValue;
+  ReferenceCounting<Vector<real_t> > __values;;
 
   //! Not copy constructor ?
-  PDESolution(const PDESolution& pdeSolution)
-    : __degreeOfFreedomSet(pdeSolution.__degreeOfFreedomSet)
-  {
-    ;
-  }
+  PDESolution(const PDESolution& pdeSolution);
 
 public:
 
-  void setUserFunction (const std::vector<ReferenceCounting<FEMFunctionBase> >& U)
+  void setUserFunction (const std::vector<ConstReferenceCounting<ScalarFunctionBase> >& U);
+
+  void getUserFunction(std::vector<ConstReferenceCounting<ScalarFunctionBase> >& U) const;
+
+  ReferenceCounting<Vector<real_t> > values()
   {
-    Vector<real_t>& v = static_cast<Vector<real_t>& >(*pValue);
-    for(size_t j=0; j<__degreeOfFreedomSet.numberOfDOFPositions(); ++j) {
-      if (__degreeOfFreedomSet.isDOFVertex(j)) {
-	for (size_t i=0; i<__degreeOfFreedomSet.numberOfVariables(); ++i) {
-	  v[__degreeOfFreedomSet(i,j)]=(*U[i])[j];
-	}
-      }
-    }
+    return __values;
   }
 
-  void getUserFunction(std::vector<ReferenceCounting<FEMFunctionBase> >& U) const
+  ConstReferenceCounting<Vector<real_t> > values() const
   {
-    Vector<real_t>& v = static_cast<Vector<real_t>& >(*pValue);
-    for(size_t j=0; j<__degreeOfFreedomSet.numberOfDOFPositions(); ++j) {
-      if (__degreeOfFreedomSet.isDOFVertex(j)) {
-	for (size_t i=0; i<__degreeOfFreedomSet.numberOfVariables(); ++i) {
-	  (*U[i])[j] =  v[__degreeOfFreedomSet(i,j)];
-	}
-      } else {
-	for (size_t i=0; i<__degreeOfFreedomSet.numberOfVariables(); ++i) {
-	  (*U[i])[j] =  0;
-	}
-      }
-    }
+    return __values;
   }
 
-  BaseVector& values()
-  {
-    return *pValue;
-  }
-
-  const BaseVector& values() const
-  {
-    return *pValue;
-  }
-
-  inline size_t size() const
+  size_t size() const
   {
     return __degreeOfFreedomSet.size();
   }
 
   PDESolution(const DegreeOfFreedomSet& d)
-    : __degreeOfFreedomSet(d)
+    : __degreeOfFreedomSet(d),
+      __values(new Vector<real_t>(__degreeOfFreedomSet.size()))
   {
-    pValue = new Vector<real_t>(__degreeOfFreedomSet.size());
+    ;
   }
 
   ~PDESolution()
   {
-    delete pValue;
+    ;
   }
 };
 

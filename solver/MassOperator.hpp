@@ -18,85 +18,96 @@
 //  $Id$
 
 
-#ifndef _MASSOPERATOR_
-#define _MASSOPERATOR_
+#ifndef MASS_OPERATOR_HPP
+#define MASS_OPERATOR_HPP
 
 #include <PDEOperator.hpp>
-/*!
-  \class MassOperator
 
-  The class MassOperator describes partial differencial operators of order
-  0: \f$ \alpha\cdot \f$ where \f$ \alpha \f$ where 
-  \f$
-  \begin{array}{ll}
-  \alpha: &\Omega \to R   \\
-       &x \mapsto \mu(x)
-  \end{array}
-  \f$.
-  
-  \par example:
-  if \f$ \alpha = 1 \f$, the operator is the identity.
-
-  \author Stéphane Del Pino
+/**
+ * @file   MassOperator.hpp
+ * @author Stephane Del Pino
+ * @date   Wed Jul 19 19:05:51 2006
+ * 
+ * @brief describes partial differencial operators of order 0
+ * 
  */
 class MassOperator
   : public PDEOperator
 {
 private:
-  //! The function \f$ \alpha \f$.
-  ReferenceCounting<UserFunction> __Alpha;
+  ConstReferenceCounting<ScalarFunctionBase>
+  __Alpha;			/**< order 0 coefficient */
 
 public:
-
-  const UserFunction& coefficient(const size_t i)
+  /** 
+   * gets operator name
+   * 
+   * @return "MassOperator"
+   */
+  std::string typeName() const
   {
-    assert (i<1);
-    return (*__Alpha);
+    return "MassOperator";
   }
 
-  std::string TypeName() const
-  {
-    return std::string("MassOperator");
-  }
-
-  //! Access to the function \f$ \alpha \f$.
-  ReferenceCounting<UserFunction> alpha()
+  /** 
+   * Read only access to the coefficient
+   * 
+   * @return  @f$ \alpha @f$.
+   */
+  ConstReferenceCounting<ScalarFunctionBase>
+  alpha() const
   {
     return __Alpha;
   }
 
-  //! Read-only access to the function \f$ \alpha \f$.
-  const UserFunction& alpha() const
+  /** 
+   * "multiplies" the mass MassOperator by a coefficient
+   * 
+   * @param c the coefficient
+   * 
+   * @return @f$ (c\alpha)\cdot @f$
+   */
+  ConstReferenceCounting<PDEOperator>
+  operator*(const ConstReferenceCounting<ScalarFunctionBase>& c) const
   {
-    return *__Alpha;
+    ScalarFunctionBuilder functionBuilder;
+    functionBuilder.setFunction(__Alpha);
+    functionBuilder.setBinaryOperation(BinaryOperation::product,c);
+    return new MassOperator(functionBuilder.getBuiltFunction());
   }
 
-  //! Returns a pointer on the opposed MassOperator operator.
-  ReferenceCounting<PDEOperator> operator * (ConstReferenceCounting<UserFunction> u) const
+  /** 
+   * gets the opposed MassOperator operator.
+   * 
+   * @return @f$ -\alpha\cdot @f$
+   */
+  ConstReferenceCounting<PDEOperator>
+  operator-() const
   {
-    ReferenceCounting<UserFunction> alpha
-      = new MulUserFunction(__Alpha, u);
-    return (new MassOperator(alpha));
+    ScalarFunctionBuilder functionBuilder;
+    functionBuilder.setFunction(__Alpha);
+    functionBuilder.setUnaryMinus();
+    return new MassOperator(functionBuilder.getBuiltFunction());
   }
 
-  //! Returns a pointer on the opposed MassOperator operator.
-  ReferenceCounting<PDEOperator> operator - () const
-  {
-    ReferenceCounting<UserFunction> alpha
-      = new UnaryMinusUserFunction(__Alpha);
-    return (new MassOperator(alpha));
-  }
-
-  // Constructs the operator using a \a Mesh and a function \a initAlpha.
-  MassOperator(ReferenceCounting<UserFunction> initAlpha)
+  /** 
+   * Constructor
+   * 
+   * @param alpha given coefficient
+   */
+  MassOperator(ConstReferenceCounting<ScalarFunctionBase> alpha)
     : PDEOperator(PDEOperator::massop,
 		  1),
-      __Alpha(initAlpha)
+      __Alpha(alpha)
   {
     ;
   }
   
-  //! Copy constructor.
+  /** 
+   * Copy constructor
+   * 
+   * @param M given mass operator
+   */
   MassOperator(const MassOperator& M)
     : PDEOperator(M),
       __Alpha(M.__Alpha)
@@ -104,12 +115,14 @@ public:
     ;
   }
 
-  //! Destrutor.
+  /** 
+   * Destructor
+   * 
+   */
   ~MassOperator()
   {
     ;
   }
 };
 
-#endif // _MASSOPERATOR_
-
+#endif // MASS_OPERATOR_HPP

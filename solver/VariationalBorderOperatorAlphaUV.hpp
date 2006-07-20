@@ -21,39 +21,47 @@
 #define VARIATIONAL_BORDER_OPERATOR_ALPHA_U_V_HPP
 
 #include <VariationalBilinearOperator.hpp>
-#include <UserFunction.hpp>
+#include <ScalarFunctionBase.hpp>
 
+/**
+ * @file   VariationalBorderOperatorAlphaUV.hpp
+ * @author Stephane Del Pino
+ * @date   Thu Jul 20 12:01:07 2006
+ * 
+ * @brief  represents a term @f$ \int_\Gamma \alpha uv @f$
+ * 
+ */
 class VariationalBorderOperatorAlphaUV
   : public VariationalBilinearBorderOperator
 {
 private:
-  ReferenceCounting<UserFunction> __Alpha; /**< Mass term \f$\alpha\f$ */
+  ConstReferenceCounting<ScalarFunctionBase>
+  __Alpha;			/**< Mass term @f$\alpha@f$ */
 
 public:
-
   /** 
-   * Access to \f$\alpha\f$
+   * Access to @f$\alpha@f$
    * 
    * @return *__Alpha
    */
-  const UserFunction& alpha() const
+  const ScalarFunctionBase&
+  alpha() const
   {
     return *__Alpha;
   }
 
   /** 
-   * Constructor of the \f$ \int \alpha u v \f$ term
+   * Constructor of the @f$ \int \alpha u v @f$ term
    * 
    * @param unknownNumber the number of the unknown
    * @param testFunctionNumber the number of the test function
-   * @param alpha \f$ \alpha \f$
+   * @param alpha @f$ \alpha @f$
    * @param border the border where to compute the integral
-   * 
    */
-  VariationalBorderOperatorAlphaUV(const size_t unknownNumber,
-				   const size_t testFunctionNumber,
-				   ReferenceCounting<UserFunction> alpha,
-				   ReferenceCounting<Boundary> border)
+  VariationalBorderOperatorAlphaUV(const size_t& unknownNumber,
+				   const size_t& testFunctionNumber,
+				   ConstReferenceCounting<ScalarFunctionBase> alpha,
+				   ConstReferenceCounting<Boundary> border)
     : VariationalBilinearBorderOperator(VariationalBilinearBorderOperator::alphaUV,
 					unknownNumber, testFunctionNumber, border),
       __Alpha(alpha)
@@ -65,7 +73,6 @@ public:
    * Copy constructor
    * 
    * @param V 
-   * 
    */
   VariationalBorderOperatorAlphaUV(const VariationalBorderOperatorAlphaUV& V)
     : VariationalBilinearBorderOperator(V),
@@ -75,7 +82,6 @@ public:
   }
 
   /** 
-   * 
    * Destructor
    * 
    */
@@ -85,5 +91,4 @@ public:
   }
 };
 
-#endif // VARIATIONAL_OPERATOR_ALPHA_U_V_HPP
-
+#endif // VARIATIONAL_BORDER_OPERATOR_ALPHA_U_V_HPP
