@@ -7,6 +7,8 @@ Bugs fixed in 1.0pre9:
 * Fixed #16041: related to bad error message
 
 New in 1.0pre9:
+* Completely rewrote the function algebra
+* Add a set of non-regression tests
 
 
 Bugs fixed in 1.0pre8:

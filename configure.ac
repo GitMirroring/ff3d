@@ -1,5 +1,5 @@
 # Process this file with autoconf to produce a configure script.
-AC_INIT([freefem3d],[1.0pre8],[stephane.delpino@math.jussieu.fr])
+AC_INIT([freefem3d],[1.0pre9],[stephane.delpino@math.jussieu.fr])
 AC_COPYRIGHT(gpl)
 AC_CONFIG_SRCDIR([config.h.in])
 
@@ -78,6 +78,10 @@ AC_CONFIG_FILES([tests/atlocal
 		 tests/language/Makefile
 		 tests/numeric/Makefile
 		 tests/numeric/pde/Makefile
-		 tests/numeric/variational/Makefile])
+		 tests/numeric/variational/Makefile
+		 tests/numeric/pde-system/Makefile
+		 tests/numeric/variational-system/Makefile
+		 tests/numeric/utils/Makefile
+		 tests/utils/Makefile])
 
 AC_OUTPUT
