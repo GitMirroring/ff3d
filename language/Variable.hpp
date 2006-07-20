@@ -17,8 +17,8 @@
 
 //  $Id$
 
-#ifndef _VARIABLE_HPP_
-#define _VARIABLE_HPP_
+#ifndef VARIABLE_HPP
+#define VARIABLE_HPP
 
 #include <ReferenceCounting.hpp>
 #include <string>
@@ -420,5 +420,5 @@ public:
 
   ~SolverVariable();
 };
-#endif // _VARIABLE_HPP_
 
+#endif // VARIABLE_HPP

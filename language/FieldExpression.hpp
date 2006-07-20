@@ -46,19 +46,19 @@ private:
   std::ostream& put(std::ostream& os) const;
 
 public:
-  FunctionExpression& f1()
+  ReferenceCounting<FunctionExpression> f1()
   {
-    return *__f1;
+    return __f1;
   }
 
-  FunctionExpression& f2()
+  ReferenceCounting<FunctionExpression> f2()
   {
-    return *__f2;
+    return __f2;
   }
 
-  FunctionExpression& f3()
+  ReferenceCounting<FunctionExpression> f3()
   {
-    return *__f3;
+    return __f3;
   }
 
   void execute();

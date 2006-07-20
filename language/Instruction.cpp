@@ -29,6 +29,12 @@
 
 #include <Instruction.hpp>
 #include <FunctionExpression.hpp>
+
+#include <FunctionExpressionFEM.hpp>
+#include <FunctionExpressionValue.hpp>
+
+#include <FEMFunctionBuilder.hpp>
+
 #include <StringExpression.hpp>
 
 #include <Scene.hpp>
@@ -130,9 +136,10 @@ InstructionSaveMesh::
 
 void InstructionSaveMesh::execute()
 {
+#warning SHOULD MOVE THIS PIECE OF CODE
   (*__mesh).execute();
   (*__fileName).execute();
-  Information::instance().setMesh(__mesh);
+  Information::instance().setMesh(__mesh->mesh());
 
   const std::string CR = (*__fileDescriptor).cr();
 
@@ -199,39 +206,43 @@ InstructionSaveFunction::
 
 void InstructionSaveFunction::execute()
 {
-  (*__mesh).execute();
-  (*__function).execute();
-  (*__fileName).execute();
-  Information::instance().setMesh(__mesh);
+  __mesh->execute();
+  __function->execute();
+  __fileName->execute();
+  Information::instance().setMesh(__mesh->mesh());
 
-  const std::string CR = (*__fileDescriptor).cr();
+  const std::string CR = __fileDescriptor->cr();
 
-  const Mesh& mesh = static_cast<const Mesh&>(*(*__mesh).mesh());
+  const Mesh& mesh = static_cast<const Mesh&>(*(__mesh->mesh()));
 
-  switch((*__fileDescriptor).format()) {
+  switch(__fileDescriptor->format()) {
   case FileDescriptor::raw: {
     std::ofstream fsol((*__fileName).value());
     if (fsol.bad()) {
       throw ErrorHandler(__FILE__,__LINE__,
 			 "cannot open file '"
-			 +stringify((*__fileName).value())+"'",
+			 +stringify(__fileName->value())+"'",
 			 ErrorHandler::normal);
     }
 
-    switch ((*(*__function).value()).type()) {
+    switch (__function->value()->type()) {
     case FunctionExpression::fem: {
       FunctionExpressionFEM& f
- 	= static_cast<FunctionExpressionFEM&>(*(*__function).value());
-      if ((*f.mesh()).mesh() == ((*__mesh).mesh())) {
-	(f.femFunction()).dump(fsol, CR);
+ 	= static_cast<FunctionExpressionFEM&>(*(__function->value()));
+      if (f.mesh()->mesh() == (__mesh->mesh())) {
+	const FEMFunctionBase& fem
+	  = dynamic_cast<const FEMFunctionBase&>(*f.function());
+	for (size_t i=0; i<fem.values().size(); ++i) {
+	  fsol << fem[i] << CR;
+	}
       } // if not continues the standard method
       break;
     }
     default: {
-      FunctionExpression& f = (*__function);
+      const ScalarFunctionBase& f = *__function->function();
       for (size_t i=0; i<mesh.numberOfVertices(); ++i) {
 	const TinyVector<3>& X = mesh.vertex(i);
-	fsol << f.value(X[0], X[1], X[2]) << CR;
+	fsol << f(X) << CR;
       }
     }
     }
@@ -253,17 +264,21 @@ void InstructionSaveFunction::execute()
     switch ((*(*__function).value()).type()) {
     case FunctionExpression::fem: {
       FunctionExpressionFEM& f
- 	= static_cast<FunctionExpressionFEM&>(*(*__function).value());
+ 	= static_cast<FunctionExpressionFEM&>(*__function->value());
       if ((*f.mesh()).mesh() == ((*__mesh).mesh())) {
-	(f.femFunction()).dump(fsol, CR);
+	const FEMFunctionBase& fem
+	  = dynamic_cast<const FEMFunctionBase&>(*f.function());
+	for (size_t i=0; i<fem.values().size(); ++i) {
+	  fsol << fem[i] << CR;
+	}
 	break;
       } // if not continues the standard method
     }
     default: {
-      FunctionExpression& f = (*__function);
+      const ScalarFunctionBase& f = *__function->function();
       for (size_t i=0; i<mesh.numberOfVertices(); ++i) {
 	const TinyVector<3>& X = mesh.vertex(i);
-	fsol << f.value(X[0], X[1], X[2]) << CR;
+ 	fsol << f(X) << CR;
       }
     }
     }
@@ -284,13 +299,23 @@ void
 InstructionAffectation<FunctionExpressionFEM, FunctionVariable>::
 execute()
 {
-  (*__expression).execute();
+  __expression->execute();
+  ConstReferenceCounting<ScalarFunctionBase> newValue = __expression->function();
 
-  ReferenceCounting<FunctionExpression> f = (*__variable).expression();
+  ReferenceCounting<FunctionExpression> f = __variable->expression();
 
-  FunctionExpressionFEM& femFunction = static_cast<FunctionExpressionFEM&>(*f);
-  const UserFunctionLanguage u(__expression);
-  femFunction.femFunction() = u;
+  const FEMFunctionBase& femfunction = dynamic_cast<const FEMFunctionBase&>(*f->function());
+
+  Information::instance().setMesh(femfunction.baseMesh());
+
+  FEMFunctionBuilder builder;
+  builder.build(femfunction.discretizationType(),
+		femfunction.baseMesh(),
+		*newValue);
+
+  (*__variable) = new FunctionExpressionValue(builder.getBuiltFunction(), false);
+
+  Information::instance().unsetMesh();
 }
 
 
@@ -324,7 +349,7 @@ void InstructionSaveField::execute()
   (*__mesh).execute();
   (*__field).execute();
   (*__fileName).execute();
-  Information::instance().setMesh(__mesh);
+  Information::instance().setMesh(__mesh->mesh());
 
   const std::string CR = (*__fileDescriptor).cr();
 
@@ -357,30 +382,30 @@ void InstructionSaveField::execute()
     const Vector<real_t>* v2 = 0;
     const Vector<real_t>* v3 = 0;
 
-    if ((*((*__field).f1()).value()).type() == FunctionExpression::fem) {
+    if (__field->f1()->value()->type() == FunctionExpression::fem) {
       FunctionExpressionFEM& f
-	= static_cast<FunctionExpressionFEM&>(*((*__field).f1()).value());
-      if ((*f.mesh()).mesh() == ((*__mesh).mesh())) {
+	= static_cast<FunctionExpressionFEM&>(*__field->f1()->value());
+      if (f.mesh()->mesh() == __mesh->mesh()) {
 	f1IsFEMOnThatMesh = true;
-	v1 = &(f.femFunction().values());
+	v1 = &dynamic_cast<const FEMFunctionBase&>(*f.function()).values();
       }
     }
 
-    if ((*((*__field).f2()).value()).type() == FunctionExpression::fem) {
+    if (__field->f2()->value()->type() == FunctionExpression::fem) {
       FunctionExpressionFEM& f
-	= static_cast<FunctionExpressionFEM&>(*((*__field).f2()).value());
-      if ((*f.mesh()).mesh() == ((*__mesh).mesh())) {
+	= static_cast<FunctionExpressionFEM&>(*__field->f2()->value());
+      if (f.mesh()->mesh() == __mesh->mesh()) {
 	f2IsFEMOnThatMesh = true;
-	v2 = &(f.femFunction().values());
+	v2 = &dynamic_cast<const FEMFunctionBase&>(*f.function()).values();
       }
     }
 
-    if ((*((*__field).f3()).value()).type() == FunctionExpression::fem) {
+    if (__field->f3()->value()->type() == FunctionExpression::fem) {
       FunctionExpressionFEM& f
-	= static_cast<FunctionExpressionFEM&>(*((*__field).f3()).value());
-      if ((*f.mesh()).mesh() == ((*__mesh).mesh())) {
+	= static_cast<FunctionExpressionFEM&>(*__field->f3()->value());
+      if (f.mesh()->mesh() == (__mesh->mesh())) {
 	f3IsFEMOnThatMesh = true;
-	v3 = &(f.femFunction().values());
+	v3 = &dynamic_cast<const FEMFunctionBase&>(*f.function()).values();
       }
     }
 
@@ -389,17 +414,17 @@ void InstructionSaveField::execute()
       if (f1IsFEMOnThatMesh) {
 	fsol << (*v1)[i] << ' ';
       } else {
-	fsol << (*__field).f1().value(X[0], X[1], X[2]) << ' ';
+ 	fsol << (*__field->f1()->function())(X) << ' ';
       }
       if (f2IsFEMOnThatMesh) {
 	fsol << (*v2)[i] << ' ';
       } else {
-	fsol << (*__field).f2().value(X[0], X[1], X[2]) << ' ';
+	fsol << (*__field->f2()->function())(X) << ' ';
       }
       if (f3IsFEMOnThatMesh) {
 	fsol << (*v3)[i] << CR;
       } else {
-	fsol << (*__field).f3().value(X[0], X[1], X[2]) << CR;
+ 	fsol << (*__field->f3()->function())(X) << CR;
       }
     }
     break;
@@ -417,17 +442,17 @@ void InstructionSaveField::execute()
 
 void InstructionPlot::execute()
 {
-  (*__mesh).execute();
+  __mesh->execute();
 
-  Mesh& M = (*(*__mesh).mesh());
+  Mesh& M = *(__mesh->mesh());
   VTKDriver d;
 
   if (__f == 0) {
     d.plot(M);
   } else {
-    (*__f).execute();
-    ReferenceCounting<UserFunction> u
-      = new UserFunctionLanguage((*__f).value());
+    __f->execute();
+    ConstReferenceCounting<ScalarFunctionBase> u
+      = __f->value()->function();
     d.plot(M, u);
   }
 }
@@ -455,8 +480,8 @@ InstructionPlot::~InstructionPlot()
 
 void InstructionUsingScene::execute()
 {
-  (*__sceneExpression).execute();
-  Information::instance().setScene((*__sceneExpression).scene());
+  __sceneExpression->execute();
+  Information::instance().setScene(__sceneExpression->scene());
 }
 
 InstructionUsingScene::InstructionUsingScene(ReferenceCounting<SceneExpression> e)

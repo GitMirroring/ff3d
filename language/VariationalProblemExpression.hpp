@@ -66,7 +66,7 @@ private:
   /** 
    * Expression::put() overloading
    * 
-   * @param os 
+   * @param os input stream
    * 
    * @return os
    */
@@ -115,14 +115,29 @@ private:
   template <typename AlgebraicOperator>
   void __internalSetLinearBC(VariationalFormulaExpression::LinearOperatorList& linearList);
 
+  /** 
+   * Splites linear bounday variational expressions list
+   * 
+   * @param testNumber number of the test function
+   * @param f the function in the linear expression
+   * @param b the boundary
+   */
   void __splitLinearBoundaryList(const size_t& testNumber,
-				 UserFunction* f,
-				 Boundary* b);
+				 const ScalarFunctionBase* f,
+				 const Boundary* b);
 
+  /** 
+   * Splits bilinear boundary variational expression list
+   * 
+   * @param unknownNumber 
+   * @param testNumber 
+   * @param alpha 
+   * @param b 
+   */
   void __splitBilinearBoundaryList(const size_t& unknownNumber,
 				   const size_t& testNumber,
-				   UserFunction* alpha,
-				   Boundary* b);
+				   const ScalarFunctionBase* alpha,
+				   const Boundary* b);
 
   /** 
    * Splits list of boundary conditions (Dirichlet case)
@@ -132,8 +147,8 @@ private:
    * @param b the boundary
    */
   void __splitBoundaryList(BoundaryConditionSet& bcSet,
-			   PDECondition* pde,
-			   Boundary* b);
+			   const PDECondition* pde,
+			   const Boundary* b);
 
 public:
 

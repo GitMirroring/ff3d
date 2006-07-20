@@ -43,6 +43,9 @@
 #include <ConformTransformation.hpp>
 #include <FiniteElementTraits.hpp>
 
+#include <ScalarFunctionBase.hpp>
+#include <ScalarFunctionMaxComputer.hpp>
+
 #include <limits>
 
 ReferenceCounting<RealExpression> RealExpressionVariable::value()
@@ -108,7 +111,8 @@ void RealExpressionFunctionEvaluate::execute()
       X[i] = (*__v).value(i);
     }
   }
-  __realValue = (*__realFunction).value(X[0],X[1],X[2]);
+  const ScalarFunctionBase& f = *__realFunction->function();
+  __realValue = f(X);
 }
 
 RealExpressionFunctionEvaluate::
@@ -164,8 +168,9 @@ ReferenceCounting<RealExpression> RealExpressionIntegrate::value()
 template <typename MeshType, typename QuadratureType>
 real_t RealExpressionIntegrate::__integrate(const MeshType& M,
 					    const QuadratureType& Q,
-					    FunctionExpression& f)
+					    FunctionExpression& fe)
 {
+  const ScalarFunctionBase& f = *fe.function();
   real_t integral=0;
   typedef typename MeshType::CellType CellType;
   for (typename MeshType::const_iterator iCell(M);
@@ -179,7 +184,7 @@ real_t RealExpressionIntegrate::__integrate(const MeshType& M,
     TinyVector<3, real_t> X;
     for (size_t i=0; i<QuadratureType::numberOfQuadraturePoints; ++i) {
       T.value(Q[i],X);
-      integral += J.jacobianDet()*Q.weight(i)*f.value(X[0],X[1],X[2]);
+      integral += J.jacobianDet()*Q.weight(i)*f(X);
     }
   }
   return integral;
@@ -219,13 +224,12 @@ real_t RealExpressionIntegrate::__integrate(const MeshType& M,
 //! \todo compute the integral on the domain.
 void RealExpressionIntegrate::execute()
 {
-  (*__mesh).execute();
-  Information::instance().setMesh(__mesh);
+  __mesh->execute();
+  Information::instance().setMesh(__mesh->mesh());
 
+  const Mesh& M = *__mesh->mesh();
 
-  const Mesh& M = (*(*__mesh).mesh());
-
-  (*__realFunction).execute();
+  __realFunction->execute();
   FunctionExpression& f = (*__realFunction);
 
   if (M.family() ==Mesh::volume) {
@@ -311,22 +315,14 @@ ReferenceCounting<RealExpression> RealExpressionMax::value()
 
 void RealExpressionMax::execute()
 {
-  (*__mesh).execute();
-  Information::instance().setMesh(__mesh);
+  __mesh->execute();
+  __realFunction->execute();
+  Information::instance().setMesh(__mesh->mesh());
 
-  const Mesh& M = (*(*__mesh).mesh());
+  ScalarFunctionMaxComputer computer(__mesh->mesh(), 
+				     __realFunction->function());
 
-  (*__realFunction).execute();
-  FunctionExpression& f = (*__realFunction);
-
-  real_t& max = __realValue;
-  max = std::numeric_limits<real_t>::min();
-
-  for (size_t i=0; i<M.numberOfVertices(); ++i) {
-    const Vertex& X = M.vertex(i);
-    const real_t value = f.value(X[0], X[1], X[2]);
-    max = (max>value) ? max : value;
-  }
+  __realValue = computer.getValue();
 
   Information::instance().unsetMesh();
 }

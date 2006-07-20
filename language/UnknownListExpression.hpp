@@ -23,7 +23,7 @@
 #include <Expression.hpp>
 #include <Variable.hpp>
 
-#include <FunctionExpression.hpp>
+#include <FunctionExpressionVariable.hpp>
 
 #include <Stringify.hpp>
 #include <ErrorHandler.hpp>

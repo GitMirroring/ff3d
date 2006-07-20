@@ -38,12 +38,10 @@ class BoundaryConditionExpression
   : public Expression
 {
 protected:
-  ReferenceCounting<BoundaryCondition> __boundaryCondition;
+  ConstReferenceCounting<BoundaryCondition> __boundaryCondition;
 
   ReferenceCounting<BoundaryExpression> __boundary;
-
   ReferenceCounting<FunctionVariable> __unknown;
-
 public:
   enum BoundaryConditionType {
     dirichlet,
@@ -62,10 +60,10 @@ private:
 public:
   bool hasPOVBoundary() const
   {
-    return (*__boundary).hasPOVBoundary();
+    return __boundary->hasPOVBoundary();
   }
 
-  ReferenceCounting<BoundaryCondition> boundaryCondition();
+  ConstReferenceCounting<BoundaryCondition> boundaryCondition() const;
 
   const BoundaryConditionExpression::BoundaryConditionType& boundaryConditionType() const
   {

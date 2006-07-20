@@ -54,16 +54,17 @@ BoundaryConditionListExpression::boundaryConditionSet()
 
 void
 BoundaryConditionListExpressionSet::
-__splitBoundaryList(BoundaryConditionSet& bcSet, PDECondition* pde, Boundary* b)
+__splitBoundaryList(BoundaryConditionSet& bcSet, const PDECondition* pde, const Boundary* b)
 {
-  BoundaryList& boundaryList = dynamic_cast<BoundaryList&>(*b);
+  const BoundaryList& boundaryList = dynamic_cast<const BoundaryList&>(*b);
 
   for (BoundaryList::List::const_iterator i = boundaryList.list().begin();
        i != boundaryList.list().end(); ++i) {
-    if ((**i).type() == Boundary::list) {
-      this->__splitBoundaryList(bcSet, pde, *i);
+    const Boundary* boundary = *i;
+    if (boundary->type() == Boundary::list) {
+      this->__splitBoundaryList(bcSet, pde, boundary);
     } else {
-      bcSet.addBoundaryCondition(new BoundaryCondition(pde, *i));
+      bcSet.addBoundaryCondition(new BoundaryCondition(pde, boundary));
     }
   }
 }
@@ -90,14 +91,14 @@ void BoundaryConditionListExpressionSet::execute()
 	 i = __boundaryConditionExpressionList.begin();
        i != __boundaryConditionExpressionList.end(); ++i) {
     (*(*i)).execute();
-    BoundaryCondition& b = *(*(*i)).boundaryCondition();
-    if (b.boundary().type() == Boundary::list) {
-      Boundary* bc = b.boundaryReference();
-      PDECondition* pde = b.pdeConditionReference();
+    ConstReferenceCounting<BoundaryCondition> b = (*i)->boundaryCondition();
+    if (b->boundary()->type() == Boundary::list) {
+      const Boundary* bc = b->boundary();
+      const PDECondition* pde = b->condition();
 
       this->__splitBoundaryList(bcSet, pde, bc);
     } else {
-      bcSet.addBoundaryCondition((*(*i)).boundaryCondition());
+      bcSet.addBoundaryCondition((*i)->boundaryCondition());
     }
   }
 }

@@ -21,7 +21,7 @@
 #include <FunctionExpression.hpp>
 #include <BoundaryCondition.hpp>
 
-#include <UserFunction.hpp>
+#include <ScalarFunctionBase.hpp>
 #include <Dirichlet.hpp>
 #include <Fourrier.hpp>
 #include <Neumann.hpp>
@@ -32,8 +32,8 @@
 #include <Stringify.hpp>
 #include <ErrorHandler.hpp>
 
-ReferenceCounting<BoundaryCondition>
-BoundaryConditionExpression::boundaryCondition()
+ConstReferenceCounting<BoundaryCondition>
+BoundaryConditionExpression::boundaryCondition() const
 {
   return __boundaryCondition;
 }
@@ -71,27 +71,27 @@ BoundaryConditionExpression::~BoundaryConditionExpression()
 
 std::ostream& BoundaryConditionExpressionDirichlet::put(std::ostream& os) const
 {
-  os << "\t\t" << (*__unknown).name() << " = " << (*__g)
+  os << "\t\t" << __unknown->name() << " = " << (*__g)
      << " on " << (*__boundary) << '\n';
   return os;
 }
 
 void BoundaryConditionExpressionDirichlet::execute()
 {
-  (*__boundary).execute();
-  (*__g).execute();
+  __boundary->execute();
+  __g->execute();
 
-  ReferenceCounting<UserFunction> g = new UserFunctionLanguage(__g);
+  ConstReferenceCounting<ScalarFunctionBase> g = __g->function();
 
   ReferenceCounting<UnknownListExpression> L
     = Information::instance().getUnknownList();
 
-  size_t n = (*L).number(__unknown);
+  size_t n = L->number(__unknown);
 
   ReferenceCounting<PDECondition> D = new Dirichlet(g,n);
 
   __boundaryCondition
-      = new BoundaryCondition(D, (*__boundary).boundary());
+      = new BoundaryCondition(D, __boundary->boundary());
 }
 
 BoundaryConditionExpressionDirichlet::
@@ -123,26 +123,26 @@ BoundaryConditionExpressionDirichlet::
 
 std::ostream& BoundaryConditionExpressionNeumann::put(std::ostream& os) const
 {
-  os << "\t\tdnu(" << (*__unknown).name() << ") = "<< (*__g)
+  os << "\t\tdnu(" << __unknown->name() << ") = "<< (*__g)
      << " on " << (*__boundary) << '\n';
   return os;
 }
 
 void BoundaryConditionExpressionNeumann::execute()
 {
-  (*__boundary).execute();
-  (*__g).execute();
-  ReferenceCounting<UserFunction> g = new UserFunctionLanguage(__g);
+  __boundary->execute();
+  __g->execute();
+  ConstReferenceCounting<ScalarFunctionBase> g = __g->function();
 
   ReferenceCounting<UnknownListExpression> L
     = Information::instance().getUnknownList();
 
-  size_t n = (*L).number(__unknown);
+  size_t n = L->number(__unknown);
 
   ReferenceCounting<PDECondition> N = new Neumann(g,n);
 
   __boundaryCondition
-      = new BoundaryCondition(N, (*__boundary).boundary());
+      = new BoundaryCondition(N, __boundary->boundary());
 }
 
 BoundaryConditionExpressionNeumann::
@@ -173,29 +173,29 @@ BoundaryConditionExpressionNeumann::
 
 std::ostream& BoundaryConditionExpressionFourrier::put(std::ostream& os) const
 {
-  os << "\t\t" << (*__Alpha) << '*' << (*__unknown).name()
-     <<" + dnu(" << (*__unknown).name() << ") = " << (*__g)
+  os << "\t\t" << (*__Alpha) << '*' << __unknown->name()
+     <<" + dnu(" << __unknown->name() << ") = " << (*__g)
      << " on " << (*__boundary) << '\n';
   return os;
 }
 
 void BoundaryConditionExpressionFourrier::execute()
 {
-  (*__boundary).execute();
-  (*__Alpha).execute();
-  (*__g).execute();
-  ReferenceCounting<UserFunction> alpha = new UserFunctionLanguage(__Alpha);
-  ReferenceCounting<UserFunction> g = new UserFunctionLanguage(__g);
+  __boundary->execute();
+  __Alpha->execute();
+  __g->execute();
+  ConstReferenceCounting<ScalarFunctionBase> alpha = __Alpha->function();
+  ConstReferenceCounting<ScalarFunctionBase> g = __g->function();
 
   ReferenceCounting<UnknownListExpression> L
     = Information::instance().getUnknownList();
 
-  size_t n = (*L).number(__unknown);
+  size_t n = L->number(__unknown);
 
   ReferenceCounting<PDECondition> F = new Fourrier(alpha,g,n);
 
   __boundaryCondition
-      = new BoundaryCondition(F, (*__boundary).boundary());
+      = new BoundaryCondition(F, __boundary->boundary());
 }
 
 BoundaryConditionExpressionFourrier::

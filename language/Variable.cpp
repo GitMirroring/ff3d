@@ -105,7 +105,7 @@ FunctionVariable::expression() const
 ReferenceCounting<FunctionExpression>
 FunctionVariable::operator=(ReferenceCounting<FunctionExpression> e)
 {
-  __expression=(*e).value();
+  __expression = e->value();
   return __expression;
 }
 

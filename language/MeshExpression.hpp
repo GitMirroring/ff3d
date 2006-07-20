@@ -28,7 +28,8 @@
 #include <Variable.hpp>
 
 #include <FileDescriptor.hpp>
-#include <FieldExpression.hpp>
+
+#include <list>
 
 /**
  * @file   MeshExpression.hpp
@@ -313,6 +314,7 @@ public:
 };
 
 class VerticesSet;
+class FieldExpression;
 class MeshExpressionTransform
   : public MeshExpression
 {

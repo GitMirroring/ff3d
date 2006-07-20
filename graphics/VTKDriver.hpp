@@ -21,7 +21,7 @@
 #define VTKDRIVER_HPP
 
 #include <Mesh.hpp>
-#include <UserFunction.hpp>
+#include <ScalarFunctionBase.hpp>
 
 #include <ReferenceCounting.hpp>
 
@@ -51,11 +51,11 @@ private:
    */
   vtkDoubleArray*
   __getValues(const Mesh& m,
-	      ReferenceCounting<UserFunction> u);
+	      ReferenceCounting<ScalarFunctionBase> u);
 
   template <typename MeshType>
   void __plot(const MeshType& m,
-	      ReferenceCounting<UserFunction> u);
+	      ReferenceCounting<ScalarFunctionBase> u);
 
   /** 
    * Automatic ff3d to VTK type conversions
@@ -66,10 +66,10 @@ public:
   
 #ifdef HAVE_GUI_LIBS
   void plot(const Mesh& mesh,
-	    ReferenceCounting<UserFunction> u = 0);
+	    ConstReferenceCounting<ScalarFunctionBase> pU = 0);
 #else // HAVE_GUI_LIBS
   void plot(const Mesh& mesh,
-	    ReferenceCounting<UserFunction> u = 0)
+	    ConstReferenceCounting<ScalarFunctionBase> pU = 0)
   {
     fferr(0) << "Warning: cannot call 'plot' function, GUI was not compiled!\n";
   }

@@ -50,6 +50,9 @@
 #include <SurfaceMeshGenerator.hpp>
 #include <RealExpression.hpp>
 
+#include <FieldExpression.hpp>
+#include <ScalarFunctionBase.hpp>
+
 ReferenceCounting<Mesh> MeshExpression::mesh() const
 {
   assert(__typeOfMesh != MeshExpression::undefined);
@@ -561,15 +564,17 @@ void MeshExpressionTransform::__transform(const Mesh& M)
   ReferenceCounting<VerticesSet> v = new VerticesSet(m.numberOfVertices());
 
   VerticesSet& vertices = *v;
-  FunctionExpression& f1 = (*__transformationField).f1();
-  FunctionExpression& f2 = (*__transformationField).f2();
-  FunctionExpression& f3 = (*__transformationField).f3();
+  const ScalarFunctionBase& f1 = *__transformationField->f1()->function();
+  const ScalarFunctionBase& f2 = *__transformationField->f2()->function();
+  const ScalarFunctionBase& f3 = *__transformationField->f3()->function();
 
   for (size_t i=0; i<m.numberOfVertices(); ++i) {
     const Vertex& X = m.vertex(i);
-    vertices[i][0] = f1.value(X[0],X[1],X[2]);
-    vertices[i][1] = f2.value(X[0],X[1],X[2]);
-    vertices[i][2] = f3.value(X[0],X[1],X[2]);
+
+    vertices[i][0] = f1(X);
+    vertices[i][1] = f2(X);
+    vertices[i][2] = f3(X);
+
     vertices[i].reference() = X.reference();
   }
 
@@ -590,10 +595,10 @@ void MeshExpressionTransform::__transform(const Mesh& M)
 void
 MeshExpressionTransform::execute()
 {
-  (*__inputMesh).execute();
-  (*__transformationField).execute();
+  __inputMesh->execute();
+  __transformationField->execute();
 
-  const Mesh& M = (*(*__inputMesh).mesh());
+  const Mesh& M = *__inputMesh->mesh();
   switch (M.type()) {
   case Mesh::cartesianHexahedraMesh: {
     this->__transform<Structured3DMesh>(M);

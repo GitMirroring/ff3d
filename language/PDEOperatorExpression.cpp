@@ -20,7 +20,8 @@
 #include <PDEOperatorExpression.hpp>
 #include <PDEOperator.hpp>
 
-#include <UserFunction.hpp>
+#include <FunctionExpressionUnaryMinus.hpp>
+#include <ScalarFunctionBase.hpp>
 
 #include <DivMuGrad.hpp>
 #include <SecondOrderOperator.hpp>
@@ -47,6 +48,18 @@ PDEOperatorExpression(PDEOperatorType t)
 PDEOperatorExpression::~PDEOperatorExpression()
 {
   ;
+}
+
+void PDEOperatorExpression::execute()
+{
+  this->__execute();
+  if (this->__checkBoundaryExpression()) {
+    throw ErrorHandler(__FILE__, __LINE__,
+		       "cannot evaluate the expression \""
+		       +stringify(*this)+
+		       "\" in the volume",
+		       ErrorHandler::normal);
+  }
 }
 
 ReferenceCounting<PDEOperator>
@@ -82,35 +95,35 @@ PDEScalarOperatorExpression::~PDEScalarOperatorExpression()
 
 bool PDEScalarOperatorExpressionDivMuGrad::__checkBoundaryExpression() const
 {
-  return (*__mu).hasBoundaryExpression();
+  return __mu->hasBoundaryExpression();
 }
 
 void PDEScalarOperatorExpressionDivMuGrad::__execute()
 {
-  (*__mu).execute();
-  ReferenceCounting<UserFunction> mu
-    = new UnaryMinusUserFunction(new UserFunctionLanguage(__mu));
-  __pdeOperator = new DivMuGrad(mu);
+  __mu->execute();
+  ScalarFunctionBuilder functionBuilder;
+  functionBuilder.setFunction(__mu->function());
+  functionBuilder.setUnaryMinus();
+
+  __pdeOperator = new DivMuGrad(functionBuilder.getBuiltFunction());
 }
 
 bool PDEScalarOperatorExpressionOrderZero::__checkBoundaryExpression() const
 {
-  return (*__Alpha).hasBoundaryExpression();
+  return __Alpha->hasBoundaryExpression();
 }
 
 void PDEScalarOperatorExpressionOrderZero::__execute()
 {
-  (*__Alpha).execute();
-  ReferenceCounting<UserFunction> alpha
-    = new UserFunctionLanguage(__Alpha);
-  __pdeOperator = new MassOperator(alpha);
+  __Alpha->execute();
+  __pdeOperator = new MassOperator(__Alpha->function());
 }
 
 bool PDEScalarOperatorExpressionOrderOne::__checkBoundaryExpression() const
 {
   for (size_t i=0; i<3; ++i) {
     if(__nu[i] != 0) {
-      if ((*__nu[i]).hasBoundaryExpression()) {
+      if (__nu[i]->hasBoundaryExpression()) {
 	return true;
       }
     }
@@ -122,14 +135,14 @@ void PDEScalarOperatorExpressionOrderOne::__execute()
 {
   this->preexec();
 
-  ReferenceCounting<TinyVector<3, ReferenceCounting<UserFunction> > > nu
-    = new TinyVector<3, ReferenceCounting<UserFunction> >;
+  ReferenceCounting<TinyVector<3, ConstReferenceCounting<ScalarFunctionBase> > > nu
+    = new TinyVector<3, ConstReferenceCounting<ScalarFunctionBase> >;
 
   for (size_t i=0; i<3; ++i) {
     if(__nu[i] != 0) {
-      (*nu)[i] = new UserFunctionLanguage(__nu[i]);
+      (*nu)[i] = __nu[i]->function();
     } else {
-      (*nu)[i] = new ConstUserFunction(0);
+      (*nu)[i] = 0;
     }
   }
 
@@ -242,7 +255,7 @@ void PDEVectorialOperatorExpressionOrderTwo::__execute()
 	    A(I,J) = operatorOrderOne.nu(J);
 	  } else {
 	    A(I,J)
-	      = new FunctionExpressionBinaryOperator<ExpressionPlus<FunctionExpression> >(A(I,J),operatorOrderOne.nu(J));
+	      = new FunctionExpressionBinaryOperation(BinaryOperation::sum,A(I,J),operatorOrderOne.nu(J));
 	  }
 	}
       }
@@ -257,10 +270,10 @@ void PDEVectorialOperatorExpressionOrderTwo::__execute()
       for (size_t J=0; J<3; ++J) {
 	if (operatorOrderOne.nu(J) != 0) {
 	  if (A(I,J) == 0) {
-	    A(I,J) = new FunctionExpressionUnaryOperator<ExpressionUnaryMinus<FunctionExpression> >(operatorOrderOne.nu(J));
+	    A(I,J) = new FunctionExpressionUnaryMinus(operatorOrderOne.nu(J));
 	  } else {
 	    A(I,J)
-	      = new FunctionExpressionBinaryOperator<ExpressionMinus<FunctionExpression> >(A(I,J),operatorOrderOne.nu(J));
+	      = new FunctionExpressionBinaryOperation(BinaryOperation::difference, A(I,J),operatorOrderOne.nu(J));
 	  }
 	}
       }
@@ -274,7 +287,10 @@ void PDEVectorialOperatorExpressionOrderTwo::__execute()
     for (size_t m=0; m<3; ++m)
       for (size_t n=0; n<3; ++n) {
 	if (a(m,n) != 0) {
-	  (*A)(m,n) = new UnaryMinusUserFunction(new UserFunctionLanguage(a(m,n)));
+	  ScalarFunctionBuilder functionBuilder;
+	  functionBuilder.setFunction(a(m,n)->function());
+	  functionBuilder.setUnaryMinus();
+	  (*A)(m,n) = functionBuilder.getBuiltFunction();
 	}
       }
     SecondOrderOperator* secondOrderOp = new SecondOrderOperator(A);
@@ -297,4 +313,3 @@ PDEVectorialOperatorExpressionOrderTwo::
 {
   ;
 }
-

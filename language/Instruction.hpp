@@ -616,7 +616,7 @@ private:
 public:
   void execute()
   {
-    (*__expression).execute();
+    __expression->execute();
     (*__variable) = __expression;
   }
 

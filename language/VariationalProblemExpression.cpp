@@ -21,7 +21,7 @@
 
 #include <VariationalProblem.hpp>
 
-#include <UserFunction.hpp>
+#include <ScalarFunctionBase.hpp>
 
 #include <VariationalOperatorMuGradUGradV.hpp>
 #include <VariationalOperatorAlphaDxUDxV.hpp>
@@ -43,18 +43,25 @@
 class VariationalProblemExpression::AlgebraicPlus
 {
 public:
-  static ReferenceCounting<UserFunction> convert(ReferenceCounting<FunctionExpression> f)
+  static
+  ConstReferenceCounting<ScalarFunctionBase>
+  convert(ConstReferenceCounting<FunctionExpression> f)
   {
-    return (new UserFunctionLanguage(f));
+    return f->function();
   }
 };
 
 class VariationalProblemExpression::AlgebraicMinus
 {
 public:
-  static ReferenceCounting<UserFunction> convert(ReferenceCounting<FunctionExpression> f)
+  static
+  ConstReferenceCounting<ScalarFunctionBase>
+  convert(ReferenceCounting<FunctionExpression> f)
   {
-    return (new UnaryMinusUserFunction(new UserFunctionLanguage(f)));
+    ScalarFunctionBuilder functionBuilder;
+    functionBuilder.setFunction(f->function());
+    functionBuilder.setUnaryMinus();
+    return functionBuilder.getBuiltFunction();
   }
 };
 
@@ -62,10 +69,10 @@ void
 VariationalProblemExpression::
 __splitBilinearBoundaryList(const size_t& unknownNumber,
 			    const size_t& testNumber,
-			    UserFunction* alpha,
-			    Boundary* b)
+			    const ScalarFunctionBase* alpha,
+			    const Boundary* b)
 {
-  BoundaryList& boundaryList = dynamic_cast<BoundaryList&>(*b);
+  const BoundaryList& boundaryList = dynamic_cast<const BoundaryList&>(*b);
 
   for (BoundaryList::List::const_iterator i = boundaryList.list().begin();
        i != boundaryList.list().end(); ++i) {
@@ -83,17 +90,17 @@ __splitBilinearBoundaryList(const size_t& unknownNumber,
 void
 VariationalProblemExpression::
 __splitLinearBoundaryList(const size_t& testNumber,
-			  UserFunction* f,
-			  Boundary* b)
+			  const ScalarFunctionBase* f,
+			  const Boundary* b)
 {
-  BoundaryList& boundaryList = dynamic_cast<BoundaryList&>(*b);
+  const BoundaryList& boundaryList = dynamic_cast<const BoundaryList&>(*b);
 
   for (BoundaryList::List::const_iterator i = boundaryList.list().begin();
        i != boundaryList.list().end(); ++i) {
-    if ((**i).type() == Boundary::list) {
+    if ((*i)->type() == Boundary::list) {
       this->__splitLinearBoundaryList(testNumber, f, *i);
     } else {
-      (*__variationalProblem).add(new VariationalBorderOperatorFV(testNumber, f, *i));
+      __variationalProblem->add(new VariationalBorderOperatorFV(testNumber, f, *i));
     }
   }
 }
@@ -109,7 +116,7 @@ __internalSetBilinearBC(VariationalFormulaExpression::BilinearOperatorList& bili
       VariationalAlphaUVExpression& I
 	= dynamic_cast<VariationalAlphaUVExpression&>(*(*i));
 
-      ReferenceCounting<UserFunction> alpha
+      ConstReferenceCounting<ScalarFunctionBase> alpha
 	= AlgebraicOperator::convert(I.alpha());
 
       const size_t unknownNumber = (*__unknownList).number(I.unknown());
@@ -150,7 +157,7 @@ __internalSetBilinear(VariationalFormulaExpression::BilinearOperatorList& biline
       VariationalMuGradUGradVExpression& I
 	= dynamic_cast<VariationalMuGradUGradVExpression&>(*(*i));
 
-      ReferenceCounting<UserFunction> mu = AlgebraicOperator::convert(I.mu());
+      ConstReferenceCounting<ScalarFunctionBase> mu = AlgebraicOperator::convert(I.mu());
       const size_t unknownNumber = (*__unknownList).number(I.unknown());
       const size_t testNumber = (*__testFunctionList).number(I.testFunction());
 
@@ -164,7 +171,7 @@ __internalSetBilinear(VariationalFormulaExpression::BilinearOperatorList& biline
       VariationalAlphaDxUDxVExpression& I
 	= dynamic_cast<VariationalAlphaDxUDxVExpression&>(*(*i));
 
-      ReferenceCounting<UserFunction> alpha
+      ConstReferenceCounting<ScalarFunctionBase> alpha
 	= AlgebraicOperator::convert(I.alpha());
 
       const size_t unknownNumber = (*__unknownList).number(I.unknown());
@@ -182,7 +189,7 @@ __internalSetBilinear(VariationalFormulaExpression::BilinearOperatorList& biline
       VariationalNuUdxVExpression& I
 	= dynamic_cast<VariationalNuUdxVExpression&>(*(*i));
 
-      ReferenceCounting<UserFunction> nu
+      ConstReferenceCounting<ScalarFunctionBase> nu
 	= AlgebraicOperator::convert(I.nu());
 
       const size_t unknownNumber = (*__unknownList).number(I.unknown());
@@ -199,7 +206,7 @@ __internalSetBilinear(VariationalFormulaExpression::BilinearOperatorList& biline
       VariationalNuDxUVExpression& I
 	= dynamic_cast<VariationalNuDxUVExpression&>(*(*i));
 
-      ReferenceCounting<UserFunction> nu
+      ConstReferenceCounting<ScalarFunctionBase> nu
 	= AlgebraicOperator::convert(I.nu());
 
       const size_t unknownNumber = (*__unknownList).number(I.unknown());
@@ -216,7 +223,7 @@ __internalSetBilinear(VariationalFormulaExpression::BilinearOperatorList& biline
       VariationalAlphaUVExpression& I
 	= dynamic_cast<VariationalAlphaUVExpression&>(*(*i));
 
-      ReferenceCounting<UserFunction> alpha
+      ConstReferenceCounting<ScalarFunctionBase> alpha
 	= AlgebraicOperator::convert(I.alpha());
 
       const size_t unknownNumber = (*__unknownList).number(I.unknown());
@@ -250,17 +257,17 @@ __internalSetLinearBC(VariationalFormulaExpression::LinearOperatorList& linearLi
 	= dynamic_cast<VariationalFVExpression&>(*(*i));
 
       const size_t testNumber = (*__testFunctionList).number(I.testFunction());
-      ReferenceCounting<UserFunction> f = AlgebraicOperator::convert(I.f());
+      ConstReferenceCounting<ScalarFunctionBase> f = AlgebraicOperator::convert(I.f());
 
       ReferenceCounting<BoundaryExpression> boundary = I.border();
       assert(boundary != 0);
 
-      if ((*(*boundary).boundary()).type() == Boundary::list) {
-	this->__splitLinearBoundaryList(testNumber, f, (*boundary).boundary());
+      if ((*boundary).boundary()->type() == Boundary::list) {
+	this->__splitLinearBoundaryList(testNumber, f, boundary->boundary());
       } else {
 	(*__variationalProblem).add(new VariationalBorderOperatorFV(testNumber,
 								    f,
-								    (*boundary).boundary()));
+								    boundary->boundary()));
       }
       break;
     }
@@ -287,7 +294,7 @@ __internalSetLinear(VariationalFormulaExpression::LinearOperatorList& linearList
       I.execute();
 
       const size_t testNumber = (*__testFunctionList).number(I.testFunction());
-      ReferenceCounting<UserFunction> f = AlgebraicOperator::convert(I.f());
+      ConstReferenceCounting<ScalarFunctionBase> f = AlgebraicOperator::convert(I.f());
 
       (*__variationalProblem).add(new VariationalOperatorFV(testNumber,f));
 
@@ -300,8 +307,8 @@ __internalSetLinear(VariationalFormulaExpression::LinearOperatorList& linearList
       I.execute();
 
       const size_t testNumber = (*__testFunctionList).number(I.testFunction());
-      ReferenceCounting<UserFunction> f = AlgebraicOperator::convert(I.f());
-      ReferenceCounting<UserFunction> g = new UserFunctionLanguage(I.g());
+      ConstReferenceCounting<ScalarFunctionBase> f = AlgebraicOperator::convert(I.f());
+      ConstReferenceCounting<ScalarFunctionBase> g = I.g()->function();
 
       (*__variationalProblem).add(new VariationalOperatorFdxGV(testNumber,f,g,
 							       I.number()));
@@ -315,8 +322,8 @@ __internalSetLinear(VariationalFormulaExpression::LinearOperatorList& linearList
       I.execute();
 
       const size_t testNumber = (*__testFunctionList).number(I.testFunction());
-      ReferenceCounting<UserFunction> f = AlgebraicOperator::convert(I.f());
-      ReferenceCounting<UserFunction> g = new UserFunctionLanguage(I.g());
+      ConstReferenceCounting<ScalarFunctionBase> f = AlgebraicOperator::convert(I.f());
+      ConstReferenceCounting<ScalarFunctionBase> g = I.g()->function();
 
       (*__variationalProblem).add(new VariationalOperatorFgradGgradV(testNumber,f,g));
 
@@ -333,9 +340,9 @@ __internalSetLinear(VariationalFormulaExpression::LinearOperatorList& linearList
 
 void
 VariationalProblemExpression::
-__splitBoundaryList(BoundaryConditionSet& bcSet, PDECondition* pde, Boundary* b)
+__splitBoundaryList(BoundaryConditionSet& bcSet, const PDECondition* pde, const Boundary* b)
 {
-  BoundaryList& boundaryList = dynamic_cast<BoundaryList&>(*b);
+  const BoundaryList& boundaryList = dynamic_cast<const BoundaryList&>(*b);
 
   for (BoundaryList::List::const_iterator i = boundaryList.list().begin();
        i != boundaryList.list().end(); ++i) {
@@ -376,14 +383,14 @@ execute()
        i != (*__dirichletList).end(); ++i) {
     size_t number = (*__unknownList).number((*(*i)).unknown());
     BoundaryConditionSet& bcSet = (*listOfBCSet[number]);
-    BoundaryCondition& b = *(*(*i)).boundaryCondition();
-    if (b.boundary().type() == Boundary::list) {
-      Boundary* bc = b.boundaryReference();
-      PDECondition* pde = b.pdeConditionReference();
+    const BoundaryCondition& b = * (*i)->boundaryCondition();
+    if (b.boundary()->type() == Boundary::list) {
+      const Boundary* bc = b.boundary();
+      const PDECondition* pde = b.condition();
 
       this->__splitBoundaryList(bcSet, pde, bc);
     } else {
-      bcSet.addBoundaryCondition((*(*i)).boundaryCondition());
+      bcSet.addBoundaryCondition((*i)->boundaryCondition());
     }
   }
 
@@ -448,4 +455,3 @@ VariationalProblemExpression::variationalProblem()
 {
   return __variationalProblem;
 }
-

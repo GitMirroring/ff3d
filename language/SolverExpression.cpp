@@ -25,10 +25,12 @@
 #include <SolverDriver.hpp>
 #include <BoundaryConditionSet.hpp>
 
+#include <FunctionExpressionValue.hpp>
+
 #include <PDESystemExpression.hpp>
 #include <VariationalProblemExpression.hpp>
 
-#include <UserFunction.hpp>
+#include <ScalarFunctionBase.hpp>
 
 #include <PDESolution.hpp>
 
@@ -104,32 +106,33 @@ __setScene(ReferenceCounting<DomainExpression> __domainExp) const
 
 void SolverExpressionSolveFDM::execute()
 {
-  //! A mesh is used there. We inform others about that ...
-  Information::instance().setMesh(__mesh);
-
   //! The unknowns
   Information::instance().setUnknownList(__unknownList);
 
   //! Reset solver options.
   ParameterCenter::instance().reset();
 
-  (*__mesh).execute();
-  (*__unknownList).execute();
+  __mesh->execute();
 
-  (*__domain).execute();
+  //! A mesh is used there. We inform others about that ...
+  Information::instance().setMesh(__mesh->mesh());
+
+  __unknownList->execute();
+
+  __domain->execute();
 
   __setScene(__domain);
 
-  (*__solverOptions).execute();
-  (*__problemExpression).execute();
+  __solverOptions->execute();
+  __problemExpression->execute();
 
-  switch ((*__problemExpression).problemType()) {
+  switch (__problemExpression->problemType()) {
   case ProblemExpression::pdeSystem: {
-    (*dynamic_cast<PDESystemExpression&>(*__problemExpression).pdeSystem()).setDomain((*__domain).domain());
+    (*dynamic_cast<PDESystemExpression&>(*__problemExpression).pdeSystem()).setDomain(__domain->domain());
     break;
   }
   case ProblemExpression::variationalProblem: {
-    (*dynamic_cast<VariationalProblemExpression&>(*__problemExpression).variationalProblem()).setDomain((*__domain).domain());
+    (*dynamic_cast<VariationalProblemExpression&>(*__problemExpression).variationalProblem()).setDomain(__domain->domain());
     break;
   }
   default: {
@@ -160,17 +163,17 @@ void SolverExpressionSolveFDM::execute()
     = dofBuilder.positionsSet();
 
   typedef
-    std::vector<ReferenceCounting<FEMFunctionBase > >
+    std::vector<ConstReferenceCounting<ScalarFunctionBase> >
     UnknownList;
   UnknownList UL;
-  Mesh& M = (*(*__mesh).mesh());
+  const Mesh* mesh = __mesh->mesh();
 
-  FEMFunctionBuilder femFunctionBuilder;
   for (UnknownListExpression::iterator i= (*__unknownList).begin();
        i != (*__unknownList).end(); ++i) {
     (*(*i)).execute();
-    UserFunctionLanguage givenU ((*(*i)).value());
-    UL.push_back(femFunctionBuilder.build(discretization, M, givenU));      
+    FEMFunctionBuilder femFunctionBuilder;
+    femFunctionBuilder.build(discretization, mesh, *((*i)->value()->function()));
+    UL.push_back(femFunctionBuilder.getBuiltFunction());
   }
 
   u.setUserFunction(UL);
@@ -205,8 +208,9 @@ void SolverExpressionSolveFDM::execute()
   for(UnknownListExpressionSet::listType::iterator u = UList.giveList().begin();
       u != UList.giveList().end(); ++u) {
     FunctionExpressionVariable& computedU = dynamic_cast<FunctionExpressionVariable&>((*(*u)));
-
-    (*computedU.variable()) = new FunctionExpressionFEM(__mesh, UL[i]);
+    const ScalarFunctionBase* U = UL[i];
+    (*computedU.variable())
+      = new FunctionExpressionValue(U, false);
 
     ++i;
   }
@@ -214,7 +218,7 @@ void SolverExpressionSolveFDM::execute()
   //! The unknown are no more there.
   Information::instance().unsetUnknownList();
 
-  //! The mesh is nomore used in this region.
+  //! The mesh is no more used in this region.
   Information::instance().unsetMesh();
 }
 
@@ -261,22 +265,23 @@ std::ostream& SolverExpressionSolveFEM::put(std::ostream& os) const
 
 void SolverExpressionSolveFEM::execute()
 {
-  //! A mesh is used there. We inform others about that ...
-  Information::instance().setMesh(__mesh);
-
   //! The unknowns
   Information::instance().setUnknownList(__unknownList);
 
   //! Reset solver options.
   ParameterCenter::instance().reset();
 
-  (*__mesh).execute();
-  (*__unknownList).execute();
+  __mesh->execute();
 
-  (*__solverOptions).execute();
-  (*__problemExpression).execute();
+  //! A mesh is used there. We inform others about that ...
+  Information::instance().setMesh(__mesh->mesh());
 
-  if ((*__problemExpression).hasPOVBoundary()) {
+  __unknownList->execute();
+
+  __solverOptions->execute();
+  __problemExpression->execute();
+
+  if (__problemExpression->hasPOVBoundary()) {
     throw ErrorHandler(__FILE__,__LINE__,
 		       "cannot use POVRay references in standard FEM discretization.\n"
 		       "You probably forgot to specify the domain in the 'solve' bloc.\n"
@@ -304,19 +309,20 @@ void SolverExpressionSolveFEM::execute()
   PDESolution u(degreeOfFreedomSet);
 
   typedef
-    std::vector<ReferenceCounting<FEMFunctionBase > >
+    std::vector<ConstReferenceCounting<ScalarFunctionBase> >
     UnknownList;
   UnknownList UL;
-  Mesh& M = dynamic_cast<Mesh&>(*(*__mesh).mesh());
+  ConstReferenceCounting<Mesh> mesh = __mesh->mesh();
 
-  FEMFunctionBuilder femFunctionBuilder;
   for (UnknownListExpression::iterator i= (*__unknownList).begin();
        i != (*__unknownList).end(); ++i) {
     FunctionExpression& f = (*(*i));
     f.execute();
 
-    UserFunctionLanguage givenU (f.value());
-    UL.push_back(femFunctionBuilder.build(discretization, M, givenU));      
+    FEMFunctionBuilder femFunctionBuilder;
+    femFunctionBuilder.build(discretization, mesh, *(f.value()->function()));
+
+    UL.push_back(femFunctionBuilder.getBuiltFunction());
   }
 
   u.setUserFunction(UL);
@@ -354,7 +360,8 @@ void SolverExpressionSolveFEM::execute()
       u != UList.giveList().end(); ++u) {
     FunctionExpressionVariable& computedU = dynamic_cast<FunctionExpressionVariable&>((*(*u)));
 
-    (*computedU.variable()) = new FunctionExpressionFEM(__mesh, UL[i]);
+    (*computedU.variable())
+      = new FunctionExpressionValue(UL[i], false);
 
     ++i;
   }
@@ -362,7 +369,7 @@ void SolverExpressionSolveFEM::execute()
   //! The unknown are no more there.
   Information::instance().unsetUnknownList();
 
-  //! The mesh is nomore used in this region.
+  //! The mesh is no more used in this region.
   Information::instance().unsetMesh();
 }
 
@@ -395,4 +402,3 @@ SolverExpressionSolveFEM::~SolverExpressionSolveFEM()
 {
   ;
 }
-

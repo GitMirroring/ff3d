@@ -28,6 +28,9 @@
 #include <Stringify.hpp>
 #include <ErrorHandler.hpp>
 
+#include <FunctionExpressionConstant.hpp>
+#include <FunctionExpressionBinaryOperation.hpp>
+
 #include <list>
 
 class MultiLinearExpression
@@ -117,7 +120,7 @@ public:
       f = *i;
       ++i;
       for ( ; i != __functionList.end(); ++i) {
-	f = new FunctionExpressionBinaryOperator<ExpressionMultiplies<FunctionExpression> >(f, *i);
+	f = new FunctionExpressionBinaryOperation(BinaryOperation::product, f, *i);
       }
     }
 
@@ -133,7 +136,7 @@ public:
 	if (f == 0) {
 	  f = L.function();
 	} else {
-	  f = new FunctionExpressionBinaryOperator<ExpressionMultiplies<FunctionExpression> >(f, L.function());
+	  f = new FunctionExpressionBinaryOperation(BinaryOperation::product, f, L.function());
 	}
 	break;
       }
@@ -169,7 +172,7 @@ public:
     } else if (f == 0){
       f = new FunctionExpressionConstant(r);
     } else {
-      f = new FunctionExpressionBinaryOperator<ExpressionMultiplies<FunctionExpression> >(f, new FunctionExpressionConstant(r));
+      f = new FunctionExpressionBinaryOperation(BinaryOperation::product, f, new FunctionExpressionConstant(r));
     }
 
     return f;

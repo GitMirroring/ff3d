@@ -91,13 +91,13 @@ private:
     for (BoundaryConditionExpressionList::const_iterator
 	   i = __boundaryConditionExpressionList.begin();
 	 i != __boundaryConditionExpressionList.end(); ++i)
-      os  << (*(*i)) << '\n';
+      os  << (**i) << '\n';
     return os;
   }
 
   void __splitBoundaryList(BoundaryConditionSet& bcSet,
-			   PDECondition* pde,
-			   Boundary* b);
+			   const PDECondition* pde,
+			   const Boundary* b);
 
 public:
   bool hasPOVBoundary() const;

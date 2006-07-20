@@ -21,14 +21,15 @@
 #define REAL_EXPRESSION_HPP
 
 #include <Types.hpp>
+#include <ErrorHandler.hpp>
 
 #include <Expression.hpp>
+
 #include <cmath>
 
 #include <Variable.hpp>
 
 #include <DiscretizationType.hpp>
-
 
 class RealExpression
   : public Expression
@@ -392,6 +393,88 @@ public:
   }
 
   ~RealExpressionPostDecrement()
+  {
+    ;
+  }
+};
+
+class RealExpressionCFunction
+  : public RealExpression
+{
+private:
+  const std::string __cfunction;
+  ReferenceCounting<RealExpression> __r;
+
+public:
+  ReferenceCounting<RealExpression> value()
+  {
+    return new RealExpressionValue(__realValue);
+  }
+
+  void execute()
+  {
+    (*__r).execute();
+    if (__cfunction == "abs") {
+      __realValue = std::abs(__r->realValue());
+      return;
+    }
+    if (__cfunction == "sin") {
+      __realValue = std::sin(__r->realValue());
+      return;
+    }
+    if (__cfunction == "cos") {
+      __realValue = std::cos(__r->realValue());
+      return;
+    }
+    if (__cfunction == "tan") {
+      __realValue = std::tan(__r->realValue());
+      return;
+    }
+    if (__cfunction == "asin") {
+      __realValue = std::asin(__r->realValue());
+      return;
+    }
+    if (__cfunction == "acos") {
+      __realValue = std::acos(__r->realValue());
+      return;
+    }
+    if (__cfunction == "atan") {
+      __realValue = std::atan(__r->realValue());
+      return;
+    }
+    if (__cfunction == "sqrt") {
+      __realValue = std::sqrt(__r->realValue());
+      return;
+    }
+    if (__cfunction == "exp") {
+      __realValue = std::exp(__r->realValue());
+      return;
+    }
+    if (__cfunction == "log") {
+      __realValue = std::log(__r->realValue());
+      return;
+    }
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "not implemented",
+		       ErrorHandler::unexpected);
+  }
+
+  RealExpressionCFunction(const std::string& cfuntion,
+			  ReferenceCounting<RealExpression> r)
+    : __cfunction(cfuntion),
+      __r(r)
+  {
+    ;
+  }
+
+  RealExpressionCFunction(const RealExpressionCFunction& e)
+    : __cfunction(e.__cfunction),
+      __r(e.__r)
+  {
+    ;
+  }
+
+  ~RealExpressionCFunction()
   {
     ;
   }

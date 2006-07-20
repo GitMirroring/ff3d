@@ -72,7 +72,7 @@
 // extern GUI* gui;
 
 vtkDoubleArray* VTKDriver::__getValues(const Mesh& m,
-				       ReferenceCounting<UserFunction> pU)
+				       const ReferenceCounting<ScalarFunctionBase> pU)
 {
   vtkDoubleArray* values = vtkDoubleArray::New();
   values->Resize(m.numberOfVertices());
@@ -87,7 +87,7 @@ vtkDoubleArray* VTKDriver::__getValues(const Mesh& m,
     // if values are know (ie: we plot the function on its definition
     // mesh)...
     // This is slower but always works...
-    UserFunction& u=*pU;
+    const ScalarFunctionBase& u = *pU;
     for (size_t i=0; i<m.numberOfVertices(); ++i) {
       values->InsertNextValue(u(m.vertex(i)));
     }
@@ -132,7 +132,7 @@ struct VTKDriver::Traits<SurfaceMeshOfQuadrangles>
 
 template <typename MeshType>
 void VTKDriver::__plot(const MeshType& m,
-		       ReferenceCounting<UserFunction> u)
+		       ReferenceCounting<ScalarFunctionBase> pU)
 {
   // Defines needed types
   typedef
@@ -168,7 +168,7 @@ void VTKDriver::__plot(const MeshType& m,
 
   grid->SetPoints(vertices);
 
-  vtkDoubleArray* values = this->__getValues(m, u);
+  vtkDoubleArray* values = this->__getValues(m, pU);
 
   grid->GetPointData()->SetScalars(values);
 
@@ -279,7 +279,7 @@ void VTKDriver::__plot(const MeshType& m,
 }
 
 void VTKDriver::plot(const Mesh& m,
-		     ReferenceCounting<UserFunction> u)
+		     ReferenceCounting<ScalarFunctionBase> u)
 {
   if (not(RunningOptions::instance().useGUI())) {
     if (not(RunningOptions::instance().haveDisplay())) {

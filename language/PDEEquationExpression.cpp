@@ -62,9 +62,6 @@ void PDEEquationExpression::execute()
 		       ErrorHandler::normal);
   }
 
-  ReferenceCounting<UserFunction> f
-    = new UserFunctionLanguage(__secondMember);
-
-  __pde = new PDE((*(*__pdeOperatorSum).vectorPDEOperator()), *f);
+  __pde = new PDE((*(*__pdeOperatorSum).vectorPDEOperator()), __secondMember->function());
 }
 

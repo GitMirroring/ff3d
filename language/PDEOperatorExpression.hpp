@@ -24,7 +24,10 @@
 
 #include <Expression.hpp>
 
+#include <Variable.hpp>
 #include <FunctionExpression.hpp>
+#include <FunctionExpressionBinaryOperation.hpp>
+
 #include <EmbededFunctions.hpp>
 
 #include <ErrorHandler.hpp>
@@ -48,17 +51,7 @@ protected:
 public:
   virtual bool __checkBoundaryExpression() const = 0;
 
-  void execute()
-  {
-    this->__execute();
-    if (this->__checkBoundaryExpression()) {
-      throw ErrorHandler(__FILE__, __LINE__,
-			 "cannot evaluate the expression \""
-			 +stringify(*this)+
-			 "\" in the volume",
-			 ErrorHandler::normal);
-    }
-  }
+  void execute();
 
   const PDEOperatorType& pdeOperatorType() const
   {
@@ -248,7 +241,7 @@ public:
   {
     for (size_t i=0; i<3; ++i) {
       if (__nu[i] != 0)
-	__nu[i] = new FunctionExpressionBinaryOperator<ExpressionMultiplies<FunctionExpression> >(f,__nu[i]);
+	__nu[i] = new FunctionExpressionBinaryOperation(BinaryOperation::product,f,__nu[i]);
     }
   }
 

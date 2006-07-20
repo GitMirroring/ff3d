@@ -5,19 +5,76 @@
 CXXFLAGS=@CXXLANGUAGEFLAGS@
 # AM_CXXFLAGS=-O1 
 
-noinst_HEADERS	= BooleanExpression.hpp BoundaryConditionExpression.hpp BoundaryConditionListExpression.hpp BoundaryExpression.hpp \
-DomainExpression.hpp EmbededFunctions.hpp Expression.hpp FFLexer.hpp \
-FieldExpression.hpp FileDescriptor.hpp FunctionExpression.hpp Information.hpp \
-InsideExpression.hpp InsideListExpression.hpp Instruction.hpp IntegratedExpression.hpp \
-IntegratedOperatorExpression.hpp Lexer.hpp LinearExpression.hpp MeshExpression.hpp \
-MultiLinearExpression.hpp MultiLinearFormExpression.hpp OptionExpression.hpp OstreamExpression.hpp \
-OstreamExpressionList.hpp PDEEquationExpression.hpp PDEOperatorExpression.hpp PDEOperatorSumExpression.hpp \
-PDEProblemExpression.hpp PDESystemExpression.hpp POVLexer.hpp ProblemExpression.hpp \
-RealExpression.hpp SceneExpression.hpp SolutionExpression.hpp SolverExpression.hpp \
-SolverOptionsExpression.hpp StringExpression.hpp SubOptionExpression.hpp SubOptionListExpression.hpp \
-TestFunctionExpression.hpp UnknownListExpression.hpp Variable.hpp \
-VariableList.hpp VariationalDirichletListExpression.hpp VariationalFormulaExpression.hpp VariationalOperatorExpression.hpp \
-VariationalProblemExpression.hpp Vector3Expression.hpp parse.pov.hpp parse.ff.hpp
+noinst_HEADERS	= \
+	BooleanExpression.hpp \
+	BoundaryConditionExpression.hpp \
+	BoundaryConditionListExpression.hpp \
+	BoundaryExpression.hpp \
+	DomainExpression.hpp \
+	EmbededFunctions.hpp \
+	Expression.hpp \
+	FFLexer.hpp \
+	FieldExpression.hpp \
+	FunctionExpression.hpp \
+	FunctionExpressionBinaryOperation.hpp \
+	FunctionExpressionCFunction.hpp \
+	FunctionExpressionComposed.hpp \
+	FunctionExpressionConstant.hpp \
+	FunctionExpressionConvection.hpp \
+	FunctionExpressionDerivative.hpp \
+	FunctionExpressionDomainCharacteristic.hpp \
+	FunctionExpressionFEM.hpp \
+	FunctionExpressionIntegrate.hpp \
+	FunctionExpressionLinearBasis.hpp \
+	FunctionExpressionMeshCharacteristic.hpp \
+	FunctionExpressionMeshReferences.hpp \
+	FunctionExpressionNormalComponent.hpp \
+	FunctionExpressionNot.hpp \
+	FunctionExpressionObjectCharacteristic.hpp \
+	FunctionExpressionRead.hpp \
+	FunctionExpressionUnaryMinus.hpp \
+	FunctionExpressionValue.hpp \
+	FunctionExpressionVariable.hpp \
+	Information.hpp \
+	InsideExpression.hpp \
+	InsideListExpression.hpp \
+	Instruction.hpp \
+	IntegratedExpression.hpp \
+	IntegratedOperatorExpression.hpp \
+	Lexer.hpp \
+	LinearExpression.hpp \
+	MeshExpression.hpp \
+	MultiLinearExpression.hpp \
+	MultiLinearFormExpression.hpp \
+	OptionExpression.hpp \
+	OstreamExpression.hpp \
+	OstreamExpressionList.hpp \
+	PDEEquationExpression.hpp \
+	PDEOperatorExpression.hpp \
+	PDEOperatorSumExpression.hpp \
+	PDEProblemExpression.hpp \
+	PDESystemExpression.hpp \
+	POVLexer.hpp \
+	ProblemExpression.hpp \
+	RealExpression.hpp \
+	SceneExpression.hpp \
+	SolutionExpression.hpp \
+	SolverExpression.hpp \
+	SolverOptionsExpression.hpp \
+	StringExpression.hpp \
+	SubOptionExpression.hpp \
+	SubOptionListExpression.hpp \
+	TestFunctionExpression.hpp \
+	UnknownListExpression.hpp \
+	Variable.hpp \
+	VariableList.hpp \
+	VariationalDirichletListExpression.hpp \
+	VariationalFormulaExpression.hpp \
+	VariationalOperatorExpression.hpp \
+	VariationalProblemExpression.hpp \
+	Vector3Expression.hpp \
+	parse.pov.hpp \
+	parse.ff.hpp
 
 noinst_LIBRARIES = libpovlanguage.a libfflanguage.a
 
@@ -33,6 +90,25 @@ libfflanguage_a_SOURCES=FFLexer.cpp \
 	EmbededFunctions.cpp \
 	FieldExpression.cpp \
 	FunctionExpression.cpp \
+	FunctionExpressionBinaryOperation.cpp \
+	FunctionExpressionCFunction.cpp \
+	FunctionExpressionComposed.cpp \
+	FunctionExpressionConstant.cpp \
+	FunctionExpressionConvection.cpp \
+	FunctionExpressionDerivative.cpp \
+	FunctionExpressionDomainCharacteristic.cpp \
+	FunctionExpressionFEM.cpp \
+	FunctionExpressionIntegrate.cpp \
+	FunctionExpressionLinearBasis.cpp \
+	FunctionExpressionMeshCharacteristic.cpp \
+	FunctionExpressionMeshReferences.cpp \
+	FunctionExpressionNormalComponent.cpp \
+	FunctionExpressionNot.cpp \
+	FunctionExpressionObjectCharacteristic.cpp \
+	FunctionExpressionRead.cpp \
+	FunctionExpressionUnaryMinus.cpp \
+	FunctionExpressionValue.cpp \
+	FunctionExpressionVariable.cpp \
 	Information.cpp \
 	Instruction.cpp \
 	InsideListExpression.cpp \
