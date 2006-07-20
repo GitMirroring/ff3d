@@ -18,5 +18,7 @@
 # $Id$
 
 AT_BANNER([Language Facilities])
-m4_include([language/normal-bad-use.at])
 m4_include([language/boundary-bad-use.at])
+m4_include([language/normal-bad-use.at])
+m4_include([language/function-algebra.at])
+m4_include([language/real-algebra.at])

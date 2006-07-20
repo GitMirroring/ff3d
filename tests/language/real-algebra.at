@@ -1,0 +1,146 @@
+# This file is part of ff3d - http://www.freefem.org/ff3d
+# Copyright (C) 2005 Stephane Del Pino
+
+# This program is free software; you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation; either version 2, or (at your option)
+# any later version.
+
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+
+# You should have received a copy of the GNU General Public License
+# along with this program; if not, write to the Free Software Foundation,
+# Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.  
+
+# $Id$
+
+AT_SETUP([Real algebra])
+
+################################
+# CHECKS FUNCTION CONSTRUCTION #
+################################
+
+AT_DATA([algebra.ff],
+[[
+double a = 1;
+double b = 3;
+double c = 5;
+double d = sin(a)*(2*(a+b)-3*c)^2;
+if (abs(d - 41.232078255587) < 1E-6) {
+  cout << "ok\n";
+} else {
+  cout << "oops: obtained " << d << "\n";
+}
+]])
+
+AT_CHECK([$abs_top_builddir/ff3d -V 0 -nw algebra.ff],0,
+[[ok
+]],
+[])
+
+################################
+# CHECKS C-FUNCTIONS EMBEDDING #
+################################
+
+AT_DATA([cfunctions.ff],
+[[
+double pi = acos(-1);
+double eps = 1E-10;
+
+cout << "abs ";
+if (abs(-1) == 1) {
+ cout << "ok\n";
+} else {
+ cout << "failed! " << abs(-1) << "\n";
+}
+
+cout << "sin ";
+if (abs(sin(pi/2) - 1) < eps) {
+  cout << "ok\n";
+} else {
+  cout << "failed! " << sin(pi/2) << "\n";
+}
+
+cout << "asin ";
+if (abs(asin(1) - pi/2) < eps) {
+  cout << "ok\n";
+} else {
+  cout << "failed! " << asin(1) << "\n";
+}
+
+cout << "cos ";
+if (abs(cos(pi) + 1) < eps) {
+  cout << "ok\n";
+} else {
+  cout << "failed! " << cos(pi) << "\n";
+}
+
+cout << "acos ";
+if (abs(acos(-1) -pi) < eps) {
+  cout << "ok\n";
+} else {
+  cout << "failed! " << acos(-1) << "\n";
+}
+
+cout << "tan ";
+if (abs(tan(pi/4) - 1) < eps) {
+  cout << "ok\n";
+} else {
+  cout << "failed! " << tan(pi/4) << "\n";
+}
+
+cout << "atan ";
+if (abs(atan(1) - pi/4) < eps) {
+  cout << "ok\n";
+} else {
+  cout << "failed! " << atan(1) << "\n";
+}
+
+cout << "sqrt ";
+if (abs(sqrt(4) - 2)<eps) {
+  cout << "ok\n";
+} else {
+  cout << "failed! " << sqrt(4) << "\n";
+}
+
+cout << "exp ";
+if (abs(exp(1) - 2.71828182845905) < eps) {
+  cout << "ok\n";
+} else {
+  cout << "failed! " << exp(1) << "\n";
+}
+
+cout << "log ";
+if (abs(log(1))<eps) {
+  cout << "ok\n";
+} else {
+  cout << "failed! " << log(1) << "\n";
+}
+
+cout << "pow ";
+if (abs(3^3 - 27) < eps)  {
+  cout << "ok\n";
+} else {
+  cout << "failed! " << 3^3 << "\n";
+}
+]])
+
+AT_CHECK([$abs_top_builddir/ff3d -V 0 -nw cfunctions.ff],0,
+[[abs ok
+sin ok
+asin ok
+cos ok
+acos ok
+tan ok
+atan ok
+sqrt ok
+exp ok
+log ok
+pow ok
+]],
+[])
+
+AT_CLEANUP

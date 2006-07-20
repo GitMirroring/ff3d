@@ -22,9 +22,13 @@ AT_FILES = \
 	language.at \
 	numeric.at \
 	testsuite.at \
+	utils.at \
 	environment/bad-filename.at \
 	environment/help-option.at \
+	language/boundary-bad-use.at \
+	language/function-algebra.at \
 	language/normal-bad-use.at \
+	language/real-algebra.at \
 	numeric/quadrature.at \
 	numeric/pde/l2-projection-cartesian-q1.at \
 	numeric/pde/l2-projection-p1.at \
@@ -47,7 +51,17 @@ AT_FILES = \
 	numeric/variational-system/laplacian-order1-2-cartesian-q1.at \
 	numeric/variational-system/laplacian-order1-2-p1.at \
 	numeric/variational-system/laplacian-order1-3-cartesian-q1.at \
-	numeric/variational-system/laplacian-order1-3-p1.at
+	numeric/variational-system/laplacian-order1-3-p1.at \
+	numeric/utils/function-affectation-p1.at \
+	numeric/utils/function-affectation-cartesian-q1.at \
+	numeric/utils/function-reference-elements-p1.at \
+	numeric/utils/function-reference-elements-cartesian-q1.at \
+	numeric/utils/function-reference-vertices-p1.at \
+	numeric/utils/function-reference-vertices-cartesian-q1.at \
+	utils/io-structured-mesh-medit.at \
+	utils/io-unstructured-tetra-mesh-medit.at \
+	utils/io-structured-q1-function-medit.at \
+	utils/io-unstructured-p1-function-medit.at
 
 EXTRA_DIST = \
 	$(TESTSUITE_AT) \
@@ -85,4 +99,5 @@ $(TESTSUITE): $(srcdir)/package.m4 $(AT_FILES)
 SUBDIRS  = \
 	environment \
 	language \
-	numeric
+	numeric \
+	utils

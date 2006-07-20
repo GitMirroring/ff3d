@@ -23,4 +23,7 @@ EXTRA_DIST	= quadrature.at
 
 SUBDIRS  = \
 	pde \
-	variational
+	variational \
+	pde-system \
+	variational-system \
+	utils
