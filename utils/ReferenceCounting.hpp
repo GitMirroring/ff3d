@@ -17,8 +17,8 @@
 
 //  $Id$
 
-#ifndef _REFERENCE_COUNTING_HPP_
-#define _REFERENCE_COUNTING_HPP_
+#ifndef REFERENCE_COUNTING_HPP
+#define REFERENCE_COUNTING_HPP
 
 /*!
   \class ReferenceCountingCenter
@@ -65,7 +65,7 @@ private:
 
   //! The number of references for a given \a address
   template <typename ReferenceCounterType>
-  const size_t nbRef(const ReferenceCounterType& rc)
+  const size_t& nbRef(const ReferenceCounterType& rc)
   {
     return __counter[rc.__ref]; 
   }
@@ -82,7 +82,7 @@ private:
 
   //! Removes a reference
   template <typename ReferenceCounterType>
-  const size_t removeReference(ReferenceCounterType& rc)
+  size_t removeReference(ReferenceCounterType& rc)
   {
     const void* address = rc.__ref;
     std::map<const void*,size_t>::iterator i = __counter.find(address);
@@ -165,50 +165,44 @@ private:
 public:
 
 #ifndef NDEBUG
-  std::string typeName()
+  std::string typeName() const
   {
     return typeid(__ref).name();
   }
 #endif // NDEBUG
 
-  const bool
-  operator == (const ReferencedClass* ref) const
+  bool operator == (const ReferencedClass* ref) const
   {
     return (__ref == ref);
   }
 
-  const bool
-  operator != (const ReferencedClass* ref) const
+  bool operator != (const ReferencedClass* ref) const
   {
     return (__ref != ref);
   }
 
-  const bool
-  operator == (const ReferenceCounting<ReferencedClass> & rc) const
+  bool operator == (const ReferenceCounting<ReferencedClass> & rc) const
   {
     return (__ref == rc.__ref);
   }
 
-  const bool
-  operator != (const ReferenceCounting<ReferencedClass> & rc) const
+  bool operator != (const ReferenceCounting<ReferencedClass> & rc) const
   {
     return (__ref != rc.__ref);
   }
 
-  const bool
-  operator == (const ConstReferenceCounting<ReferencedClass> & rc) const
+  bool operator == (const ConstReferenceCounting<ReferencedClass> & rc) const
   {
     return (__ref == rc.__ref);
   }
 
-  const bool
-  operator != (const ConstReferenceCounting<ReferencedClass> & rc) const
+  bool operator != (const ConstReferenceCounting<ReferencedClass> & rc) const
   {
     return (__ref != rc.__ref);
   }
 
   //! Access to the number of references
-  const size_t number() const
+  const size_t& number() const
   {
     return RCC.nbRef(*this);
   }
@@ -216,6 +210,18 @@ public:
   //! Implicit const cast to ReferencedClass*
   operator const ReferencedClass*() const
   {
+    return __ref;
+  }
+
+  /** 
+   * 
+   * read-only access to the referenced value
+   * 
+   * @return the referenced value
+   */
+  const ReferencedClass* operator->() const
+  {
+    assert(__ref != 0);
     return __ref;
   }
 
@@ -385,9 +391,21 @@ private:
 public:
 
   //! Access to the number of references
-  const size_t number() const
+  const size_t& number() const
   {
     return RCC.nbRef(*this);
+  }
+
+  /** 
+   * 
+   * read-only access to the referenced value
+   * 
+   * @return the referenced value
+   */
+  const ReferencedClass* operator ->() const
+  {
+    assert(__ref != 0);
+    return __ref;
   }
 
   /** 
@@ -400,6 +418,18 @@ public:
   {
     assert(__ref != 0);
     return *__ref;
+  }
+
+  /** 
+   * 
+   * access to the referenced value
+   * 
+   * @return the referenced value
+   */
+  ReferencedClass* operator ->()
+  {
+    assert(__ref != 0);
+    return __ref;
   }
 
   /** 
@@ -427,40 +457,38 @@ public:
   }
 
 #ifndef NDEBUG
-  std::string typeName()
+  std::string typeName() const
   {
     return typeid(__ref).name();
   }
 #endif // NDEBUG
 
-  const bool operator == (const ReferencedClass * ref) const
+  bool operator == (const ReferencedClass * ref) const
   {
     return (__ref == ref);
   }
 
-  const bool operator != (const ReferencedClass * ref) const
+  bool operator != (const ReferencedClass * ref) const
   {
     return (__ref != ref);
   }
 
-  const bool operator == (const ReferenceCounting<ReferencedClass> & rc) const
+  bool operator == (const ReferenceCounting<ReferencedClass> & rc) const
   {
     return (__ref == rc.__ref);
   }
 
-  const bool operator != (const ReferenceCounting<ReferencedClass> & rc) const
+  bool operator != (const ReferenceCounting<ReferencedClass> & rc) const
   {
     return (__ref != rc.__ref);
   }
 
-  const bool 
-  operator == (const ConstReferenceCounting<ReferencedClass> & rc) const
+  bool operator == (const ConstReferenceCounting<ReferencedClass> & rc) const
   {
     return (__ref == rc.__ref);
   }
 
-  const bool
-  operator != (const ConstReferenceCounting<ReferencedClass> & rc) const
+  bool operator != (const ConstReferenceCounting<ReferencedClass> & rc) const
   {
     return (__ref != rc.__ref);
   }
@@ -583,7 +611,4 @@ public:
   }
 };
 
-
-
-#endif // _REFERENCE_COUNTING_HPP_
-
+#endif // REFERENCE_COUNTING_HPP
