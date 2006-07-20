@@ -72,20 +72,14 @@ dnl Check debugging mode for compilation.
   then
     CXXFLAGS="-g -Wall"
     CFLAGS="-g -Wall"
-    CXXLANGUAGEFLAGS="-g -Wall"
   else
     if test $ac_use_opt_code = "yes"
     then
       CXXFLAGS="-Wall -DNDEBUG -O2 -funroll-all-loops -fargument-noalias-global -fno-gcse"
       CFLAGS="-Wall -DNDEBUG -O2 -funroll-all-loops -fargument-noalias-global -fno-gcse"
-      CXXLANGUAGEFLAGS="-Wall -DNDEBUG -O1 -funroll-all-loops -fargument-noalias-global -fno-gcse"
     else
       CXXFLAGS="$CXXFLAGS -Wall -DNDEBUG"
       CFLAGS="$CFLAGS -Wall -DNDEBUG"
-      CXXLANGUAGEFLAGS="-g -Wall -DNDEBUG"
     fi
   fi
-
-  AC_SUBST(CXXLANGUAGEFLAGS)
-
 ])

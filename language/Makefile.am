@@ -1,10 +1,6 @@
 # -*- Mode: makefile  -*-
 # $Id$
 
-# Disabling optimization in language for now
-CXXFLAGS=@CXXLANGUAGEFLAGS@
-# AM_CXXFLAGS=-O1 
-
 noinst_HEADERS	= \
 	BooleanExpression.hpp \
 	BoundaryConditionExpression.hpp \
