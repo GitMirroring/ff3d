@@ -23,7 +23,10 @@
 #include <RealExpression.hpp>
 #include <BooleanExpression.hpp>
 #include <Vector3Expression.hpp>
+
 #include <FunctionExpression.hpp>
+#include <FunctionExpressionConstant.hpp>
+#include <FunctionExpressionMeshReferences.hpp>
 
 #include <MeshExpression.hpp>
 
@@ -62,7 +65,7 @@
 
 #include <OstreamExpressionList.hpp>
 
-#include <Normal.hpp>
+#include <ScalarFunctionNormal.hpp>
 
 #include <parse.ff.h>
 
@@ -79,9 +82,9 @@ extern VariableList variableList;
 
 void FFLexer::define(Lexer::KeyWordList& kw)
 {
-  kw["x"] = XX;
-  kw["y"] = YY;
-  kw["z"] = ZZ;
+  kw["x"] = XYZ;
+  kw["y"] = XYZ;
+  kw["z"] = XYZ;
   kw["double"] = DOUBLE;
   kw["femfunction"] = FEMFUNCTION;
   kw["function"] = FUNCTION;
@@ -165,22 +168,21 @@ void FFLexer::define(Lexer::KeyWordList& kw)
   kw["medit"]  = FILEFORMAT;
   kw["opendx"] = FILEFORMAT;
 
-  kw["abs"] = ABS;
-  kw["sin"] = SIN;
-  kw["cos"] = COS;
-  kw["tan"] = TAN;
-  kw["asin"] = ASIN;
-  kw["acos"] = ACOS;
-  kw["atan"] = ATAN;
-  kw["sqrt"] = SQRT;
+  kw["abs"] = CFUNCTION;
+  kw["sin"] = CFUNCTION;
+  kw["cos"] = CFUNCTION;
+  kw["tan"] = CFUNCTION;
+  kw["asin"] = CFUNCTION;
+  kw["acos"] = CFUNCTION;
+  kw["atan"] = CFUNCTION;
+  kw["sqrt"] = CFUNCTION;
+  kw["exp"] = CFUNCTION;
+  kw["log"] = CFUNCTION;
 
   kw["one"] = ONE;
   kw["reference"] = REFERENCE;
-  kw["vertices"] = VERTICES;
-  kw["elements"] = ELEMENTS;
-
-  kw["exp"] = EXP;
-  kw["log"] = LOG;
+  kw["vertices"] = ITEMS;
+  kw["elements"] = ITEMS;
 
   kw["xmin"] = XMIN;
   kw["xmax"] = XMAX;
@@ -248,19 +250,26 @@ int FFLexer::isKeyword(const std::string& word)
       fflval.formatType = FileDescriptor::formatType(word.c_str());
       break;
     }
+    case ITEMS:
+    case XYZ:
+    case CFUNCTION: {
+      fflval.str = new char[strlen(word.c_str())+1];
+      strcpy (fflval.str, word.c_str());
+      break;
+    }
     case NORMALCOMPONENT: {
       const char* c = word.c_str();
       if (std::strcmp(c,"nx") == 0) {
-	fflval.normalComponent = Normal::x;
+	fflval.normalComponent = ScalarFunctionNormal::x;
 	break;
       }
       if (std::strcmp(c,"ny") == 0) {
 
-	fflval.normalComponent = Normal::y;
+	fflval.normalComponent = ScalarFunctionNormal::y;
 	break;
       }
       if (std::strcmp(c,"nz") == 0) {
-	fflval.normalComponent = Normal::z;
+	fflval.normalComponent = ScalarFunctionNormal::z;
 	break;
       }
       // Should not reach this place

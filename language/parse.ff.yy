@@ -46,7 +46,25 @@
 
 #include <BooleanExpression.hpp>
 #include <Vector3Expression.hpp>
+
 #include <FunctionExpression.hpp>
+#include <FunctionExpressionBinaryOperation.hpp>
+#include <FunctionExpressionCFunction.hpp>
+#include <FunctionExpressionComposed.hpp>
+#include <FunctionExpressionConstant.hpp>
+#include <FunctionExpressionConvection.hpp>
+#include <FunctionExpressionDerivative.hpp>
+#include <FunctionExpressionDomainCharacteristic.hpp>
+#include <FunctionExpressionFEM.hpp>
+#include <FunctionExpressionIntegrate.hpp>
+#include <FunctionExpressionLinearBasis.hpp>
+#include <FunctionExpressionMeshReferences.hpp>
+#include <FunctionExpressionMeshCharacteristic.hpp>
+#include <FunctionExpressionNormalComponent.hpp>
+#include <FunctionExpressionNot.hpp>
+#include <FunctionExpressionObjectCharacteristic.hpp>
+#include <FunctionExpressionRead.hpp>
+#include <FunctionExpressionUnaryMinus.hpp>
 
 #include <UnknownListExpression.hpp>
 
@@ -88,8 +106,6 @@
 #include <VariationalProblemExpression.hpp>
 
 #include <VariationalDirichletListExpression.hpp>
-
-#include <Normal.hpp>
 
 #include <Instruction.hpp>
 #include <VariableList.hpp>
@@ -200,7 +216,7 @@
   FileDescriptor::FileType fileType;
   FileDescriptor::FormatType formatType;
   DiscretizationType::Type discretizationType;
-  Normal::ComponentType normalComponent;
+  ScalarFunctionNormal::ComponentType normalComponent;
 }
 
 %token <value> NUM "real_t value" /* real_t precision number */
@@ -294,9 +310,7 @@
 
 %token TRANSFORM SIMPLIFY EXTRACT PERIODIC
 
-%token XX "x"
-%token YY "y"
-%token ZZ "z"
+%token <str> XYZ
 
 %token VECTOR
 %token FUNCTION "function"
@@ -354,8 +368,6 @@
 
 %token ONE "one"
 %token REFERENCE "reference"
-%token VERTICES "vertices"
-%token ELEMENTS "elements"
 
 %token <fileType> FILETYPE "file type"
 %token <formatType> FILEFORMAT "file format"
@@ -385,7 +397,9 @@
 %token TESTS
 %token IN ON BY INSIDE OUTSIDE POV
 %token COUT CERR
-%token ABS SIN COS TAN ASIN ACOS ATAN SQRT EXP LOG
+%token <str> ITEMS
+%token <str> CFUNCTION
+// %token ABS SIN COS TAN ASIN ACOS ATAN SQRT EXP LOG
 
 %token <normalComponent> NORMALCOMPONENT
 
@@ -780,6 +794,10 @@ ofluxexplist:
 
 ofluxexp:
   stringexp
+{
+  $$ = $1;
+}
+| functionexp
 {
   $$ = $1;
 }
@@ -1535,8 +1553,7 @@ boundaryCondition: /* Dirichlet like boundary conditions */
 }
 | DNU '(' VARUNKNOWNID ')' '-' fdexp '*' VARUNKNOWNID '=' fdexp ON boundaryexp
 {
-  FunctionExpression* MinusFDexp
- = new FunctionExpressionUnaryOperator<ExpressionUnaryMinus<FunctionExpression> >($6);
+  FunctionExpression* MinusFDexp = new FunctionExpressionUnaryMinus($6);
   $$ = new BoundaryConditionExpressionFourrier($3,MinusFDexp,$10,$12);
 }
 ;
@@ -1705,17 +1722,9 @@ exp:
 ;
 
 functionexp: 
-  XX
+  XYZ
 {
-  $$ = new FunctionExpressionValue(FunctionExpressionValue::x);
-}
-| YY
-{
-  $$ = new FunctionExpressionValue(FunctionExpressionValue::y);
-}
-| ZZ
-{
-  $$ = new FunctionExpressionValue(FunctionExpressionValue::z);
+  $$ = new FunctionExpressionLinearBasis($1);
 }
 | NORMALCOMPONENT
 {
@@ -1770,13 +1779,9 @@ functionexp:
 {
   $$ = $3;
 }
-| REFERENCE '(' ELEMENTS ',' meshexp ',' refexp ')'
+| REFERENCE '(' ITEMS ',' meshexp ',' refexp ')'
 {
-  $$ = new FunctionExpressionMeshElementsReferences($5, $7);
-}
-| REFERENCE '(' VERTICES ','  meshexp ',' refexp ')'
-{
-  $$ = new FunctionExpressionMeshVerticesReferences($5, $7);
+  $$ = new FunctionExpressionMeshReferences($3, $5, $7);
 }
 | '(' functionexp ')'
 {
@@ -1789,7 +1794,7 @@ functionexp:
 }
 | ONE '(' vector3exp ')'
 {
-  $$ = new FunctionExpressionCharacteristic($3);
+  $$ = new FunctionExpressionObjectCharacteristic($3);
 }
 | ONE '(' domainexp ')'
 {
@@ -1801,105 +1806,59 @@ functionexp:
 }
 | functionexp '+' functionexp
 {
-  $$ = new FunctionExpressionBinaryOperator<ExpressionPlus<FunctionExpression> >($1,$3);
+  $$ = new FunctionExpressionBinaryOperation(BinaryOperation::sum,$1,$3);
 }
 | functionexp '-' functionexp
 {
-  $$ = new FunctionExpressionBinaryOperator<ExpressionMinus<FunctionExpression> >($1,$3);
+  $$ = new FunctionExpressionBinaryOperation(BinaryOperation::difference,$1,$3);
 }
 | functionexp '*' functionexp
 {
-  $$ = new FunctionExpressionBinaryOperator<ExpressionMultiplies<FunctionExpression> >($1,$3);
+  $$ = new FunctionExpressionBinaryOperation(BinaryOperation::product,$1,$3);
 }
 | functionexp '/' functionexp
 {
-  $$ = new FunctionExpressionBinaryOperator<ExpressionDivides<FunctionExpression> >($1,$3);
+  $$ = new FunctionExpressionBinaryOperation(BinaryOperation::division,$1,$3);
 }
 | functionexp '^' realexp
 {
   ReferenceCounting<FunctionExpression> g
     = new FunctionExpressionConstant($3);
-  $$ = new FunctionExpressionBinaryOperator<ExpressionPower<FunctionExpression> >($1,g);
+  $$ = new FunctionExpressionBinaryOperation(BinaryOperation::power,$1,g);
 }
 | functionexp '^' functionexp
 {
-  $$ = new FunctionExpressionBinaryOperator<ExpressionPower<FunctionExpression> >($1,$3);
+  $$ = new FunctionExpressionBinaryOperation(BinaryOperation::power,$1,$3);
 }
 | realexp '^' functionexp
 {
   ReferenceCounting<FunctionExpression> f
     = new FunctionExpressionConstant($1);
-  $$ = new FunctionExpressionBinaryOperator<ExpressionPower<FunctionExpression> >(f,$3);
+  $$ = new FunctionExpressionBinaryOperation(BinaryOperation::power,f,$3);
 }
 | '-' functionexp %prec NEG
 {
-  $$ = new FunctionExpressionUnaryOperator<ExpressionUnaryMinus<FunctionExpression> >($2);
+  $$ = new FunctionExpressionUnaryMinus($2);
 }
 | DX '(' fdexp ')'
 {
-  $$ = new FunctionExpressionDx($3, FunctionExpressionDx::x);
+  $$ = new FunctionExpressionDerivative($3, FunctionExpressionDerivative::x);
 }
 | DY '(' fdexp ')'
 {
-  $$ = new FunctionExpressionDx($3, FunctionExpressionDx::y);
+  $$ = new FunctionExpressionDerivative($3, FunctionExpressionDerivative::y);
 }
 | DZ '(' fdexp ')'
 {
-  $$ = new FunctionExpressionDx($3, FunctionExpressionDx::z);
+  $$ = new FunctionExpressionDerivative($3, FunctionExpressionDerivative::z);
 }
 | CONVECT '(' fdexp ',' fdexp ',' fdexp ',' realexp ',' fdexp ')'
 {
   $$ = new FunctionExpressionConvection($3,$5,$7,$9,$11);
 }
-| ABS '(' functionexp ')'
+| CFUNCTION '(' functionexp ')'
 {
-  $$ = new FunctionExpressionUnaryOperator<ExpressionStdFunction<FunctionExpression,
-    std::abs> >($3);
-}
-| EXP '(' functionexp ')'
-{
-  $$ = new FunctionExpressionUnaryOperator<ExpressionStdFunction<FunctionExpression,
-    std::exp> >($3);
-}
-| LOG '(' functionexp ')'
-{
-  $$ = new FunctionExpressionUnaryOperator<ExpressionStdFunction<FunctionExpression,
-    std::log> >($3);
-}
-| SIN '(' functionexp ')'
-{
-  $$ = new FunctionExpressionUnaryOperator<ExpressionStdFunction<FunctionExpression,
-    std::sin> >($3);
-}
-| COS '(' functionexp ')'
-{
-  $$ = new FunctionExpressionUnaryOperator<ExpressionStdFunction<FunctionExpression,
-    std::cos> >($3);
-}
-| TAN '(' functionexp ')'
-{
-  $$ = new FunctionExpressionUnaryOperator<ExpressionStdFunction<FunctionExpression,
-    std::tan> >($3);
-}
-| ASIN '(' functionexp ')'
-{
-  $$ = new FunctionExpressionUnaryOperator<ExpressionStdFunction<FunctionExpression,
-    std::asin> >($3);
-}
-| ACOS '(' functionexp ')'
-{
-  $$ = new FunctionExpressionUnaryOperator<ExpressionStdFunction<FunctionExpression,
-    std::acos> >($3);
-}
-| ATAN '(' functionexp ')'
-{
-  $$ = new FunctionExpressionUnaryOperator<ExpressionStdFunction<FunctionExpression,
-    std::atan> >($3);
-}
-| SQRT '(' functionexp ')'
-{
-  $$ = new FunctionExpressionUnaryOperator<ExpressionStdFunction<FunctionExpression,
-    std::sqrt> >($3);
+  $$ = new FunctionExpressionCFunction($1, $3);
 }
 /*
   Those declarations are to avoid conflicts using constants
@@ -1908,42 +1867,46 @@ functionexp:
 | realexp  '+' functionexp
 {
   ReferenceCounting<FunctionExpression> C = new FunctionExpressionConstant($1);
-  $$ = new FunctionExpressionBinaryOperator<ExpressionPlus<FunctionExpression> >(C,$3);
+  $$ = new FunctionExpressionBinaryOperation(BinaryOperation::sum, C,$3);
 }
 | functionexp '+' realexp
 {
   ReferenceCounting<FunctionExpression> C = new FunctionExpressionConstant($3);
-  $$ = new FunctionExpressionBinaryOperator<ExpressionPlus<FunctionExpression> >($1,C);
+  $$ = new FunctionExpressionBinaryOperation(BinaryOperation::sum, $1, C);
 }
 | realexp  '*' functionexp
 {
   ReferenceCounting<FunctionExpression> C = new FunctionExpressionConstant($1);
-  $$ = new FunctionExpressionBinaryOperator<ExpressionMultiplies<FunctionExpression> >(C,$3);
+  $$ = new FunctionExpressionBinaryOperation(BinaryOperation::product, C, $3);
 }
 | functionexp '*' realexp
 {
   ReferenceCounting<FunctionExpression> C = new FunctionExpressionConstant($3);
-  $$ = new FunctionExpressionBinaryOperator<ExpressionMultiplies<FunctionExpression> >($1,C);
+  $$ = new FunctionExpressionBinaryOperation(BinaryOperation::product, $1, C);
 }
 | realexp  '-' functionexp
 {
   ReferenceCounting<FunctionExpression> C = new FunctionExpressionConstant($1);
-  $$ = new FunctionExpressionBinaryOperator<ExpressionMinus<FunctionExpression> >(C,$3);
+  $$ = new FunctionExpressionBinaryOperation(BinaryOperation::difference, C, $3);
 }
 | functionexp '-' realexp
 {
   ReferenceCounting<FunctionExpression> C = new FunctionExpressionConstant($3);
-  $$ = new FunctionExpressionBinaryOperator<ExpressionMinus<FunctionExpression> >($1,C);
+  $$ = new FunctionExpressionBinaryOperation(BinaryOperation::difference, $1, C);
 }
 | realexp  '/' functionexp
 {
   ReferenceCounting<FunctionExpression> C = new FunctionExpressionConstant($1);
-  $$ = new FunctionExpressionBinaryOperator<ExpressionDivides<FunctionExpression> >(C,$3);
+  $$ = new FunctionExpressionBinaryOperation(BinaryOperation::division, C, $3);
 }
 | functionexp '/' realexp
 {
   ReferenceCounting<FunctionExpression> C = new FunctionExpressionConstant($3);
-  $$ = new FunctionExpressionBinaryOperator<ExpressionDivides<FunctionExpression> >($1,C);
+  $$ = new FunctionExpressionBinaryOperation(BinaryOperation::division, $1, C);
+}
+| INT '[' XYZ ']' '(' fdexp ')'
+{
+  $$ = new FunctionExpressionIntegrate($3, $6);
 }
 ;
 
@@ -2055,8 +2018,15 @@ realexp:
 {
   $$ = new RealExpressionIntegrate($8,$3,$5);
 }
+| MAXIMUM '[' meshexp ']' '(' fdexp ')'
+{
+  $$ = new RealExpressionMax($6,$3);
+}
 | MAXIMUM '(' meshexp ')' '(' fdexp ')'
 {
+  fferr(0) << "warning: line " << fflexer->lineno()
+	   << ": obsolete syntaxe \"int(mesh)(...)\"\n";
+  fferr(0) << "warning: use \"int[mesh](...)\"\n";
   $$ = new RealExpressionMax($6,$3);
 }
 | '(' realexp ')'
@@ -2105,45 +2075,9 @@ realexp:
 {
   $$ = new RealExpressionPostDecrement(new RealExpressionVariable($1));
 }
-| ABS  '(' realexp ')'
+| CFUNCTION  '(' realexp ')'
 {
-  $$ = new RealExpressionUnaryOperator<std::fabs>($3);
-}
-| EXP  '(' realexp ')'
-{
-  $$ = new RealExpressionUnaryOperator<std::exp>($3);
-}
-| LOG  '(' realexp ')'
-{
-  $$ = new RealExpressionUnaryOperator<std::log>($3);
-}
-| SIN  '(' realexp ')'
-{
-  $$ = new RealExpressionUnaryOperator<std::sin>($3);
-}
-| COS  '(' realexp ')'
-{
-  $$ = new RealExpressionUnaryOperator<std::cos>($3);
-}
-| TAN  '(' realexp ')'
-{
-  $$ = new RealExpressionUnaryOperator<std::tan>($3);
-}
-| ASIN '(' realexp ')'
-{
-  $$ = new RealExpressionUnaryOperator<std::asin>($3);
-}
-| ACOS '(' realexp ')'
-{
-  $$ = new RealExpressionUnaryOperator<std::acos>($3);
-}
-| ATAN '(' realexp ')'
-{
-  $$ = new RealExpressionUnaryOperator<std::atan>($3);
-}
-| SQRT '(' realexp ')'
-{
-  $$ = new RealExpressionUnaryOperator<std::sqrt>($3);
+  $$ = new RealExpressionCFunction($1,$3);
 }
 /* Casts */
 | '(' DOUBLE ')' boolexp
@@ -2210,69 +2144,49 @@ boolexp:
 boolfunctionexp:
   TRUE
 {
-  ReferenceCounting<BooleanExpression> b
-    = new BooleanExpressionValue(true);
-  $$ = new FunctionExpressionBooleanValue(b);
+  ReferenceCounting<RealExpression> one = new RealExpressionValue(1);
+  $$ = new FunctionExpressionConstant(one);
 }
 | FALSE
 {
-  ReferenceCounting<BooleanExpression> b
-    = new BooleanExpressionValue(false);
-  $$ = new FunctionExpressionBooleanValue(b);
+  ReferenceCounting<RealExpression> zero = new RealExpressionValue(0);
+  $$ = new FunctionExpressionConstant(zero);
 }
 | fdexp GT fdexp
 {
-  $$ = new FunctionExpressionBooleanCompare<gt>($1,$3);
+  $$ = new FunctionExpressionBinaryOperation(BinaryOperation::gt,$1,$3);
 }
 | fdexp LT fdexp
 {
-  $$ = new FunctionExpressionBooleanCompare<lt>($1,$3);
+  $$ = new FunctionExpressionBinaryOperation(BinaryOperation::lt,$1,$3);
 }
 | fdexp GEQ fdexp
 {
-  $$ = new FunctionExpressionBooleanCompare<ge>($1,$3);
+  $$ = new FunctionExpressionBinaryOperation(BinaryOperation::ge,$1,$3);
 }
 | fdexp LEQ fdexp
 {
-  $$ = new FunctionExpressionBooleanCompare<le>($1,$3);
+  $$ = new FunctionExpressionBinaryOperation(BinaryOperation::le,$1,$3);
 }
 | fdexp EQ fdexp
 {
-  $$ = new FunctionExpressionBooleanCompare<eq>($1,$3);
+  $$ = new FunctionExpressionBinaryOperation(BinaryOperation::eq,$1,$3);
 }
 | fdexp NE fdexp
 {
-  $$ = new FunctionExpressionBooleanCompare<ne>($1,$3);
+  $$ = new FunctionExpressionBinaryOperation(BinaryOperation::ne,$1,$3);
 }
 | boolfunctionexp OR boolfunctionexp
 {
-  FunctionExpressionBoolean* b1
-    = dynamic_cast<FunctionExpressionBoolean*>($1);
-
-  FunctionExpressionBoolean* b2
-    = dynamic_cast<FunctionExpressionBoolean*>($3);
-
-  $$ = new FunctionExpressionBooleanBinaryOperator<or_>(b1,b2);
+  $$ = new FunctionExpressionBinaryOperation(BinaryOperation::or_,$1,$3);
 }
 | boolfunctionexp XOR boolfunctionexp
 {
-  FunctionExpressionBoolean* b1
-    = dynamic_cast<FunctionExpressionBoolean*>($1);
-
-  FunctionExpressionBoolean* b2
-    = dynamic_cast<FunctionExpressionBoolean*>($3);
-
-  $$ = new FunctionExpressionBooleanBinaryOperator<xor_>(b1,b2);
+  $$ = new FunctionExpressionBinaryOperation(BinaryOperation::xor_,$1,$3);
 }
 | boolfunctionexp AND boolfunctionexp
 {
-  FunctionExpressionBoolean* b1
-    = dynamic_cast<FunctionExpressionBoolean*>($1);
-
-  FunctionExpressionBoolean* b2
-    = dynamic_cast<FunctionExpressionBoolean*>($3);
-
-  $$ = new FunctionExpressionBooleanBinaryOperator<and_>(b1,b2);
+  $$ = new FunctionExpressionBinaryOperation(BinaryOperation::and_,$1,$3);
 }
 | '(' boolfunctionexp ')'
 {
@@ -2280,10 +2194,7 @@ boolfunctionexp:
 }
 | NOT boolfunctionexp
 {
-  FunctionExpressionBoolean* b
-    = dynamic_cast<FunctionExpressionBoolean*>($2);
-
-  $$ = new FunctionExpressionBooleanUnaryOperator<not_>(b);
+  $$ = new FunctionExpressionNot($2);
 }
 ;
 
