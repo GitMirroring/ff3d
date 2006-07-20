@@ -17,44 +17,91 @@
 
 //  $Id$
 
-#include <ReferenceCounting.hpp>
-#include <Mesh.hpp>
-#include <FEMFunction.hpp>
-
 #ifndef FEM_FUNCTION_BUILDER_HPP
 #define FEM_FUNCTION_BUILDER_HPP
 
+#include <ReferenceCounting.hpp>
+#include <Vector.hpp>
+
+class ScalarFunctionBase;
+class Mesh;
+
+/**
+ * @file   FEMFunctionBuilder.hpp
+ * @author Stephane Del Pino
+ * @date   Wed Jul 19 18:11:58 2006
+ * 
+ * @brief Factory for finite element functions
+ * 
+ * 
+ */
 class FEMFunctionBuilder
 {
 private:
+  ReferenceCounting<ScalarFunctionBase>
+  __builtFunction;		/**< the built function */
+
+  /** 
+   * Template function that builds the function according to a mesh
+   * type and a kind of discretization
+   * 
+   * @param d discretization type
+   * @param mesh specialized type mesh
+   */
   template <typename MeshType>
-  ReferenceCounting<FEMFunctionBase>
-  __build(const DiscretizationType& d,
-	  const MeshType& mesh) const;
+  void __build(const DiscretizationType& d,
+	       const MeshType* mesh);
 
 public:
-  ReferenceCounting<FEMFunctionBase>
-  build(const DiscretizationType& d, const Mesh& mesh) const;
+  /** 
+   * General function to build a function according to a mesh and a
+   * discretization type
+   * 
+   * @param d discretization type
+   * @param mesh a mesh
+   */
+  void build(const DiscretizationType& d, const Mesh* mesh);
 
-  ReferenceCounting<FEMFunctionBase>
-  build(const DiscretizationType& d,
-	const Mesh& mesh,
-	const UserFunction& u) const;
+  /** 
+   * Build a function whose values are initialized to a given @f$ f @f$
+   * 
+   * @param d discretization type
+   * @param mesh a mesh
+   * @param f given function
+   */
+  void build(const DiscretizationType& d,
+	     const Mesh* mesh,
+	     const ScalarFunctionBase& f);
 
-  ReferenceCounting<FEMFunctionBase>
-  build(const DiscretizationType& d,
-	const Mesh& mesh,
-	const Vector<real_t>& values) const;
+  /** 
+   * Build a function whose values are initialized to given values
+   * 
+   * @param d discretization type
+   * @param mesh a mesh
+   * @param values given values
+   */
+  void build(const DiscretizationType& d,
+	     const Mesh* mesh,
+	     const Vector<real_t>& values);
 
-  FEMFunctionBuilder()
-  {
-    ;
-  }
+  /** 
+   * Read-only access to the built function
+   * 
+   * @return __builtFunction
+   */
+  ConstReferenceCounting<ScalarFunctionBase> getBuiltFunction() const;
 
-  ~FEMFunctionBuilder()
-  {
-    ;
-  }
+  /** 
+   * Constructor
+   * 
+   */
+  FEMFunctionBuilder();
+
+  /** 
+   * Detructor
+   * 
+   */
+  ~FEMFunctionBuilder();
 };
 
 #endif // FEM_FUNCTION_BUILDER_HPP

@@ -17,6 +17,8 @@
 
 //  $Id$
 
+#include <FEMFunctionBase.hpp>
+
 #include <FEMFunctionBuilder.hpp>
 #include <FiniteElementTraits.hpp>
 
@@ -24,10 +26,13 @@
 #include <MeshOfTetrahedra.hpp>
 #include <MeshOfHexahedra.hpp>
 
+#include <FEMFunction.hpp>
+
 template <typename MeshType>
-ReferenceCounting<FEMFunctionBase>
-FEMFunctionBuilder::__build(const DiscretizationType& d,
-			    const MeshType& mesh) const
+void
+FEMFunctionBuilder::
+__build(const DiscretizationType& d,
+	const MeshType* mesh)
 {
   typedef typename MeshType::CellType CellType;
 
@@ -37,41 +42,52 @@ FEMFunctionBuilder::__build(const DiscretizationType& d,
       FiniteElementTraits<CellType,DiscretizationType::LagrangianFEM1>
       FETraits;
 
-    return new FEMFunction<MeshType, FETraits>(mesh,
-					       d.type());
-
+    __builtFunction
+      = new FEMFunction<MeshType, FETraits>(mesh);
+    break;
   }
   case DiscretizationType::LagrangianFEM2: {
     typedef
       FiniteElementTraits<CellType,DiscretizationType::LagrangianFEM2>
       FETraits;
 
-    return new FEMFunction<MeshType, FETraits>(mesh,
-					       d.type());
+    __builtFunction
+      = new FEMFunction<MeshType, FETraits>(mesh);
+    break;
 
   }
+  default: {
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "unknown discretization type",
+		       ErrorHandler::unexpected);
   }
-  // This point should not be reached
-  return 0;
+  }
 }
 
 
-ReferenceCounting<FEMFunctionBase>
-FEMFunctionBuilder::build(const DiscretizationType& d,
-			  const Mesh& mesh) const
+void
+FEMFunctionBuilder::
+build(const DiscretizationType& d,
+      const Mesh* mesh)
 {
-  switch (mesh.type()) {
+  switch (mesh->type()) {
   case Mesh::cartesianHexahedraMesh: {
-    const Structured3DMesh& m = static_cast<const Structured3DMesh&>(mesh);
-    return this->__build(d, m);
+    const Structured3DMesh* m
+      = dynamic_cast<const Structured3DMesh*>(mesh);
+    this->__build(d, m);
+    break;
   }
   case Mesh::hexahedraMesh: {
-    const MeshOfHexahedra& m = static_cast<const MeshOfHexahedra&>(mesh);
-    return this->__build(d, m);
+    const MeshOfHexahedra* m
+      = dynamic_cast<const MeshOfHexahedra*>(mesh);
+    this->__build(d, m);
+    break;
   }
   case Mesh::tetrahedraMesh: {
-    const MeshOfTetrahedra& m = static_cast<const MeshOfTetrahedra&>(mesh);
-    return this->__build(d, m);
+    const MeshOfTetrahedra* m
+      = dynamic_cast<const MeshOfTetrahedra*>(mesh);
+    this->__build(d, m);
+    break;
   }
   default: {
     throw ErrorHandler(__FILE__,__LINE__,
@@ -81,25 +97,44 @@ FEMFunctionBuilder::build(const DiscretizationType& d,
   }
 }
 
-ReferenceCounting<FEMFunctionBase>
-FEMFunctionBuilder::build(const DiscretizationType& d,
-			  const Mesh& mesh,
-			  const UserFunction& u) const
+void
+FEMFunctionBuilder::
+build(const DiscretizationType& d,
+      const Mesh* mesh,
+      const ScalarFunctionBase& u)
 {
-  ReferenceCounting<FEMFunctionBase> f
-    = this->build(d,mesh);
-  (*f) = u;
-  return f;
+  this->build(d,mesh);
+  FEMFunctionBase& femFunctionView = dynamic_cast<FEMFunctionBase&>(*__builtFunction);
+  femFunctionView = u;
 }
 
 
-ReferenceCounting<FEMFunctionBase>
-FEMFunctionBuilder::build(const DiscretizationType& d,
-			  const Mesh& mesh,
-			  const Vector<real_t>& values) const
+void
+FEMFunctionBuilder::
+build(const DiscretizationType& d,
+      const Mesh* mesh,
+      const Vector<real_t>& values)
 {
-  ReferenceCounting<FEMFunctionBase> f
-    = this->build(d,mesh);
-  (*f) = values;
-  return f;  
+  this->build(d,mesh);
+  FEMFunctionBase& femFunctionView = dynamic_cast<FEMFunctionBase&>(*__builtFunction);
+  femFunctionView = values;
+}
+
+ConstReferenceCounting<ScalarFunctionBase>
+FEMFunctionBuilder::
+getBuiltFunction() const
+{
+  return __builtFunction;
+}
+
+FEMFunctionBuilder::
+FEMFunctionBuilder()
+{
+  ;
+}
+
+FEMFunctionBuilder::
+~FEMFunctionBuilder()
+{
+  ;
 }
