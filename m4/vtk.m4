@@ -19,8 +19,8 @@ dnl look for vtk in standard pathes
       vtkinclude=$i/include/vtk
       vtklibpath=$i/lib/vtk
 
-      VTK_MAJOR=`expr "$VTK_VERSION" : '\(.*\)\..*\..*' '|' "$VTK_VERSION"`
-      VTK_MINOR=`expr "$VTK_VERSION" : '.*\.\(.*\)\..*' '|' "$VTK_VERSION"`
+      VTK_MAJOR=`expr "$VTK_VERSION" : '\(.*\)\..*\..*'`
+      VTK_MINOR=`expr "$VTK_VERSION" : '.*\.\(.*\)\..*'`
       if test $VTK_MAJOR -lt $REQUIRED_VTK_MAJOR
       then
         FOUND_VTK=false
