@@ -17,33 +17,7 @@
 
 //  $Id$
 
-#ifndef _PARSE_FF_HPP_
-#define _PARSE_FF_HPP_
+#ifndef PARSE_FF_HPP
+#define PARSE_FF_HPP
 
-
-struct DomObjRef
-{
-  std::vector<TinyVector<3> > inside;
-  std::vector<TinyVector<3> > outside;
-};
-
-struct PartDiffEqu
-{
-  UserFunction *scmbr;
-  PDEOperator  *PDEOp;
-};
-
-struct IStreamDescriptor
-{
-  std::streampos stream_pos;
-  std::istream*  input;
-};
-
-/* describes Fourrier left hand side (dnu(u) + au)
-   The size_t is used for the number of the Unknown.
-   The UserFunction* points on a UserFunction.
-*/
-typedef std::pair<size_t,UserFunction*> FourrierLeft;
-
-#endif // _PARSE_FF_HPP_
-
+#endif // PARSE_FF_HPP
