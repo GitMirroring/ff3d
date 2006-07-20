@@ -21,7 +21,7 @@
 #define INFORMATION_HPP
 
 #include <ReferenceCounting.hpp>
-class MeshExpression;
+class Mesh;
 class Scene;
 class UnknownListExpression;
 
@@ -37,16 +37,14 @@ class UnknownListExpression;
  * 
  * 
  */
-
 class Information
   : public StaticBase<Information>
 {
 private:
-  typedef StaticBase<Information> Mother;
-  /// if not NULL contains the mesh which is used in the instruction
-  std::stack<ReferenceCounting<MeshExpression> > __mesh;
+  /// if not NULL contains the Mesh which is used in the instruction
+  std::stack<ConstReferenceCounting<Mesh> > __mesh;
 
-  /// the last defined scene.
+  /// the last defined sceneExpression.
   ReferenceCounting<Scene> __scene;
 
   /// The current Unknown list.
@@ -57,38 +55,119 @@ private:
   bool __coarseMesh;
 
 public:
-  ReferenceCounting<MeshExpression> getMesh();
+  /** 
+   * Read only access to the mesh on the top of the stack
+   * 
+   * @return latest mesh
+   */
+  ConstReferenceCounting<Mesh> getMesh();
 
-  void setMesh(ReferenceCounting<MeshExpression> mesh);
+  /** 
+   * Sets a new mesh
+   * 
+   * @param mesh a mesh
+   */
+  void setMesh(ConstReferenceCounting<Mesh> mesh);
 
+  /** 
+   * pops the mesh on the top of the stack
+   * 
+   */
   void unsetMesh();
 
-  const bool usesMesh() const;
+  /** 
+   * Checks if a mesh is in use
+   * 
+   * @return true if the stack is not empty
+   */
+  bool usesMesh() const;
 
+  /** 
+   * Access to the unknown list expression
+   * 
+   * @return __unknownListExpression
+   */
   ReferenceCounting<UnknownListExpression> getUnknownList();
 
+  /** 
+   * Set the unknown list expression
+   * 
+   * @param ul the unknown list
+   */
   void setUnknownList(ReferenceCounting<UnknownListExpression> ul);
 
+  /** 
+   * Unset the unknown list expression
+   * 
+   */
   void unsetUnknownList();
 
-  const bool usesUnknownList() const;
+  /** 
+   * Checks if an unknown list expression is in use
+   * 
+   * @return @b true if an unknown list is in use
+   */
+  bool usesUnknownList() const;
 
+  /** 
+   * Access to the scene
+   * 
+   * @return __scene
+   */
   ReferenceCounting<Scene> getScene();
 
+  /** 
+   * Set a scene
+   * 
+   * @param scene a given Scene
+   */
   void setScene(ReferenceCounting<Scene> scene);
 
+  /** 
+   * Unset the scene
+   * 
+   */
   void unsetScene();
 
-  const bool usesScene() const;
+  /** 
+   * Checks if a Scene is in use
+   * 
+   * @return @b true if __scene in non null
+   */
+  bool usesScene() const;
 
+  /** 
+   * Sets the coarse mesh parameter
+   * 
+   * @param b 
+   */
   void setCoarseMesh(const bool& b);
 
+  /** 
+   * read-only access to __coarseMesh
+   * 
+   * @return __coarseMesh
+   */
   const bool& coarseMesh() const;
 
+  /** 
+   * Constructor
+   * 
+   */
   Information();
 
+  /** 
+   * Copy constructor
+   * 
+   * @param I an Information
+   * 
+   */
   Information(const Information& I);
 
+  /** 
+   * Destructor
+   * 
+   */
   ~Information();
 };
 

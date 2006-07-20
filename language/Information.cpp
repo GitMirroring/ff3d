@@ -19,17 +19,17 @@
 
 #include <Information.hpp>
 
-#include <MeshExpression.hpp>
+#include <Mesh.hpp>
 #include <UnknownListExpression.hpp>
 #include <Scene.hpp>
 
-ReferenceCounting<MeshExpression> Information::getMesh()
+ConstReferenceCounting<Mesh> Information::getMesh()
 {
-  assert(!__mesh.empty());
+  assert(not __mesh.empty());
   return __mesh.top();
 }
 
-void Information::setMesh(ReferenceCounting<MeshExpression> mesh)
+void Information::setMesh(ConstReferenceCounting<Mesh> mesh)
 {
   __mesh.push(mesh);
 }
@@ -39,9 +39,9 @@ void Information::unsetMesh()
   __mesh.pop();
 }
 
-const bool Information::usesMesh() const
+bool Information::usesMesh() const
 {
-  return (!__mesh.empty());
+  return not __mesh.empty();
 }
 
 ReferenceCounting<Scene> Information::getScene()
@@ -54,9 +54,9 @@ void Information::setScene(ReferenceCounting<Scene> scene)
   __scene = scene;
 }
 
-const bool Information::usesScene() const
+bool Information::usesScene() const
 {
-  return (__scene != 0);
+  return __scene != 0;
 }
 
 void Information::unsetScene()
@@ -74,9 +74,9 @@ void Information::setUnknownList(ReferenceCounting<UnknownListExpression> u)
   __unknownListExpression = u;
 }
 
-const bool Information::usesUnknownList() const
+bool Information::usesUnknownList() const
 {
-  return (__unknownListExpression != 0);
+  return __unknownListExpression != 0;
 }
 
 
