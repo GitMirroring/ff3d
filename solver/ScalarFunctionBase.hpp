@@ -1,0 +1,165 @@
+//  This file is part of ff3d - http://www.freefem.org/ff3d
+//  Copyright (C) 2001, 2002, 2003 Stéphane Del Pino
+
+//  This program is free software; you can redistribute it and/or modify
+//  it under the terms of the GNU General Public License as published by
+//  the Free Software Foundation; either version 2, or (at your option)
+//  any later version.
+
+//  This program is distributed in the hope that it will be useful,
+//  but WITHOUT ANY WARRANTY; without even the implied warranty of
+//  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+//  GNU General Public License for more details.
+
+//  You should have received a copy of the GNU General Public License
+//  along with this program; if not, write to the Free Software Foundation,
+//  Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.  
+
+//  $Id$
+
+#ifndef SCALAR_FUNCTION_BASE_HPP
+#define SCALAR_FUNCTION_BASE_HPP
+
+#include <Types.hpp>
+#include <TinyVector.hpp>
+
+#include <iostream>
+
+/**
+ * @file   ScalarFunctionBase.hpp
+ * @author Stephane Del Pino
+ * @date   Thu Jul 20 00:29:36 2006
+ * 
+ * @brief base class for scalar functions
+ * 
+ */
+class ScalarFunctionBase
+{
+public:
+  enum Type {
+    cfunction,
+    constant,
+    convection,
+    femfunction,
+    linearBasis,
+    unaryMinus,
+
+    sum,
+    difference,
+    product,
+    division,
+    power,
+
+    gt,
+    ge,
+    lt,
+    le,
+    ne,
+    eq,
+    and_,
+    or_,
+    xor_,
+
+    not_,
+
+    derivate,
+    integrate,
+
+    normal,
+
+    domainCharacteristic,
+    meshCharacteristic,
+    objectCharacteristic,
+
+    composed,
+    references,
+
+    FEM0,
+
+    undefined
+  };
+
+protected:
+  const Type __type;		/**< type of the function */
+
+  /** 
+   * Writes the function to a stream
+   * 
+   * @param os output stream
+   * 
+   * @return the modified stream
+   */
+  virtual std::ostream& put(std::ostream& os) const = 0;
+
+public:
+  /** 
+   * Read-only access to the type of the function
+   * 
+   * @return __type
+   */
+  inline const Type& type() const
+  {
+    return __type;
+  }
+
+  /** 
+   * Writes the function @a scalarFunction to the stream @a os
+   * 
+   * @param os the output stream
+   * @param scalarFunction the function to write
+   * 
+   * @return os
+   */
+  friend std::ostream& operator<<(std::ostream& os,
+				  const ScalarFunctionBase& scalarFunction)
+  {
+    return scalarFunction.put(os);
+  }
+
+  /** 
+   * Evaluates the function at point @f$ (x,y,z) @f$
+   * 
+   * @param x @f$ x @f$
+   * @param y @f$ y @f$
+   * @param z @f$ z @f$
+   * 
+   * @return @f$ f(x,y,z) @f$
+   */
+  inline real_t operator()(const real_t& x,
+			   const real_t& y,
+			   const real_t& z) const
+  {
+    return this->operator()(TinyVector<3, real_t>(x,y,z));    
+  }
+
+  /** 
+   * Evaluates the gunction at point @f$ X @f$
+   * 
+   * @param X point of evaluation of the function
+   * 
+   * @return @f$ f(X) @f$
+   */
+  virtual real_t operator()(const TinyVector<3, real_t>& X) const = 0;
+
+  /** 
+   * Constructor
+   * 
+   * @param type the type of the function 
+   */
+  ScalarFunctionBase(const Type& type)
+    : __type(type)
+  {
+    ;
+  }
+
+  /** 
+   * Destructor
+   * 
+   */
+  virtual ~ScalarFunctionBase()
+  {
+    ;
+  }
+};
+
+#endif // SCALAR_FUNCTION_BASE_HPP
