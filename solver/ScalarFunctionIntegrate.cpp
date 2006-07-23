@@ -177,7 +177,11 @@ __evaluate<Structured3DMesh>(const TinyVector<3,real_t>& X) const
     }
   } while (dt0>0);
 
-  return integrale;
+  if (lowerBound == minBound) {
+    return integrale;
+  } else {
+    return -integrale;
+  }
 }
 
 real_t
