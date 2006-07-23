@@ -21,6 +21,8 @@
 #include <ErrorHandler.hpp>
 
 #include <Structured3DMesh.hpp>
+#include <ConnectivityBuilder.hpp>
+#include <ConformTransformation.hpp>
 
 std::ostream& 
 ScalarFunctionIntegrate::
@@ -49,6 +51,134 @@ put(std::ostream& os) const
   return os;
 }
 
+template <typename MeshType>
+real_t
+ScalarFunctionIntegrate::
+__evaluate(const TinyVector<3,real_t>& X) const
+{
+  throw ErrorHandler(__FILE__,__LINE__,
+		     "mesh type not supported",
+		     ErrorHandler::unexpected);
+  return 0;
+}
+
+template <>
+real_t
+ScalarFunctionIntegrate::
+__evaluate<Structured3DMesh>(const TinyVector<3,real_t>& X) const
+{
+  const Mesh& baseMesh = *__functionToIntegrate->baseMesh();
+  const Structured3DMesh& mesh = static_cast<const Structured3DMesh&>(baseMesh);
+
+  const real_t lowerBound = (*__lowerBound)(X);
+  const real_t upperBound = (*__upperBound)(X);
+
+  const real_t minBound = std::min(lowerBound,upperBound);
+  const real_t maxBound = std::max(lowerBound,upperBound);
+
+  TinyVector<3, real_t> a = X;
+  TinyVector<3, real_t> b = X;
+
+  a[__direction] = std::max(mesh.shape().a()[__direction], minBound);
+  b[__direction] = std::min(mesh.shape().b()[__direction], maxBound);
+
+  Structured3DMesh::const_iterator h = mesh.find(a);
+
+  if (h.end()) {
+    return 0; // we are outside the mesh
+  }
+
+  const Connectivity<Structured3DMesh>& connectivity = mesh.connectivity();
+  if (not(connectivity.hasCellToCells())) {
+    ConnectivityBuilder<Structured3DMesh> c(mesh);
+    c.generates(Connectivity<Structured3DMesh>::CellToCells);
+  }
+
+  TinyVector<3, real_t> X0 = a;
+
+  TinyVector<3, real_t> Xhat0;
+  {
+    ConformTransformationQ1CartesianHexahedron T0(*h);
+    T0.invertT(X0, Xhat0);
+  }
+
+  const TinyVector<3,real_t> u = b-a;
+  real_t dt0 = 1;
+
+  const size_t faceNumberConverter[6] = {4,2,1,3,0,5};
+
+  real_t integrale = 0;
+
+  do {
+    const CartesianHexahedron& H = (*h);
+    ConformTransformationQ1CartesianHexahedron T(H);
+
+    a=X0;
+
+    T.value(Xhat0,X0);
+
+    integrale += (*__functionToIntegrate)(0.5*(X0+a))*(X0[__direction]-a[__direction]);
+
+    TinyVector<3, real_t> X1 = X0+dt0*u;
+
+    TinyVector<3, real_t> Xhat1;
+    T.invertT(b, Xhat1);
+
+    if((   Xhat1[0] >= 0)
+       and(Xhat1[1] >= 0)
+       and(Xhat1[2] >= 0)
+       and(Xhat1[0] <= 1)
+       and(Xhat1[1] <= 1)
+       and(Xhat1[2] <= 1)) {
+
+      dt0 = 0;
+      integrale += (*__functionToIntegrate)(0.5*(X0+X1))*Norm(X1-X0);
+    } else {
+
+      const TinyVector<3, real_t> deltaX = Xhat1-Xhat0;
+	
+      // Get the planes which are required to compute intersection
+      TinyVector<3, real_t> x0 = 0;
+      for (size_t i=0; i<3; ++i) {
+	if (deltaX[i]>0) x0[i] = 1;
+      }
+
+      // Computes the linear abcisse required to reach faces
+      TinyVector<3, real_t> coef = std::numeric_limits<real_t>::max();
+      for (size_t i=0; i<3; ++i) {
+	if (std::abs(deltaX[i])>0) {
+	  coef[i] = std::abs((x0[i]-Xhat0[i])/deltaX[i]);
+	}
+      }
+
+      size_t minimumCoefficentNumber = 0;
+      for (size_t i=1; i<3; ++i) {
+	minimumCoefficentNumber
+	  = (coef[minimumCoefficentNumber]<coef[i])?minimumCoefficentNumber:i;
+      }
+
+      const size_t outGoingFace
+	= faceNumberConverter[2*minimumCoefficentNumber + ((deltaX[minimumCoefficentNumber]>0)?1:0)];
+
+      const real_t dt = dt0*coef[minimumCoefficentNumber];
+
+      Xhat0 += coef[minimumCoefficentNumber] * deltaX;
+      dt0-=dt;
+
+      h = connectivity.cells(*h)[outGoingFace];
+      if (h.end()) {
+	throw ErrorHandler(__FILE__,__LINE__,
+			   "cannot find next cell",
+			   ErrorHandler::unexpected);
+      } // takes the value on the border when going outside
+
+      // X0 is not updated. We compute the value of Xhat0 in the next cell
+      Xhat0[minimumCoefficentNumber] = 1-x0[minimumCoefficentNumber];
+    }
+  } while (dt0>0);
+
+  return integrale;
+}
 
 real_t
 ScalarFunctionIntegrate::
@@ -63,58 +193,17 @@ operator()(const TinyVector<3, real_t>& X) const
   const Structured3DMesh& mesh
     = static_cast<const Structured3DMesh&>(baseMesh);
 
-  TinyVector<3, real_t> a = 0;
-
-  TinyVector<3, real_t> h = 0;
-  double hval = 0;
-  size_t n = 0;
-
-  switch (__direction) {
-  case x: {
-    a[0] = mesh.shape().a()[0];
-    a[1]=X[1];
-    a[2]=X[2];
-    h[0] = mesh.shape().hx();
-    hval = mesh.shape().hx();
-    n = mesh.shape().nx()-1;
-    break;
-  }
-  case y: {
-    a[0] = X[0];
-    a[1] = mesh.shape().a()[1];
-    a[2] = X[2];
-    h[1] = mesh.shape().hy();
-    hval = mesh.shape().hy();
-    n = mesh.shape().ny()-1;
-    break;
-  }
-  case z: {
-    a[0] = X[0];
-    a[1] = X[1];
-    a[2] = mesh.shape().a()[2];
-    h[2] = mesh.shape().hz();
-    hval = mesh.shape().hz();
-    n = mesh.shape().nz()-1;
-    break;
-  }
-  }
-
-  const FEMFunctionBase& f = *__functionToIntegrate;
-
-  double integrale = 0;
-  for (size_t i=0; i<n; ++i) {
-    TinyVector<3,real_t> b = a;
-    a+=h;
-    integrale += f(0.5*(a+b));
-  }
-  integrale *= hval;
-  return integrale;
+  return this->__evaluate<Structured3DMesh>(X);
 }
 
 ScalarFunctionIntegrate::
-ScalarFunctionIntegrate(const ScalarFunctionIntegrate::Direction& direction,
-			 ConstReferenceCounting<ScalarFunctionBase> functionToIntegrate)
+ScalarFunctionIntegrate(ConstReferenceCounting<ScalarFunctionBase> lowerBound,
+			ConstReferenceCounting<ScalarFunctionBase> upperBound,
+			ConstReferenceCounting<ScalarFunctionBase> functionToIntegrate,
+			const ScalarFunctionIntegrate::Direction& direction)
   : ScalarFunctionBase(ScalarFunctionBase::integrate),
+    __lowerBound(lowerBound),
+    __upperBound(upperBound),
     __direction(direction)
 {
   if (functionToIntegrate->type() != ScalarFunctionBase::femfunction) {
@@ -136,8 +225,10 @@ ScalarFunctionIntegrate(const ScalarFunctionIntegrate::Direction& direction,
 ScalarFunctionIntegrate::
 ScalarFunctionIntegrate(const ScalarFunctionIntegrate& f)
   : ScalarFunctionBase(f),
-    __direction(f.__direction),
-    __functionToIntegrate(f.__functionToIntegrate)
+    __lowerBound(f.__lowerBound),
+    __upperBound(f.__upperBound),
+    __functionToIntegrate(f.__functionToIntegrate),
+    __direction(f.__direction)
 {
   ;
 }

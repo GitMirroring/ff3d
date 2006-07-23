@@ -28,7 +28,7 @@
  * @author Stephane Del Pino
  * @date   Thu Jul 20 01:35:04 2006
  * 
- * @brief  integrates a function in a direction
+ * @brief  integrates a function in a direction @f$ \int_a^b f dx_i @f$
  *  
  * @bug only implemented for FEM functions
  */
@@ -37,15 +37,27 @@ class ScalarFunctionIntegrate
 {
 public:
   enum Direction {
-    x,
-    y,
-    z
+    x=0,
+    y=1,
+    z=2
   };
 
 private:
-  const Direction __direction;	/**< direction of integration */
+  ConstReferenceCounting<ScalarFunctionBase>
+  __lowerBound;			/**< lower bound of integration @f$ a @f$ */
+  ConstReferenceCounting<ScalarFunctionBase>
+  __upperBound;			/**< upper bound of integration @f$ b @f$ */
   ConstReferenceCounting<FEMFunctionBase>
   __functionToIntegrate;	/**< function to integrate @f$ f @f$ */
+  const Direction __direction;	/**< direction of integration */
+
+  /** 
+   * Evaluate the function using the mesh specialization
+   * 
+   * @param X the position evaluation
+   */
+  template <typename MeshType>
+  real_t __evaluate(const TinyVector<3,real_t>& X) const;
 
   /** 
    * Writes the function to a stream
@@ -69,11 +81,15 @@ public:
   /** 
    * Constructor
    * 
-   * @param direction direction of integration
+   * @param lowerBound lower bound of integration @f$ a @f$
+   * @param upperBound upper bound of integration @f$ b @f$
    * @param functionToIntegrated function to integrate
+   * @param direction direction of integration
    */
-  ScalarFunctionIntegrate(const ScalarFunctionIntegrate::Direction& direction,
-			  ConstReferenceCounting<ScalarFunctionBase> functionToIntegrated);
+  ScalarFunctionIntegrate(ConstReferenceCounting<ScalarFunctionBase> lowerBound,
+			  ConstReferenceCounting<ScalarFunctionBase> upperBound,
+			  ConstReferenceCounting<ScalarFunctionBase> functionToIntegrated,
+			  const ScalarFunctionIntegrate::Direction& direction);
 
   /** 
    * Copy contructor
