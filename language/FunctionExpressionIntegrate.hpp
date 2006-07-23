@@ -28,7 +28,7 @@
  * @date   Tue Jul 18 00:01:26 2006
  * 
  * @brief This class describes expressions of function integration in
- * a given direction \f$ x,y \mbox{or} z \f$
+ * a given direction @f$ \int_a^b f dx_i @f$
  * 
  */
 class FunctionExpressionIntegrate
@@ -42,8 +42,14 @@ public:
   };
 
 private:
+  ReferenceCounting<FunctionExpression>
+  __lowerBound;			/**< lower bound of integration @f$ a @f$ */
+  ReferenceCounting<FunctionExpression>
+  __upperBound;			/**< upper bound of integration @f$ b @f$ */
+  ReferenceCounting<FunctionExpression>
+  __integratedFunction;		/**< expression to integrate */
   Direction __direction;	/**< Direction of integration */
-  ReferenceCounting<FunctionExpression> __integratedFunction; /**< expression to integrate */
+  
 
 public:
   /** 
@@ -53,20 +59,22 @@ public:
   void execute();
 
   /** 
-   * Constructor
+   * Construtor
    * 
-   * @param directionName direction of integration
-   * @param integratedFunction integrated function
-   * 
+   * @param lowerBound lower bound of integration @f$ a @f$
+   * @param upperBound upper bound of integration @f$ b @f$
+   * @param integratedFunction function to integrate @f$ f @f$
+   * @param directionName name of the direction of integration
    */
-  FunctionExpressionIntegrate(const std::string& directionName,
-			      ReferenceCounting<FunctionExpression> integratedFunction);
+  FunctionExpressionIntegrate(ReferenceCounting<FunctionExpression> lowerBound,
+			      ReferenceCounting<FunctionExpression> upperBound,
+			      ReferenceCounting<FunctionExpression> integratedFunction,
+			      const std::string& directionName);
 
   /** 
    * Copy constructor
    * 
    * @param f original expression
-   * 
    */
   FunctionExpressionIntegrate(const FunctionExpressionIntegrate& f);
 

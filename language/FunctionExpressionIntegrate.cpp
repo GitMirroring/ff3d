@@ -24,22 +24,30 @@ void
 FunctionExpressionIntegrate::
 execute()
 {
+  __lowerBound->execute();
+  __upperBound->execute();
   __integratedFunction->execute();
 
   switch (__direction) {
   case FunctionExpressionIntegrate::x: {
-    __scalarFunction = new ScalarFunctionIntegrate(ScalarFunctionIntegrate::x,
-						   __integratedFunction->function());
+    __scalarFunction = new ScalarFunctionIntegrate(__lowerBound->function(),
+						   __upperBound->function(),
+						   __integratedFunction->function(),
+						   ScalarFunctionIntegrate::x);
     break;
   }
   case FunctionExpressionIntegrate::y: {
-    __scalarFunction = new ScalarFunctionIntegrate(ScalarFunctionIntegrate::y,
-						   __integratedFunction->function());
+    __scalarFunction = new ScalarFunctionIntegrate(__lowerBound->function(),
+						   __upperBound->function(),
+						   __integratedFunction->function(),
+						   ScalarFunctionIntegrate::y);
     break;
   }
   case FunctionExpressionIntegrate::z: {
-    __scalarFunction = new ScalarFunctionIntegrate(ScalarFunctionIntegrate::z,
-						   __integratedFunction->function());
+    __scalarFunction = new ScalarFunctionIntegrate(__lowerBound->function(),
+						   __upperBound->function(),
+						   __integratedFunction->function(),
+						   ScalarFunctionIntegrate::z);
     break;
   }
   default: {
@@ -51,38 +59,45 @@ execute()
 }
 
 FunctionExpressionIntegrate::
-FunctionExpressionIntegrate(const std::string& directionName,
-			    ReferenceCounting<FunctionExpression> integratedFunction)
+FunctionExpressionIntegrate(ReferenceCounting<FunctionExpression> lowerBound,
+			    ReferenceCounting<FunctionExpression> upperBound,
+			    ReferenceCounting<FunctionExpression> integratedFunction,
+			    const std::string& directionName)
   : FunctionExpression(FunctionExpression::integrate),
+    __lowerBound(lowerBound),
+    __upperBound(upperBound),
     __integratedFunction(integratedFunction)
 {
-  if (directionName.size() != 1) {
-    throw ErrorHandler(__FILE__,__LINE__,
-		       "Unknown integration direction: \""
-		       +directionName+"\"",
-		       ErrorHandler::unexpected);
+  if (directionName.size() == 2) {
+    if (directionName[0] == 'd') {
+      switch (directionName[1]) {
+      case 'x': {
+	__direction = FunctionExpressionIntegrate::x;
+	return;
+      }
+      case 'y': {
+	__direction = FunctionExpressionIntegrate::y;
+	return;
+      }
+      case 'z': {
+	__direction = FunctionExpressionIntegrate::z;
+	return;
+      }
+      }
+    }
   }
-  switch (directionName[0]) {
-  case 'x': {
-    __direction = FunctionExpressionIntegrate::x;
-    break;
-  }
-  case 'y': {
-    __direction = FunctionExpressionIntegrate::y;
-    break;
-  }
-  case 'z': {
-    __direction = FunctionExpressionIntegrate::z;
-    break;
-  }
-  }
+  throw ErrorHandler(__FILE__,__LINE__,
+		     "unknown direction name: "+directionName,
+		     ErrorHandler::unexpected);
 }
 			      
 FunctionExpressionIntegrate::
 FunctionExpressionIntegrate(const FunctionExpressionIntegrate& f)
   : FunctionExpression(f),
-    __direction(f.__direction),
-    __integratedFunction(f.__integratedFunction)
+    __lowerBound(f.__lowerBound),
+    __upperBound(f.__upperBound),
+    __integratedFunction(f.__integratedFunction),
+    __direction(f.__direction)
 {
   ;
 }
