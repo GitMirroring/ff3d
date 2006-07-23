@@ -264,15 +264,26 @@ public:
     return __unknown;
   }
 
-  PDEScalarOperatorExpressionOrderOne(ReferenceCounting<FunctionVariable> unknown,
-				ReferenceCounting<FunctionExpression> alpha0,
-				ReferenceCounting<FunctionExpression> alpha1,
-				ReferenceCounting<FunctionExpression> alpha2)
+  PDEScalarOperatorExpressionOrderOne(const std::string& operatorName,
+				      ReferenceCounting<FunctionVariable> unknown,
+				      ReferenceCounting<FunctionExpression> alpha)
     : PDEScalarOperatorExpression(unknown, PDEScalarOperatorExpression::firstOrder)
   {
-    __nu[0] = alpha0;
-    __nu[1] = alpha1;
-    __nu[2] = alpha2;
+    __nu[0] = 0; __nu[1] = 0; __nu[2] = 0;
+
+    if (operatorName == "dx") {
+      __nu[0] = alpha;
+      return;
+    }
+    if (operatorName == "dy") {
+      __nu[1] = alpha;
+      return;
+    }
+
+    if (operatorName == "dz") {
+      __nu[2] = alpha;
+      return;
+    }
   }
 
   PDEScalarOperatorExpressionOrderOne(ReferenceCounting<FunctionVariable> unknown)
@@ -430,10 +441,30 @@ private:
 public:
   bool __checkBoundaryExpression() const;
 
-  void add(ReferenceCounting<PDEVectorialOperatorExpressionOrderOne> pdeOp,
-	   const int i)
+  void add(const std::string& operatorName,
+	   ReferenceCounting<PDEVectorialOperatorExpressionOrderOne> pdeOp)
   {
-    __firstOrderOp.insert(std::pair<int,ReferenceCounting<PDEVectorialOperatorExpressionOrderOne> >(i,pdeOp));
+    size_t operatorNumber = std::numeric_limits<size_t>::max();
+
+    if (operatorName == "dx") {
+      operatorNumber = 0;
+    }
+    if (operatorName == "dy") {
+      operatorNumber = 1;
+    }
+    if (operatorName == "dz") {
+      operatorNumber = 2;
+    }
+
+    if (operatorNumber > 2) {
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "unknown operator",
+			 ErrorHandler::unexpected);
+    }
+
+    __firstOrderOp.insert(std::pair<int,
+			            ReferenceCounting<PDEVectorialOperatorExpressionOrderOne> >(operatorNumber,
+												pdeOp));
   }
 
   PDEVectorialOperatorExpressionOrderTwo();

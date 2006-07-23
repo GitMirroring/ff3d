@@ -21,13 +21,14 @@
 #define FUNCTION_EXPRESSION_DERIVATIVE_HPP
 
 #include <FunctionExpression.hpp>
+#include <ErrorHandler.hpp>
 
 /**
  * @file   FunctionExpressionDerivative.hpp
  * @author Stephane Del Pino
  * @date   Tue Jul  4 01:43:55 2006
  * 
- * @brief  Computes the derivative of a function expression
+ * @brief Computes the derivative of a function expression
  * 
  */
 class FunctionExpressionDerivative
@@ -37,7 +38,8 @@ public:
   enum Direction {
     x,
     y,
-    z
+    z,
+    undefined
   };
 
 private:
@@ -55,6 +57,25 @@ private:
     return __derivedFunction->hasBoundaryExpression();
   }
 
+  /** 
+   * converts the string direction name to a the type Direction
+   * 
+   * @param name name of the direction
+   * 
+   * @return associated enumerate value
+   */
+  static FunctionExpressionDerivative::Direction
+  getDirection(const std::string& name)
+  {
+    if (name == "dx") return x;
+    if (name == "dy") return y;
+    if (name == "dz") return z;
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "unknown derivation direction",
+		       ErrorHandler::unexpected);
+    return undefined;
+  }
+
 public:
   /** 
    * Executes the expression
@@ -65,18 +86,16 @@ public:
   /** 
    * Constructor
    * 
+   * @param directionName derivation direction
    * @param function function to derive
-   * @param d derivation direction
-   * 
    */
-  FunctionExpressionDerivative(ReferenceCounting<FunctionExpression> function,
-			       FunctionExpressionDerivative::Direction d);
+  FunctionExpressionDerivative(const std::string& directionName,
+			       ReferenceCounting<FunctionExpression> function);
 
   /** 
    * Copy constructor
    * 
    * @param f the derivative function expression
-   * 
    */
   FunctionExpressionDerivative(const FunctionExpressionDerivative& f);
 

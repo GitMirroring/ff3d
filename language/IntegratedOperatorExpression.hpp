@@ -152,10 +152,30 @@ class IntegratedOperatorExpressionDx
   : public IntegratedOperatorExpression
 {
 private:
+  std::string __operatorName;
+
   std::ostream& put(std::ostream& os) const
   {
-    os << "dx(" << *__integratedExpression << ')';
+    os << __operatorName << '(' << *__integratedExpression << ')';
     return os;
+  }
+
+  static IntegratedOperatorExpression::OperatorType
+  getOperatorType(const std::string& operatorName)
+  {
+    if (operatorName == "dx") {
+      return IntegratedOperatorExpression::dx;
+    }
+    if (operatorName == "dy") {
+      return IntegratedOperatorExpression::dy;
+    }
+    if (operatorName == "dz") {
+      return IntegratedOperatorExpression::dz;
+    }
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "unknown operator",
+		       ErrorHandler::unexpected);
+    return IntegratedOperatorExpression::undefined;
   }
 public:
 
@@ -164,14 +184,17 @@ public:
     ;
   }
 
-  IntegratedOperatorExpressionDx(ReferenceCounting<IntegratedExpression> I)
-    : IntegratedOperatorExpression(IntegratedOperatorExpression::dx, I)
+  IntegratedOperatorExpressionDx(const std::string& operatorName,
+				 ReferenceCounting<IntegratedExpression> I)
+    : IntegratedOperatorExpression(IntegratedOperatorExpressionDx::getOperatorType(operatorName), I),
+      __operatorName(operatorName)
   {
     ;
   }
 
   IntegratedOperatorExpressionDx(const IntegratedOperatorExpressionDx& I)
-    : IntegratedOperatorExpression(I)
+    : IntegratedOperatorExpression(I),
+      __operatorName(I.__operatorName)
   {
     ;
   }
@@ -181,75 +204,6 @@ public:
     ;
   }
 };
-
-class IntegratedOperatorExpressionDy
-  : public IntegratedOperatorExpression
-{
-private:
-  std::ostream& put(std::ostream& os) const
-  {
-    os << "dy(" << *__integratedExpression << ')';
-    return os;
-  }
-public:
-
-  void execute()
-  {
-    ;
-  }
-
-  IntegratedOperatorExpressionDy(ReferenceCounting<IntegratedExpression> I)
-    : IntegratedOperatorExpression(IntegratedOperatorExpression::dy, I)
-  {
-    ;
-  }
-
-  IntegratedOperatorExpressionDy(const IntegratedOperatorExpressionDy& I)
-    : IntegratedOperatorExpression(I)
-  {
-    ;
-  }
-
-  ~IntegratedOperatorExpressionDy()
-  {
-    ;
-  }
-};
-
-class IntegratedOperatorExpressionDz
-  : public IntegratedOperatorExpression
-{
-private:
-  std::ostream& put(std::ostream& os) const
-  {
-    os << "dz(" << *__integratedExpression << ')';
-    return os;
-  }
-public:
-
-  void execute()
-  {
-    ;
-  }
-
-  IntegratedOperatorExpressionDz(ReferenceCounting<IntegratedExpression> I)
-    : IntegratedOperatorExpression(IntegratedOperatorExpression::dz, I)
-  {
-    ;
-  }
-
-  IntegratedOperatorExpressionDz(const IntegratedOperatorExpressionDz& I)
-    : IntegratedOperatorExpression(I)
-  {
-    ;
-  }
-
-  ~IntegratedOperatorExpressionDz()
-  {
-    ;
-  }
-};
-
 
 #endif // INTEGRATED_OPERATOR_EXPRESSION_HPP
 

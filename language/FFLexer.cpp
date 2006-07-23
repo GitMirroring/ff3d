@@ -131,9 +131,9 @@ void FFLexer::define(Lexer::KeyWordList& kw)
 
   kw["pde"] = PDEQ;
 
-  kw["dx"] = DX;
-  kw["dy"] = DY;
-  kw["dz"] = DZ;
+  kw["dx"] = DXYZ;
+  kw["dy"] = DXYZ;
+  kw["dz"] = DXYZ;
 
   kw["nx"] = NORMALCOMPONENT;
   kw["ny"] = NORMALCOMPONENT;
@@ -213,15 +213,15 @@ void FFLexer::switchToContext(const FFLexer::Context context)
 {
   switch (context) {
   case (FFLexer::defaultContext): {
-    __keyWordList["dx"] = DX;
-    __keyWordList["dy"] = DY;
-    __keyWordList["dz"] = DZ;
+    __keyWordList["dx"] = DXYZ;
+    __keyWordList["dy"] = DXYZ;
+    __keyWordList["dz"] = DXYZ;
     break;
   }
   case (FFLexer::variationalContext): {
-    __keyWordList["dx"] = DXOP;
-    __keyWordList["dy"] = DYOP;
-    __keyWordList["dz"] = DZOP;
+    __keyWordList["dx"] = DXYZOP;
+    __keyWordList["dy"] = DXYZOP;
+    __keyWordList["dz"] = DXYZOP;
     break;
   }
   default: {
@@ -252,6 +252,8 @@ int FFLexer::isKeyword(const std::string& word)
     }
     case ITEMS:
     case XYZ:
+    case DXYZ:
+    case DXYZOP:
     case CFUNCTION: {
       fflval.str = new char[strlen(word.c_str())+1];
       strcpy (fflval.str, word.c_str());

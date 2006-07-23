@@ -310,6 +310,8 @@
 
 %token TRANSFORM SIMPLIFY EXTRACT PERIODIC
 
+%token <str> DXYZ
+%token <str> DXYZOP
 %token <str> XYZ
 
 %token VECTOR
@@ -349,9 +351,6 @@
 
 %token DIV "div"
 %token GRAD "grad"
-%token DX DXOP "dx" /* SHOULD REMOVE ??OP VERSION WHICH IS AN ATROCITY */
-%token DY DYOP "dy"
-%token DZ DZOP "dz"
 
 %token SOLVE "solve"
 
@@ -1198,17 +1197,9 @@ elementarylinearexp:
 {
   $$ = new IntegratedOperatorExpressionGrad($3);
 }
-| DXOP '(' operatorOrFunctionExp ')'
+| DXYZOP '(' operatorOrFunctionExp ')'
 {
-  $$ = new IntegratedOperatorExpressionDx($3);
-}
-| DYOP '(' operatorOrFunctionExp ')'
-{
-  $$ = new IntegratedOperatorExpressionDy($3);
-}
-| DZOP '(' operatorOrFunctionExp ')'
-{
-  $$ = new IntegratedOperatorExpressionDz($3);
+  $$ = new IntegratedOperatorExpressionDx($1,$3);
 }
 ;
 
@@ -1233,22 +1224,6 @@ operatorFunctionExp:
   $$ = new IntegratedExpressionTest($1);
 }
 ;
-
-// functionInOperatorExp:
-//   GRAD '(' functionexp ')'
-// {
-// }
-// | DXOP '(' functionexp ')'
-// {
-// }
-// | DYOP '(' functionexp ')'
-// {
-// }
-// | DZOP '(' functionexp ')' 
-// {
-// }
-// ;
-
 
 variationalDirichletList:
 {
@@ -1411,54 +1386,22 @@ firstOrderOp:
 }
 ;
 
-
 firstOrderOpSimple:
-  DX '(' VARUNKNOWNID ')'
+  DXYZ '(' VARUNKNOWNID ')'
 {
   RealExpression* One = new RealExpressionValue(1);
   FunctionExpression* OneFunction = new FunctionExpressionConstant(One);
-  $$ = new PDEScalarOperatorExpressionOrderOne($3,
-					       OneFunction,
-					       0,
-					       0);
-}
-| DY '(' VARUNKNOWNID ')'
-{
-  RealExpression* One = new RealExpressionValue(1);
-  FunctionExpression* OneFunction = new FunctionExpressionConstant(One);
-
-  $$ = new PDEScalarOperatorExpressionOrderOne($3,
-					       0,
-					       OneFunction,
-					       0);
-}
-| DZ '(' VARUNKNOWNID ')'
-{
-  RealExpression* One = new RealExpressionValue(1);
-  FunctionExpression* OneFunction = new FunctionExpressionConstant(One);
-
-  $$ = new PDEScalarOperatorExpressionOrderOne($3,
-					       0,
-					       0,
+  $$ = new PDEScalarOperatorExpressionOrderOne($1,
+					       $3,
 					       OneFunction);
 }
 ;
 
 matricialSecondOrderOp:
-  DX '(' vectorialFirstOrderOp ')'
+  DXYZ '(' vectorialFirstOrderOp ')'
 {
   $$ = new PDEVectorialOperatorExpressionOrderTwo();
-  (*$$).add($3,0);
-}
-| DY '(' vectorialFirstOrderOp ')'
-{
-  $$ = new PDEVectorialOperatorExpressionOrderTwo();
-  (*$$).add($3,1);
-}
-| DZ '(' vectorialFirstOrderOp ')'
-{
-  $$ = new PDEVectorialOperatorExpressionOrderTwo();
-  (*$$).add($3,2);
+  (*$$).add($1,$3);
 }
 ;
 
@@ -1840,17 +1783,9 @@ functionexp:
 {
   $$ = new FunctionExpressionUnaryMinus($2);
 }
-| DX '(' fdexp ')'
+| DXYZ '(' fdexp ')'
 {
-  $$ = new FunctionExpressionDerivative($3, FunctionExpressionDerivative::x);
-}
-| DY '(' fdexp ')'
-{
-  $$ = new FunctionExpressionDerivative($3, FunctionExpressionDerivative::y);
-}
-| DZ '(' fdexp ')'
-{
-  $$ = new FunctionExpressionDerivative($3, FunctionExpressionDerivative::z);
+  $$ = new FunctionExpressionDerivative($1,$3);
 }
 | CONVECT '(' fdexp ',' fdexp ',' fdexp ',' realexp ',' fdexp ')'
 {
@@ -1904,9 +1839,9 @@ functionexp:
   ReferenceCounting<FunctionExpression> C = new FunctionExpressionConstant($3);
   $$ = new FunctionExpressionBinaryOperation(BinaryOperation::division, $1, C);
 }
-| INT '[' XYZ ']' '(' fdexp ')'
+| INT '[' fdexp ',' fdexp  ']' '(' fdexp ')' DXYZ
 {
-  $$ = new FunctionExpressionIntegrate($3, $6);
+  $$ = new FunctionExpressionIntegrate($3, $5, $8, $10);
 }
 ;
 

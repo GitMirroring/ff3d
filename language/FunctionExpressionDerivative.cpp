@@ -51,10 +51,10 @@ execute()
 }
 
 FunctionExpressionDerivative::
-FunctionExpressionDerivative(ReferenceCounting<FunctionExpression> derivedFunction,
-			     FunctionExpressionDerivative::Direction d)
+FunctionExpressionDerivative(const std::string& operatorName,
+			     ReferenceCounting<FunctionExpression> derivedFunction)
   : FunctionExpression(FunctionExpression::derivative),
-    __direction(d),
+    __direction(FunctionExpressionDerivative::getDirection(operatorName)),
     __derivedFunction(derivedFunction)
 {
   ;
