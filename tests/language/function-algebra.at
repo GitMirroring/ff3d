@@ -64,11 +64,13 @@ vector b = (1,2,1);
 mesh m = structured(n,a,b);
 
 function f = x+y*z;
-cout << "value = " << max[m](f) << "\n";
+cout << "max value = " << max[m](f) << "\n";
+cout << "min value = " << min[m](f) << "\n";
 ]])
 
 AT_CHECK([$abs_top_builddir/ff3d -V 0 -nw function-evaluation.ff],0,
-[[value = 3
+[[max value = 3
+min value = 0
 ]],
 [])
 
