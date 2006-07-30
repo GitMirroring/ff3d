@@ -36,7 +36,7 @@ ScalarFunctionMaxComputer(ConstReferenceCounting<Mesh> mesh,
   for (size_t i=0; i<m.numberOfVertices(); ++i) {
     const Vertex& X = m.vertex(i);
     const real_t value = f(X);
-    __maxValue = (__maxValue > value) ? __maxValue : value;
+    __maxValue = std::max(__maxValue,value);
   }
 }
 
