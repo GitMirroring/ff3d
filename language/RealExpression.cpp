@@ -45,6 +45,7 @@
 
 #include <ScalarFunctionBase.hpp>
 #include <ScalarFunctionMaxComputer.hpp>
+#include <ScalarFunctionMinComputer.hpp>
 
 #include <limits>
 
@@ -308,40 +309,53 @@ RealExpressionIntegrate::~RealExpressionIntegrate()
 
 /* Max */
 
-ReferenceCounting<RealExpression> RealExpressionMax::value()
+ReferenceCounting<RealExpression> RealExpressionMinMax::value()
 {
   return new RealExpressionValue(__realValue);
 }
 
-void RealExpressionMax::execute()
+void RealExpressionMinMax::execute()
 {
   __mesh->execute();
   __realFunction->execute();
   Information::instance().setMesh(__mesh->mesh());
 
-  ScalarFunctionMaxComputer computer(__mesh->mesh(), 
-				     __realFunction->function());
+  if (__operatorName == "max") {
 
-  __realValue = computer.getValue();
+    ScalarFunctionMaxComputer computer(__mesh->mesh(), 
+				       __realFunction->function());
+    __realValue = computer.getValue();
+  } else if (__operatorName == "min") {
+    ScalarFunctionMinComputer computer(__mesh->mesh(), 
+				       __realFunction->function());
+    __realValue = computer.getValue();
+  } else {
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "unknown operator: "+__operatorName,
+		       ErrorHandler::unexpected);
+  }
 
   Information::instance().unsetMesh();
 }
 
-RealExpressionMax::RealExpressionMax(ReferenceCounting<FunctionExpression> f,
-				     ReferenceCounting<MeshExpression> m)
-  : __realFunction(f),
+RealExpressionMinMax::RealExpressionMinMax(const std::string& operatorName,
+					   ReferenceCounting<FunctionExpression> f,
+					   ReferenceCounting<MeshExpression> m)
+  : __operatorName(operatorName),
+    __realFunction(f),
     __mesh(m)
 {
   ;
 }
 
-RealExpressionMax::RealExpressionMax(const RealExpressionMax& e)
-  : __realFunction(e.__realFunction),
+RealExpressionMinMax::RealExpressionMinMax(const RealExpressionMinMax& e)
+  : __operatorName(e.__operatorName),
+    __realFunction(e.__realFunction),
     __mesh(e.__mesh)
 {
 }
 
-RealExpressionMax::~RealExpressionMax()
+RealExpressionMinMax::~RealExpressionMinMax()
 {
   ;
 }

@@ -226,10 +226,12 @@ public:
   ~RealExpressionIntegrate();
 };
 
-class RealExpressionMax
+class RealExpressionMinMax
   : public RealExpression
 {
 private:
+  const std::string __operatorName;
+
   ReferenceCounting<FunctionExpression> __realFunction;
   ReferenceCounting<MeshExpression> __mesh;
 
@@ -238,12 +240,13 @@ public:
 
   void execute();
 
-  RealExpressionMax(ReferenceCounting<FunctionExpression> f,
-		    ReferenceCounting<MeshExpression> m);
+  RealExpressionMinMax(const std::string& operatorName,
+		       ReferenceCounting<FunctionExpression> f,
+		       ReferenceCounting<MeshExpression> m);
 
-  RealExpressionMax(const RealExpressionMax& e);
+  RealExpressionMinMax(const RealExpressionMinMax& e);
 
-  ~RealExpressionMax();
+  ~RealExpressionMinMax();
 };
 
 class RealExpressionPreIncrement
