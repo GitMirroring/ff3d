@@ -44,6 +44,18 @@ hasBoundaryExpression() const
 }
 
 FunctionExpressionBinaryOperation::
+FunctionExpressionBinaryOperation(const std::string& operatorName,
+				  ReferenceCounting<FunctionExpression> f,
+				  ReferenceCounting<FunctionExpression> g)
+  : FunctionExpression(FunctionExpression::binaryOperation),
+    __type(operatorName),
+    __fExpression(f),
+    __gExpression(g)
+{
+  ;
+}
+
+FunctionExpressionBinaryOperation::
 FunctionExpressionBinaryOperation(const BinaryOperation::Type& type,
 				  ReferenceCounting<FunctionExpression> f,
 				  ReferenceCounting<FunctionExpression> g)

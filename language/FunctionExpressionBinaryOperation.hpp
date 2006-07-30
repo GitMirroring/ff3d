@@ -30,16 +30,18 @@
  * 
  * @brief FunctionExpression described as binary operators
  * 
- * 
  */
 class FunctionExpressionBinaryOperation
   : public FunctionExpression
 {
 private:
-  const BinaryOperation __type;	/**< type of binary operators */
+  BinaryOperation __type;	/**< type of binary operators */
 
-  ReferenceCounting<FunctionExpression> __fExpression; /**< first operand */
-  ReferenceCounting<FunctionExpression> __gExpression; /**< second operand */
+  ReferenceCounting<FunctionExpression>
+  __fExpression;		/**< first operand */
+
+  ReferenceCounting<FunctionExpression>
+ __gExpression;			/**< second operand */
 public:
   /** 
    * Overload of the execution of Expression
@@ -57,10 +59,20 @@ public:
   /** 
    * Constructor
    * 
+   * @param operatorName the name of the operator 
+   * @param f the first operand
+   * @param g the second operand
+   */
+  FunctionExpressionBinaryOperation(const std::string& operatorName,
+				    ReferenceCounting<FunctionExpression> f,
+				    ReferenceCounting<FunctionExpression> g);
+
+  /** 
+   * Constructor
+   * 
    * @param type the binary operation type 
    * @param f the first operand
    * @param g the second operand
-   * 
    */
   FunctionExpressionBinaryOperation(const BinaryOperation::Type& type,
 				    ReferenceCounting<FunctionExpression> f,
@@ -70,7 +82,6 @@ public:
    * Copy constructor
    * 
    * @param f the original binary operator function expression
-   * 
    */
   FunctionExpressionBinaryOperation(const FunctionExpressionBinaryOperation& f);
 

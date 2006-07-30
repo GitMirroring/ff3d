@@ -50,6 +50,9 @@ public:
     division,
     power,
 
+    min,
+    max,
+
     gt,
     ge,
     lt,

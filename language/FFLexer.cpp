@@ -125,7 +125,9 @@ void FFLexer::define(Lexer::KeyWordList& kw)
   kw["dnu"] = DNU;
 
   kw["int"] = INT;
-  kw["max"] = MAXIMUM;
+
+  kw["min"] = MINMAX;
+  kw["max"] = MINMAX;
 
   kw["convect"] = CONVECT;
 
@@ -250,11 +252,12 @@ int FFLexer::isKeyword(const std::string& word)
       fflval.formatType = FileDescriptor::formatType(word.c_str());
       break;
     }
-    case ITEMS:
-    case XYZ:
+    case CFUNCTION:
     case DXYZ:
     case DXYZOP:
-    case CFUNCTION: {
+    case ITEMS:
+    case MINMAX:
+    case XYZ: {
       fflval.str = new char[strlen(word.c_str())+1];
       strcpy (fflval.str, word.c_str());
       break;

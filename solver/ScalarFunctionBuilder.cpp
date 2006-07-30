@@ -30,6 +30,9 @@
 #include <ScalarFunctionDivision.hpp>
 #include <ScalarFunctionPower.hpp>
 
+#include <ScalarFunctionMin.hpp>
+#include <ScalarFunctionMax.hpp>
+
 #include <ScalarFunctionGreaterThan.hpp>
 #include <ScalarFunctionGreaterEqual.hpp>
 #include <ScalarFunctionLowerThan.hpp>
@@ -75,6 +78,16 @@ setBinaryOperation(const BinaryOperation binaryOperation,
     __builtFunction = new ScalarFunctionPower(__builtFunction, f);
     break;
   }
+
+  case BinaryOperation::min: {
+    __builtFunction = new ScalarFunctionMin(__builtFunction, f);
+    break;
+  }
+  case BinaryOperation::max: {
+    __builtFunction = new ScalarFunctionMax(__builtFunction, f);
+    break;
+  }
+
     // Boolean operations
   case BinaryOperation::gt: {
     __builtFunction = new ScalarFunctionGreaterThan(__builtFunction, f);

@@ -38,6 +38,9 @@ public:
     division,
     power,
 
+    min,
+    max,
+
     gt,
     lt,
     ge,
@@ -46,11 +49,21 @@ public:
     ne,
     or_,
     xor_,
-    and_
+    and_,
+
+    undefined
   };
 
 private:
   const Type __type;		/**< type of the binary operation */
+
+  static BinaryOperation::Type
+  __getType(const std::string& typeName)
+  {
+    if (typeName == "min") return BinaryOperation::min;
+    if (typeName == "max") return BinaryOperation::max;
+    return BinaryOperation::undefined;
+  }
 
 public:
   /** 
@@ -62,6 +75,17 @@ public:
   type() const
   {
     return __type;
+  }
+
+  /** 
+   * Constructor
+   * 
+   * @param typeName the name of the binary operation
+   */
+  BinaryOperation(const std::string& typeName)
+    : __type(BinaryOperation::__getType(typeName))
+  {
+    ;
   }
 
   /** 

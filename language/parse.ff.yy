@@ -385,7 +385,7 @@
 %type  <solverOptions> optionlist solveopts
 %type  <option> option
 
-%token INT MAXIMUM
+%token INT
 %token EPSILON MAXITER
 %token KEEPMATRIX
 %token METHOD PENALTY PENALTYM FATBOUNDARY
@@ -398,6 +398,7 @@
 %token COUT CERR
 %token <str> ITEMS
 %token <str> CFUNCTION
+%token <str> MINMAX
 // %token ABS SIN COS TAN ASIN ACOS ATAN SQRT EXP LOG
 
 %token <normalComponent> NORMALCOMPONENT
@@ -1747,6 +1748,10 @@ functionexp:
 {
   $$ = new FunctionExpressionMeshCharacteristic($3);
 }
+| MINMAX '(' functionexp ',' functionexp ')'
+{
+  $$ = new FunctionExpressionBinaryOperation($1,$3,$5);
+}
 | functionexp '+' functionexp
 {
   $$ = new FunctionExpressionBinaryOperation(BinaryOperation::sum,$1,$3);
@@ -1799,6 +1804,16 @@ functionexp:
   Those declarations are to avoid conflicts using constants
   There might be a cleaner way to do it ?
 */
+| MINMAX '(' realexp ',' functionexp ')'
+{
+  ReferenceCounting<FunctionExpression> C = new FunctionExpressionConstant($3);
+  $$ = new FunctionExpressionBinaryOperation($1,C,$5);
+}
+| MINMAX '(' functionexp ',' realexp ')'
+{
+  ReferenceCounting<FunctionExpression> C = new FunctionExpressionConstant($5);
+  $$ = new FunctionExpressionBinaryOperation($1,$3,C);
+}
 | realexp  '+' functionexp
 {
   ReferenceCounting<FunctionExpression> C = new FunctionExpressionConstant($1);
@@ -1953,16 +1968,9 @@ realexp:
 {
   $$ = new RealExpressionIntegrate($8,$3,$5);
 }
-| MAXIMUM '[' meshexp ']' '(' fdexp ')'
+| MINMAX '[' meshexp ']' '(' fdexp ')'
 {
-  $$ = new RealExpressionMax($6,$3);
-}
-| MAXIMUM '(' meshexp ')' '(' fdexp ')'
-{
-  fferr(0) << "warning: line " << fflexer->lineno()
-	   << ": obsolete syntaxe \"int(mesh)(...)\"\n";
-  fferr(0) << "warning: use \"int[mesh](...)\"\n";
-  $$ = new RealExpressionMax($6,$3);
+  $$ = new RealExpressionMinMax($1,$6,$3);
 }
 | '(' realexp ')'
 {
