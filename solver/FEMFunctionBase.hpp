@@ -18,8 +18,6 @@ class Mesh;
  * @date   Wed Jul 19 17:34:19 2006
  * 
  * @brief  base class for finite element functions
- * 
- * 
  */
 class FEMFunctionBase
   : public ScalarFunctionBase

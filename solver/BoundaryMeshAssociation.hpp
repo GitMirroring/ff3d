@@ -209,8 +209,8 @@ public:
 	assert(i->second == 0);
 	const BoundaryPOVRay& pov = dynamic_cast<const BoundaryPOVRay&>(b);
 	std::set<size_t> references;
-	for (size_t n=0; n<pov.nbPOVRef(); ++n) {
-	  references.insert(omega.reference(pov.POVRef(n)));
+	for (size_t n=0; n<pov.numberOfPOVReferences(); ++n) {
+	  references.insert(omega.reference(pov.povReference(n)));
 	}
 	MeshExtractor<SurfaceMeshOfTriangles> extractor(mesh);
 	__boundaryMesh[i->first] = extractor(references);
