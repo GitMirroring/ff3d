@@ -72,7 +72,7 @@
 // extern GUI* gui;
 
 vtkDoubleArray* VTKDriver::__getValues(const Mesh& m,
-				       const ReferenceCounting<ScalarFunctionBase> pU)
+				       ConstReferenceCounting<ScalarFunctionBase> pU)
 {
   vtkDoubleArray* values = vtkDoubleArray::New();
   values->Resize(m.numberOfVertices());
@@ -132,7 +132,7 @@ struct VTKDriver::Traits<SurfaceMeshOfQuadrangles>
 
 template <typename MeshType>
 void VTKDriver::__plot(const MeshType& m,
-		       ReferenceCounting<ScalarFunctionBase> pU)
+		       ConstReferenceCounting<ScalarFunctionBase> pU)
 {
   // Defines needed types
   typedef
@@ -279,7 +279,7 @@ void VTKDriver::__plot(const MeshType& m,
 }
 
 void VTKDriver::plot(const Mesh& m,
-		     ReferenceCounting<ScalarFunctionBase> u)
+		     ConstReferenceCounting<ScalarFunctionBase> u)
 {
   if (not(RunningOptions::instance().useGUI())) {
     if (not(RunningOptions::instance().haveDisplay())) {

@@ -51,11 +51,11 @@ private:
    */
   vtkDoubleArray*
   __getValues(const Mesh& m,
-	      ReferenceCounting<ScalarFunctionBase> u);
+	      ConstReferenceCounting<ScalarFunctionBase> u);
 
   template <typename MeshType>
   void __plot(const MeshType& m,
-	      ReferenceCounting<ScalarFunctionBase> u);
+	      ConstReferenceCounting<ScalarFunctionBase> u);
 
   /** 
    * Automatic ff3d to VTK type conversions
