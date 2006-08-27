@@ -21,6 +21,7 @@
 #define VARIATIONAL_DIRICHLET_LIST_EXPRESSION_HPP
 
 #include <BoundaryConditionExpression.hpp>
+class BoundaryConditionExpressionDirichlet;
 
 #include <list>
 
@@ -32,12 +33,12 @@
  * @brief  A list of Dirichlet Boundary Conditions.
  * 
  */
-
 class VariationalDirichletListExpression
   : public Expression
 {
 private:
-  typedef std::list<ReferenceCounting<BoundaryConditionExpressionDirichlet> >
+  typedef
+  std::list<ReferenceCounting<BoundaryConditionExpressionDirichlet> >
   ListType;
 
   ListType __list;		/**< The list of Dirichlet bc */
@@ -45,29 +46,19 @@ private:
   /** 
    * Overload of Expression::put
    * 
-   * @param os 
+   * @param os output stream
    * 
    * @return os
    */
-  std::ostream& put(std::ostream& os) const
-  {
-    for (ListType::const_iterator i = __list.begin();
-	 i != __list.end(); ++i) {
-      os << *(*i) << '\n';
-    }
-    return os;
-  }
+  std::ostream& put(std::ostream& os) const;
 
 public:
-  bool hasPOVBoundary() const
-  {
-    for (ListType::const_iterator i = __list.begin();
-	 i != __list.end(); ++i) {
-      if ((*(*i)).hasPOVBoundary())
-	return true;
-    }
-    return false;
-  }
+  /** 
+   * Checks if the boundary contains a POV-Ray boundary
+   * 
+   * @return true if boundary has POV-Ray boundary
+   */
+  bool hasPOVBoundary() const;
 
   typedef ListType::iterator iterator;
   typedef ListType::const_iterator const_iterator;
@@ -78,10 +69,7 @@ public:
    * 
    * @return begining
    */
-  iterator begin()
-  {
-    return __list.begin();
-  }
+  iterator begin();
 
   /** 
    * 
@@ -89,53 +77,33 @@ public:
    * 
    * @return begining
    */
-  const_iterator begin() const
-  {
-    return __list.begin();
-  }
-
+  const_iterator begin() const;
   /** 
    * 
    * Returns an iterator at the end of the list
    * 
    * @return end
    */
-  const_iterator end() const
-  {
-    return __list.end();
-  }
+  const_iterator end() const;
 
   /** 
    * Overload of Expression::execute()
    * 
    */
-  void execute()
-  {
-    for (ListType::iterator i = __list.begin();
-	 i != __list.end(); ++i) {
-      (*(*i)).execute();
-    }    
-  }
+  void execute();
 
   /** 
    * Adds a Dirichlet BC in the list
    * 
    * @param d a Dirichlet BC
    */
-  void add(ReferenceCounting<BoundaryConditionExpressionDirichlet> d)
-  {
-    __list.push_back(d);
-  }
+  void add(ReferenceCounting<BoundaryConditionExpressionDirichlet> d);
 
   /** 
    * Default constructor
    * 
    */
-  VariationalDirichletListExpression()
-    : Expression(Expression::variationalDirichlet)
-  {
-    ;
-  }
+  VariationalDirichletListExpression();
 
   /** 
    * Copy constructor
@@ -143,21 +111,13 @@ public:
    * @param V another VariationalDirichletListExpression
    * 
    */
-  VariationalDirichletListExpression(const VariationalDirichletListExpression& V)
-    : Expression(V),
-      __list(V.__list)
-  {
-    ;
-  }
+  VariationalDirichletListExpression(const VariationalDirichletListExpression& V);
 
   /** 
    * Destructor
    * 
    */
-  ~VariationalDirichletListExpression()
-  {
-    ;
-  }
+  ~VariationalDirichletListExpression();
 };
 
 #endif // VARIATIONAL_DIRICHLET_LIST_EXPRESSION_HPP

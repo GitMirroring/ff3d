@@ -38,6 +38,8 @@
 
 #include <Information.hpp>
 
+#include <BoundaryConditionExpressionDirichlet.hpp>
+
 #include <BoundaryList.hpp>
 
 class VariationalProblemExpression::AlgebraicPlus
