@@ -134,8 +134,11 @@ GmshFormatReader::__proceedData()
 	  __tetrahedra = new Vector<Tetrahedron>(elementNumber[i]);
 	  break;
 	}
+	  // Ignored entities
+	case  0: {// edge
+	  break; 
+	}
 	  // Unsupported entities
-	case  0: // edge
 	case  2: // quadrangle
 	case  4: // hexaredron
 	case  5: // prism
@@ -147,9 +150,7 @@ GmshFormatReader::__proceedData()
 	case 11: // second order hexahedron
 	case 12: // second order prism
 	case 13: // second order pyramid
-	case 14:{// point
-	  break; 
-	}
+	case 14: // point
 	default: {
 	  throw ErrorHandler(__FILE__,__LINE__,
 			     "reading file '"+__fileName
