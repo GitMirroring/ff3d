@@ -17,8 +17,8 @@
 
 //  $Id$
 
-#ifndef BOUNDARYCONDITION_EXPRESSION_HPP
-#define BOUNDARYCONDITION_EXPRESSION_HPP
+#ifndef BOUNDARY_CONDITION_EXPRESSION_HPP
+#define BOUNDARY_CONDITION_EXPRESSION_HPP
 
 #include <Expression.hpp>
 #include <Variable.hpp>
@@ -30,8 +30,8 @@
  * @author Stephane Del Pino
  * @date   Wed Jan  5 20:09:56 2005
  * 
- * @brief  This class defines the base class of BoundaryCondition expressions
- * 
+ * @brief This class defines the base class of BoundaryCondition
+ * expressions
  */
 class BoundaryCondition;
 class BoundaryConditionExpression
@@ -79,98 +79,4 @@ public:
   virtual ~BoundaryConditionExpression();
 };
 
-/**
- * @class BoundaryConditionExpressionDirichlet
- * @author Stephane Del Pino
- * @date   Wed Jan  5 20:09:24 2005
- * 
- * @brief This class defines the class of dirichlet BoundaryCondition
- * expressions
- * 
- */
-
-class BoundaryConditionExpressionDirichlet
-  : public BoundaryConditionExpression
-{
-private:
-  ReferenceCounting<FunctionExpression> __g;
-
-  std::ostream& put(std::ostream& os) const;
-
-public:
-  void execute();
-
-  BoundaryConditionExpressionDirichlet(ReferenceCounting<FunctionVariable> unknown,
-				       ReferenceCounting<FunctionExpression> g,
-				       ReferenceCounting<BoundaryExpression> boundary);
-
-  BoundaryConditionExpressionDirichlet(const BoundaryConditionExpressionDirichlet& d);
-
-  ~BoundaryConditionExpressionDirichlet();
-};
-
-
-/**
- * @class BoundaryConditionExpressionNeumann
- * @author Stephane Del Pino
- * @date   Wed Jan  5 20:08:47 2005
- * 
- * @brief This class defines the class of neumann BoundaryCondition
- * expressions.
- * 
- */
-
-class BoundaryConditionExpressionNeumann
-  : public BoundaryConditionExpression
-{
-private:
-  ReferenceCounting<FunctionExpression> __g;
-
-  std::ostream& put(std::ostream& os) const;
-
-public:
-  void execute();
-
-  BoundaryConditionExpressionNeumann(ReferenceCounting<FunctionVariable> unknown,
-				     ReferenceCounting<FunctionExpression> g,
-				     ReferenceCounting<BoundaryExpression> boundary);
-
-  BoundaryConditionExpressionNeumann(const BoundaryConditionExpressionNeumann& n);
-
-  ~BoundaryConditionExpressionNeumann();
-};
-
-/**
- * @class BoundaryConditionExpressionFourrier
- * @author Stephane Del Pino
- * @date   Wed Jan  5 20:08:06 2005
- * 
- * @brief This class defines the class of fourrier BoundaryCondition
- * expressions
- * 
- */
-
-class BoundaryCondition;
-class BoundaryConditionExpressionFourrier
-  : public BoundaryConditionExpression
-{
-private:
-  ReferenceCounting<FunctionExpression> __Alpha;
-  ReferenceCounting<FunctionExpression> __g;
-
-  std::ostream& put(std::ostream& os) const;
-
-public:
-  void execute();
-
-  BoundaryConditionExpressionFourrier(ReferenceCounting<FunctionVariable> unknown,
-				      ReferenceCounting<FunctionExpression> alpha,
-				      ReferenceCounting<FunctionExpression> g,
-				      ReferenceCounting<BoundaryExpression> boundary);
-
-  BoundaryConditionExpressionFourrier(const BoundaryConditionExpressionFourrier& f);
-
-  ~BoundaryConditionExpressionFourrier();
-};
-
-#endif // BOUNDARYCONDITION_EXPRESSION_HPP
+#endif // BOUNDARY_CONDITION_EXPRESSION_HPP
