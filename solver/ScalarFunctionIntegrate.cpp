@@ -194,8 +194,6 @@ operator()(const TinyVector<3, real_t>& X) const
 		       "Can only evaluate integrate functions on cartesian structured meshes",
 		       ErrorHandler::normal);
   }
-  const Structured3DMesh& mesh
-    = static_cast<const Structured3DMesh&>(baseMesh);
 
   return this->__evaluate<Structured3DMesh>(X);
 }

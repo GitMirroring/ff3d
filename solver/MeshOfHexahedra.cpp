@@ -109,7 +109,7 @@ MeshOfHexahedra::const_iterator MeshOfHexahedra::find(const double& x,
   toVisitSet.insert(h0);
   toVisitQueue.push(h0);
   MeshOfHexahedra::const_iterator h(*this);
-  size_t numberOfCell = 1;
+
   TinyVector<3, real_t> Xhat;
   do {
     // treating next cell
