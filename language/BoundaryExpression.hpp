@@ -25,18 +25,17 @@
 #include <Vector3Expression.hpp>
 #include <Variable.hpp>
 
-#include <set>
 #include <list>
 
-/*!
-  \class BoundaryExpression
-
-  This class defines the base class of Boundary expressions (which
-  are used for boundary boundarys)
-
-  \author Stephane Del Pino
-*/
 class Boundary;
+
+/**
+ * @file   BoundaryExpression.hpp
+ * @author Stephane Del Pino
+ * @date   Mon Aug  7 16:10:49 2006
+ * 
+ * @brief This class defines the base class of Boundary expressions
+ */
 class BoundaryExpression
   : public Expression
 {
@@ -51,206 +50,57 @@ public:
   };
 
 private:
-  BoundaryExpression::BoundaryType __boundaryType;
+  BoundaryExpression::BoundaryType
+  __boundaryType;		/**< type of the boundary */
 
 protected:
-  ReferenceCounting<Boundary> __boundary;
+  ReferenceCounting<Boundary>
+  __boundary;			/**< Reference to the boundary */
 
 public:
+  /** 
+   * Checks if the boundary has POVRay boundary
+   * 
+   * @return true if the boundary has POVRay boundary
+   */
   virtual bool hasPOVBoundary() const = 0;
 
+  /** 
+   * Read only access to the type of the boundary
+   * 
+   * @return __boundaryType
+   */
   const BoundaryExpression::BoundaryType& boundaryType() const
   {
     return __boundaryType;
   }
 
+  /** 
+   * Access to the boundary
+   * 
+   * @return __boundary
+   */
   ReferenceCounting<Boundary> boundary();
 
+  /** 
+   * Copy constructor
+   * 
+   * @param e given boundary expression
+   */
   BoundaryExpression(const BoundaryExpression& e);
 
+  /** 
+   * Constructor
+   * 
+   * @param t the type of the boundary
+   */
   BoundaryExpression(const BoundaryExpression::BoundaryType& t);
 
+  /** 
+   * Destructor
+   * 
+   */
   virtual ~BoundaryExpression();
 };
 
-/*!
-  \class BoundaryExpressionSurfaceMesh
-
-  This class defines the class of Surface Mesh Boundary expressions.
-
-  \author Stephane Del Pino
- */
-class BoundaryExpressionSurfaceMesh
-  : public BoundaryExpression
-{
-private:
-  ReferenceCounting<MeshExpression> __surfaceMeshExpression;
-
-  std::ostream& put(std::ostream& os) const;
-
-public:
-  bool hasPOVBoundary() const
-  {
-    return false;
-  }
-
-  void execute();
-
-  BoundaryExpressionSurfaceMesh(ReferenceCounting<MeshExpression> m);
-
-  BoundaryExpressionSurfaceMesh(const BoundaryExpressionSurfaceMesh& m);
-
-  ~BoundaryExpressionSurfaceMesh();
-};
-
-/*!
-  \class BoundaryExpressionPOVRay
-
-  This class defines the class of POVRay Boundary expressions.
-
-  \author Stephane Del Pino
- */
-class BoundaryExpressionPOVRay
-  : public BoundaryExpression
-{
-private:
-  ReferenceCounting<Vector3Expression> __povrayReference;
-
-  std::ostream& put(std::ostream& os) const;
-
-public:
-  bool hasPOVBoundary() const
-  {
-    return true;
-  }
-
-  void execute();
-
-  BoundaryExpressionPOVRay(ReferenceCounting<Vector3Expression> r)
-    : BoundaryExpression(BoundaryExpression::povray),
-      __povrayReference(r)
-  {
-    ;
-  }
-
-  BoundaryExpressionPOVRay(const BoundaryExpressionPOVRay& r)
-    : BoundaryExpression(r),
-      __povrayReference(r.__povrayReference)
-  {
-    ;
-  }
-
-  ~BoundaryExpressionPOVRay()
-  {
-    ;
-  }
-};
-
-/*!
-  \class BoundaryExpressionReferences
-
-  This class defines the class of Referenced Boundary expressions.
-
-  \author Stephane Del Pino
- */
-class BoundaryExpressionReferences
-  : public BoundaryExpression
-{
-public:
-  typedef std::set<ReferenceCounting<RealExpression> > ReferencesSet;
-
-private:
-  ReferencesSet __references;
-
-  std::ostream& put(std::ostream& os) const;
-
-public:
-  bool hasPOVBoundary() const
-  {
-    return false;
-  }
-
-  void execute();
-
-  void add(ReferenceCounting<RealExpression> reference)
-  {
-    __references.insert(reference);
-  }
-
-  BoundaryExpressionReferences()
-    : BoundaryExpression(BoundaryExpression::references)
-  {
-    ;
-  }
-
-  BoundaryExpressionReferences(BoundaryExpressionReferences& r)
-    : BoundaryExpression(r),
-      __references(r.__references)
-  {
-    ;
-  }
-
-  ~BoundaryExpressionReferences()
-  {
-    ;
-  }
-};
-
-/*!
-  @class BoundaryExpressionList
-
-  This class defines the class of Referenced Boundary expressions.
-
-  @author Stephane Del Pino
- */
-class BoundaryExpressionList
-  : public BoundaryExpression
-{
-public:
-  typedef std::list<ReferenceCounting<BoundaryExpression> > List;
-
-private:
-  List __boundaries;
-
-  std::ostream& put(std::ostream& os) const;
-
-public:
-  bool hasPOVBoundary() const
-  {
-    for (List::const_iterator i = __boundaries.begin();
-	 i != __boundaries.end(); ++i) {
-      if ((*(*i)).hasPOVBoundary()) {
-	return true;
-      }
-    }
-    return false;
-  }
-
-  void execute();
-
-  void add(ReferenceCounting<BoundaryExpression> boundary)
-  {
-    __boundaries.push_back(boundary);
-  }
-
-  BoundaryExpressionList()
-    : BoundaryExpression(BoundaryExpression::list)
-  {
-    ;
-  }
-
-  BoundaryExpressionList(BoundaryExpressionList& l)
-    : BoundaryExpression(l),
-      __boundaries(l.__boundaries)
-  {
-    ;
-  }
-
-  ~BoundaryExpressionList()
-  {
-    ;
-  }
-};
-
 #endif // BOUNDARY_EXPRESSION_HPP
-
