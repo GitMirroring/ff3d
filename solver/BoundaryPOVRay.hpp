@@ -17,10 +17,12 @@
 
 //  $Id$
 
-#ifndef BOUNDARYPOVRAY_HPP
-#define BOUNDARYPOVRAY_HPP
+#ifndef BOUNDARY_POVRAY_HPP
+#define BOUNDARY_POVRAY_HPP
 
 #include <Boundary.hpp>
+#include <TinyVector.hpp>
+#include <vector>
 
 /**
  * @file   BoundaryPOVRay.hpp
@@ -28,69 +30,100 @@
  * @date   Fri Aug 27 23:49:48 2004
  * 
  * @brief  POVRay boundaries description
- * 
- * 
  */
 class BoundaryPOVRay
   : public Boundary
 {
 private:
-  //! list of POV-Ray like boundary references (colors).
-  std::vector<TinyVector<3,real_t> > __povRef;
+  std::vector<TinyVector<3,real_t> >
+  __povReferences;		/**< list of POV-Ray like boundary
+				   references (colors). */
 
+  /** 
+   * Writes the BoundaryPOVRay to a stream
+   * 
+   * @param os output stream
+   */
   void put(std::ostream& os) const {
-    if (__povRef.size() > 0) {
-      os << " POVref : ";
-      os << '<' << __povRef[0][0]
-	 << ',' << __povRef[0][1]
-	 << ',' << __povRef[0][2] << '>';
+    if (__povReferences.size() > 0) {
+      os << " POVref:";
+      for (size_t i=0; i<__povReferences.size(); ++i) {
+	os << " <" << __povReferences[i][0]
+	   <<  ',' << __povReferences[i][1]
+	   <<  ',' << __povReferences[i][2] << '>';
+      }
     }
   }
 
 public:
-  //! Number POV-Ray references.
-  const size_t nbPOVRef() const
+  /** 
+   * Read-only access to the number of POVRay references
+   * 
+   * @return __povReferences.size()
+   */
+  size_t numberOfPOVReferences() const
   {
-    return __povRef.size();
+    return __povReferences.size();
   }
 
-  //! Adds a POV-Ray reference.
-  void addPOVRef(const TinyVector<3,real_t>& ref)
+  /** 
+   * Adds a POVRay reference.
+   * 
+   * @param povReference reference to add
+   */
+  void addPOVReference(const TinyVector<3,real_t>& povReference)
   {
-    for(size_t i=0; i<__povRef.size(); ++i) {
-      if (__povRef[i] == ref)
+    for(size_t i=0; i<__povReferences.size(); ++i) {
+      if (__povReferences[i] == povReference)
 	return;
     }
-    __povRef.push_back(ref);
+    __povReferences.push_back(povReference);
   }
 
-  //! read only access to the ith POV-Ray reference.
-  const TinyVector<3,real_t>& POVRef(const size_t i) const
+  /** 
+   * Read-only access to the ith POVRay reference.
+   * 
+   * @param i number of the reference
+   * 
+   * @return ith POVRay reference
+   */
+  const TinyVector<3,real_t>&
+  povReference(const size_t& i) const
   {
-    assert(i<__povRef.size());
-    return __povRef[i];
+    assert(i<__povReferences.size());
+    return __povReferences[i];
   }
 
-
+  /** 
+   * Copy constructor
+   * 
+   * @param B given BoundaryPOVRay
+   */
   BoundaryPOVRay(const BoundaryPOVRay& B)
     : Boundary(B),
-      __povRef(B.__povRef)
+      __povReferences(B.__povReferences)
   {
     ;
   }
 
-
+  /** 
+   * Constructor
+   * 
+   */
   BoundaryPOVRay()
     : Boundary(Boundary::povRay)
   {
     ;
   }
 
+  /** 
+   * Destructor
+   * 
+   */
   ~BoundaryPOVRay()
   {
     ;
   }
 };
 
-#endif // BOUNDARYPOVRAY_HPP
-
+#endif // BOUNDARY_POVRAY_HPP
