@@ -49,6 +49,9 @@
 #include <FEMFunction.hpp>
 #include <ErrorHandler.hpp>
 
+#include <ScalarFunctionWriterRaw.hpp>
+#include <ScalarFunctionWriterMedit.hpp>
+
 void InstructionExec::execute()
 {
   (*__command).execute();
@@ -137,8 +140,8 @@ InstructionSaveMesh::
 void InstructionSaveMesh::execute()
 {
 #warning SHOULD MOVE THIS PIECE OF CODE
-  (*__mesh).execute();
-  (*__fileName).execute();
+  __mesh->execute();
+  __fileName->execute();
   Information::instance().setMesh(__mesh->mesh());
 
   const std::string CR = (*__fileDescriptor).cr();
@@ -215,81 +218,30 @@ void InstructionSaveFunction::execute()
 
   const Mesh& mesh = static_cast<const Mesh&>(*(__mesh->mesh()));
 
+  ReferenceCounting<ScalarFunctionWriterBase> writer;
+
   switch(__fileDescriptor->format()) {
   case FileDescriptor::raw: {
-    std::ofstream fsol((*__fileName).value());
-    if (fsol.bad()) {
-      throw ErrorHandler(__FILE__,__LINE__,
-			 "cannot open file '"
-			 +stringify(__fileName->value())+"'",
-			 ErrorHandler::normal);
-    }
-
-    switch (__function->value()->type()) {
-    case FunctionExpression::fem: {
-      FunctionExpressionFEM& f
- 	= static_cast<FunctionExpressionFEM&>(*(__function->value()));
-      if (f.mesh()->mesh() == (__mesh->mesh())) {
-	const FEMFunctionBase& fem
-	  = dynamic_cast<const FEMFunctionBase&>(*f.function());
-	for (size_t i=0; i<fem.values().size(); ++i) {
-	  fsol << fem[i] << CR;
-	}
-      } // if not continues the standard method
-      break;
-    }
-    default: {
-      const ScalarFunctionBase& f = *__function->function();
-      for (size_t i=0; i<mesh.numberOfVertices(); ++i) {
-	const TinyVector<3>& X = mesh.vertex(i);
-	fsol << f(X) << CR;
-      }
-    }
-    }
+    writer = new ScalarFunctionWriterRaw(__function->function(),
+					 __mesh->mesh(),
+					 __fileName->value(),
+					 __fileDescriptor->cr());
     break;
   }
   case FileDescriptor::medit: {
-    //! plots the solution
-    std::string sol = (*__fileName).value();
-    sol += ".bb";
-    std::ofstream fsol(sol.c_str());
-    if (not(fsol)) {
-      throw ErrorHandler(__FILE__,__LINE__,
-			 "cannot open file '"+stringify(sol)+"'",
-			 ErrorHandler::normal);
-    }
-
-    fsol << "3 1 " << mesh.numberOfVertices() << " 2" << CR;
-
-    switch ((*(*__function).value()).type()) {
-    case FunctionExpression::fem: {
-      FunctionExpressionFEM& f
- 	= static_cast<FunctionExpressionFEM&>(*__function->value());
-      if ((*f.mesh()).mesh() == ((*__mesh).mesh())) {
-	const FEMFunctionBase& fem
-	  = dynamic_cast<const FEMFunctionBase&>(*f.function());
-	for (size_t i=0; i<fem.values().size(); ++i) {
-	  fsol << fem[i] << CR;
-	}
-	break;
-      } // if not continues the standard method
-    }
-    default: {
-      const ScalarFunctionBase& f = *__function->function();
-      for (size_t i=0; i<mesh.numberOfVertices(); ++i) {
-	const TinyVector<3>& X = mesh.vertex(i);
- 	fsol << f(X) << CR;
-      }
-    }
-    }
+    writer = new ScalarFunctionWriterMedit(__function->function(),
+					   __mesh->mesh(),
+					   __fileName->value(),
+					   __fileDescriptor->cr());
     break;
   }
   default: {
-    throw ErrorHandler(__FILE__,__LINE__,
-		       "unexpected file type",
-		       ErrorHandler::unexpected);
+    fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
+    std::exit(1);
   }
   }
+
+  writer->proceed();
 
   //! The mesh is nomore used in this region.
   Information::instance().unsetMesh();
