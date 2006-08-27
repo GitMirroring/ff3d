@@ -76,7 +76,16 @@
 #include <InsideListExpression.hpp>
 
 #include <BoundaryConditionExpression.hpp>
+
+#include <BoundaryConditionExpressionDirichlet.hpp>
+#include <BoundaryConditionExpressionFourrier.hpp>
+#include <BoundaryConditionExpressionNeumann.hpp>
+
 #include <BoundaryExpression.hpp>
+#include <BoundaryExpressionList.hpp>
+#include <BoundaryExpressionPOVRay.hpp>
+#include <BoundaryExpressionReferences.hpp>
+#include <BoundaryExpressionSurfaceMesh.hpp>
 
 #include <BoundaryConditionListExpression.hpp>
 
@@ -299,8 +308,6 @@
 %type <instruction> instlist inst simpleinst otherinst declaration affectation
 %type <instruction> block statement selectionStatement
 
-%type <entier> face "face number"
-
 %type <boundaryConditionList> boundaryConditionList "boundary condition list"
 %type <boundaryCondition> boundaryCondition "boundary condition"
 
@@ -354,13 +361,6 @@
 
 %token SOLVE "solve"
 
-%token XMIN "xmin"
-%token XMAX "xmax"
-%token YMIN "ymin"
-%token YMAX "ymax"
-%token ZMIN "zmin"
-%token ZMAX "zmax"
-
 %token DNU CONVECT
 
 %token INCR DECR
@@ -378,6 +378,7 @@
 %token READ "read"
 %token TETRAHEDRIZE "tetrahedrize"
 
+%token <str> FACE
 %token <str> OPTION
 %type  <subOption> suboption
 %type  <subOptionList> suboptionList
@@ -1538,39 +1539,9 @@ singleBoundaryexp:
     = new MeshExpressionVariable($1);
   $$ = new BoundaryExpressionSurfaceMesh(m);
 }
-| MESHID face
+| MESHID FACE
 {
-  BoundaryExpressionReferences* b = new BoundaryExpressionReferences(); 
-  b->add(new RealExpressionValue($2));
-
-  $$ = b;
-}
-;
-
-face:
-  XMIN
-{
-  $$ = 0;
-}
-| XMAX
-{
-  $$ = 1;
-}
-| YMIN
-{
-  $$ = 2;
-}
-| YMAX
-{
-  $$ = 3;
-}
-| ZMIN
-{
-  $$ = 4;
-}
-| ZMAX
-{
-  $$ = 5;
+  $$ = new BoundaryExpressionReferences($2);
 }
 ;
 

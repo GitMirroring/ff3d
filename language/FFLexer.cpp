@@ -186,12 +186,12 @@ void FFLexer::define(Lexer::KeyWordList& kw)
   kw["vertices"] = ITEMS;
   kw["elements"] = ITEMS;
 
-  kw["xmin"] = XMIN;
-  kw["xmax"] = XMAX;
-  kw["ymin"] = YMIN;
-  kw["ymax"] = YMAX;
-  kw["zmin"] = ZMIN;
-  kw["zmax"] = ZMAX;
+  kw["xmin"] = FACE;
+  kw["xmax"] = FACE;
+  kw["ymin"] = FACE;
+  kw["ymax"] = FACE;
+  kw["zmin"] = FACE;
+  kw["zmax"] = FACE;
 
   kw["dos"]    = FILETYPE;
   kw["unix"]   = FILETYPE;
@@ -255,6 +255,7 @@ int FFLexer::isKeyword(const std::string& word)
     case CFUNCTION:
     case DXYZ:
     case DXYZOP:
+    case FACE:
     case ITEMS:
     case MINMAX:
     case XYZ: {
