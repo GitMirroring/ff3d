@@ -87,5 +87,20 @@ freefem3dDoc.ps: freefem3dDoc.tex parameters.tex example1-u-medit.ps example1-u-
 parameters.tex:
 	(cd $(top_srcdir) && scripts/listOptions) > $(top_builddir)/doc/parameters.tex
 
-MOSTLYCLEANFILES=freefem3dDoc.ind freefem3dDoc.ilg freefem3dDoc.toc freefem3dDoc.log freefem3dDoc.idx freefem3dDoc.aux freefem3dDoc.out
-CLEANFILES=freefem3dDoc.pdf freefem3dDoc.ps freefem3dDoc.dvi parameters.tex
+BUILT_SOURCES= \
+	parameters.tex
+
+MOSTLYCLEANFILES= \
+	freefem3dDoc.ind \
+	freefem3dDoc.ilg \
+	freefem3dDoc.toc \
+	freefem3dDoc.log \
+	freefem3dDoc.idx \
+	freefem3dDoc.aux \
+	freefem3dDoc.out
+
+CLEANFILES= \
+	freefem3dDoc.pdf \
+	freefem3dDoc.ps \
+	freefem3dDoc.dvi \
+	parameters.tex

@@ -140,7 +140,11 @@ libfflanguage_a_SOURCES=FFLexer.cpp			\
 	VariationalFormulaExpression.cpp		\
 	VariationalProblemExpression.cpp		\
 	Vector3Expression.cpp				\
-	parse.ff.cc 
+	parse.ff.yy 
+
+BUILT_SOURCES= \
+	parse.ff.cc \
+	parse.pov.cc
 
 CLEANFILES=parse.ff.cc parse.ff.h parse.ff.output parse.pov.cc parse.pov.h parse.pov.output
 
