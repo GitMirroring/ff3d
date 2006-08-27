@@ -37,6 +37,9 @@ noinst_HEADERS = \
 	Timer.hpp \
 	Types.hpp \
 	Stringify.hpp \
+	XMLWriter.hpp \
+	XMLTag.hpp \
+	XMLAttribute.hpp \
 	ZoneCopy.hpp 
 
 noinst_LIBRARIES = libffutils.a

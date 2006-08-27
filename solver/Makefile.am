@@ -145,6 +145,9 @@ noinst_HEADERS	=					\
 	ScalarFunctionSum.hpp				\
 	ScalarFunctionFEM0.hpp				\
 	ScalarFunctionUnaryMinus.hpp			\
+	ScalarFunctionWriterBase.hpp			\
+	ScalarFunctionWriterMedit.hpp			\
+	ScalarFunctionWriterRaw.hpp			\
 	ScalarFunctionXor.hpp				\
 	SecondOrderOperator.hpp				\
 	Solution.hpp					\
@@ -250,6 +253,9 @@ libffsolve_a_SOURCES =					\
 	ScalarFunctionReaderBase.cpp			\
 	ScalarFunctionReaderBuilder.cpp			\
 	ScalarFunctionReaderMedit.cpp			\
+	ScalarFunctionWriterBase.cpp			\
+	ScalarFunctionWriterMedit.cpp			\
+	ScalarFunctionWriterRaw.cpp			\
 	SolverDriver.cpp				\
 	Structured3DMesh.cpp				\
 	SurfaceMeshGenerator.cpp			\
