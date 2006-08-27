@@ -46,7 +46,7 @@ public:
     surfaceMeshQuadrangles,
   } Type;
 
-  // Family
+  //! Family
   typedef enum {
     volume,
     surface
@@ -54,11 +54,18 @@ public:
 
 private:
   //! Mesh extractors are friends
-  template <typename MeshType> friend class MeshExtractor;
+  template <typename MeshType>
+  friend class MeshExtractor;
 
-  //! The type of the mesh
-  const Type __type;
-  const Family __family;
+  size_t static __getNextMeshId()
+  {
+    static size_t nextId = 0;
+    return nextId++;
+  }
+
+  const Type __type;		/**< type of the mesh */
+  const Family __family;	/**< family of the mesh */
+  const size_t __meshId;	/**< identifier of the mesh */
 protected:
 
   template <typename MeshType,
@@ -184,43 +191,83 @@ protected:
     }
   };
 
-  //! Container for vertices.
-  ReferenceCounting<VerticesSet> __verticesSet;
+  ReferenceCounting<VerticesSet>
+  __verticesSet;		/**< Container for vertices */
 
-  //! Container for vertices correspondances.
-  ReferenceCounting<VerticesCorrespondance> __verticesCorrespondance;
+  ReferenceCounting<VerticesCorrespondance>
+  __verticesCorrespondance;	/**< Container for vertices
+				   correspondances */
 
-  //! Container for edges.
-  ReferenceCounting<EdgesSet> __edgesSet;
+  ReferenceCounting<EdgesSet>
+  __edgesSet;			/**< Container for edges */
 
-  //! Copies of meshes are almost forbidden
-  Mesh(const Mesh& M)
-    : __type(M.__type),
-      __family(M.__family),
-      __verticesSet(M.__verticesSet)
+  /** 
+   * Copy constructor
+   * 
+   * @note copies of meshes are almost forbidden
+   * 
+   * @param mesh given mesh
+   */
+  Mesh(const Mesh& mesh)
+    : __type(mesh.__type),
+      __family(mesh.__family),
+      __meshId(mesh.__meshId),
+      __verticesSet(mesh.__verticesSet)
   {
     ;
   }
 
 public:
-  //! Returns \p true if the point \a p is inside the mesh.
+  /** 
+   * Checks if @f$ (x,y,z) @f$ is inside the mesh
+   * 
+   * @param x @f$ x @f$
+   * @param y @f$ y @f$
+   * @param z @f$ z @f$
+   * 
+   * @return @b true if @f$ (x,y,z) @f$ is inside the mesh.
+   */
   virtual bool inside(const real_t& x,
 		      const real_t& y,
 		      const real_t& z) const =0;
 
-  //! Returns \p true if the point \a p is inside the mesh.
-  virtual bool inside(const TinyVector<3>& p) const = 0;
+  /** 
+   * Checks if a point is inside the mesh
+   * 
+   * @param p the point to localize
+   * 
+   * @return @b true if the point @a p is inside the mesh.
+   */
+  virtual bool inside(const TinyVector<3, real_t>& p) const = 0;
 
-  //! The type of the mesh.
+  /** 
+   * Read-only access to the type of the mesh
+   * 
+   * @return __type
+   */
   const Mesh::Type& type() const
   {
     return __type;
   }
 
-  //! The family of the mesh.
+  /** 
+   * Read-only access to the family of the mesh
+   * 
+   * @return __family
+   */
   const Mesh::Family& family() const
   {
     return __family;
+  }
+
+  /** 
+   * Read-only access to the id of the mesh
+   * 
+   * @return __meshId
+   */
+  const size_t& id() const
+  {
+    return __meshId;
   }
 
   /** 
@@ -234,7 +281,7 @@ public:
    */
   inline size_t vertexNumber(const Vertex& v) const
   {
-    return (*__verticesSet).number(v);
+    return __verticesSet->number(v);
   }
 
   /** 
@@ -277,13 +324,17 @@ public:
   inline size_t edgeNumber(const Edge& e) const
   {
     assert(__edgesSet != 0);
-    return (*__edgesSet).number(e);
+    return __edgesSet->number(e);
   }
 
-  //! Read-only access to the number of vertices.
+  /** 
+   * Read-only access to the number of vertices
+   * 
+   * @return number of vertices
+   */
   inline const size_t& numberOfVertices() const
   {
-    return (*__verticesSet).numberOfVertices();
+    return __verticesSet->numberOfVertices();
   }
 
   /** 
@@ -298,19 +349,27 @@ public:
       __verticesSet = new VerticesSet(size);
       __verticesCorrespondance = new VerticesCorrespondance(size);
     } else {
-      (*__verticesSet).setNumberOfVertices(size);
+      __verticesSet->setNumberOfVertices(size);
       __verticesCorrespondance = new VerticesCorrespondance(size);
     }
   }
 
+  /** 
+   * Read-only access to the number of cells
+   * 
+   * @return number of cells
+   */
   virtual const size_t& numberOfCells() const = 0;
 
-
-  //! Read-only access to the number of edges.
+  /** 
+   * Read-only access to the number of edges
+   * 
+   * @return number of edges
+   */
   inline size_t numberOfEdges() const
   {
     assert(__edgesSet != 0);
-    return (*__edgesSet).numberOfEdges();
+    return __edgesSet->numberOfEdges();
   }
 
   /** 
@@ -332,7 +391,6 @@ public:
   {
     return __verticesSet;
   }
-
 
   /** 
    * Access to the vertices correspondance table
@@ -391,23 +449,44 @@ public:
     return (*__verticesCorrespondance)[i];
   }
 
-  //! Read-only access to the Edge \a i.
-  inline const Edge& edge(const size_t& i) const
+  /** 
+   * read-only access to the ith edge 
+   * 
+   * @param i the number of the edge
+   * 
+   * @return ith edge
+   */
+  inline const Edge&
+  edge(const size_t& i) const
   {
     return (*__edgesSet)[i];
   }
 
-  //! Access to the Edge \a i.
+  /** 
+   * access to the ith edge 
+   * 
+   * @param i the number of the edge
+   * 
+   * @return ith edge
+   */
   inline Edge& edge(const size_t& i)
   {
     return (*__edgesSet)[i];
   }
 
+  /** 
+   * Constructor
+   * 
+   * @param type the type of the mesh
+   * @param family the family of the mesh
+   * @param numberOfVertices the number of vertices
+   */
   Mesh(const Mesh::Type& type,
        const Mesh::Family& family,
        const size_t& numberOfVertices)
     : __type(type),
       __family(family),
+      __meshId(Mesh::__getNextMeshId()),
       __verticesSet(new VerticesSet(numberOfVertices)),
       __verticesCorrespondance(new VerticesCorrespondance(numberOfVertices)),
       __edgesSet(0)
@@ -415,12 +494,21 @@ public:
     ;
   }
 
+  /** 
+   * Constructor
+   * 
+   * @param type the type of the mesh
+   * @param family the family of the mesh
+   * @param vertices set of vertices
+   * @param correspondance correspondance table for periodic meshes
+   */
   Mesh(const Mesh::Type& type,
        const Mesh::Family& family,
        ReferenceCounting<VerticesSet> vertices,
        ReferenceCounting<VerticesCorrespondance> correspondance)
     : __type(type),
       __family(family),
+      __meshId(Mesh::__getNextMeshId()),
       __verticesSet(vertices),
       __verticesCorrespondance(correspondance),
       __edgesSet(0)
@@ -428,6 +516,10 @@ public:
     ;
   }
 
+  /** 
+   * Destructor
+   * 
+   */
   virtual ~Mesh()
   {
     ;
