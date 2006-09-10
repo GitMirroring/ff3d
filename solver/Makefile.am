@@ -148,6 +148,7 @@ noinst_HEADERS	=					\
 	ScalarFunctionWriterBase.hpp			\
 	ScalarFunctionWriterMedit.hpp			\
 	ScalarFunctionWriterRaw.hpp			\
+	ScalarFunctionWriterVTK.hpp			\
 	ScalarFunctionXor.hpp				\
 	SecondOrderOperator.hpp				\
 	Solution.hpp					\
@@ -256,6 +257,7 @@ libffsolve_a_SOURCES =					\
 	ScalarFunctionWriterBase.cpp			\
 	ScalarFunctionWriterMedit.cpp			\
 	ScalarFunctionWriterRaw.cpp			\
+	ScalarFunctionWriterVTK.cpp			\
 	SolverDriver.cpp				\
 	Structured3DMesh.cpp				\
 	SurfaceMeshGenerator.cpp			\

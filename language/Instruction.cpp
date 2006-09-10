@@ -49,8 +49,9 @@
 #include <FEMFunction.hpp>
 #include <ErrorHandler.hpp>
 
-#include <ScalarFunctionWriterRaw.hpp>
 #include <ScalarFunctionWriterMedit.hpp>
+#include <ScalarFunctionWriterRaw.hpp>
+#include <ScalarFunctionWriterVTK.hpp>
 
 void InstructionExec::execute()
 {
@@ -221,6 +222,13 @@ void InstructionSaveFunction::execute()
   ReferenceCounting<ScalarFunctionWriterBase> writer;
 
   switch(__fileDescriptor->format()) {
+  case FileDescriptor::medit: {
+    writer = new ScalarFunctionWriterMedit(__function->function(),
+					   __mesh->mesh(),
+					   __fileName->value(),
+					   __fileDescriptor->cr());
+    break;
+  }
   case FileDescriptor::raw: {
     writer = new ScalarFunctionWriterRaw(__function->function(),
 					 __mesh->mesh(),
@@ -228,11 +236,11 @@ void InstructionSaveFunction::execute()
 					 __fileDescriptor->cr());
     break;
   }
-  case FileDescriptor::medit: {
-    writer = new ScalarFunctionWriterMedit(__function->function(),
-					   __mesh->mesh(),
-					   __fileName->value(),
-					   __fileDescriptor->cr());
+  case FileDescriptor::vtk: {
+    writer = new ScalarFunctionWriterVTK(__function->function(),
+					 __mesh->mesh(),
+					 __fileName->value(),
+					 __fileDescriptor->cr());
     break;
   }
   default: {

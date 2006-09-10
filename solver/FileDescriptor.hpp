@@ -28,9 +28,7 @@
  * @date   Fri Dec 31 11:04:10 2004
  * 
  * @brief  defines file descriptor
- * 
  */
-
 class FileDescriptor
 {
 public:
@@ -38,7 +36,8 @@ public:
     gmsh,
     mesh,
     medit,
-    raw
+    raw,
+    vtk
   };
 
   enum FileType {
@@ -73,6 +72,9 @@ public:
     }
     if (std::strcmp(c,"raw") == 0) {
       return FileDescriptor::raw;
+    }
+    if (std::strcmp(c,"vtk") == 0) {
+      return FileDescriptor::vtk;
     }
 
     throw ErrorHandler(__FILE__,__LINE__,
@@ -193,6 +195,8 @@ public:
       return "medit";
     case raw:
       return "raw";
+    case vtk:
+      return "vtk";
     default:
       assert(false); // never occurs except if a keyword has been forgot
       return "error";
