@@ -50,6 +50,9 @@ execute()
 {
   __functionVariable->expression()->execute();
   __scalarFunction = __functionVariable->expression()->function();
+  ScalarFunctionBase& function
+    = const_cast<ScalarFunctionBase&>(*__scalarFunction);
+  function.setName(__functionVariable->name());
 }
 
 FunctionExpressionVariable::
