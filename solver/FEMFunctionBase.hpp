@@ -35,8 +35,6 @@ protected:
   const DiscretizationType::Type
   __discretizationType;		/**< type of discretization*/
 
-  const std::string __name;	/**< name of the function */
-
   /** 
    * output of the FEMFunction
    * 
@@ -44,9 +42,9 @@ protected:
    * 
    * @return os
    */
-  std::ostream& put(std::ostream& os) const
+  std::ostream& __put(std::ostream& os) const
   {
-    os << __name;
+    os << '{' << DiscretizationType::name(__discretizationType) << '}';
     return os;
   }
 
