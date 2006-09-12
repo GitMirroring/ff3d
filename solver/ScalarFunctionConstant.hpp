@@ -45,7 +45,7 @@ protected:
    * 
    * @return os
    */
-  std::ostream& put(std::ostream& os) const
+  std::ostream& __put(std::ostream& os) const
   {
     os << __value;
     return os;

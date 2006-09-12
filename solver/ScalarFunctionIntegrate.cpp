@@ -26,7 +26,7 @@
 
 std::ostream& 
 ScalarFunctionIntegrate::
-put(std::ostream& os) const
+__put(std::ostream& os) const
 {
   switch(__direction) {
   case ScalarFunctionIntegrate::x: {

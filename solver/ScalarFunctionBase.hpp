@@ -85,6 +85,8 @@ public:
 protected:
   const Type __type;		/**< type of the function */
 
+  std::string __name;		/**< name of the function */
+
   /** 
    * Writes the function to a stream
    * 
@@ -92,9 +94,19 @@ protected:
    * 
    * @return the modified stream
    */
-  virtual std::ostream& put(std::ostream& os) const = 0;
+  virtual std::ostream& __put(std::ostream& os) const = 0;
 
 public:
+  /** 
+   * Sets the name of the function
+   * 
+   * @param name name to give to this function
+   */
+  void setName(const std::string& name)
+  {
+    __name = name;
+  }
+
   /** 
    * Read-only access to the type of the function
    * 
@@ -116,7 +128,12 @@ public:
   friend std::ostream& operator<<(std::ostream& os,
 				  const ScalarFunctionBase& scalarFunction)
   {
-    return scalarFunction.put(os);
+    if (scalarFunction.__name.size()>0) {
+      os << scalarFunction.__name;
+      return os;
+    } else {
+      return scalarFunction.__put(os);
+    }
   }
 
   /** 
@@ -145,12 +162,25 @@ public:
   virtual real_t operator()(const TinyVector<3, real_t>& X) const = 0;
 
   /** 
+   * Copy constructor
+   * 
+   * @param f given function
+   */
+  ScalarFunctionBase(const ScalarFunctionBase& f)
+    : __type(f.__type),
+      __name(f.__name)
+  {
+    ;
+  }
+
+  /** 
    * Constructor
    * 
    * @param type the type of the function 
    */
   ScalarFunctionBase(const Type& type)
-    : __type(type)
+    : __type(type),
+      __name("")
   {
     ;
   }

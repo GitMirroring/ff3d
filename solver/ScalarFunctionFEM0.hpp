@@ -44,7 +44,7 @@ class ScalarFunctionFEM0
   //! The vector of cell values.
   Vector<real_t>__values;
 
-  std::ostream& put(std::ostream& os) const
+  std::ostream& __put(std::ostream& os) const
   {
     os << "{fem0 function}";
     return os; 

@@ -22,7 +22,7 @@
 
 std::ostream& 
 ScalarFunctionDerivative::
-put(std::ostream& os) const
+__put(std::ostream& os) const
 {
   switch(__direction) {
   case ScalarFunctionDerivative::x: {

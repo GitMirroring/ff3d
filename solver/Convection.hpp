@@ -66,7 +66,7 @@ private:
    * 
    * @return os
    */
-  std::ostream& put(std::ostream& os) const
+  std::ostream& __put(std::ostream& os) const
   {
     os << "convect([" << __u0 << ',' << __u1 << ',' << __u2 << "],"
        << __deltaT << ',' << __phi << ')';
@@ -90,6 +90,14 @@ private:
 
   //! \a __phi The scalar function that is to convect.
   const ScalarFunctionBase& __phi;
+
+  /** 
+   * Forbidden copy constructor
+   * 
+   * @param C given convection function
+   */
+  Convection(const Convection<Structured3DMesh>& C);
+
 public:
   //! Ealuates the convected function at position \a X.
   real_t operator()(const TinyVector<3>& X) const
@@ -186,23 +194,6 @@ public:
   }
 
   /** 
-   * Copy constructor
-   * 
-   * @param C a given convection function
-   */
-  Convection(const Convection<Structured3DMesh>& C)
-    : ScalarFunctionBase(ScalarFunctionBase::convection),
-      __deltaT(C.__deltaT),
-      __mesh(C.__mesh),
-      __u0(C.__u0),
-      __u1(C.__u1),
-      __u2(C.__u2),
-      __phi(C.__phi)
-  {
-    ;
-  }
-
-  /** 
    * Constructor
    * 
    * @param phi the function to convect
@@ -252,7 +243,7 @@ class Convection<MeshOfTetrahedra>
   : public ScalarFunctionBase
 {
 private:
-  std::ostream& put(std::ostream& os) const
+  std::ostream& __put(std::ostream& os) const
   {
     os << "convect([" << __u0 << ',' << __u1 << ',' << __u2 << "],"
        << __deltaT << ',' << __phi << ')';
