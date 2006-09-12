@@ -20,6 +20,9 @@
 #ifndef DISCRETIZATION_TYPE_HPP
 #define DISCRETIZATION_TYPE_HPP
 
+#include <ErrorHandler.hpp>
+#include <string>
+
 /**
  * @file   DiscretizationType.hpp
  * @author Stephane Del Pino
@@ -37,31 +40,68 @@ public:
   };
 
 private:
-  const Type __type;
+  const Type __type;		/**< Type of discretization */
 
 public:
+
+  /** 
+   * convertes type in its name
+   * 
+   * @param type type of discretization
+   * 
+   * @return name of the type 
+   */
+  static std::string name(const DiscretizationType::Type& type)
+  {
+    switch (type) {
+    case LagrangianFEM1: return "fem-p1";
+    case LagrangianFEM2: return "fem-p2";
+    }
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "unknown FEM type",
+		       ErrorHandler::unexpected);
+  }
+
+  /** 
+   * Read-only access to the type
+   * 
+   * @return __type
+   */
   const Type& type() const
   {
     return __type;
   }
 
+  /** 
+   * Constructor
+   * 
+   * @param type type of discretization
+   */
   DiscretizationType(const DiscretizationType::Type& type = LagrangianFEM1)
     : __type(type)
   {
     ;
   }
 
+  /** 
+   * Copy constructor
+   * 
+   * @param d originale discretization type
+   */
   DiscretizationType(const DiscretizationType& d)
     : __type(d.__type)
   {
     ;
   }
 
+  /** 
+   * Destructor
+   * 
+   */
   ~DiscretizationType()
   {
     ;
   }
 };
-
 
 #endif // DISCRETIZATION_TYPE_HPP
