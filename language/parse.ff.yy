@@ -1111,7 +1111,7 @@ multiLinearFormExp:
   INT '(' boundaryexp ')'  '(' multilinearsumexp ')'
 {
   fferr(0) << "warning: line " << fflexer->lineno()
-	   << ": obsolete syntaxe \"int(border)(...)\"\n";
+	   << ": deprecated syntaxe \"int(border)(...)\"\n";
   fferr(0) << "warning: use \"int[border](...)\"\n";
   $$ = new MultiLinearFormExpression($6, MultiLinearFormExpression::twoD, $3);
 }
@@ -1765,7 +1765,17 @@ functionexp:
 }
 | CONVECT '(' fdexp ',' fdexp ',' fdexp ',' realexp ',' fdexp ')'
 {
-  $$ = new FunctionExpressionConvection($3,$5,$7,$9,$11);
+  fferr(0) << "warning: line " << fflexer->lineno()
+	   << ": deprecated syntaxe \"convect(u1,u2,u3,dt,phi)\"\n";
+  fferr(0) << "warning: use \"int([u1,u2,u3],dt,phi)\"\n";
+
+  FieldExpression * field = new FieldExpression($3,$5,$7);
+
+  $$ = new FunctionExpressionConvection(field,$9,$11);
+}
+| CONVECT '(' fieldexp ',' realexp ',' fdexp ')'
+{
+  $$ = new FunctionExpressionConvection($3,$5,$7);
 }
 | CFUNCTION '(' functionexp ')'
 {
@@ -1919,7 +1929,7 @@ realexp:
 | INT '(' meshexp ')' '(' fdexp ')'
 {
   fferr(0) << "warning: line " << fflexer->lineno()
-	   << ": obsolete syntaxe \"int(mesh)(...)\"\n";
+	   << ": deprecated syntaxe \"int(mesh)(...)\"\n";
   fferr(0) << "warning: use \"int[mesh](...)\"\n";
 
   $$ = new RealExpressionIntegrate($6,$3);
@@ -1931,7 +1941,7 @@ realexp:
 | INT '(' meshexp ':' DISCRETIZATIONTYPE ')' '(' fdexp ')'
 {
   fferr(0) << "warning: line " << fflexer->lineno()
-	   << ": obsolete syntaxe \"int(mesh:discretization)(...)\"\n";
+	   << ": deprecated syntaxe \"int(mesh:discretization)(...)\"\n";
   fferr(0) << "warning: use \"int[mesh:discretization](...)\"\n";
   $$ = new RealExpressionIntegrate($8,$3,$5);
 }
