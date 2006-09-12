@@ -2384,21 +2384,21 @@ The convection operator
 can be implemented by using a discrete method of
 characteristics\cite{??}. To call this operator one uses
 \begin{code}
-convect(phi,ux,uy,uz);
+convect([ux,uy,uz],dt,phi);
 \end{code}
 \texttt{phi} is the transported function at the speed
-$(\mathtt{ux},\mathtt{uy},\mathtt{uz})$.
+$(\mathtt{ux},\mathtt{uy},\mathtt{uz})$ during the timestep $dt$.
 
 One has to note that this function is evaluated \emph{when needed}.
 This means that if one writes
 \begin{code}[numbers=left]
-   function f = convect(phi,ux,uy,uz);
+   function f = convect([ux,uy,uz],dt,phi);
 \end{code}
-\texttt{f} \emph{is} ``\texttt{convect(phi,ux,uy,uz)}".
+\texttt{f} \emph{is} ``\texttt{convect([ux,uy,uz],dt,phi)}".
 \\
 the convect operator adapts to the context:
 \begin{code}[numbers=left]
-   function f = convect(phi,ux,uy,uz);
+   function f = convect([ux,uy,uz],dt,phi);
    femfunction g(M) = f;
    solve (h) in Omega by M
    {
