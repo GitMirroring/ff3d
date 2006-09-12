@@ -32,43 +32,119 @@
  * 
  * @brief  Describes functions fields
  * 
- * \warning only fields with 3 component are now supported
+ * @warning only fields with 3 component are now supported
  */
-
 class FieldExpression
   : public Expression
 {
 private:
-  ReferenceCounting<FunctionExpression> __f1; /**< First  component of the field */
-  ReferenceCounting<FunctionExpression> __f2; /**< Second component of the field */
-  ReferenceCounting<FunctionExpression> __f3; /**< Third  component of the field */
+  ReferenceCounting<FunctionExpression>
+  __f1;				/**< First  component of the field */
 
+  ReferenceCounting<FunctionExpression>
+  __f2;				/**< Second component of the field */
+
+  ReferenceCounting<FunctionExpression>
+  __f3;				/**< Third  component of the field */
+
+  /** 
+   * Writes the expression to a stream
+   * 
+   * @param os given stream
+   * 
+   * @return os
+   */
   std::ostream& put(std::ostream& os) const;
 
 public:
+  /** 
+   * Access to the first function
+   * 
+   * @return __f1
+   */
   ReferenceCounting<FunctionExpression> f1()
   {
     return __f1;
   }
 
+  /** 
+   * Read-only access to the first function
+   * 
+   * @return __f1
+   */
+  ConstReferenceCounting<FunctionExpression> f1() const
+  {
+    return __f1;
+  }
+
+  /** 
+   * Access to the second function
+   * 
+   * @return __f2
+   */
   ReferenceCounting<FunctionExpression> f2()
   {
     return __f2;
   }
 
+  /** 
+   * Read-only access to the first function
+   * 
+   * @return __f2
+   */
+  ConstReferenceCounting<FunctionExpression> f2() const
+  {
+    return __f2;
+  }
+
+  /** 
+   * Access to the second function
+   * 
+   * @return __f3
+   */
   ReferenceCounting<FunctionExpression> f3()
   {
     return __f3;
   }
 
+  /** 
+   * Read-only access to the first function
+   * 
+   * @return __f3
+   */
+  ConstReferenceCounting<FunctionExpression> f3() const
+  {
+    return __f3;
+  }
+
+  /** 
+   * Executes the field expression
+   * 
+   */
   void execute();
 
+  /** 
+   * Constructor
+   * 
+   * @param f1 first component of the field
+   * @param f2 second component of the field
+   * @param f3 third component of the field
+   */
   FieldExpression(ReferenceCounting<FunctionExpression> f1,
 		  ReferenceCounting<FunctionExpression> f2,
 		  ReferenceCounting<FunctionExpression> f3);
 
+  /** 
+   * Copy constructor
+   * 
+   * @param F given field
+   */
   FieldExpression(const FieldExpression& F);
 
+  /** 
+   * Destructor
+   * 
+   */
   ~FieldExpression();
 };
 
