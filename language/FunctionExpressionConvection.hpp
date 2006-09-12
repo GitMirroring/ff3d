@@ -23,6 +23,7 @@
 #include <ReferenceCounting.hpp>
 #include <RealExpression.hpp>
 
+#include <FieldExpression.hpp>
 #include <FunctionExpression.hpp>
 
 /**
@@ -40,17 +41,17 @@ class FunctionExpressionConvection
 private:
   bool __isToEvaluate;		/**< true while function has not been evaluated */
 
-  ReferenceCounting<FunctionExpression> __v0Function; /**< first component of the convection field */
-
-  ReferenceCounting<FunctionExpression> __v1Function; /**< second component of the convection field */
-
-  ReferenceCounting<FunctionExpression> __v2Function; /**< third component of the convection field */
+  ReferenceCounting<FieldExpression> __field; /**< advection field */
 
   ReferenceCounting<RealExpression> __timeStep;	/**< time step expression */
 
   ReferenceCounting<FunctionExpression> __convectedFunction; /**< convected function */
 
+protected:
+  std::ostream& put(std::ostream& os) const;
+
 public:
+
   /** 
    * Returns @b true if one of the functions has a boundary
    * 
@@ -58,9 +59,9 @@ public:
    */
   bool hasBoundaryExpression() const
   {
-    return (__v0Function->hasBoundaryExpression() or
-	    __v1Function->hasBoundaryExpression() or
-	    __v2Function->hasBoundaryExpression() or
+    return (__field->f1()->hasBoundaryExpression() or
+	    __field->f2()->hasBoundaryExpression() or
+	    __field->f3()->hasBoundaryExpression() or
 	    __convectedFunction->hasBoundaryExpression());
   }
 
@@ -73,16 +74,12 @@ public:
   /** 
    * Constructor
    * 
-   * @param v0 first componenent of the convection field
-   * @param v1 second componenent of the convection field
-   * @param v2 third componenent of the convection field
+   * @param field advection field
    * @param dt time step
    * @param phi convected function
    * 
    */
-  FunctionExpressionConvection(ReferenceCounting<FunctionExpression> v0,
-			       ReferenceCounting<FunctionExpression> v1,
-			       ReferenceCounting<FunctionExpression> v2,
+  FunctionExpressionConvection(ReferenceCounting<FieldExpression> field,
 			       ReferenceCounting<RealExpression> dt,
 			       ReferenceCounting<FunctionExpression> phi);
 

@@ -22,15 +22,27 @@
 
 #include <Convection.hpp>
 
-void FunctionExpressionConvection::execute()
+std::ostream& FunctionExpressionConvection::
+put(std::ostream& os) const
+{
+  if (__scalarFunction != 0) {
+    os << *__scalarFunction;
+  } else {
+    os << "convect(" << *__field << ','
+       << *__timeStep << ',' << *__convectedFunction << ')';
+  }
+  return os;
+}
+
+void FunctionExpressionConvection::
+execute()
 {
   __convectedFunction->execute();
-  if (Information::instance().usesMesh()) {
 
-    __v0Function->execute();
-    __v1Function->execute();
-    __v2Function->execute();
-    __timeStep->execute();
+  __field->execute();
+  __timeStep->execute();
+
+  if (Information::instance().usesMesh()) {
 
     const Mesh& mesh = *Information::instance().getMesh();
 
@@ -38,9 +50,9 @@ void FunctionExpressionConvection::execute()
     case Mesh::cartesianHexahedraMesh: {
       __scalarFunction
 	= new Convection<Structured3DMesh>(*__convectedFunction->function(),
-					   *__v0Function->function(),
-					   *__v1Function->function(),
-					   *__v2Function->function(),
+					   *__field->f1()->function(),
+					   *__field->f2()->function(),
+					   *__field->f3()->function(),
 					   __timeStep->realValue(),
 					   static_cast<const Structured3DMesh&>(mesh));
       break;
@@ -48,9 +60,9 @@ void FunctionExpressionConvection::execute()
     case Mesh::tetrahedraMesh: {
       __scalarFunction
 	= new Convection<MeshOfTetrahedra>(*__convectedFunction->function(),
-					   *__v0Function->function(),
-					   *__v1Function->function(),
-					   *__v2Function->function(),
+					   *__field->f1()->function(),
+					   *__field->f2()->function(),
+					   *__field->f3()->function(),
 					   __timeStep->realValue(),
 					   static_cast<const MeshOfTetrahedra&>(mesh));
       break;
@@ -70,16 +82,12 @@ void FunctionExpressionConvection::execute()
 
 
 FunctionExpressionConvection::
-FunctionExpressionConvection(ReferenceCounting<FunctionExpression> v0,
-			     ReferenceCounting<FunctionExpression> v1,
-			     ReferenceCounting<FunctionExpression> v2,
+FunctionExpressionConvection(ReferenceCounting<FieldExpression> field,
 			     ReferenceCounting<RealExpression> dt,
 			     ReferenceCounting<FunctionExpression> phi)
   : FunctionExpression(FunctionExpression::convection),
     __isToEvaluate(true),
-    __v0Function(v0),
-    __v1Function(v1),
-    __v2Function(v2),
+    __field(field),
     __timeStep(dt),
     __convectedFunction(phi)
 {
@@ -91,9 +99,7 @@ FunctionExpressionConvection::
 FunctionExpressionConvection(const FunctionExpressionConvection& f)
   : FunctionExpression(f),
     __isToEvaluate(f.__isToEvaluate),
-    __v0Function(f.__v0Function),
-    __v1Function(f.__v1Function),
-    __v2Function(f.__v2Function),
+    __field(f.__field),
     __timeStep(f.__timeStep),
     __convectedFunction(f.__convectedFunction)
 {
