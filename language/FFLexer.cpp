@@ -168,6 +168,7 @@ void FFLexer::define(Lexer::KeyWordList& kw)
 
   kw["gmsh"]   = FILEFORMAT;
   kw["medit"]  = FILEFORMAT;
+  kw["am_fmt"] = FILEFORMAT;
   kw["opendx"] = FILEFORMAT;
   kw["raw"]    = FILEFORMAT;
   kw["vtk"]    = FILEFORMAT;
@@ -417,9 +418,9 @@ int FFLexer::yylex()
       }
     }
 
-    if (isalpha(readChar)) {
+    if (isalpha(readChar) or (readChar == '_')) {
       std::string is;
-      while (isalnum(readChar)) {
+      while (isalnum(readChar) or (readChar == '_')) {
 	is += readChar;
 	in >> readChar;
       }
