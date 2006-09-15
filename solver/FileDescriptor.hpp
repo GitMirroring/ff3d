@@ -33,6 +33,7 @@ class FileDescriptor
 {
 public:
   enum FormatType {
+    am_fmt,
     gmsh,
     mesh,
     medit,
@@ -76,9 +77,12 @@ public:
     if (std::strcmp(c,"vtk") == 0) {
       return FileDescriptor::vtk;
     }
+    if (std::strcmp(c,"am_fmt") == 0) {
+      return FileDescriptor::am_fmt;
+    }
 
     throw ErrorHandler(__FILE__,__LINE__,
-		       "Unknown File Type",
+		       "Unknown File Type: '"+std::string(c)+"'",
 		       ErrorHandler::unexpected);
     return FileDescriptor::raw;
   }
@@ -187,6 +191,8 @@ public:
   std::string toString() const 
   {
     switch (__formatType) {
+    case am_fmt:
+      return "am_fmt";
     case gmsh:
       return "gmsh";
     case mesh:

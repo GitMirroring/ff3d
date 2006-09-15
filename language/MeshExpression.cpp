@@ -42,6 +42,7 @@
 #include <MeshSimplifier.hpp>
 
 #include <MeshReader.hpp>
+#include <MeshReaderAM_FMTFormat.hpp>
 #include <MeshFormatReader.hpp>
 #include <GmshFormatReader.hpp>
 
@@ -247,6 +248,9 @@ void MeshExpressionRead::execute()
     // pas encore de support pour les modes binaire/ascii
     
     switch ((*__fileDescriptor).format()) {
+    case FileDescriptor::am_fmt:
+      M = new MeshReaderAM_FMTFormat(filename);
+      break;
     case FileDescriptor::medit:
       M = new MeshFormatReader(filename);
       break;
@@ -260,7 +264,7 @@ void MeshExpressionRead::execute()
     __mesh = (*M).mesh();
   } catch (MeshReader::Error & e) {
     throw ErrorHandler(__FILE__,__LINE__,
-		       "error"+e.message(),
+		       e.message(),
 		       ErrorHandler::normal);
   }
 }
