@@ -25,6 +25,7 @@
 #include <Structured3DMesh.hpp>
 #include <MeshOfTetrahedra.hpp>
 #include <MeshOfHexahedra.hpp>
+#include <MeshOfTriangles.hpp>
 
 #include <SurfaceMeshOfTriangles.hpp>
 #include <SurfaceMeshOfQuadrangles.hpp>
@@ -64,7 +65,7 @@ void MeshWriter::__proceed()
 
   switch ((*__mesh).type()) {
   case Mesh::cartesianHexahedraMesh: {
-    Structured3DMesh& M = static_cast<Structured3DMesh&>((*__mesh));
+    Structured3DMesh& M = static_cast<Structured3DMesh&>(*__mesh);
     __os << "Hexahedra ";
     this->__saveElements(M);
     if (M.hasSurfaceMesh()) {
@@ -74,7 +75,7 @@ void MeshWriter::__proceed()
     break;
   }
   case Mesh::hexahedraMesh: {
-    MeshOfHexahedra& M = static_cast<MeshOfHexahedra&>((*__mesh));
+    MeshOfHexahedra& M = static_cast<MeshOfHexahedra&>(*__mesh);
     __os << "Hexahedra ";
     this->__saveElements(M);
     if (M.hasSurfaceMesh()) {
@@ -84,7 +85,7 @@ void MeshWriter::__proceed()
     break;
   }
   case Mesh::tetrahedraMesh: {
-    MeshOfTetrahedra& M = static_cast<MeshOfTetrahedra&>((*__mesh));
+    MeshOfTetrahedra& M = static_cast<MeshOfTetrahedra&>(*__mesh);
     __os << "Tetrahedra ";
     this->__saveElements(M);
     if (M.hasSurfaceMesh()) {
@@ -93,16 +94,22 @@ void MeshWriter::__proceed()
     }
     break;
   }
+  case Mesh::trianglesMesh: {
+    MeshOfTriangles& M = static_cast<MeshOfTriangles&>(*__mesh);
+    __os << "Triangles ";
+    this->__saveElements(M);
+    break;
+  }
   case Mesh::surfaceMeshTriangles: {
     SurfaceMeshOfTriangles& S
-      = static_cast<SurfaceMeshOfTriangles&>((*__mesh));
+      = static_cast<SurfaceMeshOfTriangles&>(*__mesh);
     __os << "Triangles ";
     this->__saveElements(S);
     break;
   }
   case Mesh::surfaceMeshQuadrangles: {
     SurfaceMeshOfQuadrangles& S
-      = static_cast<SurfaceMeshOfQuadrangles&>((*__mesh));
+      = static_cast<SurfaceMeshOfQuadrangles&>(*__mesh);
     __os << "Quadrilaterals ";
     this->__saveElements(S);
     break;

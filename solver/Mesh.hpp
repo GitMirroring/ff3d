@@ -42,6 +42,7 @@ public:
     cartesianHexahedraMesh,
     hexahedraMesh,
     tetrahedraMesh,
+    trianglesMesh,
     surfaceMeshTriangles,
     surfaceMeshQuadrangles,
   } Type;
@@ -49,7 +50,8 @@ public:
   //! Family
   typedef enum {
     volume,
-    surface
+    surface,
+    plane
   } Family;
 
 private:
