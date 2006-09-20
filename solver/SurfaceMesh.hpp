@@ -126,13 +126,13 @@ public:
 
   /** 
    * 
-   * Returns the number of cells
+   * Returns the number of faces
    * 
-   * @return number of cells
+   * @return number of faces
    */
   inline const size_t& numberOfFaces() const
   {
-    return (*__edgesSet).numberOfEdges();
+    return __edgesSet->numberOfEdges();
   }
 
   /** 
