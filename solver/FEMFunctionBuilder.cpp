@@ -26,6 +26,8 @@
 #include <MeshOfTetrahedra.hpp>
 #include <MeshOfHexahedra.hpp>
 
+#include <MeshOfTriangles.hpp>
+
 #include <FEMFunction.hpp>
 
 template <typename MeshType>
@@ -86,6 +88,12 @@ build(const DiscretizationType& d,
   case Mesh::tetrahedraMesh: {
     const MeshOfTetrahedra* m
       = dynamic_cast<const MeshOfTetrahedra*>(mesh);
+    this->__build(d, m);
+    break;
+  }
+  case Mesh::trianglesMesh: {
+    const MeshOfTriangles* m
+      = dynamic_cast<const MeshOfTriangles*>(mesh);
     this->__build(d, m);
     break;
   }
