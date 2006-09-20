@@ -149,7 +149,7 @@ private:
 
       for (size_t i=0; i<Dimension; ++i) {
 	I[i] = (X[i]>center[i]);
-	num += (I[i] << (2-i));
+	num += (I[i] << (Dimension-1-i));
       }
 
       cell.addAddress(this);
@@ -193,7 +193,7 @@ private:
       for (size_t i=0; i<Dimension; ++i) {
 	I[i] = ((*l).position()[i]>center[i]);
 
-	num += (I[i] << (2-i));
+	num += (I[i] << (Dimension-1-i));
       }
 
       if (__nodes[num]==0) {
@@ -406,9 +406,9 @@ public:
     __center *= 0.5;
 
     __size = std::abs(a[0]-__center[0]);
-    __size = std::max(__size,std::abs(a[1]-__center[1]));
-    __size = std::max(__size,std::abs(a[2]-__center[2]));
-
+    for (size_t i=1; i<Dimension; ++i) {
+      __size = std::max(__size,std::abs(a[i]-__center[i]));
+    }
   }
 
   void add(const Content& c, const TinyVector<Dimension, real_t>& position)
