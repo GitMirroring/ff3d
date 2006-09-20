@@ -70,6 +70,49 @@ public:
     result += __c_a*y;
   }
 
+
+
+  inline void dx(const TinyVector<3, real_t>& X,
+		 TinyVector<3, real_t>& __result) const
+  {
+    dx(X[0], X[1], X[2], __result);
+  }
+
+  inline void dx(const real_t& x, const real_t& y, const real_t& z,
+		 TinyVector<3, real_t>& __result) const
+  {
+    __result = __b_a;
+  }
+
+  inline void dy(const TinyVector<3, real_t>& X,
+		 TinyVector<3, real_t>& __result) const
+  {
+    dy(X[0], X[1], X[2], __result);
+  }
+
+  inline void dy(const real_t& x, const real_t& y, const real_t& z,
+		 TinyVector<3, real_t>& __result) const
+  {
+    __result = __c_a;
+  }
+
+  inline void dz(const TinyVector<3, real_t>& X,
+		 TinyVector<3, real_t>& __result) const
+  {
+    dz(X[0], X[1], X[2], __result);
+  }
+
+  inline void dz(const real_t& x, const real_t& y, const real_t& z,
+		 TinyVector<3, real_t>& __result) const
+  {
+    __result = 0;
+  }
+
+
+
+
+
+
   //! Computes Xhat, the point which transformed is X
   inline bool invertT(const TinyVector<3, real_t>& X,
 		      TinyVector<3, real_t>& Xhat) const
@@ -77,15 +120,44 @@ public:
     return invertT(X[0],X[1],X[2], Xhat);
   }
 
-  //! Computes Xhat, the point which transformed is (x,y,z)
+  //! 
+  /** 
+   * Computes @a Xhat, the point which transformed is (@a x ,@a y,@a z)
+   * 
+   * @param x @f$ x @f$
+   * @param y @f$ y @f$
+   * @param z @f$ z @f$
+   * @param Xhat @f$ \hat{\mathbf{x}} @f$
+   * 
+   * @return true
+   * 
+   * @warning This only works for planar triangles
+   */
   inline bool invertT(const real_t& x, const real_t& y, const real_t& z,
 		      TinyVector<3, real_t>& Xhat) const
   {
-    // Use least square to solve the linear system
-    throw ErrorHandler(__FILE__,__LINE__,
-		       "not implemented",
-		       ErrorHandler::unexpected);
-    return false;
+    TinyMatrix<2,2,real_t> A;
+    for (size_t i=0; i<2; ++i) {
+      A(i,0) = __b_a[i];
+      A(i,1) = __c_a[i];
+    }
+
+    TinyVector<2,real_t> b;
+    b[0] = x-__a[0];
+    b[1] = y-__a[1];
+
+    TinyVector<2,real_t> u = b/A;
+    Xhat[0] = u[0];
+    Xhat[1] = u[1];
+    Xhat[2] = 0;
+
+    TinyVector<3,real_t> result  = __a;
+    result += __b_a*u[0];
+    result += __c_a*u[1];
+
+//     std::cerr << "Xhat: " << Xhat << " => " << result << " <-> " << x << ',' << y << '\n';
+
+    return true;
   }
 
   /*!  Computes the integrale of the function f on an element using
