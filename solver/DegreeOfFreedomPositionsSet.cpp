@@ -20,6 +20,7 @@
 #include <Structured3DMesh.hpp>
 #include <MeshOfTetrahedra.hpp>
 #include <MeshOfHexahedra.hpp>
+#include <MeshOfTriangles.hpp>
 
 #include <FiniteElementTraits.hpp>
 
@@ -303,6 +304,10 @@ public:
     }
     case Mesh::hexahedraMesh: {
       __build(discretizationType, static_cast<const MeshOfHexahedra&>(mesh));
+      break;
+    }
+    case Mesh::trianglesMesh: {
+      __build(discretizationType, static_cast<const MeshOfTriangles&>(mesh));
       break;
     }
     default: {
