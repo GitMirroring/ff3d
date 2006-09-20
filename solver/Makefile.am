@@ -77,6 +77,7 @@ noinst_HEADERS	=					\
 	MeshGenerator.hpp				\
 	MeshOfHexahedra.hpp				\
 	MeshOfTetrahedra.hpp				\
+	MeshOfTriangles.hpp				\
 	MeshPeriodizer.hpp				\
 	MeshReader.hpp					\
 	MeshReaderAM_FMTFormat.hpp			\
@@ -143,6 +144,7 @@ noinst_HEADERS	=					\
 	ScalarFunctionReaderBase.hpp			\
 	ScalarFunctionReaderBuilder.hpp			\
 	ScalarFunctionReaderMedit.hpp			\
+	ScalarFunctionReaderRaw.hpp			\
 	ScalarFunctionSum.hpp				\
 	ScalarFunctionFEM0.hpp				\
 	ScalarFunctionUnaryMinus.hpp			\
@@ -221,6 +223,7 @@ libffsolve_a_SOURCES =					\
 	MeshFormatReader.cpp				\
 	MeshOfHexahedra.cpp				\
 	MeshOfTetrahedra.cpp				\
+	MeshOfTriangles.cpp				\
 	MeshPeriodizer.cpp				\
 	MeshReader.cpp					\
 	MeshReaderAM_FMTFormat.cpp			\
@@ -256,6 +259,7 @@ libffsolve_a_SOURCES =					\
 	ScalarFunctionReaderBase.cpp			\
 	ScalarFunctionReaderBuilder.cpp			\
 	ScalarFunctionReaderMedit.cpp			\
+	ScalarFunctionReaderRaw.cpp			\
 	ScalarFunctionWriterBase.cpp			\
 	ScalarFunctionWriterMedit.cpp			\
 	ScalarFunctionWriterRaw.cpp			\
