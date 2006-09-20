@@ -24,6 +24,7 @@
 
 #include <MeshOfHexahedra.hpp>
 #include <MeshOfTetrahedra.hpp>
+#include <MeshOfTriangles.hpp>
 
 MeshReader::MeshReader(const std::string & s)
   : MeshGenerator(),
@@ -82,12 +83,25 @@ MeshReader::__createMesh()
   }
 
   if (__triangles != 0) {
-    SurfaceMeshOfTriangles* m
-      = new SurfaceMeshOfTriangles(__vertices,
-				   correspondance,
-				   __triangles);
+    for (size_t i=0; i<__vertices->numberOfVertices();++i) {
+      const Vertex& v = (*__vertices)[i];
+      if (v[2] != 0) {
+	SurfaceMeshOfTriangles* m
+	  = new SurfaceMeshOfTriangles(__vertices,
+				       correspondance,
+				       __triangles);
+	__mesh = m;
+	ffout(3) << "- Number of Triangles: " << __triangles->size() << '\n';
+	return;
+      }
+    }
+    // If we get there: the mesh is a planar mesh
+    MeshOfTriangles* m
+      = new MeshOfTriangles(__vertices,
+			    correspondance,
+			    __triangles);
     __mesh = m;
-    ffout(3) << "- Number of Triangles: " << (*__triangles).size() << '\n';
+    ffout(3) << "- Number of Triangles: " << __triangles->size() << '\n';
     return;
   }
 
