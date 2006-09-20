@@ -22,6 +22,8 @@
 #define  TRIANGLE_HPP
 
 #include <TinyVector.hpp>
+#include <TinyMatrix.hpp>
+
 #include <SurfElem.hpp>
 
 #include <Edge.hpp>
@@ -32,9 +34,8 @@
  * @date   Sat Jul 27 17:32:51 2002
  * 
  * @brief  Describes triangles in 3D
- * 
+ * @todo Split this class for the 2D case
  */
-
 class Triangle
   : public SurfElem
 {
@@ -63,6 +64,39 @@ public:
 
   static const size_t faces[NumberOfEdges][FaceType::NumberOfVertices];
   static const size_t edges[NumberOfEdges][Edge::NumberOfVertices];
+
+  /** 
+   * computes barycentric coordinates in the current triangle
+   * related to a given \a X position.
+   * 
+   * @param X Cartesian coordinates
+   * @param lambda barycentric coordinates
+   *
+   * @todo This could be optimized
+   * @warning this function can only be caught in the planar case
+   */
+  inline void getBarycentricCoordinates(const TinyVector<2, real_t>& X,
+					TinyVector<3, real_t>& lambda) const
+  {
+    TinyVector<3, real_t> X2;
+    X2[0] = X[0];
+    X2[1] = X[1];
+    X2[2] = 1;
+
+    TinyMatrix<3, 3, real_t> M = 0;
+    for (size_t i=0; i<3; ++i) {
+      const Vertex& V = (*this)(i);
+      for (size_t j=0; j<2; ++j) {
+	M(j, i) = V[j];
+      }
+    }
+
+    for (size_t i=0; i<3; ++i) {
+      M(2,i) = 1;
+    }
+
+    lambda = X2/M;
+  }
 
   /** 
    * The number of vertices of a triangle
