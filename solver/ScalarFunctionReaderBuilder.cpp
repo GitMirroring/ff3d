@@ -22,6 +22,7 @@
 #include <ScalarFunctionReaderBase.hpp>
 
 #include <ScalarFunctionReaderMedit.hpp>
+#include <ScalarFunctionReaderRaw.hpp>
 
 #include <Mesh.hpp>
 
@@ -32,6 +33,9 @@ getReader() const
   switch (__fileDescriptor.format()) {
   case FileDescriptor::medit: {
     return new ScalarFunctionReaderMedit(__filename, __mesh);
+  }
+  case FileDescriptor::raw: {
+    return new ScalarFunctionReaderRaw(__filename, __mesh);
   }
   default: {
     fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
