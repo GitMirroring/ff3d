@@ -1,9 +1,35 @@
 #include <Domain.hpp>
 
+#include <Scene.hpp>
+
 #include <Union.hpp>
 #include <Intersection.hpp>
 #include <Difference.hpp>
 #include <Not.hpp>
+
+Domain::
+Domain(ConstReferenceCounting<Scene> scene)
+  : __isR3(true),
+    __objects(0),
+    __scene(scene)
+{
+  ;
+}
+
+Domain::
+Domain(const Domain& D)
+  : __isR3(D.__isR3),
+    __objects(D.__objects),
+    __scene(D.__scene)
+{
+  ;
+}
+
+Domain::
+~Domain()
+{
+  ;
+}
 
 void Domain::__buildReferenceAssociation(const Object& o)
 {

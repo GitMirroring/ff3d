@@ -55,7 +55,8 @@ private:
   ReferenceCounting<Object>
   __objects;			/**< The shape of the domain */
 
-  const Scene& __scene;		/**< The POV-Ray scene */
+  ConstReferenceCounting<Scene>
+  __scene;			/**< The POV-Ray scene */
 
   std::map<TinyVector<3, real_t>, size_t>
   __povToReference;		/**< The POV-Ray to internal
@@ -130,7 +131,7 @@ public:
    */
   const Scene& scene() const
   {
-    return __scene;
+    return *__scene;
   }
 
   /** 
@@ -166,37 +167,22 @@ public:
   /** 
    * Constructor
    * 
-   * @param S 
+   * @param scene domain scene
    */
-  Domain(const Scene& S)
-    : __isR3(true),
-      __objects(0),
-      __scene(S)
-  {
-    ;
-  }
+  Domain(ConstReferenceCounting<Scene> scene);
 
   /** 
    * Copy constructor
    * 
-   * @param D 
+   * @param D given domain
    */
-  Domain(const Domain& D)
-    : __isR3(D.__isR3),
-      __objects(D.__objects),
-      __scene(D.__scene)
-  {
-    ;
-  }
+  Domain(const Domain& D);
 
   /** 
    * Destructor
    * 
    */
-  ~Domain()
-  {
-    ;
-  }
+  ~Domain();
 };
 
 #endif // DOMAIN_HPP
