@@ -12,12 +12,13 @@ AC_DEFUN([AC_CHECK_VTK],
 dnl look for vtk in standard pathes
   for i in /usr /usr/local
   do
-    if test -e "$i/include/vtk/vtkConfigure.h"
+    j=vtk-5.0
+    if test -e "$i/include/$j/vtkConfigure.h"
     then
-      VTK_VERSION=`grep VTK_VERSION $i/include/vtk/vtkConfigure.h`
+      VTK_VERSION=`grep VTK_VERSION $i/include/$j/vtkConfigure.h`
       VTK_VERSION=`expr "$VTK_VERSION" : '.*"\(.*\)"' '|' "$VTK_VERSION"`
-      vtkinclude=$i/include/vtk
-      vtklibpath=$i/lib/vtk
+      vtkinclude=$i/include/$j
+      vtklibpath=$i/lib/$j
 
       VTK_MAJOR=`expr "$VTK_VERSION" : '\(.*\)\..*\..*'`
       VTK_MINOR=`expr "$VTK_VERSION" : '.*\.\(.*\)\..*'`
