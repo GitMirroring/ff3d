@@ -49,7 +49,7 @@ void PDEOperatorSumExpression::execute()
       PDEScalarOperatorExpression& theScalarOperator
 	= dynamic_cast<PDEScalarOperatorExpression&>(theOperator);
       size_t n = uList.number(theScalarOperator.unknown());
-      (*__vectorPDEOperator)[n].add(theScalarOperator.pdeOperator());
+      (*__vectorPDEOperator)[n]->add(theScalarOperator.pdeOperator());
       break;
     }
     case (PDEOperatorExpression::vectorial): {
@@ -62,7 +62,7 @@ void PDEOperatorSumExpression::execute()
       for (Iterator i = theVectorialOperator.pdeOperatorList().begin();
 	   i != theVectorialOperator.pdeOperatorList().end(); ++i) {
 	size_t n = uList.number((*i).first);
-	(*__vectorPDEOperator)[n].add((*i).second);
+	(*__vectorPDEOperator)[n]->add((*i).second);
       }
       break;
     }
@@ -83,7 +83,7 @@ void PDEOperatorSumExpression::execute()
       PDEScalarOperatorExpression& theScalarOperator
 	= dynamic_cast<PDEScalarOperatorExpression&>(theOperator);
       size_t n = uList.number(theScalarOperator.unknown());
-      (*__vectorPDEOperator)[n].add(-(*theScalarOperator.pdeOperator()));
+      (*__vectorPDEOperator)[n]->add(-(*theScalarOperator.pdeOperator()));
       break;
     }
     case (PDEOperatorExpression::vectorial): {
@@ -96,7 +96,7 @@ void PDEOperatorSumExpression::execute()
       for (Iterator i = theVectorialOperator.pdeOperatorList().begin();
 	   i != theVectorialOperator.pdeOperatorList().end(); ++i) {
 	size_t n = uList.number((*i).first);
-	(*__vectorPDEOperator)[n].add(-(*(*i).second));
+	(*__vectorPDEOperator)[n]->add(-(*(*i).second));
       }
       break;
     }

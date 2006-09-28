@@ -17,8 +17,6 @@
 
 //  $Id$
 
-
-
 #ifndef SCENE_HPP
 #define SCENE_HPP
 
@@ -44,12 +42,11 @@
  * variables, ...
  * 
  */
-
 class Scene
 {
 private:
   //! The vector containing objects.
-  std::vector<Object> __objects;
+  std::vector<ConstReferenceCounting<Object> > __objects;
 
   struct VectorOrder
   {
@@ -79,7 +76,8 @@ private:
   };
 
   //! references list
-  typedef std::map<TinyVector<3>, int, Scene::VectorOrder> ReferenceMap;
+  typedef std::map<TinyVector<3,real_t>, int,
+		   Scene::VectorOrder> ReferenceMap;
   ReferenceMap __references;
 
 public:
@@ -94,13 +92,13 @@ public:
    * 
    * @param o the object to add
    */
-  inline void add(Object& o)
+  inline void add(ConstReferenceCounting<Object> o)
   {
-    if (o.hasReference()) {
-      ReferenceMap::iterator i = __references.find(o.reference());
+    if (o->hasReference()) {
+      ReferenceMap::iterator i = __references.find(o->reference());
       if (i == __references.end()) {
 	int size = __references.size();
-	__references[o.reference()] = size;
+	__references[o->reference()] = size;
       }
     }
 
@@ -108,21 +106,14 @@ public:
     __objects.push_back(o);
   }
 
-  //! Access to the Object \a i.
-  inline Object& object(const size_t i)
-  {
-    assert (i<__objects.size());
-    return __objects[i];
-  }
-
   //! Read-only access to the Object \a i.
-  inline const Object& object(const size_t i) const
+  ConstReferenceCounting<Object> object(const size_t& i) const
   {
     assert (i<__objects.size());
     return __objects[i];
   }
 
-  const int getReferenceNumber(const TinyVector<3>& t) const
+  int getReferenceNumber(const TinyVector<3,real_t>& t) const
   {
     ReferenceMap::const_iterator i = __references.find(t);
     if (i == __references.end()) {
@@ -130,7 +121,7 @@ public:
 			 stringify(t)+" reference has not been found",
 			 ErrorHandler::normal);
     }
-    return (*i).second;
+    return i->second;
   }
 
   /** 

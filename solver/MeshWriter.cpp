@@ -31,17 +31,17 @@
 #include <SurfaceMeshOfQuadrangles.hpp>
 
 template <typename MeshType>
-void MeshWriter::__saveElements(const MeshType& m)
+void MeshWriter::__saveElements(ConstReferenceCounting<MeshType> m)
 {
   typedef typename MeshType::CellType CellType;
 
-  __os << m.numberOfCells() << __cr;
+  __os << m->numberOfCells() << __cr;
 
-  for (size_t i = 0; i<m.numberOfCells(); ++i) {
-    const CellType& c = m.cell(i);
+  for (size_t i = 0; i<m->numberOfCells(); ++i) {
+    const CellType& c = m->cell(i);
 
     for (size_t j=0; j<CellType::NumberOfVertices; ++j) {
-      __os << m.vertexNumber(c(j))+1 << ' ';
+      __os << m->vertexNumber(c(j))+1 << ' ';
     }
 
     __os << c.reference() << __cr;
@@ -63,55 +63,60 @@ void MeshWriter::__proceed()
 	 << ' ' << (*__mesh).vertex(i).reference() << __cr;
   }
 
+  const Mesh* m = __mesh;
   switch ((*__mesh).type()) {
   case Mesh::cartesianHexahedraMesh: {
-    Structured3DMesh& M = static_cast<Structured3DMesh&>(*__mesh);
+    ConstReferenceCounting<Structured3DMesh>
+      mesh = dynamic_cast<const Structured3DMesh*>(m);
     __os << "Hexahedra ";
-    this->__saveElements(M);
-    if (M.hasSurfaceMesh()) {
+    this->__saveElements(mesh);
+    if (mesh->hasSurfaceMesh()) {
       __os << "Quadrilaterals ";
-      this->__saveElements(M.surfaceMesh());
+      this->__saveElements(mesh->surfaceMesh());
     }
     break;
   }
   case Mesh::hexahedraMesh: {
-    MeshOfHexahedra& M = static_cast<MeshOfHexahedra&>(*__mesh);
+    ConstReferenceCounting<MeshOfHexahedra>
+      mesh = dynamic_cast<const MeshOfHexahedra*>(m);
     __os << "Hexahedra ";
-    this->__saveElements(M);
-    if (M.hasSurfaceMesh()) {
+    this->__saveElements(mesh);
+    if (mesh->hasSurfaceMesh()) {
       __os << "Quadrilaterals ";
-      this->__saveElements(M.surfaceMesh());
+      this->__saveElements(mesh->surfaceMesh());
     }
     break;
   }
   case Mesh::tetrahedraMesh: {
-    MeshOfTetrahedra& M = static_cast<MeshOfTetrahedra&>(*__mesh);
+    ConstReferenceCounting<MeshOfTetrahedra>
+      mesh = dynamic_cast<const MeshOfTetrahedra*>(m);
     __os << "Tetrahedra ";
-    this->__saveElements(M);
-    if (M.hasSurfaceMesh()) {
+    this->__saveElements(mesh);
+    if (mesh->hasSurfaceMesh()) {
       __os << "Triangles ";
-      this->__saveElements<SurfaceMeshOfTriangles>(M.surfaceMesh());
+      this->__saveElements<SurfaceMeshOfTriangles>(mesh->surfaceMesh());
     }
     break;
   }
   case Mesh::trianglesMesh: {
-    MeshOfTriangles& M = static_cast<MeshOfTriangles&>(*__mesh);
+    ConstReferenceCounting<MeshOfTriangles>
+      mesh = dynamic_cast<const MeshOfTriangles*>(m);
     __os << "Triangles ";
-    this->__saveElements(M);
+    this->__saveElements(mesh);
     break;
   }
   case Mesh::surfaceMeshTriangles: {
-    SurfaceMeshOfTriangles& S
-      = static_cast<SurfaceMeshOfTriangles&>(*__mesh);
+    ConstReferenceCounting<SurfaceMeshOfTriangles>
+      mesh = dynamic_cast<const SurfaceMeshOfTriangles*>(m);
     __os << "Triangles ";
-    this->__saveElements(S);
+    this->__saveElements(mesh);
     break;
   }
   case Mesh::surfaceMeshQuadrangles: {
-    SurfaceMeshOfQuadrangles& S
-      = static_cast<SurfaceMeshOfQuadrangles&>(*__mesh);
+    ConstReferenceCounting<SurfaceMeshOfQuadrangles>
+      mesh = dynamic_cast<const SurfaceMeshOfQuadrangles*>(m);
     __os << "Quadrilaterals ";
-    this->__saveElements(S);
+    this->__saveElements(mesh);
     break;
   }
   default: {

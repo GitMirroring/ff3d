@@ -20,7 +20,6 @@
 #ifndef BOUNDARYSURFACEMESH_HPP
 #define BOUNDARYSURFACEMESH_HPP
 
-
 /**
  * @file   BoundarySurfaceMesh.hpp
  * @author Stephane Del Pino
@@ -48,7 +47,7 @@ public:
 
   BoundarySurfaceMesh(const BoundarySurfaceMesh& b);
 
-  BoundarySurfaceMesh(const SurfaceMesh& s);
+  BoundarySurfaceMesh(ConstReferenceCounting<SurfaceMesh> s);
 
   ~BoundarySurfaceMesh();
 };

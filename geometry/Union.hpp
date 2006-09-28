@@ -38,11 +38,11 @@ class Union
   : public Shape
 {
 private:
-  typedef std::list<ReferenceCounting<Object> > ObjectList;
+  typedef std::list<ConstReferenceCounting<Object> > ObjectList;
 
 public:
-  typedef std::list<ReferenceCounting<Object> >::iterator iterator;
-  typedef std::list<ReferenceCounting<Object> >::const_iterator const_iterator;
+  typedef std::list<ConstReferenceCounting<Object> >::iterator iterator;
+  typedef std::list<ConstReferenceCounting<Object> >::const_iterator const_iterator;
 
 private:
   //! The list of Shapes contained in the union.
@@ -56,7 +56,7 @@ private:
 
 public:
 
-  const const_iterator begin() const
+  const_iterator begin() const
   {
     return __objects.begin();
   }
@@ -67,7 +67,7 @@ public:
   }
 
 
-  const const_iterator end() const
+  const_iterator end() const
   {
     return __objects.end();
   }
@@ -78,7 +78,7 @@ public:
   }
 
   //! Adds the Object \a O inside the Union.
-  inline void push_back(ReferenceCounting<Object> O)
+  void push_back(ConstReferenceCounting<Object> O)
   {
     __objects.push_back(O);
   }

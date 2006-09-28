@@ -59,9 +59,9 @@ ReferenceCounting<Object> InsideListExpressionLeaf::objects(const Scene& S)
 
   size_t numberOfLeafObjects = 0;
   for (size_t i = 0; i<S.nbObjects(); ++i) {
-    if(S.object(i).hasReference()) {
-      if (S.object(i).reference() == reference) {
-	(*merge).push_back(new Object(S.object(i)));
+    if(S.object(i)->hasReference()) {
+      if (S.object(i)->reference() == reference) {
+	merge->push_back(S.object(i));
 	numberOfLeafObjects++;
       }
     } else {

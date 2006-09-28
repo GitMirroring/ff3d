@@ -155,7 +155,7 @@ __build<Structured3DMesh>(const bool& builtLocalizationTools)
   }
 
   // Treating border elements
-  const SurfaceMeshOfQuadrangles& sq = M.surfaceMesh();
+  const SurfaceMeshOfQuadrangles& sq = *M.surfaceMesh();
 
   ReferenceCounting<Vector<Triangle> > pBorderTriangles
     = new Vector<Triangle>(2 * sq.numberOfCells());

@@ -84,7 +84,7 @@
                       // construction object that belongs
                       // to a boolean operation
  std::stack<bool> BoolOpStack;
- std::stack<std::vector<Object> > OpStack; // Used to store temporarly objects
+ std::stack<std::vector<ReferenceCounting<Object> > > OpStack; // Used to store temporarly objects
 
 #define povlex povlexer->povlex
 
@@ -445,11 +445,11 @@ iftok: IFDEF '(' NAME ')'  {
 			s = new Not(new Object(s));
 		      }
 
-		      Object O(s);
+		      Object* O = new Object(s);
 		      if ($<trans.hasRef>6) {
-			O.setReference(TinyVector<3>($<trans.ref>6[0],
-						     $<trans.ref>6[1],
-						     $<trans.ref>6[2]));
+			O->setReference(TinyVector<3>($<trans.ref>6[0],
+						      $<trans.ref>6[1],
+						      $<trans.ref>6[2]));
 		      }
 
 		      if (BoolOp) {
@@ -476,11 +476,11 @@ iftok: IFDEF '(' NAME ')'  {
 			s = new Not(new Object(s));
 		      }
 
-		      Object O(s);
+		      Object* O = new Object(s);
  		      if ($<trans.hasRef>6) {
-			O.setReference(TinyVector<3>($<trans.ref>6[0],
-						     $<trans.ref>6[1],
-						     $<trans.ref>6[2]));
+			O->setReference(TinyVector<3>($<trans.ref>6[0],
+						      $<trans.ref>6[1],
+						      $<trans.ref>6[2]));
 		      }
 
 		      if (BoolOp) {
@@ -506,11 +506,11 @@ iftok: IFDEF '(' NAME ')'  {
 			s = new Not(new Object(s));
 		      }
 
-		      Object O(s);
+		      Object* O = new Object(s);
 		      if ($<trans.hasRef>6) {
-			O.setReference(TinyVector<3>($<trans.ref>6[0],
-						     $<trans.ref>6[1],
-						     $<trans.ref>6[2]));
+			O->setReference(TinyVector<3>($<trans.ref>6[0],
+						      $<trans.ref>6[1],
+						      $<trans.ref>6[2]));
 		      }
 
 		      /* put the cube in the list */
@@ -540,11 +540,11 @@ iftok: IFDEF '(' NAME ')'  {
 			s = new Not(new Object(s));
 		      }
 
-		      Object O(s);
+		      Object* O = new Object(s);
 		      if ($<trans.hasRef>8) {
-			O.setReference( TinyVector<3>($<trans.ref>8[0],
-						      $<trans.ref>8[1],
-						      $<trans.ref>8[2]));
+			O->setReference( TinyVector<3>($<trans.ref>8[0],
+						       $<trans.ref>8[1],
+						       $<trans.ref>8[2]));
 		      }
 
 		      /* put the cylinder in the list */
@@ -573,11 +573,11 @@ iftok: IFDEF '(' NAME ')'  {
 			s = new Not(new Object(s));
 		      }
 
-		      Object O(s);
+		      Object* O = new Object(s);
 		      if ($<trans.hasRef>10) {
-			O.setReference( TinyVector<3>($<trans.ref>10[0],
-						      $<trans.ref>10[1],
-						      $<trans.ref>10[2]));
+			O->setReference( TinyVector<3>($<trans.ref>10[0],
+						       $<trans.ref>10[1],
+						       $<trans.ref>10[2]));
 		      }
 
 		      /* put the cylinder in the list */
@@ -605,11 +605,11 @@ iftok: IFDEF '(' NAME ')'  {
 			s = new Not(new Object(s));
 		      }
 
-		      Object O(s);
+		      Object* O = new Object(s);
 		      if ($<trans.hasRef>6) {
-			O.setReference( TinyVector<3>($<trans.ref>6[0],
-						      $<trans.ref>6[1],
-						      $<trans.ref>6[2]));
+			O->setReference( TinyVector<3>($<trans.ref>6[0],
+						       $<trans.ref>6[1],
+						       $<trans.ref>6[2]));
 		      }
 
 		      if (BoolOp) {
@@ -623,7 +623,7 @@ iftok: IFDEF '(' NAME ')'  {
               | UNION '{' { 
 		        if (execute) {
 			  BoolOpStack.push(BoolOp);     // store previous context
-			  OpStack.push(std::vector<Object>()); // start new vetor
+			  OpStack.push(std::vector<ReferenceCounting<Object> >()); // start new vetor
 		          BoolOp = true;
 			}
 	              }
@@ -635,15 +635,15 @@ iftok: IFDEF '(' NAME ')'  {
 		     BoolOpStack.pop();
 		     Union* u = new Union();
 		     for (size_t i=0; i<OpStack.top().size(); i++)
-		       (*u).push_back(new Object(OpStack.top()[i]));
+		       u->push_back(OpStack.top()[i]);
 		     OpStack.pop();
 
 		     parsetrans& transformations = $5;
-		     (*u).parseTransform(transformations);
+		     u->parseTransform(transformations);
 
-		     Object O(u);
+		     Object* O = new Object(u);
 		     if ($<trans.hasRef>5) {
-		       O.setReference(TinyVector<3>($<trans.ref>5[0],
+		       O->setReference(TinyVector<3>($<trans.ref>5[0],
 						    $<trans.ref>5[1],
 						    $<trans.ref>5[2]));
 		     }
@@ -659,7 +659,7 @@ iftok: IFDEF '(' NAME ')'  {
           | INTERSECTION '{' { 
 		        if (execute) {
 			  BoolOpStack.push(BoolOp);     // store previous context
-			  OpStack.push(std::vector<Object>()); // start new vetor
+			  OpStack.push(std::vector<ReferenceCounting<Object> >()); // start new vetor
 		          BoolOp = true;
 			}
 	              }
@@ -672,17 +672,17 @@ iftok: IFDEF '(' NAME ')'  {
 		     Intersection* I = new Intersection();
 
 		     for (size_t i=0; i<OpStack.top().size(); i++)
-		       (*I).push_back(new Object(OpStack.top()[i]));
+		       I->push_back(OpStack.top()[i]);
 		     OpStack.pop();
 
 		     parsetrans& transformations = $5;
 		     (*I).parseTransform(transformations);
 
-		     Object O(I);
+		     Object* O = new Object(I);
 		      if ($<trans.hasRef>5) {
-			O.setReference( TinyVector<3>($<trans.ref>5[0],
-						      $<trans.ref>5[1],
-						      $<trans.ref>5[2]));
+			O->setReference( TinyVector<3>($<trans.ref>5[0],
+						       $<trans.ref>5[1],
+						       $<trans.ref>5[2]));
 		      }
 
 		     if (BoolOp) {
@@ -696,7 +696,7 @@ iftok: IFDEF '(' NAME ')'  {
           | DIFFERENCE '{' { 
 		        if (execute) {
 			  BoolOpStack.push(BoolOp);     // store previous context
-			  OpStack.push(std::vector<Object>()); // start new vetor
+			  OpStack.push(std::vector<ReferenceCounting<Object> >()); // start new vetor
 		          BoolOp = true;
 			}
 	              }
@@ -709,18 +709,18 @@ iftok: IFDEF '(' NAME ')'  {
 		     Difference* d = new Difference();
 	
 		     for (size_t i=0; i<OpStack.top().size(); i++) {
-		       (*d).push_back(new Object(OpStack.top()[i]));
+		       (*d).push_back(OpStack.top()[i]);
 		     }
 		     OpStack.pop();
 
 		     parsetrans& transformations = $5;
 		     (*d).parseTransform(transformations);
 
-		     Object O(d);
+		     Object* O = new Object(d);
 		     if ($<trans.hasRef>5) {
-		       O.setReference(TinyVector<3>($<trans.ref>5[0],
-						    $<trans.ref>5[1],
-						    $<trans.ref>5[2]));
+		       O->setReference(TinyVector<3>($<trans.ref>5[0],
+						     $<trans.ref>5[1],
+						     $<trans.ref>5[2]));
 		     }
 
 		     if (BoolOp) {
@@ -737,7 +737,7 @@ iftok: IFDEF '(' NAME ')'  {
 #endif // __GNUC__
 		        if (execute) {
 			  BoolOpStack.push(BoolOp);     // store previous context
-			  OpStack.push(std::vector<Object>()); // start new vetor
+			  OpStack.push(std::vector<ReferenceCounting<Object> >()); // start new vetor
 		          BoolOp = true;
 			}
 	              }
@@ -750,17 +750,17 @@ iftok: IFDEF '(' NAME ')'  {
 		     BoolOpStack.pop();
 		     Union* u = new Union(); 
 		     for (size_t i=0; i<OpStack.top().size(); i++)
-		       (*u).push_back(new Object(OpStack.top()[i]));
+		       (*u).push_back(OpStack.top()[i]);
 		     OpStack.pop();
 
 		     parsetrans& transformations = $5;
 		     (*u).parseTransform(transformations);
 
-		     Object O(u);
+		     Object* O = new Object(u);
 		     if ($<trans.hasRef>5) {
-		       O.setReference(TinyVector<3>($<trans.ref>5[0],
-						    $<trans.ref>5[1],
-						    $<trans.ref>5[2]));
+		       O->setReference(TinyVector<3>($<trans.ref>5[0],
+						     $<trans.ref>5[1],
+						     $<trans.ref>5[2]));
 		     }
 
 		     if (BoolOp) {

@@ -6,6 +6,7 @@ AM_CXXFLAGS=@MPI_CXXFLAGS@ @PETSC_CXXFLAGS@
 endif # USES_PETSC
 
 noinst_HEADERS	=					\
+	AnalyticShape.hpp				\
 	BaseFEMDiscretization.hpp			\
 	BinaryOperation.hpp				\
 	Boundary.hpp					\
@@ -195,6 +196,7 @@ noinst_HEADERS	=					\
 noinst_LIBRARIES = libffsolve.a
 
 libffsolve_a_SOURCES =					\
+	AnalyticShape.cpp				\
 	BoundarySurfaceMesh.cpp				\
 	BoundaryConditionDiscretizationElimination.cpp	\
 	BoundaryConditionDiscretizationPenalty.cpp	\

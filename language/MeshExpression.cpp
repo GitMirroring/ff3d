@@ -54,6 +54,8 @@
 #include <FieldExpression.hpp>
 #include <ScalarFunctionBase.hpp>
 
+#include <StringExpression.hpp>
+
 ReferenceCounting<Mesh> MeshExpression::mesh() const
 {
   assert(__typeOfMesh != MeshExpression::undefined);
@@ -234,7 +236,7 @@ MeshExpressionVariable::~MeshExpressionVariable()
 std::ostream&
 MeshExpressionRead::put(std::ostream& os) const
 {
-  os << "read(" << (*__fileDescriptor).toString() << ",\"" << (*__filename).value() << "\")";
+  os << "read(" << __fileDescriptor->toString() << ",\"" << __filename->value() << "\")";
   return os;
 }
 
@@ -346,10 +348,11 @@ put(std::ostream& os) const
 template <typename ExtractedMeshType>
 void MeshExpressionExtract::__extract()
 {
+  Mesh* mesh = __originalMesh->mesh();
    MeshExtractor<ExtractedMeshType>
-     extractor(static_cast<const ExtractedMeshType&>(*(*__originalMesh).mesh()));
+     extractor(dynamic_cast<ExtractedMeshType*>(mesh));
 
-   const int ref = static_cast<int>((*__referenceToExtract).realValue());
+   const int ref = static_cast<int>(__referenceToExtract->realValue());
    if (ref < 0) {
      throw ErrorHandler(__FILE__,__LINE__,
 			"Element references have to be positives",

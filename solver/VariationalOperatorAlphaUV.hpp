@@ -43,11 +43,11 @@ public:
   /** 
    * Access to \f$\alpha\f$
    * 
-   * @return *__Alpha
+   * @return __Alpha
    */
-  const ScalarFunctionBase& alpha() const
+  ConstReferenceCounting<ScalarFunctionBase> alpha() const
   {
-    return *__Alpha;
+    return __Alpha;
   }
 
   /** 

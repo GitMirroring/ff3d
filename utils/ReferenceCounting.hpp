@@ -238,26 +238,6 @@ public:
   }
 
   //! operator=
-  const ConstReferenceCounting& operator = (const ReferencedClass& referenced)
-  {
-#ifndef NDEBUG
-    fflog(4) << __ref << ':' << number()
-	     << ": remove operator=(T&) ConstReferenceCounting on "
-	     << typeid(__ref).name() << '\n';
-#endif // NDEBUG
-    RCC.removeReference(*this);
-
-    __ref = &referenced;
-#ifndef NDEBUG
-    fflog(4) << __ref << ':' << number() << ": create operator=(T&) ConstReferenceCounting on "
-	     << typeid(__ref).name() << '\n';
-#endif // NDEBUG
-    RCC.addReference(*this);
-
-    return *this;
-  }
-
-  //! operator=
   const ConstReferenceCounting&
   operator = (const ConstReferenceCounting<ReferencedClass>& O)
   {
@@ -303,19 +283,6 @@ public:
 #ifndef NDEBUG
     fflog(4) << __ref << ':' << number()
 	     << ": create ~copy ConstReferenceCounting on "
-	     << typeid(__ref).name() << '\n';
-#endif // NDEBUG
-    RCC.addReference(*this);
-  }
-
-  //! copy constructor
-  ConstReferenceCounting(const ReferencedClass& referenced)
-    : RCC(ReferenceCountingCenter::instance()),
-      __ref(&referenced)
-  {
-#ifndef NDEBUG
-    fflog(4) << __ref << ':' << number()
-	     << ": create reference ConstReferenceCounting on "
 	     << typeid(__ref).name() << '\n';
 #endif // NDEBUG
     RCC.addReference(*this);
@@ -491,28 +458,6 @@ public:
   bool operator != (const ConstReferenceCounting<ReferencedClass> & rc) const
   {
     return (__ref != rc.__ref);
-  }
-
-  //! operator =
-  const ReferenceCounting& operator = (ReferencedClass& ref)
-  {
-#ifndef NDEBUG
-    fflog(4) << __ref << ':' << number()
-	     << ": remove operator=(ReferencedClass&) ReferenceCounting on "
-	     << typeid(__ref).name() << '\n';
-#endif // NDEBUG
-    RCC.removeReference(*this);
-
-    __ref = &ref;
-
-#ifndef NDEBUG
-    fflog(4) << __ref << ':' << number()
-	     << ": create operator=(ReferencedClass&) ReferenceCounting on "
-	     << typeid(__ref).name() << '\n';
-#endif // NDEBUG
-    RCC.addReference(*this);
-
-    return *this;
   }
 
   //! operator =

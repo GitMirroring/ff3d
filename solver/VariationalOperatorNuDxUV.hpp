@@ -44,11 +44,11 @@ public:
   /** 
    * Access to @f$\nu@f$
    * 
-   * @return *__nu
+   * @return __nu
    */
-  const ScalarFunctionBase& nu() const
+  ConstReferenceCounting<ScalarFunctionBase> nu() const
   {
-    return *__nu;
+    return __nu;
   }
 
   /** 

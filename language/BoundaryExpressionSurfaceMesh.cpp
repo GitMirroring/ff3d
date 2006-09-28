@@ -48,17 +48,20 @@ execute()
     switch (m->type()) {
     case Mesh::cartesianHexahedraMesh: {
       const Structured3DMesh& mesh = dynamic_cast<const Structured3DMesh&>(*m);
-      __boundary = new BoundarySurfaceMesh(mesh.surfaceMesh());
+      const SurfaceMesh* surface = mesh.surfaceMesh();
+      __boundary = new BoundarySurfaceMesh(surface);
       break;
     }
     case Mesh::tetrahedraMesh: {
       const MeshOfTetrahedra& mesh = dynamic_cast<const MeshOfTetrahedra&>(*m);
-      __boundary = new BoundarySurfaceMesh(mesh.surfaceMesh());
+      const SurfaceMesh* surface = mesh.surfaceMesh();
+      __boundary = new BoundarySurfaceMesh(surface);
       break;
     }
     case Mesh::hexahedraMesh: {
       const MeshOfHexahedra& mesh = dynamic_cast<const MeshOfHexahedra&>(*m);
-      __boundary = new BoundarySurfaceMesh(mesh.surfaceMesh());
+      const SurfaceMesh* surface = mesh.surfaceMesh();
+      __boundary = new BoundarySurfaceMesh(surface);
       break;
     }
     default: {
@@ -72,7 +75,7 @@ execute()
   case Mesh::surface: {
     assert(m->type() == Mesh::surfaceMeshTriangles);
     __boundary
-      = new BoundarySurfaceMesh(dynamic_cast<const SurfaceMeshOfTriangles&>(*m));
+      = new BoundarySurfaceMesh(dynamic_cast<const SurfaceMeshOfTriangles*>(m));
     break;
   }
   default: {

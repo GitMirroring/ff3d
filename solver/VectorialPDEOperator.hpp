@@ -61,11 +61,11 @@ public:
    * 
    * @return __vectorPDEOperator[i]
    */
-  PDEOperatorSum&
+  ReferenceCounting<PDEOperatorSum>
   operator[](const size_t& i)
   {
     assert(i<__vectorPDEOperator.size());
-    return (*__vectorPDEOperator[i]);
+    return __vectorPDEOperator[i];
   }
 
   /** 
@@ -75,11 +75,11 @@ public:
    * 
    * @return __vectorPDEOperator[i]
    */
-  const PDEOperatorSum&
+  ConstReferenceCounting<PDEOperatorSum>
   operator[](const size_t& i) const
   {
     assert(i<__vectorPDEOperator.size());
-    return (*__vectorPDEOperator[i]);
+    return __vectorPDEOperator[i];
   }
 
   /** 

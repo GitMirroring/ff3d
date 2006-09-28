@@ -36,6 +36,7 @@
 
 #include <VariationalProblem.hpp>
 
+#include <SceneExpression.hpp>
 #include <Scene.hpp>
 
 #include <Structured3DMesh.hpp>
@@ -47,6 +48,10 @@
 
 #include <FEMFunction.hpp>
 #include <FEMFunctionBuilder.hpp>
+
+#include <DomainExpression.hpp>
+#include <DomainExpressionSet.hpp>
+#include <DomainExpressionVariable.hpp>
 
 SolverExpression::SolverExpression(const SolverExpression& e)
   : Expression(e),

@@ -93,7 +93,7 @@ public:
   ConstReferenceCounting<FirstOrderOperator::Vector>
   nu() const
   {
-    return *__nu;
+    return __nu;
   }
 
   /** 

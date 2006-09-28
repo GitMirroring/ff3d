@@ -40,7 +40,7 @@ BoundarySurfaceMesh(const BoundarySurfaceMesh& B)
 }
 
 BoundarySurfaceMesh::
-BoundarySurfaceMesh(const SurfaceMesh& sm)
+BoundarySurfaceMesh(ConstReferenceCounting<SurfaceMesh> sm)
   : Boundary(Boundary::surfaceMesh),
     __surfaceMesh(sm)
 {

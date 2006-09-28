@@ -14,6 +14,10 @@ noinst_HEADERS	=					\
 	BoundaryExpressionSurfaceMesh.hpp		\
 	BoundaryExpressionReferences.hpp		\
 	DomainExpression.hpp				\
+	DomainExpressionAnalytic.hpp			\
+	DomainExpressionSet.hpp				\
+	DomainExpressionUndefined.hpp			\
+	DomainExpressionVariable.hpp			\
 	EmbededFunctions.hpp				\
 	Expression.hpp					\
 	FFLexer.hpp					\
@@ -97,6 +101,10 @@ libfflanguage_a_SOURCES=FFLexer.cpp			\
 	BoundaryExpressionReferences.cpp		\
 	BoundaryExpressionSurfaceMesh.cpp		\
 	DomainExpression.cpp				\
+	DomainExpressionAnalytic.cpp			\
+	DomainExpressionSet.cpp				\
+	DomainExpressionUndefined.cpp			\
+	DomainExpressionVariable.cpp			\
 	EmbededFunctions.cpp				\
 	FieldExpression.cpp				\
 	FunctionExpression.cpp				\

@@ -25,7 +25,7 @@ real_t
 ScalarFunctionObjectCharacteristic::
 operator()(const TinyVector<3, real_t>& X) const
 {
-  for (std::list<Object* >::const_iterator i = __objects.begin();
+  for (std::list<ConstReferenceCounting<Object> >::const_iterator i = __objects.begin();
        i != __objects.end(); ++i) {
     if ((*i)->inside(X)) {
       return 1;
@@ -35,14 +35,14 @@ operator()(const TinyVector<3, real_t>& X) const
 }
 
 ScalarFunctionObjectCharacteristic::
-ScalarFunctionObjectCharacteristic(ReferenceCounting<Scene> scene,
+ScalarFunctionObjectCharacteristic(ConstReferenceCounting<Scene> scene,
 				   const TinyVector<3, real_t>& ref)
   : ScalarFunctionBase(ScalarFunctionBase::objectCharacteristic),
     __reference(ref)
 {
   for (size_t i =0; i<scene->nbObjects() ; ++i) {
-    if (scene->object(i).reference() == ref) {
-      __objects.push_back(&(scene->object(i)));
+    if (scene->object(i)->reference() == ref) {
+      __objects.push_back(scene->object(i));
     }
   }
 

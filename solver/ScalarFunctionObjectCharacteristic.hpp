@@ -43,7 +43,7 @@ class ScalarFunctionObjectCharacteristic
 private:
   const TinyVector<3,real_t>
   __reference;			/**< reference of the object */
-  std::list<Object*>
+  std::list<ConstReferenceCounting<Object> >
   __objects;			/**< list of object of that reference */
 
   /** 
@@ -79,7 +79,7 @@ public:
    * @param scene the scene
    * @param ref the reference of objects to select in the scene
    */
-  ScalarFunctionObjectCharacteristic(ReferenceCounting<Scene> scene,
+  ScalarFunctionObjectCharacteristic(ConstReferenceCounting<Scene> scene,
 				     const TinyVector<3, real_t>& ref);
 
   /** 

@@ -39,7 +39,7 @@ class MeshWriter
 private:
   std::ostream& __os;		/**< The output stream */
 
-  ReferenceCounting<Mesh> __mesh; /**< The mesh to write */
+  ConstReferenceCounting<Mesh> __mesh; /**< The mesh to write */
 
   std::string __cr;		/**< The end of line caracter */
 
@@ -67,7 +67,7 @@ private:
    * 
    */
   template <typename MeshType>
-  void __saveElements(const MeshType& m);
+  void __saveElements(ConstReferenceCounting<MeshType> m);
 
 public:
 
@@ -79,7 +79,7 @@ public:
    * @param cr
    */
   MeshWriter(std::ostream& os,
-	     ReferenceCounting<Mesh> mesh,
+	     ConstReferenceCounting<Mesh> mesh,
 	     std::string cr)
     : __os(os),
       __mesh(mesh),

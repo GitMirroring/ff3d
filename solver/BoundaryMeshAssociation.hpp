@@ -200,7 +200,7 @@ public:
    * @param mesh the complete domain mesh
    */
   void setPOVMeshes(const Domain& omega,
-		    const SurfaceMeshOfTriangles& mesh)
+		    ConstReferenceCounting<SurfaceMeshOfTriangles> mesh)
   {
     for (MapBoundaryToMesh::iterator i = __boundaryMesh.begin();
 	 i != __boundaryMesh.end(); ++i) {

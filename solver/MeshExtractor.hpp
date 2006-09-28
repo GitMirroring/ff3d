@@ -73,7 +73,7 @@ template <typename MeshType>
 class MeshExtractor
 {
 private:
-  const MeshType& __originalMesh; /**< The original mesh */
+  ConstReferenceCounting<MeshType> __originalMesh; /**< The original mesh */
 
 public:
   /** 
@@ -90,11 +90,11 @@ public:
 
     std::set<size_t> keptCells;
 
-    for (typename MeshType::const_iterator icell(__originalMesh);
+    for (typename MeshType::const_iterator icell(*__originalMesh);
 	 not(icell.end()); ++icell) {
       const CellType& cell = *icell;
       if (referencesSet.find(cell.reference()) != referencesSet.end()) {
-	keptCells.insert(__originalMesh.cellNumber(cell));
+	keptCells.insert(__originalMesh->cellNumber(cell));
       }
     }
 
@@ -119,15 +119,15 @@ public:
     size_t n=0;
     for (std::set<size_t>::const_iterator i = keptCells.begin();
 	 i != keptCells.end(); ++i, ++n) {
-      const CellType& cell = __originalMesh.cell(*i);
+      const CellType& cell = __originalMesh->cell(*i);
       cellList[n] = cell;
     }
 
-    MeshType* m = new MeshType(__originalMesh.__verticesSet,
-			       __originalMesh.__verticesCorrespondance,
+    MeshType* m = new MeshType(__originalMesh->__verticesSet,
+			       __originalMesh->__verticesCorrespondance,
 			       pCellList);
 
-    CopyBackgroundMesh<MeshType>::copy(__originalMesh, m);
+    CopyBackgroundMesh<MeshType>::copy(*__originalMesh, m);
 
     return m;
   }
@@ -137,7 +137,7 @@ public:
    * 
    * @param m the given mesh
    */
-  MeshExtractor(const MeshType& m)
+  MeshExtractor(ConstReferenceCounting<MeshType> m)
     : __originalMesh(m)
   {
     ;

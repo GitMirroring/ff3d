@@ -44,11 +44,11 @@ public:
    * 
    * Access to @f$\mu@f$
    * 
-   * @return *__mu
+   * @return __mu
    */
-  const ScalarFunctionBase& mu() const
+  ConstReferenceCounting<ScalarFunctionBase> mu() const
   {
-    return *__mu;
+    return __mu;
   }
 
   /** 
