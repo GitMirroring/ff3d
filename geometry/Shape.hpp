@@ -17,7 +17,6 @@
 
 //  $Id$
 
-
 #ifndef SHAPE_HPP
 #define SHAPE_HPP
 
@@ -56,7 +55,8 @@ public:
     intersection,
     not_,
     infiniteCylinder,
-    infiniteCone
+    infiniteCone,
+    analytic
   };
 
   typedef std::vector<ConstReferenceCounting<Transform> > TransformationsList;
