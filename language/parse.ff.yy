@@ -72,6 +72,11 @@
 #include <SceneExpression.hpp>
 
 #include <DomainExpression.hpp>
+#include <DomainExpressionAnalytic.hpp>
+#include <DomainExpressionSet.hpp>
+#include <DomainExpressionUndefined.hpp>
+#include <DomainExpressionVariable.hpp>
+
 #include <InsideExpression.hpp>
 #include <InsideListExpression.hpp>
 
@@ -904,6 +909,10 @@ domainexp:
   DOMAIN_ '(' sceneexp ',' domaindefexp ')'
 {
   $$ = new DomainExpressionSet($3, $5);
+}
+| DOMAIN_ '(' boolfunctionexp ')'
+{
+  $$ = new DomainExpressionAnalytic($3);
 }
 | VARDOMAINID
 {
