@@ -17,13 +17,10 @@
 
 //  $Id$
 
-#ifndef _DOMAIN_EXPRESSION_HPP_
-#define _DOMAIN_EXPRESSION_HPP_
+#ifndef DOMAIN_EXPRESSION_HPP
+#define DOMAIN_EXPRESSION_HPP
 
 #include <Expression.hpp>
-#include <SceneExpression.hpp>
-#include <InsideListExpression.hpp>
-#include <Variable.hpp>
 
 /*!
   \class DomainExpression
@@ -41,8 +38,9 @@ protected:
 
 public:
   enum DomainType {
-    undefined,
+    analytic,
     set,
+    undefined,
     variable
   };
 
@@ -59,88 +57,9 @@ public:
 
   DomainExpression(const DomainExpression& e);
 
-  DomainExpression(ReferenceCounting<Domain> m,
-		   const DomainExpression::DomainType& t);
+  DomainExpression(const DomainExpression::DomainType& t);
 
   virtual ~DomainExpression();
 };
 
-/*!
-  \class DomainExpressionSet
-
-  This class defines the class of domain set expressions.
-
-  \author Stephane Del Pino
- */
-class DomainExpressionSet
-  : public DomainExpression
-{
-private:
-  ReferenceCounting<SceneExpression> __scene;
-
-  ReferenceCounting<InsideListExpression> __definition;
-
-  std::ostream& put(std::ostream& os) const;
-
-public:
-  ReferenceCounting<SceneExpression> scene();
-
-  void execute();
-
-  DomainExpressionSet(ReferenceCounting<SceneExpression> s,
-		      ReferenceCounting<InsideListExpression> def);
-
-  DomainExpressionSet(const DomainExpressionSet& m);
-
-  ~DomainExpressionSet();
-};
-
-class DomainExpressionVariable
-  : public DomainExpression
-{
-private:
-  ReferenceCounting<DomainVariable> __domainVariable;
-
-  std::ostream& put(std::ostream& os) const
-  {
-    os << (*__domainVariable).name();
-    return os;
-  }
-
-public:
-  void execute();
-  ReferenceCounting<DomainExpression> domainExpression() const;
-
-  DomainExpressionVariable(ReferenceCounting<DomainVariable> r);
-
-  DomainExpressionVariable(const DomainExpressionVariable& e);
-
-  ~DomainExpressionVariable();
-};
-
-class DomainExpressionUndefined
-  : public DomainExpression
-{
-private:
-  std::ostream& put(std::ostream& os) const
-  {
-    os << "undefined domain";
-    return os;
-  }
-
-public:
-
-  void execute()
-  {
-    ;
-  }
-
-  DomainExpressionUndefined();
-
-  DomainExpressionUndefined(const DomainExpressionUndefined& m);
-
-  ~DomainExpressionUndefined();
-};
-
-#endif // _DOMAIN_EXPRESSION_HPP_
-
+#endif // DOMAIN_EXPRESSION_HPP

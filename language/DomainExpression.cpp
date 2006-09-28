@@ -29,7 +29,8 @@ ReferenceCounting<Domain> DomainExpression::domain() const
   return __domain;
 }
 
-DomainExpression::DomainExpression(const DomainExpression& e)
+DomainExpression::
+DomainExpression(const DomainExpression& e)
   : Expression(e),
     __domain(e.__domain),
     __domainType(e.__domainType)
@@ -37,127 +38,16 @@ DomainExpression::DomainExpression(const DomainExpression& e)
   ;
 }
 
-DomainExpression::DomainExpression(ReferenceCounting<Domain> domain,
-				   const DomainExpression::DomainType& t)
+DomainExpression::
+DomainExpression(const DomainExpression::DomainType& t)
   : Expression(Expression::domain),
-    __domain(domain),
     __domainType(t)
 {
   ;
 }
 
-DomainExpression::~DomainExpression()
+DomainExpression::
+~DomainExpression()
 {
   ;
 }
-
-
-std::ostream& DomainExpressionSet::put(std::ostream& os) const
-{
-  os << __FILE__ << ':' << __LINE__ << ": NOT IMPLEMENTED\n";
-  return os;
-}
-
-ReferenceCounting<SceneExpression>
-DomainExpressionSet::scene()
-{
-  return __scene;
-}
-
-void DomainExpressionSet::execute()
-{
-  ffout(2) << "Building Domain ...\n";
-  (*__scene).execute();
-  const Scene& S = *(*__scene).scene();
-
-  __domain = new Domain(S);
-
-  if(__definition != 0) {
-    (*__definition).execute();
-    ffout(2) << "\tDomain is: " << *__definition << '\n';
-    (*__domain).setObjects((*__definition).objects(S));
-  }
-  ffout(2) << "Done\n";
-}
-
-DomainExpressionSet::
-DomainExpressionSet(ReferenceCounting<SceneExpression> S,
-		    ReferenceCounting<InsideListExpression> def)
-  : DomainExpression(0,
-		     DomainExpression::set),
-    __scene(S),
-    __definition(def)
-{
-  ;
-}
-
-
-DomainExpressionSet::
-DomainExpressionSet(const DomainExpressionSet& m)
-  : DomainExpression(m),
-    __scene(m.__scene)
-{
-  ;
-}
-
-DomainExpressionSet::
-~DomainExpressionSet()
-{
-  ;
-}
-
-ReferenceCounting<DomainExpression>
-DomainExpressionVariable::domainExpression() const
-{
-  return (*__domainVariable).expression();
-}
-
-DomainExpressionVariable::
-DomainExpressionVariable(ReferenceCounting<DomainVariable> r)
-  : DomainExpression(0,
-		     DomainExpression::variable),
-    __domainVariable(r)
-{
-  ;
-}
-
-DomainExpressionVariable::
-DomainExpressionVariable(const DomainExpressionVariable& e)
-  : DomainExpression(e),
-    __domainVariable(e.__domainVariable)
-{
-  ;
-}
-
-DomainExpressionVariable::~DomainExpressionVariable()
-{
-  ;
-}
-
-void DomainExpressionVariable::execute()
-{
-  __domain = (*(*__domainVariable).expression()).domain();
-}
-
-
-DomainExpressionUndefined
-::DomainExpressionUndefined()
-  : DomainExpression(0,
-		     DomainExpression::undefined)
-{
-  ;
-}
-
-DomainExpressionUndefined
-::DomainExpressionUndefined(const DomainExpressionUndefined& m)
-  : DomainExpression(m)
-{
-  ;
-}
-
-DomainExpressionUndefined
-::~DomainExpressionUndefined()
-{
-  ;
-}
-
