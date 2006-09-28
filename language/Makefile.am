@@ -152,7 +152,9 @@ libfflanguage_a_SOURCES=FFLexer.cpp			\
 
 CLEANFILES=parse.ff.cc parse.ff.h parse.ff.output parse.pov.cc parse.pov.h parse.pov.output
 
-BUILT_SOURCES=parse.ff.cc parse.ff.h parse.pov.cc parse.pov.h 
+BUILT_SOURCES=parse.ff.cc parse.pov.cc 
+
+BUILT_HEADER=parse.ff.h parse.pov.h 
 
 
 parse.ff.cc parse.ff.h: $(srcdir)/parse.ff.yy
