@@ -8,7 +8,9 @@ Bugs fixed in 1.0pre9:
 
 New in 1.0pre9:
 * Completely rewrote the function algebra
-* Add a set of non-regression tests
+* Added (at last!) a set of non-regression tests
+* Added reader for 2D 'am_fmt' mesh format
+* Added domain by function definition (e.g. domain(f<g))
 
 
 Bugs fixed in 1.0pre8:
