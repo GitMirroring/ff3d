@@ -144,10 +144,8 @@ MeshExpressionStructured::
   ;
 }
 
-
-
-
-std::ostream& MeshExpressionSurface::put(std::ostream& os) const
+std::ostream& MeshExpressionSurface::
+put(std::ostream& os) const
 {
   throw ErrorHandler(__FILE__,__LINE__,
 		     "not implemented",
@@ -155,30 +153,49 @@ std::ostream& MeshExpressionSurface::put(std::ostream& os) const
   return os;
 }
 
-void MeshExpressionSurface::execute()
+void MeshExpressionSurface::
+execute()
 {
-  (*__domain).execute();
-  (*__smesh).execute();
+  __domain->execute();
+  __smesh->execute();
 
-  __mesh = new SurfaceMeshOfTriangles();
-
-  Structured3DMesh& SMesh
-    = dynamic_cast<Structured3DMesh&>(*(*__smesh).mesh());
-  SurfaceMeshOfTriangles& surfaceMesh
-    = dynamic_cast<SurfaceMeshOfTriangles&>(*__mesh);
-
-  Domain& omega = (*(*__domain).domain());
-
-  if(omega.isR3()) {
+  if (__smesh->mesh()->family() != Mesh::volume) {
     throw ErrorHandler(__FILE__,__LINE__,
-		       "trying to mesh a domain which is equal to R3!",
+		       "Cannot build a surface mesh using mesh \""+
+		       stringify(*__smesh)+
+		       "\" a volume mesh is mandatory!",
 		       ErrorHandler::normal);
   }
 
-  SurfaceMeshGenerator S;
-  S.generateSurfacicMesh(omega,
-			 SMesh,
-			 surfaceMesh);
+  Domain& omega = *__domain->domain();
+
+  if(omega.isR3()) {
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "trying to mesh the boundary of R3!",
+		       ErrorHandler::normal);
+  }
+
+  switch (__smesh->mesh()->type()) {
+  case Mesh::cartesianHexahedraMesh: {
+    __mesh = new SurfaceMeshOfTriangles();
+    Structured3DMesh& SMesh
+      = dynamic_cast<Structured3DMesh&>(*__smesh->mesh());
+    SurfaceMeshOfTriangles& surfaceMesh
+      = dynamic_cast<SurfaceMeshOfTriangles&>(*__mesh);
+
+    SurfaceMeshGenerator S;
+    S.generateSurfacicMesh(omega,
+			   SMesh,
+			   surfaceMesh);
+    break;
+  }
+  default: {
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "mesh generation not yet implemented for \""+
+		       stringify(*__smesh)+"\"'s type",
+		       ErrorHandler::normal);
+  }
+  }
 }
 
 MeshExpressionSurface::
