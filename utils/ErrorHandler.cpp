@@ -20,6 +20,8 @@
 #include <ErrorHandler.hpp>
 #include <StreamCenter.hpp>
 
+#include <BaseName.hpp>
+
 void ErrorHandler::writeErrorMessage()
 {
   switch(__type) {
@@ -52,3 +54,16 @@ void ErrorHandler::writeErrorMessage()
   }
   }
 }
+
+ErrorHandler::
+ErrorHandler(const std::string& filename,
+	     const size_t& lineNumber,
+	     const std::string& errorMessage,
+	     const Type& type)
+    : __filename(baseName(filename)),
+      __lineNumber(lineNumber),
+      __errorMessage(errorMessage),
+      __type(type)
+  {
+    ;
+  }

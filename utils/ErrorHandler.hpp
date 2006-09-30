@@ -31,7 +31,6 @@
  * @brief  Error Handling class
  * 
  */
-
 class ErrorHandler
 {
 public:
@@ -80,14 +79,7 @@ public:
   ErrorHandler(const std::string& filename,
 	       const size_t& lineNumber,
 	       const std::string& errorMessage,
-	       const Type& type)
-    : __filename(filename),
-      __lineNumber(lineNumber),
-      __errorMessage(errorMessage),
-      __type(type)
-  {
-    ;
-  }
+	       const Type& type);
 
   /** 
    * The destructor
