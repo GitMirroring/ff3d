@@ -22,24 +22,14 @@
 
 #include <RunningOptions.hpp>
 
+#include <BaseName.hpp>
+
 #include <config.h>
 
 #include <iomanip>
 #include <cassert>
 #include <cstdlib>
 #include <cstdio>
-
-std::string baseName(const std::string& str)
-{
-  size_t begin = 0;
-  size_t end = str.length()-1;
-
-  for (size_t i=0; i<str.length(); ++i) {
-    if (str[i] == '/') begin = i+1;
-  }
-
-  return str.substr(begin,end);
-}
 
 void CommandLineParser::__treatOption(const int& optionNumber,
 				      int& argumentNumber)
