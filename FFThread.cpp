@@ -118,6 +118,15 @@ void FFThread::run()
   catch(ErrorHandler e) {
     e.writeErrorMessage();    
   }
+  catch (std::exception e) {
+    fferr(0) << "error: " << e.what() << "!\n";
+
+    fferr(0) << "\nSTDC++ ERROR: this should not occure, please report it\n";
+    fferr(0) << "\nBUG REPORT: Please send bug reports to:\n"
+	     << "  ff3d-dev@nongnu.org or freefem@ann.jussieu.fr\n"
+	     << "or better, use the Bug Tracking System:\n"
+	     << "  http://savannah.nongnu.org/bugs/?group=ff3d\n";
+  }
   catch(...) {
     fferr(0) << "error: Unknown exception caught!\n";
     fferr(0) << "\nUNEXPECTED ERROR: this should not occure, please report it\n";
