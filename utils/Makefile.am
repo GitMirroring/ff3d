@@ -7,6 +7,7 @@ endif # BUILT_GUI
 
 noinst_HEADERS = \
 	AutoPointer.hpp \
+	BaseName.hpp \
 	Console.hpp \
 	CommandLineOption.hpp \
 	CommandLineParser.hpp \
