@@ -17,53 +17,81 @@
 
 //  $Id$
 
-
-#ifndef TRANSLATION
-#define TRANSLATION
+#ifndef TRANSLATION_HPP
+#define TRANSLATION_HPP
 
 #include <Transform.hpp>
 #include <TinyVector.hpp>
-/*!
-  \class Translation
-  This class defines translations using the same description that \p POV-Ray.
 
-  Shapes are translated by the vector \a vect.
-
-  \author Stéphane Del Pino
+/**
+ * @file   Translation.hpp
+ * @author Stephane Del Pino
+ * @date   Mon Oct  2 01:13:41 2006
+ * 
+ * @brief  POVRay translation
  */
 class Translation
   : public Transform
 {
 private:
-  //! The Translation vector.
-  TinyVector<3> __vect;
+  const TinyVector<3,real_t>
+  __vect;			/**< Translation vector */
 
 public:
+  /** 
+   * Applies the translation to a vector
+   * 
+   * @param x given vector
+   * 
+   * @return @f$ x+b @f$
+   */
+  TinyVector<3,real_t> operator()(const TinyVector<3,real_t>& x) const;
 
-  //! Applies the Translation to the vector \a v.
-  TinyVector<3>& operator()(TinyVector<3>& v) const;
+  /** 
+   * Applies the translation to a vector
+   * 
+   * @param x 
+   * 
+   * @return @f$ x-b @f$
+   */
+  TinyVector<3,real_t> inverse(const TinyVector<3,real_t>& x) const;
 
-  //! Applies the inverse Translation to the vector \a v.
-  TinyVector<3>& inverse(TinyVector<3>& v) const;
-
-  //! Prints Translation informations to a std::string.
+  /** 
+   * Writes the Translation to a string
+   * 
+   * @return Translation string
+   */
   std::string povWrite() const;
 
-  //! Default constructor.
-  Translation();
+  /** 
+   * Gets a copy of the Translation
+   * 
+   * @return deep copy of the Translation
+   */
+  ReferenceCounting<Transform> getCopy() const;
 
-  //! Constructs a Translation by vector \a v.
-  Translation(const TinyVector<3>& v);
+  /** 
+   * Constructor
+   * 
+   * @param t translation
+   */
+  Translation(const TinyVector<3,real_t>& t);
 
-  //! Copy constructor.
+  /** 
+   * Copy constructor
+   * 
+   * @param T given Translation
+   */
   Translation(const Translation& T);
 
-  //! Destructor.
+  /** 
+   * Destructor
+   * 
+   */
   ~Translation()
   {
     ;
   }
 };
 
-#endif // TRANSLATION
-
+#endif // TRANSLATION_HPP

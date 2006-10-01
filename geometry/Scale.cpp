@@ -18,29 +18,34 @@
 //  $Id$
 
 #include <Scale.hpp>
-
 #include <sstream>
 
-//! Applies the scale to a vector \a v.
-TinyVector<3>& Scale::operator()(TinyVector<3>& v) const
+TinyVector<3,real_t> Scale::
+operator()(const TinyVector<3>& v) const
 {
-  v[0] *= __scale[0];
-  v[1] *= __scale[1];
-  v[2] *= __scale[2];
-  return v;
+  TinyVector<3,real_t> temp = v;
+
+  temp[0] *= __scale[0];
+  temp[1] *= __scale[1];
+  temp[2] *= __scale[2];
+
+  return temp;
 }
 
-//! Applies the inverse scale to a vector \a v.
-TinyVector<3>& Scale::inverse(TinyVector<3>& v) const
+TinyVector<3> Scale::
+inverse(const TinyVector<3>& v) const
 {
-  v[0] /= __scale[0];
-  v[1] /= __scale[1];
-  v[2] /= __scale[2];
-  return v;
+  TinyVector<3,real_t> temp = v;
+
+  temp[0] /= __scale[0];
+  temp[1] /= __scale[1];
+  temp[2] /= __scale[2];
+
+  return temp;
 }
 
-//! Prints scale informations to a std::string.
-std::string Scale::povWrite() const
+std::string Scale::
+povWrite() const
 {
   std::stringstream povs;
   povs << "scale <"
@@ -51,28 +56,28 @@ std::string Scale::povWrite() const
        << __scale[2]
        << ">";
   povs << std::ends;
+
   return povs.str();
 }
 
-
-//! Default Constructor.
-Scale::Scale()
+Scale::
+Scale(const TinyVector<3,real_t>& v)
+  : Transform(scale),
+    __scale(v)
 {
-  __type = scale;
-  __scale = 0;
+  ;
 }
 
-//! Constructs a Scale for a given set of scalings passed by \a v.
-Scale::Scale(const TinyVector<3>& v)
+Scale::
+Scale(const Scale& scale)
+  : Transform(scale),
+    __scale(scale.__scale)
 {
-  __type = scale;
-  __scale = v;
+  ;
 }
 
-//! Copy constructor.
-Scale::Scale(const Scale& S)
+ReferenceCounting<Transform> Scale::
+getCopy() const
 {
-  __type = scale;
-  __scale = S.__scale;
+  return new Scale(*this);
 }
-

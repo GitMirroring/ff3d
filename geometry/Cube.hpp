@@ -17,78 +17,109 @@
 
 //  $Id$
 
-// This class provides a toolkit to manipulate Cubes. It inherits from the
-// Shape class.
-
 #ifndef CUBE_HPP
 #define CUBE_HPP
 
 #include <Shape.hpp>
-#include <Index.hpp>
-/*!
-  \class Cube
-  This is the class which defines a Virtual Reality Cube.
+#include <Vertex.hpp>
 
-  \author Stéphane Del Pino.
-*/
+/**
+ * @file   Cube.hpp
+ * @author Stephane Del Pino
+ * @date   Sun Oct  1 19:19:19 2006
+ * 
+ * @brief  POVRay Cube
+ */
 class Cube
   : public Shape
 {
 private:
-  /*! Two oposite corners of the box:
-    \li \a lower is the corner whose coordinates
-    are the smallest (one by one)
-    \li \a higher is the corner whose coordinates
-    are the highest (one by one)
-  */
-  Vertex __lower, __higher; 
+  const Vertex __lower;		/**< lower corner */
+  const Vertex __higher;	/**< higher corner */
 
-  //! returns true if the point \a p is inside the shape.
-  inline bool inShape(const TinyVector<3, real_t>& p) const;
+protected:
+  /** 
+   * returns true if a point is inside the shape.
+   * 
+   * @param x point to test
+   * 
+   * @return true if @a x is inside the shape
+   */
+  bool __inShape(const TinyVector<3, real_t>& x) const
+  {
+    return ((x[0] <= __higher.x()) and
+	    (x[1] <= __higher.y()) and
+	    (x[2] <= __higher.z()) and
+	    (x[0] >= __lower.x())  and
+	    (x[1] >= __lower.y())  and
+	    (x[2] >= __lower.z()));
+  }
 
-  //! Prints the Cube informations using the stream \a s.
-  std::ostream& put(std::ostream& s) const;
+  /** 
+   * Prints the Cube to a stream
+   * 
+   * @param os given stream
+   * 
+   * @return os
+   */
+  std::ostream& __put(std::ostream& os) const;
+
+  /** 
+   * gets a copy of the Cube
+   * 
+   * @return deep copy of the cube
+   */
+  ReferenceCounting<Shape> __getCopy() const;
 
 public:
+  /** 
+   * Gets lower corner's @a i th coordinate
+   * 
+   * @param i coorinate number
+   * 
+   * @return coordinate value
+   */
   const real_t& lowerCorner(const size_t& i) const
   {
     return __lower[i];
   }
 
+  /** 
+   * Gets higher corner's @a i th coordinate
+   * 
+   * @param i coorinate number
+   * 
+   * @return coordinate value
+   */
   const real_t& higherCorner(const size_t& i) const
   {
     return __higher[i];
   }
 
-  //! Copies the Cube \a C.
-  const Cube& operator = (const Cube& C);
+  /** 
+   * Builds a Cube based on vertices @a a and @a b
+   * 
+   * @param a first vertex
+   * @param b second vertex
+   */
+  Cube(const Vertex& a,
+       const Vertex& b);
 
-  //! Builds a Cube based on vertices \a a and \a b
-  Cube(const Vertex& a, const Vertex& b);
-
-  //! Default constructor.
-  Cube();
-
-  //! Copy constructor.
+  /** 
+   * Copy constructor
+   * 
+   * @param C given cube
+   */
   Cube(const Cube& C);
 
-  //! Destructor.
+  /** 
+   * Destructor
+   * 
+   */
   ~Cube()
   {
     ;
   }
 };
 
-//! Returns true if the point \a p is inside the Cube.
-inline bool Cube::inShape(const TinyVector<3, real_t>& p) const
-{
-  return ((p[0] <= __higher.x()) and
-	  (p[1] <= __higher.y()) and
-	  (p[2] <= __higher.z()) and
-	  (p[0] >= __lower.x())  and
-	  (p[1] >= __lower.y())  and
-	  (p[2] >= __lower.z()));
-}
-
 #endif // CUBE_HPP
-

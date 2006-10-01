@@ -19,6 +19,12 @@
 
 #include <AnalyticShape.hpp>
 
+ReferenceCounting<Shape> AnalyticShape::
+__getCopy() const
+{
+  return new AnalyticShape(*this);
+}
+
 AnalyticShape::
 AnalyticShape(ConstReferenceCounting<ScalarFunctionBase> function)
   : Shape(Shape::analytic),

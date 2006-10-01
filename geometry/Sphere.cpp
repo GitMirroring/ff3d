@@ -17,36 +17,14 @@
 
 //  $Id$
 
-
-// This class provides a toolkit to manipulate Spheres. It inherits
-// from the Shape class.
-
 #include <Sphere.hpp>
 
 #include <cmath>
 #include <fstream>
 
-//! copies a the Sphere \a S.
-const Sphere&  Sphere::operator = (const Sphere& S)
-{
-  __center  = S.__center;
-  __radius  = S.__radius;
-  __radius2 = S.__radius2;
-  __trans   = S.__trans;
-  return *this;
-}
-
-//! Default constructor.
-Sphere::Sphere()
-  : Shape(sphere)
-{
-  ;
-}
-
-/*!
-  Builds a Sphere centered on \a c of radius \a r.
-*/
-Sphere::Sphere(const Vertex& c, const real_t& r)
+Sphere::
+Sphere(const Vertex& c,
+       const real_t& r)
   : Shape(sphere),
     __center(c),
     __radius(r),
@@ -55,8 +33,8 @@ Sphere::Sphere(const Vertex& c, const real_t& r)
   ;
 }
 
-//! Copy constructor.
-Sphere::Sphere(const Sphere& S)
+Sphere::
+Sphere(const Sphere& S)
   : Shape(S),
     __center (S.__center),
     __radius (S.__radius),
@@ -65,13 +43,19 @@ Sphere::Sphere(const Sphere& S)
   ;
 }
 
-//! Prints the Sphere informations using the stream \a s.
-std::ostream& Sphere::put(std::ostream& s) const {
-  s << "sphere {\n" << __center
+std::ostream& Sphere::
+__put(std::ostream& os) const
+{
+  os << "sphere {\n" << __center
     << ", " << __radius << '\n';
-  for (size_t i=0; i<nbTransform(); i++)
-    s << (*__trans[i]).povWrite() << '\n';
-  s << "}\n";
-  return s;
+  for (size_t i=0; i<numberOfTransformations(); i++)
+    os << (*__trans[i]).povWrite() << '\n';
+  os << "}\n";
+  return os;
 }
 
+ReferenceCounting<Shape> Sphere::
+__getCopy() const
+{
+  return new Sphere(*this);
+}

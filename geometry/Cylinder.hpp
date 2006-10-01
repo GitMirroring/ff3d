@@ -17,9 +17,6 @@
 
 //  $Id$
 
-// This class provides a toolkit to manipulate Cylinders. It inherits from the
-// Shape class.
-
 #ifndef CYLINDER_HPP
 #define CYLINDER_HPP
 
@@ -31,10 +28,7 @@
  * @date   Sat Feb  7 17:13:00 2004
  * 
  * @brief  This is the class which defines POV-Ray's cylinder.
- * 
- * 
  */
-
 class Cylinder
   : public Shape
 {
@@ -42,70 +36,81 @@ private:
   friend class InfiniteCylinder;
   friend class Plane;
 
-  //! The center of the upper face.
-  TinyVector<3, real_t> __c1;
+  const TinyVector<3, real_t> __c1; /**< center of the upper face */
+  const TinyVector<3, real_t> __c2; /**< center of the lower face */
 
-  //! The center of the lower face
-  TinyVector<3, real_t> __c2;
+  const TinyVector<3, real_t>
+  __center;			/**< usefull vertex to determine the
+				   space inside the Cylinder */
 
-  //! This vertex is usefull to determine the space inside the Cylinder
-  TinyVector<3, real_t> __center;
+  const real_t __radius;	/**< radius of the Cylinder */
 
-  //! The radius of the Cylinder.
-  real_t __radius;
+  const real_t __radius2;	/**< square of the radius of the
+				   Cylinder (since it is usefull very
+				   often, it is a good idea to store
+				   it). */
 
-  /*!  The square of the radius of the Cylinder (since it is usefull very
-    often, it is a good idea to store it).
-  */
-  real_t __radius2;
+  const real_t __half_height;	/**< Half of the height of the
+				   cylinder. Usefull to detect the
+				   space inside the Cylinder */
 
-  /*!  Half of the height of the cylinder. Usefull to detect the space inside
-    the Cylinder.
-  */
-  real_t __half_height;
+  const TinyVector<3, real_t>
+  __unaryVector;		/**< unary vector along the @a c1
+				   @a c2 axis. */
 
- //! The unary vector along the \a c1 \a c2 axis.
-  TinyVector<3, real_t> __unaryVector;
+protected:
+  /** 
+   * checks if a point is inside the Cylinder
+   * 
+   * @param x the point to check
+   * 
+   * @return true if @a x is insde the Cylinder
+   */
+  inline bool __inShape(const TinyVector<3, real_t>& x) const;
 
-  //! Returns true if the point \a p is inside the Cylinder.
-  inline bool inShape(const TinyVector<3, real_t>& p) const;
+  /** 
+   * Writes the Cylinder to a stream
+   * 
+   * @param os output stream
+   * 
+   * @return os
+   */
+  std::ostream& __put(std::ostream& os) const;
 
-  //! Prints the definition of the Cylinder in the stream \a s.
-  std::ostream& put(std::ostream& s) const;
+  /** 
+   * Get a copy of the Cylinder
+   * 
+   * @return deep copy of the cylinder
+   */
+  ReferenceCounting<Shape> __getCopy() const;
+
 public:
-
-  //! Copies a Cylinder.
-  const Cylinder& operator = (const Cylinder&);
-
-  /*! Constructs the Cylinder whose axis is defined \a a and \a b, and of
-    radius r
+  /** 
+   * Constructor
+   * 
+   * @param a first face center
+   * @param b second face center
+   * @param r radius
    */
   Cylinder(const TinyVector<3, real_t>& a,
 	   const TinyVector<3, real_t>& b,
 	   const real_t& r);
 
-  //! Default constructor.
-  Cylinder();
-
-  //! Copy constructor.
+  /** 
+   * Copy constructor
+   * 
+   * @param C given Cylinder
+   */
   Cylinder(const Cylinder& C);
 
-  //! Destructor.
+  /** 
+   * Destructor
+   * 
+   */
   ~Cylinder()
   {
     ;
   }
 };
 
-//! Returns true if the point \a p is inside the Cylinder.
-inline bool Cylinder::inShape(const TinyVector<3, real_t>& v) const
-{
-  TinyVector<3, real_t> x = v-__center;
-
-  real_t ux = __unaryVector * x;
-  TinyVector<3, real_t> normal (x - (ux * __unaryVector));
-  return ((std::abs(ux) < __half_height) && (normal * normal < __radius2));
-}
-
 #endif // CYLINDER_HPP
-

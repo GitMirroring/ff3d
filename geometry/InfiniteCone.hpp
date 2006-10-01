@@ -27,39 +27,61 @@
 
 class Cone;
 
+/**
+ * @file   InfiniteCone.hpp
+ * @author Stephane Del Pino
+ * @date   Mon Oct  2 00:12:50 2006
+ * 
+ * @brief describes an infinite cone. It does not exist in POVRay and is used internally
+ */
 class InfiniteCone
   : public Shape
 {
 private:
-  //! Two faces centers of the cone:
-  Vertex __center1;
-  Vertex __center2; 
+  const Vertex __center1;	/**< first face center */
+  const Vertex __center2;	/**< second face center */
 
-  TinyVector<3, real_t> __axisVector;
-  real_t __height;
+  const TinyVector<3, real_t>
+  __axisVector;			/**< vector defining the cone axis */
 
-  //! The two radius of the cone:
-  real_t __radius1;
-  real_t __radius2;
+  const real_t __height;	/**< height of the infinite cone. This
+				   is useful to check if the point is
+				   inside the InfiniteCone */
 
-  inline bool inShape(const TinyVector<3, real_t>& p) const;
+  const real_t __radius1;	/**< first face radius */
+  const real_t __radius2;	/**< second face radius */
 
-  std::ostream& put(std::ostream& os) const
+protected:
+  /** 
+   * Checks if a point is in the InfiniteCone
+   * 
+   * @param x given point
+   * 
+   * @return true if @f$ x\in S @f$
+   */
+  bool __inShape(const TinyVector<3, real_t>& x) const;
+
+  /** 
+   * Writes the InfiniteCone to a stream
+   * 
+   * @param os given strea,
+   * 
+   * @return os
+   */
+  std::ostream& __put(std::ostream& os) const
   {
     os << "internal infinite cone";
     return os;
   }
 
-public:
   /** 
-   * operator= overloading
+   * gets a copy of the InfiniteCone
    * 
-   * @param i a given InfiniteCone
-   * 
-   * @return the modified current object
+   * @return deep copy of the InfiniteCone
    */
-  const InfiniteCone& operator=(const InfiniteCone& i);
+  ReferenceCounting<Shape> __getCopy() const;
 
+public:
   /** 
    * Extracts a from the cone \a c an InfiniteCone
    * 
@@ -87,13 +109,4 @@ public:
   }
 };
 
-inline bool
-InfiniteCone::inShape(const TinyVector<3, real_t>& p) const
-{
-  TinyVector<3> c1p = p - __center1;
-  const real_t alpha = __axisVector*c1p / __height;
-  const real_t h2 = c1p*c1p - alpha*alpha;
-
-  return (h2<std::pow(alpha/__height*__radius2 + (1-alpha/__height)*__radius1, 2));
-}
 #endif // INFINITE_CONE_HPP

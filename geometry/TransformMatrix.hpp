@@ -17,63 +17,94 @@
 
 //  $Id$
 
-
-#ifndef TRANSFORMMATRIX
-#define TRANSFORMMATRIX
+#ifndef TRANSFORM_MATRIX_HPP
+#define TRANSFORM_MATRIX_HPP
 
 #include <Transform.hpp>
 #include <TinyVector.hpp>
 #include <TinyMatrix.hpp>
 
-/*!
-  \class TransformMatrix
-  This class defines a 3x4 matrix using the same description that \p POV-Ray.
-
-  \author Stéphane Del Pino
+/**
+ * @file   TransformMatrix.hpp
+ * @author Stephane Del Pino
+ * @date   Sun Oct  1 16:13:20 2006
+ * 
+ * @brief This class defines a 3x4 matrix using the same description
+ * that @p POV-Ray
  */
-
 class TransformMatrix
   : public Transform
 {
 private:
-  
-  //! TransformMatrix translation as given in POV-Ray.
-  TinyVector<3> __translate;
+  TinyVector<3> __translate;	/**< TransformMatrix translation as
+				   given in POV-Ray */
 
-  /*! The inverse of the transformMatrix is stored in the matrix. This way one can
-    know if a vertex is the image of a vertex contained in a base shape ; so,
-    if a vertex is in the image of shape!
-  */
-  TinyMatrix<3,3> __matrix;
+  TinyMatrix<3,3> __matrix;	/**< Matrix transformatino */
 
-  TinyMatrix<3,3> __invMatrix;
+  TinyMatrix<3,3> __invMatrix;	/**< The inverse of the
+				   transformMatrix is stored in the
+				   matrix. This way one can know if a
+				   vertex is the image of a vertex
+				   contained in a base shape; so, if a
+				   vertex is in the image of shape! */
 
 public:
 
-  //! Applies the TransformMatrix to a vector \a v.
-  TinyVector<3>& operator()(TinyVector<3>& v) const;
+  /** 
+   *  Applies the TransformMatrix to a vector
+   * 
+   * @param x given vector
+   * 
+   * @return @f$ Ax+b @f$
+   */
+  TinyVector<3,real_t> operator()(const TinyVector<3,real_t>& x) const;
 
-  //! Applies the inverse TransformMatrix to a vector \a v.
-  TinyVector<3>& inverse(TinyVector<3>& v) const;
+  /** 
+   *  Applies the inverse TransformMatrix to a vector
+   * 
+   * @param x given vector
+   * 
+   * @return @f$ A^{-1}(x-b) @f$
+   */
+  TinyVector<3,real_t> inverse(const TinyVector<3,real_t>& x) const;
 
-  //! Prints TransformMatrix informations to a std::string.
+  /** 
+   * Writes the TransformMatrix to a string
+   * 
+   * @return POVRay string
+   */
   std::string povWrite() const;
 
-  //! Default constructor.
-  TransformMatrix();
+  /** 
+   * Copies the TransformMatrix
+   * 
+   * @return deep copy of the TransformMatrix
+   */
+  ReferenceCounting<Transform> getCopy() const;
 
   //! Constructs a TransformMatrix for a set of given angles passed by \a r.
+  /** 
+   * Constructor
+   * 
+   * @param r transformation matrix and vector
+   */
   TransformMatrix(const real_t r[12]);
 
-  //! Copy constructor.
+  /** 
+   * Copy constructor
+   * 
+   * @param r given TransformMatrix
+   */
   TransformMatrix(const TransformMatrix& r);
 
-  //! Destrutor
+  /** 
+   * Destructor
+   * 
+   */
   ~TransformMatrix()
   {
     ;
   }
 };
 
-#endif // ROTATION
-
+#endif // TRANSFORM_MATRIX_HPP

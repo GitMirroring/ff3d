@@ -17,23 +17,20 @@
 
 //  $Id$
 
-
-// This class provides a toolkit to manipulate Unions. It inherits
-// from the Shape class.
-
 #ifndef UNION_HPP
 #define UNION_HPP
 
 #include <Object.hpp>
 #include <list>
 
-/*!
-  \class Union
-
-  This is the class which defines a Virtual Reality set operation: the \a union.
-
-  \author Stéphane Del Pino.
-*/
+/**
+ * @file   Union.hpp
+ * @author Stephane Del Pino
+ * @date   Sun Oct  1 16:15:06 2006
+ * 
+ * @brief This is the class which defines a Virtual Reality set
+ * operation: union
+ */
 class Union
   : public Shape
 {
@@ -45,17 +42,44 @@ public:
   typedef std::list<ConstReferenceCounting<Object> >::const_iterator const_iterator;
 
 private:
-  //! The list of Shapes contained in the union.
-  ObjectList __objects;
+  ObjectList __objects;		/**< The list of Shapes contained in the union */
 
-  //! Returns \p true if the point \a p is inside the Union.
-  inline bool inShape (const TinyVector<3, real_t>& p) const;
+protected:
+  /** 
+   *  Returns @p true if the point @a x is inside the Union
+   * 
+   * @param x point to check
+   * 
+   * @return true if @f$ x \in S @f$
+   */
+  inline bool __inShape (const TinyVector<3, real_t>& x) const
+  {
+    for (Union::const_iterator i=__objects.begin();
+	 i != __objects.end(); ++i) {
+      if((*i)->inside(x)) {
+	return true;
+      }
+    }
+    return false;
+  }
 
-  //! Prints the Union informations using the stream \a s.
-  std::ostream& put(std::ostream& s) const;
+  /** 
+   * prints the union to a stream
+   * 
+   * @param os given stream
+   * 
+   * @return os
+   */
+  std::ostream& __put(std::ostream& os) const;
+
+  /** 
+   * Gets a copy of the Union
+   * 
+   * @return deep copy of the Union
+   */
+  ReferenceCounting<Shape> __getCopy() const;
 
 public:
-
   const_iterator begin() const
   {
     return __objects.begin();
@@ -65,7 +89,6 @@ public:
   {
     return __objects.begin();
   }
-
 
   const_iterator end() const
   {
@@ -77,38 +100,37 @@ public:
     return __objects.end();
   }
 
-  //! Adds the Object \a O inside the Union.
+  /** 
+   *  Adds an object to the Union
+   * 
+   * @param O added object
+   */
   void push_back(ConstReferenceCounting<Object> O)
   {
     __objects.push_back(O);
   }
 
-  //! Default constructor.
+  /** 
+   * Constructor
+   * 
+   */
   Union();
 
-  //! Copy constructor.
+  /** 
+   * Copy constructor
+   * 
+   * @param U given union
+   */
   Union(const Union& U);
 
-  //! Destructor.
+  /** 
+   * Destructor
+   * 
+   */
   ~Union()
   {
     ;
   }
-
 };
 
-//! Returns \p true if the point \a p is inside the Union.
-inline bool Union::inShape (const TinyVector<3, real_t>& p) const
-{
-  for (Union::const_iterator i=__objects.begin();
-       i != __objects.end(); ++i) {
-    if((*(*i)).inside(p)) {
-      return true;
-    }
-  }
-
-  return false;
-}
-
 #endif // UNION_HPP
-

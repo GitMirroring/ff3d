@@ -17,7 +17,6 @@
 
 //  $Id$
 
-
 #include <Shape.hpp>
 
 #include <Translation.hpp>
@@ -27,91 +26,25 @@
 
 #include <Scene.hpp>
 
-/*! Prints the type name of the Shape into a std::string.
-  \todo Make a virtual function of this.
-*/
-const std::string Shape::typeName() const
+void Shape::
+setTransformation(const Transform& T)
 {
-  switch (__stype) {
-  // Primitives Shapes
-  case sphere: 
-    return "Sphere";
-  case cylinder:
-    return "Cylinder";
-  case cone:
-    return "Cone";
-  case cube:
-    return "Cube";
-  case torus:
-    return "Torus";
-
-  // Boolean Operation
-  case union_:
-    return "Union";
-  case difference:
-    return "Difference";
-  case intersection:
-    return "Itersection";
-  case not_:
-    return "Not";
-
-  default:
-    return "Unknown (please modify class Shape)";
-  }
+  __trans.push_back(T.getCopy());
 }
 
-
-/*! Adds the transformation \a T to the Shape.
-  \warning Should rename the method to AddTransform.
-*/
-void Shape::setTransform(const Transform& T)
+std::ostream& operator << (std::ostream& os, const Shape& shape)
 {
-  switch (T.type()) {
-  case translation: {
-    const Translation& T0 = dynamic_cast<const Translation&>(T);
-    Translation* t = new Translation(T0);
-    __trans.push_back(t);
-    break;
-  }
-  case rotation: {
-    const Rotation& T0 = dynamic_cast<const Rotation&>(T);
-    Rotation* t = new Rotation(T0);
-    __trans.push_back(t);
-    break;
-  }
-  case scale: {
-    const Scale& T0 = dynamic_cast<const Scale&>(T);
-    Scale* t = new Scale(T0);
-    __trans.push_back(t);
-    break;
-  }
-  case matrix: {
-    const TransformMatrix& M0 = dynamic_cast<const TransformMatrix&>(T);
-    TransformMatrix* t = new TransformMatrix(M0);
-    __trans.push_back(t);
-    break;
-  }
-  default:
-    throw ErrorHandler(__FILE__,__LINE__,
-		       "not implemented",
-		       ErrorHandler::unexpected);
-  }
+  return shape.__put(os);
 }
 
-//! Outputs the Shape \a S to the stream \a os.
-std::ostream& operator << (std::ostream& s, const Shape& shape)
-{
-  return shape.put(s);
-}
-
-//! Builds the transformations vector using informations stored in \a trans.
-void Shape::parseTransform(const parsetrans& trans)
+void Shape::
+parseTransform(const parsetrans& trans)
 {
   for (int i=0; i<trans.number ; i++) {
     switch (trans.type[i]) {
     case matrix: {
       TransformMatrix M(trans.mat);
-      setTransform(M);
+      this->setTransformation(M);
       break;
     }
     case rotation: {
@@ -119,7 +52,7 @@ void Shape::parseTransform(const parsetrans& trans)
 		       trans.vect[1][i],
 		       trans.vect[2][i]);
       Rotation R(v);
-      setTransform(R);
+      this->setTransformation(R);
       break;
     }
     case translation: {
@@ -127,7 +60,7 @@ void Shape::parseTransform(const parsetrans& trans)
 		       trans.vect[1][i],
 		       trans.vect[2][i]);
       Translation T(v);
-      setTransform(T);
+      this->setTransformation(T);
       break;
     }
     case scale: {
@@ -135,7 +68,7 @@ void Shape::parseTransform(const parsetrans& trans)
 		       trans.vect[1][i],
 		       trans.vect[2][i]);
       Scale S(v);
-      setTransform(S);
+      this->setTransformation(S);
       break;
     }
     default: {

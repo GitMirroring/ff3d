@@ -17,21 +17,19 @@
 
 //  $Id$
 
-
-// This class provides a toolkit to manipulate Cones. It inherits from the
-// Shape class.
-
 #ifndef CONE_HPP
 #define CONE_HPP
 
 #include <Shape.hpp>
 #include <Index.hpp>
-/*!
-  \class Cone
-  This is the class which defines a Virtual Reality Cone.
 
-  \author Stéphane Del Pino.
-*/
+/**
+ * @file   Cone.hpp
+ * @author Stephane Del Pino
+ * @date   Sun Oct  1 19:12:09 2006
+ * 
+ * @brief This is the class which defines a Virtual Reality Cone
+ */
 class Cone
   : public Shape
 {
@@ -39,60 +37,71 @@ private:
   friend class InfiniteCone;
   friend class Plane;
 
-  //! Two faces centers of the cone:
-  Vertex __center1;
-  Vertex __center2; 
+  const Vertex __center1;	/**< first center */
+  const Vertex __center2;	/**< second center */
 
-  TinyVector<3, real_t> __axisVector;
-  real_t __height;
+  TinyVector<3, real_t>
+  __axisVector;			/**< axis vector */
+  const real_t __height;	/**< height of the cone */
 
-  //! The two radius of the cone:
-  real_t __radius1;
-  real_t __radius2;
+  const real_t __radius1;	/**< radius at first point */
+  const real_t __radius2;	/**< radius ate second point */
 
-  //! returns true if the point \a p is inside the shape.
-  inline bool inShape(const TinyVector<3, real_t>& p) const;
+protected:
+  /** 
+   * checks if a point is inside the Cone
+   * 
+   * @param x the point
+   * 
+   * @return returns true if @f$ x\in S@f$
+   */
+  bool __inShape(const TinyVector<3, real_t>& x) const;
 
-  //! Prints the Cone informations using the stream \a s.
-  std::ostream& put(std::ostream& s) const;
+  /** 
+   * Writes the Cone to a stream
+   * 
+   * @param os given stream
+   * 
+   * @return os
+   */
+  std::ostream& __put(std::ostream& os) const;
+
+  /** 
+   * gets a copy of the cone
+   * 
+   * @return a deep copy of the Cone
+   */
+  ReferenceCounting<Shape> __getCopy() const;
 
 public:
+  /** 
+   * Constructor
+   * 
+   * @param a first vertex
+   * @param b second vertex
+   * @param r1 radius at first vertex
+   * @param r2 radius at second vertex
+   */
+  Cone(const Vertex& a,
+       const Vertex& b,
+       const real_t& r1,
+       const real_t& r2);
 
-  //! Copies the Cone \a C.
-  const Cone& operator = (const Cone& C);
-
-  //! Builds a Cone based on vertices \a a and \a b
-  Cone(const Vertex& a, const Vertex& b, const real_t r1, real_t r2);
-
-  //! Default constructor.
-  Cone();
-
-  //! Copy constructor.
+  /** 
+   * Copy constructor
+   * 
+   * @param C given Cone
+   */
   Cone(const Cone& C);
 
-  //! Destructor.
+  /** 
+   * Destructor
+   * 
+   */
   ~Cone()
   {
     ;
   }
 };
 
-//! Returns true if the point \a p is inside the Cone.
-inline bool Cone::inShape(const TinyVector<3, real_t>& p) const
-{
-  TinyVector<3> c1p = p - __center1;
-
-  const real_t alpha = __axisVector*c1p / __height;
-
-  if (alpha<0)
-    return false;
-  if (alpha>__height)
-    return false;
-
-  const real_t h2 = c1p*c1p - alpha*alpha;
-
-  return (h2<std::pow(alpha/__height*__radius2 + (1-alpha/__height)*__radius1, 2));
-}
-
 #endif // CONE_HPP
-

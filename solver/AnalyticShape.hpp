@@ -23,27 +23,75 @@
 #include <Shape.hpp>
 #include <ScalarFunctionBase.hpp>
 
+/**
+ * @file   AnalyticShape.hpp
+ * @author Stephane Del Pino
+ * @date   Mon Oct  2 01:19:16 2006
+ * 
+ * @brief  Shape defined by @f$ \{x \in \mathbf{R}^3 / f(x)>0 \} @f$
+ * 
+ */
 class AnalyticShape
   : public Shape
 {
 private:
-  ConstReferenceCounting<ScalarFunctionBase> __function;
+  ConstReferenceCounting<ScalarFunctionBase>
+  __function;			/**< given function */
 
-  std::ostream& put(std::ostream& os) const
+protected:
+  /** 
+   * Writes the AnalyticShape to a stream
+   * 
+   * @param os given stream
+   * 
+   * @return os
+   */
+  std::ostream& __put(std::ostream& os) const
   {
     os << "one(" << *__function << ")";
     return os;
   }
 
-  bool inShape(const TinyVector<3, real_t>& x) const
+  /** 
+   * Checks if a point is in the AnalyticShape
+   * 
+   * @param x given point
+   * 
+   * @return true if @f$ f(x)>0 @f$
+   */
+  bool __inShape(const TinyVector<3, real_t>& x) const
   {
     const ScalarFunctionBase& f = *__function;
     return (f(x)>0);
   }
 
+  /** 
+   * Gets a copy of the AnalyticShape
+   * 
+   * @return deep copy of the AnalyticShape
+   */
+  ReferenceCounting<Shape> __getCopy() const;
+
 public:
+
+  /** 
+   * Constructor
+   * 
+   * @param function function defining the shape
+   */
   AnalyticShape(ConstReferenceCounting<ScalarFunctionBase> function);
+
+  /** 
+   * Copy constructor
+   * 
+   * @param analyticShape given analyticShape
+   */
   AnalyticShape(const AnalyticShape& analyticShape);
+
+  /** 
+   * Destructor
+   * 
+   */
   ~AnalyticShape();
 };
 

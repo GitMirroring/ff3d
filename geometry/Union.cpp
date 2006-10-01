@@ -17,39 +17,43 @@
 
 //  $Id$
 
-
-// This class provides a toolkit to manipulate Unions. It inherits
-// from the Shape class.
-
 #include <Union.hpp>
 
-//! Prints the Union informations using the stream \a s.
-std::ostream& Union::put(std::ostream& s) const
+std::ostream& Union::
+__put(std::ostream& os) const
 {
-  s << "union {\n";
+  os << "union {\n";
   for (Union::const_iterator i = begin();
        i != end(); ++i) {
-    s << (*(*i));
+    os << (*(*i));
   }
-  for (size_t i=0; i<nbTransform(); i++) {
-    s << (*__trans[i]).povWrite() << '\n';
+  for (size_t i=0; i<numberOfTransformations(); i++) {
+    os << __trans[i]->povWrite() << '\n';
   }
-  s << "}\n";
-  return s;
+  os << "}\n";
+
+  return os;
 }
 
-//! Default constructor.
-Union::Union()
+Union::
+Union()
   : Shape(union_)
 {
   ;
 }
 
-//! Copy constructor.
-Union::Union(const Union& U)
-  : Shape(U),
-    __objects(U.__objects)
+Union::
+Union(const Union& U)
+  : Shape(U)
 {
-  ;
+  for (ObjectList::const_iterator i = U.__objects.begin();
+       i != U.__objects.end(); ++i) {
+    __objects.push_back((*i)->getCopy());
+  }
 }
 
+ReferenceCounting<Shape> Union::
+__getCopy() const
+{
+  return new Union(*this);
+}

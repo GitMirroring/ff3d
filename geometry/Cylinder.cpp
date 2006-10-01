@@ -17,42 +17,15 @@
 
 //  $Id$
 
-
-// This class provides a toolkit to manipulate Cylinders. It inherits
-// from the Shape class.
-
 #include <Cylinder.hpp>
 #include <TinyVector.hpp>
 
 #include <cmath>
 
-//! Copies a Cylinder.
-const Cylinder&  Cylinder::operator = (const Cylinder& C)
-{
-  __center = C.__c1;
-  __center = C.__c2;
-  __center = C.__center;
-  __radius = C.__radius;
-  __radius2 = C.__radius2;
-  __half_height = C.__half_height;
-  __unaryVector = C.__unaryVector;
-
-  __trans = C.__trans;
-
-  return *this;
-}
-
-//! Copies a Cylinder.
-Cylinder::Cylinder()
-  : Shape(cylinder)
-{
-  ;
-}
-
-
-//! Constructs the Cylinder whose axis is defined \a a and \a b, and of radius \a r
-Cylinder::Cylinder(const TinyVector<3, real_t>& a,
-		   const TinyVector<3, real_t>& b, const real_t& r)
+Cylinder::
+Cylinder(const TinyVector<3, real_t>& a,
+	 const TinyVector<3, real_t>& b,
+	 const real_t& r)
   : Shape(cylinder),
     __c1(a), __c2(b),
     __center(0.5*(a+b)),
@@ -64,8 +37,8 @@ Cylinder::Cylinder(const TinyVector<3, real_t>& a,
   ;
 }
 
-//! Copy constructor.
-Cylinder::Cylinder(const Cylinder& C)
+Cylinder::
+Cylinder(const Cylinder& C)
   : Shape(C),
     __c1(C.__c1),
     __c2(C.__c2),
@@ -78,14 +51,29 @@ Cylinder::Cylinder(const Cylinder& C)
   ;
 }
 
-//! Prints the definition of the Cylinder in the stream \a s.
-std::ostream& Cylinder::put(std::ostream& s) const
+std::ostream& Cylinder::
+__put(std::ostream& os) const
 {
-  s << "cylinder {\n" << __c1
+  os << "cylinder {\n" << __c1
     << ", " << __c2  << ", " << __radius << '\n';
-  for (size_t i=0; i<nbTransform(); i++)
-    s << (*__trans[i]).povWrite() << '\n';
-  s << "}\n";
-  return s;
+  for (size_t i=0; i<numberOfTransformations(); i++)
+    os << __trans[i]->povWrite() << '\n';
+  os << "}\n";
+  return os;
 }
 
+inline bool Cylinder::
+__inShape(const TinyVector<3, real_t>& v) const
+{
+  TinyVector<3, real_t> x = v-__center;
+
+  real_t ux = __unaryVector * x;
+  TinyVector<3, real_t> normal (x - (ux * __unaryVector));
+  return ((std::abs(ux) < __half_height) && (normal * normal < __radius2));
+}
+
+ReferenceCounting<Shape> Cylinder::
+__getCopy() const
+{
+  return new Cylinder(*this);
+}

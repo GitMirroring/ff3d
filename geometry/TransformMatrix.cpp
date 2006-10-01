@@ -22,35 +22,29 @@
 
 #include <sstream>
 
-//! Applies the TransformMatrix to the vector \a v.
-TinyVector<3>& TransformMatrix::operator()(TinyVector<3>& v) const
+TinyVector<3,real_t> TransformMatrix::
+operator()(const TinyVector<3,real_t>& v) const
 {
-  v = __matrix*v;
-  v += __translate;
-  return (v);
+  TinyVector<3,real_t> temp = __matrix*v;
+  temp += __translate;
+  return temp;
 }
 
-//! Applies the inverse TransformMatrix to the vector \a v.
-TinyVector<3>& TransformMatrix::inverse(TinyVector<3>& v) const
+TinyVector<3,real_t> TransformMatrix::
+inverse(const TinyVector<3>& v) const
 {
   // As 'matrix' is composed of transformMatrixs, and
   // as transformMatrixs are othogonal matrices
   // the inverse of 'matrix' is its transposed
-  TinyVector<3> Temporary = v;
-  Temporary -= __translate;
-  v = __invMatrix*Temporary;
-  return v;
+  TinyVector<3,real_t> Temporary = v - __translate;
+
+  return __invMatrix*Temporary;
 }
 
-/*! Constructs the TransformMatrix for a set of given angles given in \a v by
-  builting the invert of the TransformMatrix matrix since it is more usefull than the
-  TransformMatrix matrix.
-  \remark The angles contained in r are expressed using degrees.
- */
-TransformMatrix::TransformMatrix(const real_t m[12])
+TransformMatrix::
+TransformMatrix(const real_t m[12])
+  : Transform(matrix)
 {
-  __type = matrix;
-
   for (size_t i=0;i<3;++i) {
     __translate[i] = m[9+i];
     for (size_t j=0; j<3; ++j) {
@@ -61,40 +55,17 @@ TransformMatrix::TransformMatrix(const real_t m[12])
   __invMatrix = __matrix.invert();
 }
 
-/*! Default constructor: the TransformMatrix is the identity.
-  \warning this might not be pertinent and may be removed.
-*/
-TransformMatrix::TransformMatrix()
+TransformMatrix::
+TransformMatrix(const TransformMatrix& r)
+  : Transform(r)
 {
-  __type = matrix;
-
-  __translate = 0;
-  
-  __matrix(0,0) = 1;
-  __matrix(1,0) = 0;
-  __matrix(2,0) = 0;
-  __matrix(0,1) = 0;
-  __matrix(1,1) = 1;
-  __matrix(2,1) = 0;
-  __matrix(0,2) = 0;
-  __matrix(1,2) = 0;
-  __matrix(2,2) = 1;
-
-  __invMatrix = __matrix;
-}
-
-//! Copy constructor.
-TransformMatrix::TransformMatrix(const TransformMatrix& r)
-{
-  __type = matrix;
-
   __translate = r.__translate;
   __matrix    = r.__matrix;
   __invMatrix = r.__invMatrix;
 }
 
-//! prints transformMatrix information to a string.
-std::string TransformMatrix::povWrite() const
+std::string TransformMatrix::
+povWrite() const
 {
   std::stringstream povs;
   povs << "transformMatrix <";
@@ -111,3 +82,8 @@ std::string TransformMatrix::povWrite() const
   return povs.str();
 }
 
+ReferenceCounting<Transform> TransformMatrix::
+getCopy() const
+{
+  return new TransformMatrix(*this);
+}

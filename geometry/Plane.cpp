@@ -17,34 +17,21 @@
 
 //  $Id$
 
-
-// This class provides a toolkit to manipulate Planes. It inherits
-// from the Shape class.
-
 #include <Plane.hpp>
 #include <Cylinder.hpp>
 #include <Cone.hpp>
 #include <Cube.hpp>
 
-//! copies a the Plane \a C.
-const Plane&  Plane::operator = (const Plane& P)
+bool Plane::
+__inShape(const TinyVector<3, real_t>& p) const
 {
-  __normal = P.__normal;
-  __distance = P.__distance;
-  __unitNormal = P.__unitNormal;
-  __origine = P.__origine;
-  return *this;
+  const real_t d = __unitNormal * (p-__origine) ;
+  return (d < 0); // __unitNormal is exterior
 }
 
-//! Default constructor.
-Plane::Plane()
-  : Shape(Shape::plane)
-{
-  ;
-}
-
-Plane::Plane(const Cube& c,
-	     const size_t& faceNumber)
+Plane::
+Plane(const Cube& c,
+      const size_t& faceNumber)
   : Shape(Shape::plane)
 {
   switch(faceNumber) {
@@ -93,8 +80,9 @@ Plane::Plane(const Cube& c,
   this->setTransformationsList(c.transformationsList());
 }
 
-Plane::Plane(const Cylinder& c,
-	     const size_t& faceNumber)
+Plane::
+Plane(const Cylinder& c,
+      const size_t& faceNumber)
   : Shape(Shape::plane)
 {
   switch(faceNumber) {
@@ -122,8 +110,9 @@ Plane::Plane(const Cylinder& c,
 }
 
 
-Plane::Plane(const Cone& c,
-	     const size_t& faceNumber)
+Plane::
+Plane(const Cone& c,
+      const size_t& faceNumber)
   : Shape(Shape::plane)
 {
   switch(faceNumber) {
@@ -149,12 +138,10 @@ Plane::Plane(const Cone& c,
   }
   this->setTransformationsList(c.transformationsList());
 }
-/*!
-  Builds a Plane based on vertices \a a and \a b.
-  The edges of the Plane are parallel to the axis.
-*/
-Plane::Plane(const Vertex& normal,
-	     const real_t& distance)
+
+Plane::
+Plane(const Vertex& normal,
+      const real_t& distance)
   : Shape(plane),
     __normal(normal),
     __distance(distance),
@@ -164,9 +151,8 @@ Plane::Plane(const Vertex& normal,
   ;
 }
 
-
-//! Copy constructor.
-Plane::Plane(const Plane& P)
+Plane::
+Plane(const Plane& P)
   : Shape(P),
     __normal(P.__normal),
     __distance(P.__distance),
@@ -176,10 +162,15 @@ Plane::Plane(const Plane& P)
   ;
 }
 
-//! Prints the Plane informations using the stream \a s.
-std::ostream& Plane::put(std::ostream& s) const
+std::ostream& Plane::
+__put(std::ostream& s) const
 {
   s << "plane {\n" << __normal << ',' << __distance << "\n}\n";
   return s;
 }
 
+ReferenceCounting<Shape> Plane::
+__getCopy() const
+{
+  return new Plane(*this);
+}

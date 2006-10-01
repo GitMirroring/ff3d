@@ -17,15 +17,10 @@
 
 //  $Id$
 
-
-// This class provides a toolkit to manipulate Differences. It
-// inherits from the Shape class.
-
-
 #include <Difference.hpp>
 
-//! Prints the Difference informations using the stream \a os.
-std::ostream& Difference::put(std::ostream& os) const
+std::ostream& Difference::
+__put(std::ostream& os) const
 {
   os << "difference {\n";
   for (Difference::const_iterator i = __objects.begin();
@@ -33,12 +28,50 @@ std::ostream& Difference::put(std::ostream& os) const
     os << *(*i);
   }
 
-  for (size_t i=0; i<nbTransform(); i++) {
-    os << (*__trans[i]).povWrite() << '\n';
+  for (size_t i=0; i<numberOfTransformations(); i++) {
+    os << __trans[i]->povWrite() << '\n';
   }
   os << "}\n";
 
   return os;
 }
 
+void Difference::
+push_back(const ReferenceCounting<Object>& o)
+{
+  __objects.push_back(o);
+}
 
+bool Difference::
+__inShape (const TinyVector<3, real_t>& p) const
+{
+  assert(__objects.begin() != __objects.end());
+  const_iterator i = __objects.begin();
+
+  if (not((*i)->inside(p))) {
+    return false;
+  }
+  ++i;
+
+  for (; i != __objects.end(); i++) {
+    if((*i)->inside(p)) return false;
+  }
+
+  return true;
+}
+
+ReferenceCounting<Shape> Difference::
+__getCopy() const
+{
+  return new Difference(*this);
+}
+
+Difference::
+Difference(const Difference& D)
+  : Shape(D)
+{
+  for (ObjectList::const_iterator i = D.__objects.begin();
+       i != D.__objects.end(); ++i) {
+    __objects.push_back((*i)->getCopy());
+  }
+}

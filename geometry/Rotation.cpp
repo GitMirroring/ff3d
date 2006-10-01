@@ -22,38 +22,31 @@
 
 #include <sstream>
 
-//! Applies the Rotation to the vector \a v.
-TinyVector<3>& Rotation::operator()(TinyVector<3>& v) const
+TinyVector<3,real_t> Rotation::
+operator()(const TinyVector<3,real_t>& v) const
 {
-  v = __matrix*v;
-  return (v);
+  return __matrix*v;
 }
 
-//! Applies the inverse Rotation to the vector \a v.
-TinyVector<3>& Rotation::inverse(TinyVector<3>& v) const
+TinyVector<3,real_t> Rotation::
+inverse(const TinyVector<3,real_t>& v) const
 {
   // As 'matrix' is composed of rotations, and
   // as rotations are othogonal matrices
   // the inverse of 'matrix' is its transposed
-  TinyVector<3> Temporary = 0;
+  TinyVector<3,real_t> Temporary = 0;
   for (size_t i=0; i<3; i++)
-    for (size_t j=0; j<3; j++)
+    for (size_t j=0; j<3; j++) {
       Temporary[i]+=__matrix(j,i)*v[j];
-  v = Temporary;
-  return v;
+    }
+  return Temporary;
 }
 
-/*! Constructs the Rotation for a set of given angles given in \a v by
-  builting the invert of the Rotation matrix since it is more usefull than the
-  Rotation matrix.
-  \remark The angles contained in r are expressed using degrees.
- */
-Rotation::Rotation(const TinyVector<3>& r)
+Rotation::
+Rotation(const TinyVector<3,real_t>& r)
+  : Transform(rotation),
+    __angles(r)
 {
-  __type = rotation;
-
-  __angles = r;
-
   const real_t deg2rad=4*std::atan(1.)/180.;
 
   const real_t cosx = std::cos(deg2rad*r[0]);
@@ -74,40 +67,18 @@ Rotation::Rotation(const TinyVector<3>& r)
   __matrix(2,2) =  cosx*cosy;
 }
 
-/*! Default constructor: the Rotation is the identity.
-  \warning this might not be pertinent and may be removed.
-*/
-Rotation::Rotation()
+Rotation::
+Rotation(const Rotation& r)
+  : Transform(r),
+    __angles(r.__angles),
+    __matrix(r.__matrix)
 {
-  __type = rotation;
-
-  __angles = 0;
-  
-  __matrix(0,0) = 1;
-  __matrix(1,0) = 0;
-  __matrix(2,0) = 0;
-  __matrix(0,1) = 0;
-  __matrix(1,1) = 1;
-  __matrix(2,1) = 0;
-  __matrix(0,2) = 0;
-  __matrix(1,2) = 0;
-  __matrix(2,2) = 1;
-}
-
-//! Copy constructor.
-Rotation::Rotation(const Rotation& r)
-{
-  __type = rotation;
-
-  __angles = r.__angles;
-
-  for (size_t i=0; i<3; i++)
-    for (size_t j=0; j<3; j++)
-      __matrix(i,j) = r.__matrix(i,j);
+  ;
 }
 
 //! prints rotation information to a string.
-std::string Rotation::povWrite() const
+std::string Rotation::
+povWrite() const
 {
   std::stringstream povs;
   povs << "rotation <"
@@ -121,3 +92,9 @@ std::string Rotation::povWrite() const
   return povs.str();
 }
 
+
+ReferenceCounting<Transform> Rotation::
+getCopy() const
+{
+  return new Rotation(*this);
+}

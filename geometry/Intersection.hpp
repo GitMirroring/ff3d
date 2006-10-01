@@ -17,7 +17,6 @@
 
 //  $Id$
 
-
 #ifndef INTERSECTION_HPP
 #define INTERSECTION_HPP
 
@@ -28,11 +27,17 @@
 
 /*!  \class Intersection
 
-  This is the class which defines a Virtual Reality set operation: the \a intersection.
+  
 
   \author Stéphane Del Pino.
 */
-
+/**
+ * @file   Intersection.hpp
+ * @author Stephane Del Pino
+ * @date   Mon Oct  2 00:22:03 2006
+ * 
+ * @brief defines the POVRay set operation: @a intersection.
+ */
 class Intersection
   : public Shape
 {
@@ -44,17 +49,36 @@ public:
   typedef std::list<ReferenceCounting<Object> >::const_iterator const_iterator;
 
 private:
-  //! The list of Shapes contained in the intersection.
-  ObjectList __objects;
+  ObjectList __objects;		/**< The list of Shapes defining in
+				   the intersection. */
 
-  //! Returns \p true if the point \a p is inside the Intersection.
-  inline bool inShape (const TinyVector<3, real_t>& p) const;
+protected:
+  /** 
+   * Checks if a point is inside the Intersection
+   * 
+   * @param x given point
+   * 
+   * @return true if @f$ x\in S @f$
+   */
+  inline bool __inShape (const TinyVector<3, real_t>& x) const;
 
-  //! Prints the Intersection informations using the stream \a s.
-  std::ostream& put(std::ostream& s) const;
+  /** 
+   * Writes the Intersection to a stream
+   * 
+   * @param os given stream
+   * 
+   * @return os
+   */
+  std::ostream& __put(std::ostream& os) const;
+
+  /** 
+   * gets a copy of the Intersection
+   * 
+   * @return deep copy of the Intersection
+   */
+  ReferenceCounting<Shape> __getCopy() const;
 
 public:
-
   const const_iterator begin() const
   {
     return __objects.begin();
@@ -64,7 +88,6 @@ public:
   {
     return __objects.begin();
   }
-
 
   const const_iterator end() const
   {
@@ -76,38 +99,37 @@ public:
     return __objects.end();
   }
 
-  //! Adds the Object \a O inside the Union.
-  inline void push_back(ReferenceCounting<Object> O)
+  /** 
+   * Adds an Object to the Union definition
+   * 
+   * @param object given ojbect
+   */
+  inline void push_back(ReferenceCounting<Object> object)
   {
-    __objects.push_back(O);
+    __objects.push_back(object);
   }
 
-  //! Default constructor.
+  /** 
+   * Default constructor
+   * 
+   */
   Intersection();
 
-  //! Copy constructor.
-  Intersection(const Intersection& U);
+  /** 
+   * Copy constructor
+   * 
+   * @param I given Intersection
+   */
+  Intersection(const Intersection& I);
 
-  //! Destructor.
+  /** 
+   * Destructor
+   * 
+   */
   ~Intersection()
   {
     ;
   }
-
 };
 
-//! Returns \p true if the point \a p is inside the Intersection.
-inline bool Intersection::inShape (const TinyVector<3, real_t>& p) const
-{
-  for (Intersection::const_iterator i = __objects.begin();
-       i != __objects.end(); ++i) {
-    if (!(*(*i)).inside(p)) {
-      return false;
-    }
-  }
-
-  return true;
-}
-
 #endif // INTERSECTION_HPP
-

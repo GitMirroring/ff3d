@@ -24,58 +24,78 @@
 #define SPHERE_HPP
 
 #include <Shape.hpp>
-/*!
-  \class Sphere
-  This is the class which defines a Virtual Reality Sphere.
 
-  \author Stéphane Del Pino.
-*/
+/**
+ * @file   Sphere.hpp
+ * @author Stephane Del Pino
+ * @date   Sun Oct  1 14:37:27 2006
+ * 
+ * @brief  This is the class which defines a POVRay Sphere.
+ */
 class Sphere
   : public Shape
 {
 private:
-  /*! The center of the Sphere.
-    \warning could use a TinyVector<3>
-  */
-  Vertex __center;
+  Vertex __center;		/**< center of the Sphere */
+  const real_t __radius;	/**< radius of the Sphere. */
+  const real_t __radius2;	/**< square of the @a radius. */
 
-  //! The radius of the Sphere.
-  real_t __radius;
+  /** 
+   * Returns @p true if the point @a x is inside the Sphere.
+   * 
+   * @param x point to localize 
+   * 
+   * @return true if @f$ x\in S @f$
+   */
+  inline bool __inShape(const TinyVector<3, real_t>& x) const
+  {
+    return (__center.distance2(x) <= __radius2);
+  }
 
-  //! The square of the \a radius.
-  real_t __radius2;
+  //! 
+  /** 
+   * Prints the Sphere to a stream
+   * 
+   * @param os given stream
+   * 
+   * @return os
+   */
+  std::ostream& __put(std::ostream& os) const;
 
-  //! Returns \p true if the point \a P is inside the Sphere.
-  inline bool inShape(const TinyVector<3, real_t>& P) const;
+protected:
+  ReferenceCounting<Shape> __getCopy() const;
 
-  //! Prints the Sphere informations using the stream \a s.
-  std::ostream& put(std::ostream& s) const;
 public:
-
-  //! Copies the Sphere \a S.
-  const Sphere& operator = (const Sphere& S);
-
-  //! Default constructor.
+  /** 
+   * Default constructor
+   * 
+   */
   Sphere();
 
-  //! Constructs the sphere centered in c(x,y,z) and of radius r
-  Sphere(const Vertex& c, const real_t& r);
+  /** 
+   * Constructor
+   * 
+   * @param center center
+   * @param radius radius
+   */
+  Sphere(const Vertex& center,
+	 const real_t& radius);
 
-  //! Copy constructor.
-  Sphere(const Sphere& S);
+  /** 
+   * Copy constructor
+   * 
+   * @param sphere original sphere 
+   */
+  Sphere(const Sphere& sphere);
 
-  //! Destructor.
+  /** 
+   * Destructor
+   * 
+   */
   ~Sphere()
   {
     ;
   }
 };
 
-//! Returns true if the point \a p is inside the Sphere.
-inline bool Sphere::inShape(const TinyVector<3, real_t>& p) const
-{
-  return (__center.distance2(p) <= __radius2);
-}
-
 #endif // SPHERE_HPP
-

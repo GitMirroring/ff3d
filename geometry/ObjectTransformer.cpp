@@ -39,58 +39,7 @@ ReferenceCounting<Object>
 ObjectTransformer::operator()(const Object& o) const
 {
   const Shape& s = *o.shape();
-
-  Shape* newShape = 0;
-  switch (s.type()) {
-  case Shape::sphere: {
-    newShape = new Sphere(static_cast<const Sphere&>(s));
-    break;
-  }
-  case Shape::cylinder: {
-    newShape = new Cylinder(static_cast<const Cylinder&>(s));
-    break;
-  }
-  case Shape::cone: {
-    newShape = new Cone(static_cast<const Cone&>(s));
-    break;
-  }
-  case Shape::cube: {
-    newShape = new Cube(static_cast<const Cube&>(s));
-    break;
-  }
-  case Shape::plane: {
-    newShape = new Plane(static_cast<const Plane&>(s));
-    break;
-  }
-  case Shape::torus: {
-    newShape = new Torus(static_cast<const Torus&>(s));
-    break;
-  }
-  case Shape::union_: {
-    newShape = new Union(static_cast<const Union&>(s));
-    break;
-  }
-  case Shape::difference: {
-    newShape = new Difference(static_cast<const Difference&>(s));
-    break;
-  }
-  case Shape::intersection: {
-    newShape = new Intersection(static_cast<const Intersection&>(s));
-    break;
-  }
-  case Shape::not_: {
-    newShape = new Not(static_cast<const Not&>(s));
-    break;
-  }
-  case Shape::infiniteCylinder: {
-    newShape = new InfiniteCylinder(static_cast<const InfiniteCylinder&>(s));
-    break;
-  }
-  case Shape::infiniteCone: {
-    newShape = new InfiniteCone(static_cast<const InfiniteCone&>(s));
-    break;
-  }
-  }
+  Shape* newShape = o.shape()->getCopy();
 
   Shape::TransformationsList transformations(__addedTransformations.size()
 					     + s.transformationsList().size());

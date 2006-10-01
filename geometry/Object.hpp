@@ -33,12 +33,12 @@
  * 
  * @brief Describes objects which are made of a shape and maybe a
  * reference
- * 
  */
 class Object
 {
 private:
-  ReferenceCounting<Shape> __shape; /**<  A pointer to the shape */
+  ReferenceCounting<Shape>
+  __shape;			/**< the shape */
 
   bool __hasReference;		/**< true if the object has a reference */
 
@@ -86,7 +86,7 @@ public:
    * 
    * @return the shape
    */
-  inline const ReferenceCounting<Shape>& shape() const
+  const ReferenceCounting<Shape>& shape() const
   {
     assert(__shape != 0);
     return __shape;
@@ -99,7 +99,7 @@ public:
    * 
    * @return true if \a x is in the shape
    */
-  inline bool inside(const TinyVector<3, real_t>& x) const
+  bool inside(const TinyVector<3, real_t>& x) const
   {
     return (*__shape).inside(x);
   }
@@ -114,6 +114,16 @@ public:
     assert(__hasReference == false);
     __hasReference = true;
     __reference = aReference;
+  }
+
+  /** 
+   * Gets a copy of the Object
+   * 
+   * @return deep copy of the Object
+   */
+  ReferenceCounting<Object> getCopy() const
+  {
+    return new Object(*this);
   }
 
   /** 
@@ -135,7 +145,7 @@ public:
    * @param o a given object
    */
   Object(const Object& o)
-    : __shape(o.__shape),
+    : __shape(o.__shape->getCopy()),
       __hasReference(o.__hasReference),
       __reference(o.__reference)
   {
@@ -153,4 +163,3 @@ public:
 };
 
 #endif // OBJECT_HPP
-

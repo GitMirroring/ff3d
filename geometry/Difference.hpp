@@ -17,23 +17,20 @@
 
 //  $Id$
 
-
-// This class provides a toolkit to manipulate Differences. It inherits from
-// the Shape class.
-
 #ifndef DIFFERENCE_HPP
 #define DIFFERENCE_HPP
 
 #include <Object.hpp>
 #include <list>
 
-/*!  \class Difference
-
-  This is the class which defines a Virtual Reality set operation: the
-  \a difference.
-
-  \author Stéphane Del Pino.
-*/
+/**
+ * @file   Difference.hpp
+ * @author Stephane Del Pino
+ * @date   Sun Oct  1 19:35:12 2006
+ * 
+ * @brief This is the class which defines a POVRay set operation: the
+ * \p difference
+ */
 class Difference
   : public Shape
 {
@@ -45,17 +42,36 @@ public:
   typedef std::list<ReferenceCounting<Object> >::const_iterator const_iterator;
 
 private:
-  //! The list of shapes contained in the difference.
-  ObjectList __objects;
+  ObjectList __objects;		/**< list of shapes contained in the
+				   difference */
 
-  //! Returns \p true if the point \a p is inside the Difference.
-  inline bool inShape (const TinyVector<3, real_t>& p) const;
+protected:
+  /** 
+   * Checks if a point is inside a differnce
+   * 
+   * @param x given point 
+   * 
+   * @return true if @f$ x\in S@f$
+   */
+  bool __inShape (const TinyVector<3, real_t>& x) const;
 
-  //! Prints the Difference informations using the stream \a s.
-  std::ostream& put(std::ostream& s) const;
+  /** 
+   * Writes the Difference into a stream
+   * 
+   * @param os the stream
+   * 
+   * @return os
+   */
+  std::ostream& __put(std::ostream& os) const;
+
+  /** 
+   * Gets a copy of the Difference
+   * 
+   * @return deep copy of the difference
+   */
+  ReferenceCounting<Shape> __getCopy() const;
 
 public:
-
   const const_iterator begin() const
   {
     return __objects.begin();
@@ -77,55 +93,38 @@ public:
     return __objects.end();
   }
 
-  //! Adds the shape \a O inside the Difference.
-  inline void push_back(const ReferenceCounting<Object>& o);
+  /** 
+   * Adds an object to the difference
+   * 
+   * @param o given object
+   */
+  void push_back(const ReferenceCounting<Object>& o);
 
-  //! Default constructor.
+  /** 
+   * Constructor
+   * 
+   */
   Difference()
     : Shape(Shape::difference)
   {
     ;
   }
 
-  //! Copy constructor.
-  Difference(const Difference& D)
-    : Shape(D),
-      __objects(D.__objects)
-  {
-    ;
-  }
+  /** 
+   * Copy constructor
+   * 
+   * @param D given Difference
+   */
+  Difference(const Difference& D);
 
-  //! Destructor.
+  /** 
+   * Destuctor
+   * 
+   */
   ~Difference()
   {
     ;
   }
-
 };
 
-//! Adds the Object \a O inside the Difference.
-void Difference::push_back(const ReferenceCounting<Object>& o)
-{
-  __objects.push_back(o);
-}
-
-//! Returns \p true if the point \a p is inside the Difference.
-inline bool Difference::inShape (const TinyVector<3, real_t>& p) const
-{
-  assert(__objects.begin() != __objects.end());
-  const_iterator i = __objects.begin();
-
-  if (not((*(*i)).inside(p))) {
-    return false;
-  }
-  ++i;
-
-  for (; i != __objects.end(); i++) {
-    if((*(*i)).inside(p)) return false;
-  }
-
-  return true;
-}
-
 #endif // DIFFERENCE_HPP
-

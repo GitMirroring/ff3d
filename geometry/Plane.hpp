@@ -17,10 +17,6 @@
 
 //  $Id$
 
-
-// This class provides a toolkit to manipulate Planes. It inherits from the
-// Shape class.
-
 #ifndef PLANE_HPP
 #define PLANE_HPP
 
@@ -37,38 +33,58 @@ class Cone;
  * @date   Sat Feb  7 21:30:37 2004
  * 
  * @brief This is the class which defines a Virtual Reality Plane.
- * 
  */
-
 class Plane
   : public Shape
 {
 private:
-  //! Two faces centers of the plane:
-  TinyVector<3, real_t> __normal;
+  TinyVector<3, real_t>
+  __normal;			/**< normal to the plane */
 
-  //! Distance to the origine
-  real_t __distance;
+  real_t __distance;	/**< distance to the origine */
 
-  //! vector unit.
-  TinyVector<3, real_t> __unitNormal;
+  TinyVector<3, real_t>
+  __unitNormal;			/**< unit normal to the plane */
 
-  //! Normal projection of the origine.
-  TinyVector<3, real_t> __origine;
+  TinyVector<3, real_t>
+  __origine;			/**< normal projection of the
+				   origine */
 
-  //! returns true if the point \a p is inside the shape.
-  inline bool inShape(const TinyVector<3, real_t>& p) const;
+protected:
+  /** 
+   * Checks if a point is inside the shape
+   * 
+   * @param x point to check
+   * 
+   * @return true if @f$ x\in S @f$
+   */
+  bool __inShape(const TinyVector<3, real_t>& x) const;
 
-  //! Prints the Plane informations using the stream \a s.
-  std::ostream& put(std::ostream& s) const;
+  /** 
+   * Writes the Plane to a stream
+   * 
+   * @param os given stream
+   * 
+   * @return os
+   */
+  std::ostream& __put(std::ostream& os) const;
+
+  /** 
+   * gets a copy of the Plane
+   * 
+   * @return deep copy of the Plane
+   */
+  ReferenceCounting<Shape> __getCopy() const;
 
 public:
-
-  //! Copies the Plane \a C.
-  const Plane& operator = (const Plane& C);
-
-  //! Builds a Plane based on vertices \a a and \a b
-  Plane(const Vertex& normal, const real_t& distance);
+  /** 
+   * Constructor
+   * 
+   * @param normal normal to the plane
+   * @param distance distance to the origine
+   */
+  Plane(const Vertex& normal,
+	const real_t& distance);
 
   /** 
    * Constructs the plane corresponding to a given face number of a
@@ -100,25 +116,21 @@ public:
    */
   Plane(const Cone& c, const size_t& faceNumber);
 
-  //! Default constructor.
-  Plane();
-
-  //! Copy constructor.
+  /** 
+   * Copy constructor
+   * 
+   * @param P given plane
+   */
   Plane(const Plane& P);
 
-  //! Destructor.
+  /** 
+   * Destructor
+   * 
+   */
   ~Plane()
   {
     ;
   }
 };
 
-//! Returns true if the point \a p is inside the Plane.
-inline bool Plane::inShape(const TinyVector<3, real_t>& p) const
-{
-  const real_t d = __unitNormal * (p-__origine) ;
-  return (d < 0); // __unitNormal is exterior
-}
-
 #endif // PLANE_HPP
-

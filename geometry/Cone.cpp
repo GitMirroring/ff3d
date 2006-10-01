@@ -17,37 +17,30 @@
 
 //  $Id$
 
-
-// This class provides a toolkit to manipulate Cones. It inherits from
-// the Shape class.
-
 #include <Cone.hpp>
 
-//! copies a the Cone \a C.
-const Cone&  Cone::operator = (const Cone& C)
+bool Cone::
+__inShape(const TinyVector<3, real_t>& x) const
 {
-  __center1  = C.__center1;
-  __center2 = C.__center2;
-  __axisVector = C.__axisVector;
-  __height = C.__height;
-  __radius1  = C.__radius2;
-  __trans = C.__trans;
-  return *this;
+  TinyVector<3> c1x = x - __center1;
+
+  const real_t alpha = __axisVector * c1x / __height;
+
+  if (alpha<0)
+    return false;
+  if (alpha>__height)
+    return false;
+
+  const real_t h2 = c1x*c1x - alpha*alpha;
+
+  return (h2<std::pow(alpha/__height*__radius2 + (1-alpha/__height)*__radius1, 2));
 }
 
-//! Default constructor.
-Cone::Cone()
-  : Shape(cone)
-{
-  ;
-}
-
-/*!
-  Builds a Cone based on vertices \a a and \a b.
-  The edges of the Cone are parallel to the axis.
-*/
-Cone::Cone(const Vertex& a, const Vertex& b,
-	   const real_t r1, const real_t r2)
+Cone::
+Cone(const Vertex& a,
+     const Vertex& b,
+     const real_t& r1,
+     const real_t& r2)
   : Shape(cone),
     __center1(a),
     __center2(b),
@@ -59,8 +52,8 @@ Cone::Cone(const Vertex& a, const Vertex& b,
   ;
 }
 
-//! Copy constructor.
-Cone::Cone(const Cone& C)
+Cone::
+Cone(const Cone& C)
   : Shape(C),
     __center1(C.__center1),
     __center2(C.__center2),
@@ -72,11 +65,16 @@ Cone::Cone(const Cone& C)
   ;
 }
 
-//! Prints the Cone informations using the stream \a s.
-std::ostream& Cone::put(std::ostream& s) const
+std::ostream& Cone::
+__put(std::ostream& s) const
 {
   s << "cone {\n" << __center1 << ',' << __radius1
     << ',' << __center2 << ',' << __radius2 << "\n}\n";
   return s;
 }
 
+ReferenceCounting<Shape> Cone::
+__getCopy() const
+{
+  return new Cone(*this);
+}

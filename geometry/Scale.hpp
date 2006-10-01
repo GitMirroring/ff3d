@@ -17,55 +17,86 @@
 
 //  $Id$
 
-
-#ifndef SCALE
-#define SCALE
+#ifndef SCALE_HPP
+#define SCALE_HPP
 
 #include <Transform.hpp>
 #include <TinyVector.hpp>
 
-/*!
-  \class Scale
-  This class defines scalings using the same description that \p POV-Ray.
-  It means that scales are performed using:
-  \li an scale of \a angles[0] by the X axis;
-  \li an scale of \a angles[1] by the Y axis;
-  \li an scale of \a angles[2] by the Z axis.
-
-  \author Stéphane Del Pino
-*/
+/**
+ * @file   Scale.hpp
+ * @author Stephane Del Pino
+ * @date   Mon Oct  2 00:47:31 2006
+ * 
+ * @brief    This class defines POVRay scalings
+ * 
+ * It means that scales are performed using:
+ * @li an scale of \a angles[0] by the X axis;
+ * @li an scale of \a angles[1] by the Y axis;
+ * @li an scale of \a angles[2] by the Z axis.
+ */
 class Scale
   : public Transform
 {
 private:
-  //! The scales values.
-  TinyVector<3> __scale;
+  TinyVector<3,real_t>
+  __scale;			/**< POVRay scale values */
 
 public:
-  //! Applies the scale to a vector \a v.
-  TinyVector<3>& operator()(TinyVector<3>& v) const;
+  /** 
+   * Applied the Scale to a vector
+   * 
+   * @param x given vector
+   * 
+   * @return @f$ S(x) @f$
+   */
+  TinyVector<3,real_t> operator()(const TinyVector<3,real_t>& x) const;
 
-  //! Applies the inverse scale to a vector \a v.
-  TinyVector<3>& inverse(TinyVector<3>& V) const;
+  /** 
+   * Applies the inverse of a Scale to a vector
+   * 
+   * @param x given vector
+   * 
+   * @return @f$ S^{-1}(x) @f$
+   */
+  TinyVector<3,real_t> inverse(const TinyVector<3,real_t>& x) const;
 
-  //! Prints scale informations to a std::string.
+  /** 
+   * Writes the POVRay expression to a stream
+   * 
+   * @return POVRay expression
+   */
   std::string povWrite() const;
 
-  //! Default Constructor.
-  Scale();
+  /** 
+   * Gets a copy of the Scale
+   * 
+   * @return deep copy of the Scale
+   */
+  ReferenceCounting<Transform> getCopy() const;
 
-  //! Constructs a Scale for a given set of scalings passed by \a v.
-  Scale(const TinyVector<3>& v);
+  /** 
+   * Constructor
+   * 
+   * @param x given Scale vector
+   */
+  Scale(const TinyVector<3,real_t>& x);
 
-  //! Copy constructor.
+  /** 
+   * Copy Constructor
+   * 
+   * @param S given Scale
+   */
   Scale(const Scale& S);
 
-  //! Destructor.
+  /** 
+   * Destructor
+   * 
+   */
   ~Scale()
   {
     ;
   }
 };
 
-#endif // SCALE
-
+#endif // SCALE_HPP

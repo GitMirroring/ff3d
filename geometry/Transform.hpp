@@ -28,87 +28,102 @@
 #include <Vertex.hpp>
 #include <TransType.h>
 
+#include <ReferenceCounting.hpp>
 #include <ErrorHandler.hpp>
 
-/*!
-  \class Transform
-
-  This class is the base class for transformations that can be applied to
-  Virtual Reality objects.
-
-  \author Stéphane Del Pino
-
-  \todo
-  \li try to move the enume TransType inside the class.
-  \li make virtual function instead of switch in \p TypeName (then remove
-  TransType?)
-  \li change the name to Transformation?
-  \li check if the use of Default constructor is needed in children classes.
+/**
+ * @file   Transform.hpp
+ * @author Stephane Del Pino
+ * @date   Sun Oct  1 16:42:37 2006
+ * 
+ * @brief This class is the base class for transformations that can be
+ * applied to Virtual Reality objects.
+ * 
+ * @todo
+ * @li try to move the enum TransType inside the class.
+ * @li make virtual function instead of switch in @p TypeName (then remove
+ * TransType?)
+ * @li change the name to Transformation?
+ * @li check if the use of Default constructor is needed in children classes.
  */
 class Transform
 {
 protected:
-  //! The type of the Transformation.
-  TransType __type;
+  const TransType __type;	/**< Transformation type */
+
 public:
+  /** 
+   * Read-only access to the type of the transformation.
+   * 
+   * @return __type
+   */
+  inline const TransType& type() const
+  {
+    return __type;
+  }
 
-  //! Read-only access to the type of the transformation.
-  inline const TransType& type() const;
-
-  //! Returns the type name of the Transform in a \p std::string.
-  inline std::string typeName() const;
-
-  //! Writes the Transform in a \p std::string.
+  /** 
+   * Writes the POVRay Transform to a string
+   * 
+   * @return POVRay Transform string
+   */
   virtual std::string povWrite() const = 0;
 
-  //! Applies the Transform to the point \a p.
-  virtual TinyVector<3>& operator()(TinyVector<3>& p) const = 0;
+  /** 
+   * Applies the transformation to a point 
+   * 
+   * @param x given point
+   * 
+   * @return @f$ T(x) @f$
+   */
+  virtual TinyVector<3,real_t> operator()(const TinyVector<3>& x) const = 0;
 
-  //! Applies the inverse Transform to the point \a p.
-  virtual TinyVector<3>& inverse(TinyVector<3>& p) const = 0;
+  /** 
+   * Applies the inverse transformation to a point 
+   * 
+   * @param x given point
+   * 
+   * @return @f$ T^{-1}(x) @f$
+   */
+  virtual TinyVector<3,real_t> inverse(const TinyVector<3>& x) const = 0;
 
-  //! Virtual destructor.
+  /** 
+   * Gets a copy of the Transform
+   * 
+   * @return deep copy of the Transform
+   */
+  virtual ReferenceCounting<Transform> getCopy() const = 0;
+
+  /** 
+   * Constructor
+   * 
+   * @param type transformation type
+   */
+  Transform(const TransType& type)
+    : __type(type)
+  {
+    ;
+  }
+
+  /** 
+   * Copy constructor
+   * 
+   * @param t given Transform
+   */
+  Transform(const Transform& t)
+    : __type(t.__type)
+  {
+    ;
+  }
+
+  /** 
+   * Destructor
+   * 
+   */
   virtual ~Transform()
   {
     ;
   }
 };
 
-//! Read-only access to the type of the transformation.
-const TransType& Transform::type() const
-{
-  return __type;
-}
-
-//! Returns the type name of the Transform in a \p std::string.
-std::string Transform::typeName() const
-{
-  std::string name;
-  switch (__type) {
-  case translation: {
-    name = "translation";
-    break;
-  }
-  case rotation: {
-    name = "rotation";
-    break;
-  }
-  case scale: {
-    name = "scale";
-    break;
-  }
-  case matrix: {
-    name = "matrix";
-    break;
-  }
-  default: {
-    throw ErrorHandler(__FILE__,__LINE__,
-		       "unknown transformation",
-		       ErrorHandler::unexpected);
-  }
-  }
-  return name;
-}
-
 #endif // TRANSFORM_HPP
-

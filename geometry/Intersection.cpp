@@ -17,38 +17,54 @@
 
 //  $Id$
 
-
-// This class provides a toolkit to manipulate Intersections. It
-// inherits from the Shape class.
-
 #include <Intersection.hpp>
 
-//! Prints the Intersection informations using the stream \a s.
-std::ostream& Intersection::put(std::ostream& s) const
+bool Intersection::
+__inShape (const TinyVector<3, real_t>& x) const
+{
+  for (Intersection::const_iterator i = __objects.begin();
+       i != __objects.end(); ++i) {
+    if (not((*i)->inside(x))) {
+      return false;
+    }
+  }
+
+  return true;
+}
+
+std::ostream& Intersection::
+__put(std::ostream& s) const
 {
   s << "intersection {\n";
   for (Intersection::const_iterator i = __objects.begin();
        i != __objects.end(); ++i) {
     s << (*(*i));
   }
-  for (size_t i=0; i<nbTransform(); i++)
-    s << (*__trans[i]).povWrite() << '\n';
+  for (size_t i=0; i<numberOfTransformations(); i++)
+    s << __trans[i]->povWrite() << '\n';
   s << "}\n";
   return s;
 }
 
-//! Default constructor.
-Intersection::Intersection()
-  : Shape(intersection)
+Intersection::
+Intersection()
+  : Shape(Shape::intersection)
 {
   ;
 }
 
-//! Copy constructor.
-Intersection::Intersection(const Intersection& U)
-  : Shape(U),
-    __objects(U.__objects)
+Intersection::
+Intersection(const Intersection& I)
+  : Shape(I)
 {
-  ;
+  for (ObjectList::const_iterator i = I.__objects.begin();
+       i != I.__objects.end(); ++i) {
+    __objects.push_back((*i)->getCopy());
+  }
 }
 
+ReferenceCounting<Shape> Intersection::
+__getCopy() const
+{
+  return new Intersection(*this);
+}

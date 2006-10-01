@@ -34,9 +34,7 @@ class Cylinder;
  * 
  * @brief used to extract the infinite cylinder part of a finite
  * cylinder
- * 
  */
-
 class InfiniteCylinder
   : public Shape
 {
@@ -46,30 +44,37 @@ private:
 
   real_t __radius2;		/**< square of the cylinder radius */
 
+protected:
   /** 
-   * True if the point \a p is inside the shape
+   * True if the point @a x is inside the shape
    * 
-   * @param p a given point
+   * @param x a given point
    * 
-   * @return true is \a p is inside the cylinder
+   * @return true is @a x is inside the cylinder
    */
-  inline bool inShape(const TinyVector<3, real_t>& p) const;
+  bool __inShape(const TinyVector<3, real_t>& x) const;
 
-  std::ostream& put(std::ostream& os) const
+  /** 
+   * Writes a InfiniteCylinder to a stream
+   * 
+   * @param os given strea,
+   * 
+   * @return os
+   */
+  std::ostream& __put(std::ostream& os) const
   {
     os << "internal infinite cylinder";
     return os;
   }
-public:
-  /** 
-   * operator= overloading
-   * 
-   * @param i a given InfiniteCylinder
-   * 
-   * @return the modified current object
-   */
-  const InfiniteCylinder& operator=(const InfiniteCylinder& i);
 
+  /** 
+   * Gets a copy of the InfiniteCylinder
+   * 
+   * @return deep copy of the InfiniteCylinder
+   */
+  ReferenceCounting<Shape> __getCopy() const;
+
+public:
   /** 
    * Extracts a from the cylinder \a c an InfiniteCylinder
    * 
@@ -87,7 +92,6 @@ public:
   InfiniteCylinder(const InfiniteCylinder& c);
 
   /** 
-   * 
    * Destructor
    * 
    */
@@ -96,15 +100,5 @@ public:
     ;
   }
 };
-
-inline bool
-InfiniteCylinder::inShape(const TinyVector<3, real_t>& v) const
-{
-  TinyVector<3, real_t> x = v-__center;
-
-  real_t ux = __unaryVector * x;
-  TinyVector<3, real_t> normal (x - (ux * __unaryVector));
-  return (normal * normal < __radius2);
-}
 
 #endif // INFINITE_CYLINDER_HPP

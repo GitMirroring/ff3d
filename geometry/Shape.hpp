@@ -21,28 +21,27 @@
 #define SHAPE_HPP
 
 #include <ReferenceCounting.hpp>
-
 #include <Transform.hpp>
 
-#include <string>
 #include <vector>
 
-/*!
-  \class Shape
-  This virtual class allow to manipulate shapes (primitives and set operations).
-
-  \author Stéphane Del Pino.
-*/
+/**
+ * @file   Shape.hpp
+ * @author Stephane Del Pino
+ * @date   Sun Oct  1 14:51:41 2006
+ * 
+ * @brief  This virtual class allow to manipulate shapes (primitives and set operations).
+ */
 class Shape
 {
 public:
-  /*!
-    \enum ShapeType
-    This is the list of identifiers used for shapes.
-    Identifiers are mean to be explicit ...
-    \li union_ is used instead of 'union' because 'union' is a C++ keyword.
-    \li not_ is used instead of 'not' because 'not' is a C++ keyword.
-  */
+  /**
+   * @enum ShapeType
+   * This is the list of identifiers used for shapes.
+   * Identifiers are mean to be explicit ...
+   * @li union_ is used instead of 'union' because 'union' is a C++ keyword.
+   * @li not_ is used instead of 'not' because 'not' is a C++ keyword.
+   */
   enum ShapeType { 
     sphere,   // primitives
     cylinder,
@@ -62,25 +61,56 @@ public:
   typedef std::vector<ConstReferenceCounting<Transform> > TransformationsList;
 
 protected:
+  const ShapeType __type;	/**< Type of the transformation */
 
-  //! This member contains the Shape type information
-  const ShapeType __stype;
+  TransformationsList __trans;	/**< Stores transformation set */
 
-  /*!
-      This is a vector of pointers on Transformation. Many transformations
-      can be applied on one shape.
+  /** 
+   * Returns true if @a x is IN the PRIMITIVE shape.
+   * 
+   * @param x point
+   * 
+   * @return true if @f$ x\in S@f$
    */
-  TransformationsList __trans;
+  virtual bool __inShape(const TinyVector<3, real_t>& x) const = 0;
 
-  //! Returns true if TinyVector<3> v is IN the PRIMITIVE shape.
-  virtual bool inShape(const TinyVector<3, real_t>& v) const = 0;
+  /** 
+   * Return overloaded output.
+   * 
+   * @param os stream
+   * 
+   * @return os
+   */
+  virtual std::ostream& __put(std::ostream& os) const = 0;
 
-  /*! Return overloaded output.
-    \todo remove this method and make operator << virtual.
-  */
-  virtual std::ostream& put(std::ostream& s) const = 0;
+
+  /** 
+   * Copies only the shape
+   * 
+   * @return shape copy
+   */
+  virtual ReferenceCounting<Shape> __getCopy() const = 0;
 
 public:
+  /** 
+   * Creates a copy of the shape
+   * 
+   * @return copy of the shape
+   */
+  ReferenceCounting<Shape> getCopy() const
+  {
+    ReferenceCounting<Shape> shape = this->__getCopy();
+    TransformationsList transformationsList;
+    for (TransformationsList::const_iterator i=transformationsList.begin();
+	 i != transformationsList.end(); ++i) {
+      const ConstReferenceCounting<Transform>& t = *i;
+      transformationsList.push_back(t->getCopy());
+    }
+    shape->setTransformationsList(transformationsList);
+
+    return shape;
+  }
+
   /** 
    * read only Access to the transformation lists
    * 
@@ -100,82 +130,111 @@ public:
     __trans = l;
   }
 
-  //! Returns \p true if the point \a p is inside the Shape.
-  const inline bool inside(const TinyVector<3>& v) const
+  /** 
+   * Checks if a point is in the shape
+   * 
+   * @param x the point
+   * 
+   * @return true if @f$ x\in S @f$
+   */
+  inline bool inside(const TinyVector<3,real_t>& x) const
   {
-    TinyVector<3> w = v;
-    for (size_t i = nbTransform()-1; i<nbTransform(); --i)
-      w = inverseTransform(i, w);
-    return (inShape(w));
+    TinyVector<3,real_t> X = x;
+    for (size_t i = numberOfTransformations()-1; i<numberOfTransformations(); --i)
+      X = inverseTransformation(i, X);
+    return this->__inShape(X);
   }
 
-  /*! Prints the type name of the Shape into a std::string.
-    \warning keep or remove this method?
+  /** 
+   * Read only access to the type of the shape
+   * 
+   * @return __type
    */
-  const std::string typeName() const;
+  const ShapeType& type() const
+  { 
+    return __type;
+  }
 
-  //! Returns the type of the shape.
-  inline const ShapeType& type() const;
+  /** 
+   * Gets the number of transformations applied to the shape
+   * 
+   * @return number of transformations
+   */
+  inline size_t numberOfTransformations() const
+  {
+    return __trans.size();
+  }
 
-  //! returns the number of Transform applied to the Shape.
-  inline size_t nbTransform() const;
+  /** 
+   * Adds a transformation to the shape
+   * 
+   * @param t given transformation 
+   */
+  void setTransformation(const Transform& t);
 
-  //! Adds the transformation \a T to the Shape.
-  void setTransform(const Transform& T);
+  /** 
+   * Applies inverse of transformation @a i to the point @a x.
+   * 
+   * @param i number of the transformation
+   * @param x the point to inverse
+   * 
+   * @return the inverse
+   */
+  TinyVector<3, real_t> inverseTransformation(const size_t& i,
+					      const TinyVector<3,real_t>& x) const
+  {
+    return __trans[i]->inverse(x);
+  }
 
-  //! Applies invert of transformation \a i to the point \a P.
-  inline TinyVector<3>& inverseTransform(const size_t& i,
-					 TinyVector<3>& P) const;
-
-  //! Outputs the Shape \a S to the stream \a os.
+  /** 
+   * Prints a shape to a stream
+   * 
+   * @param os stream
+   * @param s shape
+   * 
+   * @return os
+   */
   friend std::ostream& operator << (std::ostream& os,
 				    const Shape& s);
 
-  //! Builds the transformations vector using informations stored in \a trans.
+  /** 
+   * Builds the transformations vector using informations stored in @a trans.
+   * 
+   * @param trans transformation parser
+   */
   void parseTransform(const parsetrans& trans);
 
-  //! Constructs a Shape for a given type \a T.
-  Shape(const ShapeType& T)
-    : __stype(T)
+  /** 
+   * Constructor
+   * 
+   * @param type fiven shape type
+   */
+  Shape(const ShapeType& type)
+    : __type(type)
   {
     ;
   }
 
-  //! Copy constructor
-  Shape(const Shape& S)
-    : __stype(S.__stype),
-      __trans(S.__trans)
+  /** 
+   * Copy constructor
+   * 
+   * @param shape given shape
+   */
+  Shape(const Shape& shape)
+    : __type(shape.__type),
+      __trans(shape.__trans)
   {
     ;
   }
 
-  //! Destructor.
+  /** 
+   * Destructor
+   * 
+   */
   virtual ~Shape()
   {
     ;
   }
 };
 
-//! Returns the type of the shape.
-const Shape::ShapeType& Shape::type() const
-{ 
-  return __stype;
-}
-
-//! returns the number of Transform applied to the Shape.
-size_t Shape::nbTransform() const
-{
-  return __trans.size();
-}
-
-
-//! Applies invert of transformation \a i to the point \a P.
-inline TinyVector<3>& Shape::inverseTransform(const size_t& i,
-					      TinyVector<3>& P) const
-{
-  return (*__trans[i]).inverse(P);
-}
-
-
 #endif // SHAPE_HPP
-

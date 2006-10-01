@@ -17,51 +17,24 @@
 
 //  $Id$
 
-// This class provides a toolkit to manipulate Cubes. It inherits from the
-// Shape class.
-
 #include <Cube.hpp>
 
-
-//! copies a the Cube \a C.
-const Cube&  Cube::operator = (const Cube& C)
-{
-  __lower  = C.__lower;
-  __higher = C.__higher;
-  __trans  = C.__trans;
-  return *this;
-}
-
-//! Default constructor.
-Cube::Cube()
-  : Shape(cube)
+Cube::
+Cube(const Vertex& a,
+     const Vertex& b)
+  : Shape(cube),
+    __lower(std::min (a.x(), b.x()),
+	    std::min (a.y(), b.y()),
+	    std::min (a.z(), b.z())),
+    __higher(std::max (a.x(), b.x()),
+	     std::max (a.y(), b.y()),
+	     std::max (a.z(), b.z()))
 {
   ;
 }
 
-/*!
-  Builds a Cube based on vertices \a a and \a b.
-  The edges of the Cube are parallel to the axis.
-*/
-Cube::Cube(const Vertex& a, const Vertex& b)
-  : Shape(cube)
-{
-  const real_t& x0 = std::min (a.x(), b.x());
-  const real_t& x1 = std::max (a.x(), b.x());
-  const real_t& y0 = std::min (a.y(), b.y());
-  const real_t& y1 = std::max (a.y(), b.y());
-  const real_t& z0 = std::min (a.z(), b.z());
-  const real_t& z1 = std::max (a.z(), b.z());
-  __lower.x() = x0;
-  __lower.y() = y0;
-  __lower.z() = z0;
-  __higher.x() = x1;
-  __higher.y() = y1;
-  __higher.z() = z1;
-}
-
-//! Copy constructor.
-Cube::Cube(const Cube& C)
+Cube::
+Cube(const Cube& C)
   : Shape(C),
     __lower (C.__lower),
     __higher(C.__higher)
@@ -69,15 +42,20 @@ Cube::Cube(const Cube& C)
   ;
 }
 
-//! Prints the Cube informations using the stream \a s.
-std::ostream& Cube::put(std::ostream& s) const
+std::ostream& Cube::
+__put(std::ostream& os) const
 {
-  s << "box {\n" << __lower
-    << ", " << __higher << '\n';
-  for (size_t i=0; i<nbTransform(); i++)
-    s << (*__trans[i]).povWrite() << '\n';
-  s << "}\n";
+  os << "box {\n" << __lower
+     << ", " << __higher << '\n';
+  for (size_t i=0; i<numberOfTransformations(); ++i)
+    os << __trans[i]->povWrite() << '\n';
+  os << "}\n";
 
-  return s;
+  return os;
 }
 
+ReferenceCounting<Shape> Cube::
+__getCopy() const
+{
+  return new Cube(*this);
+}

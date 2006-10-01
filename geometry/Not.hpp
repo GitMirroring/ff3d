@@ -17,70 +17,99 @@
 
 //  $Id$
 
-
-#ifndef _NOT_HPP_
-#define _NOT_HPP_
-
+#ifndef NOT_HPP
+#define NOT_HPP
 
 #include <Shape.hpp>
 #include <Object.hpp>
 
-/*!  \class Not
-
-  This is the class which defines a Virtual Reality set operation: the \p not.
-
-  \author Stéphane Del Pino.
-*/
+/**
+ * @file   Not.hpp
+ * @author Stephane Del Pino
+ * @date   Sun Oct  1 16:26:14 2006
+ * 
+ * @brief  not set operation
+ */
 class Not
   : public Shape
 {
 private:
-  //! The Shape on which the \p not is applied.
-  ReferenceCounting<Object> __object;
+  ReferenceCounting<Object>
+  __object;			/**< The Shape on which the \p not is applied */
 
-  //! Returns \p true is the point \a p is \b not in the Object \a o.
-  inline bool inShape (const TinyVector<3, real_t>& p) const;
+protected:
+  /** 
+   * Checks if a point is in the shape
+   * 
+   * @param x the point to check
+   * 
+   * @return true if @f$ x \in S @f$
+   */
+  bool __inShape (const TinyVector<3, real_t>& x) const
+  {
+    return not(__object->inside(x));
+  }
 
-  //! Prints the Union informations using the stream \a s.
-  std::ostream& put(std::ostream& s) const;
+  /** 
+   * Prints the Union informations to a stream 
+   * 
+   * @param os given stream
+   * 
+   * @return os
+   */
+  std::ostream& __put(std::ostream& os) const;
+
+  /** 
+   * Gets a copy of the Not
+   * 
+   * @return deep copy of the Not
+   */
+  ReferenceCounting<Shape> __getCopy() const;
 
 public:
-  ReferenceCounting<Object> object() const
+  /** 
+   * Read-only access to the object defining the Not
+   * 
+   * @return deep copy of the Not
+   */
+  ConstReferenceCounting<Object> object() const
   {
     return __object;
   }
 
-  //! Constructs the Not for a given Object \a o.
-  Not(ReferenceCounting<Object> s)
+  /** 
+   * Constructor
+   * 
+   * @param object given object
+   */
+  Not(ReferenceCounting<Object> object)
     : Shape(not_),
-      __object(s)
+      __object(object)
   {
     ;
   }
 
-  //! Copy constructor.
+  /** 
+   * Copy conctructor
+   * 
+   * @param N given @p Not
+   */
   Not(const Not& N)
     : Shape(N),
-      __object(N.__object)
+      __object(N.__object->getCopy())
   {
     ;
   }
 
-  //! Destructor.
+  /** 
+   * Destructor
+   * 
+   */
   ~Not()
   {
     ;
   }
-
 };
-
-/*! Returns \p true if the point \a p is inside the Not (ie: if the point \a p
-  is \b not inside the Shape \p __shape).
-*/
-inline bool Not::inShape (const TinyVector<3, real_t>& p) const
-{
-  return (! (*__object).inside(p));
-}
 
 #endif // _NOT_HPP_
 

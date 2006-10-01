@@ -22,43 +22,32 @@
 
 #include <sstream>
 
-//! Applies the Translation to the vector \a v.
-TinyVector<3>& Translation::operator()(TinyVector<3>& v) const
+TinyVector<3,real_t> Translation::
+operator()(const TinyVector<3,real_t>& v) const
 {
-  for (int i=0; i<3; i++)
-    v[i] += __vect[i];
-
-  return v;
+  return v+__vect;
 }
 
-//! Applies the inverse Translation to the vector \a v.
-TinyVector<3>& Translation::inverse(TinyVector<3>& v) const
+TinyVector<3,real_t> Translation::
+inverse(const TinyVector<3,real_t>& v) const
 {
-  for (int i=0; i<3; i++)
-    v[i] -= __vect[i];
-
-  return v;
+  return v-__vect;
 }
 
-//! Constructs a Translation by vector \a v.
-Translation::Translation(const TinyVector<3>& v)
+Translation::
+Translation(const TinyVector<3,real_t>& v)
+  : Transform(translation),
+    __vect(v)
 {
-  __type = translation;
-  __vect = v;
-}
-
-//! Default constructor.
-Translation::Translation()
-{
-  __type = translation;
-  __vect = 0;
+  ;
 }
 
 //! Copy constructor.
-Translation::Translation(const Translation& T)
+Translation::Translation(const Translation& t)
+  : Transform(t),
+    __vect(t.__vect)
 {
-  __type = translation;
-  __vect = T.__vect;
+  ;
 }
 
 //! Prints Translation informations to a std::string.
@@ -76,3 +65,8 @@ std::string Translation::povWrite() const
   return povs.str();
 }
 
+ReferenceCounting<Transform> Translation::
+getCopy() const
+{
+  return new Translation(*this);
+}

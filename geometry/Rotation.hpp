@@ -17,64 +17,97 @@
 
 //  $Id$
 
-
-#ifndef ROTATION
-#define ROTATION
+#ifndef ROTATION_HPP
+#define ROTATION_HPP
 
 #include <Transform.hpp>
 #include <TinyVector.hpp>
 #include <TinyMatrix.hpp>
 
-/*!
-  \class Rotation
-  This class defines rotations using the same description that \p POV-Ray.
-  It means that rotations are performed using:
-  \li an angle of \a angles[0] around the X axis;
-  \li an angle of \a angles[1] around the Y axis;
-  \li an angle of \a angles[2] around the Z axis.
-
-  \author Stéphane Del Pino
+/**
+ * @file   Rotation.hpp
+ * @author Stephane Del Pino
+ * @date   Sun Oct  1 16:45:17 2006
+ * 
+ * @brief This class defines rotations using the same description that
+ * @p POV-Ray. It means that rotations are performed using:
+ * 
+ * @li an angle of @a angles[0] around the X axis;
+ * @li an angle of @a angles[1] around the Y axis;
+ * @li an angle of @a angles[2] around the Z axis.
  */
-
 class Rotation
   : public Transform
 {
 private:
-  //! Rotation angles as given in POV-Ray.
-  TinyVector<3> __angles;
+  const TinyVector<3,real_t>
+  __angles;			/**< Rotation angles as given in
+				     POVRay */
 
-  /*! The inverse of the rotation is stored in the matrix. This way one can
-    know if a vertex is the image of a vertex contained in a base shape ; so,
-    if a vertex is in the image of shape!
+  /*! 
   */
-  TinyMatrix<3,3> __matrix;
+  TinyMatrix<3,3> __matrix;	/**< The inverse of the rotation is
+				   stored in the matrix. This way one
+				   can know if a vertex is the image
+				   of a vertex contained in a base
+				   shape; so, if a vertex is in the
+				   image of shape! */
 
 public:
+  /** 
+   * Applies the Rotation to a vector
+   * 
+   * @param x given vector
+   * 
+   * @return @f$ R(x) @f$
+   */
+  TinyVector<3,real_t> operator()(const TinyVector<3>& x) const;
 
-  //! Applies the Rotation to a vector \a v.
-  TinyVector<3>& operator()(TinyVector<3>& v) const;
+  /** 
+   * Applies the inverse Rotation to a vector
+   * 
+   * @param x given vector
+   * 
+   * @return @f$ R^{-1}(x) @f$
+   */
+  TinyVector<3,real_t> inverse(const TinyVector<3>& v) const;
 
-  //! Applies the inverse Rotation to a vector \a v.
-  TinyVector<3>& inverse(TinyVector<3>& v) const;
-
-  //! Prints Rotation informations to a std::string.
+  /** 
+   *  Prints Rotation informations to a string.
+   * 
+   * @return Rotations information string
+   */
   std::string povWrite() const;
 
-  //! Default constructor.
-  Rotation();
+  /** 
+   * Gets a copy of the Rotation
+   * 
+   * @return deep copy of the rotation
+   */
+  ReferenceCounting<Transform> getCopy() const;
 
-  //! Constructs a Rotation for a set of given angles passed by \a r.
+  /** 
+   * Constructor
+   * 
+   * @param r given POVRay angles
+   */
   Rotation(const TinyVector<3>& r);
 
-  //! Copy constructor.
+  /** 
+   * Copy Constructor
+   * 
+   * @param r given rotation
+   */
   Rotation(const Rotation& r);
 
-  //! Destrutor
+  /** 
+   * Destructor
+   * 
+   */
   ~Rotation()
   {
     ;
   }
 };
 
-#endif // ROTATION
-
+#endif // ROTATION_HPP

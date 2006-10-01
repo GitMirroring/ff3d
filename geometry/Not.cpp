@@ -17,17 +17,22 @@
 
 //  $Id$
 
-
 #include <Not.hpp>
 
-//! Prints the Not informations using the stream \a s.
-std::ostream& Not::put(std::ostream& s) const
+std::ostream& Not::
+__put(std::ostream& os) const
 {
-  s << "not {\n";
-  s << (*__object);
-  for (size_t i=0; i<nbTransform(); i++)
-    s << (*__trans[i]).povWrite() << '\n';
-  s << "}\n";
-  return s;
+  os << "not {\n";
+  os << (*__object);
+  for (size_t i=0; i<numberOfTransformations(); i++)
+    os << __trans[i]->povWrite() << '\n';
+  os << "}\n";
+
+  return os;
 }
 
+ReferenceCounting<Shape> Not::
+__getCopy() const
+{
+  return new Not(*this);
+}
