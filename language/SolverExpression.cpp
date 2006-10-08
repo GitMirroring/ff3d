@@ -152,12 +152,12 @@ void SolverExpressionSolveFDM::execute()
   ffout(2) << "\tProblem:  " << (*__problemExpression) << '\n';
 
   // Not very nice coding ...
-  DiscretizationType discretization((*(*(*__unknownList).begin())).discretizationType());
+  DiscretizationType discretization((*__unknownList->begin())->discretizationType());
 
-  DegreeOfFreedomSetBuilder dofBuilder((*__unknownList).size(),
+  DegreeOfFreedomSetBuilder dofBuilder(__unknownList->size(),
 				       discretization,
-				       *(*__mesh).mesh(),
-				       *(*__domain).domain());
+				       *__mesh->mesh(),
+				       *__domain->domain());
 
   const DegreeOfFreedomSet& degreeOfFreedomSet
     = dofBuilder.degreeOfFreedomSet();
@@ -299,11 +299,11 @@ void SolverExpressionSolveFEM::execute()
   ffout(2) << "\tProblem:  " << (*__problemExpression) << '\n';
 
   // Not very nice coding ...
-  DiscretizationType discretization((*(*(*__unknownList).begin())).discretizationType());
+  DiscretizationType discretization((*__unknownList->begin())->discretizationType());
 
-  DegreeOfFreedomSetBuilder dofBuilder((*__unknownList).size(),
+  DegreeOfFreedomSetBuilder dofBuilder(__unknownList->size(),
 				       discretization,
-				       (*(*__mesh).mesh()));
+				       (*__mesh->mesh()));
 
   const DegreeOfFreedomSet& degreeOfFreedomSet
     = dofBuilder.degreeOfFreedomSet();
@@ -319,8 +319,8 @@ void SolverExpressionSolveFEM::execute()
   UnknownList UL;
   ConstReferenceCounting<Mesh> mesh = __mesh->mesh();
 
-  for (UnknownListExpression::iterator i= (*__unknownList).begin();
-       i != (*__unknownList).end(); ++i) {
+  for (UnknownListExpression::iterator i= __unknownList->begin();
+       i != __unknownList->end(); ++i) {
     FunctionExpression& f = (*(*i));
     f.execute();
 

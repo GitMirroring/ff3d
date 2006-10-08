@@ -104,7 +104,7 @@ public:
   {
     for(InstructionSet::iterator i = __instructions.begin();
 	i != __instructions.end(); ++i) {
-      (*(*i)).execute();
+      (*i)->execute();
     }
   }
 
@@ -188,9 +188,9 @@ public:
   void execute()
   {
     do {
-      (*__statement).execute();
-      (*__booleanExpression).execute();
-    } while ((*__booleanExpression).boolValue());
+      __statement->execute();
+      __booleanExpression->execute();
+    } while (__booleanExpression->boolValue());
   }
 
   InstructionDoWhileStatement(ReferenceCounting<Instruction> statement,
@@ -228,12 +228,12 @@ public:
 public:
   void execute()
   {
-    for ((*__instruction1).execute();
-	 (*__booleanExpression).execute(),
-	   (*__booleanExpression).boolValue();
-	 (*__instruction2).execute())
+    for (__instruction1->execute();
+	 __booleanExpression->execute(),
+	   __booleanExpression->boolValue();
+	 __instruction2->execute())
       {
-	(*__statement).execute();
+	__statement->execute();
       }
   }
 
@@ -276,10 +276,10 @@ public:
 public:
   void execute()
   {
-    (*__booleanExpression).execute();
-    while ((*__booleanExpression).boolValue()) {
-      (*__statement).execute();
-      (*__booleanExpression).execute();
+    __booleanExpression->execute();
+    while (__booleanExpression->boolValue()) {
+      __statement->execute();
+      __booleanExpression->execute();
     }
   }
 
@@ -316,9 +316,9 @@ private:
 public:
   void execute()
   {
-    (*__ostream).execute();
-    (*__expression).execute();
-    (*__ostream) << (*__expression);
+    __ostream->execute();
+    __expression->execute();
+    *__ostream << *__expression;
   }
 
   InstructionOutput(ReferenceCounting<OstreamExpression> o,
@@ -571,7 +571,7 @@ private:
 public:
   void execute()
   {
-    (*__expression).execute();
+    __expression->execute();
     Variable* variable
       = variableList.find(__name);
     ReferenceCounting<VarType> V
@@ -652,7 +652,7 @@ private:
 public:
   void execute()
   {
-    real_t r = (*(*__variable).expression()).realValue();
+    const real_t r = __variable->expression()->realValue();
     (*__variable) = new RealExpressionValue(r+1);
   }
 
@@ -685,7 +685,7 @@ private:
 public:
   void execute()
   {
-    real_t r = (*(*__variable).expression()).realValue();
+    real_t r = __variable->expression()->realValue();
     (*__variable) = new RealExpressionValue(r-1);
   }
 
@@ -757,7 +757,7 @@ private:
 public:
   void execute()
   {
-    (*__expression).execute();
+    __expression->execute();
   }
 
   InstructionEvaluation(ReferenceCounting<ExpType> e)
@@ -807,7 +807,7 @@ public:
   void execute()
   {
     if (__realExpression != 0) {
-      (*__realExpression).execute();
+      __realExpression->execute();
       throw ErrorHandler(__FILE__,__LINE__,
 			 "exit called (argument ignored)",
 			 ErrorHandler::asked);

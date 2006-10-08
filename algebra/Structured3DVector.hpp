@@ -35,7 +35,8 @@
 */
 
 template <typename T>
-class Structured3DVector : public Vector<T>
+class Structured3DVector
+  : public Vector<T>
 {
 private:
   //! allows access to the data using the structured organization.
@@ -98,7 +99,7 @@ public:
       structuredAccess[i] = new T* [shape_.ny()];
       for (size_t j=0; j < shape_.ny(); ++j) {
 	structuredAccess[i][j]
-	  = &Vector<T>::element[i*shape_.ny()*shape_.nz() + j*shape_.nz()];
+	  = &Vector<T>::__values[i*shape_.ny()*shape_.nz() + j*shape_.nz()];
       }
     }
   }
@@ -112,7 +113,7 @@ public:
       structuredAccess[i] = new T* [shape_.ny()];
       for (size_t j=0; j < shape_.ny(); ++j) {
 	structuredAccess[i][j]
-	  = &Vector<T>::element[i*shape_.ny()*shape_.nz() + j*shape_.nz()];
+	  = &Vector<T>::__values[i*shape_.ny()*shape_.nz() + j*shape_.nz()];
       }
     }
   }

@@ -18,8 +18,8 @@
 //  $Id$
 
 
-#ifndef _VECTOR_HPP_
-#define _VECTOR_HPP_
+#ifndef VECTOR_HPP
+#define VECTOR_HPP
 
 // Include STD definitions to get same environment ...
 #include <stddef.h>
@@ -51,23 +51,23 @@ public:
   typedef T ValueType;
 protected:
   //! The number of elements of the vector.
-  size_t s;
+  size_t __size;
 
   //! The elements of the vector.
-  T* __restrict element;
+  T* __restrict __values;
 
 public:
   //! Read-only access to the size of the vector.
   inline const size_t& size() const
   {
-    return s;
+    return __size;
   }
 
   //! Finds the number of an element of the vector.
   inline size_t number(T const& e) const
   {
-    assert ((&e >= element)&&(static_cast<size_t>(&e-element) < s));
-    return (&e-element);
+    assert ((&e >= __values)&&(static_cast<size_t>(&e-__values) < __size));
+    return (&e-__values);
   }
 
   //! writes a vector in a stream.
@@ -79,18 +79,18 @@ public:
     return os;
   }
 
-  //! Read-only access to the ith element of the vector.
+  //! Read-only access to the ith __values of the vector.
   inline const T& operator[](const size_t& i) const
   {
-    assert ((i>=0)&&(i<s));
-    return element[i];
+    assert (i<__size);
+    return __values[i];
   }
 
   //! Access to the ith element of the vector.
   inline T& operator[](const size_t& i)
   {
-    assert ((i>=0)&&(i<s));
-    return element[i];
+    assert (i<__size);
+    return __values[i];
   }
 
   /*!
@@ -99,8 +99,8 @@ public:
   */
   inline const T& operator()(const size_t& i) const
   {
-    assert ((i>=0)&&(i<s));
-    return element[i];
+    assert (i<__size);
+    return __values[i];
   }
 
   /*!
@@ -109,8 +109,8 @@ public:
   */
   inline T& operator()(const size_t& i)
   {
-    assert ((i>=0)&&(i<s));
-    return element[i];
+    assert (i<__size);
+    return __values[i];
   }
 
   /*!
@@ -122,12 +122,12 @@ public:
   {
     assert (newSize>=0);
 
-    if (newSize != s) {
-      if (s!=0)	{		// Destroy previous vector
-	delete [] element;
+    if (newSize != __size) {
+      if (__size!=0)	{		// Destroy previous vector
+	delete [] __values;
       }
-      s = newSize;
-      element = new ValueType[s];
+      __size = newSize;
+      __values = new ValueType[__size];
     } else {
       ;				// else do nothing
     }
@@ -136,16 +136,16 @@ public:
   //! \c operator= overloading. Initializes every element to the value \a t.
   inline const Vector<T>& operator=(const T& t)
   {
-    for (size_t i=0; i<s; ++i)
-      element[i] = t;
+    for (size_t i=0; i<__size; ++i)
+      __values[i] = t;
     return (*this);
   }
 
   //! \c operator= overloading. Copies the vector \a V.
   inline const Vector<T>& operator=(const Vector<T>& V)
   {
-    assert (s == V.s);
-    ZoneCopy(element,V.element,s);
+    assert (__size == V.__size);
+    ZoneCopy(__values, V.__values, __size);
 
     return (*this);
   }
@@ -159,8 +159,8 @@ public:
   {
     Vector<T> prod(*this);
     TermToTermProduct<T> tttp;
-    for (size_t i=0; i<s; ++i)
-      prod.element[i] = tttp(element[i],t);
+    for (size_t i=0; i<__size; ++i)
+      prod.__values[i] = tttp(__values[i],t);
     return prod;
   }
 
@@ -171,10 +171,11 @@ public:
    */
   friend Vector<T> operator*(const T& t, const Vector<T>& V)
   {
-    Vector<T> sum(V.s);
+    Vector<T> sum(V.__size);
     TermToTermProduct<T> tttp;
-    for (size_t i=0; i<V.s; ++i)
-      sum.element[i] = tttp(V.element[i],t);
+    for (size_t i=0; i<V.__size; ++i)
+      sum.__values[i] = tttp(V.__values[i],t);
+
     return sum;
   }
 
@@ -184,9 +185,9 @@ public:
   inline const Vector<T>& operator*=(const T2& t)
   {
     TermToTermProduct<T> tttp;
-    for (size_t i=0; i<s; ++i)
-      element[i] = tttp(element[i],t);
-    return (*this);
+    for (size_t i=0; i<__size; ++i)
+      __values[i] = tttp(__values[i],t);
+    return *this;
   }
 
   /*!
@@ -195,11 +196,11 @@ public:
   */
   inline Vector<T> operator+(const Vector<T>& V) const
   {
-    assert(s==V.s);
-    Vector<T> W(s);
-    for (size_t i=0; i<s; ++i)
-      W.element[i] = element[i] + V.element[i];
-    return (W);
+    assert(__size==V.__size);
+    Vector<T> W(__size);
+    for (size_t i=0; i<__size; ++i)
+      W.__values[i] = __values[i] + V.__values[i];
+    return W;
   }
 
   /*!
@@ -208,11 +209,13 @@ public:
   */
   inline Vector<T> operator-(const Vector<T>& V) const
   {
-    assert(s==V.s);
-    Vector<T> W(s);
-    for (size_t i=0; i<s; ++i) {
-      W.element[i] = element[i] - V.element[i];
+    assert(__size==V.__size);
+
+    Vector<T> W(__size);
+    for (size_t i=0; i<__size; ++i) {
+      W.__values[i] = __values[i] - V.__values[i];
     }
+
     return W;
   }
 
@@ -220,36 +223,43 @@ public:
   //! \c operator+= overloading. Addes \a V to the vector.
   inline const Vector<T>& operator+=(const Vector<T>& V)
   {
-    assert(s==V.s);
-    for (size_t i=0; i<s; ++i)
-      element[i] += V.element[i];
-    return (*this);
+    assert(__size==V.__size);
+
+    for (size_t i=0; i<__size; ++i)
+      __values[i] += V.__values[i];
+
+    return *this;
   }
 
   //! \c operator+= overloading. Addes \a V to the vector.
   inline const Vector<T>& operator+=(const T& t)
   {
-    for (size_t i=0; i<s; ++i)
-      element[i] += t;
-    return (*this);
+    for (size_t i=0; i<__size; ++i)
+      __values[i] += t;
+
+    return *this;
   }
 
   //! \c operator-= overloading. Substractes \a V to the vector.
   inline const Vector<T>& operator-=(const Vector<T>& V)
   {
-    assert(s==V.s);
-    for (size_t i=0; i<s; ++i)
-      element[i] -= V.element[i];
+    assert(__size==V.__size);
+
+    for (size_t i=0; i<__size; ++i)
+      __values[i] -= V.__values[i];
+
     return (*this);
   }
  
   //! \c operator* overloading. Scalar product.
   inline real_t operator*(const Vector<T>& V) const
   {
-    assert(s==V.s);
+    assert(__size==V.__size);
+
     real_t t = 0;
-    for (size_t i=0; i<s; ++i)
-      t += element[i] * V.element[i];
+    for (size_t i=0; i<__size; ++i)
+      t += __values[i] * V.__values[i];
+
     return t;
   }
 
@@ -267,39 +277,37 @@ public:
 
   //! Default constructor initializes a dimension 0 vector.
   Vector()
-    : s(0)
+    : __size(0)
   {
     ;
   }
 
   /*!
     Constructs a vector which size is \a givenSize.
-    element values are garbage.
+    __values values are garbage.
   */
-  Vector(size_t givenSize)
-    : s(givenSize)
+  Vector(size_t size)
+    : __size(size)
   {
-    assert(s>=0);
-    if (s>0)
-      element = new T[givenSize];
+    if (__size>0)
+      __values = new T[__size];
   }
 
   //! Copy constructor.
   Vector(const Vector<T>& V)
-    : s(V.s)
+    : __size(V.__size)
   {
-    if (s>0)
-      element = new T[s];
-    ZoneCopy(element,V.element,s);
+    if (__size>0)
+      __values = new T[__size];
+    ZoneCopy(__values,V.__values,__size);
   }
 
   //! Destructor.
   ~Vector()
   {
-    if (s > 0)
-      delete[] element;
+    if (__size > 0)
+      delete[] __values;
   }
 };
 
-#endif // _VECTOR_HPP_
-
+#endif // VECTOR_HPP
