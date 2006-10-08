@@ -221,6 +221,16 @@ protected:
 
 public:
   /** 
+   * Checks if a mesh has a periodic topology
+   * 
+   * @return true if the mesh is periodic
+   */
+  bool isPeriodic() const
+  {
+    return __verticesSet->numberOfVertices() != __verticesCorrespondance->numberOfCorrespondances();
+  }
+
+  /** 
    * Checks if @f$ (x,y,z) @f$ is inside the mesh
    * 
    * @param x @f$ x @f$
