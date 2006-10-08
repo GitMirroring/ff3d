@@ -24,8 +24,102 @@
 
 #include <Structured3DMesh.hpp>
 #include <MeshOfTetrahedra.hpp>
+#include <MeshOfHexahedra.hpp>
+
+#include <FiniteElementTraits.hpp>
 
 #include <ErrorHandler.hpp>
+
+template <typename MeshType,
+	  typename FiniteElementType>
+size_t DegreeOfFreedomSetBuilder::
+__buildCorrespondance(const MeshType& mesh,
+		      DegreeOfFreedomSet::Correspondance& correspondance)
+{
+  size_t numberOfUsedDOF = 0;
+
+  // vertices dof management
+  const VerticesCorrespondance& verticeCorrespondance = *mesh.verticesCorrespondance();
+  for (size_t i=0; i<mesh.numberOfVertices(); ++i) {
+    correspondance[i] = verticeCorrespondance[i];
+    numberOfUsedDOF = std::max(verticeCorrespondance[i],numberOfUsedDOF);
+  }
+
+  // edge dof management
+  if (FiniteElementType::numberOfEdgeDegreesOfFreedom > 0) {
+    fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
+    std::exit(1);
+  }
+
+//   // adds faces dof
+//   if (FiniteElementType::numberOfFaceDegreesOfFreedom > 0) {
+//     if (not(mesh.hasFaces())) {
+// 	const_cast<MeshType&>(mesh).buildFaces();
+//     }
+//     if (not(mesh.connectivity().hasCellToFaces())) {
+//       neededConnectivities += Connectivity<MeshType>::CellToFaces;
+//     }
+//     nbDOF
+//       += FiniteElementType::numberOfFaceDegreesOfFreedom
+//       *  mesh.numberOfFaces();
+//   }
+
+//   // adds cells dof
+//   if (FiniteElementType::numberOfVolumeDegreesOfFreedom > 0) {
+//     nbDOF
+//       += FiniteElementType::numberOfVolumeDegreesOfFreedom
+//       *  mesh.numberOfCells();
+//   }
+
+//   if (neededConnectivities > 0) {
+//     ConnectivityBuilder<MeshType> builder(mesh);
+//     builder.generates(neededConnectivities);
+//   }
+
+//   ffout(3) << "- number of degrees of freedom positions: " << nbDOF << '\n';
+  return numberOfUsedDOF+1;
+}
+
+template <typename MeshType>
+size_t DegreeOfFreedomSetBuilder::
+__buildCorrespondance(const MeshType& mesh,
+		      const DiscretizationType& discretization,
+		      DegreeOfFreedomSet::Correspondance& correspondance)
+{
+  if (not mesh.isPeriodic()) {
+    for (size_t i=0; i<correspondance.size(); ++i) {
+      correspondance[i]=i;
+    }
+    return correspondance.size();
+  }
+
+  typedef typename MeshType::CellType CellType;
+
+  switch (discretization.type()) {
+  case DiscretizationType::LagrangianFEM1: {
+    typedef
+      typename FiniteElementTraits<CellType,
+      DiscretizationType::LagrangianFEM1>::Type
+      FiniteElementType;
+
+    return this->__buildCorrespondance<MeshType,FiniteElementType>(mesh,correspondance);
+  }
+  case DiscretizationType::LagrangianFEM2: {
+    typedef
+      typename FiniteElementTraits<CellType,
+      DiscretizationType::LagrangianFEM2>::Type
+      FiniteElementType;
+
+    return this->__buildCorrespondance<MeshType,FiniteElementType>(mesh,correspondance);
+  }
+  default: {
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "not implemented",
+		       ErrorHandler::unexpected);
+  }
+  }
+  return 0;
+}
 
 template <typename MeshType>
 void DegreeOfFreedomSetBuilder::
@@ -111,19 +205,59 @@ DegreeOfFreedomSetBuilder(const size_t& numberOfVariables,
     = new Correspondance(__dofPositionSet.number());
   Correspondance& correspondance = *pCorrespondance;
 
-  const VerticesCorrespondance& vc
-    = *(mesh.verticesCorrespondance());
+  size_t numberOfUsedDegreeOfFreedom=0;
+//   switch (discretization.type()) {
+//   case DiscretizationType::LagrangianFEM1: {
+//     const VerticesCorrespondance& vc
+//       = *mesh.verticesCorrespondance();
 
-  fferr(1) << __FILE__ << ':' << __LINE__ << ": NOT FINISHED (PERIODIC BC)\n";
-  for (size_t i=0; i<__dofPositionSet.number(); ++i) {
-    correspondance[i] = vc[i];
-  }
+//     for (size_t i=0; i<__dofPositionSet.number(); ++i) {
+//       correspondance[i] = vc[i];
+//     }
+//     __degreeOfFreedomSet
+//       = new DegreeOfFreedomSet(numberOfVariables,
+// 			       vc.numberOfCorrespondances(),
+// 			       __dofPositionSet,
+// 			       pCorrespondance);
+//     break;
+//   }
+//   default: {
+    switch(mesh.type()) {
+    case Mesh::cartesianHexahedraMesh: {
+      numberOfUsedDegreeOfFreedom
+	= this->__buildCorrespondance(static_cast<const Structured3DMesh&>(mesh),
+				      discretization,
+				      correspondance);
+      break;
+    }
+    case Mesh::tetrahedraMesh: {
+      numberOfUsedDegreeOfFreedom
+	= this->__buildCorrespondance(static_cast<const MeshOfTetrahedra&>(mesh),
+				      discretization,
+				      correspondance);
+      break;
+    }
+    case Mesh::hexahedraMesh: {
+      numberOfUsedDegreeOfFreedom
+	= this->__buildCorrespondance(static_cast<const MeshOfHexahedra&>(mesh),
+				      discretization,
+				      correspondance);
+      break;
+    }
+    default: {
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "not implemented yet",
+			 ErrorHandler::unexpected);
+    }
+    }
+//   }
+//   }
+    __degreeOfFreedomSet
+      = new DegreeOfFreedomSet(numberOfVariables,
+			       numberOfUsedDegreeOfFreedom,
+			       __dofPositionSet,
+			       pCorrespondance);    
 
-  __degreeOfFreedomSet
-    = new DegreeOfFreedomSet(numberOfVariables,
-			     vc.numberOfCorrespondances(),
-			     __dofPositionSet,
-			     pCorrespondance);
 }
 
 DegreeOfFreedomSetBuilder::

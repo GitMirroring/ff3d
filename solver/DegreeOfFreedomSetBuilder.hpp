@@ -49,19 +49,48 @@ private:
   /// the degree of freedom set
   const DegreeOfFreedomPositionsSet& __dofPositionSet;
 
+
+  /** 
+   * Builds the degrees of freedom correspondance vector according to
+   * the mesh type and the discretization
+   * 
+   * @param mesh the non-abstract mesh
+   * @param correspondance correspondance table
+   * 
+   * @return the number of used degrees of freedom
+   */
+  template <typename MeshType,
+	    typename FiniteElementType>
+  size_t __buildCorrespondance(const MeshType& mesh,
+			       DegreeOfFreedomSet::Correspondance& correspondance);
+
+  /** 
+   * Builds the degrees of freedom correspondance vector according to
+   * the mesh type and the discretization
+   * 
+   * @param mesh the non-abstract mesh
+   * @param discretization the discretization type
+   * @param correspondance correspondance table
+   * 
+   * @return the number of used degrees of freedom
+   */
+  template <typename MeshType>
+  size_t __buildCorrespondance(const MeshType& mesh,
+			       const DiscretizationType& discretization,
+			       DegreeOfFreedomSet::Correspondance& correspondance);
+
   /** 
    * Builds the degrees of freedom set for non abstract mesh classes
    * in the case of fictitious domain methods
    * 
    * @param numberOfVariables the number of variables
-   * @param mesh the non-abstract mesh type
+   * @param mesh the non-abstract mesh
    * @param domain the computational domain
    */
   template <typename MeshType>
   void __buildFictitious(const size_t& numberOfVariables,
 			 const MeshType& mesh,
 			 const Domain& domain);
-
 public:
   /** 
    * Read only access to the degree of freedom set
