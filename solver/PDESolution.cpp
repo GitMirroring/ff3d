@@ -55,3 +55,11 @@ getUserFunction(std::vector<ConstReferenceCounting<ScalarFunctionBase> >& U) con
     }
   }
 }
+
+PDESolution::
+PDESolution(const DegreeOfFreedomSet& d)
+  : __degreeOfFreedomSet(d),
+    __values(new Vector<real_t>(__degreeOfFreedomSet.size()))
+{
+  ;
+}

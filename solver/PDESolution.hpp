@@ -64,12 +64,7 @@ public:
     return __degreeOfFreedomSet.size();
   }
 
-  PDESolution(const DegreeOfFreedomSet& d)
-    : __degreeOfFreedomSet(d),
-      __values(new Vector<real_t>(__degreeOfFreedomSet.size()))
-  {
-    ;
-  }
+  PDESolution(const DegreeOfFreedomSet& d);
 
   ~PDESolution()
   {
