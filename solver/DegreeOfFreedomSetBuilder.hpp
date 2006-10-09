@@ -49,6 +49,8 @@ private:
   /// the degree of freedom set
   const DegreeOfFreedomPositionsSet& __dofPositionSet;
 
+  template <size_t ItemDOFNumber>
+  class ItemTraits;
 
   /** 
    * Builds the degrees of freedom correspondance vector according to
@@ -58,6 +60,12 @@ private:
    * @param correspondance correspondance table
    * 
    * @return the number of used degrees of freedom
+   * 
+   * @bug This uses the degrees of vertices periodic correspondance
+   * which does not work in every case. This is wrong for instance
+   * when there are not enought cells in the mesh (consecutive edges
+   * can be considered as one which is wrong). It first occures for
+   * Q2 finite element on less than 3*3*3 periodic meshes...
    */
   template <typename MeshType,
 	    typename FiniteElementType>

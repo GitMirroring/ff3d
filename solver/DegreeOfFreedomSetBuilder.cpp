@@ -30,6 +30,20 @@
 
 #include <ErrorHandler.hpp>
 
+template <size_t ItemDOFNumber>
+struct DegreeOfFreedomSetBuilder::ItemTraits
+{
+  typedef TinyVector<ItemDOFNumber,size_t> DOFList;
+};
+
+template <>
+struct DegreeOfFreedomSetBuilder::ItemTraits<0>
+{
+  // This Traits is built to avoid the TinyVector<0,size_t> which is undefined
+  // This typedef only acts for correct syntaxe
+  typedef TinyVector<1,size_t> DOFList;
+};
+
 template <typename MeshType,
 	  typename FiniteElementType>
 size_t DegreeOfFreedomSetBuilder::
@@ -37,46 +51,114 @@ __buildCorrespondance(const MeshType& mesh,
 		      DegreeOfFreedomSet::Correspondance& correspondance)
 {
   size_t numberOfUsedDOF = 0;
+  size_t dofPositionNumber = 0;
+
+  const VerticesCorrespondance& verticeCorrespondance = *mesh.verticesCorrespondance();
 
   // vertices dof management
-  const VerticesCorrespondance& verticeCorrespondance = *mesh.verticesCorrespondance();
-  for (size_t i=0; i<mesh.numberOfVertices(); ++i) {
-    correspondance[i] = verticeCorrespondance[i];
-    numberOfUsedDOF = std::max(verticeCorrespondance[i],numberOfUsedDOF);
+  if (FiniteElementType::numberOfVertexDegreesOfFreedom > 0) {
+    for (size_t i=0; i<mesh.numberOfVertices(); ++i) {
+      correspondance[i] = verticeCorrespondance[i];
+      numberOfUsedDOF = std::max(verticeCorrespondance[i],numberOfUsedDOF);
+      dofPositionNumber++;
+    }
   }
 
   // edge dof management
   if (FiniteElementType::numberOfEdgeDegreesOfFreedom > 0) {
-    fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-    std::exit(1);
+    assert(mesh.hasEdges());
+
+    typedef TinyVector<2,size_t> VerticesPair;
+
+    typedef
+      typename ItemTraits<FiniteElementType::numberOfEdgeDegreesOfFreedom>::DOFList
+      EdgeDOFNumbers;
+
+    typedef std::map<VerticesPair, EdgeDOFNumbers> SortedEdgeSet;
+    SortedEdgeSet sortedEdgeSet;
+
+    for (size_t i=0; i<mesh.numberOfEdges(); ++i) {
+      const Edge& edge = mesh.edge(i);
+      const size_t v0 = verticeCorrespondance[mesh.vertexNumber(edge(0))];
+      const size_t v1 = verticeCorrespondance[mesh.vertexNumber(edge(1))];
+
+      TinyVector<2,size_t> verticesPair;
+      verticesPair[0] = std::min(v0,v1);
+      verticesPair[1] = std::max(v0,v1);
+
+      typename SortedEdgeSet::iterator iedge = sortedEdgeSet.find(verticesPair);
+      if (iedge == sortedEdgeSet.end()) {
+	EdgeDOFNumbers dofNumbers;
+	for (size_t j=0; j<FiniteElementType::numberOfEdgeDegreesOfFreedom; ++j) {
+	  numberOfUsedDOF++;
+	  dofNumbers[j]=numberOfUsedDOF;
+	}
+	
+	iedge = sortedEdgeSet.insert(iedge,std::make_pair(verticesPair, dofNumbers));
+      }
+      for (size_t j=0; j<FiniteElementType::numberOfEdgeDegreesOfFreedom; ++j) {
+	correspondance[dofPositionNumber] = iedge->second[j];
+	dofPositionNumber++;
+      }
+    }
   }
 
-//   // adds faces dof
-//   if (FiniteElementType::numberOfFaceDegreesOfFreedom > 0) {
-//     if (not(mesh.hasFaces())) {
-// 	const_cast<MeshType&>(mesh).buildFaces();
-//     }
-//     if (not(mesh.connectivity().hasCellToFaces())) {
-//       neededConnectivities += Connectivity<MeshType>::CellToFaces;
-//     }
-//     nbDOF
-//       += FiniteElementType::numberOfFaceDegreesOfFreedom
-//       *  mesh.numberOfFaces();
-//   }
+  // faces dof management
+  if (FiniteElementType::numberOfFaceDegreesOfFreedom > 0) {
+    assert(mesh.hasFaces());
 
-//   // adds cells dof
-//   if (FiniteElementType::numberOfVolumeDegreesOfFreedom > 0) {
-//     nbDOF
-//       += FiniteElementType::numberOfVolumeDegreesOfFreedom
-//       *  mesh.numberOfCells();
-//   }
+    typedef TinyVector<MeshType::FaceType::NumberOfVertices,size_t> VerticesList;
 
-//   if (neededConnectivities > 0) {
-//     ConnectivityBuilder<MeshType> builder(mesh);
-//     builder.generates(neededConnectivities);
-//   }
+    typedef
+      typename ItemTraits<FiniteElementType::numberOfFaceDegreesOfFreedom>::DOFList
+      FaceDOFNumbers;
 
-//   ffout(3) << "- number of degrees of freedom positions: " << nbDOF << '\n';
+    typedef std::map<VerticesList, FaceDOFNumbers> SortedFaceSet;
+    SortedFaceSet sortedFaceSet;
+
+    for (size_t i=0; i<mesh.numberOfFaces(); ++i) {
+      const typename MeshType::FaceType& face = mesh.face(i);
+      std::set<size_t> verticesSet;
+
+      for (size_t j=0; j<MeshType::FaceType::NumberOfVertices; ++j) {
+	verticesSet.insert(verticeCorrespondance[mesh.vertexNumber(face(j))]);
+      }
+      VerticesList verticesList;
+      {
+	size_t j=0;
+	for (std::set<size_t>::const_iterator k = verticesSet.begin();
+	     k != verticesSet.end(); ++k, ++j) {
+	  verticesList[j] = *k;
+	}
+      }
+
+      typename SortedFaceSet::iterator iface = sortedFaceSet.find(verticesList);
+      if (iface == sortedFaceSet.end()) {
+	FaceDOFNumbers dofNumbers;
+	for (size_t j=0; j<FiniteElementType::numberOfFaceDegreesOfFreedom; ++j) {
+	  numberOfUsedDOF++;
+	  dofNumbers[j]=numberOfUsedDOF;
+	}
+	
+	iface = sortedFaceSet.insert(iface,std::make_pair(verticesList, dofNumbers));
+      }
+      for (size_t j=0; j<FiniteElementType::numberOfFaceDegreesOfFreedom; ++j) {
+	correspondance[dofPositionNumber] = iface->second[j];
+	dofPositionNumber++;
+      }
+    }
+  }
+
+  // cell dof management
+  if (FiniteElementType::numberOfVolumeDegreesOfFreedom > 0) {
+    for (size_t i=0;i<mesh.numberOfCells(); ++i) {
+      for (size_t j=0;j<FiniteElementType::numberOfVolumeDegreesOfFreedom; ++j) {
+	correspondance[dofPositionNumber] = numberOfUsedDOF;
+	dofPositionNumber++;
+	numberOfUsedDOF++;
+      }
+    }
+  }
   return numberOfUsedDOF+1;
 }
 
