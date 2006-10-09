@@ -355,9 +355,6 @@ private:
                      std::list<CellEdge> > EdgeToCellMapping;
 
     if (__mesh.numberOfEdges() == 0) {
-      fferr(0) << __FILE__<< ':' << __LINE__
-	       << "edge list not built\n";
-      return;
       throw ErrorHandler(__FILE__,__LINE__,
 			 "edge list not built",
 			 ErrorHandler::unexpected);
@@ -365,21 +362,21 @@ private:
 
     EdgeToCellMapping edgeToCells;
 
-    for (typename MeshType::const_iterator i(__mesh); not(i.end()); ++i) {
+    for (typename MeshType::const_iterator icell(__mesh); not(icell.end()); ++icell) {
       for (size_t l=0; l<CellType::NumberOfEdges; ++l) {
 	std::set<size_t> verticesSet;
 	for (size_t k=0; k<2; ++k) {
 	  const size_t vertexNumber
-	    = __mesh.vertexNumber((*i)(CellType::edges[l][k]));
+	    = __mesh.vertexNumber((*icell)(CellType::edges[l][k]));
 	  verticesSet.insert(__mesh.correspondance(vertexNumber));
 	}
 	EdgeVerticesList vertices;
 	size_t k=0;
 	for (std::set<size_t>::iterator n=verticesSet.begin();
 	     n !=  verticesSet.end(); ++n) {
-	  vertices[k++]=*n;
+	  vertices[k++] = *n;
 	}
-	edgeToCells[vertices].push_back(CellFace(i.pointer(),l));
+	edgeToCells[vertices].push_back(CellFace(icell.pointer(),l));
       }
     }
 
@@ -417,10 +414,10 @@ private:
 #endif // NDEBUG
       }
       for (typename EdgeToCellMapping::mapped_type::iterator
-	     j = (*ie).second.begin();
-	   j != (*ie).second.end(); ++j) {
-	const CellType& cell = *(*j).first;
-	const size_t edgeNumber = (*j).second;
+	     j = ie->second.begin();
+	   j != ie->second.end(); ++j) {
+	const CellType& cell = *j->first;
+	const size_t edgeNumber = j->second;
 	cellToEdges(__mesh.cellNumber(cell))[edgeNumber] = &edge;
       }
     }
