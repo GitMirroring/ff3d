@@ -46,7 +46,7 @@
 
 void FunctionExpressionObjectCharacteristic::execute()
 {
-  ReferenceCounting<Scene> scene
+  ConstReferenceCounting<Scene> scene
     = Information::instance().getScene();
 
   __reference->execute();

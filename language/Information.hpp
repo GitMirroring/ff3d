@@ -45,7 +45,7 @@ private:
   std::stack<ConstReferenceCounting<Mesh> > __mesh;
 
   /// the last defined sceneExpression.
-  ReferenceCounting<Scene> __scene;
+  ConstReferenceCounting<Scene> __scene;
 
   /// The current Unknown list.
   ReferenceCounting<UnknownListExpression> __unknownListExpression;
@@ -114,14 +114,14 @@ public:
    * 
    * @return __scene
    */
-  ReferenceCounting<Scene> getScene();
+  ConstReferenceCounting<Scene> getScene();
 
   /** 
    * Set a scene
    * 
    * @param scene a given Scene
    */
-  void setScene(ReferenceCounting<Scene> scene);
+  void setScene(ConstReferenceCounting<Scene> scene);
 
   /** 
    * Unset the scene

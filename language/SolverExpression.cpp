@@ -52,8 +52,10 @@
 #include <DomainExpression.hpp>
 #include <DomainExpressionSet.hpp>
 #include <DomainExpressionVariable.hpp>
+#include <DomainExpressionAnalytic.hpp>
 
-SolverExpression::SolverExpression(const SolverExpression& e)
+SolverExpression::
+SolverExpression(const SolverExpression& e)
   : Expression(e),
     __solver(e.__solver),
     __solverType(e.__solverType)
@@ -61,33 +63,47 @@ SolverExpression::SolverExpression(const SolverExpression& e)
   ;
 }
 
-SolverExpression::SolverExpression(const SolverExpression::SolverType& t)
+SolverExpression::
+SolverExpression(const SolverExpression::SolverType& t)
   : Expression(Expression::solver),
     __solverType(t)
 {
   ;
 }
 
-SolverExpression::~SolverExpression()
+SolverExpression::
+~SolverExpression()
 {
   ;
 }
 
 
-std::ostream& SolverExpressionSolveFDM::put(std::ostream& os) const
+std::ostream& SolverExpressionSolveFDM::
+put(std::ostream& os) const
 {
   os << __FILE__ << ':' << __LINE__ << ": NOT IMPLEMENTED\n";
   return os;
 }
 
+
 void SolverExpressionSolveFDM::
 __setScene(ReferenceCounting<DomainExpression> __domainExp) const
 {
-  switch((*__domainExp).domainType()) {
+  switch(__domainExp->domainType()) {
   case DomainExpression::set: {
-    DomainExpressionSet& D = dynamic_cast<DomainExpressionSet&>(*__domainExp);
-    SceneExpression& SE = dynamic_cast<SceneExpression&>(*(D.scene()));
+    DomainExpressionSet& D
+      = dynamic_cast<DomainExpressionSet&>(*__domainExp);
+
+    SceneExpression& SE
+      = dynamic_cast<SceneExpression&>(*(D.scene()));
     Information::instance().setScene(SE.scene());
+    break;
+  }
+  case DomainExpression::analytic: {
+    DomainExpressionAnalytic& D
+      = dynamic_cast<DomainExpressionAnalytic&>(*__domainExp);
+
+    Information::instance().setScene(D.domain()->scene());
     break;
   }
   case DomainExpression::variable: {

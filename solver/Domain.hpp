@@ -126,13 +126,9 @@ public:
   /** 
    * read-only access to the scene
    * 
-   * 
    * @return __scene
    */
-  const Scene& scene() const
-  {
-    return *__scene;
-  }
+  ConstReferenceCounting<Scene> scene() const;
 
   /** 
    * Returns the shape if defined...

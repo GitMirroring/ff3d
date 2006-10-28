@@ -23,81 +23,96 @@
 #include <UnknownListExpression.hpp>
 #include <Scene.hpp>
 
-ConstReferenceCounting<Mesh> Information::getMesh()
+ConstReferenceCounting<Mesh> Information::
+getMesh()
 {
   assert(not __mesh.empty());
   return __mesh.top();
 }
 
-void Information::setMesh(ConstReferenceCounting<Mesh> mesh)
+void Information::
+setMesh(ConstReferenceCounting<Mesh> mesh)
 {
   __mesh.push(mesh);
 }
 
-void Information::unsetMesh()
+void Information::
+unsetMesh()
 {
   __mesh.pop();
 }
 
-bool Information::usesMesh() const
+bool Information::
+usesMesh() const
 {
   return not __mesh.empty();
 }
 
-ReferenceCounting<Scene> Information::getScene()
+ConstReferenceCounting<Scene> Information::
+getScene()
 {
   return __scene;
 }
 
-void Information::setScene(ReferenceCounting<Scene> scene)
+void Information::
+setScene(ConstReferenceCounting<Scene> scene)
 {
   __scene = scene;
 }
 
-bool Information::usesScene() const
+bool Information::
+usesScene() const
 {
   return __scene != 0;
 }
 
-void Information::unsetScene()
+void Information::
+unsetScene()
 {
   __scene = 0;
 }
 
-ReferenceCounting<UnknownListExpression> Information::getUnknownList()
+ReferenceCounting<UnknownListExpression> Information::
+getUnknownList()
 {
   return __unknownListExpression;
 }
 
-void Information::setUnknownList(ReferenceCounting<UnknownListExpression> u)
+void Information::
+setUnknownList(ReferenceCounting<UnknownListExpression> u)
 {
   __unknownListExpression = u;
 }
 
-bool Information::usesUnknownList() const
+bool Information::
+usesUnknownList() const
 {
   return __unknownListExpression != 0;
 }
 
 
-void Information::unsetUnknownList()
+void Information::
+unsetUnknownList()
 {
   __unknownListExpression = 0;
 }
 
 
-const bool& Information::coarseMesh() const
+const bool& Information::
+coarseMesh() const
 {
   return __coarseMesh;
 }
 
 
-void Information::setCoarseMesh(const bool& coarse)
+void Information::
+setCoarseMesh(const bool& coarse)
 {
   __coarseMesh = coarse;
 }
 
-Information::Information()
+Information::
+Information()
   : __scene(0),
     __unknownListExpression(0),
     __coarseMesh(true)
@@ -105,7 +120,8 @@ Information::Information()
   ;
 }
 
-Information::Information(const Information& I)
+Information::
+Information(const Information& I)
   : __mesh(I.__mesh),
     __scene(I.__scene),
     __unknownListExpression(I.__unknownListExpression),
@@ -114,7 +130,8 @@ Information::Information(const Information& I)
   ;
 }
 
-Information::~Information()
+Information::
+~Information()
 {
   ;
 }

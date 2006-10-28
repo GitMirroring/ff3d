@@ -31,6 +31,12 @@ Domain::
   ;
 }
 
+ConstReferenceCounting<Scene> Domain::
+scene() const
+{
+  return __scene;
+}
+
 void Domain::__buildReferenceAssociation(const Object& o)
 {
   if (o.hasReference()) {
