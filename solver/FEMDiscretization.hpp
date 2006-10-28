@@ -142,7 +142,7 @@ public:
 	}
       }
 
-      ffout(2) << "- assembling matrix: done\n";
+      ffout(2) << "- assembling matrix: done";
       t.stop();
       ffout(3) << " [cost: " << t << ']';
       ffout(2) << '\n';
@@ -549,7 +549,7 @@ public:
 			 ErrorHandler::unexpected);
     }
     }
-    ffout(2) << "- assembling second member: done\n";
+    ffout(2) << "- assembling second member: done";
     t.stop();
     ffout(3) << " [cost: " << t << ']';
     ffout(2) << '\n';
