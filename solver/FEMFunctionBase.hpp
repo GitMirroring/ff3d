@@ -60,6 +60,19 @@ public:
   }
 
   /** 
+   * Check if a finite element function is of the same type
+   * 
+   * @param f given function
+   * 
+   * @return true if discretization type and mesh are the same
+   */
+  bool hasSameType(const FEMFunctionBase& f) const
+  {
+    return ((__discretizationType == f.__discretizationType)
+	    and (__baseMesh == f.__baseMesh));
+  }
+
+  /** 
    * Access to the mesh through its base class
    * 
    * @return __baseMesh
