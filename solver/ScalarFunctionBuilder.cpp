@@ -19,6 +19,8 @@
 
 #include <ScalarFunctionBuilder.hpp>
 
+#include <ScalarFunctionConstant.hpp>
+
 #include <ScalarFunctionCFunction.hpp>
 
 #include <ScalarFunctionUnaryMinus.hpp>
@@ -45,11 +47,165 @@
 #include <ScalarFunctionOr.hpp>
 #include <ScalarFunctionXor.hpp>
 
+#include <FEMFunctionBase.hpp>
+
+#include <FEMFunctionBuilder.hpp>
+
 class ScalarFunctionBuilder::Simplifier
 {
-public:
+  struct BinaryOperatorSum
+  {
+    static real_t eval(const real_t& x,const real_t& y) { return x+y; }
+  };
 
-  const ScalarFunctionBase*
+  struct BinaryOperatorDifference
+  {
+    static real_t eval(const real_t& x,const real_t& y) { return x-y; }
+  };
+
+  struct BinaryOperatorProduct
+  {
+    static real_t eval(const real_t& x,const real_t& y) { return x*y; }
+  };
+
+  struct BinaryOperatorDivision
+  {
+    static real_t eval(const real_t& x,const real_t& y) { return x/y; }
+  };
+
+  struct BinaryOperatorPower
+  {
+    static real_t eval(const real_t& x,const real_t& y) { return std::pow(x,y); }
+  };
+
+
+
+  template <typename BinaryOperatorType>
+  ConstReferenceCounting<ScalarFunctionBase>
+  __getOperatorF1F2SimplifiedFunction(const ScalarFunctionConstant& f1,
+				      const ScalarFunctionConstant& f2) const
+  {
+    return new ScalarFunctionConstant(BinaryOperatorType::eval(f1(0),
+							       f2(0)));
+  }
+
+  template <typename BinaryOperatorType>
+  ConstReferenceCounting<ScalarFunctionBase>
+  __getOperatorF1F2SimplifiedFunction(const ScalarFunctionConstant& f1,
+				      const FEMFunctionBase& f2) const
+  {
+    Vector<real_t> femValues(f2.values().size());
+
+    const real_t constantValue = f1(0);
+
+    for (size_t i=0; i<femValues.size(); ++i) {
+      femValues[i] = BinaryOperatorType::eval(constantValue,f2[i]);
+    }
+
+    FEMFunctionBuilder builder;
+    builder.build(f2.discretizationType(),
+		  f2.baseMesh(),
+		  femValues);
+    return builder.getBuiltFunction();
+  }
+
+  template <typename BinaryOperatorType>
+  ConstReferenceCounting<ScalarFunctionBase>
+  __getOperatorF1F2SimplifiedFunction(const FEMFunctionBase& f1,
+				      const ScalarFunctionConstant& f2) const
+  {
+    Vector<real_t> femValues(f1.values().size());
+
+    const real_t constantValue = f2(0);
+
+    for (size_t i=0; i<femValues.size(); ++i) {
+      femValues[i] = BinaryOperatorType::eval(f1[i],constantValue);
+    }
+
+    FEMFunctionBuilder builder;
+    builder.build(f1.discretizationType(),
+		  f1.baseMesh(),
+		  femValues);
+    return builder.getBuiltFunction();
+  }
+
+  template <typename BinaryOperatorType>
+  ConstReferenceCounting<ScalarFunctionBase>
+  __getOperatorF1F2SimplifiedFunction(const FEMFunctionBase& f1,
+				      const FEMFunctionBase& f2) const
+  {
+    Vector<real_t> femValues(f1.values().size());
+
+    assert(f1.discretizationType() == f2.discretizationType());
+    assert(f1.baseMesh() == f2.baseMesh());
+
+    for (size_t i=0; i<femValues.size(); ++i) {
+      femValues[i] = BinaryOperatorType::eval(f1[i],f2[i]);
+    }
+
+    FEMFunctionBuilder builder;
+    builder.build(f1.discretizationType(),
+		  f1.baseMesh(),
+		  femValues);
+    return builder.getBuiltFunction();
+  }
+
+
+  template <typename BinaryOperatorType,
+	    typename FunctionType1>
+  ConstReferenceCounting<ScalarFunctionBase>
+  __getOperatorF1SimplifiedFunction(const FunctionType1& f,
+				    const ScalarFunctionBase& f2) const
+  {
+    switch (f2.type()) {
+    case ScalarFunctionBase::constant: {
+      const ScalarFunctionConstant& g = static_cast<const ScalarFunctionConstant&>(f2);
+      return this->__getOperatorF1F2SimplifiedFunction<BinaryOperatorType>(f,g);
+    }
+    case ScalarFunctionBase::femfunction: {
+      const FEMFunctionBase& g = static_cast<const FEMFunctionBase&>(f2);
+      return this->__getOperatorF1F2SimplifiedFunction<BinaryOperatorType>(f,g);
+    }
+    default: {
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "unexpected function type",
+			 ErrorHandler::unexpected);
+    }
+    }
+    return 0;
+  }
+  
+  template <typename BinaryOperatorType>
+  ConstReferenceCounting<ScalarFunctionBase>
+  __getOperatorSimplifiedFunction(const ScalarFunctionBase& f1,
+				  const ScalarFunctionBase& f2) const
+  {
+    switch (f1.type()) {
+    case ScalarFunctionBase::constant: {
+      const ScalarFunctionConstant& f = static_cast<const ScalarFunctionConstant&>(f1);
+      return this->__getOperatorF1SimplifiedFunction<BinaryOperatorType>(f,f2);
+    }
+    case ScalarFunctionBase::femfunction: {
+      const FEMFunctionBase& f = static_cast<const FEMFunctionBase&>(f1);
+      if (f2.type() == ScalarFunctionBase::femfunction) {
+	const FEMFunctionBase& g = static_cast<const FEMFunctionBase&>(f2);
+	if (not(f.hasSameType(g))) {
+	  return 0;
+	}
+      }
+      return this->__getOperatorF1SimplifiedFunction<BinaryOperatorType>(f,f2);
+    }
+    default: {
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "unexpected function type",
+			 ErrorHandler::unexpected);
+    }
+    }
+    return 0;
+  }
+
+public:
+  ConstReferenceCounting<ScalarFunctionBase>
   simplify(const BinaryOperation& binaryOperation,
 	   const ScalarFunctionBase& f,
 	   const ScalarFunctionBase& g) const
@@ -58,11 +214,44 @@ public:
       return 0;
     }
 
-    fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-    std::exit(1);
-
-    std::cout  << f << " and " << g << " can be simplified\n";
-
+    switch (binaryOperation.type()) {
+    case BinaryOperation::sum: {
+      return __getOperatorSimplifiedFunction<BinaryOperatorSum>(f,g);
+    }
+    case BinaryOperation::difference: {
+      return __getOperatorSimplifiedFunction<BinaryOperatorDifference>(f,g);
+    }
+    case BinaryOperation::product: {
+      return __getOperatorSimplifiedFunction<BinaryOperatorProduct>(f,g);
+    }
+    case BinaryOperation::division: {
+      return __getOperatorSimplifiedFunction<BinaryOperatorDivision>(f,g);
+    }
+    case BinaryOperation::power: {
+      return __getOperatorSimplifiedFunction<BinaryOperatorPower>(f,g);
+    }
+    // these functions are not treated
+    case BinaryOperation::min:
+    case BinaryOperation::max:
+    case BinaryOperation::gt:
+    case BinaryOperation::lt:
+    case BinaryOperation::ge:
+    case BinaryOperation::le:
+    case BinaryOperation::eq:
+    case BinaryOperation::ne:
+    case BinaryOperation::or_:
+    case BinaryOperation::xor_:
+    case BinaryOperation::and_: {
+      return 0;
+    }
+    case BinaryOperation::undefined:
+    default: {
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "not implemented",
+			 ErrorHandler::unexpected);
+      return 0;
+    }
+    }
     return 0;
   }
 
@@ -92,10 +281,10 @@ setBinaryOperation(const BinaryOperation binaryOperation,
 
   Simplifier simplifier;
 
-  const ScalarFunctionBase* simplifiedFunction
-    = simplifier.simplify(binaryOperation,
-			  *__builtFunction,
-			  *f);
+  ConstReferenceCounting<ScalarFunctionBase>
+    simplifiedFunction = simplifier.simplify(binaryOperation,
+					     *__builtFunction,
+					     *f);
   if (simplifiedFunction) {
     __builtFunction = simplifiedFunction;
   } else {
