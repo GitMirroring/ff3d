@@ -64,6 +64,16 @@ public:
   real_t operator()(const TinyVector<3>& V) const;
 
   /** 
+   * Checks if the function can be simplified
+   * 
+   * @return false
+   */
+  bool canBeSimplified() const
+  {
+    return false;
+  }
+
+  /** 
    * Constructor
    * 
    * @param mesh given mesh

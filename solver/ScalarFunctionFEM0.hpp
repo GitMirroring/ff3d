@@ -55,6 +55,16 @@ class ScalarFunctionFEM0
   //! Evaluates the ScalarFunctionFEM0 at point \a X.
   real_t operator()(const TinyVector<3>& V) const;
 
+  /** 
+   * Checks if the function can be simplified
+   * 
+   * @return false
+   */
+  bool canBeSimplified() const
+  {
+    return true;
+  }
+
   //! Access to the value at the ith vertex of the mesh \a M.
   inline real_t& operator[](const size_t& i)
   {

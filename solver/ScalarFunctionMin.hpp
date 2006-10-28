@@ -66,6 +66,16 @@ public:
   }
 
   /** 
+   * Checks if the function can be simplified
+   * 
+   * @return false
+   */
+  bool canBeSimplified() const
+  {
+    return false;
+  }
+
+  /** 
    * Constructor
    * 
    * @param f first operand @f$ f @f$

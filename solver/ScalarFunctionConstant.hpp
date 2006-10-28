@@ -63,6 +63,16 @@ public:
   }
 
   /** 
+   * Checks if the function can be simplified
+   * 
+   * @return true
+   */
+  bool canBeSimplified() const
+  {
+    return true;
+  }
+
+  /** 
    * Constructor
    * 
    * @param value constant value

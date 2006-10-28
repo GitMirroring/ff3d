@@ -37,6 +37,12 @@
 class ScalarFunctionBuilder
 {
 private:
+  /** 
+   * @class Simplifier is used to simplify functions at built
+   * time. For instance, if f=1 and g=2, f+g is replaced by 3...
+   */
+  class Simplifier;
+
   ConstReferenceCounting<ScalarFunctionBase>
   __builtFunction;		/**< built function */
 

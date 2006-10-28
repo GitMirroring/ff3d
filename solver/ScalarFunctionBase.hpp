@@ -162,6 +162,16 @@ public:
   virtual real_t operator()(const TinyVector<3, real_t>& X) const = 0;
 
   /** 
+   * Checks if the function can be simplified: it means that composed
+   * functions of using this function can be partialy
+   * pre-evaluated. For instance a fem-function multiplied by a
+   * constant can be evaluate when operation is declared.
+   * 
+   * @return true if the function can be simplified
+   */
+  virtual bool canBeSimplified() const = 0;
+
+  /** 
    * Copy constructor
    * 
    * @param f given function

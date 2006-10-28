@@ -93,6 +93,16 @@ public:
   real_t operator()(const TinyVector<3, real_t>& X) const;
 
   /** 
+   * Checks if the function can be simplified
+   * 
+   * @return false
+   */
+  bool canBeSimplified() const
+  {
+    return false;
+  }
+
+  /** 
    * Constructor
    * 
    * @param functionMap reference/function association

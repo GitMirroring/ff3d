@@ -194,6 +194,16 @@ public:
   }
 
   /** 
+   * Checks if the function can be simplified
+   * 
+   * @return false
+   */
+  bool canBeSimplified() const
+  {
+    return false;
+  }
+
+  /** 
    * Constructor
    * 
    * @param phi the function to convect
@@ -327,6 +337,16 @@ public:
       }
     } while (dt0>0);
     return __phi(X0);
+  }
+
+  /** 
+   * Checks if the function can be simplified
+   * 
+   * @return false
+   */
+  bool canBeSimplified() const
+  {
+    return false;
   }
 
   /** 
