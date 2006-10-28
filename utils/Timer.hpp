@@ -100,7 +100,7 @@ public:
     os << "time: " << std::difftime(T.__stopTime, T.__startTime) << 's'
        << " - CPU time: " << T.__stopTimeCPU - T.__startTimeCPU << 's';
 #else // __MINGW32__
-    os << "time: not implemented under windows\n";
+    os << "time: not implemented under windows";
 #endif // __MINGW32__
     return os;
   }
