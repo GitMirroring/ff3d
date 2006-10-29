@@ -52,6 +52,7 @@ AT_FILES = \
 	numeric/variational-system/laplacian-order1-2-p1.at \
 	numeric/variational-system/laplacian-order1-3-cartesian-q1.at \
 	numeric/variational-system/laplacian-order1-3-p1.at \
+	numeric/utils/femfunction-simplification.at \
 	numeric/utils/function-affectation-p1.at \
 	numeric/utils/function-affectation-cartesian-q1.at \
 	numeric/utils/function-integrale-cartesian-q1.at \

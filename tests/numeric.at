@@ -51,6 +51,7 @@ m4_include([numeric/variational-system/laplacian-order1-3-p1.at])
 m4_include([numeric/variational-system/laplacian-order1-3-cartesian-q1.at])
 
 AT_BANNER([  -> Numeric utilities])
+m4_include([numeric/utils/femfunction-simplification.at])
 m4_include([numeric/utils/function-affectation-p1.at])
 m4_include([numeric/utils/function-affectation-cartesian-q1.at])
 m4_include([numeric/utils/function-integrale-cartesian-q1.at])

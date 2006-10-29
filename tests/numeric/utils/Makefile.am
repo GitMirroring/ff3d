@@ -20,6 +20,7 @@
 SUFFIXES	= .cpp .hpp .idl .c .h .f .F .o .moc 
 
 EXTRA_DIST	= \
+	femfunction-simplification.at \
 	function-affectation-p1.at \
 	function-affectation-cartesian-q1.at \
 	function-integrale-cartesian-q1.at \
