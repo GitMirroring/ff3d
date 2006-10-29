@@ -492,7 +492,42 @@ void ScalarFunctionBuilder::
 setUnaryMinus()
 {
   assert(__builtFunction != 0);
-  __builtFunction = new ScalarFunctionUnaryMinus(__builtFunction);
+  switch (__builtFunction->type()) {
+  case ScalarFunctionBase::constant: {
+    const ScalarFunctionConstant& f
+      = static_cast<const ScalarFunctionConstant&>(*__builtFunction);
+    const real_t value = -f(0);
+
+    ffout(4) << " * algebraic simplification of -" << f << '\n';
+
+    __builtFunction = new ScalarFunctionConstant(value);
+    break;
+  }
+  case ScalarFunctionBase::femfunction: {
+    const FEMFunctionBase& f
+      = static_cast<const FEMFunctionBase&>(*__builtFunction);
+    Vector<real_t> femValues(f.values().size());
+
+    for (size_t i=0; i<femValues.size(); ++i) {
+      femValues[i] = -f[i];
+    }
+
+    const real_t outsideValue = -f.outsideValue();
+
+    ffout(4) << " * algebraic simplification of -" << f << '\n';
+
+    FEMFunctionBuilder builder;
+    builder.build(f.discretizationType(),
+		  f.baseMesh(),
+		  femValues,
+		  outsideValue);
+    __builtFunction = builder.getBuiltFunction();
+    break;
+  }
+  default: {
+    __builtFunction = new ScalarFunctionUnaryMinus(__builtFunction);
+  }
+  }
 }
 
 void ScalarFunctionBuilder::
