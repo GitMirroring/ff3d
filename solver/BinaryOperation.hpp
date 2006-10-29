@@ -20,13 +20,15 @@
 #ifndef BINARY_OPERATION_HPP
 #define BINARY_OPERATION_HPP
 
+#include <ErrorHandler.hpp>
+#include <string>
+
 /**
  * @file   BinaryOperation.hpp
  * @author Stephane Del Pino
  * @date   Wed Jul 19 14:49:51 2006
  * 
  * @brief  Discribes binary operations
- * 
  */
 class BinaryOperation
 {
@@ -66,6 +68,88 @@ private:
   }
 
 public:
+  /** 
+   * Writes the binary operation to a stream
+   * 
+   * @param os given stream
+   * @param b binary operation
+   * 
+   * @return os
+   */
+  friend std::ostream& operator<<(std::ostream& os, const BinaryOperation& b)
+  {
+    os << b.name();
+    return os;
+  }
+
+  /** 
+   * Gets the name of the binary operation
+   * 
+   * @return operator name
+   */
+  std::string name() const
+  {
+    switch(__type) {
+    case sum: {
+      return "+";
+    }
+    case difference: {
+      return "-";
+    }
+    case product: {
+      return "*";
+    }
+    case division: {
+      return "/";
+    }
+    case power: {
+      return "^";
+    }
+    case min: {
+      return "min";
+    }
+    case max: {
+      return "max";
+    }
+    case gt: {
+      return ">";
+    }
+    case lt: {
+      return "<";
+    }
+    case ge: {
+      return ">=";
+    }
+    case le: {
+      return "<=";
+    }
+    case eq: {
+      return "==";
+    }
+    case ne: {
+      return "!=";
+    }
+    case or_: {
+      return "or";
+    }
+    case xor_: {
+      return "xor";
+    }
+    case and_: {
+      return "and";
+    }
+    case undefined: {
+      return "undefined";
+    }
+    default: {
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "unknown operator type",
+			 ErrorHandler::unexpected);
+    }
+    }
+    return "undefined";
+  }
+
   /** 
    * Read-only access to the binary operation type
    * 
