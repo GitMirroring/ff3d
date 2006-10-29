@@ -31,9 +31,9 @@ mesh M = structured(n,a,b);
 function f = 1;
 femfunction g(M) = 2;
 
-function h=2*(f+g^3);
+function h=2*(f+(-g)^3);
 
-if (h(0,0,0) - 2*(1+2^3) == 0) {
+if (h(0,0,0) - 2*(1+(-2)^3) == 0) {
   cout << "ok\n";
 } else {
   cout << "inside 1 simplification failed\n";
@@ -44,14 +44,14 @@ if ( h(2,0,0) - 2*1 == 0) {
   cout << "outside 1 simplification failed\n";
 }
 
-femfunction l(M)=h;
+femfunction l(M)=-h;
 
-if (l(0,0,0) - 2*(1+2^3) == 0) {
+if (l(0,0,0) + 2*(1+(-2)^3) == 0) {
   cout << "ok\n";
 } else {
   cout << "inside 2 simplification failed\n";
 }
-if ( l(2,0,0) - 2*1 == -2) {
+if ( l(2,0,0) + 2*1 == 2) {
   cout << "ok\n";
 } else {
   cout << "outside 2 simplification failed\n";
