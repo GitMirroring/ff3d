@@ -36,17 +36,33 @@ function h=2*(f+g^3);
 if (h(0,0,0) - 2*(1+2^3) == 0) {
   cout << "ok\n";
 } else {
-  cout << "inside simplification failed\n";
+  cout << "inside 1 simplification failed\n";
 }
 if ( h(2,0,0) - 2*1 == 0) {
   cout << "ok\n";
 } else {
-  cout << "outside simplification failed\n";
+  cout << "outside 1 simplification failed\n";
 }
+
+femfunction l(M)=h;
+
+if (l(0,0,0) - 2*(1+2^3) == 0) {
+  cout << "ok\n";
+} else {
+  cout << "inside 2 simplification failed\n";
+}
+if ( l(2,0,0) - 2*1 == -2) {
+  cout << "ok\n";
+} else {
+  cout << "outside 2 simplification failed\n";
+}
+
 ]])
 
 AT_CHECK([$abs_top_builddir/ff3d -V 0 -nw test.ff],0,
 [[ok
+ok
+ok
 ok
 ]])
 
