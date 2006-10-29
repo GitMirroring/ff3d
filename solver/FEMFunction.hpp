@@ -75,7 +75,7 @@ public:
   {
     typename MeshType::const_iterator icell = __mesh->find(x);
     if (icell.end()) {
-      return 0;
+      return __outsideValue;
     }
 
     const CellType& K = *icell;
@@ -99,6 +99,10 @@ public:
    */
   void operator=(const ScalarFunctionBase& f)
   {
+    // during an affectation, outside values are set to 0 (the fem
+    // function is "pure")
+    __outsideValue = 0;
+
     if (f.type() == this->type()) {
       const FEMFunctionBase& femBase = dynamic_cast<const FEMFunctionBase&>(f);
       if ((femBase.discretizationType() == this->discretizationType()) and

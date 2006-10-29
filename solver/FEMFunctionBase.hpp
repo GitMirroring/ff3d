@@ -48,7 +48,38 @@ protected:
     return os;
   }
 
+  /**
+   * this value is returned when function is evaluated outside the
+   * mesh.
+   * 
+   * @note It is required to allow expression like @f$ f+a @f$ (where
+   * @f$ f @f$ is a fem-function and @f$ a @f$ a constant) to be
+   * simplifed (FEM functions are considered to be 0 outside the mesh
+   * by convention).
+   */
+  real_t __outsideValue;
+
 public:
+  /** 
+   * set outside value
+   * 
+   * @param value outside value
+   */
+  void setOutsideValue(const real_t& value)
+  {
+    __outsideValue = value;
+  }
+
+  /** 
+   * Access to the outside value
+   * 
+   * @return __outsidValue
+   */
+  const real_t& outsideValue() const
+  {
+    return __outsideValue;
+  }
+
   /** 
    * Checks if the function can be simplified
    * 
@@ -193,7 +224,8 @@ public:
       __baseMesh(mesh),
       __dofPositionsSet(DegreeOfFreedomSetManager::instance().getDOFPositionsSet(*mesh,discretizationType)),
       __values(__dofPositionsSet.number()),
-      __discretizationType(discretizationType)
+      __discretizationType(discretizationType),
+      __outsideValue(0)
   {
     ;
   }

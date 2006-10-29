@@ -121,11 +121,13 @@ void
 FEMFunctionBuilder::
 build(const DiscretizationType& d,
       const Mesh* mesh,
-      const Vector<real_t>& values)
+      const Vector<real_t>& values,
+      const real_t& outsideValue)
 {
   this->build(d,mesh);
   FEMFunctionBase& femFunctionView = dynamic_cast<FEMFunctionBase&>(*__builtFunction);
   femFunctionView = values;
+  femFunctionView.setOutsideValue(outsideValue);
 }
 
 ConstReferenceCounting<ScalarFunctionBase>

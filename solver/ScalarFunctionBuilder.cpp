@@ -153,6 +153,9 @@ class ScalarFunctionBuilder::Simplifier
 
     const real_t constantValue = f1(0);
 
+    const real_t outsideValue = BinaryOperatorType::eval(constantValue,
+							 f2.outsideValue());
+
     for (size_t i=0; i<femValues.size(); ++i) {
       femValues[i] = BinaryOperatorType::eval(constantValue,f2[i]);
     }
@@ -160,7 +163,8 @@ class ScalarFunctionBuilder::Simplifier
     FEMFunctionBuilder builder;
     builder.build(f2.discretizationType(),
 		  f2.baseMesh(),
-		  femValues);
+		  femValues,
+		  outsideValue);
     return builder.getBuiltFunction();
   }
 
@@ -186,10 +190,14 @@ class ScalarFunctionBuilder::Simplifier
       femValues[i] = BinaryOperatorType::eval(f1[i],constantValue);
     }
 
+    const real_t outsideValue = BinaryOperatorType::eval(f1.outsideValue(),
+							 constantValue);
+
     FEMFunctionBuilder builder;
     builder.build(f1.discretizationType(),
 		  f1.baseMesh(),
-		  femValues);
+		  femValues,
+		  outsideValue);
     return builder.getBuiltFunction();
   }
 
@@ -216,10 +224,14 @@ class ScalarFunctionBuilder::Simplifier
       femValues[i] = BinaryOperatorType::eval(f1[i],f2[i]);
     }
 
+    const real_t outsideValue = BinaryOperatorType::eval(f1.outsideValue(),
+							 f2.outsideValue());
+
     FEMFunctionBuilder builder;
     builder.build(f1.discretizationType(),
 		  f1.baseMesh(),
-		  femValues);
+		  femValues,
+		  outsideValue);
     return builder.getBuiltFunction();
   }
 
@@ -393,6 +405,8 @@ setBinaryOperation(const BinaryOperation binaryOperation,
 					     *__builtFunction,
 					     *f);
   if (simplifiedFunction) {
+    ffout(4) << " * algebraic simplification of "
+	     << *__builtFunction << ' ' << binaryOperation << ' ' << *f << '\n';
     __builtFunction = simplifiedFunction;
   } else {
     switch (binaryOperation.type()) {

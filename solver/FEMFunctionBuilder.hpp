@@ -79,10 +79,13 @@ public:
    * @param d discretization type
    * @param mesh a mesh
    * @param values given values
+   * @param outsideValue returned value outside the mesh (necessary
+   * for function simplification)
    */
   void build(const DiscretizationType& d,
 	     const Mesh* mesh,
-	     const Vector<real_t>& values);
+	     const Vector<real_t>& values,
+	     const real_t& outsideValue = 0);
 
   /** 
    * Read-only access to the built function
