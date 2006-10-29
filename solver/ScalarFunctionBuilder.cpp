@@ -55,31 +55,77 @@ class ScalarFunctionBuilder::Simplifier
 {
   struct BinaryOperatorSum
   {
+    /** 
+     * Static evaluation of sum of values
+     * 
+     * @param x first operand
+     * @param y second operand
+     * 
+     * @return @f$ x+y @f$
+     */
     static real_t eval(const real_t& x,const real_t& y) { return x+y; }
   };
 
   struct BinaryOperatorDifference
   {
+    /** 
+     * Static evaluation of difference of values
+     * 
+     * @param x first operand
+     * @param y second operand
+     * 
+     * @return @f$ x-y @f$
+     */
     static real_t eval(const real_t& x,const real_t& y) { return x-y; }
   };
 
   struct BinaryOperatorProduct
   {
+    /** 
+     * Static evaluation of product of values
+     * 
+     * @param x first operand
+     * @param y second operand
+     * 
+     * @return @f$ x\cdot y @f$
+     */
     static real_t eval(const real_t& x,const real_t& y) { return x*y; }
   };
 
   struct BinaryOperatorDivision
   {
+    /** 
+     * Static evaluation of division of values
+     * 
+     * @param x first operand
+     * @param y second operand
+     * 
+     * @return @f$ x/y @f$
+     */
     static real_t eval(const real_t& x,const real_t& y) { return x/y; }
   };
 
   struct BinaryOperatorPower
   {
+    /** 
+     * Static evaluation of power of values
+     * 
+     * @param x first operand
+     * @param y second operand
+     * 
+     * @return @f$ x^y @f$
+     */
     static real_t eval(const real_t& x,const real_t& y) { return std::pow(x,y); }
   };
 
-
-
+  /** 
+   * Computes constant function resulting of two constant functions
+   * 
+   * @param f1 first constant function
+   * @param f2 second constant function
+   * 
+   * @return @f$ f1~\mbox{op}~f2 @f$
+   */
   template <typename BinaryOperatorType>
   ConstReferenceCounting<ScalarFunctionBase>
   __getOperatorF1F2SimplifiedFunction(const ScalarFunctionConstant& f1,
@@ -89,6 +135,15 @@ class ScalarFunctionBuilder::Simplifier
 							       f2(0)));
   }
 
+  /** 
+   * Computes finite element function resulting of a constant function
+   * and a finite element function binary operation
+   * 
+   * @param f1 constant function
+   * @param f2 finite element function
+   * 
+   * @return @f$ f1~\mbox{op}~f2 @f$
+   */
   template <typename BinaryOperatorType>
   ConstReferenceCounting<ScalarFunctionBase>
   __getOperatorF1F2SimplifiedFunction(const ScalarFunctionConstant& f1,
@@ -109,6 +164,15 @@ class ScalarFunctionBuilder::Simplifier
     return builder.getBuiltFunction();
   }
 
+  /** 
+   * Computes finite element function resulting of a finite element
+   * function and a constant function binary operation
+   * 
+   * @param f1 finite element function
+   * @param f2 constant function
+   * 
+   * @return @f$ f1~\mbox{op}~f2 @f$
+   */
   template <typename BinaryOperatorType>
   ConstReferenceCounting<ScalarFunctionBase>
   __getOperatorF1F2SimplifiedFunction(const FEMFunctionBase& f1,
@@ -129,6 +193,15 @@ class ScalarFunctionBuilder::Simplifier
     return builder.getBuiltFunction();
   }
 
+  /** 
+   * Computes finite element function resulting of two finite element
+   * function binary operation
+   * 
+   * @param f1 first finite element function
+   * @param f2 second finite element function
+   * 
+   * @return @f$ f1~\mbox{op}~f2 @f$
+   */
   template <typename BinaryOperatorType>
   ConstReferenceCounting<ScalarFunctionBase>
   __getOperatorF1F2SimplifiedFunction(const FEMFunctionBase& f1,
@@ -151,6 +224,14 @@ class ScalarFunctionBuilder::Simplifier
   }
 
 
+  /** 
+   * Specialize the first function type of the binary operation
+   * 
+   * @param f specialized function
+   * @param f2 still base function
+   * 
+   * @return simplified (or not) binary operation
+   */
   template <typename BinaryOperatorType,
 	    typename FunctionType1>
   ConstReferenceCounting<ScalarFunctionBase>
@@ -174,7 +255,15 @@ class ScalarFunctionBuilder::Simplifier
     }
     return 0;
   }
-  
+
+  /** 
+   * Specialize the binary operation type
+   * 
+   * @param f1 first operand
+   * @param f2 second operand
+   * 
+   * @return simplified (or not) binary operation
+   */  
   template <typename BinaryOperatorType>
   ConstReferenceCounting<ScalarFunctionBase>
   __getOperatorSimplifiedFunction(const ScalarFunctionBase& f1,
@@ -205,6 +294,15 @@ class ScalarFunctionBuilder::Simplifier
   }
 
 public:
+  /** 
+   * Simplifies a binary operation
+   * 
+   * @param binaryOperation given binary operation
+   * @param f first function
+   * @param g second function
+   * 
+   * @return simplified (if possible) binary operation
+   */
   ConstReferenceCounting<ScalarFunctionBase>
   simplify(const BinaryOperation& binaryOperation,
 	   const ScalarFunctionBase& f,
@@ -230,7 +328,7 @@ public:
     case BinaryOperation::power: {
       return __getOperatorSimplifiedFunction<BinaryOperatorPower>(f,g);
     }
-    // these functions are not treated
+      // these functions are not treated
     case BinaryOperation::min:
     case BinaryOperation::max:
     case BinaryOperation::gt:
@@ -255,11 +353,20 @@ public:
     return 0;
   }
 
+
+  /** 
+   * Constructor
+   * 
+   */
   Simplifier()
   {
     ;
   }
 
+  /** 
+   * Destructor
+   * 
+   */
   ~Simplifier()
   {
     ;
