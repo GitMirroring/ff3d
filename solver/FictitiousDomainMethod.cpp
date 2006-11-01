@@ -93,7 +93,7 @@ __computesDegreesOfFreedom(ConstReferenceCounting<Problem> givenProblem)
   dofVertices.resize(mesh().numberOfVertices());
   dofVertices = false;
 
-  const Domain& domain = (*(*givenProblem).domain());
+  const Domain& domain = *givenProblem->domain();
 
   for (size_t i=0; i<mesh().numberOfVertices(); ++i) {
     dofVertices[i] = domain.inside(mesh().vertex(i));
@@ -128,11 +128,13 @@ __computesDegreesOfFreedom(ConstReferenceCounting<Problem> givenProblem)
     }
   }
 
-  ConstReferenceCounting<ScalarFunctionBase> u = new ScalarFunctionFEM0(__mesh, kiValues);
+  ConstReferenceCounting<ScalarFunctionBase> u
+    = new ScalarFunctionFEM0(__mesh, kiValues);
   __problem = (*givenProblem) * u;
   ffout(2) << "Adding Characteristic function of the domain to PDEs: done\n";
 
-  ffout(0) << "Using "<< this->__degreeOfFreedomSet.numberOfUsedDOFPositions() << " DOF over "
+  ffout(0) << "Using "<< this->__degreeOfFreedomSet.numberOfUsedDOFPositions()
+	   << " DOF over "
 	   << this->__degreeOfFreedomSet.numberOfDOFPositions() << " available!\n";
 }
 
@@ -176,12 +178,12 @@ void FictitiousDomainMethod::__discretizeOnMesh()
 						  *__A,*__b, __degreeOfFreedomSet);
 
   if (performAssembling) {
-    (*FEM).assembleMatrix();
+    FEM->assembleMatrix();
   } else {
     ffout(2) << "keeping previous operator discretization\n";
   }
 
-  (*FEM).assembleSecondMember();
+  FEM->assembleSecondMember();
 
   ffout(2) << "- discretizing boundary conditions\n";
 
@@ -189,19 +191,19 @@ void FictitiousDomainMethod::__discretizeOnMesh()
     = this->discretizeBoundaryConditions();
 
   // Set Dirichlet information to the matrix
-  (*FEM).setDirichletList((*bcDiscretization).getDirichletList());
+  FEM->setDirichletList(bcDiscretization->getDirichletList());
 
   ffout(2) << "- second member modification\n";
 
-  (*bcDiscretization).setSecondMember(__A,__b);
+  bcDiscretization->setSecondMember(__A,__b);
 
   ffout(2) << "- matrix modification\n";
 
-  (*bcDiscretization).setMatrix(__A,__b);
+  bcDiscretization->setMatrix(__A,__b);
 
   ffout(2) << "Fictitious domain method: discretization done\n";
 
-  if ((*__A).type() == BaseMatrix::doubleHashedMatrix) {
+  if (__A->type() == BaseMatrix::doubleHashedMatrix) {
     Timer t;
     t.start();
 

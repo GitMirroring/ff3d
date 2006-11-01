@@ -69,12 +69,12 @@ void FiniteElementMethod::__discretizeOnMesh()
 						  *__A,*__b, __degreeOfFreedomSet);
 
   if (performAssembling) {
-    (*FEM).assembleMatrix();
+    FEM->assembleMatrix();
   } else {
     ffout(2) << "- keeping previous operator discretization\n";
   }
 
-  (*FEM).assembleSecondMember();
+  FEM->assembleSecondMember();
 
 
   ffout(2) << "- discretizing boundary conditions\n";
@@ -89,17 +89,17 @@ void FiniteElementMethod::__discretizeOnMesh()
   ReferenceCounting<BoundaryConditionDiscretization> bcDiscretization = bcd;
 
   // Set Dirichlet information to the matrix
-  (*FEM).setDirichletList((*bcDiscretization).getDirichletList());
+  FEM->setDirichletList(bcDiscretization->getDirichletList());
 
   ffout(2) << "- second member modification\n";
-  (*bcDiscretization).setSecondMember(__A,__b);
+  bcDiscretization->setSecondMember(__A,__b);
 
   ffout(2) << "- matrix modification\n";
-  (*bcDiscretization).setMatrix(__A,__b);
+  bcDiscretization->setMatrix(__A,__b);
 
   ffout(2) << "Finite element method: disretization done\n";
 
-  if ((*__A).type() == BaseMatrix::doubleHashedMatrix) {
+  if (__A->type() == BaseMatrix::doubleHashedMatrix) {
     Timer t;
     t.start();
 
