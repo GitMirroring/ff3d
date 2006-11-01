@@ -35,7 +35,7 @@ put(std::ostream& os) const
 {
   os << "\t\t" << (*__Alpha) << '*' << __unknown->name()
      <<" + dnu(" << __unknown->name() << ") = " << (*__g)
-     << " on " << (*__boundary) << '\n';
+     << " on " << (*__boundary);
   return os;
 }
 

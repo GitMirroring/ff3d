@@ -34,7 +34,7 @@ BoundaryConditionExpressionNeumann::
 put(std::ostream& os) const
 {
   os << "\t\tdnu(" << __unknown->name() << ") = "<< (*__g)
-     << " on " << (*__boundary) << '\n';
+     << " on " << (*__boundary);
   return os;
 }
 

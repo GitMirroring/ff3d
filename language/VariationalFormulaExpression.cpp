@@ -77,7 +77,7 @@ VariationalFormulaExpression::__putList(const ListType& listType,
 {
   for (typename ListType::const_iterator i = listType.begin();
        i != listType.end(); ++i) {
-    os << '\t';
+    os << "\t  ";
     if (not(first) or (delimiter != '+')) {
       os << delimiter;
     } else {
@@ -85,8 +85,8 @@ VariationalFormulaExpression::__putList(const ListType& listType,
     }
     first = false;
     os << "int";
-    if ((**i).border() != 0) {
-      os << '[' << *((**i).border()) << ']';
+    if ((*i)->border() != 0) {
+      os << '[' << *(*i)->border() << ']';
     }
     os << '(' <<  **i << ")\n";
   }
@@ -105,14 +105,15 @@ put(std::ostream& os) const
   __putList(__bilinearBorderPlus, '+', first , os);
   __putList(__bilinearBorderMinus, '-', first , os);
 
-  os << "\t=\n";
+  os << "\t   =";
 
   if ( __linearPlus.size()
       +__linearMinus.size()
       +__linearBorderPlus.size()
        +__linearBorderMinus.size()==0) {
-    os << "\t0";
+    os << " 0";
   } else {
+    os << '\n';
     first = true;
 
     __putList(__linearPlus, '+', first , os);
@@ -139,26 +140,26 @@ __getBandLForms3D(MultiLinearExpressionSum::iterator begin,
        j != end; ++j) {
 
     ReferenceCounting<FunctionExpression> f
-      = (*(*j)).getFunction();
+      = (*j)->getFunction();
 
-    switch ((*(*j)).operatorType()) {
+    switch ((*j)->operatorType()) {
     case MultiLinearExpression::gradUgradV: {
       ReferenceCounting<FunctionVariable> u
-	= (*(*j)).getUnknown();
+	= (*j)->getUnknown();
       ReferenceCounting<TestFunctionVariable> v
-	= (*(*j)).getTestFunction();
+	= (*j)->getTestFunction();
 
       bilinearPlus.push_back(new VariationalMuGradUGradVExpression(f,u,v));
       break;
     }
     case MultiLinearExpression::dxUdxV: {
       ReferenceCounting<FunctionVariable> u
-	= (*(*j)).getUnknown();
+	= (*j)->getUnknown();
       ReferenceCounting<TestFunctionVariable> v
-	= (*(*j)).getTestFunction();
+	= (*j)->getTestFunction();
 
       IntegratedOperatorExpression::OperatorType t
-	= (*(*j)).getTestFunctionOperator();
+	= (*j)->getTestFunctionOperator();
 
       size_t m = 0;
       switch (t) {
@@ -181,7 +182,7 @@ __getBandLForms3D(MultiLinearExpressionSum::iterator begin,
       }
       }
 
-      t = (*(*j)).getUnknownOperator();
+      t = (*j)->getUnknownOperator();
 
       size_t n = 0;
       switch (t) {
@@ -209,12 +210,12 @@ __getBandLForms3D(MultiLinearExpressionSum::iterator begin,
     }
     case MultiLinearExpression::UdxV: {
       ReferenceCounting<FunctionVariable> u
-	= (*(*j)).getUnknown();
+	= (*j)->getUnknown();
       ReferenceCounting<TestFunctionVariable> v
-	= (*(*j)).getTestFunction();
+	= (*j)->getTestFunction();
 
       IntegratedOperatorExpression::OperatorType t
-	= (*(*j)).getTestFunctionOperator();
+	= (*j)->getTestFunctionOperator();
 
       size_t n = 0;
       switch (t) {
@@ -242,12 +243,12 @@ __getBandLForms3D(MultiLinearExpressionSum::iterator begin,
     }
     case MultiLinearExpression::dxUV: {
       ReferenceCounting<FunctionVariable> u
-	= (*(*j)).getUnknown();
+	= (*j)->getUnknown();
       ReferenceCounting<TestFunctionVariable> v
-	= (*(*j)).getTestFunction();
+	= (*j)->getTestFunction();
 
       IntegratedOperatorExpression::OperatorType t
-	= (*(*j)).getUnknownOperator();
+	= (*j)->getUnknownOperator();
 
       size_t n = 0;
       switch (t) {
@@ -275,9 +276,9 @@ __getBandLForms3D(MultiLinearExpressionSum::iterator begin,
     }
     case MultiLinearExpression::UV: {
       ReferenceCounting<FunctionVariable> u
-	= (*(*j)).getUnknown();
+	= (*j)->getUnknown();
       ReferenceCounting<TestFunctionVariable> v
-	= (*(*j)).getTestFunction();
+	= (*j)->getTestFunction();
 
       bilinearPlus.push_back(new VariationalAlphaUVExpression(f,u,v));
       break;
@@ -296,20 +297,20 @@ __getBandLForms3D(MultiLinearExpressionSum::iterator begin,
     }
     case MultiLinearExpression::V: {
       ReferenceCounting<TestFunctionVariable> v
-	= (*(*j)).getTestFunction();
+	= (*j)->getTestFunction();
 
       linearMinus.push_back(new VariationalFVExpression(f,v));
       break;
     }
     case MultiLinearExpression::dxFV: {
       ReferenceCounting<FunctionExpression> g
-	= (*(*j)).getFunctionExpression();
+	= (*j)->getFunctionExpression();
 
       ReferenceCounting<TestFunctionVariable> v
-	= (*(*j)).getTestFunction();
+	= (*j)->getTestFunction();
 
       IntegratedOperatorExpression::OperatorType t
-	= (*(*j)).getFunctionOperator();
+	= (*j)->getFunctionOperator();
 
       size_t n = 0;
       switch (t) {
@@ -337,9 +338,9 @@ __getBandLForms3D(MultiLinearExpressionSum::iterator begin,
     }
     case MultiLinearExpression::gradFgradV: {
       ReferenceCounting<FunctionExpression> g
-	= (*(*j)).getFunctionExpression();
+	= (*j)->getFunctionExpression();
       ReferenceCounting<TestFunctionVariable> v
-	= (*(*j)).getTestFunction();
+	= (*j)->getTestFunction();
 
       linearMinus.push_back(new VariationalFgradGgradVExpression(f,g,v));
       break;
@@ -374,9 +375,9 @@ __getBilinearAndLinearForms(MultiLinearFormSumExpression::iterator begin,
   for(MultiLinearFormSumExpression::iterator i = begin;
       i != end; ++i) {
 
-    MultiLinearExpressionSum& m = (*(*(*i)).multiLinearExpression());
+    MultiLinearExpressionSum& m = *(*i)->multiLinearExpression();
 
-    if ((*(*i)).formType() == MultiLinearFormExpression::threeD) {
+    if ((*i)->formType() == MultiLinearFormExpression::threeD) {
       __getBandLForms3D(m.beginPlus(), m.endPlus(),
 			bilinearPlus, bilinearMinus,
 			linearPlus, linearMinus);
@@ -388,12 +389,12 @@ __getBilinearAndLinearForms(MultiLinearFormSumExpression::iterator begin,
       __getBandLForms2D(m.beginPlus(), m.endPlus(),
 			bilinearBorderPlus, bilinearBorderMinus,
 			linearBorderPlus, linearBorderMinus,
-			(*(*i)).boundaryExpression());
+			(*i)->boundaryExpression());
 
       __getBandLForms2D(m.beginMinus(), m.endMinus(),
 			bilinearBorderMinus, bilinearBorderPlus,
 			linearBorderMinus, linearBorderPlus,
-			(*(*i)).boundaryExpression());
+			(*i)->boundaryExpression());
     }
   }
 }
@@ -404,42 +405,42 @@ execute()
 {
   for (BilinearOperatorList::iterator i = __bilinearPlus.begin();
        i != __bilinearPlus.end(); ++i) {
-    (*(*i)).execute();
+    (*i)->execute();
   }
 
   for (BilinearOperatorList::iterator i = __bilinearMinus.begin();
        i != __bilinearMinus.end(); ++i) {
-    (*(*i)).execute();
+    (*i)->execute();
   }
 
   for (LinearOperatorList::iterator i = __linearPlus.begin();
        i != __linearPlus.end(); ++i) {
-    (*(*i)).execute();
+    (*i)->execute();
   }
 
   for (LinearOperatorList::iterator i = __linearMinus.begin();
        i != __linearMinus.end(); ++i) {
-    (*(*i)).execute();
+    (*i)->execute();
   }
 
   for (BilinearOperatorList::iterator i = __bilinearBorderPlus.begin();
        i != __bilinearBorderPlus.end(); ++i) {
-    (*(*i)).execute();
+    (*i)->execute();
   }
 
   for (BilinearOperatorList::iterator i = __bilinearBorderMinus.begin();
        i != __bilinearBorderMinus.end(); ++i) {
-    (*(*i)).execute();
+    (*i)->execute();
   }
 
   for (LinearOperatorList::iterator i = __linearBorderPlus.begin();
        i != __linearBorderPlus.end(); ++i) {
-    (*(*i)).execute();
+    (*i)->execute();
   }
 
   for (LinearOperatorList::iterator i = __linearBorderMinus.begin();
        i != __linearBorderMinus.end(); ++i) {
-    (*(*i)).execute();
+    (*i)->execute();
   }
 }
 
@@ -448,8 +449,8 @@ VariationalFormulaExpression(ReferenceCounting<MultiLinearFormSumExpression> m)
   : Expression(Expression::variationalFormula),
     __givenMultiLinearExpression(m)
 {
-  this->__getBilinearAndLinearForms((*__givenMultiLinearExpression).plusBegin(),
-				    (*__givenMultiLinearExpression).plusEnd(),
+  this->__getBilinearAndLinearForms(__givenMultiLinearExpression->plusBegin(),
+				    __givenMultiLinearExpression->plusEnd(),
 				    __bilinearPlus,
 				    __bilinearMinus,
 				    __bilinearBorderPlus,
@@ -459,8 +460,8 @@ VariationalFormulaExpression(ReferenceCounting<MultiLinearFormSumExpression> m)
 				    __linearBorderPlus,
 				    __linearBorderMinus);
 
-  this->__getBilinearAndLinearForms((*__givenMultiLinearExpression).minusBegin(),
-				    (*__givenMultiLinearExpression).minusEnd(),
+  this->__getBilinearAndLinearForms(__givenMultiLinearExpression->minusBegin(),
+				    __givenMultiLinearExpression->minusEnd(),
 				    __bilinearMinus,
 				    __bilinearPlus,
 				    __bilinearBorderMinus,
@@ -488,4 +489,3 @@ VariationalFormulaExpression::
 {
   ;
 }
-

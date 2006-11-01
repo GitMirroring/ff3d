@@ -72,7 +72,8 @@ private:
    */
   std::ostream& put(std::ostream& os) const
   {
-    os << *__variationalFormula;
+    os << *__variationalFormula << '\n';
+    os << *__dirichletList << '\n';
     return os;
   }
 
