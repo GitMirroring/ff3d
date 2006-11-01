@@ -77,14 +77,12 @@ SolverExpression::
   ;
 }
 
-
 std::ostream& SolverExpressionSolveFDM::
 put(std::ostream& os) const
 {
   os << __FILE__ << ':' << __LINE__ << ": NOT IMPLEMENTED\n";
   return os;
 }
-
 
 void SolverExpressionSolveFDM::
 __setScene(ReferenceCounting<DomainExpression> __domainExp) const
@@ -125,7 +123,8 @@ __setScene(ReferenceCounting<DomainExpression> __domainExp) const
   }
 }
 
-void SolverExpressionSolveFDM::execute()
+void SolverExpressionSolveFDM::
+execute()
 {
   //! The unknowns
   Information::instance().setUnknownList(__unknownList);
@@ -187,20 +186,22 @@ void SolverExpressionSolveFDM::execute()
     std::vector<ConstReferenceCounting<ScalarFunctionBase> >
     UnknownList;
   UnknownList UL;
-  const Mesh* mesh = __mesh->mesh();
+  ConstReferenceCounting<Mesh> mesh = __mesh->mesh();
 
-  for (UnknownListExpression::iterator i= (*__unknownList).begin();
-       i != (*__unknownList).end(); ++i) {
-    (*(*i)).execute();
+  for (UnknownListExpression::iterator i= __unknownList->begin();
+       i != __unknownList->end(); ++i) {
+    FunctionExpression& f = **i;
+    f.execute();
+
     FEMFunctionBuilder femFunctionBuilder;
-    femFunctionBuilder.build(discretization, mesh, *((*i)->value()->function()));
+    femFunctionBuilder.build(discretization, mesh, *(f.value()->function()));
     UL.push_back(femFunctionBuilder.getBuiltFunction());
   }
 
   u.setUserFunction(UL);
 
   ConstReferenceCounting<Problem> P;
-  switch ((*__problemExpression).problemType()) {
+  switch (__problemExpression->problemType()) {
   case ProblemExpression::pdeSystem: {
     P = (PDESystem*)(dynamic_cast<PDESystemExpression&>(*__problemExpression).pdeSystem());
     break;
@@ -216,7 +217,7 @@ void SolverExpressionSolveFDM::execute()
   }
   }
 
-  SolverDriver sd(P, u, discretization,(*__mesh).mesh(), degreeOfFreedomSet,
+  SolverDriver sd(P, u, discretization,__mesh->mesh(), degreeOfFreedomSet,
 		  SolverDriver::fictitiousDomainMethod);
 
   sd.run();
@@ -271,20 +272,21 @@ SolverExpressionSolveFDM(const SolverExpressionSolveFDM& s)
   ;
 }
 
-SolverExpressionSolveFDM::~SolverExpressionSolveFDM()
+SolverExpressionSolveFDM::
+~SolverExpressionSolveFDM()
 {
   ;
 }
 
-
-std::ostream& SolverExpressionSolveFEM::put(std::ostream& os) const
+std::ostream& SolverExpressionSolveFEM::
+put(std::ostream& os) const
 {
   os << __FILE__ << ':' << __LINE__ << ": NOT IMPLEMENTED\n";
   return os;
 }
 
-
-void SolverExpressionSolveFEM::execute()
+void SolverExpressionSolveFEM::
+execute()
 {
   //! The unknowns
   Information::instance().setUnknownList(__unknownList);
@@ -319,7 +321,7 @@ void SolverExpressionSolveFEM::execute()
 
   DegreeOfFreedomSetBuilder dofBuilder(__unknownList->size(),
 				       discretization,
-				       (*__mesh->mesh()));
+				       *__mesh->mesh());
 
   const DegreeOfFreedomSet& degreeOfFreedomSet
     = dofBuilder.degreeOfFreedomSet();
@@ -337,7 +339,7 @@ void SolverExpressionSolveFEM::execute()
 
   for (UnknownListExpression::iterator i= __unknownList->begin();
        i != __unknownList->end(); ++i) {
-    FunctionExpression& f = (*(*i));
+    FunctionExpression& f = **i;
     f.execute();
 
     FEMFunctionBuilder femFunctionBuilder;
@@ -349,7 +351,7 @@ void SolverExpressionSolveFEM::execute()
   u.setUserFunction(UL);
 
   ConstReferenceCounting<Problem> P;
-  switch ((*__problemExpression).problemType()) {
+  switch (__problemExpression->problemType()) {
   case ProblemExpression::pdeSystem: {
     P = (PDESystem*)(dynamic_cast<PDESystemExpression&>(*__problemExpression).pdeSystem());
     break;
@@ -419,7 +421,8 @@ SolverExpressionSolveFEM(const SolverExpressionSolveFEM& s)
   ;
 }
 
-SolverExpressionSolveFEM::~SolverExpressionSolveFEM()
+SolverExpressionSolveFEM::
+~SolverExpressionSolveFEM()
 {
   ;
 }
