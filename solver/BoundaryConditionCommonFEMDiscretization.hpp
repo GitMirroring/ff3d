@@ -765,13 +765,13 @@ protected:
 	   ::const_iterator i = bcMeshAssociation.beginOfBilinear();
 	 i != bcMeshAssociation.endOfBilinear(); ++i) {
 
-      switch ((*(*i).first).type()) {
+      switch (i->first->type()) {
       case VariationalBilinearBorderOperator::alphaUV: {
 	const VariationalBorderOperatorAlphaUV& V
-	  = dynamic_cast<const VariationalBorderOperatorAlphaUV&>(*(*i).first);
+	  = dynamic_cast<const VariationalBorderOperatorAlphaUV&>(*i->first);
 	if (V.unknownNumber() == V.testFunctionNumber()) {
 
-	  const Mesh& boundaryMesh = (*((*i).second));
+	  const Mesh& boundaryMesh = (*i->second);
 	  switch(boundaryMesh.type()) {
 	  case Mesh::surfaceMeshTriangles: {
 	    __bc.__getDiagonalNaturalBoundaryConditions(V.alpha(),
@@ -829,12 +829,12 @@ protected:
 	   ::const_iterator i = bcMeshAssociation.beginOfBilinear();
 	 i != bcMeshAssociation.endOfBilinear(); ++i) {
 
-      switch ((*(*i).first).type()) {
+      switch (i->first->type()) {
       case VariationalBilinearBorderOperator::alphaUV: {
 	const VariationalBorderOperatorAlphaUV& V
-	  = dynamic_cast<const VariationalBorderOperatorAlphaUV&>(*(*i).first);
+	  = dynamic_cast<const VariationalBorderOperatorAlphaUV&>(*i->first);
 	
-	const Mesh& boundaryMesh = (*((*i).second));
+	const Mesh& boundaryMesh = *i->second;
 
 	switch (boundaryMesh.type()) {
 	case Mesh::surfaceMeshTriangles: {
@@ -907,12 +907,12 @@ protected:
 	   ::const_iterator i = bcMeshAssociation.beginOfLinear();
 	 i != bcMeshAssociation.endOfLinear(); ++i) {
 
-      switch ((*(*i).first).type()) {
+      switch (i->first->type()) {
       case VariationalLinearBorderOperator::FV: {
 	const VariationalBorderOperatorFV& V
-	  = dynamic_cast<const VariationalBorderOperatorFV&>(*(*i).first);
+	  = dynamic_cast<const VariationalBorderOperatorFV&>(*i->first);
 
-	const Mesh& boundaryMesh = (*((*i).second));
+	const Mesh& boundaryMesh = (*i->second);
 	switch(boundaryMesh.type()) {
 	case Mesh::surfaceMeshTriangles: {
 	  __bc.__setVariationalBoundaryConditionsFV(V.f(), V.testFunctionNumber(), b,
@@ -960,8 +960,8 @@ protected:
 	     ::const_iterator ibcMesh = bcMeshAssociation.bc(i).begin();
 	   ibcMesh != bcMeshAssociation.bc(i).end();
 	   ++ibcMesh) {
-	const Dirichlet& D = *(*ibcMesh).first;
-	const Mesh& boundaryMesh = (*(*ibcMesh).second);
+	const Dirichlet& D = *ibcMesh->first;
+	const Mesh& boundaryMesh = *ibcMesh->second;
 	switch(boundaryMesh.type()) {
 	case Mesh::surfaceMeshTriangles: {
 	  bc.__setSecondMemberDirichlet(D,i,
@@ -1009,13 +1009,13 @@ protected:
 	   ::const_iterator i = bcMeshAssociation.beginOfBilinear();
 	 i != bcMeshAssociation.endOfBilinear(); ++i) {
 
-      switch ((*(*i).first).type()) {
+      switch (i->first->type()) {
       case VariationalBilinearBorderOperator::alphaUV: {
 
 	const VariationalBorderOperatorAlphaUV& V
-	  = dynamic_cast<const VariationalBorderOperatorAlphaUV&>(*(*i).first);
+	  = dynamic_cast<const VariationalBorderOperatorAlphaUV&>(*i->first);
 
-	const Mesh& boundaryMesh = (*((*i).second));
+	const Mesh& boundaryMesh = (*i->second);
 
 	switch(boundaryMesh.type()) {
 	case Mesh::surfaceMeshTriangles : {
@@ -1066,13 +1066,13 @@ protected:
 	   ::const_iterator i = bcMeshAssociation.beginOfBilinear();
 	 i != bcMeshAssociation.endOfBilinear(); ++i) {
 
-      switch ((*(*i).first).type()) {
+      switch (i->first->type()) {
       case VariationalBilinearBorderOperator::alphaUV: {
 
 	const VariationalBorderOperatorAlphaUV& V
-	  = dynamic_cast<const VariationalBorderOperatorAlphaUV&>(*(*i).first);
+	  = dynamic_cast<const VariationalBorderOperatorAlphaUV&>(*i->first);
 
-	const Mesh& boundaryMesh = (*((*i).second));
+	const Mesh& boundaryMesh = *i->second;
 
 	switch(boundaryMesh.type()) {
 	case Mesh::surfaceMeshTriangles: {

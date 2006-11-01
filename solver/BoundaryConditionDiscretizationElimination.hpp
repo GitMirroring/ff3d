@@ -150,8 +150,8 @@ private:
 	     ::const_iterator ibcMesh = bcMeshAssociation.bc(i).begin();
 	   ibcMesh != bcMeshAssociation.bc(i).end();
 	   ++ibcMesh) {
-	const Dirichlet& D = *(*ibcMesh).first;
-	const SurfaceMesh& surfMesh = *(*ibcMesh).second;
+	const Dirichlet& D = *ibcMesh->first;
+	const SurfaceMesh& surfMesh = *ibcMesh->second;
 
 	BoundaryConditionDiscretizationElimination<MeshType,
 	                                           TypeOfDiscretization>
@@ -193,7 +193,7 @@ public:
   void setMatrix (ReferenceCounting<BaseMatrix> givenA,
 		  ReferenceCounting<BaseVector> b) const
   {
-    switch((*givenA).type()) {
+    switch(givenA->type()) {
     case BaseMatrix::doubleHashedMatrix: {
 
       DoubleHashedMatrix& A = dynamic_cast<DoubleHashedMatrix&>(*givenA);
