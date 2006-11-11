@@ -26,8 +26,8 @@
 
 #include <iostream>
 
-#ifndef _FFLEXER_HPP_
-#define _FFLEXER_HPP_
+#ifndef FFLEXER_HPP
+#define FFLEXER_HPP
 /*!
   \class FFLexer
 
@@ -88,5 +88,4 @@ public:
   }
 };
 
-#endif // _FFLEXER_HPP_
-
+#endif // FFLEXER_HPP
