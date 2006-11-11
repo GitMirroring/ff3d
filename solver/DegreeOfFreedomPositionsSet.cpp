@@ -27,11 +27,28 @@
 #include <DegreeOfFreedomPositionsSet.hpp>
 #include <ConnectivityBuilder.hpp>
 
+/**
+ * @file   DegreeOfFreedomPositionsSet.cpp
+ * @author Stephane Del Pino
+ * @date   Sat Nov 11 17:24:59 2006
+ * 
+ * @brief  Builds the DegreeOfFreedomPositionsSet
+ */
 class DegreeOfFreedomPositionsSet::Builder
 {
 private:
-  DegreeOfFreedomPositionsSet& __dofPositionsSet;
+  DegreeOfFreedomPositionsSet&
+  __dofPositionsSet;		/**< Reference to the
+				   DegreeOfFreedomPositionsSet */
 
+  /** 
+   * Computes the number of degrees of freedom on a mesh for a given
+   * finite element type
+   * 
+   * @param mesh given mesh
+   * 
+   * @return the number of degrees of freedom
+   */
   template <typename FiniteElementType,
 	    typename MeshType>
   size_t __computeNbDOF(const MeshType& mesh)
@@ -89,6 +106,12 @@ private:
     return nbDOF;
   }
 
+  /** 
+   * Builds the degree of freedom set for a finite element type and a
+   * given mesh
+   * 
+   * @param mesh given mesh
+   */
   template<typename MeshType,
 	   typename FiniteElementType>
   void __build(const MeshType& mesh)
@@ -105,7 +128,6 @@ private:
 
     __dofPositionsSet.__positions.resize(nbDOF);
 
-#warning THIS NUMBERING IS BAD USE BETTER ONE IN THE FUTURE
     size_t begin = 0;
     size_t end = 0;
 
@@ -184,7 +206,7 @@ private:
       const size_t outputShift
 	= mesh.numberOfVertices()
 	* FiniteElementType::numberOfVertexDegreesOfFreedom
-	+ mesh.numberOfEdges()
+	+ (mesh.hasEdges() ? mesh.numberOfEdges() : 0)
 	* FiniteElementType::numberOfEdgeDegreesOfFreedom;
 
       const Connectivity<MeshType>&
@@ -234,9 +256,9 @@ private:
       const size_t outputShift
 	= mesh.numberOfVertices()
 	* FiniteElementType::numberOfVertexDegreesOfFreedom
-	+ mesh.numberOfEdges()
+	+ (mesh.hasEdges() ? mesh.numberOfEdges() : 0)
 	* FiniteElementType::numberOfEdgeDegreesOfFreedom
-	+ mesh.numberOfFaces()
+	+ (mesh.hasFaces() ? mesh.numberOfFaces() : 0)
 	* FiniteElementType::numberOfFaceDegreesOfFreedom;
 
       for (size_t i=0; i<mesh.numberOfCells(); ++i) {
@@ -247,12 +269,27 @@ private:
     }
   }
 
+  /** 
+   * Builds the degrees of freedom position set for a discretization
+   * type and a given mesh
+   * 
+   * @param discretizationType discretization type
+   * @param mesh given mesh
+   */
   template <typename MeshType>
   void __build(const DiscretizationType& discretizationType,
 	       const MeshType& mesh)
   {
     typedef typename MeshType::CellType CellType;
     switch(discretizationType.type()) {
+    case DiscretizationType::LagrangianFEM0: {
+      typedef
+	typename FiniteElementTraits<CellType,
+	                             DiscretizationType::LagrangianFEM0>::Type
+	FiniteElementType;
+      __build<MeshType, FiniteElementType>(mesh);
+      break;
+    }
     case DiscretizationType::LagrangianFEM1: {
       typedef
 	typename FiniteElementTraits<CellType,
@@ -278,17 +315,32 @@ private:
   }
 
 public:
+  /** 
+   * Constructor
+   * 
+   * @param dofPositionsSet degrees of freedom position set to built
+   */
   Builder(DegreeOfFreedomPositionsSet& dofPositionsSet)
     : __dofPositionsSet(dofPositionsSet)
   {
     ;
   }
 
+  /** 
+   * Destructor
+   * 
+   */
   ~Builder()
   {
     ;
   }
 
+  /** 
+   * Build a DegreeOfFreedomPositionsSet
+   * 
+   * @param discretizationType given discretizationType
+   * @param mesh given mesh
+   */
   void build(const DiscretizationType& discretizationType,
 	     const Mesh& mesh)
   {
