@@ -146,6 +146,7 @@ void FFLexer::define(Lexer::KeyWordList& kw)
   kw["by"] = BY;
   kw["using"] = USING;
 
+  kw["P0"] = DISCRETIZATIONTYPE;
   kw["P1"] = DISCRETIZATIONTYPE;
   kw["P2"] = DISCRETIZATIONTYPE;
 
@@ -288,6 +289,10 @@ int FFLexer::isKeyword(const std::string& word)
     }
     case DISCRETIZATIONTYPE: {
       const char* c = word.c_str();
+      if (std::strcmp(c,"P0") == 0) {
+	fflval.discretizationType = DiscretizationType::LagrangianFEM0;
+	break;
+      }
       if (std::strcmp(c,"P1") == 0) {
 	fflval.discretizationType = DiscretizationType::LagrangianFEM1;
 	break;
