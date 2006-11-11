@@ -179,9 +179,6 @@ execute()
 
   PDESolution u(degreeOfFreedomSet);
 
-  const DegreeOfFreedomPositionsSet& dofPositionsSet
-    = dofBuilder.positionsSet();
-
   typedef
     std::vector<ConstReferenceCounting<ScalarFunctionBase> >
     UnknownList;
@@ -326,9 +323,6 @@ execute()
   const DegreeOfFreedomSet& degreeOfFreedomSet
     = dofBuilder.degreeOfFreedomSet();
 
-  const DegreeOfFreedomPositionsSet& dofPositionsSet
-    = dofBuilder.positionsSet();
-
   PDESolution u(degreeOfFreedomSet);
 
   typedef
@@ -344,7 +338,6 @@ execute()
 
     FEMFunctionBuilder femFunctionBuilder;
     femFunctionBuilder.build(discretization, mesh, *(f.value()->function()));
-
     UL.push_back(femFunctionBuilder.getBuiltFunction());
   }
 
