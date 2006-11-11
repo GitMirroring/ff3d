@@ -29,21 +29,42 @@
 #include <DiscretizationType.hpp>
 #include <ConformTransformation.hpp>
 
+#include <Q0HexahedronFiniteElement.hpp>
 #include <Q1HexahedronFiniteElement.hpp>
 #include <Q2HexahedronFiniteElement.hpp>
 
+#include <P0TetrahedronFiniteElement.hpp>
 #include <P1TetrahedronFiniteElement.hpp>
 #include <P2TetrahedronFiniteElement.hpp>
 
+#include <Q0Quadrangle3DFiniteElement.hpp>
 #include <Q1Quadrangle3DFiniteElement.hpp>
 #include <Q2Quadrangle3DFiniteElement.hpp>
 
+#include <P0Triangle3DFiniteElement.hpp>
 #include <P1Triangle3DFiniteElement.hpp>
 #include <P2Triangle3DFiniteElement.hpp>
 
 template <typename CellType,
 	  DiscretizationType::Type>
 struct FiniteElementTraits {};
+
+template <>
+struct FiniteElementTraits<Hexahedron,
+			   DiscretizationType::LagrangianFEM0>
+{
+  enum {
+    DiscretizationType = DiscretizationType::LagrangianFEM0
+  };
+
+  typedef Q0HexahedronFiniteElement Type;
+
+  typedef ConformTransformationQ1Hexahedron
+  Transformation;
+
+  typedef ConformTransformationQ1HexahedronJacobian
+  JacobianTransformation;
+};
 
 template <>
 struct FiniteElementTraits<Hexahedron,
@@ -76,6 +97,23 @@ struct FiniteElementTraits<Hexahedron,
   Transformation;
 
   typedef ConformTransformationQ1HexahedronJacobian
+  JacobianTransformation;
+};
+
+template <>
+struct FiniteElementTraits<CartesianHexahedron,
+			  DiscretizationType::LagrangianFEM0>
+{
+  enum {
+    DiscretizationType = DiscretizationType::LagrangianFEM0
+  };
+
+  typedef Q0HexahedronFiniteElement Type;
+
+  typedef ConformTransformationQ1CartesianHexahedron
+  Transformation;
+
+  typedef ConformTransformationQ1CartesianHexahedronJacobian
   JacobianTransformation;
 };
 
@@ -115,6 +153,23 @@ struct FiniteElementTraits<CartesianHexahedron,
 
 template <>
 struct FiniteElementTraits<Tetrahedron,
+			   DiscretizationType::LagrangianFEM0>
+{
+  enum {
+    DiscretizationType = DiscretizationType::LagrangianFEM0
+  };
+
+  typedef P0TetrahedronFiniteElement Type;
+
+  typedef ConformTransformationP1Tetrahedron
+  Transformation;
+
+  typedef ConformTransformationP1TetrahedronJacobian
+  JacobianTransformation;
+};
+
+template <>
+struct FiniteElementTraits<Tetrahedron,
 			   DiscretizationType::LagrangianFEM1>
 {
   enum {
@@ -144,6 +199,24 @@ struct FiniteElementTraits<Tetrahedron,
   Transformation;
 
   typedef ConformTransformationP1TetrahedronJacobian
+  JacobianTransformation;
+};
+
+template <>
+struct FiniteElementTraits<Triangle,
+			   DiscretizationType::LagrangianFEM0>
+{
+  enum {
+    DiscretizationType = DiscretizationType::LagrangianFEM0
+  };
+
+
+  typedef P0Triangle3DFiniteElement Type;
+
+  typedef ConformTransformationP1Triangle
+  Transformation;
+
+  typedef ConformTransformationP1TriangleJacobian
   JacobianTransformation;
 };
 
@@ -184,6 +257,23 @@ struct FiniteElementTraits<Triangle,
 
 template <>
 struct FiniteElementTraits<Quadrangle,
+			   DiscretizationType::LagrangianFEM0>
+{
+  enum {
+    DiscretizationType = DiscretizationType::LagrangianFEM0
+  };
+
+  typedef Q0Quadrangle3DFiniteElement Type;
+
+  typedef ConformTransformationQ1Quadrangle
+  Transformation;
+
+  typedef ConformTransformationQ1QuadrangleJacobian
+  JacobianTransformation;
+};
+
+template <>
+struct FiniteElementTraits<Quadrangle,
 			   DiscretizationType::LagrangianFEM1>
 {
   enum {
@@ -216,5 +306,5 @@ struct FiniteElementTraits<Quadrangle,
   typedef ConformTransformationQ1QuadrangleJacobian
   JacobianTransformation;
 };
-#endif // FINITE_ELEMENT_TRAITS_HPP
 
+#endif // FINITE_ELEMENT_TRAITS_HPP
