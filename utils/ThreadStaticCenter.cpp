@@ -25,13 +25,19 @@
 
 #include <QuadratureFormula.hpp>
 
+#include <Q0HexahedronFiniteElement.hpp>
 #include <Q1HexahedronFiniteElement.hpp>
 #include <Q2HexahedronFiniteElement.hpp>
+
+#include <P0TetrahedronFiniteElement.hpp>
 #include <P1TetrahedronFiniteElement.hpp>
 #include <P2TetrahedronFiniteElement.hpp>
 
+#include <Q0Quadrangle3DFiniteElement.hpp>
 #include <Q1Quadrangle3DFiniteElement.hpp>
 #include <Q2Quadrangle3DFiniteElement.hpp>
+
+#include <P0Triangle3DFiniteElement.hpp>
 #include <P1Triangle3DFiniteElement.hpp>
 #include <P2Triangle3DFiniteElement.hpp>
 
@@ -56,26 +62,35 @@ ThreadStaticCenter::ThreadStaticCenter()
   ReferenceCountingCenter::create();
 
   /// Quadrature formulae
-  QuadratureFormulaQ1Hexahedron::create();
+  QuadratureFormulaP0Tetrahedron::create();
+  QuadratureFormulaQ0Hexahedron::create();
   QuadratureFormulaP1Tetrahedron::create();
-  QuadratureFormulaQ2Hexahedron::create();
+  QuadratureFormulaQ1Hexahedron::create();
   QuadratureFormulaP2Tetrahedron::create();
+  QuadratureFormulaQ2Hexahedron::create();
 
+  QuadratureFormulaP0Triangle3D::create();
+  QuadratureFormulaQ0Quadrangle3D::create();
   QuadratureFormulaP1Triangle3D::create();
   QuadratureFormulaQ1Quadrangle3D::create();
   QuadratureFormulaP2Triangle3D::create();
   QuadratureFormulaQ2Quadrangle3D::create();
 
   /// Finite elements
-  Q1HexahedronFiniteElement::create();
-  Q2HexahedronFiniteElement::create();
+  P0TetrahedronFiniteElement::create();
+  Q0HexahedronFiniteElement::create();
   P1TetrahedronFiniteElement::create();
+  Q1HexahedronFiniteElement::create();
   P2TetrahedronFiniteElement::create();
+  Q2HexahedronFiniteElement::create();
 
-  Q1Quadrangle3DFiniteElement::create();
-  Q2Quadrangle3DFiniteElement::create();
+  P0Triangle3DFiniteElement::create();
+  Q0Quadrangle3DFiniteElement::create();
   P1Triangle3DFiniteElement::create();
+  Q1Quadrangle3DFiniteElement::create();
   P2Triangle3DFiniteElement::create();
+  Q2Quadrangle3DFiniteElement::create();
+
   /// Language utils
   Information::create();
   ParameterCenter::create();
@@ -92,26 +107,34 @@ ThreadStaticCenter::~ThreadStaticCenter()
   Information::destroy();
 
   /// Finite elements
-  Q1HexahedronFiniteElement::destroy();
   Q2HexahedronFiniteElement::destroy();
-  P1TetrahedronFiniteElement::destroy();
   P2TetrahedronFiniteElement::destroy();
+  Q1HexahedronFiniteElement::destroy();
+  P1TetrahedronFiniteElement::destroy();
+  Q0HexahedronFiniteElement::destroy();
+  P0TetrahedronFiniteElement::destroy();
 
-  Q1Quadrangle3DFiniteElement::destroy();
   Q2Quadrangle3DFiniteElement::destroy();
-  P1Triangle3DFiniteElement::destroy();
   P2Triangle3DFiniteElement::destroy();
+  Q1Quadrangle3DFiniteElement::destroy();
+  P1Triangle3DFiniteElement::destroy();
+  Q0Quadrangle3DFiniteElement::destroy();
+  P0Triangle3DFiniteElement::destroy();
 
   /// Quadrature formulae
-  QuadratureFormulaP1Tetrahedron::destroy();
-  QuadratureFormulaP2Tetrahedron::destroy();
-  QuadratureFormulaQ1Hexahedron::destroy();
   QuadratureFormulaQ2Hexahedron::destroy();
+  QuadratureFormulaP2Tetrahedron::destroy();
+  QuadratureFormulaP1Tetrahedron::destroy();
+  QuadratureFormulaQ1Hexahedron::destroy();
+  QuadratureFormulaP0Tetrahedron::destroy();
+  QuadratureFormulaQ0Hexahedron::destroy();
 
-  QuadratureFormulaP1Triangle3D::destroy();
+  QuadratureFormulaQ2Quadrangle3D::destroy();
   QuadratureFormulaP2Triangle3D::destroy();
   QuadratureFormulaQ1Quadrangle3D::destroy();
-  QuadratureFormulaQ2Quadrangle3D::destroy();
+  QuadratureFormulaP1Triangle3D::destroy();
+  QuadratureFormulaQ0Quadrangle3D::destroy();
+  QuadratureFormulaP0Triangle3D::destroy();
 
   ReferenceCountingCenter::destroy();
 
