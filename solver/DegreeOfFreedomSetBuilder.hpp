@@ -54,7 +54,7 @@ private:
 
   /** 
    * Builds the degrees of freedom correspondance vector according to
-   * the mesh type and the discretization
+   * the mesh type and the discretization for a particular FEM type
    * 
    * @param mesh the non-abstract mesh
    * @param correspondance correspondance table
@@ -69,8 +69,8 @@ private:
    */
   template <typename MeshType,
 	    typename FiniteElementType>
-  size_t __buildCorrespondance(const MeshType& mesh,
-			       DegreeOfFreedomSet::Correspondance& correspondance);
+  size_t __buildFEMCorrespondance(const MeshType& mesh,
+				  DegreeOfFreedomSet::Correspondance& correspondance);
 
   /** 
    * Builds the degrees of freedom correspondance vector according to
@@ -89,14 +89,30 @@ private:
 
   /** 
    * Builds the degrees of freedom set for non abstract mesh classes
-   * in the case of fictitious domain methods
+   * in the case of fictitious domain methods for a particular FEM
    * 
    * @param numberOfVariables the number of variables
    * @param mesh the non-abstract mesh
    * @param domain the computational domain
    */
+  template <typename MeshType,
+	    typename FiniteElementType>
+  void __buildFEMFictitious(const size_t& numberOfVariables,
+			    const MeshType& mesh,
+			    const Domain& domain);
+
+  /** 
+   * Builds the degrees of freedom set for non abstract mesh classes
+   * in the case of fictitious domain methods
+   * 
+   * @param numberOfVariables the number of variables
+   * @param discretization the discretization type
+   * @param mesh the non-abstract mesh
+   * @param domain the computational domain
+   */
   template <typename MeshType>
   void __buildFictitious(const size_t& numberOfVariables,
+			 const DiscretizationType& discretization,
 			 const MeshType& mesh,
 			 const Domain& domain);
 public:
