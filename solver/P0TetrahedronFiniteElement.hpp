@@ -31,7 +31,7 @@
 
 class P0TetrahedronFiniteElement
   : public ThreadStaticBase<P0TetrahedronFiniteElement>,
-    public LagrangianFiniteElement<0, P0TetrahedronFiniteElement,
+    public LagrangianFiniteElement<1, P0TetrahedronFiniteElement,
 				   QuadratureFormulaP0Tetrahedron>
 {
 private:
