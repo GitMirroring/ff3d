@@ -17,8 +17,8 @@
 
 //  $Id$
 
-#ifndef _SOLVER_EXPRESSION_HPP_
-#define _SOLVER_EXPRESSION_HPP_
+#ifndef SOLVER_EXPRESSION_HPP
+#define SOLVER_EXPRESSION_HPP
 
 #include <Expression.hpp>
 
@@ -189,5 +189,4 @@ public:
   }
 };
 
-#endif // _SOLVER_EXPRESSION_HPP_
-
+#endif // SOLVER_EXPRESSION_HPP
