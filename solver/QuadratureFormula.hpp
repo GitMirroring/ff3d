@@ -25,6 +25,48 @@
 
 #include <ErrorHandler.hpp>
 
+class QuadratureFormulaP0Triangle3D
+  : public ThreadStaticBase<QuadratureFormulaP0Triangle3D>
+{
+public:
+  enum {
+    numberOfQuadraturePoints = 1
+  };
+
+private:
+  TinyVector<numberOfQuadraturePoints,
+	     TinyVector<3> > __integrationVertices;
+
+  TinyVector<numberOfQuadraturePoints, real_t> __weight;
+
+public:
+  const TinyVector<3, real_t>& operator[](const size_t& i) const
+  {
+    return __integrationVertices[i];
+  }
+
+  const TinyVector<numberOfQuadraturePoints, TinyVector<3> >& vertices() const
+  {
+    return __integrationVertices;
+  }
+
+  size_t numberOfVertices() const
+  {
+    return numberOfQuadraturePoints;
+  }
+
+  real_t weight(const size_t& i) const
+  {
+    return __weight[i];
+  }
+
+  QuadratureFormulaP0Triangle3D()
+    : __weight(0)
+  {
+    __integrationVertices[0] = TinyVector<3,real_t>(1./3.,1./3.,0);
+  }
+};
+
 class QuadratureFormulaP1Triangle3D
   : public ThreadStaticBase<QuadratureFormulaP1Triangle3D>
 {
@@ -148,6 +190,48 @@ private:
   }
 };
 
+class QuadratureFormulaQ0Quadrangle3D
+  : public ThreadStaticBase<QuadratureFormulaQ0Quadrangle3D>
+{
+public:
+  enum {
+    numberOfQuadraturePoints = 1
+  };
+
+private:
+  TinyVector<numberOfQuadraturePoints,
+	     TinyVector<3> > __integrationVertices;
+
+  TinyVector<numberOfQuadraturePoints, real_t> __weight;
+
+public:
+  const TinyVector<3>& operator[](const size_t& i) const
+  {
+    return __integrationVertices[i];
+  }
+
+  const TinyVector<numberOfQuadraturePoints, TinyVector<3> >& vertices() const
+  {
+    return __integrationVertices;
+  }
+
+  size_t numberOfVertices() const
+  {
+    return numberOfQuadraturePoints;
+  }
+
+  real_t weight(const size_t& i) const
+  {
+    return __weight[i];
+  }
+
+  QuadratureFormulaQ0Quadrangle3D()
+    : __weight(1)
+  {
+    __integrationVertices[0] = TinyVector<3,real_t>(0.5,0.5,0);
+  }
+};
+
 class QuadratureFormulaQ1Quadrangle3D
   : public ThreadStaticBase<QuadratureFormulaQ1Quadrangle3D>
 {
@@ -267,7 +351,46 @@ private:
   }
 };
 
+class QuadratureFormulaQ0Hexahedron
+  : public ThreadStaticBase<QuadratureFormulaQ0Hexahedron>
+{
+public:
+  enum {
+    numberOfQuadraturePoints = 1
+  };
 
+private:
+  TinyVector<numberOfQuadraturePoints,TinyVector<3> > __integrationVertices;
+
+  TinyVector<numberOfQuadraturePoints, real_t> __weight;
+
+public:
+  const TinyVector<3>& operator[](const size_t& i) const
+  {
+    return __integrationVertices[i];
+  }
+
+  const TinyVector<numberOfQuadraturePoints,TinyVector<3> >& vertices() const
+  {
+    return __integrationVertices;
+  }
+
+  size_t numberOfVertices() const
+  {
+    return numberOfQuadraturePoints;
+  }
+
+  real_t weight(const size_t& i) const
+  {
+    return __weight[i];
+  }
+
+  QuadratureFormulaQ0Hexahedron()
+    : __weight(1.)
+  {
+    __integrationVertices[0] = TinyVector<3,real_t>(0.5,0.5,0.5);
+  }
+};
 
 class QuadratureFormulaQ1Hexahedron
   : public ThreadStaticBase<QuadratureFormulaQ1Hexahedron>
@@ -383,6 +506,48 @@ private:
       __integrationVertices[i][1] = X[(i/3)%3];
       __integrationVertices[i][2] = X[(i/9)%3];
     }
+  }
+};
+
+
+class QuadratureFormulaP0Tetrahedron
+  : public ThreadStaticBase<QuadratureFormulaP0Tetrahedron>
+{
+public:
+  enum {
+    numberOfQuadraturePoints = 1
+  };
+
+private:
+  TinyVector<numberOfQuadraturePoints, TinyVector<3> > __integrationVertices;
+
+  TinyVector<numberOfQuadraturePoints, real_t> __weight;
+
+public:
+  const TinyVector<3>& operator[](const size_t& i) const
+  {
+    return __integrationVertices[i];
+  }
+
+  const TinyVector<numberOfQuadraturePoints,TinyVector<3> >& vertices() const
+  {
+    return __integrationVertices;
+  }
+
+  size_t numberOfVertices() const
+  {
+    return numberOfQuadraturePoints;
+  }
+
+  real_t weight(const size_t& i) const
+  {
+    return __weight[i];
+  }
+
+  QuadratureFormulaP0Tetrahedron()
+    :__weight(1./6.)
+  {
+    __integrationVertices[0] = TinyVector<3, real_t>(0.25, 0.25, 0.25);
   }
 };
 
