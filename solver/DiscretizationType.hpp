@@ -35,8 +35,9 @@ class DiscretizationType
 {
 public:
   enum Type {
-    LagrangianFEM1 = 0,		/**< Lagrangian finite element of degree 1 */
-    LagrangianFEM2 = 1		/**< Lagrangian finite element of degree 2 */
+    LagrangianFEM0 = 0,		/**< Lagrangian finite element of degree 0 */
+    LagrangianFEM1 = 1,		/**< Lagrangian finite element of degree 1 */
+    LagrangianFEM2 = 2		/**< Lagrangian finite element of degree 2 */
   };
 
 private:
@@ -54,6 +55,7 @@ public:
   static std::string name(const DiscretizationType::Type& type)
   {
     switch (type) {
+    case LagrangianFEM0: return "fem-p0";
     case LagrangianFEM1: return "fem-p1";
     case LagrangianFEM2: return "fem-p2";
     }

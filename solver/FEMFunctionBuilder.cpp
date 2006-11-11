@@ -39,6 +39,15 @@ __build(const DiscretizationType& d,
   typedef typename MeshType::CellType CellType;
 
   switch(d.type()) {
+  case DiscretizationType::LagrangianFEM0: {
+    typedef
+      FiniteElementTraits<CellType,DiscretizationType::LagrangianFEM0>
+      FETraits;
+
+    __builtFunction
+      = new FEMFunction<MeshType, FETraits>(mesh);
+    break;
+  }
   case DiscretizationType::LagrangianFEM1: {
     typedef
       FiniteElementTraits<CellType,DiscretizationType::LagrangianFEM1>
