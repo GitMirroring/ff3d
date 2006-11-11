@@ -89,9 +89,11 @@ noinst_HEADERS	=					\
 	Method.hpp					\
 	Neumann.hpp					\
 	NormalManager.hpp				\
+	P0TetrahedronFiniteElement.hpp			\
+	P0Triangle3DFiniteElement.hpp			\
 	P1TetrahedronFiniteElement.hpp			\
-	P2TetrahedronFiniteElement.hpp			\
 	P1Triangle3DFiniteElement.hpp			\
+	P2TetrahedronFiniteElement.hpp			\
 	P2Triangle3DFiniteElement.hpp			\
 	PDE.hpp						\
 	PDECondition.hpp				\
@@ -105,9 +107,11 @@ noinst_HEADERS	=					\
 	PenalizedFictitousDomain.hpp			\
 	PenalizedFictitousDomainOptions.hpp		\
 	Problem.hpp					\
+	Q0HexahedronFiniteElement.hpp			\
+	Q0Quadrangle3DFiniteElement.hpp			\
 	Q1HexahedronFiniteElement.hpp			\
-	Q2HexahedronFiniteElement.hpp			\
 	Q1Quadrangle3DFiniteElement.hpp			\
+	Q2HexahedronFiniteElement.hpp			\
 	Q2Quadrangle3DFiniteElement.hpp			\
 	Quadrangle.hpp					\
 	QuadratureFormula.hpp				\
@@ -147,7 +151,6 @@ noinst_HEADERS	=					\
 	ScalarFunctionReaderMedit.hpp			\
 	ScalarFunctionReaderRaw.hpp			\
 	ScalarFunctionSum.hpp				\
-	ScalarFunctionFEM0.hpp				\
 	ScalarFunctionUnaryMinus.hpp			\
 	ScalarFunctionWriterBase.hpp			\
 	ScalarFunctionWriterMedit.hpp			\
@@ -233,13 +236,17 @@ libffsolve_a_SOURCES =					\
 	MeshTetrahedrizor.cpp				\
 	MeshWriter.cpp					\
 	Method.cpp					\
+	P0TetrahedronFiniteElement.cpp			\
+	P0Triangle3DFiniteElement.cpp			\
 	P1TetrahedronFiniteElement.cpp			\
-	P2TetrahedronFiniteElement.cpp			\
 	P1Triangle3DFiniteElement.cpp			\
+	P2TetrahedronFiniteElement.cpp			\
 	P2Triangle3DFiniteElement.cpp			\
 	PDESolution.cpp					\
 	PDESolver.cpp					\
 	PenalizedFictitousDomain.cpp			\
+	Q0HexahedronFiniteElement.cpp			\
+	Q0Quadrangle3DFiniteElement.cpp			\
 	Q1HexahedronFiniteElement.cpp			\
 	Q2HexahedronFiniteElement.cpp			\
 	Q1Quadrangle3DFiniteElement.cpp			\
@@ -250,7 +257,6 @@ libffsolve_a_SOURCES =					\
 	ScalarFunctionComposed.cpp			\
 	ScalarFunctionDerivative.cpp			\
 	ScalarFunctionDomainCharacteristic.cpp		\
-	ScalarFunctionFEM0.cpp				\
 	ScalarFunctionIntegrate.cpp			\
 	ScalarFunctionMaxComputer.cpp			\
 	ScalarFunctionMinComputer.cpp			\
