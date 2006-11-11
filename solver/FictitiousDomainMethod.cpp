@@ -42,11 +42,11 @@
 
 #include <FEMDiscretization.hpp>
 
+#include <FEMFunctionBuilder.hpp>
+
 #include <ConformTransformation.hpp>
 
 #include <BoundaryConditionDiscretization.hpp>
-
-#include <ScalarFunctionFEM0.hpp>
 
 void FictitiousDomainMethod::Compute(Solution& U)
 {
@@ -128,8 +128,14 @@ __computesDegreesOfFreedom(ConstReferenceCounting<Problem> givenProblem)
     }
   }
 
-  ConstReferenceCounting<ScalarFunctionBase> u
-    = new ScalarFunctionFEM0(__mesh, kiValues);
+  DiscretizationType discretizationType(DiscretizationType::LagrangianFEM0);
+
+  FEMFunctionBuilder femBuilder;
+  femBuilder.build(discretizationType,
+		   __mesh,
+		   kiValues);
+  ConstReferenceCounting<ScalarFunctionBase> u = femBuilder.getBuiltFunction();
+
   __problem = (*givenProblem) * u;
   ffout(2) << "Adding Characteristic function of the domain to PDEs: done\n";
 
