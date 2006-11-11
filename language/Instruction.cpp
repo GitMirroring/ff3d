@@ -217,8 +217,6 @@ void InstructionSaveFunction::execute()
 
   const std::string CR = __fileDescriptor->cr();
 
-  const Mesh& mesh = static_cast<const Mesh&>(*(__mesh->mesh()));
-
   ReferenceCounting<ScalarFunctionWriterBase> writer;
 
   switch(__fileDescriptor->format()) {
