@@ -314,13 +314,15 @@ __proceed<Structured3DMesh>() const
       const FEMFunctionBase& fem
 	= static_cast<const FEMFunctionBase&>(function);
 
-      if (fem.baseMesh() == __mesh) {
+      if ((fem.discretizationType() == DiscretizationType::LagrangianFEM1)
+	  and (fem.baseMesh() == __mesh)) {
 	for (size_t k=0; k<mesh.shape().nz(); ++k)
 	  for (size_t j=0; j<mesh.shape().ny(); ++j)
 	    for (size_t i=0; i<mesh.shape().nx(); ++i) {
 	      const size_t pointNumber = mesh.shape()(i,j,k);
 	      xmlWriter.insert(fem[pointNumber]);
 	    }
+	break;
       }
     }
     default: {
