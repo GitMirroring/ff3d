@@ -463,7 +463,7 @@ int FFLexer::yylex()
     switch(readChar) {
     case '/': {
       if (nextChar == '/') {	// end of line comment
-	while (readChar!='\n')
+	while ((readChar != '\n') and (not(in.eof())))
 	  in >> readChar;
 	in.unget();
 	return yylex();	// use recursion
