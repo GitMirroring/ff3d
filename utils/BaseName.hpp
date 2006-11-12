@@ -32,7 +32,7 @@
 inline std::string baseName(const std::string& str)
 {
   size_t begin = 0;
-  size_t end = str.length()-1;
+  size_t end = str.length();
 
   for (size_t i=0; i<str.length(); ++i) {
     if (str[i] == '/') begin = i+1;
