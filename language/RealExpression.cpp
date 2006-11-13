@@ -197,6 +197,14 @@ real_t RealExpressionIntegrate::__integrate(const MeshType& M,
 					    FunctionExpression& f)
 {
   switch(this->__discretizationType) {
+  case DiscretizationType::LagrangianFEM0: {
+    typedef typename FiniteElementTraits<typename MeshType::CellType,
+                                         DiscretizationType::LagrangianFEM0>::Type
+      FiniteElementType;
+    typedef typename FiniteElementType::QuadratureType QuadratureType;
+    const QuadratureType& Q  = QuadratureType::instance();
+    return __integrate(M,Q,f);
+  }
   case DiscretizationType::LagrangianFEM1: {
     typedef typename FiniteElementTraits<typename MeshType::CellType,
                                          DiscretizationType::LagrangianFEM1>::Type
