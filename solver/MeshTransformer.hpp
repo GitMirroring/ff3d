@@ -23,6 +23,8 @@
 #include <MeshGenerator.hpp>
 #include <ScalarFunctionBase.hpp>
 
+class VerticesSet;
+
 /**
  * @file   MeshTransformer.hpp
  * @author Stephane Del Pino
@@ -50,21 +52,6 @@ private:
   MeshTransformer(const MeshTransformer& M);
 
   /** 
-   * Gets a new cell corresponding to the connectivity of the input
-   * mesh
-   * 
-   * @param V new vertices set
-   * @param originalCell cell to copy
-   * 
-   * @return new cell
-   */
-  template <typename CellType,
-	    typename OriginalCellType>
-  CellType MeshTransformer::
-  __getCell(VerticesSet& V,
-	    const OriginalCellType& originalCell);
-
-  /** 
    * Builds the transformation according to the mesh type of a volume
    * mesh
    */
@@ -78,6 +65,19 @@ private:
   template <typename MeshType>
   void __transformSurface();
 
+  /** 
+   * Gets a new cell corresponding to the connectivity of the input
+   * mesh
+   * 
+   * @param V new vertices set
+   * @param originalCell cell to copy
+   * 
+   * @return new cell
+   */
+  template <typename CellType,
+	    typename OriginalCellType>
+  CellType __getCell(VerticesSet& V,
+		     const OriginalCellType& originalCell);
 public:
   /** 
    * Runs the tetrahedral mesh generation
