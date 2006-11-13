@@ -75,6 +75,7 @@ noinst_HEADERS	=					\
 	Mesh.hpp					\
 	MeshDomainTetrahedrizor.hpp			\
 	MeshExtractor.hpp				\
+	MeshFormatReader.hpp				\
 	MeshGenerator.hpp				\
 	MeshOfHexahedra.hpp				\
 	MeshOfTetrahedra.hpp				\
@@ -82,9 +83,9 @@ noinst_HEADERS	=					\
 	MeshPeriodizer.hpp				\
 	MeshReader.hpp					\
 	MeshReaderAM_FMTFormat.hpp			\
-	MeshFormatReader.hpp				\
 	MeshSimplifier.hpp				\
 	MeshTetrahedrizor.hpp				\
+	MeshTransformer.hpp				\
 	MeshWriter.hpp					\
 	Method.hpp					\
 	Neumann.hpp					\
@@ -234,6 +235,7 @@ libffsolve_a_SOURCES =					\
 	MeshReaderAM_FMTFormat.cpp			\
 	MeshSimplifier.cpp				\
 	MeshTetrahedrizor.cpp				\
+	MeshTransformer.cpp				\
 	MeshWriter.cpp					\
 	Method.cpp					\
 	P0TetrahedronFiniteElement.cpp			\
