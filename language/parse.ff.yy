@@ -573,6 +573,19 @@ declaration:
 
   $$ = new InstructionDeclaration<FunctionExpression, FunctionVariable>(*$2,f);
 }
+| FEMFUNCTION NAME '(' meshexp ':' DISCRETIZATIONTYPE ')'
+{
+  ReferenceCounting<RealExpression> __zero
+    = new RealExpressionValue(0.);
+
+  ReferenceCounting<FunctionExpression> zero
+    = new FunctionExpressionConstant(__zero);
+
+  ReferenceCounting<FunctionExpression> f
+    = new FunctionExpressionFEM($4, zero, $6);
+
+  $$ = new InstructionDeclaration<FunctionExpression, FunctionVariable>(*$2,f);
+}
 | FUNCTION NAME '=' fdexp
 {
   $$ = new InstructionDeclaration<FunctionExpression, FunctionVariable>(*$2,$4);
@@ -585,6 +598,12 @@ declaration:
   $$ = new InstructionDeclaration<FunctionExpression, FunctionVariable>(*$2,f);
 }
 | FEMFUNCTION NAME '(' meshexp ',' DISCRETIZATIONTYPE ')' '=' fdexp
+{
+  ReferenceCounting<FunctionExpression> f
+    = new FunctionExpressionFEM($4, $9, $6);
+  $$ = new InstructionDeclaration<FunctionExpression, FunctionVariable>(*$2,f);
+}
+| FEMFUNCTION NAME '(' meshexp ':' DISCRETIZATIONTYPE ')' '=' fdexp
 {
   ReferenceCounting<FunctionExpression> f
     = new FunctionExpressionFEM($4, $9, $6);
