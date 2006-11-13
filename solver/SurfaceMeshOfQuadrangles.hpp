@@ -36,6 +36,8 @@ public:
   typedef Quadrangle CellType;
   typedef Edge FaceType;
 
+  typedef SurfaceMeshOfQuadrangles Transformed;
+
   typedef struct {} BorderMeshType; /**< BorderMeshType is not defined  */
 
   class iterator

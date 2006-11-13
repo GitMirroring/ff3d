@@ -48,6 +48,8 @@ public:
   typedef Triangle CellType;
   typedef Edge FaceType;
 
+  typedef SurfaceMeshOfTriangles Transformed;
+
   typedef struct {} BorderMeshType; /**< BorderMeshType is not defined  */
 
   class iterator
