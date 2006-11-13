@@ -28,10 +28,7 @@
  * @date   Sun Dec 15 17:38:59 2002
  * 
  * @brief  Base class for mesh generators
- * 
- * 
  */
-
 class MeshGenerator
 {
 protected:
