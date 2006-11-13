@@ -329,15 +329,6 @@ private:
 
   ReferenceCounting<FieldExpression> __transformationField;
 
-  // Proceed to mesh transformation
-  template <typename TypeOfMesh>
-  void __transform(const Mesh& m);
-
-  // Associates new cell to __inputMesh's one
-  template <typename CellType, typename TypeOfMesh>
-  CellType __getCell(const TypeOfMesh& M,
-		     VerticesSet& V,
-		     size_t numberOfCell);
 public:
 
   void execute();

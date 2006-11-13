@@ -46,6 +46,8 @@
 #include <MeshFormatReader.hpp>
 #include <GmshFormatReader.hpp>
 
+#include <MeshTransformer.hpp>
+
 #include <MeshExtractor.hpp>
 
 #include <SurfaceMeshGenerator.hpp>
@@ -525,119 +527,20 @@ MeshExpressionTetrahedrizeDomain::
 
 
 
-
-template <typename CellType,
-	  typename MeshType>
-CellType MeshExpressionTransform::
-__getCell(const MeshType& M,
-	  VerticesSet& V,
-	  size_t numberOfCell)
-{
-  throw ErrorHandler(__FILE__,__LINE__,
-		     "not implemented",
-		     ErrorHandler::unexpected);
-}
-
-template <>
-Hexahedron MeshExpressionTransform::
-__getCell<Hexahedron>(const Structured3DMesh& m,
-		      VerticesSet& V,
-		      size_t i)
-{
-  const CartesianHexahedron& H = m.cell(i);
-  const size_t i0 = m.vertexNumber(H(0));
-  const size_t i1 = m.vertexNumber(H(1));
-  const size_t i2 = m.vertexNumber(H(2));
-  const size_t i3 = m.vertexNumber(H(3));
-  const size_t i4 = m.vertexNumber(H(4));
-  const size_t i5 = m.vertexNumber(H(5));
-  const size_t i6 = m.vertexNumber(H(6));
-  const size_t i7 = m.vertexNumber(H(7));
-
-  return Hexahedron(V[i0],V[i1],V[i2],V[i3],
-		    V[i4],V[i5],V[i6],V[i7]);
-}
-
-template <>
-Tetrahedron MeshExpressionTransform::
-__getCell<Tetrahedron>(const MeshOfTetrahedra& m,
-		       VerticesSet& V,
-		       size_t i)
-{
-  const Tetrahedron& T = m.cell(i);
-  const size_t i0 = m.vertexNumber(T(0));
-  const size_t i1 = m.vertexNumber(T(1));
-  const size_t i2 = m.vertexNumber(T(2));
-  const size_t i3 = m.vertexNumber(T(3));
-
-  return Tetrahedron(V[i0],V[i1],V[i2],V[i3]);
-}
-
-template <typename MeshType>
-void MeshExpressionTransform::__transform(const Mesh& M)
-{
-  fferr(1) << "warning:" << __FILE__ << ':' << __LINE__
-	   << ":\n\timplementation not finished and"
-	   << "\n\tthe code is not at the right place\n";
-
-  const MeshType& m = static_cast<const MeshType&>(M);
-
-  typedef typename MeshType::Transformed NewMeshType;
-  typedef typename NewMeshType::CellType CellType;
-
-  ReferenceCounting<VerticesSet> v = new VerticesSet(m.numberOfVertices());
-
-  VerticesSet& vertices = *v;
-  const ScalarFunctionBase& f1 = *__transformationField->f1()->function();
-  const ScalarFunctionBase& f2 = *__transformationField->f2()->function();
-  const ScalarFunctionBase& f3 = *__transformationField->f3()->function();
-
-  for (size_t i=0; i<m.numberOfVertices(); ++i) {
-    const Vertex& X = m.vertex(i);
-
-    vertices[i][0] = f1(X);
-    vertices[i][1] = f2(X);
-    vertices[i][2] = f3(X);
-
-    vertices[i].reference() = X.reference();
-  }
-
-  ReferenceCounting<Vector<CellType> > elements
-    = new Vector<CellType>(m.numberOfCells());
-
-
-  for (size_t i=0; i<m.numberOfCells(); ++i) {
-    (*elements)[i] = __getCell<CellType>(m, vertices, i);
-  }
-
-  ReferenceCounting<VerticesCorrespondance> correspondances
-    = new VerticesCorrespondance(m.numberOfVertices());
-  __mesh = new NewMeshType(v, correspondances, elements);
-}
-
-
 void
 MeshExpressionTransform::execute()
 {
   __inputMesh->execute();
   __transformationField->execute();
 
-  const Mesh& M = *__inputMesh->mesh();
-  switch (M.type()) {
-  case Mesh::cartesianHexahedraMesh: {
-    this->__transform<Structured3DMesh>(M);
-    break;
-  }
-  case Mesh::tetrahedraMesh: {
-    this->__transform<MeshOfTetrahedra>(M);
-    break;
-  }
-  default: {
-    throw ErrorHandler(__FILE__,__LINE__,
-		       "not implemented",
-		       ErrorHandler::unexpected);
-  }
-  }
+  MeshTransformer transformer(__inputMesh->mesh(),
+			      __transformationField->f1()->function(),
+			      __transformationField->f2()->function(),
+			      __transformationField->f3()->function());
+
+  transformer.transform();
+
+  __mesh = transformer.mesh();
 }
 
 MeshExpressionTransform::
