@@ -20,12 +20,6 @@
 #include <MeshPeriodizer.hpp>
 #include <Structured3DMesh.hpp>
 
-
-
-#include <fstream>
-
-
-
 template <typename MeshType>
 void MeshPeriodizer::__build(const bool& builtLocalizationTools)
 {
