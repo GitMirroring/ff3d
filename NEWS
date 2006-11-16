@@ -3,6 +3,8 @@ Bugs fixed in 1.0pre10:
 
 New in 1.0pre10:
 * Added function building simplifier [optimization]
+* Removed deprecated functions from language syntax
+* Added function field output for VTK
 
 
 
