@@ -230,19 +230,16 @@ private:
     if (FiniteElementType::numberOfVolumeDegreesOfFreedom > 0) {
       begin = end;
       end += mesh.numberOfCells();
-      size_t i = begin;
-      for (typename MeshType::const_iterator icell(mesh);
-	   not(icell.end()); ++icell) {
-	const typename MeshType::CellType& cell = *icell;
+
+      for (size_t i=0; i<mesh.numberOfCells(); ++i) {
+	const CellType& cell = mesh.cell(i);
 	TinyVector<3, real_t> position = 0;
 	for (size_t l = 0; l<MeshType::CellType::NumberOfVertices; ++l) {
 	  position += cell(l);
 	}
 	position /= MeshType::CellType::NumberOfVertices;
 	__dofPositionsSet.__positions[i] = position;
-	++i;
       }
-      assert(end == i);
 
       // Take into account vertices, edges and face degrees of freedom
       // in numbering
