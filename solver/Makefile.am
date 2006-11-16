@@ -56,6 +56,9 @@ noinst_HEADERS	=					\
 	FEMFunction.hpp					\
 	FEMFunctionBase.hpp				\
 	FEMFunctionBuilder.hpp				\
+	FieldFunctionWriterBase.hpp                     \
+	FieldFunctionWriterMedit.hpp                    \
+	FieldFunctionWriterVTK.hpp                      \
 	FictitiousDomainMethod.hpp			\
 	FileDescriptor.hpp				\
 	FiniteElementMethod.hpp				\
@@ -218,6 +221,9 @@ libffsolve_a_SOURCES =					\
 	ElementaryMatrixSet.cpp				\
 	EliminatedFictitiousDomain.cpp			\
 	FatBoundary.cpp					\
+	FieldFunctionWriterBase.cpp                     \
+	FieldFunctionWriterMedit.cpp                    \
+	FieldFunctionWriterVTK.cpp                      \
 	FictitiousDomainMethod.cpp			\
 	FEMFunctionBuilder.cpp				\
 	FiniteElementMethod.cpp				\

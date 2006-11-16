@@ -53,6 +53,9 @@
 #include <ScalarFunctionWriterRaw.hpp>
 #include <ScalarFunctionWriterVTK.hpp>
 
+#include <FieldFunctionWriterMedit.hpp>
+#include <FieldFunctionWriterVTK.hpp>
+
 void InstructionExec::execute()
 {
   __command->execute();
@@ -346,95 +349,43 @@ InstructionSaveField::
 
 void InstructionSaveField::execute()
 {
-  (*__mesh).execute();
-  (*__field).execute();
-  (*__fileName).execute();
+  __mesh->execute();
+  __field->execute();
+  __fileName->execute();
+
   Information::instance().setMesh(__mesh->mesh());
 
-  const std::string CR = (*__fileDescriptor).cr();
+  const std::string CR = __fileDescriptor->cr();
 
-  const Mesh& mesh = static_cast<const Mesh&>(*(*__mesh).mesh());
+  ReferenceCounting<FieldFunctionWriterBase> writer;
 
-  switch((*__fileDescriptor).format()) {
-  case FileDescriptor::raw: {
-    throw ErrorHandler(__FILE__,__LINE__,
-		       "not implemented",
-		       ErrorHandler::normal);
-  }
+  switch(__fileDescriptor->format()) {
   case FileDescriptor::medit: {
-    //! plots the solution
-    std::string sol = (*__fileName).value();
-    sol += ".bb";
-    std::ofstream fsol(sol.c_str());
-    if (not(fsol)) {
-      throw ErrorHandler(__FILE__,__LINE__,
-			 "error: cannot open file '"+sol+"'",
-			 ErrorHandler::normal);
-    }
-
-    fsol << "3 3 " << mesh.numberOfVertices() << " 2" << CR;
-
-    bool f1IsFEMOnThatMesh = false;
-    bool f2IsFEMOnThatMesh = false;
-    bool f3IsFEMOnThatMesh = false;
-
-    const Vector<real_t>* v1 = 0;
-    const Vector<real_t>* v2 = 0;
-    const Vector<real_t>* v3 = 0;
-
-    if (__field->f1()->value()->type() == FunctionExpression::fem) {
-      FunctionExpressionFEM& f
-	= static_cast<FunctionExpressionFEM&>(*__field->f1()->value());
-      if (f.mesh()->mesh() == __mesh->mesh()) {
-	f1IsFEMOnThatMesh = true;
-	v1 = &dynamic_cast<const FEMFunctionBase&>(*f.function()).values();
-      }
-    }
-
-    if (__field->f2()->value()->type() == FunctionExpression::fem) {
-      FunctionExpressionFEM& f
-	= static_cast<FunctionExpressionFEM&>(*__field->f2()->value());
-      if (f.mesh()->mesh() == __mesh->mesh()) {
-	f2IsFEMOnThatMesh = true;
-	v2 = &dynamic_cast<const FEMFunctionBase&>(*f.function()).values();
-      }
-    }
-
-    if (__field->f3()->value()->type() == FunctionExpression::fem) {
-      FunctionExpressionFEM& f
-	= static_cast<FunctionExpressionFEM&>(*__field->f3()->value());
-      if (f.mesh()->mesh() == (__mesh->mesh())) {
-	f3IsFEMOnThatMesh = true;
-	v3 = &dynamic_cast<const FEMFunctionBase&>(*f.function()).values();
-      }
-    }
-
-    for (size_t i=0; i<mesh.numberOfVertices(); ++i) {
-      const TinyVector<3>& X = mesh.vertex(i);
-      if (f1IsFEMOnThatMesh) {
-	fsol << (*v1)[i] << ' ';
-      } else {
- 	fsol << (*__field->f1()->function())(X) << ' ';
-      }
-      if (f2IsFEMOnThatMesh) {
-	fsol << (*v2)[i] << ' ';
-      } else {
-	fsol << (*__field->f2()->function())(X) << ' ';
-      }
-      if (f3IsFEMOnThatMesh) {
-	fsol << (*v3)[i] << CR;
-      } else {
- 	fsol << (*__field->f3()->function())(X) << CR;
-      }
-    }
+    writer = new FieldFunctionWriterMedit(__field->f1()->function(),
+					  __field->f2()->function(),
+					  __field->f3()->function(),
+					  __mesh->mesh(),
+					  __fileName->value(),
+					  __fileDescriptor->cr());
+    break;
+  }
+  case FileDescriptor::vtk: {
+    writer = new FieldFunctionWriterVTK(__field->f1()->function(),
+					__field->f2()->function(),
+					__field->f3()->function(),
+					__mesh->mesh(),
+					__fileName->value(),
+					__fileDescriptor->cr());
     break;
   }
   default: {
     throw ErrorHandler(__FILE__,__LINE__,
-		       "unknown file type",
+		       "not implemented",
 		       ErrorHandler::unexpected);
   }
   }
+
+  writer->proceed();
 
   //! The mesh is nomore used in this region.
   Information::instance().unsetMesh();

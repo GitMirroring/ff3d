@@ -40,9 +40,9 @@ public:
   void proceed() const;
 
   ScalarFunctionWriterMedit(ConstReferenceCounting<ScalarFunctionBase> function,
-			  ConstReferenceCounting<Mesh> mesh,
-			  const std::string& fileName,
-			  const std::string& CR);
+			    ConstReferenceCounting<Mesh> mesh,
+			    const std::string& fileName,
+			    const std::string& CR);
 
   virtual ~ScalarFunctionWriterMedit();
 };
