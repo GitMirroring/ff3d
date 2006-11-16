@@ -284,8 +284,8 @@ private:
 	typename BoundaryFiniteElement::QuadratureType
 	BoundaryQuadratureType;
 
-      const Q1HexahedronFiniteElement& Q1
-	= Q1HexahedronFiniteElement::instance();
+      const FiniteElement& finiteElement
+	= FiniteElement::instance();
 
       const BoundaryQuadratureType& referenceBoundaryQuadrature
 	= BoundaryQuadratureType::instance();
@@ -293,26 +293,26 @@ private:
       const DegreeOfFreedomPositionsSet& dofPositions
 	= __bc.__degreeOfFreedomSet.positionsSet();
 
-      AutoPointer<ConformTransformationQ1CartesianHexahedron> pT;
+      AutoPointer<ConformTransformation> pT;
 
-      const CartesianHexahedron* currentCell = 0;
+      const CellType* lastCell = 0;
 
-      for (typename SurfaceMeshType::const_iterator icell(surfMesh);
-	   not(icell.end()); ++icell) {
-	const typename SurfaceMeshType::CellType& cell = *icell;
-	const BoundaryConformTransformation boundaryT(cell);
+      for (typename SurfaceMeshType::const_iterator iface(surfMesh);
+	   not(iface.end()); ++iface) {
+	const typename SurfaceMeshType::CellType& face = *iface;
+	const BoundaryConformTransformation boundaryT(face);
 
-	const CartesianHexahedron& H
-	  = static_cast<const CartesianHexahedron&>(cell.mother());
+	const CellType& cell
+	  = static_cast<const CellType&>(face.mother());
 
-	if(currentCell != &H) {
-	  pT = new ConformTransformationQ1CartesianHexahedron(H);
-	  currentCell = &H;
+	if(lastCell != &cell) {
+	  pT = new ConformTransformation(cell);
+	  lastCell = &cell;
 	}
 
-	const size_t cellNumber = __bc.mesh().cellNumber(H);
+	const size_t cellNumber = __bc.mesh().cellNumber(cell);
 
-	const ConformTransformationQ1CartesianHexahedron& T = *pT;
+	const ConformTransformation& T = *pT;
 
 	for (size_t k=0; k<BoundaryQuadratureType::numberOfQuadraturePoints;
 	     k++) {
@@ -322,14 +322,14 @@ private:
 
 	  const real_t weight
 	    = referenceBoundaryQuadrature.weight(k)
-	    * cell.volume();
+	    * face.volume();
 
 	  TinyVector<3> coordinates;
 	  T.invertT(q, coordinates);
 
 	  typename FiniteElement::ElementaryVector W;
 	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++)
-	    W[l] = Q1.W(l,coordinates);
+	    W[l] = finiteElement.W(l,coordinates);
 
 	  typename FiniteElement::ElementaryMatrix WiWj;
 
@@ -419,8 +419,7 @@ private:
 	typename BoundaryFiniteElement::QuadratureType
 	BoundaryQuadratureType;
 
-      const Q1HexahedronFiniteElement& Q1
-	= Q1HexahedronFiniteElement::instance();
+      const FiniteElement& finiteElement = FiniteElement::instance();
 
       const BoundaryQuadratureType& referenceBoundaryQuadrature
 	= BoundaryQuadratureType::instance();
@@ -428,26 +427,26 @@ private:
       const DegreeOfFreedomPositionsSet& dofPositions
 	= __bc.__degreeOfFreedomSet.positionsSet();
 
-      AutoPointer<ConformTransformationQ1CartesianHexahedron> pT;
+      AutoPointer<ConformTransformation> pT;
 
-      const CartesianHexahedron* currentCell = 0;
+      const CellType* lastCell = 0;
 
-      for (typename SurfaceMeshType::const_iterator icell(surfaceMesh);
-	   not(icell.end()); ++icell) {
-	const typename SurfaceMeshType::CellType& cell = *icell;
-	const BoundaryConformTransformation boundaryT(cell);
+      for (typename SurfaceMeshType::const_iterator iface(surfaceMesh);
+	   not(iface.end()); ++iface) {
+	const typename SurfaceMeshType::CellType& face = *iface;
+	const BoundaryConformTransformation boundaryT(face);
 
-	const CartesianHexahedron& H
-	  = static_cast<const CartesianHexahedron&>(cell.mother());
+	const CellType& cell
+	  = static_cast<const CellType&>(face.mother());
 
-	if(currentCell != &H) {
-	  pT = new ConformTransformationQ1CartesianHexahedron(H);
-	  currentCell = &H;
+	if(lastCell != &cell) {
+	  pT = new ConformTransformation(cell);
+	  lastCell = &cell;
 	}
 
-	const size_t cellNumber = __bc.mesh().cellNumber(H);
+	const size_t cellNumber = __bc.mesh().cellNumber(cell);
 
-	const ConformTransformationQ1CartesianHexahedron& T = *pT;
+	const ConformTransformation& T = *pT;
 
 	for (size_t k=0; k<BoundaryQuadratureType::numberOfQuadraturePoints;
 	     k++) {
@@ -457,14 +456,14 @@ private:
 
 	  const real_t weight
 	    = referenceBoundaryQuadrature.weight(k)
-	    * cell.volume();
+	    * face.volume();
 
 	  TinyVector<3> coordinates;
 	  T.invertT(q, coordinates);
 
 	  typename FiniteElement::ElementaryVector W;
 	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++) 
-	    W[l] = Q1.W(l,coordinates);
+	    W[l] = finiteElement.W(l,coordinates);
 
 	  size_t indices[FiniteElement::numberOfDegreesOfFreedom];
 	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
@@ -544,8 +543,7 @@ private:
 	typename BoundaryFiniteElement::QuadratureType
 	BoundaryQuadratureType;
 
-      const Q1HexahedronFiniteElement& Q1
-	= Q1HexahedronFiniteElement::instance();
+      const FiniteElement& finiteElement = FiniteElement::instance();
 
       const BoundaryQuadratureType& referenceBoundaryQuadrature
 	= BoundaryQuadratureType::instance();
@@ -553,26 +551,26 @@ private:
       const DegreeOfFreedomPositionsSet& dofPositions
 	= __bc.__degreeOfFreedomSet.positionsSet();
 
-      AutoPointer<ConformTransformationQ1CartesianHexahedron> pT;
+      AutoPointer<ConformTransformation> pT;
 
-      const CartesianHexahedron* currentCell = 0;
+      const CellType* lastCell = 0;
 
-      for (typename SurfaceMeshType::const_iterator icell(surfaceMesh);
-	   not(icell.end()); ++icell) {
-	const typename SurfaceMeshType::CellType& cell = *icell;
-	const BoundaryConformTransformation boundaryT(cell);
+      for (typename SurfaceMeshType::const_iterator iface(surfaceMesh);
+	   not(iface.end()); ++iface) {
+	const typename SurfaceMeshType::CellType& face = *iface;
+	const BoundaryConformTransformation boundaryT(face);
 
-	const CartesianHexahedron& H
-	  = static_cast<const CartesianHexahedron&>(cell.mother());
+	const CellType& cell
+	  = static_cast<const CellType&>(face.mother());
 
-	if(currentCell != &H) {
-	  pT = new ConformTransformationQ1CartesianHexahedron(H);
-	  currentCell = &H;
+	if(lastCell != &cell) {
+	  pT = new ConformTransformation(cell);
+	  lastCell = &cell;
 	}
 
-	const size_t cellNumber = __bc.mesh().cellNumber(H);
+	const size_t cellNumber = __bc.mesh().cellNumber(cell);
 
-	const ConformTransformationQ1CartesianHexahedron& T = *pT;
+	const ConformTransformation& T = *pT;
 
 	for (size_t k=0; k<BoundaryQuadratureType::numberOfQuadraturePoints;
 	     k++) {
@@ -582,14 +580,14 @@ private:
 
 	  const real_t weight
 	    = referenceBoundaryQuadrature.weight(k)
-	    * cell.volume();
+	    * face.volume();
 
 	  TinyVector<3> coordinates;
 	  T.invertT(q, coordinates);
 
 	  typename FiniteElement::ElementaryVector W;
 	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++) 
-	    W[l] = Q1.W(l,coordinates);
+	    W[l] = finiteElement.W(l,coordinates);
 
 	  typename FiniteElement::ElementaryMatrix WiWj;
 
@@ -685,8 +683,7 @@ private:
 	typename BoundaryFiniteElement::QuadratureType
 	BoundaryQuadratureType;
 
-      const Q1HexahedronFiniteElement& Q1
-	= Q1HexahedronFiniteElement::instance();
+      const FiniteElement& finiteElement = FiniteElement::instance();
 
       const BoundaryQuadratureType& referenceBoundaryQuadrature
 	= BoundaryQuadratureType::instance();
@@ -694,26 +691,26 @@ private:
       const DegreeOfFreedomPositionsSet& dofPositions
 	= __bc.__degreeOfFreedomSet.positionsSet();
 
-      AutoPointer<ConformTransformationQ1CartesianHexahedron> pT;
+      AutoPointer<ConformTransformation> pT;
 
-      const CartesianHexahedron* currentCell = 0;
+      const CellType* lastCell = 0;
 
-      for (typename SurfaceMeshType::const_iterator icell(surfaceMesh);
-	   not(icell.end()); ++icell) {
-	const typename SurfaceMeshType::CellType& cell = *icell;
-	const BoundaryConformTransformation boundaryT(cell);
+      for (typename SurfaceMeshType::const_iterator iface(surfaceMesh);
+	   not(iface.end()); ++iface) {
+	const typename SurfaceMeshType::CellType& face = *iface;
+	const BoundaryConformTransformation boundaryT(face);
 
-	const CartesianHexahedron& H
-	  = static_cast<const CartesianHexahedron&>(cell.mother());
+	const CellType& cell
+	  = static_cast<const CellType&>(face.mother());
 
-	if(currentCell != &H) {
-	  pT = new ConformTransformationQ1CartesianHexahedron(H);
-	  currentCell = &H;
+	if(lastCell != &cell) {
+	  pT = new ConformTransformation(cell);
+	  lastCell = &cell;
 	}
 
-	const size_t cellNumber = __bc.mesh().cellNumber(H);
+	const size_t cellNumber = __bc.mesh().cellNumber(cell);
 
-	const ConformTransformationQ1CartesianHexahedron& T = *pT;
+	const ConformTransformation& T = *pT;
 
 	for (size_t k=0; k<BoundaryQuadratureType::numberOfQuadraturePoints;
 	     k++) {
@@ -723,14 +720,14 @@ private:
 
 	  const real_t weight
 	    = referenceBoundaryQuadrature.weight(k)
-	    * cell.volume();
+	    * face.volume();
 
 	  TinyVector<3> coordinates;
 	  T.invertT(q, coordinates);
 
 	  typename FiniteElement::ElementaryVector W;
 	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++) 
-	    W[l] = Q1.W(l,coordinates);
+	    W[l] = finiteElement.W(l,coordinates);
 
 	  typename FiniteElement::ElementaryMatrix WiWj;
 
@@ -824,8 +821,7 @@ private:
 	typename BoundaryFiniteElement::QuadratureType
 	BoundaryQuadratureType;
 
-      const Q1HexahedronFiniteElement& Q1
-	= Q1HexahedronFiniteElement::instance();
+      const FiniteElement& finiteElement = FiniteElement::instance();
 
       const BoundaryQuadratureType& referenceBoundaryQuadrature
 	= BoundaryQuadratureType::instance();
@@ -833,26 +829,26 @@ private:
       const DegreeOfFreedomPositionsSet& dofPositions
 	= __bc.__degreeOfFreedomSet.positionsSet();
 
-      AutoPointer<ConformTransformationQ1CartesianHexahedron> pT;
+      AutoPointer<ConformTransformation> pT;
 
-      const CartesianHexahedron* currentCell = 0;
+      const CellType* lastCell = 0;
 
-      for (typename SurfaceMeshType::const_iterator icell(surfaceMesh);
-	   not(icell.end()); ++icell) {
-	const typename SurfaceMeshType::CellType& cell = *icell;
-	const BoundaryConformTransformation boundaryT(cell);
+      for (typename SurfaceMeshType::const_iterator iface(surfaceMesh);
+	   not(iface.end()); ++iface) {
+	const typename SurfaceMeshType::CellType& face = *iface;
+	const BoundaryConformTransformation boundaryT(face);
 
-	const CartesianHexahedron& H
-	  = static_cast<const CartesianHexahedron&>(cell.mother());
+	const CellType& cell
+	  = static_cast<const CellType&>(face.mother());
 
-	if(currentCell != &H) {
-	  pT = new ConformTransformationQ1CartesianHexahedron(H);
-	  currentCell = &H;
+	if(lastCell != &cell) {
+	  pT = new ConformTransformation(cell);
+	  lastCell = &cell;
 	}
 
-	const ConformTransformationQ1CartesianHexahedron T = *pT;
+	const ConformTransformation T = *pT;
 
-	const size_t cellNumber = __bc.mesh().cellNumber(H);
+	const size_t cellNumber = __bc.mesh().cellNumber(cell);
 
 	for (size_t k=0; k<BoundaryQuadratureType::numberOfQuadraturePoints;
 	     k++) {
@@ -862,7 +858,7 @@ private:
 
 	  const real_t weight
 	    = referenceBoundaryQuadrature.weight(k)
-	    * cell.volume();
+	    * face.volume();
 
 	  TinyVector<3> coordinates;
 	  T.invertT(q, coordinates);
@@ -871,7 +867,7 @@ private:
 
 	  typename FiniteElement::ElementaryVector W;
 	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++) 
-	    W[l] = Q1.W(l,coordinates);
+	    W[l] = finiteElement.W(l,coordinates);
 
 	  size_t indices[FiniteElement::numberOfDegreesOfFreedom];
 	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
