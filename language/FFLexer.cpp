@@ -164,6 +164,7 @@ void FFLexer::define(Lexer::KeyWordList& kw)
   kw["save"] = SAVE;
   kw["plot"] = PLOT;
   kw["exec"] = EXEC;
+  kw["cat"]  = CAT;
 
   kw["pov"]    = POV;
 

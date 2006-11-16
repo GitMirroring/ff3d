@@ -63,6 +63,7 @@ public:
     output,
     Using,
     exec,
+    cat,
     plot,
     save,
     none
@@ -378,9 +379,7 @@ public:
  * @date   Mon Jan 26 17:40:26 2004
  * 
  * @brief  Executes shell commands
- * 
  */
-
 class InstructionExec
   : public Instruction
 {
@@ -395,6 +394,29 @@ public:
   InstructionExec(const InstructionExec& I);
 
   ~InstructionExec();
+};
+
+/**
+ * @class   InstructionExec
+ * @author Stephane Del Pino
+ * @date   Mon Jan 26 17:40:26 2004
+ * 
+ * @brief  Executes shell commands
+ */
+class InstructionCat
+  : public Instruction
+{
+protected:
+  ReferenceCounting<StringExpression> __filename;
+  
+public:
+  void execute();
+
+  InstructionCat(ReferenceCounting<StringExpression> command);
+
+  InstructionCat(const InstructionCat& I);
+
+  ~InstructionCat();
 };
 
 /**

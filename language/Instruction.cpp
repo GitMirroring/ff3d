@@ -55,8 +55,8 @@
 
 void InstructionExec::execute()
 {
-  (*__command).execute();
-  std::string command = (*__command).value();
+  __command->execute();
+  std::string command = __command->value();
   ffout(2) << "executing: " << command << '\n';
 #ifdef ALLOW_EXEC
   int result = system(command.c_str());
@@ -85,6 +85,48 @@ InstructionExec::InstructionExec(const InstructionExec& I)
 }
 
 InstructionExec:: ~InstructionExec()
+{
+  ;
+}
+
+
+void InstructionCat::execute()
+{
+  __filename->execute();
+
+  const std::string filename = __filename->value();
+  std::ifstream fin(filename.c_str());
+
+  if (fin.bad()) {
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "could not open file \""+filename+"\"",
+		       ErrorHandler::normal);
+  }
+  char c = fin.get();
+  while (not(fin.eof())) {
+    std::cout << c;
+    c = fin.get();
+  }
+}
+
+InstructionCat::
+InstructionCat(ReferenceCounting<StringExpression> filename)
+  : Instruction(Instruction::cat),
+    __filename(filename)
+{
+  ;
+}
+
+InstructionCat::
+InstructionCat(const InstructionCat& I)
+  : Instruction(I),
+    __filename(I.__filename)
+{
+  ;
+}
+
+InstructionCat::
+~InstructionCat()
 {
   ;
 }
