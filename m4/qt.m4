@@ -63,14 +63,14 @@ if test x"$QTINCLUDE_DIR" != x ; then
 
   # Check that moc is in path
   AC_CHECK_PROG(MOC, moc, moc)
-  if test x$MOC = x ; then
+  if test x"$MOC" = x ; then
         FOUND_QT=false
         AC_MSG_WARN([*** moc must be in path])
   fi
 
   # uic is the Qt user interface compiler
   AC_CHECK_PROG(UIC, uic, uic)
-  if test x$UIC = x ; then
+  if test x"$UIC" = x ; then
           FOUND_QT=false
           AC_MSG_WARN([*** uic must be in path])
   fi
@@ -91,14 +91,14 @@ if test x"$QTINCLUDE_DIR" != x ; then
 
     *)
         for i in $QT_SEARCH; do
-	    if test x$QT_LIB = x; then
-	        if test "x`ls $i/libQt* 2> /dev/null`" != x ; then
+	    if test x"$QT_LIB" = x; then
+	        if test x"`ls $i/libQt* 2> /dev/null`" != x ; then
                     QT_LIB="-lQtGui -lQtCore"
 		    QTLIB_DIR="$i"
                 fi
             fi
         done
-        if test x$QT_LIB = x ; then
+        if test x"$QT_LIB" = x ; then
 	  FOUND_QT=false
         fi
         ;;
