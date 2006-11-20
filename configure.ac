@@ -17,12 +17,22 @@ AC_CHECK_COMPILE_OPTS
 # Checks for programs.
 AC_PROG_CXX(g++-3.4 g++-3.3 g++-3.2 g++-3.1 g++-3.0)
 AC_PROG_AWK
+
+# check for yacc or bison
 AC_PROG_YACC
+if test x"$YACC" == "x"
+then
+  AC_MSG_ERROR(yacc or bison is mandatory)
+fi
+
 AC_PROG_CC
 AC_PROG_CPP
 AC_PROG_INSTALL
 AC_PROG_LN_S
 AC_PROG_MAKE_SET
+
+# Checks if documentation can be built
+AC_CHECK_DOCUMENTATION
 
 # Checks for Graphic interface tools
 AC_CHECK_GUI

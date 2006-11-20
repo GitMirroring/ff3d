@@ -61,6 +61,8 @@ EXTRA_DIST	= \
 	uu.pdf \
 	eclbkbox.sty
 
+if GENERATE_DOCUMENTATION
+
 all: freefem3dDoc.pdf freefem3dDoc.dvi freefem3dDoc.ps
 	make mostlyclean
 
@@ -90,6 +92,12 @@ parameters.tex:
 
 BUILT_SOURCES= \
 	parameters.tex
+
+else ! GENERATE_DOCUMENTATION
+
+BUILT_SOURCES=
+
+endif ! GENERATE_DOCUMENTATION
 
 MOSTLYCLEANFILES= \
 	freefem3dDoc.ind \
