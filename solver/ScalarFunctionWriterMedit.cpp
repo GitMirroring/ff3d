@@ -44,7 +44,9 @@ proceed() const
   case ScalarFunctionBase::femfunction: {
     const FEMFunctionBase& fem
       = static_cast<const FEMFunctionBase&>(*__function);
-    if (fem.baseMesh() == __mesh) {
+    if ((fem.baseMesh() == __mesh) and
+	((fem.discretizationType() == DiscretizationType::LagrangianFEM1) or
+	 (fem.discretizationType() == DiscretizationType::LagrangianFEM1))) {
       for (size_t i=0; i<fem.values().size(); ++i) {
 	file << fem[i] << __CR;
       }
