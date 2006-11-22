@@ -219,14 +219,12 @@ __proceed() const
     
       xmlWriter.add(dataarray);
 
-      const ScalarFunctionBase& f1 = *__f1;
-      const ScalarFunctionBase& f2 = *__f2;
-      const ScalarFunctionBase& f3 = *__f3;
-      for (size_t i=0; i<mesh.numberOfVertices(); ++i) {
-	const Vertex& x = mesh.vertex(i); 
-	xmlWriter.insert(f1(x));
-	xmlWriter.insert(f2(x));
-	xmlWriter.insert(f3(x));
+      Vector<real_t> values(3*__mesh->numberOfVertices());
+
+      this->__fillCrossedComponent(values);
+
+      for (size_t i=0; i<values.size(); ++i) {
+	xmlWriter.insert(values[i]);
       }
       
       xmlWriter.insertNewLine();
@@ -314,37 +312,13 @@ __proceed<Structured3DMesh>() const
     dataArray.add(format);
     xmlWriter.add(dataArray);
 
-    const ScalarFunctionBase& f1 = *__f1;
-    const ScalarFunctionBase& f2 = *__f2;
-    const ScalarFunctionBase& f3 = *__f3;
+    Vector<real_t> values(3*__mesh->numberOfVertices());
 
-//     switch (function.type()) {
-//     case ScalarFunctionBase::femfunction: {
-//       const FEMFunctionBase& fem
-// 	= static_cast<const FEMFunctionBase&>(function);
+    this->__fillCrossedComponent(values);
 
-//       if ((fem.discretizationType() == DiscretizationType::LagrangianFEM1)
-// 	  and (fem.baseMesh() == __mesh)) {
-// 	for (size_t k=0; k<mesh.shape().nz(); ++k)
-// 	  for (size_t j=0; j<mesh.shape().ny(); ++j)
-// 	    for (size_t i=0; i<mesh.shape().nx(); ++i) {
-// 	      const size_t pointNumber = mesh.shape()(i,j,k);
-// 	      xmlWriter.insert(fem[pointNumber]);
-// 	    }
-// 	break;
-//       }
-//     }
-//     default: {
-      for (size_t k=0; k<mesh.shape().nz(); ++k)
-	for (size_t j=0; j<mesh.shape().ny(); ++j)
-	  for (size_t i=0; i<mesh.shape().nx(); ++i) {
-	    const Vertex& x = mesh.vertex(i,j,k);
-	    xmlWriter.insert(f1(x));
-	    xmlWriter.insert(f2(x));
-	    xmlWriter.insert(f3(x));
-	  }
-//     }
-//     }
+    for (size_t i=0; i<values.size(); ++i) {
+      xmlWriter.insert(values[i]);
+    }
 
     xmlWriter.insertNewLine();
 

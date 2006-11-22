@@ -21,6 +21,8 @@
 #define FIELD_FUNCTION_WRITER_BASE_HPP
 
 #include <ReferenceCounting.hpp>
+#include <Vector.hpp>
+
 #include <string>
 
 class ScalarFunctionBase;
@@ -46,6 +48,13 @@ protected:
   __mesh;			/**< the saving mesh */
   const std::string __fileName;	/**< name of the saving mesh */
   const std::string __CR;	/**< type of cardriage return */
+
+  /** 
+   * Fills crossed component
+   * 
+   * @param values values vector
+   */
+  void __fillCrossedComponent(Vector<real_t>& values) const;
 
 private:
   /** 

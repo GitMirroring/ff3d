@@ -20,7 +20,85 @@
 #include <FieldFunctionWriterBase.hpp>
 
 #include <ScalarFunctionBase.hpp>
+#include <FEMFunctionBase.hpp>
+
 #include <Mesh.hpp>
+
+
+void FieldFunctionWriterBase::
+__fillCrossedComponent(Vector<real_t>& values) const
+{
+  assert(values.size() == __mesh->numberOfVertices());
+
+  // First component
+  switch (__f1->type()) {
+  case ScalarFunctionBase::femfunction: {
+    const FEMFunctionBase& fem
+      = static_cast<const FEMFunctionBase&>(*__f1);
+    if ((fem.baseMesh() == __mesh) and
+	((fem.discretizationType() == DiscretizationType::LagrangianFEM1) or
+	 (fem.discretizationType() == DiscretizationType::LagrangianFEM1))) {
+      for (size_t i=0; i<fem.values().size(); ++i) {
+	values[3*i] = fem[i];
+      }
+      break;
+    } // if not continues the standard method
+  }
+  default: {
+    const ScalarFunctionBase& f = *__f1;
+    for (size_t i=0; i<__mesh->numberOfVertices(); ++i) {
+      const TinyVector<3,real_t>& X = __mesh->vertex(i);
+      values[3*i] = f(X);
+    }
+  }
+  }
+
+  // Second component
+  switch (__f2->type()) {
+  case ScalarFunctionBase::femfunction: {
+    const FEMFunctionBase& fem
+      = static_cast<const FEMFunctionBase&>(*__f2);
+    if ((fem.baseMesh() == __mesh) and
+	((fem.discretizationType() == DiscretizationType::LagrangianFEM1) or
+	 (fem.discretizationType() == DiscretizationType::LagrangianFEM1))) {
+      for (size_t i=0; i<fem.values().size(); ++i) {
+	values[3*i+1] = fem[i];
+      }
+      break;
+    } // if not continues the standard method
+  }
+  default: {
+    const ScalarFunctionBase& f = *__f2;
+    for (size_t i=0; i<__mesh->numberOfVertices(); ++i) {
+      const TinyVector<3,real_t>& X = __mesh->vertex(i);
+      values[3*i+1] = f(X);
+    }
+  }
+  }
+
+  // Third component
+  switch (__f3->type()) {
+  case ScalarFunctionBase::femfunction: {
+    const FEMFunctionBase& fem
+      = static_cast<const FEMFunctionBase&>(*__f3);
+    if ((fem.baseMesh() == __mesh) and
+	((fem.discretizationType() == DiscretizationType::LagrangianFEM1) or
+	 (fem.discretizationType() == DiscretizationType::LagrangianFEM1))) {
+      for (size_t i=0; i<fem.values().size(); ++i) {
+	values[3*i+2] = fem[i];
+      }
+      break;
+    } // if not continues the standard method
+  }
+  default: {
+    const ScalarFunctionBase& f = *__f3;
+    for (size_t i=0; i<__mesh->numberOfVertices(); ++i) {
+      const TinyVector<3,real_t>& X = __mesh->vertex(i);
+      values[3*i+2] = f(X);
+    }
+  }
+  }
+}
 
 FieldFunctionWriterBase::
 FieldFunctionWriterBase(ConstReferenceCounting<ScalarFunctionBase> f1,

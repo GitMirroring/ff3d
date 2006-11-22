@@ -42,68 +42,7 @@ proceed() const
 
   Vector<real_t> values(3*__mesh->numberOfVertices());
 
-  switch (__f1->type()) {
-  case ScalarFunctionBase::femfunction: {
-    const FEMFunctionBase& fem
-      = static_cast<const FEMFunctionBase&>(*__f1);
-    if (fem.baseMesh() == __mesh) {
-      for (size_t i=0; i<fem.values().size(); ++i) {
-	values[3*i] = fem[i];
-      }
-      break;
-    } // if not continues the standard method
-  }
-  default: {
-    const ScalarFunctionBase& f = *__f1;
-    for (size_t i=0; i<__mesh->numberOfVertices(); ++i) {
-      const TinyVector<3,real_t>& X = __mesh->vertex(i);
-      values[3*i] = f(X);
-    }
-  }
-  }
-
-
-  switch (__f2->type()) {
-  case ScalarFunctionBase::femfunction: {
-    const FEMFunctionBase& fem
-      = static_cast<const FEMFunctionBase&>(*__f2);
-    if (fem.baseMesh() == __mesh) {
-      for (size_t i=0; i<fem.values().size(); ++i) {
-	values[3*i+1] = fem[i];
-      }
-      break;
-    } // if not continues the standard method
-  }
-  default: {
-    const ScalarFunctionBase& f = *__f2;
-    for (size_t i=0; i<__mesh->numberOfVertices(); ++i) {
-      const TinyVector<3,real_t>& X = __mesh->vertex(i);
-      values[3*i+1] = f(X);
-    }
-  }
-  }
-
-
-  switch (__f3->type()) {
-  case ScalarFunctionBase::femfunction: {
-    const FEMFunctionBase& fem
-      = static_cast<const FEMFunctionBase&>(*__f3);
-    if (fem.baseMesh() == __mesh) {
-      for (size_t i=0; i<fem.values().size(); ++i) {
-	values[3*i+2] = fem[i];
-      }
-      break;
-    } // if not continues the standard method
-  }
-  default: {
-    const ScalarFunctionBase& f = *__f3;
-    for (size_t i=0; i<__mesh->numberOfVertices(); ++i) {
-      const TinyVector<3,real_t>& X = __mesh->vertex(i);
-      values[3*i+2] = f(X);
-    }
-  }
-  }
-
+  this->__fillCrossedComponent(values);
 
   for (size_t i=0; i<values.size(); ++i) {
     file << values[i] << __CR;
