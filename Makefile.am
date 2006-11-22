@@ -34,13 +34,11 @@ moc_%.cpp: %.hpp
 
 #libraries are inter-dependent should try to separate them.
 ff3d_LDADD = \
-	utils/libffutils.a \
-	language/libpovlanguage.a \
 	language/libfflanguage.a \
 	solver/libffsolve.a \
+	algebra/libffalgebra.a \
 	language/libpovlanguage.a \
 	geometry/libffgeometry.a \
-	algebra/libffalgebra.a \
 	utils/libffutils.a \
 	$(LIBGUI_LDADD) \
 	$(LIBPETSC_LDADD) \
