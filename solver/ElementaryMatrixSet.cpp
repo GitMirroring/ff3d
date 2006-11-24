@@ -35,9 +35,9 @@
   PDE System at construction
 */
 
-#define EMS(ElementaryMatrixType)					  \
-template <>                                                               \
-ElementaryMatrixSet<ElementaryMatrixType>::				  \
+#define EMS(a,b)							  \
+template <>								  \
+ElementaryMatrixSet<TinyMatrix<a,b> >::					  \
 ElementaryMatrixSet(const Problem& problem)				  \
   : __divMuGrad(false),							  \
     __massOperator(false),						  \
@@ -71,7 +71,7 @@ ElementaryMatrixSet(const Problem& problem)				  \
 	  case PDEOperator::secondorderop: {				  \
 	    __secondOrderOperator = true;				  \
 									  \
-	    const SecondOrderOperator& so					  \
+	    const SecondOrderOperator& so				  \
 	      = dynamic_cast<const SecondOrderOperator&>(*pdeOpSum[k]);	  \
 									  \
 	    for (size_t m=0; m<3; ++m)					  \
@@ -86,9 +86,9 @@ ElementaryMatrixSet(const Problem& problem)				  \
 	    break;							  \
 	  }								  \
 	  default: {							  \
-            throw ErrorHandler(__FILE__,__LINE__,                         \
-			       "unexpected operator type",                \
-			       ErrorHandler::unexpected);                 \
+            throw ErrorHandler(__FILE__,__LINE__,			  \
+			       "unexpected operator type",		  \
+			       ErrorHandler::unexpected);		  \
 	  }								  \
 	  }								  \
 	}								  \
@@ -118,14 +118,14 @@ ElementaryMatrixSet(const Problem& problem)				  \
 	__firstOrderOperator = true;					  \
 	const VariationalNuUdxVOperator& I				  \
 	  = static_cast<const VariationalNuUdxVOperator&>(*(*i));	  \
-	__firstOrderUdxVList[I.i()] = true;			          \
+	__firstOrderUdxVList[I.i()] = true;				  \
 	break;								  \
       }									  \
       case VariationalBilinearOperator::nuDxUV: {			  \
 	__firstOrderOperator = true;					  \
 	const VariationalNuDxUVOperator& I				  \
 	  = static_cast<const VariationalNuDxUVOperator&>(*(*i));	  \
-	__firstOrderDxUVList[I.i()] = true;			          \
+	__firstOrderDxUVList[I.i()] = true;				  \
 	break;								  \
       }									  \
       case VariationalBilinearOperator::alphaUV: {			  \
@@ -133,30 +133,24 @@ ElementaryMatrixSet(const Problem& problem)				  \
 	break;								  \
       }									  \
       default: {							  \
-        throw ErrorHandler(__FILE__,__LINE__,                             \
-			   "unexpected operator type",                    \
-			   ErrorHandler::unexpected);                     \
+        throw ErrorHandler(__FILE__,__LINE__,				  \
+			   "unexpected operator type",			  \
+			   ErrorHandler::unexpected);			  \
       }									  \
       }									  \
     }									  \
     break;								  \
   }									  \
   default: {								  \
-    throw ErrorHandler(__FILE__,__LINE__,                                 \
-		       "unexpected problem type",                         \
-		       ErrorHandler::unexpected);                         \
+    throw ErrorHandler(__FILE__,__LINE__,				  \
+		       "unexpected problem type",			  \
+		       ErrorHandler::unexpected);			  \
   }									  \
   }									  \
 }
 
-typedef TinyMatrix<27,27> TinyMatrix27_27;
-EMS(TinyMatrix27_27);
-
-typedef TinyMatrix<10,10> TinyMatrix10_10;
-EMS(TinyMatrix10_10);
-
-typedef  TinyMatrix<8,8> TinyMatrix8_8;
-EMS(TinyMatrix8_8);
-
-typedef TinyMatrix<4,4> TinyMatrix4_4;
-EMS(TinyMatrix4_4);
+EMS(27,27); 			/**< Q2-Q2 */
+EMS(10,10);			/**< P2-P2 */
+EMS(8,8);			/**< Q1-Q1 */
+EMS(4,4);			/**< P1-P1 */
+EMS(1,1);			/**< Q0-Q0 P0-P0 */

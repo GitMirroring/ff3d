@@ -63,7 +63,7 @@ protected:
    */
   std::ostream& __put(std::ostream& os) const
   {
-    os << '{' << DiscretizationType::name(__discretizationType) << '}';
+    os << "{fem-" << DiscretizationType::name(__discretizationType) << '}';
     return os;
   }
 

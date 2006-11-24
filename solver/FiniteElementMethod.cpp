@@ -149,6 +149,10 @@ void FiniteElementMethod::Discretize (ConstReferenceCounting<Problem> Pb)
   __problem = Pb;
 
   switch(__discretizationType.type()) {
+  case DiscretizationType::LagrangianFEM0: {
+    this->__discretize<DiscretizationType::LagrangianFEM0>();
+    return;
+  }
   case DiscretizationType::LagrangianFEM1: {
     this->__discretize<DiscretizationType::LagrangianFEM1>();
     return;
