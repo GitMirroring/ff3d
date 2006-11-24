@@ -55,9 +55,9 @@ public:
   static std::string name(const DiscretizationType::Type& type)
   {
     switch (type) {
-    case LagrangianFEM0: return "fem-p0";
-    case LagrangianFEM1: return "fem-p1";
-    case LagrangianFEM2: return "fem-p2";
+    case LagrangianFEM0: return "P0";
+    case LagrangianFEM1: return "P1";
+    case LagrangianFEM2: return "P2";
     }
     throw ErrorHandler(__FILE__,__LINE__,
 		       "unknown FEM type",

@@ -30,26 +30,12 @@ std::ostream& UnknownListExpressionSet::put(std::ostream& os) const
   os << '[';
   for (listType::const_iterator i = __list.begin(); i != __list.end(); ++i) {
     const FunctionExpressionVariable& u
-      = static_cast<const FunctionExpressionVariable&>((**i));
+      = static_cast<const FunctionExpressionVariable&>(**i);
     if (i != __list.begin()) {
       os << ',';
     }
-    os << (*u.variable()).name() << ':';
-    switch(u.discretizationType()) {
-    case DiscretizationType::LagrangianFEM1: {
-      os << "P1";
-      break;
-    }
-    case DiscretizationType::LagrangianFEM2: {
-      os << "P2";
-      break;
-    }
-    default: {
-      throw ErrorHandler(__FILE__,__LINE__,
-			 "not implemented",
-			 ErrorHandler::unexpected);
-    }
-    }
+    os << u.variable()->name() << ':'
+       << DiscretizationType::name(u.discretizationType());
   }
   os << ']';
   return os;
@@ -60,11 +46,11 @@ void UnknownListExpressionSet::unknownsDeclare()
 {
   for (listType::iterator i = __list.begin(); i != __list.end(); ++i) {
     FunctionExpressionVariable& u
-      = dynamic_cast<FunctionExpressionVariable&>((*(*i)));
+      = dynamic_cast<FunctionExpressionVariable&>(**i);
 
     u.subscribe();
 
-    bool isVariable = (variableList.find((*u.variable()).name()) != 0);
+    bool isVariable = (variableList.find(u.variable()->name()) != 0);
 
     if (!isVariable) {
       ReferenceCounting<Variable> newVariable
@@ -78,7 +64,7 @@ void UnknownListExpressionSet::unknownsUndeclare()
 {
   for (listType::iterator i = __list.begin(); i != __list.end(); ++i) {
     FunctionExpressionVariable& u
-      = dynamic_cast<FunctionExpressionVariable&>((*(*i)));
+      = dynamic_cast<FunctionExpressionVariable&>(**i);
 
     u.unsubscribe();
   }
