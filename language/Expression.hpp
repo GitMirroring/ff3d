@@ -17,8 +17,8 @@
 
 //  $Id$
 
-#ifndef _EXPRESSION_HPP_
-#define _EXPRESSION_HPP_
+#ifndef EXPRESSION_HPP
+#define EXPRESSION_HPP
 
 #include <Types.hpp>
 #include <ReferenceCounting.hpp>
@@ -58,6 +58,7 @@ public:
     pdeProblem,
     solver,
     option,
+    ofstreamexpression,
     ostreamexpression,
     ostreamExpressionList,
     solverOptions,
@@ -135,5 +136,4 @@ public:
   }
 };
 
-#endif // _EXPRESSION_HPP_
-
+#endif // EXPRESSION_HPP
