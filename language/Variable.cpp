@@ -27,6 +27,7 @@
 #include <MeshExpression.hpp>
 #include <SceneExpression.hpp>
 #include <DomainExpression.hpp>
+#include <OFStreamExpression.hpp>
 
 const ReferenceCounting<RealExpression>
 RealVariable::expression() const
@@ -285,3 +286,48 @@ DomainVariable::~DomainVariable()
   ;
 }
 
+
+
+
+const ReferenceCounting<OFStreamExpression> OFStreamVariable::expression() const
+{
+  if(__expression == 0) {
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "undefined ofstream '"+name()+"'",
+		       ErrorHandler::normal);
+  }
+  return __expression;
+}
+
+ReferenceCounting<OFStreamExpression>
+OFStreamVariable::operator=(ReferenceCounting<OFStreamExpression> e)
+{
+  __expression = e;
+  return __expression;
+}
+
+OFStreamVariable::OFStreamVariable(const std::string& name)
+  : Variable(name, Variable::ofstream),
+    __expression(0)
+{
+  ;
+}
+
+OFStreamVariable::OFStreamVariable(const std::string& name,
+			       ReferenceCounting<OFStreamExpression> expression)
+  : Variable(name, Variable::ofstream),
+    __expression(expression)
+{
+  ;
+}
+
+OFStreamVariable::OFStreamVariable(const OFStreamVariable& rv)
+  : Variable(rv),
+    __expression(rv.__expression)
+{
+}
+
+OFStreamVariable::~OFStreamVariable()
+{
+  ;
+}

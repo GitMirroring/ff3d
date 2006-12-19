@@ -34,15 +34,16 @@ class Variable
 {
 public:
   enum Type {
-    real,
-    vector3,
-    function,
-    testFuncion,
-    mesh,
     domain,
+    function,
+    mesh,
+    ofstream,
+    real,
     scene,
+    testFuncion,
     unknown,
-    unknownList
+    unknownList,
+    vector3
   };
 
 private:
@@ -330,95 +331,35 @@ public:
   ~DomainVariable();
 };
 
-/*!
-  \class SolverOptionsVariable
 
-  This class allow manipulation of solver variables.
+/*!
+  \class OFStreamVariable
+
+  This class allow manipulation of domain variables.
 
   \author Stephane Del Pino
  */
-class SolverOptionsExpression;
-class SolverOptionsVariable
+class OFStreamExpression;
+class OFStreamVariable
   : public Variable
 {
 private:
-  ReferenceCounting<SolverOptionsExpression> __expression;
+  ReferenceCounting<OFStreamExpression> __expression;
 
 public:
-  const ReferenceCounting<SolverOptionsExpression> expression() const;
+  const ReferenceCounting<OFStreamExpression> expression() const;
 
-  ReferenceCounting<SolverOptionsExpression>
-  operator=(ReferenceCounting<SolverOptionsExpression> e);
+  ReferenceCounting<OFStreamExpression>
+  operator=(ReferenceCounting<OFStreamExpression> e);
 
-  SolverOptionsVariable(const std::string& name);
+  OFStreamVariable(const std::string& name);
 
-  SolverOptionsVariable(const std::string& name,
-			ReferenceCounting<SolverOptionsExpression> expression);
+  OFStreamVariable(const std::string& name,
+		   ReferenceCounting<OFStreamExpression> expression);
 
-  SolverOptionsVariable(const SolverOptionsVariable& rv);
+  OFStreamVariable(const OFStreamVariable& rv);
 
-  ~SolverOptionsVariable();
-};
-
-
-/*!
-  \class PDEProblemVariable
-
-  This class allow manipulation of solver variables.
-
-  \author Stephane Del Pino
- */
-class PDEProblemExpression;
-class PDEProblemVariable
-  : public Variable
-{
-private:
-  ReferenceCounting<PDEProblemExpression> __expression;
-
-public:
-  const ReferenceCounting<PDEProblemExpression> expression() const;
-
-  ReferenceCounting<PDEProblemExpression>
-  operator=(ReferenceCounting<PDEProblemExpression> e);
-
-  PDEProblemVariable(const std::string& name);
-
-  PDEProblemVariable(const std::string& name,
-		     ReferenceCounting<PDEProblemExpression> expression);
-
-  PDEProblemVariable(const PDEProblemVariable& rv);
-
-  ~PDEProblemVariable();
-};
-
-/*!
-  \class SolverVariable
-
-  This class allow manipulation of solver variables.
-
-  \author Stephane Del Pino
- */
-class SolverExpression;
-class SolverVariable
-  : public Variable
-{
-private:
-  ReferenceCounting<SolverExpression> __expression;
-
-public:
-  const ReferenceCounting<SolverExpression> expression() const;
-
-  ReferenceCounting<SolverExpression>
-  operator=(ReferenceCounting<SolverExpression> e);
-
-  SolverVariable(const std::string& name);
-
-  SolverVariable(const std::string& name,
-		 ReferenceCounting<SolverExpression> expression);
-
-  SolverVariable(const SolverVariable& rv);
-
-  ~SolverVariable();
+  ~OFStreamVariable();
 };
 
 #endif // VARIABLE_HPP

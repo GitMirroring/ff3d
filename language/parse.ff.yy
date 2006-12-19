@@ -125,8 +125,9 @@
 #include <VariableList.hpp>
 
 #include <ProblemExpression.hpp>
-#include <OstreamExpression.hpp>
-#include <OstreamExpressionList.hpp>
+#include <OFStreamExpression.hpp>
+#include <OStreamExpression.hpp>
+#include <OStreamExpressionList.hpp>
 
 #include <ErrorHandler.hpp>
 #include <Stringify.hpp>
@@ -182,8 +183,8 @@
 
   OptionExpression* option;
 
-  OstreamExpression * ostreamExpression;
-  OstreamExpressionList * ostreamExpressionList;
+  OStreamExpression * ostreamExpression;
+  OStreamExpressionList * ostreamExpressionList;
 
   SolverOptionsExpression* solver;
   SubOptionExpression* subOption;
@@ -193,6 +194,7 @@
   RealVariable* realVariable;
   Vector3Variable* vector3Variable;
   FunctionVariable* functionVariable;
+  OFStreamVariable* ofstreamVariable;
 
   FunctionVariable* unknownVariable;
 
@@ -330,6 +332,7 @@
 %token DOUBLE "real"
 %token MESH "mesh"
 %token DOMAIN_ "domain" /* Cannot use DOMAIN (used by math.h) */
+%token OFSTREAM "ofstream"
 
 %token<str> STRING
 
@@ -398,7 +401,9 @@
 %token PDEQ /* PDE is the name of the class */
 %token TESTS
 %token IN ON BY INSIDE OUTSIDE POV
+%token <ofstreamVariable> VAROFSTREAMID
 %token COUT
+%token CERR
 %token <str> ITEMS
 %token <str> CFUNCTION
 %token <str> MINMAX
@@ -643,6 +648,13 @@ declaration:
   $$ = new InstructionDeclaration<DomainExpression,
     DomainVariable>(*$2,$4);
 }
+| OFSTREAM NAME '(' stringexp ')'
+{
+  ReferenceCounting<OFStreamExpression> ofstreamExpression
+    = new OFStreamExpression($4);
+  $$ = new InstructionDeclaration<OFStreamExpression,
+                                  OFStreamVariable>(*$2,ofstreamExpression);
+}
 ;
 
 affectation:
@@ -808,13 +820,21 @@ fieldexp:
 ostreamexp:
   COUT
 {
-  $$ = new OstreamExpression();
+  $$ = new OStreamExpression(&ffout(0));
+}
+| CERR
+{
+  $$ = new OStreamExpression(&fferr(0));
+}
+| VAROFSTREAMID
+{
+  $$ = new OStreamExpression($1);
 }
 ;
 
 ofluxexplist:
 {
-  $$ = new OstreamExpressionList();
+  $$ = new OStreamExpressionList();
 }
 | ofluxexplist LRAFTER ofluxexp
 {
