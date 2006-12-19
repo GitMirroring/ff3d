@@ -27,7 +27,7 @@
 
 #include <SceneExpression.hpp>
 #include <Variable.hpp>
-#include <OstreamExpression.hpp>
+#include <OStreamExpression.hpp>
 
 #include <FileDescriptor.hpp>
 #include <FieldExpression.hpp>
@@ -311,7 +311,7 @@ class InstructionOutput
   : public Instruction
 {
 private:
-  ReferenceCounting<OstreamExpression> __ostream;
+  ReferenceCounting<OStreamExpression> __ostream;
   ReferenceCounting<Expression> __expression;
 
 public:
@@ -322,7 +322,7 @@ public:
     *__ostream << *__expression;
   }
 
-  InstructionOutput(ReferenceCounting<OstreamExpression> o,
+  InstructionOutput(ReferenceCounting<OStreamExpression> o,
 		    ReferenceCounting<Expression> e)
     : Instruction(Instruction::output),
       __ostream(o),
