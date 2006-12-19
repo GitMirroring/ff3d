@@ -17,53 +17,34 @@
 
 //  $Id$
 
-#ifndef OSTREAM_EXPRESSION_LIST_HPP
-#define OSTREAM_EXPRESSION_LIST_HPP
+#ifndef OSTREAM_EXPRESSION_HPP
+#define OSTREAM_EXPRESSION_HPP
 
 #include <Expression.hpp>
-#include <list>
+#include <OStream.hpp>
 
-class OstreamExpressionList
+class OFStreamVariable;
+
+class OStreamExpression
   : public Expression
 {
 private:
-  typedef std::list<ReferenceCounting<Expression> > ListType;
-  ListType __expressions;
+  OStream* __ostream;
+  OFStreamVariable* __ofstreamVariable;
 
-  std::ostream & put(std::ostream & os) const
-  {
-    for (ListType::const_iterator i=__expressions.begin();
-	 i != __expressions.end(); ++i) {
-      os << (*(*i));
-    }
-    return os;
-  }
-
+  std::ostream & put(std::ostream & os) const;
+ 
 public:
-  void operator << (ReferenceCounting<Expression> e)
-  {
-    __expressions.push_back(e);
-  }
+  void execute();
+  void operator<<(Expression& E);
 
-  void execute()
-  {
-    for(ListType::iterator i=__expressions.begin();
-	i != __expressions.end(); ++i) {
-      (*(*i)).execute();
-    }
-  }
+  OStreamExpression(OStream* os);
+  OStreamExpression(OFStreamVariable* ov);
 
-  OstreamExpressionList()
-    : Expression(Expression::ostreamExpressionList)
-  {
-    ;
-  }
+  OStreamExpression(const OStreamExpression& os);
 
-  ~OstreamExpressionList()
-  {
-    ;
-  }
+  ~OStreamExpression();
 };
 
-#endif // OSTREAM_EXPRESSION_LIST_HPP
+#endif // OSTREAM_EXPRESSION_HPP
 
