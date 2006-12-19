@@ -63,7 +63,7 @@
 
 #include <VariationalDirichletListExpression.hpp>
 
-#include <OstreamExpressionList.hpp>
+#include <OStreamExpressionList.hpp>
 
 #include <ScalarFunctionNormal.hpp>
 
@@ -103,6 +103,8 @@ void FFLexer::define(Lexer::KeyWordList& kw)
 
   kw["scene"] = SCENE;
   kw["domain"] = DOMAIN_;
+
+  kw["ofstream"] = OFSTREAM;
 
   // statements
   kw["do"] = DO;
@@ -159,6 +161,7 @@ void FFLexer::define(Lexer::KeyWordList& kw)
   kw["outside"] = OUTSIDE;
 
   kw["cout"] = COUT;
+  kw["cerr"] = CERR;
 
   kw["read"] = READ;
   kw["save"] = SAVE;
@@ -376,6 +379,10 @@ int FFLexer::isVariable(const std::string& word)
     case (Variable::domain): {
       fflval.domainVariable = static_cast<DomainVariable*>(v);
       return VARDOMAINID;
+    }
+    case (Variable::ofstream): {
+      fflval.ofstreamVariable = static_cast<OFStreamVariable*>(v);
+      return VAROFSTREAMID;
     }
     case (Variable::testFuncion): {
       fflval.testFunction = static_cast<TestFunctionVariable*>(v);
