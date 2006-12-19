@@ -139,7 +139,7 @@ __computesDegreesOfFreedom(ConstReferenceCounting<Problem> givenProblem)
   __problem = (*givenProblem) * u;
   ffout(2) << "Adding Characteristic function of the domain to PDEs: done\n";
 
-  ffout(0) << "Using "<< this->__degreeOfFreedomSet.numberOfUsedDOFPositions()
+  ffout(2) << "Using "<< this->__degreeOfFreedomSet.numberOfUsedDOFPositions()
 	   << " DOF over "
 	   << this->__degreeOfFreedomSet.numberOfDOFPositions() << " available!\n";
 }
