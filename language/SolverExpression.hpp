@@ -130,31 +130,6 @@ public:
   ~SolverExpressionSolveFDM();
 };
 
-class SolverExpressionVariable
-  : public SolverExpression
-{
-private:
-  ReferenceCounting<SolverVariable> __solverVariable;
-
-  std::ostream& put(std::ostream& os) const
-  {
-    os << (*__solverVariable).name() << ": " << (*(*__solverVariable).expression());
-    return os;
-  }
-
-public:
-  void execute()
-  {
-    ;
-  }
-
-  SolverExpressionVariable(ReferenceCounting<SolverVariable> r);
-
-  SolverExpressionVariable(const SolverExpressionVariable& e);
-
-  ~SolverExpressionVariable();
-};
-
 class SolverExpressionUndefined
   : public SolverExpression
 {
