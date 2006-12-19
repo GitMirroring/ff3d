@@ -54,8 +54,9 @@ noinst_HEADERS	=					\
 	MultiLinearExpression.hpp			\
 	MultiLinearFormExpression.hpp			\
 	OptionExpression.hpp				\
-	OstreamExpression.hpp				\
-	OstreamExpressionList.hpp			\
+	OFStreamExpression.hpp				\
+	OStreamExpression.hpp				\
+	OStreamExpressionList.hpp			\
 	PDEEquationExpression.hpp			\
 	PDEOperatorExpression.hpp			\
 	PDEOperatorSumExpression.hpp			\
@@ -131,6 +132,7 @@ libfflanguage_a_SOURCES=FFLexer.cpp			\
 	Instruction.cpp					\
 	InsideListExpression.cpp			\
 	MeshExpression.cpp				\
+	OStreamExpression.cpp                           \
 	PDEOperatorExpression.cpp			\
 	PDEOperatorSumExpression.cpp			\
 	PDEEquationExpression.cpp			\
