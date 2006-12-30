@@ -17,13 +17,13 @@
 
 # $Id$
 
-AT_SETUP([ostream])
+AT_SETUP([Output streams])
 
 AT_KEYWORDS (io)
 
-####################################
-# CHECKS STRUCTURED Q1 FUNCTION IO #
-####################################
+######################################
+# CHECKS OUTPUT STREAMS FILE/CONSOLE #
+######################################
 
 AT_DATA([test.ff],
 [[
