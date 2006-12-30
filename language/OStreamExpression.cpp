@@ -44,7 +44,7 @@ operator<<(Expression& E)
     (*__ostream) << E;
   } else {
     assert(__ofstreamVariable->expression()->ofstream() != 0);
-    (*__ofstreamVariable->expression()->ofstream()) << E;
+    (*__ofstreamVariable->expression()->ofstream()) << E << std::flush;
   }
 }
 
