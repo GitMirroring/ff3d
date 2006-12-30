@@ -100,7 +100,7 @@ void InstructionCat::execute()
   const std::string filename = __filename->value();
   std::ifstream fin(filename.c_str());
 
-  if (fin.bad()) {
+  if (not fin) {
     throw ErrorHandler(__FILE__,__LINE__,
 		       "could not open file \""+filename+"\"",
 		       ErrorHandler::normal);
