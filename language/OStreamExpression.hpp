@@ -25,26 +25,70 @@
 
 class OFStreamVariable;
 
+/**
+ * @file   OStreamExpression.hpp
+ * @author Stephane Del Pino
+ * @date   Sat Dec 30 01:01:35 2006
+ * 
+ * @brief general ostream expression management class
+ */
 class OStreamExpression
   : public Expression
 {
 private:
-  OStream* __ostream;
-  OFStreamVariable* __ofstreamVariable;
+  OStream* __ostream;		/**< ff3d's standard stream */
+  OFStreamVariable*
+  __ofstreamVariable;		/**< ofstream variable */
 
+  /** 
+   * Overload of the put function
+   * 
+   * @param os givem stream
+   * 
+   * @return os
+   */
   std::ostream & put(std::ostream & os) const;
- 
-public:
-  void execute();
-  void operator<<(Expression& E);
 
+public:
+  /** 
+   * execute the expression
+   * 
+   */
+  void execute();
+
+  /** 
+   * Writes an expression to the stream
+   * 
+   * @param e given expression
+   */
+  void operator<<(Expression& e);
+
+  /** 
+   * Constructor for a standard ff3d's stream
+   * 
+   * @param os given standard ff3d's stream
+   */
   OStreamExpression(OStream* os);
+
+  /** 
+   * Constructor that uses an ofstream
+   * 
+   * @param ov given ofstream
+   */
   OStreamExpression(OFStreamVariable* ov);
 
+  /** 
+   * Copy constructor
+   * 
+   * @param os given OStreamExpression
+   */
   OStreamExpression(const OStreamExpression& os);
 
+  /** 
+   * Destructor
+   * 
+   */
   ~OStreamExpression();
 };
 
 #endif // OSTREAM_EXPRESSION_HPP
-

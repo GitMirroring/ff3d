@@ -17,53 +17,79 @@
 
 //  $Id$
 
-#ifndef OFSTREAMEXPRESSION_HPP
-#define OFSTREAMEXPRESSION_HPP
+#ifndef OFSTREAM_EXPRESSION_HPP
+#define OFSTREAM_EXPRESSION_HPP
 
 #include <Expression.hpp>
 #include <StringExpression.hpp>
+#include <ErrorHandler.hpp>
 
 #include <fstream>
 
+/**
+ * @file   OFStreamExpression.hpp
+ * @author Stephane Del Pino
+ * @date   Fri Dec 29 20:56:43 2006
+ * 
+ * @brief  Base class for ofstream expression
+ */
 class OFStreamExpression
   : public Expression
 {
-private:
-  ReferenceCounting<StringExpression> __filename;
+public:
+  enum Type {
+    undefined,
+    value,
+    variable
+  };
+
+protected:
+  const Type __type;		/**< type of the expression */
   ReferenceCounting<std::ofstream> __fout;
 
-  std::ostream & put(std::ostream & os) const
+  virtual std::ostream&
+  put(std::ostream & os) const
   {
     return os;
   }
 
 public:
-  void execute()
-  {
-    if (__fout == 0) {
-      __filename->execute();
-      __fout = new std::ofstream(__filename->value());
-    }
-  }
 
+  /** 
+   * Access to the file stream pointer
+   * 
+   * @return __fout
+   */
   std::ofstream* ofstream() const
   {
+    if (__type == undefined) {
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "using undefined stream",
+			 ErrorHandler::normal);
+    }
     return __fout;
   }
 
-  OFStreamExpression(ReferenceCounting<StringExpression> filename)
+  OFStreamExpression(const OFStreamExpression::Type& type)
     : Expression(Expression::ofstreamexpression),
-      __filename(filename),
+      __type(type),
       __fout(0)
   {
     ;
   }
 
-  ~OFStreamExpression()
+  OFStreamExpression(const OFStreamExpression& ofs)
+    : Expression(ofs),
+      __type(ofs.__type),
+      __fout(ofs.__fout)
+  {
+    ;
+  }
+
+  virtual ~OFStreamExpression()
   {
     ;
   }
 };
 
-
-#endif // OFSTREAMEXPRESSION_HPP
+#endif // OFSTREAM_EXPRESSION_HPP

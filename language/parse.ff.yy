@@ -125,7 +125,11 @@
 #include <VariableList.hpp>
 
 #include <ProblemExpression.hpp>
-#include <OFStreamExpression.hpp>
+
+#include <OFStreamExpressionUndefined.hpp>
+#include <OFStreamExpressionValue.hpp>
+#include <OFStreamExpressionVariable.hpp>
+
 #include <OStreamExpression.hpp>
 #include <OStreamExpressionList.hpp>
 
@@ -156,6 +160,7 @@
   MeshExpressionPeriodic::MappedReferencesList* mapreference;
   SceneExpression* scene;
   DomainExpression* domain;
+  OFStreamExpression* ofstream;
 
   FunctionExpressionVariable* unknown;
   UnknownListExpression* unknownList;
@@ -272,6 +277,8 @@
 %type <insideListExpression> domaindefexp
 %type <unknown> unknownexp "unknown"
 %type <unknownList> unknownlistexp declareSolve "unknown list"
+
+%type <ofstream> ofstreamexp "ofstream"
 
 %type <testFunction> testfunctionexp "test function"
 %type <testFunctionList> testFunctionsExp testfunctionlistexp "test function list"
@@ -648,12 +655,17 @@ declaration:
   $$ = new InstructionDeclaration<DomainExpression,
     DomainVariable>(*$2,$4);
 }
-| OFSTREAM NAME '(' stringexp ')'
+| OFSTREAM NAME
 {
   ReferenceCounting<OFStreamExpression> ofstreamExpression
-    = new OFStreamExpression($4);
+    = new OFStreamExpressionUndefined();
   $$ = new InstructionDeclaration<OFStreamExpression,
                                   OFStreamVariable>(*$2,ofstreamExpression);
+}
+| OFSTREAM NAME '=' ofstreamexp
+{
+  $$ = new InstructionDeclaration<OFStreamExpression,
+                                  OFStreamVariable>(*$2,$4);
 }
 ;
 
@@ -701,6 +713,11 @@ affectation:
 | VARSCENEID '=' sceneexp
 {
   $$ = new InstructionAffectation<SceneExpression, SceneVariable>($1,$3);
+}
+| VAROFSTREAMID '=' ofstreamexp
+{
+  $$ = new InstructionAffectation<OFStreamExpression,
+                                  OFStreamVariable>($1,$3);
 }
 ;
 
@@ -961,6 +978,17 @@ domainexp:
 | VARDOMAINID
 {
   $$ = new DomainExpressionVariable($1);
+}
+;
+
+ofstreamexp:
+  OFSTREAM '(' stringexp ')'
+{
+  $$ = new OFStreamExpressionValue($3);
+}
+| VAROFSTREAMID
+{
+  $$ = new OFStreamExpressionVariable($1);
 }
 ;
 

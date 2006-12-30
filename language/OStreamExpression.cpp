@@ -43,6 +43,7 @@ operator<<(Expression& E)
   if (__ostream != 0) {
     (*__ostream) << E;
   } else {
+    assert(__ofstreamVariable->expression()->ofstream() != 0);
     (*__ofstreamVariable->expression()->ofstream()) << E;
   }
 }
