@@ -23,4 +23,5 @@ EXTRA_DIST = \
 	io-structured-mesh-medit.at \
 	io-unstructured-tetra-mesh-medit.at \
 	io-structured-q1-function-medit.at \
-	io-unstructured-p1-function-medit.at
+	io-unstructured-p1-function-medit.at \
+	ostream.at

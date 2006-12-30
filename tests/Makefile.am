@@ -63,7 +63,8 @@ AT_FILES = \
 	utils/io-structured-mesh-medit.at \
 	utils/io-unstructured-tetra-mesh-medit.at \
 	utils/io-structured-q1-function-medit.at \
-	utils/io-unstructured-p1-function-medit.at
+	utils/io-unstructured-p1-function-medit.at \
+	utils/ostream.at
 
 EXTRA_DIST = \
 	$(TESTSUITE_AT) \

@@ -1,0 +1,74 @@
+# This file is part of ff3d - http://www.freefem.org/ff3d
+# Copyright (C) 2005, 2006 Stephane Del Pino
+
+# This program is free software; you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation; either version 2, or (at your option)
+# any later version.
+
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+
+# You should have received a copy of the GNU General Public License
+# along with this program; if not, write to the Free Software Foundation,
+# Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.  
+
+# $Id$
+
+AT_SETUP([ostream])
+
+AT_KEYWORDS (io)
+
+####################################
+# CHECKS STRUCTURED Q1 FUNCTION IO #
+####################################
+
+AT_DATA([test.ff],
+[[
+cout << "out\n";
+cerr << "err\n";
+
+double i = 0;
+ofstream f;
+
+do {
+  f = ofstream("file".i);
+  f << i << "\n";
+  i++;
+} while (i<10);
+
+for (i=0;i<10;++i) {
+  cout << "file".i."\n";
+  cat("file".i);
+}
+]])
+
+AT_CHECK([$abs_top_builddir/ff3d -V 0 -nw test.ff],0,
+[[out
+file0
+0
+file1
+1
+file2
+2
+file3
+3
+file4
+4
+file5
+5
+file6
+6
+file7
+7
+file8
+8
+file9
+9
+]],
+[[err
+]])
+
+AT_CLEANUP
