@@ -38,6 +38,7 @@
 \def\ff{\texttt{Free\-FEM\-3D}}
 \def\pov{\texttt{POV-Ray}}
 \def\medit{\texttt{Medit}}
+\def\pw{\texttt{ParaView}}
 \def\dx{\texttt{OpenDx}}
 
 \def\eq#1{\Blue{\begin{equation}#1\end{equation}}}
@@ -140,11 +141,11 @@ runs on a number of operating systems. You will need to learn to use
 Finally 3D graphics to display the solution of PDEs is also a
 formidable problem and so {\ff} produces output files which can be
 visualized with {\medit} (a simple package written by Pascal
-\textsc{Frey}) and {\dx} (data explorer), IBM's display software.
-While {\medit} runs in MS-Windows, MacOS and Unix (so long as
-\texttt{OpenGL} is installed), {\dx} is really a unix package and so
-to run it in windows one needs to install an X11 package (such as
-Xfree86) and \texttt{cygwin}.
+\textsc{Frey}), {\pw} (from KitWare) or {\dx} (data explorer), IBM's
+display software.  While {\medit} or {\pw} run in
+MS-Windows, MacOS and Unix (so long as \texttt{OpenGL} is installed),
+{\dx} is really a unix package and so to run it in windows one needs
+to install an X11 package (such as Xfree86) and \texttt{cygwin}.
 
 \section{Configurations}
 
@@ -244,15 +245,20 @@ have to install, the pre-processing and and post-processing tools:
 \begin{itemize}
 \item the \texttt{POV-Ray} package (\URL{http://www.povray.org}) which
   will help you in preparing the geometry.
-\item An visualization software like \texttt{medit}. It is
+\item A visualization software like \texttt{medit}. It is
   free to download and use.  Written by P.~\textsc{Frey} and
   can be download from:
   \begin{quotation}
     \URL{http://www.ann.jussieu.fr/~frey/logiciels/medit.html}.
-\end{quotation}
-\item {\dx}, another free visualization software, very powerful and open source but somewhat complex;
-  it uses the same pipeline approach as AVS (check full information at
-  \URL{http://www.opendx.org}).
+  \end{quotation}
+\item One can also use {\pw} which require more investment and can be
+  freely download from
+  \begin{quotation}
+    \URL{http://www.paraview.org}.
+  \end{quotation}
+\item {\dx}, another free visualization software, very powerful and
+  open source but somewhat complex; it uses the same pipeline approach
+  as AVS (check full information at \URL{http://www.opendx.org}).
 \end{itemize}
 
 
@@ -819,6 +825,20 @@ One can access the online help of {\medit} pressing the \texttt{h} key
 in the graphic window. As it was previously mentioned the
 visualization mesh \texttt{T} does not fit the exact geometry. It
 contains all the tetrahedra that intersect the computational domain.
+
+
+\subsection{Using {\pw}}
+\label{sec:using-paraview}
+
+{\pw} is an open-source software developed by Kitware that relies on
+\texttt{VTK}. Binaries and sources of this package can be downloaded
+at
+\begin{center}
+  \URL{http://www.paraview.org}.
+\end{center}
+The use of this software is quite intuitive for people used to
+\emph{dataflow} visualization packages. Information concerning the
+documentation of this software can be found on {\pw}'s web page.
 
 \subsection{Using {\dx}}
 \label{sec:using-dx}
@@ -2394,7 +2414,7 @@ This means that if one writes
 \begin{code}[numbers=left]
    function f = convect([ux,uy,uz],dt,phi);
 \end{code}
-\texttt{f} \emph{is} ``\texttt{convect([ux,uy,uz],dt,phi)}".
+\texttt{f} \emph{is} ``\texttt{convect([ux,uy,uz],dt,phi)}''.
 \\
 the convect operator adapts to the context:
 \begin{code}[numbers=left]
@@ -2424,7 +2444,7 @@ them but can provide options.
 Those functions are typically variants of\texttt{save} and
 \texttt{read}. Their syntax is
 \begin{code}
-   save(<format>, <filename>, [<function>,] <mesh>[, <filetype>]);
+   save(<format>, <filename>, <function-or-field>, <mesh>[, <filetype>]);
 \end{code}
 With the following options:
 \begin{itemize}
@@ -2441,44 +2461,70 @@ With the following options:
        \hline
        MEdit (mesh) & \texttt{medit}\\
        \hline
+       {\pw} & \texttt{vtk}\\
+       \hline
      \end{tabular}
      \caption{Supported file formats}
      \label{tab:fileFormat}
    \end{table}
 
-\item \texttt{<filename>} is a \emph{string} containing the name of
+ \item \texttt{<filename>} is a \emph{string} containing the name of
    the file stored on the disk,
-\item the \emph{optional} parameter \texttt{<function>} is used to
-   refer to a \emph{function} (usually an \emph{function variable}), if
-   this argument is specified, the given \emph{function} will be stored
-   in the at mesh vertices; if not, the \emph{mesh} will be saved.
-   \emph{Note that only one of the mesh or the function will be saved
-     at once.} This is done to avoid saving the mesh each time a
-   function is stored.
-   \item \texttt{<mesh>} is used to define the mesh which will be used
-     to proceed saving.
-   \item The last parameter \texttt{<filetype>} is the second
-     \emph{optional} parameter, it is used to define the file
-     type. Possible file types are given on table~\ref{tab:file-types}
-     \begin{table}[htbp]\center
-       \begin{tabular}[l]{|l|l|}
-         \hline
-         Format & Identifier\\
-         \hline
-         \hline
-         Unix&\texttt{unix}\\
-         \hline
-         MS-DOS/Windows&\texttt{dos}\\
-         \hline
-         Mac OS &\texttt{mac}\\
-         \hline
-         Binary&\texttt{binary}\\
-         \hline
-       \end{tabular}
-       \label{tab:file-types}
-       \caption{File types}
-     \end{table}
-\end{itemize}
+ \item \texttt{<function-or-field>} is used to refer to a
+   \emph{function} (usually a \emph{function variable}) or a field of
+   functions.
+ \item \texttt{<mesh>} is used to define the mesh which will be used
+   to proceed saving.
+ \item The last parameter \texttt{<filetype>} is the second
+   \emph{optional} parameter, it is used to define the file type.
+   Possible file types are given on table~\ref{tab:file-types}. Note
+   that up to now, \texttt{binary} is ignored
+
+   \begin{table}[htbp]\center
+     \begin{tabular}[l]{|l|l|}
+       \hline
+       Format & Identifier\\
+       \hline
+       \hline
+       Unix&\texttt{unix}\\
+       \hline
+       MS-DOS/Windows&\texttt{dos}\\
+       \hline
+       Mac OS &\texttt{mac}\\
+       \hline
+       Binary&\texttt{binary}\\
+       \hline
+     \end{tabular}
+     \label{tab:file-types}
+     \caption{File types}
+   \end{table}
+ \end{itemize}
+
+ \begin{remark}[\texttt{raw} format]
+   The \texttt{raw} format does not store any information concerning
+   the mesh. The generated file only contain the function values. It is
+   mainly used to post-process data using {\dx} on cartesian meshes.
+ \end{remark}
+
+ \begin{remark}[\texttt{vtk} format]
+   File extensions are generated automatically according to the type of
+   the mesh, for instance \texttt{.vti} (cartesian mesh of hexahedra)
+   or \texttt{.vtu} (unstructured grid). \textbf{The mesh is saved
+     with the function in one file.}
+ \end{remark}
+
+ \begin{remark}[\texttt{medit} format]
+   Again, the extension (\texttt{.bb}) is added automatically.
+   However, the mesh requires to be stored in another file with the
+   same affix. This is let to the user that use the same syntax
+   omitting the function or field. For instance, to save the field of
+   functions \texttt{u}, \texttt{v} and \texttt{w} one might write
+   \begin{code}
+     save(medit,"foo",[u,v,w],M); // save the field
+     save(medit,"foo",M);         // save the mesh
+   \end{code}
+   This code creates the two files \texttt{foo.bb} and \texttt{foo.mesh}.
+ \end{remark}
 
 \paragraph{User ``defined''}
 This provides more basic stuffs to allow the user to read/write to
@@ -2489,7 +2535,7 @@ The syntax is the following
 \begin{code}
    <ostream> [ << <expression> ] ... ;
 \end{code}
-%
+% >>
 By now, only \emph{output} \texttt{stream}s are implemented,
 \emph{input} \texttt{stream}s will be introduced in the future.
 
@@ -2502,6 +2548,7 @@ instance, the following code
    cout << i << "\n";
    cout << "----\n";
 \end{code}
+% >>
 produces the output:
 \begin{output}
    i=10
@@ -2524,6 +2571,7 @@ Thus, the code
      i++;
    } while(i<10);
 \end{code}
+% >>
 will create a set of 10 files named \texttt{file0}, \texttt{file1},...
 to \texttt{file9} that contain their number.
 
