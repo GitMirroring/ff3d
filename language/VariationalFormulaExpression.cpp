@@ -231,6 +231,12 @@ __getBandLForms3D(MultiLinearExpressionSum::iterator begin,
 	n=2;
 	break;
       }
+      case (IntegratedOperatorExpression::gradient): {
+	throw ErrorHandler(__FILE__,__LINE__,
+			   "\""+stringify(**j)+"\" is not an allowed construction",
+			   ErrorHandler::normal);	
+	break;
+      }
       default: {
 	throw ErrorHandler(__FILE__,__LINE__,
 			   "unexpected derivative number",
@@ -262,6 +268,12 @@ __getBandLForms3D(MultiLinearExpressionSum::iterator begin,
       }
       case (IntegratedOperatorExpression::dz): {
 	n=2;
+	break;
+      }
+      case (IntegratedOperatorExpression::gradient): {
+	throw ErrorHandler(__FILE__,__LINE__,
+			   "\""+stringify(**j)+"\" is not an allowed construction",
+			   ErrorHandler::normal);	
 	break;
       }
       default: {
