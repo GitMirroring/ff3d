@@ -15,14 +15,15 @@ AC_PROG_LIBTOOL
 AC_CHECK_COMPILE_OPTS
 
 # Checks for programs.
-AC_PROG_CXX(g++-3.4 g++-3.3 g++-3.2 g++-3.1 g++-3.0)
-AC_PROG_AWK
+AC_PROG_CXX
 
-# check for yacc or bison
+# check for bison
 AC_PROG_YACC
-if test x"$YACC" == "x"
+
+# ensure that yacc is bison
+if test "x$YACC" != "xbison -y"
 then
-  AC_MSG_ERROR(yacc or bison is mandatory)
+  AC_MSG_ERROR(bison is mandatory)
 fi
 
 AC_PROG_CC
