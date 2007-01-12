@@ -63,6 +63,8 @@ EXTRA_DIST	= \
 
 if GENERATE_DOCUMENTATION
 
+dist_doc_DATA = freefem3dDoc.pdf freefem3dDoc.dvi freefem3dDoc.ps
+
 all: freefem3dDoc.pdf freefem3dDoc.dvi freefem3dDoc.ps
 	make mostlyclean
 

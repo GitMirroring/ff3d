@@ -26,7 +26,9 @@ CLEANFILES	=  *.log *.bb *.mesh *.dat
 
 SUFFIXES	= .cpp .hpp .idl .c .h .f .F .o .moc 
 
-EXTRA_DIST	= elasticity.ff elasticity.pov hydrostatic.ff \
+docdir		= @docdir@/examples
+
+dist_doc_DATA	= elasticity.ff elasticity.pov hydrostatic.ff \
                   hydrostatic.pov \
                   laplacian-lens.pov laplacian-spike.pov \
                   natural-convection.ff natural-convection.pov \
