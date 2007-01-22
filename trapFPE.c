@@ -28,8 +28,8 @@
 
 #if !defined(NDEBUG) && defined (__i386__)
 
-#define MY_FLAGS (FE_INVALID | FE_DIVBYZERO)
-// | FE_OVERFLOW | FE_UNDERFLOW)
+#define MY_FLAGS FE_INVALID
+//( FE_INVALID | FE_DIVBYZERO | FE_OVERFLOW | FE_UNDERFLOW)
 
 /* definition of glibc version */
 #include <features.h>
