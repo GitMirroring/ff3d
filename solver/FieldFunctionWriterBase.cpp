@@ -28,8 +28,6 @@
 void FieldFunctionWriterBase::
 __fillCrossedComponent(Vector<real_t>& values) const
 {
-  assert(values.size() == __mesh->numberOfVertices());
-
   // First component
   switch (__f1->type()) {
   case ScalarFunctionBase::femfunction: {
