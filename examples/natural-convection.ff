@@ -51,7 +51,7 @@ for (i = 1;i <= 10;i = i+1) {
      krylov(precond=diagonal), memory(matrix=sparse), cg(epsilon=1E-10)
    {
       pde(theta)
-      theta-div(dt*grad(theta)) = convect(u1,u2,u3,dt,theta0);
+      theta-div(dt*grad(theta)) = convect([u1,u2,u3],dt,theta0);
       theta = 100 on T;
       theta = 0 on M;
    };

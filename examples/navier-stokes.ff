@@ -65,10 +65,10 @@ do{
 
 	pde(u)
 	    (1/dt)*u - div(mu*grad(u))
-	    = ((1/dt)*convect(u0,v0,w0,dt,u0) - dx(p0));
+	    = ((1/dt)*convect([u0,v0,w0],dt,u0) - dx(p0));
 	u = 0 on obstacle;
 	u = uin on M xmin;
-	u = convect(u0,v0,w0,dt,u0) on M xmax;
+	u = convect([u0,v0,w0],dt,u0) on M xmax;
     };
 
     solve(v) in Omega by M memory(matrix=none),method(type=eliminate),
@@ -76,10 +76,10 @@ do{
 	
 	pde(v)
 	    (1/dt)*v - div(mu*grad(v))
-	    = ((1/dt)*convect(u0,v0,w0,dt,v0) - dy(p0));
+	    = ((1/dt)*convect([u0,v0,w0],dt,v0) - dy(p0));
 	v = 0 on obstacle;
 	v = 0 on M xmin;
-	v = convect(u0,v0,w0,dt,v0) on M xmax;
+	v = convect([u0,v0,w0],dt,v0) on M xmax;
 	v = 0 on M ymin;
 	v = 0 on M ymax;
     };
@@ -89,10 +89,10 @@ do{
 
 	pde(w)
 	    (1/dt)*w - div(mu*grad(w))
-	    = ((1/dt)*convect(u0,v0,w0,dt,w0) - dz(p0));
+	    = ((1/dt)*convect([u0,v0,w0],dt,w0) - dz(p0));
 	w = 0 on obstacle;
 	w = 0 on M xmin;
-	w = convect(u0,v0,w0,dt,w0) on M xmax;
+	w = convect([u0,v0,w0],dt,w0) on M xmax;
 	w = 0 on M zmin;
 	w = 0 on M zmax;
     };
