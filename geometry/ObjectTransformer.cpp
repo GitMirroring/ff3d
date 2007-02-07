@@ -39,7 +39,7 @@ ReferenceCounting<Object>
 ObjectTransformer::operator()(const Object& o) const
 {
   const Shape& s = *o.shape();
-  Shape* newShape = o.shape()->getCopy();
+  ReferenceCounting<Shape> newShape = o.shape()->getCopy();
 
   Shape::TransformationsList transformations(__addedTransformations.size()
 					     + s.transformationsList().size());
