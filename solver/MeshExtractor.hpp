@@ -108,7 +108,7 @@ public:
       errorMsg << "\b)!" << std::ends;
       throw ErrorHandler(__FILE__,__LINE__,
 			 errorMsg.str(),
-			 ErrorHandler::unexpected);
+			 ErrorHandler::normal);
     }
 
     ReferenceCounting<Vector<CellType> > pCellList
