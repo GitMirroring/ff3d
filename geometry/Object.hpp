@@ -37,12 +37,13 @@
 class Object
 {
 private:
-  ReferenceCounting<Shape>
+  ConstReferenceCounting<Shape>
   __shape;			/**< the shape */
 
   bool __hasReference;		/**< true if the object has a reference */
 
-  TinyVector<3> __reference;	/**< the POV-Ray reference of the object */
+  TinyVector<3,real_t>
+  __reference;			/**< the POV-Ray reference of the object */
 
 public:
   /** 
@@ -86,7 +87,7 @@ public:
    * 
    * @return the shape
    */
-  const ReferenceCounting<Shape>& shape() const
+  ConstReferenceCounting<Shape> shape() const
   {
     assert(__shape != 0);
     return __shape;
@@ -101,7 +102,7 @@ public:
    */
   bool inside(const TinyVector<3, real_t>& x) const
   {
-    return (*__shape).inside(x);
+    return __shape->inside(x);
   }
 
   /** 
@@ -131,7 +132,7 @@ public:
    * 
    * @param s the given shape
    */
-  Object(const ReferenceCounting<Shape>& s)
+  Object(ConstReferenceCounting<Shape> s)
     : __shape(s),
       __hasReference(false),
       __reference(0)
