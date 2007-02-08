@@ -149,6 +149,8 @@ class ConstReferenceCounting
 {
   friend class ReferenceCountingCenter;
 
+  friend class ReferenceCounting<ReferencedClass>;
+
 private:
   //! The ReferenceCountingCenter
   ReferenceCountingCenter& RCC;
@@ -238,7 +240,7 @@ public:
   }
 
   //! operator=
-  const ConstReferenceCounting&
+  const ConstReferenceCounting<ReferencedClass>&
   operator = (const ConstReferenceCounting<ReferencedClass>& O)
   {
 #ifndef NDEBUG
@@ -418,7 +420,7 @@ public:
   }
 
   //! Implicit cast to ReferencedClass*
-  operator ReferencedClass*() const
+  operator const ReferencedClass*() const
   {
     return __ref;
   }
