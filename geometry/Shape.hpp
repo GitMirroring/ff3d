@@ -43,19 +43,19 @@ public:
    * @li not_ is used instead of 'not' because 'not' is a C++ keyword.
    */
   enum ShapeType { 
-    sphere,   // primitives
-    cylinder,
-    cone,
-    cube,
-    plane,
-    torus,
-    union_,    
-    difference,
-    intersection,
-    not_,
-    infiniteCylinder,
-    infiniteCone,
-    analytic
+    sphere          = 1,
+    cylinder        = 2,
+    cone            = 3,
+    cube            = 4,
+    plane           = 5,
+    torus           = 6,
+    union_          = 7,    
+    difference      = 8,
+    intersection    = 9,
+    not_            =10,
+    infiniteCylinder=11,
+    infiniteCone    =12,
+    analytic        =13
   };
 
   typedef std::vector<ConstReferenceCounting<Transform> > TransformationsList;
