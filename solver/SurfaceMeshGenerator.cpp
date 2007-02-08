@@ -445,30 +445,9 @@ class SurfaceMeshGenerator::Internals::MeshedObject
 private:
   ReferenceCounting<Shape> __shape;
 
-  WorkingMesh __workingMesh;
-
 public :
-  /** 
-   * The working mesh
-   * 
-   * @return __workingMesh
-   */
-  WorkingMesh& mesh()
-  {
-    return __workingMesh;
-  }
 
-  /** 
-   * Read only access to the working mesh
-   * 
-   * @return __workingMesh
-   */
-  const WorkingMesh& mesh() const
-  {
-    return __workingMesh;
-  }
-
-  void setShape(const ReferenceCounting<Shape> s)
+  void setShape(ReferenceCounting<Shape> s)
   {
     __shape = s;
   }
@@ -486,7 +465,7 @@ public :
 
   bool inside(const Vertex& V) const
   {
-    return (*__shape).inside(V);
+    return __shape->inside(V);
   }
 
   ReferenceCounting<Vector<Triangle> > trianglelist;
@@ -3102,7 +3081,7 @@ __generateMesh(const Domain& omega,
 {
   if(Information::instance().coarseMesh() and object.hasReference()) {
     ReferenceCounting<MeshedObject> o = new MeshedObject();
-    (*o).setShape(object.shape());
+    (*o).setShape(object.shape()->getCopy());
     __marchingTetrahedra(*o);
 
     objectStack.push(o);
@@ -3257,7 +3236,7 @@ __generateMesh(const Domain& omega,
     }
     default: {
       ReferenceCounting<MeshedObject> o = new MeshedObject();
-      (*o).setShape(object.shape());
+      (*o).setShape(object.shape()->getCopy());
       __marchingTetrahedra(*o);
 
       objectStack.push(o);
