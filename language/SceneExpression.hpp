@@ -94,18 +94,19 @@ class SceneExpressionVariable
   : public SceneExpression
 {
 private:
+  const std::string __sceneName;
   ReferenceCounting<SceneVariable> __sceneVariable;
 
   std::ostream& put(std::ostream& os) const
   {
-    os << (*__sceneVariable).name() << ": " << (*(*__sceneVariable).expression());
+    os << __sceneVariable->name() << ": " << (*__sceneVariable->expression());
     return os;
   }
 
 public:
   void execute();
 
-  SceneExpressionVariable(ReferenceCounting<SceneVariable> r);
+  SceneExpressionVariable(const std::string& sceneName);
 
   SceneExpressionVariable(const SceneExpressionVariable& e);
 

@@ -58,12 +58,12 @@ public:
   /** 
    * Constructor
    * 
-   * @param unknown the unknown expression
+   * @param unknownName the unknown expression
    * @param alpha @f$ \alpha @f$
    * @param g @f$ g @f$
    * @param boundary the boundary expression
    */
-  BoundaryConditionExpressionFourrier(ReferenceCounting<FunctionVariable> unknown,
+  BoundaryConditionExpressionFourrier(const std::string& unknownName,
 				      ReferenceCounting<FunctionExpression> alpha,
 				      ReferenceCounting<FunctionExpression> g,
 				      ReferenceCounting<BoundaryExpression> boundary);

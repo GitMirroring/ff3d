@@ -107,7 +107,7 @@ void InstructionCat::execute()
   }
   char c = fin.get();
   while (not(fin.eof())) {
-    std::cout << c;
+    ffout(0) << c;
     c = fin.get();
   }
 }
@@ -287,8 +287,9 @@ void InstructionSaveFunction::execute()
     break;
   }
   default: {
-    fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-    std::exit(1);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "file type \""+__fileDescriptor->toString()+'\"',
+		       ErrorHandler::unexpected);
   }
   }
 
@@ -305,7 +306,9 @@ execute()
   __expression->execute();
   ConstReferenceCounting<ScalarFunctionBase> newValue = __expression->function();
 
-  ReferenceCounting<FunctionExpression> f = __variable->expression();
+  FunctionVariable* functionVariable = variableList.findVariable<FunctionVariable>(__variableName);
+
+  ConstReferenceCounting<FunctionExpression> f = functionVariable->expression();
 
   const FEMFunctionBase& femfunction = dynamic_cast<const FEMFunctionBase&>(*f->function());
 
@@ -316,7 +319,7 @@ execute()
 		femfunction.baseMesh(),
 		*newValue);
 
-  (*__variable) = new FunctionExpressionValue(builder.getBuiltFunction(), false);
+  (*functionVariable) = new FunctionExpressionValue(builder.getBuiltFunction(), false);
 
   Information::instance().unsetMesh();
 }
@@ -457,5 +460,15 @@ InstructionUsingScene::~InstructionUsingScene()
 void InstructionCoarseMesh::execute()
 {
   Information::instance().setCoarseMesh(__coarseMesh);
+}
+
+void InstructionBlockBegin::execute()
+{
+  variableList.beginBlock();
+}
+
+void InstructionBlockEnd::execute()
+{
+  variableList.endBlock();
 }
 

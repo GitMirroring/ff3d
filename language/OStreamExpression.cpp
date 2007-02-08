@@ -22,6 +22,9 @@
 #include <OFStreamExpression.hpp>
 #include <Variable.hpp>
 
+#include <VariableList.hpp>
+extern VariableList variableList;
+
 std::ostream&
 OStreamExpression::
 put(std::ostream & os) const
@@ -33,7 +36,10 @@ void
 OStreamExpression::
 execute()
 {
-  ;
+  if (__ostream == 0) {
+    __ofstreamVariable
+      = variableList.findVariable<OFStreamVariable>(__ofstreamName);
+  }
 }
 
 void
@@ -51,6 +57,7 @@ operator<<(Expression& E)
 OStreamExpression::
 OStreamExpression(OStream* os)
   : Expression(Expression::ostreamexpression),
+    __ofstreamName("none"),
     __ostream(os),
     __ofstreamVariable(0)
 {
@@ -58,10 +65,11 @@ OStreamExpression(OStream* os)
 }
 
 OStreamExpression::
-OStreamExpression(OFStreamVariable* ov)
+OStreamExpression(const std::string& ofstreamName)
   : Expression(Expression::ostreamexpression),
+    __ofstreamName(ofstreamName),
     __ostream(0),
-    __ofstreamVariable(ov)
+    __ofstreamVariable(0)
 {
   ;
 }
@@ -69,6 +77,7 @@ OStreamExpression(OFStreamVariable* ov)
 OStreamExpression::
 OStreamExpression(const OStreamExpression& os)
   : Expression(*this),
+    __ofstreamName(os.__ofstreamName),
     __ostream(os.__ostream),
     __ofstreamVariable(os.__ofstreamVariable)
 {

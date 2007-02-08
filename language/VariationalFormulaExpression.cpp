@@ -43,19 +43,16 @@ __getBandLForms2D(MultiLinearExpressionSum::iterator begin,
 
     switch ((*(*j)).operatorType()) {
     case MultiLinearExpression::UV: {
-      ReferenceCounting<FunctionVariable> u
-	= (*(*j)).getUnknown();
-      ReferenceCounting<TestFunctionVariable> v
-	= (*(*j)).getTestFunction();
+      const std::string& unknownName = (*j)->getUnknownName();
+      const std::string& testFunctionName = (*j)->getTestFunctionName();
 
-      bilinearPlus.push_back(new VariationalAlphaUVExpression(f, u, v, borderExpression));
+      bilinearPlus.push_back(new VariationalAlphaUVExpression(f, unknownName, testFunctionName, borderExpression));
       break;
     }
     case MultiLinearExpression::V: {
-      ReferenceCounting<TestFunctionVariable> v
-	= (*(*j)).getTestFunction();
+      const std::string& testFunctionName = (*j)->getTestFunctionName();
 
-      linearMinus.push_back(new VariationalFVExpression(f, v, borderExpression));
+      linearMinus.push_back(new VariationalFVExpression(f, testFunctionName, borderExpression));
       break;
     }
     default: {
@@ -144,19 +141,15 @@ __getBandLForms3D(MultiLinearExpressionSum::iterator begin,
 
     switch ((*j)->operatorType()) {
     case MultiLinearExpression::gradUgradV: {
-      ReferenceCounting<FunctionVariable> u
-	= (*j)->getUnknown();
-      ReferenceCounting<TestFunctionVariable> v
-	= (*j)->getTestFunction();
+      const std::string& unknownName = (*j)->getUnknownName();
+      const std::string& testFunctionName = (*j)->getTestFunctionName();
 
-      bilinearPlus.push_back(new VariationalMuGradUGradVExpression(f,u,v));
+      bilinearPlus.push_back(new VariationalMuGradUGradVExpression(f,unknownName,testFunctionName));
       break;
     }
     case MultiLinearExpression::dxUdxV: {
-      ReferenceCounting<FunctionVariable> u
-	= (*j)->getUnknown();
-      ReferenceCounting<TestFunctionVariable> v
-	= (*j)->getTestFunction();
+      const std::string& unknownName = (*j)->getUnknownName();
+      const std::string& testFunctionName = (*j)->getTestFunctionName();
 
       IntegratedOperatorExpression::OperatorType t
 	= (*j)->getTestFunctionOperator();
@@ -205,14 +198,12 @@ __getBandLForms3D(MultiLinearExpressionSum::iterator begin,
       }
       }
 
-      bilinearPlus.push_back(new VariationalAlphaDxUDxVExpression(f,m,n,u,v));
+      bilinearPlus.push_back(new VariationalAlphaDxUDxVExpression(f,m,n,unknownName,testFunctionName));
       break;
     }
     case MultiLinearExpression::UdxV: {
-      ReferenceCounting<FunctionVariable> u
-	= (*j)->getUnknown();
-      ReferenceCounting<TestFunctionVariable> v
-	= (*j)->getTestFunction();
+      const std::string& unknownName = (*j)->getUnknownName();
+      const std::string& testFunctionName = (*j)->getTestFunctionName();
 
       IntegratedOperatorExpression::OperatorType t
 	= (*j)->getTestFunctionOperator();
@@ -244,14 +235,12 @@ __getBandLForms3D(MultiLinearExpressionSum::iterator begin,
       }
       }
 
-      bilinearPlus.push_back(new VariationalNuUdxVExpression(f,n,u,v));
+      bilinearPlus.push_back(new VariationalNuUdxVExpression(f,n,unknownName,testFunctionName));
       break;
     }
     case MultiLinearExpression::dxUV: {
-      ReferenceCounting<FunctionVariable> u
-	= (*j)->getUnknown();
-      ReferenceCounting<TestFunctionVariable> v
-	= (*j)->getTestFunction();
+      const std::string& unknownName = (*j)->getUnknownName();
+      const std::string& testFunctionName = (*j)->getTestFunctionName();
 
       IntegratedOperatorExpression::OperatorType t
 	= (*j)->getUnknownOperator();
@@ -283,16 +272,14 @@ __getBandLForms3D(MultiLinearExpressionSum::iterator begin,
       }
       }
 
-      bilinearPlus.push_back(new VariationalNuDxUVExpression(f,n,u,v));
+      bilinearPlus.push_back(new VariationalNuDxUVExpression(f,n,unknownName,testFunctionName));
       break;
     }
     case MultiLinearExpression::UV: {
-      ReferenceCounting<FunctionVariable> u
-	= (*j)->getUnknown();
-      ReferenceCounting<TestFunctionVariable> v
-	= (*j)->getTestFunction();
+      const std::string& unknownName = (*j)->getUnknownName();
+      const std::string& testFunctionName = (*j)->getTestFunctionName();
 
-      bilinearPlus.push_back(new VariationalAlphaUVExpression(f,u,v));
+      bilinearPlus.push_back(new VariationalAlphaUVExpression(f,unknownName,testFunctionName));
       break;
     }
     case MultiLinearExpression::gradV: {
@@ -308,18 +295,16 @@ __getBandLForms3D(MultiLinearExpressionSum::iterator begin,
       break;
     }
     case MultiLinearExpression::V: {
-      ReferenceCounting<TestFunctionVariable> v
-	= (*j)->getTestFunction();
+      const std::string& testFunctionName = (*j)->getTestFunctionName();
 
-      linearMinus.push_back(new VariationalFVExpression(f,v));
+      linearMinus.push_back(new VariationalFVExpression(f,testFunctionName));
       break;
     }
     case MultiLinearExpression::dxFV: {
       ReferenceCounting<FunctionExpression> g
 	= (*j)->getFunctionExpression();
 
-      ReferenceCounting<TestFunctionVariable> v
-	= (*j)->getTestFunction();
+      const std::string& testFunctionName = (*j)->getTestFunctionName();
 
       IntegratedOperatorExpression::OperatorType t
 	= (*j)->getFunctionOperator();
@@ -345,16 +330,15 @@ __getBandLForms3D(MultiLinearExpressionSum::iterator begin,
       }
       }
 
-      linearMinus.push_back(new VariationalFdxGVExpression(f,g,v,n));
+      linearMinus.push_back(new VariationalFdxGVExpression(f,g,testFunctionName,n));
       break;
     }
     case MultiLinearExpression::gradFgradV: {
       ReferenceCounting<FunctionExpression> g
 	= (*j)->getFunctionExpression();
-      ReferenceCounting<TestFunctionVariable> v
-	= (*j)->getTestFunction();
+      const std::string& testFunctionName = (*j)->getTestFunctionName();
 
-      linearMinus.push_back(new VariationalFgradGgradVExpression(f,g,v));
+      linearMinus.push_back(new VariationalFgradGgradVExpression(f,g,testFunctionName));
       break;
     }
     default: {

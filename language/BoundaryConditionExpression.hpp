@@ -41,7 +41,9 @@ protected:
   ConstReferenceCounting<BoundaryCondition> __boundaryCondition;
 
   ReferenceCounting<BoundaryExpression> __boundary;
-  ReferenceCounting<FunctionVariable> __unknown;
+
+  const std::string __unknownName;
+
 public:
   enum BoundaryConditionType {
     dirichlet,
@@ -49,9 +51,9 @@ public:
     fourrier // also known as Robin
   };
 
-  ReferenceCounting<FunctionVariable> unknown() const
+  const std::string& unknownName() const
   {
-    return __unknown;
+    return __unknownName;
   }
 
 private:
@@ -73,7 +75,7 @@ public:
   BoundaryConditionExpression(const BoundaryConditionExpression& e);
 
   BoundaryConditionExpression(ReferenceCounting<BoundaryExpression> boundary,
-			      ReferenceCounting<FunctionVariable> unknown,
+			      const std::string& unknownName,
 			      const BoundaryConditionExpression::BoundaryConditionType& t);
 
   virtual ~BoundaryConditionExpression();

@@ -77,7 +77,7 @@ public:
   };
 
 protected:
-  ReferenceCounting<FunctionVariable> __unknown;
+  const std::string __unknownName;
 
   ReferenceCounting<PDEOperator> __pdeOperator;
 
@@ -85,16 +85,16 @@ private:
   PDEScalarOperatorType __pdeScalarOperatorType;
 
 public:
-  ReferenceCounting<FunctionVariable> unknown()
+  const std::string& unknownName() const
   {
-    return __unknown;
+    return __unknownName;
   }
 
   ReferenceCounting<PDEOperator> pdeOperator();
 
   PDEScalarOperatorExpression(const PDEScalarOperatorExpression& e);
 
-  PDEScalarOperatorExpression(ReferenceCounting<FunctionVariable> unknown,
+  PDEScalarOperatorExpression(const std::string& unknownName,
 			      PDEScalarOperatorType t);
 
   virtual ~PDEScalarOperatorExpression();
@@ -110,7 +110,7 @@ public:
   };
 
 public:
-  typedef std::map<FunctionVariable*,
+  typedef std::map<std::string,
 		   ReferenceCounting<PDEOperator> > PDEOperatorList;
 
 protected:
@@ -142,7 +142,7 @@ private:
 
   std::ostream& put(std::ostream& os) const
   {
-    os << "div(" << (*__mu) << "*grad(" << (*__unknown).name() << "))";
+    os << "div(" << (*__mu) << "*grad(" << __unknownName << "))";
     return os;
   }
 
@@ -151,9 +151,9 @@ public:
 
   bool __checkBoundaryExpression() const;
 
-  PDEScalarOperatorExpressionDivMuGrad(ReferenceCounting<FunctionVariable> unknown,
-				 ReferenceCounting<FunctionExpression> mu)
-    : PDEScalarOperatorExpression(unknown, PDEScalarOperatorExpression::divMuGrad),
+  PDEScalarOperatorExpressionDivMuGrad(const std::string& unknownName,
+				       ReferenceCounting<FunctionExpression> mu)
+    : PDEScalarOperatorExpression(unknownName, PDEScalarOperatorExpression::divMuGrad),
       __mu(mu)
   {
     ;
@@ -181,7 +181,7 @@ private:
 
   std::ostream& put(std::ostream& os) const
   {
-    os << (*__Alpha) << '*' << (*__unknown).name();
+    os << (*__Alpha) << '*' << __unknownName;
     return os;
   }
 
@@ -190,9 +190,9 @@ private:
 public:
   bool __checkBoundaryExpression() const;
 
-  PDEScalarOperatorExpressionOrderZero(ReferenceCounting<FunctionVariable> unknown,
-				 ReferenceCounting<FunctionExpression> alpha)
-    : PDEScalarOperatorExpression(unknown, PDEScalarOperatorExpression::zerothOrder),
+  PDEScalarOperatorExpressionOrderZero(const std::string& unknownName,
+				       ReferenceCounting<FunctionExpression> alpha)
+    : PDEScalarOperatorExpression(unknownName, PDEScalarOperatorExpression::zerothOrder),
       __Alpha(alpha)
   {
     ;
@@ -226,7 +226,7 @@ protected:
       if (__nu[i] != 0) {
 	if (plus)
 	  os << '+';
-	os << *(__nu[i]) << "*d" << d[i] << '(' << (*__unknown).name() << ')';
+	os << *(__nu[i]) << "*d" << d[i] << '(' << __unknownName << ')';
 	plus = true;
       }
     return os;
@@ -259,15 +259,15 @@ public:
     return __nu[i];
   }
 
-  ReferenceCounting<FunctionVariable> unknown()
+  const std::string& unknownName() const
   {
-    return __unknown;
+    return __unknownName;
   }
 
   PDEScalarOperatorExpressionOrderOne(const std::string& operatorName,
-				      ReferenceCounting<FunctionVariable> unknown,
+				      const std::string&unknownName,
 				      ReferenceCounting<FunctionExpression> alpha)
-    : PDEScalarOperatorExpression(unknown, PDEScalarOperatorExpression::firstOrder)
+    : PDEScalarOperatorExpression(unknownName, PDEScalarOperatorExpression::firstOrder)
   {
     __nu[0] = 0; __nu[1] = 0; __nu[2] = 0;
 
@@ -286,8 +286,8 @@ public:
     }
   }
 
-  PDEScalarOperatorExpressionOrderOne(ReferenceCounting<FunctionVariable> unknown)
-    : PDEScalarOperatorExpression(unknown, PDEScalarOperatorExpression::firstOrder)
+  PDEScalarOperatorExpressionOrderOne(const std::string& unknownName)
+    : PDEScalarOperatorExpression(unknownName, PDEScalarOperatorExpression::firstOrder)
   {
     for (size_t i=0; i<3; ++i)
       __nu[i] = 0;
@@ -313,7 +313,7 @@ class PDEVectorialOperatorExpressionOrderOne
   friend class PDEVectorialOperatorExpressionOrderTwo;
 private:
   typedef
-  std::multimap<ReferenceCounting<FunctionVariable>,
+  std::multimap<std::string,
 		ReferenceCounting<PDEScalarOperatorExpressionOrderOne> >
   FirstOrderSum;
 
@@ -364,8 +364,7 @@ public:
 
   void operator+=(ReferenceCounting<PDEScalarOperatorExpressionOrderOne> pdeOp)
   {
-    __sum.insert(std::pair<FunctionVariable*,
-		 PDEScalarOperatorExpressionOrderOne*>((*pdeOp).unknown(),pdeOp));
+    __sum.insert(std::make_pair(pdeOp->unknownName(),pdeOp));
   }
 
   void operator+=(ReferenceCounting<PDEVectorialOperatorExpressionOrderOne> pdeVectOp)

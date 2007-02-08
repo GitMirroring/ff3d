@@ -178,57 +178,63 @@ public:
     return f;
   }
 
-  ReferenceCounting<FunctionVariable> getUnknown()
+  const std::string& getUnknownName() const
   {
-    ReferenceCounting<FunctionVariable> u = 0;
-    LinearListType::iterator i = __linearList.begin();
+    LinearListType::const_iterator i = __linearList.begin();
     while (i != __linearList.end()) {
-      IntegratedExpression& IE =
-	(*(*(*(*i)).integrated()).integratedExpression());
+      const IntegratedExpression& IE =
+	*(*i)->integrated()->integratedExpression();
 
       if (IE.integratedExpressionType()
 	  == IntegratedExpression::unknownFunction) {
-	IntegratedExpressionUnknown& I
-	  = dynamic_cast<IntegratedExpressionUnknown&>(IE);
+	const IntegratedExpressionUnknown& I
+	  = dynamic_cast<const IntegratedExpressionUnknown&>(IE);
 
-	u = I.unknown();
+	return I.unknownName();
       }
       ++i;
     }
-    assert(u != 0);
-    return u;
+    
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "Could not find unknown name",
+		       ErrorHandler::unexpected);
+    static std::string badName("unknown function");
+    return badName;
   }
 
-  ReferenceCounting<TestFunctionVariable> getTestFunction()
+  const std::string& getTestFunctionName() const
   {
-    ReferenceCounting<TestFunctionVariable> t = 0;
-    LinearListType::iterator i = __linearList.begin();
+    ConstReferenceCounting<TestFunctionVariable> t = 0;
+    LinearListType::const_iterator i = __linearList.begin();
     while (i != __linearList.end()) {
-      IntegratedExpression& IE =
-	(*(*(*(*i)).integrated()).integratedExpression());
+      const IntegratedExpression& IE =
+	*(*i)->integrated()->integratedExpression();
 
       if (IE.integratedExpressionType()
 	  == IntegratedExpression::testFunction) {
-	IntegratedExpressionTest& I
-	  = dynamic_cast<IntegratedExpressionTest&>(IE);
-	t = I.testFunction();
+	const IntegratedExpressionTest& I
+	  = dynamic_cast<const IntegratedExpressionTest&>(IE);
+	return I.testFunctionName();
       }
       ++i;
     }
-    assert(t != 0);
-    return t;
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "Could not find testfunction name",
+		       ErrorHandler::unexpected);
+    static std::string badName("unknown function");
+    return badName;
   }
 
-  IntegratedOperatorExpression::OperatorType getUnknownOperator()
+  IntegratedOperatorExpression::OperatorType getUnknownOperator() const
   {
     IntegratedOperatorExpression::OperatorType t
       = IntegratedOperatorExpression::undefined;
 
-    LinearListType::iterator i = __linearList.begin();
+    LinearListType::const_iterator i = __linearList.begin();
     while (i != __linearList.end()) {
-      IntegratedOperatorExpression& I = (*(*(*i)).integrated());
+      const IntegratedOperatorExpression& I = *(*i)->integrated();
 
-      IntegratedExpression& IE = (*I.integratedExpression());
+      const IntegratedExpression& IE = *I.integratedExpression();
 
       if (IE.integratedExpressionType()
 	  == IntegratedExpression::unknownFunction) {
@@ -247,9 +253,9 @@ public:
 
     LinearListType::iterator i = __linearList.begin();
     while (i != __linearList.end()) {
-      IntegratedOperatorExpression& I = (*(*(*i)).integrated());
+      const IntegratedOperatorExpression& I = *(*i)->integrated();
 
-      IntegratedExpression& IE = (*I.integratedExpression());
+      const IntegratedExpression& IE = *I.integratedExpression();
 
       if (IE.integratedExpressionType()
 	  == IntegratedExpression::testFunction) {
@@ -261,16 +267,16 @@ public:
     return t;
   }
 
-  IntegratedOperatorExpression::OperatorType getFunctionOperator()
+  IntegratedOperatorExpression::OperatorType getFunctionOperator() const
   {
     IntegratedOperatorExpression::OperatorType t
       = IntegratedOperatorExpression::undefined;
 
-    LinearListType::iterator i = __linearList.begin();
+    LinearListType::const_iterator i = __linearList.begin();
     while (i != __linearList.end()) {
-      IntegratedOperatorExpression& I = (*(*(*i)).integrated());
+      const IntegratedOperatorExpression& I = *(*i)->integrated();
 
-      IntegratedExpression& IE = (*I.integratedExpression());
+      const IntegratedExpression& IE = *I.integratedExpression();
 
       if (IE.integratedExpressionType()
 	  == IntegratedExpression::function) {
@@ -282,18 +288,18 @@ public:
     return t;
   }
 
-  ReferenceCounting<FunctionExpression> getFunctionExpression()
+  ReferenceCounting<FunctionExpression> getFunctionExpression() const
   {
     ReferenceCounting<FunctionExpression> f = 0;
-    LinearListType::iterator i = __linearList.begin();
+    LinearListType::const_iterator i = __linearList.begin();
     while (i != __linearList.end()) {
-      IntegratedExpression& IE =
-	(*(*(*(*i)).integrated()).integratedExpression());
+      const IntegratedExpression& IE =
+	*(*i)->integrated()->integratedExpression();
 
       if (IE.integratedExpressionType()
 	  == IntegratedExpression::function) {
-	IntegratedExpressionFunctionExpression& I
-	  = dynamic_cast<IntegratedExpressionFunctionExpression&>(IE);
+	const IntegratedExpressionFunctionExpression& I
+	  = dynamic_cast<const IntegratedExpressionFunctionExpression&>(IE);
 
 	f = I.function();
       }
@@ -334,7 +340,7 @@ public:
     return __realList.end();
   }
 
-  OperatorType operatorType()
+  OperatorType operatorType() const
   {
     IntegratedOperatorExpression::OperatorType unknown
       = IntegratedOperatorExpression::undefined;
@@ -345,10 +351,10 @@ public:
     IntegratedOperatorExpression::OperatorType function
       = IntegratedOperatorExpression::undefined;
 
-    for(LinearListType::iterator i = __linearList.begin();
+    for(LinearListType::const_iterator i = __linearList.begin();
 	i != __linearList.end(); ++i) {
-      IntegratedOperatorExpression& I = (*(*(*i)).integrated());
-      switch((*I.integratedExpression()).integratedExpressionType()) {
+      const IntegratedOperatorExpression& I = *(*i)->integrated();
+      switch(I.integratedExpression()->integratedExpressionType()) {
       case IntegratedExpression::testFunction: {
 	test = I.operatorType();
 	break;
@@ -533,13 +539,13 @@ public:
     return t;
   }
 
-  LinearFormType linearFormType()
+  LinearFormType linearFormType() const
   {
     LinearFormType t;
-    LinearListType::iterator i = __linearList.begin();
+    LinearListType::const_iterator i = __linearList.begin();
     switch (__linearList.size()) {
     case 1: {
-      IntegratedExpression& I=*(*(*(*i)).integrated()).integratedExpression();
+      const IntegratedExpression& I=*(*i)->integrated()->integratedExpression();
       if (I.integratedExpressionType() != IntegratedExpression::testFunction) {
 	const std::string errorMsg
 	  = "error defining "+stringify(*this)+"\n"

@@ -29,12 +29,15 @@
 #include <ScalarFunctionBase.hpp>
 #include <Fourrier.hpp>
 
+#include <VariableList.hpp>
+extern VariableList variableList;
+
 std::ostream&
 BoundaryConditionExpressionFourrier::
 put(std::ostream& os) const
 {
-  os << "\t\t" << (*__Alpha) << '*' << __unknown->name()
-     <<" + dnu(" << __unknown->name() << ") = " << (*__g)
+  os << "\t\t" << (*__Alpha) << '*' << __unknownName
+     <<" + dnu(" << __unknownName << ") = " << (*__g)
      << " on " << (*__boundary);
   return os;
 }
@@ -52,7 +55,7 @@ execute()
   ReferenceCounting<UnknownListExpression> L
     = Information::instance().getUnknownList();
 
-  size_t n = L->number(__unknown);
+  size_t n = L->number(__unknownName);
 
   ReferenceCounting<PDECondition> F = new Fourrier(alpha,g,n);
 
@@ -61,12 +64,12 @@ execute()
 }
 
 BoundaryConditionExpressionFourrier::
-BoundaryConditionExpressionFourrier(ReferenceCounting<FunctionVariable> unknown,
+BoundaryConditionExpressionFourrier(const std::string& unknownName,
 				    ReferenceCounting<FunctionExpression> alpha,
 				    ReferenceCounting<FunctionExpression> g,
 				    ReferenceCounting<BoundaryExpression> boundary)
   : BoundaryConditionExpression(boundary,
-				unknown,
+				unknownName,
 				BoundaryConditionExpression::neumann),
     __Alpha(alpha),
     __g(g)

@@ -38,47 +38,59 @@ class Expression
 {
 public:
   enum  Type {
-    real,
     boolean,
-    vector3,
-    function,
-    field,
-    string,
-    mesh,
-    scene,
-    domain,
-    unknownList,
-    unknown,
-    boundaryConditionList,
-    boundaryCondition,
     boundary,
-    pdeOperator,
-    pdeOperatorSum,
-    pdeEquation,
-    pdeProblem,
-    solver,
-    option,
-    ofstreamexpression,
-    ostreamexpression,
-    ostreamExpressionList,
-    solverOptions,
-    subOptionList,
-    subOption,
-    testFunctionList,
+    boundaryCondition,
+    boundaryConditionList,
+
+    domain,
+
+    field,
+    function,
+
     integrated,
     integratedOperator,
+    insideExpression,
+    insideListExpression,
+
     linearExp,
+
+    mesh,
     multiLinearExp,
     multiLinearExpSum,
     multiLinearForm,
     multiLinearFormSum,
+
+    ofstreamexpression,
+    option,
+    ostreamexpression,
+    ostreamExpressionList,
+
+    pdeEquation,
+    pdeOperator,
+    pdeOperatorSum,
+    pdeProblem,
+    problem,
+
+    real,
+
+    scene,
+    solver,
+    solverOptions,
+    string,
+    subOption,
+    subOptionList,
+
+    testFunctionList,
+
+    unknown,
+    unknownList,
+
     variationalFormula,
     variationalBilinearOperator,
     variationalLinearOperator,
     variationalDirichlet,
-    problem,
-    insideExpression,
-    insideListExpression
+    vector3
   };
 
 private:

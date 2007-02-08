@@ -65,7 +65,9 @@
 #include <FunctionExpressionObjectCharacteristic.hpp>
 #include <FunctionExpressionRead.hpp>
 #include <FunctionExpressionUnaryMinus.hpp>
+#include <FunctionExpressionVariable.hpp>
 
+#include <UnknownExpression.hpp>
 #include <UnknownListExpression.hpp>
 
 #include <MeshExpression.hpp>
@@ -136,6 +138,10 @@
 #include <ErrorHandler.hpp>
 #include <Stringify.hpp>
 
+#include <VariableLexerRepository.hpp>
+
+  extern VariableLexerRepository variableLexerRepository;
+
   //! The set of instructions.
   extern std::vector<ReferenceCounting<Instruction> > iSet;
 %}
@@ -162,7 +168,7 @@
   DomainExpression* domain;
   OFStreamExpression* ofstream;
 
-  FunctionExpressionVariable* unknown;
+  UnknownExpression* unknownExpression;
   UnknownListExpression* unknownList;
 
   TestFunctionVariable* testFunction;
@@ -243,15 +249,17 @@
 %token <value> NUM "real_t value" /* real_t precision number */
 
 /* Variables */
-%token <realVariable> VARREALID "real_t variable"
-%token <vector3Variable> VARVECTID "vector variable"
-%token <functionVariable> VARFNCTID VARFEMFNCTID "function variable"
-%token <meshVariable> MESHID
+%token <str> VARREALID "real_t variable"
+%token <str> VARVECTID "vector variable"
+%token <str> VARFNCTID VARFEMFNCTID "function variable"
+%token <str> MESHID
 
-%token <sceneVariable> VARSCENEID "scene variable"
-%token <domainVariable> VARDOMAINID "domain variable"
-%token <unknownVariable> VARUNKNOWNID "unkown variable"
-%token <testFunction> VARTESTFUNCTIONID "test function variable"
+%token <str> VARSCENEID "scene variable"
+%token <str> VARDOMAINID "domain variable"
+%token <str> VARUNKNOWNID "unkown variable"
+%token <str> VARTESTFUNCTIONID "test function variable"
+
+%token <str> VAROFSTREAMID
 
 %type <integratedFunction> operatorFunctionExp
 %type <integratedFunction> operatorOrFunctionExp
@@ -275,7 +283,8 @@
 %type <domain> domainexp "domain"
 %type <insideExpression> inoutexp 
 %type <insideListExpression> domaindefexp
-%type <unknown> unknownexp "unknown"
+
+%type <unknownExpression> unknownexp "unknown"
 %type <unknownList> unknownlistexp declareSolve "unknown list"
 
 %type <ofstream> ofstreamexp "ofstream"
@@ -375,6 +384,9 @@
 
 %token SOLVE "solve"
 
+%token OPENBLOCK "{"
+%token CLOSEBLOCK "}"
+
 %token DNU CONVECT
 
 %token INCR DECR
@@ -408,7 +420,6 @@
 %token PDEQ /* PDE is the name of the class */
 %token TESTS
 %token IN ON BY INSIDE OUTSIDE POV
-%token <ofstreamVariable> VAROFSTREAMID
 %token COUT
 %token CERR
 %token <str> ITEMS
@@ -485,12 +496,30 @@ simpleinst:
 ;
 
 block:
-  '{' instlist '}'
+  openblockexp instlist closeblockexp
 {
-  $$ = new InstructionList();
-  static_cast<InstructionList*>($$)->add($2);
+  InstructionList* i= new InstructionList();
+  i->add(new InstructionBlockBegin());
+  i->add($2);
+  i->add(new InstructionBlockEnd());
+  $$ = i;
 }
 ;
+
+openblockexp:
+  OPENBLOCK
+{
+  variableLexerRepository.beginBlock();
+}
+;
+
+closeblockexp:
+ CLOSEBLOCK
+{
+  variableLexerRepository.endBlock();
+}
+;
+
 
 statement:
   selectionStatement
@@ -528,16 +557,19 @@ declaration:
   DOUBLE NAME
 {
   //! Default value is set to 0.
+  variableLexerRepository.add(*$2,VARREALID);
   ReferenceCounting<RealExpression> zero
     = new RealExpressionValue(0);
   $$ = new InstructionDeclaration<RealExpression, RealVariable>(*$2, zero);
 }
 | DOUBLE NAME '=' realexp
 {
+  variableLexerRepository.add(*$2,VARREALID);
   $$ = new InstructionDeclaration<RealExpression, RealVariable>(*$2,$4);
 }
 | VECTOR NAME
 {
+  variableLexerRepository.add(*$2,VARVECTID);
   ReferenceCounting<RealExpression> zero
     = new RealExpressionValue(0);
   ReferenceCounting<Vector3Expression> zeroV
@@ -546,10 +578,12 @@ declaration:
 }
 | VECTOR NAME '=' vector3exp
 {
+  variableLexerRepository.add(*$2,VARVECTID);
   $$ = new InstructionDeclaration<Vector3Expression, Vector3Variable>(*$2,$4);
 }
 | FUNCTION NAME
 {
+  variableLexerRepository.add(*$2,VARFNCTID);
   ReferenceCounting<RealExpression> __zero
     = new RealExpressionValue(0.);
 
@@ -560,6 +594,7 @@ declaration:
 }
 | FEMFUNCTION NAME '(' meshexp ')'
 {
+  variableLexerRepository.add(*$2,VARFEMFNCTID);
   ReferenceCounting<RealExpression> __zero
     = new RealExpressionValue(0.);
 
@@ -574,6 +609,7 @@ declaration:
 }
 | FEMFUNCTION NAME '(' meshexp ',' DISCRETIZATIONTYPE ')'
 {
+  variableLexerRepository.add(*$2,VARFEMFNCTID);
   fferr(0) << "warning: line " << fflexer->lineno()
 	   << ": deprecated syntaxe \"femfunction name(meshName,discretizationType)\"\n";
   fferr(0) << "warning: use \"femfunction name(meshName:discretizationType)\"\n";
@@ -591,6 +627,8 @@ declaration:
 }
 | FEMFUNCTION NAME '(' meshexp ':' DISCRETIZATIONTYPE ')'
 {
+  variableLexerRepository.add(*$2,VARFEMFNCTID);
+
   ReferenceCounting<RealExpression> __zero
     = new RealExpressionValue(0.);
 
@@ -604,10 +642,12 @@ declaration:
 }
 | FUNCTION NAME '=' fdexp
 {
+  variableLexerRepository.add(*$2,VARFNCTID);
   $$ = new InstructionDeclaration<FunctionExpression, FunctionVariable>(*$2,$4);
 }
 | FEMFUNCTION NAME '(' meshexp ')' '=' fdexp
 {
+  variableLexerRepository.add(*$2,VARFEMFNCTID);
   ReferenceCounting<FunctionExpression> f
     = new FunctionExpressionFEM($4, $7,				
 				DiscretizationType::LagrangianFEM1);
@@ -615,36 +655,43 @@ declaration:
 }
 | FEMFUNCTION NAME '(' meshexp ',' DISCRETIZATIONTYPE ')' '=' fdexp
 {
+  variableLexerRepository.add(*$2,VARFEMFNCTID);
   ReferenceCounting<FunctionExpression> f
     = new FunctionExpressionFEM($4, $9, $6);
   $$ = new InstructionDeclaration<FunctionExpression, FunctionVariable>(*$2,f);
 }
 | FEMFUNCTION NAME '(' meshexp ':' DISCRETIZATIONTYPE ')' '=' fdexp
 {
+  variableLexerRepository.add(*$2,VARFEMFNCTID);
   ReferenceCounting<FunctionExpression> f
     = new FunctionExpressionFEM($4, $9, $6);
   $$ = new InstructionDeclaration<FunctionExpression, FunctionVariable>(*$2,f);
 }
 | MESH NAME
 {
+  variableLexerRepository.add(*$2,MESHID);
   ReferenceCounting<MeshExpression> M = new MeshExpressionUndefined();
   $$ = new InstructionDeclaration<MeshExpression, MeshVariable>(*$2,M);
 }
 | MESH NAME '=' meshexp
 {
+  variableLexerRepository.add(*$2,MESHID);
   $$ = new InstructionDeclaration<MeshExpression, MeshVariable>(*$2,$4);
 }
 | SCENE NAME
 {
+  variableLexerRepository.add(*$2,VARSCENEID);
   ReferenceCounting<SceneExpression> M = new SceneExpressionUndefined();
   $$ = new InstructionDeclaration<SceneExpression, SceneVariable>(*$2,M);
 }
 | SCENE NAME '=' sceneexp
 {
+  variableLexerRepository.add(*$2,VARSCENEID);
   $$ = new InstructionDeclaration<SceneExpression, SceneVariable>(*$2,$4);
 }
 | DOMAIN_ NAME
 {
+  variableLexerRepository.add(*$2,VARDOMAINID);
   ReferenceCounting<DomainExpression> D
     = new DomainExpressionUndefined();
   $$ = new InstructionDeclaration<DomainExpression,
@@ -652,11 +699,15 @@ declaration:
 }
 | DOMAIN_ NAME '=' domainexp
 {
+  variableLexerRepository.add(*$2,VARDOMAINID);
+
   $$ = new InstructionDeclaration<DomainExpression,
     DomainVariable>(*$2,$4);
 }
 | OFSTREAM NAME
 {
+  variableLexerRepository.add(*$2,VAROFSTREAMID);
+
   ReferenceCounting<OFStreamExpression> ofstreamExpression
     = new OFStreamExpressionUndefined();
   $$ = new InstructionDeclaration<OFStreamExpression,
@@ -664,6 +715,8 @@ declaration:
 }
 | OFSTREAM NAME '=' ofstreamexp
 {
+  variableLexerRepository.add(*$2,VAROFSTREAMID);
+
   $$ = new InstructionDeclaration<OFStreamExpression,
                                   OFStreamVariable>(*$2,$4);
 }
@@ -724,8 +777,6 @@ affectation:
 declareSolve:
   SOLVE '(' unknownlistexp ')'
 {
-  UnknownListExpressionSet& U = *dynamic_cast<UnknownListExpressionSet*>($3);
-  U.unknownsDeclare();
   $$ = $3;
 }
 ;
@@ -781,7 +832,7 @@ otherinst:
   FileDescriptor* f = new FileDescriptor($3, $11);
   $$ = new InstructionSaveField(f, $5, $7, $9);
 }
-| declareSolve IN domainexp BY meshexp solveopts '{' problemexp '}'
+| declareSolve IN domainexp BY meshexp solveopts openblockexp problemexp closeblockexp
 {
   $$ = new InstructionList();
 
@@ -789,11 +840,8 @@ otherinst:
     = new SolverExpressionSolveFDM($1, $3, $5, $6, $8);
 
   $$ = new InstructionEvaluation<SolverExpressionSolveFDM>(solver);
-
-  UnknownListExpressionSet& U = *dynamic_cast<UnknownListExpressionSet*>($1);
-  U.unknownsUndeclare();
 }
-| declareSolve IN meshexp solveopts '{' problemexp '}'
+| declareSolve IN meshexp solveopts openblockexp problemexp closeblockexp
 {
   $$ = new InstructionList();
 
@@ -801,9 +849,6 @@ otherinst:
     = new SolverExpressionSolveFEM($1, $3, $4, $6);
 
   $$ = new InstructionEvaluation<SolverExpressionSolveFEM>(solver);
-
-  UnknownListExpressionSet& U = *dynamic_cast<UnknownListExpressionSet*>($1);
-  U.unknownsUndeclare();
 }
 | USING sceneexp ';'
 {
@@ -1145,6 +1190,7 @@ testfunctionexp:
   NAME
 {
   std::string name(*$1);
+  variableLexerRepository.add(name,VARTESTFUNCTIONID);
   $$ = new TestFunctionVariable(name);
 }
 ;
@@ -1622,49 +1668,37 @@ singleBoundaryexp:
 unknownexp:
   NAME
 {
-  std::string name(*$1);
-  ReferenceCounting<RealExpression> zero
-    = new RealExpressionValue(0);
-  ReferenceCounting<FunctionExpression> F
-    = new FunctionExpressionConstant(zero);
-  ReferenceCounting<FunctionVariable> U
-    = new FunctionVariable(name, F);
-  $$ = new FunctionExpressionVariable(U);
+  variableLexerRepository.add(*$1,VARUNKNOWNID);
+  $$ = new UnknownExpressionDeclaration(*$1);
 }
 | NAME ':' DISCRETIZATIONTYPE
 {
-  std::string name(*$1);
-  ReferenceCounting<RealExpression> zero
-    = new RealExpressionValue(0);
-  ReferenceCounting<FunctionExpression> F
-    = new FunctionExpressionConstant(zero);
-  ReferenceCounting<FunctionVariable> U
-    = new FunctionVariable(name, F);
-  $$ = new FunctionExpressionVariable(U, $3);
+  variableLexerRepository.add(*$1,VARUNKNOWNID);
+  $$ = new UnknownExpressionDeclaration(*$1,$3);
 }
 | VARUNKNOWNID
 {
-  $$ = new FunctionExpressionVariable($1);
+  $$ = new UnknownExpressionFunction($1);
 }
 | VARUNKNOWNID ':' DISCRETIZATIONTYPE
 {
-  $$ = new FunctionExpressionVariable($1,$3);
+  $$ = new UnknownExpressionFunction($1,$3);
 }
 | VARFNCTID
 {
-  $$ = new FunctionExpressionVariable($1);
+  $$ = new UnknownExpressionFunction($1);
 }
 | VARFNCTID ':' DISCRETIZATIONTYPE
 {
-  $$ = new FunctionExpressionVariable($1,$3);
+  $$ = new UnknownExpressionFunction($1,$3);
 }
 | VARFEMFNCTID
 {
-  $$ = new FunctionExpressionVariable($1);
+  $$ = new UnknownExpressionFunction($1);
 }
 | VARFEMFNCTID ':' DISCRETIZATIONTYPE
 {
-  $$ = new FunctionExpressionVariable($1,$3);
+  $$ = new UnknownExpressionFunction($1,$3);
 }
 ;
 

@@ -29,16 +29,17 @@
 #include <DomainExpression.hpp>
 #include <OFStreamExpression.hpp>
 
-const ReferenceCounting<RealExpression>
-RealVariable::expression() const
+ReferenceCounting<RealExpression>
+RealVariable::
+expression() const
 {
   return __expression;
 }
 
-ReferenceCounting<RealExpression>
+ConstReferenceCounting<RealExpression>
 RealVariable::operator=(ReferenceCounting<RealExpression> e)
 {
-  __expression=(*e).value();
+  __expression=e->value();
   return __expression;
 }
 
@@ -62,13 +63,14 @@ RealVariable::~RealVariable()
   ;
 }
 
-const ReferenceCounting<Vector3Expression>
-Vector3Variable::expression() const
+ReferenceCounting<Vector3Expression>
+Vector3Variable::
+expression() const
 {
   return __expression;
 }
 
-ReferenceCounting<Vector3Expression>
+ConstReferenceCounting<Vector3Expression>
 Vector3Variable::operator=(ReferenceCounting<Vector3Expression> e)
 {
   __expression=e;
@@ -103,7 +105,7 @@ FunctionVariable::expression() const
   return __expression;
 }
 
-ReferenceCounting<FunctionExpression>
+ConstReferenceCounting<FunctionExpression>
 FunctionVariable::operator=(ReferenceCounting<FunctionExpression> e)
 {
   __expression = e->value();
@@ -153,7 +155,9 @@ TestFunctionVariable::~TestFunctionVariable()
 
 
 
-const ReferenceCounting<MeshExpression> MeshVariable::expression() const
+ReferenceCounting<MeshExpression>
+MeshVariable::
+expression() const
 {
   if(__expression == 0) {
     throw ErrorHandler(__FILE__,__LINE__,
@@ -163,7 +167,7 @@ const ReferenceCounting<MeshExpression> MeshVariable::expression() const
   return __expression;
 }
 
-ReferenceCounting<MeshExpression>
+ConstReferenceCounting<MeshExpression>
 MeshVariable::operator=(ReferenceCounting<MeshExpression> e)
 {
   __expression = e;
@@ -198,7 +202,9 @@ MeshVariable::~MeshVariable()
 
 
 
-const ReferenceCounting<SceneExpression> SceneVariable::expression() const
+ReferenceCounting<SceneExpression>
+SceneVariable::
+expression() const
 {
   if(__expression == 0) {
     throw ErrorHandler(__FILE__,__LINE__,
@@ -208,7 +214,7 @@ const ReferenceCounting<SceneExpression> SceneVariable::expression() const
   return __expression;
 }
 
-ReferenceCounting<SceneExpression>
+ConstReferenceCounting<SceneExpression>
 SceneVariable::operator=(ReferenceCounting<SceneExpression> e)
 {
   __expression = e;
@@ -243,7 +249,9 @@ SceneVariable::~SceneVariable()
 
 
 
-const ReferenceCounting<DomainExpression> DomainVariable::expression() const
+ReferenceCounting<DomainExpression>
+DomainVariable::
+expression() const
 {
   if(__expression == 0) {
     throw ErrorHandler(__FILE__,__LINE__,
@@ -253,8 +261,9 @@ const ReferenceCounting<DomainExpression> DomainVariable::expression() const
   return __expression;
 }
 
-ReferenceCounting<DomainExpression>
-DomainVariable::operator=(ReferenceCounting<DomainExpression> e)
+ConstReferenceCounting<DomainExpression>
+DomainVariable::
+operator=(ReferenceCounting<DomainExpression> e)
 {
   __expression = e;
   return __expression;
@@ -289,7 +298,9 @@ DomainVariable::~DomainVariable()
 
 
 
-const ReferenceCounting<OFStreamExpression> OFStreamVariable::expression() const
+ReferenceCounting<OFStreamExpression>
+OFStreamVariable::
+expression() const
 {
   if(__expression == 0) {
     throw ErrorHandler(__FILE__,__LINE__,
@@ -299,8 +310,9 @@ const ReferenceCounting<OFStreamExpression> OFStreamVariable::expression() const
   return __expression;
 }
 
-ReferenceCounting<OFStreamExpression>
-OFStreamVariable::operator=(ReferenceCounting<OFStreamExpression> e)
+ConstReferenceCounting<OFStreamExpression>
+OFStreamVariable::
+operator=(ReferenceCounting<OFStreamExpression> e)
 {
   __expression = e;
   return __expression;

@@ -17,13 +17,13 @@
 
 //  $Id$
 
-#ifndef UNKNOWNLIST_EXPRESSION_HPP
-#define UNKNOWNLIST_EXPRESSION_HPP
+#ifndef UNKNOWN_LIST_EXPRESSION_HPP
+#define UNKNOWN_LIST_EXPRESSION_HPP
 
 #include <Expression.hpp>
 #include <Variable.hpp>
 
-#include <FunctionExpressionVariable.hpp>
+#include <UnknownExpression.hpp>
 
 #include <Stringify.hpp>
 #include <ErrorHandler.hpp>
@@ -41,7 +41,7 @@ class UnknownListExpression
   : public Expression
 {
 public:
-  typedef std::list<ReferenceCounting<FunctionExpressionVariable> > listType;
+  typedef std::list<ReferenceCounting<UnknownExpression> > listType;
 
   typedef listType::iterator iterator;
   typedef listType::const_iterator const_iterator;
@@ -50,10 +50,9 @@ public:
   virtual UnknownListExpression::const_iterator begin() const = 0;
   virtual UnknownListExpression::const_iterator end() const = 0;
 
-  virtual const size_t size() const = 0;
+  virtual size_t size() const = 0;
 
-  virtual const size_t 
-  number(ReferenceCounting<FunctionVariable>) const = 0;
+  virtual size_t number(const std::string& name) const = 0;
 
   UnknownListExpression()
     : Expression(Expression::unknownList)
@@ -125,27 +124,27 @@ public:
     return __list.end();
   }
 
-  inline const size_t size() const
+  inline size_t size() const
   {
     return __list.size();
   }
 
-  inline const size_t number(ReferenceCounting<FunctionVariable> f) const
+  inline size_t number(const std::string& name) const
   {
     size_t n = 0;
     for(listType::const_iterator i = __list.begin(); i != __list.end(); ++i) {
-      if ((*(*i)).variable() == f) {
+      if ((*i)->name() == name) {
 	return n;
       }
       ++n;
     }
 
     const std::string errorMsg
-      = stringify((*f).name())+" is not a variable of the unkown list";
+      = "\""+name+"\" is not a variable of the unkown list";
 
     throw ErrorHandler(__FILE__,__LINE__,
 		       errorMsg,
-		       ErrorHandler::normal);
+		       ErrorHandler::unexpected);
     return 0;
   }
 
@@ -154,8 +153,7 @@ public:
     return __list;
   }
 
-  void add(ReferenceCounting<FunctionExpressionVariable> u)
-  {
+  void add(ReferenceCounting<UnknownExpression> u) {
     for (listType::const_iterator i =  __list.begin();
 	 i != __list.end(); ++i) {
       if (*i == u) {
@@ -174,12 +172,6 @@ public:
   {
     ;
   }
-
-  //! Checks that variables are declared and does it if not.
-  void unknownsDeclare();
-
-  //! Make unknowns become standard functions.
-  void unknownsUndeclare();
 
   UnknownListExpressionSet()
     : UnknownListExpression()
@@ -200,5 +192,4 @@ public:
   }
 };
 
-#endif // UNKNOWNLIST_EXPRESSION_HPP
-
+#endif // UNKNOWN_LIST_EXPRESSION_HPP

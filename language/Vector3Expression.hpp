@@ -206,6 +206,7 @@ class Vector3ExpressionVariable
   : public Vector3Expression
 {
 private:
+  const std::string __vector3Name;
   ReferenceCounting<Vector3Variable> __vector3Variable;
   real_t __value[3];
 
@@ -216,7 +217,7 @@ public:
 
   void execute();
 
-  Vector3ExpressionVariable(ReferenceCounting<Vector3Variable> r);
+  Vector3ExpressionVariable(const std::string& vector3Name);
 
   Vector3ExpressionVariable(const Vector3ExpressionVariable& e);
 

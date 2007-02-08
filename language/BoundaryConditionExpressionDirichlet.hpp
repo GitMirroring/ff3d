@@ -56,11 +56,11 @@ public:
   /** 
    * Constructor
    * 
-   * @param unknown unknown variable
+   * @param unknownName unknown variable
    * @param g @f$ g @f$
    * @param boundary boundary expression
    */
-  BoundaryConditionExpressionDirichlet(ReferenceCounting<FunctionVariable> unknown,
+  BoundaryConditionExpressionDirichlet(const std::string& unknownName,
 				       ReferenceCounting<FunctionExpression> g,
 				       ReferenceCounting<BoundaryExpression> boundary);
 

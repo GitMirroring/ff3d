@@ -17,8 +17,8 @@
 
 //  $Id$
 
-#ifndef _PDEPROBLEM_EXPRESSION_HPP_
-#define _PDEPROBLEM_EXPRESSION_HPP_
+#ifndef PDEPROBLEM_EXPRESSION_HPP
+#define PDEPROBLEM_EXPRESSION_HPP
 
 #include <Expression.hpp>
 #include <Variable.hpp>
@@ -79,7 +79,7 @@ class PDEProblemExpressionDescription
 private:
   std::ostream& put(std::ostream& os) const;
 
-  ReferenceCounting<FunctionVariable> __unknown;
+  const std::string __unknownName;
   ReferenceCounting<PDEEquationExpression> __pdeEquation;
   ReferenceCounting<BoundaryConditionListExpression> __bcList;
 
@@ -99,7 +99,7 @@ public:
 
   ReferenceCounting<BoundaryConditionListExpression> bcList();
 
-  PDEProblemExpressionDescription(ReferenceCounting<FunctionVariable> unknown,
+  PDEProblemExpressionDescription(const std::string& unknownName,
 				  ReferenceCounting<PDEEquationExpression> pdeEquation,
 				  ReferenceCounting<BoundaryConditionListExpression> bcList);
 
@@ -108,5 +108,4 @@ public:
   ~PDEProblemExpressionDescription();
 };
 
-#endif // _PDEPROBLEM_EXPRESSION_HPP_
-
+#endif // PDEPROBLEM_EXPRESSION_HPP

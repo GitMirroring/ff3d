@@ -30,7 +30,11 @@
 
 #include <MassOperator.hpp>
 
-PDEOperatorExpression::PDEOperatorExpression(const PDEOperatorExpression& e)
+#include <VariableList.hpp>
+extern VariableList variableList;
+
+PDEOperatorExpression::
+PDEOperatorExpression(const PDEOperatorExpression& e)
   : Expression(e),
     __pdeOperatorType(e.__pdeOperatorType)
 {
@@ -70,7 +74,7 @@ PDEScalarOperatorExpression::pdeOperator()
 
 PDEScalarOperatorExpression::PDEScalarOperatorExpression(const PDEScalarOperatorExpression& e)
   : PDEOperatorExpression(e),
-    __unknown(e.__unknown),
+    __unknownName(e.__unknownName),
     __pdeOperator(e.__pdeOperator),
     __pdeScalarOperatorType(e.__pdeScalarOperatorType)
 {
@@ -78,10 +82,10 @@ PDEScalarOperatorExpression::PDEScalarOperatorExpression(const PDEScalarOperator
 }
 
 PDEScalarOperatorExpression::
-PDEScalarOperatorExpression(ReferenceCounting<FunctionVariable> unknown,
+PDEScalarOperatorExpression(const std::string& unknownName,
 			    PDEScalarOperatorType t)
   : PDEOperatorExpression(PDEOperatorExpression::scalar),
-    __unknown(unknown),
+    __unknownName(unknownName),
     __pdeScalarOperatorType(t)
 {
   ;
@@ -228,7 +232,7 @@ void PDEVectorialOperatorExpressionOrderTwo::__execute()
     FunctionMatrix;
 
   typedef
-    std::map<FunctionVariable*,FunctionMatrix > 
+    std::map<std::string,FunctionMatrix > 
     FunctionMatrixSet;
   FunctionMatrixSet matrixSet;
   
@@ -245,7 +249,7 @@ void PDEVectorialOperatorExpressionOrderTwo::__execute()
     
     for (PDEVectorialOperatorIterator j = pdeOpOrderOne.__sum.begin();
 	 j != pdeOpOrderOne.__sum.end(); ++j) {
-      PDEScalarOperatorExpressionOrderOne& operatorOrderOne = (*(*j).second);
+      PDEScalarOperatorExpressionOrderOne& operatorOrderOne = *j->second;
 
       FunctionMatrix& A = matrixSet[(*j).first];
 
@@ -294,9 +298,7 @@ void PDEVectorialOperatorExpressionOrderTwo::__execute()
 	}
       }
     SecondOrderOperator* secondOrderOp = new SecondOrderOperator(A);
-    __pdeOperatorList.insert(std::pair<FunctionVariable*,
-			     ReferenceCounting<PDEOperator> >((*i).first,
-							      secondOrderOp));
+    __pdeOperatorList.insert(std::make_pair(i->first,secondOrderOp));
   }
 }
 

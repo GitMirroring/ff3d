@@ -52,24 +52,24 @@ public:
    * 
    * @return size
    */
-  const size_t size() const
+  size_t size() const
   {
     return __list.size();
   }
 
-  inline const size_t
-  number(ReferenceCounting<TestFunctionVariable> f) const
+  inline size_t
+  number(const std::string& name) const
   {
     size_t n = 0;
     for(ListType::const_iterator i = __list.begin(); i != __list.end(); ++i) {
-      if ((*i) == f) {
+      if ((*i)->name() == name) {
 	return n;
       }
       ++n;
     }
 
     const std::string errorMsg
-      = stringify((*f).name())+" is not a variable of the test function list";
+      = name+" is not a variable of the test function list";
 
     throw ErrorHandler(__FILE__,__LINE__,
 		       errorMsg,

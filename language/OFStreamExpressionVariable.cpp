@@ -19,16 +19,20 @@
 
 #include <OFStreamExpressionVariable.hpp>
 
-ReferenceCounting<OFStreamExpression>
+#include <VariableList.hpp>
+extern VariableList variableList;
+
+ConstReferenceCounting<OFStreamExpression>
 OFStreamExpressionVariable::ofstreamExpression() const
 {
   return __ofstreamVariable->expression();
 }
 
 OFStreamExpressionVariable::
-OFStreamExpressionVariable(ReferenceCounting<OFStreamVariable> r)
+OFStreamExpressionVariable(const std::string& ofstreamName)
   : OFStreamExpression(OFStreamExpression::variable),
-    __ofstreamVariable(r)
+    __ofstreamName(ofstreamName),
+    __ofstreamVariable(0)
 {
   ;
 }
@@ -36,6 +40,7 @@ OFStreamExpressionVariable(ReferenceCounting<OFStreamVariable> r)
 OFStreamExpressionVariable::
 OFStreamExpressionVariable(const OFStreamExpressionVariable& e)
   : OFStreamExpression(e),
+    __ofstreamName(e.__ofstreamName),
     __ofstreamVariable(e.__ofstreamVariable)
 {
   ;
@@ -50,5 +55,6 @@ OFStreamExpressionVariable::
 void OFStreamExpressionVariable::
 execute()
 {
+  __ofstreamVariable = variableList.findVariable<OFStreamVariable>(__ofstreamName);
   __fout = __ofstreamVariable->expression()->ofstream();
 }

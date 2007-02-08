@@ -20,16 +20,20 @@
 #include <DomainExpressionVariable.hpp>
 #include <Domain.hpp>
 
+#include <VariableList.hpp>
+extern VariableList variableList;
+
 ReferenceCounting<DomainExpression>
 DomainExpressionVariable::domainExpression() const
 {
-  return (*__domainVariable).expression();
+  return __domainVariable->expression();
 }
 
 DomainExpressionVariable::
-DomainExpressionVariable(ReferenceCounting<DomainVariable> r)
+DomainExpressionVariable(const std::string& domainName)
   : DomainExpression(DomainExpression::variable),
-    __domainVariable(r)
+    __domainName(domainName),
+    __domainVariable(0)
 {
   ;
 }
@@ -37,6 +41,7 @@ DomainExpressionVariable(ReferenceCounting<DomainVariable> r)
 DomainExpressionVariable::
 DomainExpressionVariable(const DomainExpressionVariable& e)
   : DomainExpression(e),
+    __domainName(e.__domainName),
     __domainVariable(e.__domainVariable)
 {
   ;
@@ -51,5 +56,6 @@ DomainExpressionVariable::
 void DomainExpressionVariable::
 execute()
 {
+  __domainVariable = variableList.findVariable<DomainVariable>(__domainName);
   __domain = __domainVariable->expression()->domain();
 }

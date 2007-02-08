@@ -56,11 +56,11 @@ public:
   /** 
    * Constructor
    * 
-   * @param unknown the unknown variable
+   * @param unknownName the unknown variable
    * @param g @f$ g @f$
    * @param boundary boundary expression
    */
-  BoundaryConditionExpressionNeumann(ReferenceCounting<FunctionVariable> unknown,
+  BoundaryConditionExpressionNeumann(const std::string& unknownName,
 				     ReferenceCounting<FunctionExpression> g,
 				     ReferenceCounting<BoundaryExpression> boundary);
 

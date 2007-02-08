@@ -48,7 +48,7 @@ public:
     return __operatorType;
   }
 
-  ReferenceCounting<IntegratedExpression> integratedExpression()
+  ConstReferenceCounting<IntegratedExpression> integratedExpression() const
   {
     return __integratedExpression;
   }

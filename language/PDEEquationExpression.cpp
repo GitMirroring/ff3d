@@ -54,7 +54,7 @@ void PDEEquationExpression::execute()
   (*__pdeOperatorSum).execute();
   (*__secondMember).execute();
 
-  if ((*__secondMember).hasBoundaryExpression()) {
+  if (__secondMember->hasBoundaryExpression()) {
     throw ErrorHandler(__FILE__,__LINE__,
 		       "cannot evaluate the expression \""
 		       +stringify((*__secondMember))
@@ -62,6 +62,6 @@ void PDEEquationExpression::execute()
 		       ErrorHandler::normal);
   }
 
-  __pde = new PDE((*(*__pdeOperatorSum).vectorPDEOperator()), __secondMember->function());
+  __pde = new PDE(__pdeOperatorSum->vectorPDEOperator(), __secondMember->function());
 }
 

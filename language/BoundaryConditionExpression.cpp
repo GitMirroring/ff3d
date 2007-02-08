@@ -39,7 +39,7 @@ BoundaryConditionExpression(const BoundaryConditionExpression& e)
   : Expression(e),
     __boundaryCondition(e.__boundaryCondition),
     __boundary(e.__boundary),
-    __unknown(e.__unknown),
+    __unknownName(e.__unknownName),
     __boundaryConditionType(e.__boundaryConditionType)
 {
   ;
@@ -47,11 +47,11 @@ BoundaryConditionExpression(const BoundaryConditionExpression& e)
 
 BoundaryConditionExpression::
 BoundaryConditionExpression(ReferenceCounting<BoundaryExpression> boundary,
-			    ReferenceCounting<FunctionVariable> unknown,
+			    const std::string& unknownName,
 			    const BoundaryConditionExpression::BoundaryConditionType& t)
   : Expression(Expression::boundaryCondition),
     __boundary(boundary),
-    __unknown(unknown),
+    __unknownName(unknownName),
     __boundaryConditionType(t)
 {
   ;

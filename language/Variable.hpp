@@ -101,9 +101,9 @@ private:
   ReferenceCounting<RealExpression> __expression;
 
 public:
-  const ReferenceCounting<RealExpression> expression() const;
+  ReferenceCounting<RealExpression> expression() const;
 
-  ReferenceCounting<RealExpression>
+  ConstReferenceCounting<RealExpression>
   operator=(ReferenceCounting<RealExpression> e);
 
   RealVariable(const std::string& name,
@@ -129,9 +129,9 @@ private:
   ReferenceCounting<StringExpression> __expression;
 
 public:
-  const ReferenceCounting<StringExpression> expression() const;
+  ReferenceCounting<StringExpression> expression() const;
 
-  ReferenceCounting<StringExpression>
+  ConstReferenceCounting<StringExpression>
   operator=(ReferenceCounting<StringExpression> e);
 
   StringVariable(const std::string& name);
@@ -159,9 +159,9 @@ private:
   ReferenceCounting<Vector3Expression> __expression;
 
 public:
-  const ReferenceCounting<Vector3Expression> expression() const;
+  ReferenceCounting<Vector3Expression> expression() const;
 
-  ReferenceCounting<Vector3Expression>
+  ConstReferenceCounting<Vector3Expression>
   operator=(ReferenceCounting<Vector3Expression> e);
 
   Vector3Variable(const std::string& name,
@@ -209,7 +209,7 @@ public:
 
   ReferenceCounting<FunctionExpression> expression() const;
 
-  ReferenceCounting<FunctionExpression>
+  ConstReferenceCounting<FunctionExpression>
   operator=(ReferenceCounting<FunctionExpression> e);
 
   FunctionVariable(const std::string& name,
@@ -255,9 +255,9 @@ private:
   ReferenceCounting<MeshExpression> __expression;
 
 public:
-  const ReferenceCounting<MeshExpression> expression() const;
+  ReferenceCounting<MeshExpression> expression() const;
 
-  ReferenceCounting<MeshExpression>
+  ConstReferenceCounting<MeshExpression>
   operator=(ReferenceCounting<MeshExpression> e);
 
   MeshVariable(const std::string& name);
@@ -285,9 +285,9 @@ private:
   ReferenceCounting<SceneExpression> __expression;
 
 public:
-  const ReferenceCounting<SceneExpression> expression() const;
+  ReferenceCounting<SceneExpression> expression() const;
 
-  ReferenceCounting<SceneExpression>
+  ConstReferenceCounting<SceneExpression>
   operator=(ReferenceCounting<SceneExpression> e);
 
   SceneVariable(const std::string& name);
@@ -316,9 +316,9 @@ private:
   ReferenceCounting<DomainExpression> __expression;
 
 public:
-  const ReferenceCounting<DomainExpression> expression() const;
+  ReferenceCounting<DomainExpression> expression() const;
 
-  ReferenceCounting<DomainExpression>
+  ConstReferenceCounting<DomainExpression>
   operator=(ReferenceCounting<DomainExpression> e);
 
   DomainVariable(const std::string& name);
@@ -347,9 +347,9 @@ private:
   ReferenceCounting<OFStreamExpression> __expression;
 
 public:
-  const ReferenceCounting<OFStreamExpression> expression() const;
+  ReferenceCounting<OFStreamExpression> expression() const;
 
-  ReferenceCounting<OFStreamExpression>
+  ConstReferenceCounting<OFStreamExpression>
   operator=(ReferenceCounting<OFStreamExpression> e);
 
   OFStreamVariable(const std::string& name);

@@ -60,7 +60,7 @@ public:
    * 
    * @return __fout
    */
-  std::ofstream* ofstream() const
+  std::ofstream* ofstream()
   {
     if (__type == undefined) {
       throw ErrorHandler(__FILE__,__LINE__,

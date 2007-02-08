@@ -34,7 +34,7 @@
 #include <InsideExpression.hpp>
 #include <InsideListExpression.hpp>
 
-#include <UnknownListExpression.hpp>
+
 #include <BoundaryExpression.hpp>
 #include <BoundaryConditionExpression.hpp>
 #include <BoundaryConditionListExpression.hpp>
@@ -58,6 +58,9 @@
 #include <MultiLinearExpression.hpp>
 #include <MultiLinearFormExpression.hpp>
 
+#include <UnknownExpression.hpp>
+#include <UnknownListExpression.hpp>
+
 #include <VariationalFormulaExpression.hpp>
 #include <VariationalProblemExpression.hpp>
 
@@ -77,6 +80,9 @@
 
 #include <VariableList.hpp>
 extern VariableList variableList;
+
+#include <VariableLexerRepository.hpp>
+VariableLexerRepository variableLexerRepository;
 
 #include <ParameterCenter.hpp>
 
@@ -339,63 +345,15 @@ int FFLexer::isOption(const std::string& word)
 */
 int FFLexer::isVariable(const std::string& word)
 {
-  ReferenceCounting<Variable> variable = variableList.find(word);
-  if (variable == 0) {
-    return -1; // Not a known variable
-  } else {
-    // Make the variable point on the right region.
-    Variable* v = variable;
-    switch ((*variable).type()) {
-    case (Variable::real): {
-      fflval.realVariable = static_cast<RealVariable*>(v);
-      return VARREALID;
-    }
-    case (Variable::vector3): {
-      fflval.vector3Variable = static_cast<Vector3Variable*>(v);
-      return VARVECTID;
-    }
-    case (Variable::function): {
-      fflval.functionVariable = static_cast<FunctionVariable*>(v);
-      if ((*fflval.functionVariable).isSubscribed()) {
-	return VARUNKNOWNID;
-      } else {
-	switch ((*static_cast<FunctionVariable&>(*v).expression()).type()) {
-	case FunctionExpression::fem: {
-	  return VARFEMFNCTID;
-	}
-	default:
-	  return VARFNCTID;
-	}
-      }
-    }
-    case (Variable::mesh): {
-      fflval.meshVariable = static_cast<MeshVariable*>(v);
-      return MESHID;
-    }
-    case (Variable::scene): {
-      fflval.sceneVariable = static_cast<SceneVariable*>(v);
-      return VARSCENEID;
-    }
-    case (Variable::domain): {
-      fflval.domainVariable = static_cast<DomainVariable*>(v);
-      return VARDOMAINID;
-    }
-    case (Variable::ofstream): {
-      fflval.ofstreamVariable = static_cast<OFStreamVariable*>(v);
-      return VAROFSTREAMID;
-    }
-    case (Variable::testFuncion): {
-      fflval.testFunction = static_cast<TestFunctionVariable*>(v);
-      return VARTESTFUNCTIONID;
-    }
-    default: {
-      throw ErrorHandler(__FILE__,__LINE__,
-			 "unexpected variable type",
-			 ErrorHandler::unexpected);
-    }
-    }
+  const int token = variableLexerRepository.find(word);
+  if (token != -1) {
+//     if (fflval.str != 0) {
+//       delete fflval.str;
+//     }
+    fflval.str = new char[strlen(word.c_str())+1];
+    strcpy(fflval.str,word.c_str());
   }
-  return 0;
+  return token;
 }
 
 //! The lexer function.
@@ -514,7 +472,14 @@ int FFLexer::yylex()
       }
       break;
     }
-
+    case '{': {
+      yytext = "{";
+      return OPENBLOCK;
+    }
+    case '}': {
+      yytext = "}";
+      return CLOSEBLOCK;
+    }
     case '-': {
       if (nextChar == '-') {	// increment operator
 	in >> readChar;

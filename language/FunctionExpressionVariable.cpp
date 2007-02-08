@@ -20,6 +20,9 @@
 #include <FunctionExpressionVariable.hpp>
 #include <ScalarFunctionBase.hpp>
 
+#include <VariableList.hpp>
+extern VariableList variableList;
+
 std::ostream&
 FunctionExpressionVariable::
 put(std::ostream& os) const
@@ -48,7 +51,7 @@ variable()
 void FunctionExpressionVariable::
 execute()
 {
-  __functionVariable->expression()->execute();
+  __functionVariable = variableList.findVariable<FunctionVariable>(__functionName);
   __scalarFunction = __functionVariable->expression()->function();
   ScalarFunctionBase& function
     = const_cast<ScalarFunctionBase&>(*__scalarFunction);
@@ -56,10 +59,11 @@ execute()
 }
 
 FunctionExpressionVariable::
-FunctionExpressionVariable(ReferenceCounting<FunctionVariable> functionVariable,
+FunctionExpressionVariable(const std::string& functionName,
 			   const DiscretizationType::Type& discretizationType)
   : FunctionExpression(FunctionExpression::variable),
-    __functionVariable(functionVariable),
+    __functionName(functionName),
+    __functionVariable(0),
     __discretizationType(discretizationType)
 {
   ;
@@ -68,6 +72,7 @@ FunctionExpressionVariable(ReferenceCounting<FunctionVariable> functionVariable,
 FunctionExpressionVariable::
 FunctionExpressionVariable(const FunctionExpressionVariable& f)
   : FunctionExpression(f),
+    __functionName(f.__functionName),
     __functionVariable(f.__functionVariable),
     __discretizationType(f.__discretizationType)
 {

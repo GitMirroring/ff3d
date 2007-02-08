@@ -21,6 +21,8 @@
 #define VARIABLE_LIST_HPP
 
 #include <map>
+#include <vector>
+#include <cassert>
 
 #include <ReferenceCounting.hpp>
 #include <Variable.hpp>
@@ -33,53 +35,99 @@ class VariableList
 private:
   //! The container of variables.
   typedef std::map<std::string,ReferenceCounting<Variable> > Container;
-  VariableList::Container __variableList;
+  std::vector<Container> __variableList;
+
+  size_t __blockLevel;
 
 public:
-  inline ReferenceCounting<Variable> find(const std::string& name) const
+  ReferenceCounting<Variable> find(const std::string& name) const
   {
-    VariableList::Container::const_iterator i = __variableList.find(name);
-    if (i == __variableList.end()) {
-      return 0;
-    } else {
+    Container::const_iterator i;
+    size_t level=0;
+    for (; level<=__blockLevel;++level) {
+      i = __variableList[level].find(name);
+      if (i != __variableList[level].end()) break;
+    }
+    if (level>__blockLevel) return 0;
+    if (i == __variableList[level].end()) return 0;
+    else {
       return i->second;
     } 
   }
 
-  void change(ReferenceCounting<Variable> V)
+  template <typename VariableType>
+  ReferenceCounting<VariableType> findVariable(const std::string& name) const
   {
-    VariableList::Container::iterator i
-      = __variableList.find((*V).name().c_str());
+    ReferenceCounting<Variable> reference = this->find(name);
+    Variable* variable = reference;
+    assert(variable);
 
-    if (i == __variableList.end()) {
-      const std::string errorMsg
-	= "cannot modify variable "+stringify((*V).name())
-	+", since it is not declared";
-
+    VariableType* castedVariable = dynamic_cast<VariableType*>(variable);
+    if(not(castedVariable)) {
       throw ErrorHandler(__FILE__,__LINE__,
-			 errorMsg,
-			 ErrorHandler::normal);
-    } else {
-      i->second = V;
-    } 
+			 "cannot cast "+name
+			 +" of type "+stringify(variable->type()),
+			 ErrorHandler::unexpected);
+    }
+
+    return castedVariable;
   }
 
   void add(ReferenceCounting<Variable> v)
   {
-    __variableList[(*v).name()]=v;
+    if (find(v->name())) {
+      throw ErrorHandler (__FILE__,__LINE__,
+			  "variable "+v->name()+" already declared",
+			  ErrorHandler::unexpected);
+    }
+    __variableList[__blockLevel][v->name()]=v;
   }
 
   void remove(const std::string& name)
   {
-    __variableList.erase(name);
+    Container::const_iterator i;
+    size_t level=0;
+    for (; level<=__blockLevel;++level) {
+      i = __variableList[level].find(name);
+      if (i != __variableList[level].end()) break;
+    }
+    if ((i != __variableList[level].end()) and (level>__blockLevel)) {
+      __variableList[level].erase(name);
+    } else {
+      const std::string errorMsg
+	= "cannot erase variable "+name
+	+", since it is not declared";
+
+      throw ErrorHandler(__FILE__,__LINE__,
+			 errorMsg,
+			 ErrorHandler::unexpected);
+    }
   }
 
   void clear()
   {
     __variableList.clear();
+    __variableList.push_back(Container());
   }
 
+  void beginBlock()
+  {
+    __blockLevel++;
+    __variableList.push_back(Container());
+  }
+
+  void endBlock()
+  {
+    assert(__blockLevel>0);
+    __variableList[__blockLevel].clear();
+    __blockLevel--;
+    __variableList.pop_back();
+  }
+
+  VariableList(const VariableList& variableList);
+
   VariableList()
+    : __blockLevel(0)
   {
     ;
   }

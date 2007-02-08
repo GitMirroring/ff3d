@@ -20,6 +20,9 @@
 #include <Vector3Expression.hpp>
 #include <Variable.hpp>
 
+#include <VariableList.hpp>
+extern VariableList variableList;
+
 const real_t Vector3ExpressionVariable::value(size_t i) const
 {
   assert(i<3);
@@ -35,19 +38,24 @@ Vector3ExpressionVariable::component(const size_t& i) const
 
 void Vector3ExpressionVariable::execute()
 {
+  __vector3Variable = variableList.findVariable<Vector3Variable>(__vector3Name);
   for (size_t i=0; i<3; ++i)
     __value[i] = (*(*__vector3Variable).expression()).value(i);
 }
 
-Vector3ExpressionVariable::Vector3ExpressionVariable(ReferenceCounting<Vector3Variable> vector3Variable)
-  : __vector3Variable(vector3Variable)
+Vector3ExpressionVariable::
+Vector3ExpressionVariable(const std::string& vector3Name)
+  : __vector3Name(vector3Name),
+    __vector3Variable(0)
 {
   for (size_t i=0; i<3; ++i)
     __value[i]=0;
 }
 
-Vector3ExpressionVariable::Vector3ExpressionVariable(const Vector3ExpressionVariable& e)
-  : __vector3Variable(e.__vector3Variable)
+Vector3ExpressionVariable::
+Vector3ExpressionVariable(const Vector3ExpressionVariable& e)
+  : __vector3Name(e.__vector3Name),
+    __vector3Variable(e.__vector3Variable)
 {
   for (size_t i=0; i<3; ++i)
     __value[i]=e.__value[i];

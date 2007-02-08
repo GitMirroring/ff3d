@@ -144,13 +144,14 @@ class MeshExpressionVariable
   : public MeshExpression
 {
 private:
+  const std::string __meshName;
   ReferenceCounting<MeshVariable> __meshVariable;
 
   std::ostream& put(std::ostream& os) const
   {
-    os << (*__meshVariable).name();
+    os << __meshVariable->name();
     if (StreamCenter::instance().getDebugLevel() > 3) {
-      os << '{' << (*(*__meshVariable).expression()) << '}';
+      os << '{' << (*__meshVariable->expression()) << '}';
     }
     return os;
   }
@@ -158,7 +159,7 @@ private:
 public:
   void execute();
 
-  MeshExpressionVariable(ReferenceCounting<MeshVariable> r);
+  MeshExpressionVariable(const std::string& meshName);
 
   MeshExpressionVariable(const MeshExpressionVariable& e);
 

@@ -85,28 +85,28 @@ put(std::ostream& os) const
 }
 
 void SolverExpressionSolveFDM::
-__setScene(ReferenceCounting<DomainExpression> __domainExp) const
+__setScene(ReferenceCounting<DomainExpression> domainExp) const
 {
-  switch(__domainExp->domainType()) {
+  switch(domainExp->domainType()) {
   case DomainExpression::set: {
     DomainExpressionSet& D
-      = dynamic_cast<DomainExpressionSet&>(*__domainExp);
+      = dynamic_cast<DomainExpressionSet&>(*domainExp);
 
-    SceneExpression& SE
-      = dynamic_cast<SceneExpression&>(*(D.scene()));
+    const SceneExpression& SE
+      = dynamic_cast<const SceneExpression&>(*(D.scene()));
     Information::instance().setScene(SE.scene());
     break;
   }
   case DomainExpression::analytic: {
     DomainExpressionAnalytic& D
-      = dynamic_cast<DomainExpressionAnalytic&>(*__domainExp);
+      = dynamic_cast<DomainExpressionAnalytic&>(*domainExp);
 
     Information::instance().setScene(D.domain()->scene());
     break;
   }
   case DomainExpression::variable: {
-    const DomainExpressionVariable& D
-      = dynamic_cast<const DomainExpressionVariable&>(*__domain);
+    DomainExpressionVariable& D
+      = dynamic_cast<DomainExpressionVariable&>(*domainExp);
     __setScene(D.domainExpression());
     break;
   }
@@ -187,12 +187,12 @@ execute()
 
   for (UnknownListExpression::iterator i= __unknownList->begin();
        i != __unknownList->end(); ++i) {
-    FunctionExpression& f = **i;
-    f.execute();
+    UnknownExpression& unknown = **i;
+    unknown.execute();
 
-    FEMFunctionBuilder femFunctionBuilder;
-    femFunctionBuilder.build(discretization, mesh, *(f.value()->function()));
-    UL.push_back(femFunctionBuilder.getBuiltFunction());
+//     FEMFunctionBuilder femFunctionBuilder;
+//     femFunctionBuilder.build(discretization, mesh, *(f.value()->function()));
+//     UL.push_back(femFunctionBuilder.getBuiltFunction());
   }
 
   u.setUserFunction(UL);
@@ -226,10 +226,12 @@ execute()
   size_t i=0;
   for(UnknownListExpressionSet::listType::iterator u = UList.giveList().begin();
       u != UList.giveList().end(); ++u) {
-    FunctionExpressionVariable& computedU = dynamic_cast<FunctionExpressionVariable&>((*(*u)));
-    const ScalarFunctionBase* U = UL[i];
-    (*computedU.variable())
-      = new FunctionExpressionValue(U, false);
+    fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
+    std::exit(1);
+//     FunctionExpressionVariable& computedU = dynamic_cast<FunctionExpressionVariable&>((*(*u)));
+//     const ScalarFunctionBase* U = UL[i];
+//     (*computedU.variable())
+//       = new FunctionExpressionValue(U, false);
 
     ++i;
   }
@@ -333,11 +335,16 @@ execute()
 
   for (UnknownListExpression::iterator i= __unknownList->begin();
        i != __unknownList->end(); ++i) {
-    FunctionExpression& f = **i;
-    f.execute();
+    UnknownExpression& unknown = **i;
+    unknown.execute();
+
+    ReferenceCounting<FunctionVariable> unknownVariable
+      = variableList.findVariable<FunctionVariable>(unknown.name());
+
+    ConstReferenceCounting<ScalarFunctionBase> f = unknownVariable->expression()->function();
 
     FEMFunctionBuilder femFunctionBuilder;
-    femFunctionBuilder.build(discretization, mesh, *(f.value()->function()));
+    femFunctionBuilder.build(discretization, mesh, *f);
     UL.push_back(femFunctionBuilder.getBuiltFunction());
   }
 
@@ -372,11 +379,15 @@ execute()
   UnknownListExpressionSet& UList
     = dynamic_cast<UnknownListExpressionSet&>(*__unknownList);
   size_t i=0;
-  for(UnknownListExpressionSet::listType::iterator u = UList.giveList().begin();
-      u != UList.giveList().end(); ++u) {
-    FunctionExpressionVariable& computedU = dynamic_cast<FunctionExpressionVariable&>((*(*u)));
 
-    (*computedU.variable())
+  for(UnknownListExpressionSet::listType::iterator iunknown = UList.giveList().begin();
+      iunknown != UList.giveList().end(); ++iunknown) {
+    UnknownExpression& unknown = **iunknown;
+
+    ReferenceCounting<FunctionVariable> unknownVariable
+      = variableList.findVariable<FunctionVariable>(unknown.name());
+
+    (*unknownVariable)
       = new FunctionExpressionValue(UL[i], false);
 
     ++i;

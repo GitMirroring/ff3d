@@ -29,6 +29,9 @@
 
 #include <POVLexer.hpp>
 
+#include <VariableList.hpp>
+extern VariableList variableList;
+
 Scene* pScene;
 POVLexer* povlexer;
 
@@ -134,20 +137,23 @@ SceneExpressionPOVRay::
 
 void SceneExpressionVariable::execute()
 {
-  __scene = (*(*__sceneVariable).expression()).scene();
+  __sceneVariable = variableList.findVariable<SceneVariable>(__sceneName);
+  __scene = __sceneVariable->expression()->scene();
 }
 
 
-SceneExpressionVariable::SceneExpressionVariable(ReferenceCounting<SceneVariable> r)
-  : SceneExpression(0,
-		    SceneExpression::variable),
-    __sceneVariable(r)
+SceneExpressionVariable::
+SceneExpressionVariable(const std::string& sceneName)
+  : SceneExpression(0,SceneExpression::variable),
+    __sceneName(sceneName),
+    __sceneVariable(0)
 {
   ;
 }
 
 SceneExpressionVariable::SceneExpressionVariable(const SceneExpressionVariable& e)
   : SceneExpression(e),
+    __sceneName(e.__sceneName),
     __sceneVariable(e.__sceneVariable)
 {
   ;

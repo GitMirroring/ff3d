@@ -34,6 +34,8 @@ class OFStreamExpressionVariable
   : public OFStreamExpression
 {
 private:
+  const std::string __ofstreamName;
+
   ReferenceCounting<OFStreamVariable>
   __ofstreamVariable;		/**< the variable */
 
@@ -62,15 +64,15 @@ public:
    * 
    * @return __ofstreamVariable
    */
-  ReferenceCounting<OFStreamExpression>
+  ConstReferenceCounting<OFStreamExpression>
   ofstreamExpression() const;
 
   /** 
    * Constructor
    * 
-   * @param v given variable
+   * @param ofstreamName given variable name
    */
-  OFStreamExpressionVariable(ReferenceCounting<OFStreamVariable> v);
+  OFStreamExpressionVariable(const std::string& ofstreamName);
 
   /** 
    * Copy constructor

@@ -53,7 +53,7 @@ ReferenceCounting<Object> InsideListExpressionNot::objects(const Scene& S)
 
 ReferenceCounting<Object> InsideListExpressionLeaf::objects(const Scene& S)
 {
-  ReferenceCounting<Union> merge = new Union();
+  Union* merge = new Union();
 
   TinyVector<3> reference = (*__leaf).reference();
 
@@ -75,9 +75,9 @@ ReferenceCounting<Object> InsideListExpressionLeaf::objects(const Scene& S)
 		       ErrorHandler::normal);
   }
 
-  ReferenceCounting<Shape> leaves;
+  ConstReferenceCounting<Shape> leaves;
   if(numberOfLeafObjects == 1) { // leaf is just one object
-    leaves = (*(*(*merge).begin())).shape();
+    leaves = (*(*merge).begin())->shape();
   } else { // leaves are an union
     leaves = merge;
   }

@@ -60,6 +60,9 @@ public:
     decrement,
     evaluation,
 
+    blockBegin,
+    blockEnd,
+
     output,
     Using,
     exec,
@@ -69,10 +72,15 @@ public:
     none
   };
 
-private:
+protected:
   const Instruction::Type __type;
 
 public:
+  const Instruction::Type& type() const
+  {
+    return __type;
+  }
+
   virtual void execute() = 0;
 
   Instruction(const Instruction::Type& t)
@@ -593,11 +601,14 @@ private:
 public:
   void execute()
   {
+    ReferenceCounting<Variable> a
+      = new VarType(__name, __expression);
+    variableList.add(a);
+
+    ReferenceCounting<VarType> V 
+      = variableList.findVariable<VarType>(__name);
+
     __expression->execute();
-    Variable* variable
-      = variableList.find(__name);
-    ReferenceCounting<VarType> V
-      = dynamic_cast<VarType*>(variable);
     (*V) = __expression;
   }
 
@@ -606,16 +617,6 @@ public:
     : Instruction(Instruction::declaration),
       __name(name),
       __expression(e)
-  {
-    ReferenceCounting<Variable> a
-      = new VarType(__name, __expression);
-    variableList.add(a);
-  }
-
-  InstructionDeclaration(const InstructionDeclaration<DataType,VarType>& I)
-    : Instruction(I),
-      __name(I.__name),
-      __expression(I.__expression)
   {
     ;
   }
@@ -626,34 +627,36 @@ public:
   }
 };
 
-template<typename ExpType,
-	 typename DataType>
+template<typename DataType,
+	 typename VarType>
 class InstructionAffectation
   : public Instruction
 {
 private:
-  ReferenceCounting<DataType> __variable;
-  ReferenceCounting<ExpType> __expression;
+  std::string __variableName;
+  ReferenceCounting<DataType> __expression;
 
 public:
   void execute()
   {
     __expression->execute();
-    (*__variable) = __expression;
+
+    VarType* V = variableList.findVariable<VarType>(__variableName);
+    (*V) = __expression;
   }
 
-  InstructionAffectation(ReferenceCounting<DataType> v,
-			 ReferenceCounting<ExpType> e)
+  InstructionAffectation(const std::string& variableName,
+			 ReferenceCounting<DataType> e)
     : Instruction(Instruction::affectation),
-      __variable(v),
+      __variableName(variableName),
       __expression(e)
   {
     ;
   }
 
-  InstructionAffectation(const InstructionAffectation<DataType, ExpType>& I)
+  InstructionAffectation(const InstructionAffectation<DataType, VarType>& I)
     : Instruction(I),
-      __variable(I.__variable),
+      __variableName(I.__variableName),
       __expression(I.__expression)
   {
     ;
@@ -669,25 +672,28 @@ class InstructionRealExpressionIncrement
   : public Instruction
 {
 private:
-  ReferenceCounting<RealVariable> __variable;
+  std::string __variableName;
 
 public:
   void execute()
   {
-    const real_t r = __variable->expression()->realValue();
-    (*__variable) = new RealExpressionValue(r+1);
+    RealVariable* realVariable
+      = variableList.findVariable<RealVariable>(__variableName);;
+
+    const real_t r = realVariable->expression()->realValue();
+    (*realVariable) = new RealExpressionValue(r+1);
   }
 
-  InstructionRealExpressionIncrement(ReferenceCounting<RealVariable> v)
+  InstructionRealExpressionIncrement(const std::string& variableName)
     : Instruction(Instruction::increment),
-      __variable(v)
+      __variableName(variableName)
   {
     ;
   }
 
   InstructionRealExpressionIncrement(const InstructionRealExpressionIncrement& I)
     : Instruction(I),
-      __variable(I.__variable)
+      __variableName(I.__variableName)
   {
     ;
   }
@@ -702,25 +708,27 @@ class InstructionRealExpressionDecrement
   : public Instruction
 {
 private:
-  ReferenceCounting<RealVariable> __variable;
+  std::string __variableName;
 
 public:
   void execute()
   {
-    real_t r = __variable->expression()->realValue();
-    (*__variable) = new RealExpressionValue(r-1);
+    RealVariable* realVariable = variableList.findVariable<RealVariable>(__variableName);
+
+    const real_t r = realVariable->expression()->realValue();
+    (*realVariable) = new RealExpressionValue(r-1);
   }
 
-  InstructionRealExpressionDecrement(ReferenceCounting<RealVariable> v)
+  InstructionRealExpressionDecrement(const std::string& variableName)
     : Instruction(Instruction::decrement),
-      __variable(v)
+      __variableName(variableName)
   {
     ;
   }
 
   InstructionRealExpressionDecrement(const InstructionRealExpressionDecrement& I)
     : Instruction(I),
-      __variable(I.__variable)
+      __variableName(I.__variableName)
   {
     ;
   }
@@ -738,16 +746,16 @@ class InstructionAffectation<FunctionExpressionFEM, FunctionVariable>
   : public Instruction
 {
 private:
-  ReferenceCounting<FunctionVariable> __variable;
+  std::string __variableName;
   ReferenceCounting<FunctionExpression> __expression;
 
 public:
   void execute();
 
-  InstructionAffectation(ReferenceCounting<FunctionVariable> v,
+  InstructionAffectation(const std::string& variableName,
 			 ReferenceCounting<FunctionExpression> e)
     : Instruction(Instruction::affectation),
-      __variable(v),
+      __variableName(variableName),
       __expression(e)
   {
     ;
@@ -756,7 +764,7 @@ public:
   InstructionAffectation(const InstructionAffectation<FunctionExpressionFEM,
 			                              FunctionVariable>& I)
     : Instruction(I),
-      __variable(I.__variable),
+      __variableName(I.__variableName),
       __expression(I.__expression)
   {
     ;
@@ -896,4 +904,51 @@ public:
   }
 };
 
+class InstructionBlockBegin
+  : public Instruction
+{
+public:
+  void execute();
+
+  InstructionBlockBegin()
+    : Instruction(Instruction::blockBegin)
+  {
+    ;
+  }
+
+  InstructionBlockBegin(const InstructionBlockBegin& I)
+    : Instruction(I)
+  {
+    ;
+  }
+
+  ~InstructionBlockBegin()
+  {
+    ;
+  }
+};
+
+class InstructionBlockEnd
+  : public Instruction
+{
+public:
+  void execute();
+
+  InstructionBlockEnd()
+    : Instruction(Instruction::blockEnd)
+  {
+    ;
+  }
+
+  InstructionBlockEnd(const InstructionBlockEnd& I)
+    : Instruction(I)
+  {
+    ;
+  }
+
+  ~InstructionBlockEnd()
+  {
+    ;
+  }
+};
 #endif // INSTRUCTION_HPP

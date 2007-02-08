@@ -29,11 +29,14 @@
 #include <ScalarFunctionBase.hpp>
 #include <Dirichlet.hpp>
 
+#include <VariableList.hpp>
+extern VariableList variableList;
+
 std::ostream&
 BoundaryConditionExpressionDirichlet::
 put(std::ostream& os) const
 {
-  os << "\t\t" << __unknown->name() << " = " << (*__g)
+  os << "\t\t" << __unknownName << " = " << (*__g)
      << " on " << (*__boundary);
   return os;
 }
@@ -50,7 +53,7 @@ execute()
   ReferenceCounting<UnknownListExpression> L
     = Information::instance().getUnknownList();
 
-  size_t n = L->number(__unknown);
+  size_t n = L->number(__unknownName);
 
   ReferenceCounting<PDECondition> D = new Dirichlet(g,n);
 
@@ -59,11 +62,11 @@ execute()
 }
 
 BoundaryConditionExpressionDirichlet::
-BoundaryConditionExpressionDirichlet(ReferenceCounting<FunctionVariable> unknown,
+BoundaryConditionExpressionDirichlet(const std::string& unknownName,
 				     ReferenceCounting<FunctionExpression> g,
 				     ReferenceCounting<BoundaryExpression> boundary)
   : BoundaryConditionExpression(boundary,
-				unknown,
+				unknownName,
 				BoundaryConditionExpression::dirichlet),
     __g(g)
 {

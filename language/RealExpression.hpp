@@ -143,6 +143,7 @@ class RealExpressionVariable
   : public RealExpression
 {
 private:
+  std::string __variableName;
   ReferenceCounting<RealVariable> __realVariable;
   ReferenceCounting<RealExpression> __expression;
 
@@ -156,7 +157,7 @@ public:
 
   void execute();
 
-  RealExpressionVariable(ReferenceCounting<RealVariable> r);
+  RealExpressionVariable(const std::string& variableName);
 
   RealExpressionVariable(const RealExpressionVariable& e);
 

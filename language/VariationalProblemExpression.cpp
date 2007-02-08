@@ -121,8 +121,8 @@ __internalSetBilinearBC(VariationalFormulaExpression::BilinearOperatorList& bili
       ConstReferenceCounting<ScalarFunctionBase> alpha
 	= AlgebraicOperator::convert(I.alpha());
 
-      const size_t unknownNumber = __unknownList->number(I.unknown());
-      const size_t testNumber = __testFunctionList->number(I.testFunction());
+      const size_t unknownNumber = __unknownList->number(I.unknownName());
+      const size_t testNumber = __testFunctionList->number(I.testFunctionName());
 
       ReferenceCounting<BoundaryExpression> boundary = I.border();
 
@@ -160,11 +160,11 @@ __internalSetBilinear(VariationalFormulaExpression::BilinearOperatorList& biline
 	= dynamic_cast<VariationalMuGradUGradVExpression&>(**i);
 
       ConstReferenceCounting<ScalarFunctionBase> mu = AlgebraicOperator::convert(I.mu());
-      const size_t unknownNumber = __unknownList->number(I.unknown());
-      const size_t testNumber = __testFunctionList->number(I.testFunction());
+      const size_t unknownNumber = __unknownList->number(I.unknownName());
+      const size_t testNumber = __testFunctionList->number(I.testFunctionName());
 
       __variationalProblem->add(new VariationalMuGradUGradVOperator(unknownNumber,
-								      testNumber,
+								    testNumber,
 								      mu));
 
       break;
@@ -176,8 +176,8 @@ __internalSetBilinear(VariationalFormulaExpression::BilinearOperatorList& biline
       ConstReferenceCounting<ScalarFunctionBase> alpha
 	= AlgebraicOperator::convert(I.alpha());
 
-      const size_t unknownNumber = __unknownList->number(I.unknown());
-      const size_t testNumber = __testFunctionList->number(I.testFunction());
+      const size_t unknownNumber = __unknownList->number(I.unknownName());
+      const size_t testNumber = __testFunctionList->number(I.testFunctionName());
 
       __variationalProblem->add(new VariationalAlphaDxUDxVOperator(unknownNumber,
 								   testNumber,
@@ -194,8 +194,8 @@ __internalSetBilinear(VariationalFormulaExpression::BilinearOperatorList& biline
       ConstReferenceCounting<ScalarFunctionBase> nu
 	= AlgebraicOperator::convert(I.nu());
 
-      const size_t unknownNumber = __unknownList->number(I.unknown());
-      const size_t testNumber = __testFunctionList->number(I.testFunction());
+      const size_t unknownNumber = __unknownList->number(I.unknownName());
+      const size_t testNumber = __testFunctionList->number(I.testFunctionName());
 
       __variationalProblem->add(new VariationalNuUdxVOperator(unknownNumber,
 							      testNumber,
@@ -211,8 +211,8 @@ __internalSetBilinear(VariationalFormulaExpression::BilinearOperatorList& biline
       ConstReferenceCounting<ScalarFunctionBase> nu
 	= AlgebraicOperator::convert(I.nu());
 
-      const size_t unknownNumber = __unknownList->number(I.unknown());
-      const size_t testNumber = __testFunctionList->number(I.testFunction());
+      const size_t unknownNumber = __unknownList->number(I.unknownName());
+      const size_t testNumber = __testFunctionList->number(I.testFunctionName());
 
       __variationalProblem->add(new VariationalNuDxUVOperator(unknownNumber,
 							      testNumber,
@@ -228,8 +228,8 @@ __internalSetBilinear(VariationalFormulaExpression::BilinearOperatorList& biline
       ConstReferenceCounting<ScalarFunctionBase> alpha
 	= AlgebraicOperator::convert(I.alpha());
 
-      const size_t unknownNumber = __unknownList->number(I.unknown());
-      const size_t testNumber = __testFunctionList->number(I.testFunction());
+      const size_t& unknownNumber = __unknownList->number(I.unknownName());
+      const size_t& testNumber = __testFunctionList->number(I.testFunctionName());
 
       __variationalProblem->add(new VariationalAlphaUVOperator(unknownNumber,
 							       testNumber,
@@ -258,7 +258,7 @@ __internalSetLinearBC(VariationalFormulaExpression::LinearOperatorList& linearLi
       VariationalFVExpression& I
 	= dynamic_cast<VariationalFVExpression&>(**i);
 
-      const size_t testNumber = __testFunctionList->number(I.testFunction());
+      const size_t testNumber = __testFunctionList->number(I.testFunctionName());
       ConstReferenceCounting<ScalarFunctionBase> f = AlgebraicOperator::convert(I.f());
 
       ReferenceCounting<BoundaryExpression> boundary = I.border();
@@ -295,7 +295,7 @@ __internalSetLinear(VariationalFormulaExpression::LinearOperatorList& linearList
 	= dynamic_cast<VariationalFVExpression&>(**i);
       I.execute();
 
-      const size_t testNumber = __testFunctionList->number(I.testFunction());
+      const size_t testNumber = __testFunctionList->number(I.testFunctionName());
       ConstReferenceCounting<ScalarFunctionBase> f = AlgebraicOperator::convert(I.f());
 
       __variationalProblem->add(new VariationalOperatorFV(testNumber,f));
@@ -308,7 +308,7 @@ __internalSetLinear(VariationalFormulaExpression::LinearOperatorList& linearList
 
       I.execute();
 
-      const size_t testNumber = __testFunctionList->number(I.testFunction());
+      const size_t testNumber = __testFunctionList->number(I.testFunctionName());
       ConstReferenceCounting<ScalarFunctionBase> f = AlgebraicOperator::convert(I.f());
       ConstReferenceCounting<ScalarFunctionBase> g = I.g()->function();
 
@@ -323,7 +323,7 @@ __internalSetLinear(VariationalFormulaExpression::LinearOperatorList& linearList
 
       I.execute();
 
-      const size_t testNumber = __testFunctionList->number(I.testFunction());
+      const size_t testNumber = __testFunctionList->number(I.testFunctionName());
       ConstReferenceCounting<ScalarFunctionBase> f = AlgebraicOperator::convert(I.f());
       ConstReferenceCounting<ScalarFunctionBase> g = I.g()->function();
 
@@ -383,7 +383,7 @@ execute()
   for (VariationalDirichletListExpression::iterator
 	 i = __dirichletList->begin();
        i != __dirichletList->end(); ++i) {
-    size_t number = __unknownList->number((*i)->unknown());
+    size_t number = __unknownList->number((*i)->unknownName());
     BoundaryConditionSet& bcSet = (*listOfBCSet[number]);
     const BoundaryCondition& b = * (*i)->boundaryCondition();
     if (b.boundary()->type() == Boundary::list) {

@@ -46,11 +46,10 @@ private:
    */
   std::ostream& put(std::ostream& os) const;
 
+  const std::string __functionName;
+
   ReferenceCounting<FunctionVariable>
   __functionVariable;		/**< the function variable */
-
-//   ReferenceCounting<FunctionExpression>
-//   __functionExpression;		/**< the expression of the variable */
 
   DiscretizationType::Type
   __discretizationType;		/**< Variables can be related to
@@ -122,22 +121,19 @@ public:
   /** 
    * Constructor
    * 
-   * @param v a function variable
+   * @param functionName name of the variable
    * @param type a discretization type
-   * 
-   * @return 
    */
-  FunctionExpressionVariable(ReferenceCounting<FunctionVariable> v,
+  FunctionExpressionVariable(const std::string& functionName,
 			     const DiscretizationType::Type& type
 			     = DiscretizationType::LagrangianFEM1);
 
   /** 
    * Copy constructor
    * 
-   * @param variable 
-   * 
+   * @param functionVariable name of the variable
    */
-  FunctionExpressionVariable(const FunctionExpressionVariable& e);
+  FunctionExpressionVariable(const FunctionExpressionVariable& functionVariable);
 
   /** 
    * Destructor

@@ -26,27 +26,27 @@ extern VariableList variableList;
 
 void TestFunctionExpressionList::subscribe()
 {
-  for(ListType::iterator i = __list.begin();
-      i != __list.end(); ++i) {
+//   for(ListType::iterator i = __list.begin();
+//       i != __list.end(); ++i) {
 
-    bool isVariable = (variableList.find((*(*i)).name()) != 0);
+//     bool isVariable = (variableList.find((*(*i)).name()) != 0);
 
-    if (!isVariable) {
-      ReferenceCounting<Variable> newVariable
-	= &dynamic_cast<TestFunctionVariable&>(*(*i));
-      variableList.add(newVariable);
-    } else {
-      fferr(2) << __FILE__ << ':' << __LINE__
-	       << ":variable already defined should do something no?\n";
-    }
-  }
+//     if (!isVariable) {
+//       ReferenceCounting<Variable> newVariable
+// 	= &dynamic_cast<TestFunctionVariable&>(*(*i));
+//       variableList.add(newVariable);
+//     } else {
+//       fferr(2) << __FILE__ << ':' << __LINE__
+// 	       << ":variable already defined should do something no?\n";
+//     }
+//   }
 }
 
 void TestFunctionExpressionList::unSubscribe()
 {
-  for(ListType::iterator i = __list.begin();
-      i != __list.end(); ++i) {
-      variableList.remove((*(*i)).name());
-  }
+//   for(ListType::iterator i = __list.begin();
+//       i != __list.end(); ++i) {
+//       variableList.remove((*(*i)).name());
+//   }
 }
 

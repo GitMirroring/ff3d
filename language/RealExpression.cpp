@@ -47,21 +47,30 @@
 #include <ScalarFunctionMaxComputer.hpp>
 #include <ScalarFunctionMinComputer.hpp>
 
+#include <VariableList.hpp>
+
 #include <limits>
 
-ReferenceCounting<RealExpression> RealExpressionVariable::value()
+extern VariableList variableList;
+
+ReferenceCounting<RealExpression>
+RealExpressionVariable::
+value()
 {
-  return (*__expression).value();
+  return __expression->value();
 }
 
 void RealExpressionVariable::execute()
 {
-  __expression = (*__realVariable).expression();
-  __realValue = (*__expression).realValue();
+  RealVariable* realVariable = variableList.findVariable<RealVariable>(__variableName);
+
+  __expression = realVariable->expression();
+  __realValue = __expression->realValue();
 }
 
-RealExpressionVariable::RealExpressionVariable(ReferenceCounting<RealVariable> realVariable)
-  : __realVariable(realVariable),
+RealExpressionVariable::
+RealExpressionVariable(const std::string& variableName)
+  : __variableName(variableName),
     __expression(0)
 {
   ;
@@ -82,7 +91,8 @@ RealExpressionVariable::~RealExpressionVariable()
 /* Function Evaluate */
 
 ReferenceCounting<RealExpression>
-RealExpressionFunctionEvaluate::value()
+RealExpressionFunctionEvaluate::
+value()
 {
   return new RealExpressionValue(__realValue);
 }
@@ -161,7 +171,9 @@ RealExpressionFunctionEvaluate::~RealExpressionFunctionEvaluate()
 
 /* Integrate */
 
-ReferenceCounting<RealExpression> RealExpressionIntegrate::value()
+ReferenceCounting<RealExpression>
+RealExpressionIntegrate::
+value()
 {
   return new RealExpressionValue(__realValue);
 }
@@ -317,7 +329,9 @@ RealExpressionIntegrate::~RealExpressionIntegrate()
 
 /* Max */
 
-ReferenceCounting<RealExpression> RealExpressionMinMax::value()
+ReferenceCounting<RealExpression>
+RealExpressionMinMax::
+value()
 {
   return new RealExpressionValue(__realValue);
 }
@@ -371,7 +385,9 @@ RealExpressionMinMax::~RealExpressionMinMax()
 
 /* Boolean */
 
-ReferenceCounting<RealExpression> RealExpressionBoolean::value()
+ReferenceCounting<RealExpression>
+RealExpressionBoolean::
+value()
 {
   if((*__booleanExpression).boolValue()) {
     return new RealExpressionValue(1.);

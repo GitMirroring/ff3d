@@ -29,44 +29,13 @@ std::ostream& UnknownListExpressionSet::put(std::ostream& os) const
 {
   os << '[';
   for (listType::const_iterator i = __list.begin(); i != __list.end(); ++i) {
-    const FunctionExpressionVariable& u
-      = static_cast<const FunctionExpressionVariable&>(**i);
+    const UnknownExpression& u = **i;
     if (i != __list.begin()) {
       os << ',';
     }
-    os << u.variable()->name() << ':'
+    os << u.name() << ':'
        << DiscretizationType::name(u.discretizationType());
   }
   os << ']';
   return os;
 }
-
-
-void UnknownListExpressionSet::unknownsDeclare()
-{
-  for (listType::iterator i = __list.begin(); i != __list.end(); ++i) {
-    FunctionExpressionVariable& u
-      = dynamic_cast<FunctionExpressionVariable&>(**i);
-
-    u.subscribe();
-
-    bool isVariable = (variableList.find(u.variable()->name()) != 0);
-
-    if (!isVariable) {
-      ReferenceCounting<Variable> newVariable
-	= &dynamic_cast<FunctionVariable&>(*u.variable());
-      variableList.add(newVariable);
-    }
-  }
-}
-
-void UnknownListExpressionSet::unknownsUndeclare()
-{
-  for (listType::iterator i = __list.begin(); i != __list.end(); ++i) {
-    FunctionExpressionVariable& u
-      = dynamic_cast<FunctionExpressionVariable&>(**i);
-
-    u.unsubscribe();
-  }
-}
-

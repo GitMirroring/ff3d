@@ -96,8 +96,8 @@ private:
   }
 
   void __splitBoundaryList(BoundaryConditionSet& bcSet,
-			   const PDECondition* pde,
-			   const Boundary* b);
+			   ConstReferenceCounting<PDECondition> pde,
+			   ConstReferenceCounting<Boundary> b);
 
 public:
   bool hasPOVBoundary() const;

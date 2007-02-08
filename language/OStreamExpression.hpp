@@ -36,7 +36,11 @@ class OStreamExpression
   : public Expression
 {
 private:
+  const std::string
+  __ofstreamName;		/**< name of the ofstream variable */
+
   OStream* __ostream;		/**< ff3d's standard stream */
+
   OFStreamVariable*
   __ofstreamVariable;		/**< ofstream variable */
 
@@ -73,9 +77,9 @@ public:
   /** 
    * Constructor that uses an ofstream
    * 
-   * @param ov given ofstream
+   * @param ofstreamName given ofstream
    */
-  OStreamExpression(OFStreamVariable* ov);
+  OStreamExpression(const std::string& ofstreamName);
 
   /** 
    * Copy constructor

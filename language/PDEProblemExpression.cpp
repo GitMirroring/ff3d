@@ -1,5 +1,5 @@
 //  This file is part of ff3d - http://www.freefem.org/ff3d
-//  Copyright (C) 2001, 2002, 2003 Stéphane Del Pino
+//  Copyright (C) 2001, 2002, 2003, 2007 Stéphane Del Pino
 
 //  This program is free software; you can redistribute it and/or modify
 //  it under the terms of the GNU General Public License as published by
@@ -21,6 +21,9 @@
 
 #include <PDEProblemExpression.hpp>
 #include <PDEProblem.hpp>
+
+#include <VariableList.hpp>
+extern VariableList variableList;
 
 ReferenceCounting<PDEProblem> PDEProblemExpression::pdeProblem()
 {
@@ -69,7 +72,7 @@ PDEProblemExpressionDescription::bcList()
 
 std::ostream& PDEProblemExpressionDescription::put(std::ostream& os) const
 {
-  os << "\n\t\tpde(" << (*__unknown).name() << "):\n";
+  os << "\n\t\tpde(" << __unknownName << "):\n";
   os << (*__pdeEquation) << '\n';
   os << (*__bcList) << '\n';
 
@@ -86,11 +89,11 @@ void PDEProblemExpressionDescription::execute()
 }
 
 PDEProblemExpressionDescription::
-PDEProblemExpressionDescription(ReferenceCounting<FunctionVariable> unknown,
+PDEProblemExpressionDescription(const std::string& unknownName,
 				ReferenceCounting<PDEEquationExpression> pdeEquation,
 				ReferenceCounting<BoundaryConditionListExpression> bcList)
   : PDEProblemExpression(PDEProblemExpression::description),
-    __unknown(unknown),
+    __unknownName(unknownName),
     __pdeEquation(pdeEquation),
     __bcList(bcList)
 {
@@ -100,7 +103,7 @@ PDEProblemExpressionDescription(ReferenceCounting<FunctionVariable> unknown,
 PDEProblemExpressionDescription::
 PDEProblemExpressionDescription(const PDEProblemExpressionDescription& e)
   : PDEProblemExpression(e),
-    __unknown(e.__unknown),
+    __unknownName(e.__unknownName),
     __pdeEquation(e.__pdeEquation),
     __bcList(e.__bcList)
 {

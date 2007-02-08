@@ -21,6 +21,8 @@
 #define INTEGRATED_EXPRESSION_HPP
 
 #include <Expression.hpp>
+#include <VariableList.hpp>
+extern VariableList variableList;
 
 class IntegratedExpression
   : public Expression
@@ -65,11 +67,11 @@ class IntegratedExpressionUnknown
   : public IntegratedExpression
 {
 private:
-  ReferenceCounting<FunctionVariable> __variableUnknown;
+  const std::string __unknownName;
 
   std::ostream& put(std::ostream& os) const
   {
-    os << (*__variableUnknown).name();
+    os << __unknownName;
     return os;
   }
 
@@ -79,21 +81,21 @@ public:
     ;
   }
 
-  ReferenceCounting<FunctionVariable> unknown()
+  const std::string& unknownName() const
   {
-    return __variableUnknown;
+    return __unknownName;
   }
 
-  IntegratedExpressionUnknown(ReferenceCounting<FunctionVariable> V)
+  IntegratedExpressionUnknown(const std::string& unknownName)
     : IntegratedExpression(IntegratedExpression::unknownFunction),
-      __variableUnknown(V)
+      __unknownName(unknownName)
   {
     ;
   }
 
   IntegratedExpressionUnknown(const IntegratedExpressionUnknown& I)
     : IntegratedExpression(I),
-      __variableUnknown(I.__variableUnknown)
+      __unknownName(I.__unknownName)
   {
     ;
   }
@@ -109,11 +111,11 @@ class IntegratedExpressionTest
   : public IntegratedExpression
 {
 private:
-  ReferenceCounting<TestFunctionVariable> __variableTest;
+  const std::string __testFunctionName;
 
   std::ostream& put(std::ostream& os) const
   {
-    os << (*__variableTest).name();
+    os << __testFunctionName;
     return os;
   }
 
@@ -123,21 +125,21 @@ public:
     ;
   }
 
-  ReferenceCounting<TestFunctionVariable> testFunction()
+  const std::string& testFunctionName() const
   {
-    return __variableTest;
+    return __testFunctionName;
   }
 
-  IntegratedExpressionTest(ReferenceCounting<TestFunctionVariable> V)
+  IntegratedExpressionTest(const std::string& testFunctionName)
     : IntegratedExpression(IntegratedExpression::testFunction),
-      __variableTest(V)
+      __testFunctionName(testFunctionName)
   {
     ;
   }
 
   IntegratedExpressionTest(const IntegratedExpressionTest& I)
     : IntegratedExpression(I),
-      __variableTest(I.__variableTest)
+      __testFunctionName(I.__testFunctionName)
   {
     ;
   }
@@ -168,7 +170,7 @@ public:
     (*__function).execute();
   }
 
-  ReferenceCounting<FunctionExpression> function()
+  ReferenceCounting<FunctionExpression> function() const
   {
     return __function;
   }

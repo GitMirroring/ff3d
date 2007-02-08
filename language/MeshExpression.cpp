@@ -58,13 +58,19 @@
 
 #include <StringExpression.hpp>
 
-ReferenceCounting<Mesh> MeshExpression::mesh() const
+#include <VariableList.hpp>
+extern VariableList variableList;
+
+ReferenceCounting<Mesh>
+MeshExpression::
+mesh() const
 {
   assert(__typeOfMesh != MeshExpression::undefined);
   return __mesh;
 }
 
-MeshExpression::MeshExpression(const MeshExpression& e)
+MeshExpression::
+MeshExpression(const MeshExpression& e)
   : Expression(e),
     __mesh(e.__mesh),
     __typeOfMesh(e.__typeOfMesh)
@@ -72,8 +78,9 @@ MeshExpression::MeshExpression(const MeshExpression& e)
   ;
 }
 
-MeshExpression::MeshExpression(ReferenceCounting<Mesh> mesh,
-			       const MeshExpression::TypeOfMesh& t)
+MeshExpression::
+MeshExpression(ReferenceCounting<Mesh> mesh,
+	       const MeshExpression::TypeOfMesh& t)
   : Expression(Expression::mesh),
     __mesh(mesh),
     __typeOfMesh(t)
@@ -81,13 +88,16 @@ MeshExpression::MeshExpression(ReferenceCounting<Mesh> mesh,
   ;
 }
 
-MeshExpression::~MeshExpression()
+MeshExpression::
+~MeshExpression()
 {
   ;
 }
 
 
-std::ostream& MeshExpressionStructured::put(std::ostream& os) const
+std::ostream&
+MeshExpressionStructured::
+put(std::ostream& os) const
 {
   const Structured3DMesh& smesh = static_cast<const Structured3DMesh&>(*__mesh);
   os << "structured mesh of {(" << smesh.shape().shape().nx() << ','
@@ -96,7 +106,8 @@ std::ostream& MeshExpressionStructured::put(std::ostream& os) const
   return os;
 }
 
-void MeshExpressionStructured::execute()
+void MeshExpressionStructured::
+execute()
 {
   TinyVector<3> a;
   TinyVector<3> b;
@@ -226,40 +237,47 @@ MeshExpressionSurface::
   ;
 }
 
-
-void MeshExpressionVariable::execute()
+void MeshExpressionVariable::
+execute()
 {
-  __mesh = (*(*__meshVariable).expression()).mesh();
+  __meshVariable = variableList.findVariable<MeshVariable>(__meshName);
+  __mesh = __meshVariable->expression()->mesh();
 }
 
-MeshExpressionVariable::MeshExpressionVariable(ReferenceCounting<MeshVariable> r)
-  : MeshExpression(0,
-		   MeshExpression::variable),
-    __meshVariable(r)
+MeshExpressionVariable::
+MeshExpressionVariable(const std::string& meshName)
+  : MeshExpression(0,MeshExpression::variable),
+    __meshName(meshName),
+    __meshVariable(0)
 {
   ;
 }
 
-MeshExpressionVariable::MeshExpressionVariable(const MeshExpressionVariable& e)
+MeshExpressionVariable::
+MeshExpressionVariable(const MeshExpressionVariable& e)
   : MeshExpression(e),
+    __meshName(e.__meshName),
     __meshVariable(e.__meshVariable)
 {
   ;
 }
 
-MeshExpressionVariable::~MeshExpressionVariable()
+MeshExpressionVariable::
+~MeshExpressionVariable()
 {
   ;
 }
 
 std::ostream&
-MeshExpressionRead::put(std::ostream& os) const
+MeshExpressionRead::
+put(std::ostream& os) const
 {
   os << "read(" << __fileDescriptor->toString() << ",\"" << __filename->value() << "\")";
   return os;
 }
 
-void MeshExpressionRead::execute()
+void MeshExpressionRead::
+execute()
 {
   (*__filename).execute();
   const std::string filename = (*__filename).value();

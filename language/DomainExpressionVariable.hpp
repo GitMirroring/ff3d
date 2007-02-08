@@ -27,11 +27,12 @@ class DomainExpressionVariable
   : public DomainExpression
 {
 private:
+  const std::string __domainName;
   ReferenceCounting<DomainVariable> __domainVariable;
 
   std::ostream& put(std::ostream& os) const
   {
-    os << __domainVariable->name();
+    os << __domainName;
     return os;
   }
 
@@ -39,7 +40,7 @@ public:
   void execute();
   ReferenceCounting<DomainExpression> domainExpression() const;
 
-  DomainExpressionVariable(ReferenceCounting<DomainVariable> r);
+  DomainExpressionVariable(const std::string& domainName);
 
   DomainExpressionVariable(const DomainExpressionVariable& e);
 

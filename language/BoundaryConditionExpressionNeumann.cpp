@@ -29,11 +29,14 @@
 #include <ScalarFunctionBase.hpp>
 #include <Neumann.hpp>
 
+#include <VariableList.hpp>
+extern VariableList variableList;
+
 std::ostream&
 BoundaryConditionExpressionNeumann::
 put(std::ostream& os) const
 {
-  os << "\t\tdnu(" << __unknown->name() << ") = "<< (*__g)
+  os << "\t\tdnu(" << __unknownName << ") = "<< (*__g)
      << " on " << (*__boundary);
   return os;
 }
@@ -49,7 +52,7 @@ execute()
   ReferenceCounting<UnknownListExpression> L
     = Information::instance().getUnknownList();
 
-  size_t n = L->number(__unknown);
+  size_t n = L->number(__unknownName);
 
   ReferenceCounting<PDECondition> N = new Neumann(g,n);
 
@@ -58,11 +61,11 @@ execute()
 }
 
 BoundaryConditionExpressionNeumann::
-BoundaryConditionExpressionNeumann(ReferenceCounting<FunctionVariable> unknown,
+BoundaryConditionExpressionNeumann(const std::string& unknownName,
 				   ReferenceCounting<FunctionExpression> g,
 				   ReferenceCounting<BoundaryExpression> boundary)
   : BoundaryConditionExpression(boundary,
-				unknown,
+				unknownName,
 				BoundaryConditionExpression::neumann),
     __g(g)
 {
