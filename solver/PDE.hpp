@@ -137,9 +137,9 @@ public:
    * @param A vectorial PDE operator
    * @param f second member
    */
-  PDE(const VectorialPDEOperator& A,
-      const ConstReferenceCounting<ScalarFunctionBase>& f)
-    : __vectorPDEOperator(&A),
+  PDE(ConstReferenceCounting<VectorialPDEOperator> A,
+      ConstReferenceCounting<ScalarFunctionBase> f)
+    : __vectorPDEOperator(A),
       __secondMember(f)
   {
     ;
