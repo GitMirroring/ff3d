@@ -1,3 +1,2529 @@
+2007-02-09 Friday  delpinux
+
+	Added:
+		language/VariableLexerRepository.hpp (1.1)
+	Changed:
+		language/BoundaryConditionExpression.cpp (1.8), "Exp", lines: +4 -4
+		language/BoundaryConditionExpression.hpp (1.9), "Exp", lines: +7 -5
+		language/BoundaryConditionExpressionDirichlet.cpp (1.3), "Exp", lines: +8 -5
+		language/BoundaryConditionExpressionDirichlet.hpp (1.2), "Exp", lines: +3 -3
+		language/BoundaryConditionExpressionFourrier.cpp (1.3), "Exp", lines: +9 -6
+		language/BoundaryConditionExpressionFourrier.hpp (1.2), "Exp", lines: +3 -3
+		language/BoundaryConditionExpressionNeumann.cpp (1.3), "Exp", lines: +8 -5
+		language/BoundaryConditionExpressionNeumann.hpp (1.2), "Exp", lines: +3 -3
+		language/BoundaryConditionListExpression.cpp (1.5), "Exp", lines: +8 -6
+		language/BoundaryConditionListExpression.hpp (1.6), "Exp", lines: +3 -3
+		language/DomainExpressionVariable.cpp (1.2), "Exp", lines: +10 -4
+		language/DomainExpressionVariable.hpp (1.2), "Exp", lines: +4 -3
+		language/Expression.hpp (1.4), "Exp", lines: +40 -28
+		language/FFLexer.cpp (1.39), "Exp", lines: +24 -59
+		language/FFLexer.hpp (1.7), "Exp", lines: +6 -5
+		language/FunctionExpressionVariable.cpp (1.3), "Exp", lines: +9 -4
+		language/FunctionExpressionVariable.hpp (1.2), "Exp", lines: +7 -11
+		language/InsideListExpression.cpp (1.7), "Exp", lines: +4 -4
+		language/Instruction.cpp (1.25), "Exp", lines: +19 -6
+		language/Instruction.hpp (1.15), "Exp", lines: +97 -42
+		language/IntegratedExpression.hpp (1.3), "Exp", lines: +18 -16
+		language/IntegratedOperatorExpression.hpp (1.5), "Exp", lines: +2 -2
+		language/LinearExpression.hpp (1.4), "Exp", lines: +2 -2
+		language/MeshExpression.cpp (1.33), "Exp", lines: +37 -19
+		language/MeshExpression.hpp (1.17), "Exp", lines: +5 -4
+		language/MultiLinearExpression.hpp (1.8), "Exp", lines: +50 -44
+		language/OFStreamExpression.hpp (1.3), "Exp", lines: +2 -2
+		language/OFStreamExpressionVariable.cpp (1.2), "Exp", lines: +10 -4
+		language/OFStreamExpressionVariable.hpp (1.2), "Exp", lines: +6 -4
+		language/OStreamExpression.cpp (1.4), "Exp", lines: +13 -4
+		language/OStreamExpression.hpp (1.3), "Exp", lines: +7 -3
+		language/PDEEquationExpression.cpp (1.4), "Exp", lines: +3 -3
+		language/PDEOperatorExpression.cpp (1.5), "Exp", lines: +12 -10
+		language/PDEOperatorExpression.hpp (1.8), "Exp", lines: +23 -24
+		language/PDEOperatorSumExpression.cpp (1.5), "Exp", lines: +3 -3
+		language/PDEProblemExpression.cpp (1.4), "Exp", lines: +9 -6
+		language/PDEProblemExpression.hpp (1.4), "Exp", lines: +6 -7
+		language/RealExpression.cpp (1.20), "Exp", lines: +27 -11
+		language/RealExpression.hpp (1.11), "Exp", lines: +3 -2
+		language/SceneExpression.cpp (1.8), "Exp", lines: +12 -6
+		language/SceneExpression.hpp (1.4), "Exp", lines: +4 -3
+		language/SolverExpression.cpp (1.18), "Exp", lines: +36 -25
+		language/TestFunctionExpression.cpp (1.2), "Exp", lines: +17 -17
+		language/TestFunctionExpression.hpp (1.4), "Exp", lines: +6 -6
+		language/UnknownExpression.hpp (1.3), "Exp", lines: +126 -17
+		language/UnknownListExpression.cpp (1.6), "Exp", lines: +3 -34
+		language/UnknownListExpression.hpp (1.7), "Exp", lines: +14 -23
+		language/Variable.cpp (1.7), "Exp", lines: +31 -19
+		language/Variable.hpp (1.5), "Exp", lines: +16 -16
+		language/VariableList.hpp (1.3), "Exp", lines: +70 -22
+		language/VariationalFormulaExpression.cpp (1.10), "Exp", lines: +27 -43
+		language/VariationalOperatorExpression.hpp (1.13), "Exp", lines: +61 -64
+		language/VariationalProblemExpression.cpp (1.14), "Exp", lines: +19 -19
+		language/Vector3Expression.cpp (1.4), "Exp", lines: +13 -5
+		language/Vector3Expression.hpp (1.6), "Exp", lines: +3 -2
+		language/parse.ff.yy (1.53), "Exp", lines: +82 -48
+
+	Variables are now local to blocs! This is a great improvement of
+	the language behaviour.
+
+2007-02-09 Friday  delpinux
+
+	Changed:
+		geometry/Shape.hpp (1.10), "Exp", lines: +14 -14
+
+	Assign numbers to enum, this helps for debugging
+
+2007-02-09 Friday  delpinux
+
+	Changed:
+		geometry/Object.hpp (1.7), "Exp", lines: +7 -6
+
+	Better use of ConstReferenceCounting
+
+2007-02-09 Friday  delpinux
+
+	Changed:
+		solver/SurfaceMeshGenerator.cpp (1.79), "Exp", lines: +5 -26
+
+	Very few code clean-up.
+
+2007-02-09 Friday  delpinux
+
+	Changed:
+		solver/PDE.hpp (1.4), "Exp", lines: +4 -4
+
+	Constructor arguments were confusing
+
+2007-02-09 Friday  delpinux
+
+	Changed:
+		utils/ReferenceCounting.hpp (1.9), "Exp", lines: +5 -3
+
+	Few fixes
+
+2007-02-08 Thursday  delpinux
+
+	Changed:
+		solver/MeshExtractor.hpp (1.12), "Exp", lines: +2 -2
+
+	Changed level of error when boundary reference is not found: it
+	indicated a code crash even if it was user's fault...
+
+2007-02-08 Thursday  delpinux
+
+	Changed:
+		geometry/ObjectTransformer.cpp (1.4), "Exp", lines: +2 -2
+
+	Fixed. Code could crash when multiple border where used for surface
+	mesh generation.
+
+2007-01-31 Wednesday  delpinux
+
+	Changed:
+		examples/natural-convection.ff (1.4), "Exp", lines: +2 -2
+		examples/navier-stokes.ff (1.4), "Exp", lines: +7 -7
+
+	Fixed convect calls, thanks to Benoit Desjardins' report.
+
+2007-01-22 Monday  delpinux
+
+	Changed:
+		solver/FieldFunctionWriterBase.cpp (1.3), "Exp", lines: +1 -3
+
+	Removed wrong assertion
+
+2007-01-22 Monday  delpinux
+
+	Changed:
+		trapFPE.c (1.4), "Exp", lines: +3 -3
+
+	Changed traping behaviour
+
+2007-01-12 Friday  delpinux
+
+	Changed:
+		doc/Makefile.am (1.16), "Exp", lines: +2 -0
+		examples/Makefile.am (1.3), "Exp", lines: +3 -1
+
+	Fixed documentation and examples installation
+
+2007-01-10 Wednesday  delpinux
+
+	Changed:
+		configure.ac (1.34), "Exp", lines: +6 -5
+
+	Check if yacc is bison, if not crashes.
+
+2007-01-07 Sunday  delpinux
+
+	Changed:
+		doc/freefem3dDoc.tex (1.28), "Exp", lines: +2 -2
+
+	Changed version name
+
+2007-01-07 Sunday  delpinux
+
+	Changed:
+		doc/freefem3dDoc.tex (1.27), "Exp", lines: +93 -45
+
+	Added few information about vtk format output
+
+2007-01-07 Sunday  delpinux
+
+	Changed:
+		language/VariationalFormulaExpression.cpp (1.9), "Exp", lines: +13 -1
+
+	error message improved: reject the bilinear for u*grad(v) clearly.
+	Before, the error message let the user think that he found a bug.
+
+2007-01-07 Sunday  delpinux
+
+	Changed:
+		doc/freefem3dDoc.tex (1.26), "Exp", lines: +6 -6
+
+	cosmetic change
+
+2007-01-06 Saturday  delpinux
+
+	Changed:
+		doc/freefem3dDoc.tex (1.25), "Exp", lines: +42 -16
+
+	Documented ofstream and fixed a few typos.
+
+2006-12-30 Saturday  delpinux
+
+	Changed:
+		tests/utils/ostream.at (1.2), "Exp", lines: +5 -5
+
+	Cosmetic changes
+
+2006-12-30 Saturday  delpinux
+
+	Added:
+		tests/utils/ostream.at (1.1)
+	Changed:
+		tests/Makefile.am (1.16), "Exp", lines: +3 -2
+		tests/utils.at (1.2), "Exp", lines: +2 -1
+		tests/utils/Makefile.am (1.2), "Exp", lines: +3 -2
+
+	Added tests for ostream/ofstream
+
+2006-12-30 Saturday  delpinux
+
+	Changed:
+		language/Instruction.cpp (1.24), "Exp", lines: +2 -2
+
+	Fixed 'cat' instruction when the file to list does not exist
+
+2006-12-30 Saturday  delpinux
+
+	Changed:
+		language/OStreamExpression.cpp (1.3), "Exp", lines: +2 -2
+
+	Added flush after each output instruction to avoid synchronization
+	problems... ff3d's ofstream should not be used to store huge
+	quantity of data
+
+2006-12-30 Saturday  delpinux
+
+	Added:
+		language/OFStreamExpressionUndefined.hpp (1.1)
+		language/OFStreamExpressionValue.hpp (1.1)
+		language/OFStreamExpressionVariable.cpp (1.1)
+		language/OFStreamExpressionVariable.hpp (1.1)
+	Changed:
+		language/Makefile.am (1.19), "Exp", lines: +5 -1
+		language/OFStreamExpression.hpp (1.2), "Exp", lines: +44 -18
+		language/OStreamExpression.cpp (1.2), "Exp", lines: +2 -1
+		language/OStreamExpression.hpp (1.2), "Exp", lines: +51 -7
+		language/parse.ff.yy (1.52), "Exp", lines: +32 -4
+
+	Improved ofstream expression management.
+
+2006-12-20 Wednesday  delpinux
+
+	Changed:
+		language/Makefile.am (1.18), "Exp", lines: +5 -3
+
+	Updated
+
+2006-12-20 Wednesday  delpinux
+
+	Changed:
+		language/Expression.hpp (1.3), "Exp", lines: +5 -5
+
+	Added OFStream expression
+
+2006-12-20 Wednesday  delpinux
+
+	Changed:
+		language/Variable.cpp (1.6), "Exp", lines: +47 -1
+		language/Variable.hpp (1.4), "Exp", lines: +20 -79
+		language/parse.ff.yy (1.51), "Exp", lines: +27 -7
+
+	Added OFStream variable
+
+2006-12-20 Wednesday  delpinux
+
+	Changed:
+		language/SolverExpression.hpp (1.4), "Exp", lines: +1 -26
+
+	Removed useless class
+
+2006-12-20 Wednesday  delpinux
+
+	Added:
+		language/OFStreamExpression.hpp (1.1)
+		language/OStreamExpression.cpp (1.1)
+
+	Added OFStreamExpression
+
+2006-12-20 Wednesday  delpinux
+
+	Changed:
+		language/Instruction.hpp (1.14), "Exp", lines: +4 -4
+
+	Renamed OstreamExpression to OStreamExpression
+
+2006-12-20 Wednesday  delpinux
+
+	Changed:
+		language/FFLexer.cpp (1.38), "Exp", lines: +9 -2
+
+	Added 'ofstream' keyword
+
+2006-12-20 Wednesday  delpinux
+
+	Deleted:
+		language/OstreamExpression.hpp (1.3)
+		language/OstreamExpressionList.hpp (1.3)
+	Added:
+		language/OStreamExpression.hpp (1.1)
+		language/OStreamExpressionList.hpp (1.1)
+
+	Renamed files
+
+2006-12-19 Tuesday  delpinux
+
+	Changed:
+		solver/FictitiousDomainMethod.cpp (1.25), "Exp", lines: +2 -2
+
+	Changed output level
+
+2006-11-24 Friday  delpinux
+
+	Changed:
+		solver/ElementaryMatrixSet.cpp (1.9), "Exp", lines: +21 -27
+		solver/FEMFunctionBase.hpp (1.8), "Exp", lines: +2 -2
+		solver/FiniteElementMethod.cpp (1.18), "Exp", lines: +5 -1
+
+	Added solver for P0 functions. It is usefull for L2 projection. It
+	should exit with an error message when trying to solve a problem
+	that contains derivatives.
+
+2006-11-24 Friday  delpinux
+
+	Changed:
+		language/UnknownListExpression.cpp (1.5), "Exp", lines: +7 -21
+		solver/DiscretizationType.hpp (1.4), "Exp", lines: +4 -4
+
+	Fixed output for P0 problems solver
+
+2006-11-23 Thursday  delpinux
+
+	Changed:
+		Makefile.am (1.27), "Exp", lines: +1 -3
+
+	Changed libraries linking order
+
+2006-11-23 Thursday  delpinux
+
+	Changed:
+		solver/FieldFunctionWriterBase.cpp (1.2), "Exp", lines: +79 -1
+		solver/FieldFunctionWriterBase.hpp (1.2), "Exp", lines: +10 -1
+		solver/FieldFunctionWriterMedit.cpp (1.2), "Exp", lines: +2 -63
+		solver/FieldFunctionWriterVTK.cpp (1.2), "Exp", lines: +14 -40
+
+	Factorized code and improved saving
+
+2006-11-23 Thursday  delpinux
+
+	Changed:
+		solver/ScalarFunctionWriterMedit.cpp (1.2), "Exp", lines: +4 -2
+
+	Fixed output for degree 0 fem functions
+
+2006-11-20 Monday  delpinux
+
+	Changed:
+		NEWS (1.40), "Exp", lines: +2 -1
+
+	Fixed
+
+2006-11-20 Monday  delpinux
+
+	Changed:
+		NEWS (1.39), "Exp", lines: +2 -1
+
+	Updated
+
+2006-11-20 Monday  delpinux
+
+	Added:
+		m4/documentation.m4 (1.1)
+	Changed:
+		acinclude.m4 (1.19), "Exp", lines: +2 -1
+		configure.ac (1.33), "Exp", lines: +10 -0
+		doc/Makefile.am (1.15), "Exp", lines: +8 -0
+
+	Check documentation tools presence to avoid non-building of the
+	code when missing
+
+2006-11-20 Monday  delpinux
+
+	Changed:
+		m4/qt.m4 (1.4), "Exp", lines: +5 -5
+
+	warning fix
+
+2006-11-16 Thursday  delpinux
+
+	Changed:
+		NEWS (1.38), "Exp", lines: +2 -0
+
+	Update
+
+2006-11-16 Thursday  delpinux
+
+	Added:
+		solver/FieldFunctionWriterBase.cpp (1.1)
+		solver/FieldFunctionWriterBase.hpp (1.1)
+		solver/FieldFunctionWriterMedit.cpp (1.1)
+		solver/FieldFunctionWriterMedit.hpp (1.1)
+		solver/FieldFunctionWriterVTK.cpp (1.1)
+		solver/FieldFunctionWriterVTK.hpp (1.1)
+	Changed:
+		language/Instruction.cpp (1.23), "Exp", lines: +29 -78
+		solver/Makefile.am (1.38), "Exp", lines: +7 -1
+		solver/ScalarFunctionWriterMedit.hpp (1.2), "Exp", lines: +4 -4
+
+	Added field output for VTK and deplaced medit writing from language
+
+2006-11-16 Thursday  delpinux
+
+	Changed:
+		solver/DegreeOfFreedomPositionsSet.cpp (1.6), "Exp", lines: +4 -7
+
+	Fixed bug introduced with Q0 function
+
+2006-11-16 Thursday  delpinux
+
+	Changed:
+		solver/BoundaryConditionDiscretizationPenalty.hpp (1.18), "Exp", lines: +82 -86
+
+	Fixed penalty for non Q1 finite elements
+
+2006-11-16 Thursday  delpinux
+
+	Changed:
+		language/FFLexer.cpp (1.37), "Exp", lines: +2 -1
+		language/Instruction.cpp (1.22), "Exp", lines: +45 -3
+		language/Instruction.hpp (1.13), "Exp", lines: +25 -3
+
+	Added a 'cat' instruction to be used for non-regression tests
+
+2006-11-16 Thursday  delpinux
+
+	Changed:
+		language/parse.ff.yy (1.50), "Exp", lines: +11 -66
+
+	Removed warnings
+
+2006-11-13 Monday  delpinux
+
+	Changed:
+		solver/MeshTransformer.hpp (1.2), "Exp", lines: +16 -16
+
+	Stupid fix
+
+2006-11-13 Monday  delpinux
+
+	Changed:
+		language/parse.ff.yy (1.49), "Exp", lines: +20 -1
+
+	Uniformization of the syntax
+
+2006-11-13 Monday  delpinux
+
+	Changed:
+		language/RealExpression.cpp (1.19), "Exp", lines: +9 -1
+
+	Added P0 integration
+
+2006-11-13 Monday  delpinux
+
+	Added:
+		solver/MeshTransformer.cpp (1.1)
+		solver/MeshTransformer.hpp (1.1)
+
+	Finished Mesh transformation implementation and moved it from
+	language
+
+2006-11-13 Monday  delpinux
+
+	Changed:
+		solver/SurfaceMeshOfQuadrangles.hpp (1.13), "Exp", lines: +3 -1
+		solver/SurfaceMeshOfTriangles.hpp (1.17), "Exp", lines: +3 -1
+
+	Added transformation types
+
+2006-11-13 Monday  delpinux
+
+	Changed:
+		solver/MeshPeriodizer.cpp (1.3), "Exp", lines: +1 -7
+
+	Removed useless include
+
+2006-11-13 Monday  delpinux
+
+	Changed:
+		solver/MeshGenerator.hpp (1.3), "Exp", lines: +1 -4
+
+	Clean-up
+
+2006-11-13 Monday  delpinux
+
+	Changed:
+		language/MeshExpression.cpp (1.32), "Exp", lines: +11 -108
+		language/MeshExpression.hpp (1.16), "Exp", lines: +1 -10
+
+	Now call MeshTransformer to transform meshes
+
+2006-11-13 Monday  delpinux
+
+	Changed:
+		solver/Makefile.am (1.37), "Exp", lines: +4 -2
+
+	Added MeshTransformer.[hc]pp
+
+2006-11-12 Sunday  delpinux
+
+	Changed:
+		language/parse.ff.yy (1.48), "Exp", lines: +3 -6
+
+	Removed a few useless tokens
+
+2006-11-12 Sunday  delpinux
+
+	Changed:
+		language/FFLexer.cpp (1.36), "Exp", lines: +2 -2
+
+	Fixed parser infinite loop when last line of the file contains a
+	C++ comment
+
+2006-11-12 Sunday  delpinux
+
+	Changed:
+		utils/BaseName.hpp (1.2), "Exp", lines: +2 -2
+
+	Fix: last character was omitted
+
+2006-11-11 Saturday  delpinux
+
+	Changed:
+		solver/P0TetrahedronFiniteElement.hpp (1.2), "Exp", lines: +2 -2
+
+	Fixed number of degrees of freedom
+
+2006-11-11 Saturday  delpinux
+
+	Changed:
+		solver/Makefile.am (1.36), "Exp", lines: +12 -6
+
+	Update
+
+2006-11-11 Saturday  delpinux
+
+	Changed:
+		solver/QuadratureFormula.hpp (1.9), "Exp", lines: +166 -1
+
+	Added degree 0 quadrature formulae
+
+2006-11-11 Saturday  delpinux
+
+	Changed:
+		solver/FiniteElementTraits.hpp (1.7), "Exp", lines: +92 -2
+
+	Added degree 0 finite element management
+
+2006-11-11 Saturday  delpinux
+
+	Changed:
+		language/SolverExpression.cpp (1.17), "Exp", lines: +1 -8
+
+	Warning fix
+
+2006-11-11 Saturday  delpinux
+
+	Changed:
+		language/SolverExpression.hpp (1.3), "Exp", lines: +4 -5
+
+	Few clean-up
+
+2006-11-11 Saturday  delpinux
+
+	Changed:
+		solver/DiscretizationType.hpp (1.3), "Exp", lines: +5 -3
+		solver/FEMFunctionBuilder.cpp (1.6), "Exp", lines: +10 -1
+
+	Added degree 0 finite element
+
+2006-11-11 Saturday  delpinux
+
+	Changed:
+		solver/ScalarFunctionWriterVTK.cpp (1.2), "Exp", lines: +4 -2
+
+	VTK output fix
+
+2006-11-11 Saturday  delpinux
+
+	Changed:
+		solver/DegreeOfFreedomSetBuilder.hpp (1.8), "Exp", lines: +20 -4
+
+	Added builder for fictitious discretizations with other finite
+	element than cartesian Q1
+
+2006-11-11 Saturday  delpinux
+
+	Changed:
+		solver/DegreeOfFreedomSetBuilder.cpp (1.11), "Exp", lines: +147 -90
+
+	Fixed dof constuction when dof is defined in volume but not in
+	faces or edges.
+
+2006-11-11 Saturday  delpinux
+
+	Changed:
+		solver/DegreeOfFreedomPositionsSet.hpp (1.5), "Exp", lines: +56 -5
+
+	Added comments
+
+2006-11-11 Saturday  delpinux
+
+	Changed:
+		solver/DegreeOfFreedomPositionsSet.cpp (1.5), "Exp", lines: +59 -7
+
+	Fixed dof constuction when dof is defined in volume but not in
+	faces or edges.
+
+2006-11-11 Saturday  delpinux
+
+	Changed:
+		language/Instruction.cpp (1.21), "Exp", lines: +1 -3
+
+	Warning fix
+
+2006-11-11 Saturday  delpinux
+
+	Changed:
+		language/FFLexer.hpp (1.6), "Exp", lines: +4 -5
+
+	Clean-up
+
+2006-11-11 Saturday  delpinux
+
+	Changed:
+		language/FFLexer.cpp (1.35), "Exp", lines: +6 -1
+
+	Added 'P0' discretization type keyword
+
+2006-11-11 Saturday  delpinux
+
+	Changed:
+		utils/ThreadStaticCenter.cpp (1.7), "Exp", lines: +38 -15
+
+	Added function fem of degree 0
+
+2006-11-11 Saturday  delpinux
+
+	Deleted:
+		solver/ScalarFunctionFEM0.cpp (1.2)
+		solver/ScalarFunctionFEM0.hpp (1.4)
+	Changed:
+		solver/FictitiousDomainMethod.cpp (1.24), "Exp", lines: +11 -5
+
+	Replaced obsolete ScalarFunctionFEM0 class by finite elements of
+	degree 0
+
+2006-11-11 Saturday  delpinux
+
+	Added:
+		solver/P0TetrahedronFiniteElement.cpp (1.1)
+		solver/P0TetrahedronFiniteElement.hpp (1.1)
+		solver/P0Triangle3DFiniteElement.cpp (1.1)
+		solver/P0Triangle3DFiniteElement.hpp (1.1)
+		solver/Q0HexahedronFiniteElement.cpp (1.1)
+		solver/Q0HexahedronFiniteElement.hpp (1.1)
+		solver/Q0Quadrangle3DFiniteElement.cpp (1.1)
+		solver/Q0Quadrangle3DFiniteElement.hpp (1.1)
+
+	Added degree 0 finite elements
+
+2006-11-02 Thursday  delpinux
+
+	Changed:
+		utils/Console.hpp (1.2), "Exp", lines: +19 -0
+		solver/BoundaryList.hpp (1.2), "Exp", lines: +19 -0
+		solver/Domain.cpp (1.5), "Exp", lines: +19 -0
+		solver/FEMFunctionBase.hpp (1.7), "Exp", lines: +19 -0
+		solver/WorkingMesh.hpp (1.2), "Exp", lines: +19 -0
+		utils/Console.cpp (1.2), "Exp", lines: +19 -0
+
+	Added missing licence header
+
+2006-11-01 Wednesday  delpinux
+
+	Changed:
+		language/SolverExpression.cpp (1.16), "Exp", lines: +23 -20
+		language/VariationalProblemExpression.cpp (1.13), "Exp", lines: +79 -79
+
+	Clean-up
+
+2006-11-01 Wednesday  delpinux
+
+	Changed:
+		language/BoundaryConditionExpressionDirichlet.cpp (1.2), "Exp", lines: +2 -2
+		language/BoundaryConditionExpressionFourrier.cpp (1.2), "Exp", lines: +2 -2
+		language/BoundaryConditionExpressionNeumann.cpp (1.2), "Exp", lines: +2 -2
+		language/VariationalFormulaExpression.cpp (1.8), "Exp", lines: +45 -45
+		language/VariationalProblemExpression.hpp (1.7), "Exp", lines: +3 -2
+
+	Improved output
+
+2006-11-01 Wednesday  delpinux
+
+	Changed:
+		solver/BoundaryConditionCommonFEMDiscretization.hpp (1.25), "Exp", lines: +18 -18
+		solver/BoundaryConditionDiscretizationElimination.hpp (1.17), "Exp", lines: +4 -4
+
+	Few clean-up
+
+2006-11-01 Wednesday  delpinux
+
+	Changed:
+		solver/FictitiousDomainMethod.cpp (1.23), "Exp", lines: +12 -10
+		solver/FiniteElementMethod.cpp (1.17), "Exp", lines: +7 -7
+
+	Few clean-up
+
+2006-10-29 Sunday  delpinux
+
+	Changed:
+		tests/numeric/utils/femfunction-simplification.at (1.3), "Exp", lines: +6 -6
+
+	Added tests for unary minus simplification
+
+2006-10-29 Sunday  delpinux
+
+	Changed:
+		solver/ScalarFunctionBuilder.cpp (1.7), "Exp", lines: +37 -2
+
+	Added simplifications of unary minus for constant and fem functions
+
+2006-10-29 Sunday  delpinux
+
+	Changed:
+		tests/numeric/utils/femfunction-simplification.at (1.2), "Exp", lines: +19 -3
+
+	Complete test
+
+2006-10-29 Sunday  delpinux
+
+	Changed:
+		solver/FEMFunction.hpp (1.6), "Exp", lines: +6 -2
+		solver/FEMFunctionBase.hpp (1.6), "Exp", lines: +33 -1
+		solver/FEMFunctionBuilder.cpp (1.5), "Exp", lines: +4 -2
+		solver/FEMFunctionBuilder.hpp (1.4), "Exp", lines: +5 -2
+		solver/ScalarFunctionBuilder.cpp (1.6), "Exp", lines: +18 -4
+
+	Added outside values for femfunction when they are result of
+	function simplifications
+
+2006-10-29 Sunday  delpinux
+
+	Changed:
+		solver/BinaryOperation.hpp (1.3), "Exp", lines: +86 -2
+
+	Added operator << and name function for binary operators type
+
+2006-10-29 Sunday  delpinux
+
+	Added:
+		tests/numeric/utils/femfunction-simplification.at (1.1)
+	Changed:
+		tests/Makefile.am (1.15), "Exp", lines: +2 -1
+		tests/numeric.at (1.11), "Exp", lines: +2 -1
+		tests/numeric/utils/Makefile.am (1.3), "Exp", lines: +2 -1
+
+	Added test case for femfunction simplification
+
+2006-10-29 Sunday  delpinux
+
+	Changed:
+		solver/ScalarFunctionBuilder.cpp (1.5), "Exp", lines: +112 -5
+
+	Added comments
+
+2006-10-29 Sunday  delpinux
+
+	Changed:
+		solver/ScalarFunctionBuilder.cpp (1.4), "Exp", lines: +201 -12
+
+	Optimization for function construction in binary operations
+
+2006-10-29 Sunday  delpinux
+
+	Changed:
+		utils/Timer.hpp (1.6), "Exp", lines: +2 -2
+
+	Fixed non-timer message for windows
+
+2006-10-29 Sunday  delpinux
+
+	Changed:
+		solver/FEMFunctionBase.hpp (1.5), "Exp", lines: +13 -0
+
+	Added function to test if 2 finite element functions live on the
+	same space
+
+2006-10-29 Sunday  delpinux
+
+	Changed:
+		solver/FEMDiscretization.hpp (1.31), "Exp", lines: +3 -3
+
+	Fixed typos
+
+2006-10-29 Sunday  delpinux
+
+	Changed:
+		language/FunctionExpressionObjectCharacteristic.cpp (1.2), "Exp", lines: +2 -2
+		language/Information.cpp (1.5), "Exp", lines: +35 -18
+		language/Information.hpp (1.5), "Exp", lines: +4 -4
+		language/SolverExpression.cpp (1.15), "Exp", lines: +24 -8
+		solver/Domain.cpp (1.4), "Exp", lines: +6 -0
+		solver/Domain.hpp (1.10), "Exp", lines: +2 -6
+
+	Analytic domain expression fixed.
+
+2006-10-28 Saturday  delpinux
+
+	Changed:
+		NEWS (1.37), "Exp", lines: +9 -0
+		solver/Convection.hpp (1.15), "Exp", lines: +21 -1
+		solver/FEMFunctionBase.hpp (1.4), "Exp", lines: +10 -0
+		solver/ScalarFunctionAnd.hpp (1.3), "Exp", lines: +11 -1
+		solver/ScalarFunctionBase.hpp (1.4), "Exp", lines: +11 -1
+		solver/ScalarFunctionBuilder.cpp (1.3), "Exp", lines: +117 -74
+		solver/ScalarFunctionBuilder.hpp (1.2), "Exp", lines: +7 -1
+		solver/ScalarFunctionCFunction.hpp (1.3), "Exp", lines: +11 -1
+		solver/ScalarFunctionComposed.hpp (1.3), "Exp", lines: +11 -1
+		solver/ScalarFunctionConstant.hpp (1.3), "Exp", lines: +11 -1
+		solver/ScalarFunctionDerivative.hpp (1.3), "Exp", lines: +11 -1
+		solver/ScalarFunctionDifference.hpp (1.3), "Exp", lines: +11 -1
+		solver/ScalarFunctionDivision.hpp (1.3), "Exp", lines: +11 -1
+		solver/ScalarFunctionDomainCharacteristic.hpp (1.3), "Exp", lines: +11 -1
+		solver/ScalarFunctionEqual.hpp (1.3), "Exp", lines: +11 -1
+		solver/ScalarFunctionFEM0.hpp (1.3), "Exp", lines: +11 -1
+		solver/ScalarFunctionGreaterEqual.hpp (1.3), "Exp", lines: +11 -1
+		solver/ScalarFunctionGreaterThan.hpp (1.3), "Exp", lines: +11 -1
+		solver/ScalarFunctionIntegrate.hpp (1.4), "Exp", lines: +11 -1
+		solver/ScalarFunctionLinearBasis.hpp (1.3), "Exp", lines: +11 -1
+		solver/ScalarFunctionLowerEqual.hpp (1.3), "Exp", lines: +11 -1
+		solver/ScalarFunctionLowerThan.hpp (1.3), "Exp", lines: +11 -1
+		solver/ScalarFunctionMax.hpp (1.3), "Exp", lines: +11 -1
+		solver/ScalarFunctionMeshCharacteristic.hpp (1.3), "Exp", lines: +11 -1
+		solver/ScalarFunctionMeshElementsReferences.hpp (1.3), "Exp", lines: +11 -1
+		solver/ScalarFunctionMin.hpp (1.3), "Exp", lines: +11 -1
+		solver/ScalarFunctionNormal.hpp (1.3), "Exp", lines: +11 -1
+		solver/ScalarFunctionNot.hpp (1.3), "Exp", lines: +11 -1
+		solver/ScalarFunctionNotEqual.hpp (1.3), "Exp", lines: +11 -1
+		solver/ScalarFunctionObjectCharacteristic.hpp (1.4), "Exp", lines: +11 -1
+		solver/ScalarFunctionOr.hpp (1.3), "Exp", lines: +11 -1
+		solver/ScalarFunctionPower.hpp (1.3), "Exp", lines: +11 -1
+		solver/ScalarFunctionProduct.hpp (1.3), "Exp", lines: +11 -1
+		solver/ScalarFunctionSum.hpp (1.3), "Exp", lines: +11 -1
+		solver/ScalarFunctionUnaryMinus.hpp (1.3), "Exp", lines: +11 -1
+		solver/ScalarFunctionXor.hpp (1.3), "Exp", lines: +11 -1
+
+	Added canBeSimplified() member to allow function algebra
+	simplifications to optimize computations
+
+2006-10-18 Wednesday  delpinux
+
+	Changed:
+		doc/Makefile.am (1.14), "Exp", lines: +1 -1
+
+	Fixed dvips call. Needed TEXINPUTS to be set.
+
+2006-10-17 Tuesday  delpinux
+
+	Changed:
+		language/Makefile.am (1.17), "Exp", lines: +2 -5
+
+	Fixed for distclean
+
+2006-10-17 Tuesday  delpinux
+
+	Changed:
+		config.sub (1.7), "Exp", lines: +11 -3
+
+	Updated thanks to Debian
+
+2006-10-10 Tuesday  delpinux
+
+	Changed:
+		solver/DegreeOfFreedomSetBuilder.cpp (1.10), "Exp", lines: +112 -30
+		solver/DegreeOfFreedomSetBuilder.hpp (1.7), "Exp", lines: +9 -1
+
+	Periodic boundary conditions for Q2 element are now working.  There
+	is still a small bug that only occures for *small* periodic meshes
+	(less than 3 cells by directions). This might be fix if needed in
+	the future.
+
+2006-10-10 Tuesday  delpinux
+
+	Changed:
+		solver/ConnectivityBuilder.hpp (1.16), "Exp", lines: +9 -12
+
+	Few clean-up
+
+2006-10-08 Sunday  delpinux
+
+	Changed:
+		solver/DegreeOfFreedomSetBuilder.cpp (1.9), "Exp", lines: +147 -13
+		solver/DegreeOfFreedomSetBuilder.hpp (1.6), "Exp", lines: +32 -3
+
+	Little improvement: preparing P2/Q2 finite elements for periodic
+	conditions
+
+2006-10-08 Sunday  delpinux
+
+	Changed:
+		algebra/Structured3DVector.hpp (1.2), "Exp", lines: +5 -4
+		algebra/Vector.hpp (1.8), "Exp", lines: +79 -71
+		language/Instruction.hpp (1.12), "Exp", lines: +22 -22
+		language/SolverExpression.cpp (1.14), "Exp", lines: +10 -10
+
+	Few clean-up
+
+2006-10-08 Sunday  delpinux
+
+	Changed:
+		solver/PDESolution.cpp (1.5), "Exp", lines: +9 -1
+		solver/PDESolution.hpp (1.7), "Exp", lines: +2 -7
+
+	Moved constructor to cpp file
+
+2006-10-08 Sunday  delpinux
+
+	Changed:
+		solver/Mesh.hpp (1.22), "Exp", lines: +11 -1
+
+	Added isPeriodic function
+
+2006-10-02 Monday  delpinux
+
+	Changed:
+		geometry/Cone.cpp (1.3), "Exp", lines: +28 -30
+		geometry/Cone.hpp (1.5), "Exp", lines: +64 -55
+		geometry/Cube.cpp (1.3), "Exp", lines: +26 -48
+		geometry/Cube.hpp (1.6), "Exp", lines: +75 -44
+		geometry/Cylinder.cpp (1.4), "Exp", lines: +29 -41
+		geometry/Cylinder.hpp (1.6), "Exp", lines: +60 -55
+		geometry/Difference.cpp (1.3), "Exp", lines: +43 -10
+		geometry/Difference.hpp (1.5), "Exp", lines: +58 -59
+		geometry/InfiniteCone.cpp (1.3), "Exp", lines: +35 -14
+		geometry/InfiniteCone.hpp (1.2), "Exp", lines: +39 -26
+		geometry/InfiniteCylinder.cpp (1.3), "Exp", lines: +34 -0
+		geometry/InfiniteCylinder.hpp (1.2), "Exp", lines: +19 -25
+		geometry/Intersection.cpp (1.3), "Exp", lines: +32 -16
+		geometry/Intersection.hpp (1.4), "Exp", lines: +59 -37
+		geometry/Not.cpp (1.3), "Exp", lines: +15 -10
+		geometry/Not.hpp (1.5), "Exp", lines: +62 -33
+		geometry/Object.hpp (1.6), "Exp", lines: +16 -7
+		geometry/ObjectTransformer.cpp (1.3), "Exp", lines: +2 -53
+		geometry/Plane.cpp (1.5), "Exp", lines: +27 -36
+		geometry/Plane.hpp (1.4), "Exp", lines: +50 -38
+		geometry/Rotation.cpp (1.3), "Exp", lines: +28 -51
+		geometry/Rotation.hpp (1.3), "Exp", lines: +69 -36
+		geometry/Scale.cpp (1.3), "Exp", lines: +35 -30
+		geometry/Scale.hpp (1.3), "Exp", lines: +64 -33
+		geometry/Shape.cpp (1.3), "Exp", lines: +12 -79
+		geometry/Shape.hpp (1.9), "Exp", lines: +141 -82
+		geometry/Sphere.cpp (1.2), "Exp", lines: +19 -35
+		geometry/Sphere.hpp (1.4), "Exp", lines: +58 -38
+		geometry/Torus.hpp (1.4), "Exp", lines: +52 -27
+		geometry/Transform.hpp (1.4), "Exp", lines: +81 -66
+		geometry/TransformMatrix.cpp (1.3), "Exp", lines: +24 -48
+		geometry/TransformMatrix.hpp (1.3), "Exp", lines: +64 -33
+		geometry/Translation.cpp (1.3), "Exp", lines: +21 -27
+		geometry/Translation.hpp (1.3), "Exp", lines: +58 -30
+		geometry/Union.cpp (1.3), "Exp", lines: +24 -20
+		geometry/Union.hpp (1.5), "Exp", lines: +61 -39
+		solver/AnalyticShape.cpp (1.2), "Exp", lines: +7 -1
+		solver/AnalyticShape.hpp (1.2), "Exp", lines: +52 -4
+
+	Few clean-up
+
+2006-09-30 Saturday  delpinux
+
+	Changed:
+		utils/Makefile.am (1.17), "Exp", lines: +2 -1
+
+	Added BaseName.hpp
+
+2006-09-30 Saturday  delpinux
+
+	Changed:
+		utils/ErrorHandler.cpp (1.5), "Exp", lines: +16 -1
+		utils/ErrorHandler.hpp (1.6), "Exp", lines: +2 -10
+
+	Exceptions only write the basename of emitting file for clarity
+
+2006-09-30 Saturday  delpinux
+
+	Added:
+		utils/BaseName.hpp (1.1)
+	Changed:
+		utils/CommandLineParser.cpp (1.14), "Exp", lines: +3 -13
+
+	Created basename own header file
+
+2006-09-30 Saturday  delpinux
+
+	Changed:
+		language/MeshExpression.cpp (1.31), "Exp", lines: +37 -20
+
+	Added exceptions for unsupported background meshes
+
+2006-09-30 Saturday  delpinux
+
+	Changed:
+		FFThread.cpp (1.17), "Exp", lines: +10 -1
+
+	Now catches standard C++ library's exceptions
+
+2006-09-28 Thursday  delpinux
+
+	Changed:
+		doc/Makefile.am (1.13), "Exp", lines: +2 -1
+
+	Fixed parallel compilation
+
+2006-09-28 Thursday  delpinux
+
+	Changed:
+		language/Makefile.am (1.16), "Exp", lines: +4 -2
+
+	Fixed parallel compilation, at last!
+
+2006-09-28 Thursday  delpinux
+
+	Changed:
+		NEWS (1.36), "Exp", lines: +3 -1
+
+	Updated for 1.0-pre9
+
+2006-09-28 Thursday  delpinux
+
+	Changed:
+		m4/vtk.m4 (1.6), "Exp", lines: +5 -4
+
+	Fixed VTK-5.0 checking for Debian system [still experimental]
+
+2006-09-28 Thursday  delpinux
+
+	Changed:
+		geometry/Scene.hpp (1.5), "Exp", lines: +11 -20
+		geometry/Union.hpp (1.4), "Exp", lines: +7 -7
+		language/BoundaryExpressionSurfaceMesh.cpp (1.2), "Exp", lines: +8 -5
+		language/FunctionExpressionRead.cpp (1.2), "Exp", lines: +4 -71
+		language/InsideListExpression.cpp (1.6), "Exp", lines: +4 -4
+		language/Makefile.am (1.15), "Exp", lines: +9 -1
+		language/MeshExpression.cpp (1.30), "Exp", lines: +7 -4
+		language/PDEOperatorSumExpression.cpp (1.4), "Exp", lines: +5 -5
+		language/SolverExpression.cpp (1.13), "Exp", lines: +6 -1
+		language/parse.pov.yy (1.11), "Exp", lines: +49 -49
+		solver/BoundaryConditionFDMDiscretization.hpp (1.9), "Exp", lines: +4 -3
+		solver/BoundaryMeshAssociation.hpp (1.8), "Exp", lines: +2 -2
+		solver/BoundarySurfaceMesh.cpp (1.3), "Exp", lines: +2 -2
+		solver/BoundarySurfaceMesh.hpp (1.4), "Exp", lines: +2 -3
+		solver/FirstOrderOperator.hpp (1.5), "Exp", lines: +2 -2
+		solver/Makefile.am (1.35), "Exp", lines: +3 -1
+		solver/MeshExtractor.hpp (1.11), "Exp", lines: +9 -9
+		solver/MeshOfHexahedra.hpp (1.18), "Exp", lines: +5 -5
+		solver/MeshOfTetrahedra.hpp (1.17), "Exp", lines: +5 -5
+		solver/MeshTetrahedrizor.cpp (1.13), "Exp", lines: +2 -2
+		solver/MeshWriter.cpp (1.11), "Exp", lines: +31 -26
+		solver/MeshWriter.hpp (1.5), "Exp", lines: +4 -4
+		solver/ScalarFunctionObjectCharacteristic.cpp (1.2), "Exp", lines: +5 -5
+		solver/ScalarFunctionObjectCharacteristic.hpp (1.3), "Exp", lines: +3 -3
+		solver/Structured3DMesh.hpp (1.17), "Exp", lines: +5 -5
+		solver/VariationalOperatorAlphaDxUDxV.hpp (1.6), "Exp", lines: +4 -4
+		solver/VariationalOperatorAlphaUV.hpp (1.5), "Exp", lines: +4 -4
+		solver/VariationalOperatorMuGradUGradV.hpp (1.5), "Exp", lines: +4 -4
+		solver/VariationalOperatorNuDxUV.hpp (1.6), "Exp", lines: +4 -4
+		solver/VariationalOperatorNuUdxV.hpp (1.6), "Exp", lines: +4 -4
+		solver/VectorialPDEOperator.hpp (1.4), "Exp", lines: +5 -5
+		utils/ReferenceCounting.hpp (1.8), "Exp", lines: +1 -56
+
+	Removed inappropriate constructor and operator= of
+	ConstReferenceCounting and ReferenceCounting that luckily did not
+	seem to generate bugs
+
+2006-09-28 Thursday  delpinux
+
+	Changed:
+		solver/Domain.cpp (1.3), "Exp", lines: +26 -0
+		solver/Domain.hpp (1.9), "Exp", lines: +9 -23
+
+	Moved constructors and destructor to cpp file
+
+2006-09-28 Thursday  delpinux
+
+	Added:
+		solver/AnalyticShape.cpp (1.1)
+		solver/AnalyticShape.hpp (1.1)
+
+	Shape defined by a function. x is considered inside the shape if
+	'f(x)>0'
+
+2006-09-28 Thursday  delpinux
+
+	Changed:
+		language/parse.ff.yy (1.47), "Exp", lines: +10 -1
+
+	Added analytic domain expressions
+
+2006-09-28 Thursday  delpinux
+
+	Added:
+		language/DomainExpressionAnalytic.cpp (1.1)
+		language/DomainExpressionAnalytic.hpp (1.1)
+
+	Added "analytic" domain expression. Domain is defined using
+	"domain(boolfunction)" were boolfunction is a boolean function
+	expression such as 'f<g' ...
+
+2006-09-28 Thursday  delpinux
+
+	Added:
+		language/DomainExpressionSet.cpp (1.1)
+		language/DomainExpressionSet.hpp (1.1)
+		language/DomainExpressionUndefined.cpp (1.1)
+		language/DomainExpressionUndefined.hpp (1.1)
+		language/DomainExpressionVariable.cpp (1.1)
+		language/DomainExpressionVariable.hpp (1.1)
+	Changed:
+		language/DomainExpression.cpp (1.5), "Exp", lines: +7 -117
+		language/DomainExpression.hpp (1.4), "Exp", lines: +7 -88
+
+	Clean-up: file separation.
+
+2006-09-28 Thursday  delpinux
+
+	Changed:
+		geometry/Shape.hpp (1.8), "Exp", lines: +3 -3
+
+	Added analytic shape type
+
+2006-09-20 Wednesday  delpinux
+
+	Changed:
+		solver/Makefile.am (1.34), "Exp", lines: +5 -1
+
+	Added new files
+
+2006-09-20 Wednesday  delpinux
+
+	Changed:
+		utils/Octree.hpp (1.9), "Exp", lines: +6 -6
+
+	Fixed multidimensionnal case for octrees
+
+2006-09-20 Wednesday  delpinux
+
+	Added:
+		solver/ScalarFunctionReaderRaw.cpp (1.1)
+		solver/ScalarFunctionReaderRaw.hpp (1.1)
+	Changed:
+		solver/ScalarFunctionReaderBuilder.cpp (1.2), "Exp", lines: +5 -1
+
+	Reimplemented raw format reader
+
+2006-09-20 Wednesday  delpinux
+
+	Changed:
+		solver/MeshReader.cpp (1.19), "Exp", lines: +20 -6
+
+	Added automatic detection of planar meshes at reading
+
+2006-09-20 Wednesday  delpinux
+
+	Added:
+		solver/MeshOfTriangles.cpp (1.1)
+		solver/MeshOfTriangles.hpp (1.1)
+
+	Planar meshes of of triangles
+
+2006-09-20 Wednesday  delpinux
+
+	Changed:
+		solver/Mesh.hpp (1.21), "Exp", lines: +4 -2
+		solver/MeshWriter.cpp (1.10), "Exp", lines: +13 -6
+
+	Added planar meshes management
+
+2006-09-20 Wednesday  delpinux
+
+	Changed:
+		solver/FEMFunctionBuilder.cpp (1.4), "Exp", lines: +9 -1
+
+	Added construction of FEM functions defined on meshes of triangles
+
+2006-09-20 Wednesday  delpinux
+
+	Changed:
+		solver/DegreeOfFreedomPositionsSet.cpp (1.4), "Exp", lines: +6 -1
+
+	Added 2D mesh of triangles management
+
+2006-09-20 Wednesday  delpinux
+
+	Changed:
+		solver/ConformTransformation.hpp (1.14), "Exp", lines: +79 -7
+
+	Added inverse of transformations for planar (2D) triangles
+
+2006-09-20 Wednesday  delpinux
+
+	Changed:
+		solver/SurfaceMesh.hpp (1.11), "Exp", lines: +4 -4
+
+	Clean-up
+
+2006-09-20 Wednesday  delpinux
+
+	Changed:
+		solver/Triangle.hpp (1.16), "Exp", lines: +37 -3
+
+	Added barycentric coordinates computation
+
+2006-09-15 Friday  delpinux
+
+	Added:
+		solver/MeshReaderAM_FMTFormat.cpp (1.1)
+		solver/MeshReaderAM_FMTFormat.hpp (1.1)
+	Changed:
+		language/MeshExpression.cpp (1.29), "Exp", lines: +6 -2
+		solver/FileDescriptor.hpp (1.3), "Exp", lines: +8 -2
+		solver/Makefile.am (1.33), "Exp", lines: +3 -1
+
+	Added support for 'am_fmt' file format
+
+2006-09-15 Friday  delpinux
+
+	Changed:
+		language/FFLexer.cpp (1.34), "Exp", lines: +4 -3
+
+	Added 'am_fmt' file format and support for underscore in
+	expressions names
+
+2006-09-13 Wednesday  delpinux
+
+	Changed:
+		language/parse.ff.yy (1.46), "Exp", lines: +15 -5
+
+	Marked "convect(u,v,w,dt,phi)" as deprecated. Now
+	"convect([u,v,w],dt,phi)" should be used.
+
+2006-09-13 Wednesday  delpinux
+
+	Changed:
+		language/FunctionExpressionVariable.cpp (1.2), "Exp", lines: +4 -1
+
+	Function variable is sent to the built ScalarFunction
+
+2006-09-13 Wednesday  delpinux
+
+	Changed:
+		language/FunctionExpressionConvection.cpp (1.2), "Exp", lines: +28 -22
+		language/FunctionExpressionConvection.hpp (1.2), "Exp", lines: +12 -15
+
+	Uses field description
+
+2006-09-13 Wednesday  delpinux
+
+	Changed:
+		language/FieldExpression.hpp (1.4), "Exp", lines: +82 -6
+
+	Few clean-up
+
+2006-09-13 Wednesday  delpinux
+
+	Changed:
+		solver/Convection.hpp (1.14), "Exp", lines: +11 -20
+		solver/ScalarFunctionAnd.hpp (1.2), "Exp", lines: +2 -2
+		solver/ScalarFunctionBase.hpp (1.3), "Exp", lines: +34 -4
+		solver/ScalarFunctionCFunction.hpp (1.2), "Exp", lines: +2 -2
+		solver/ScalarFunctionComposed.hpp (1.2), "Exp", lines: +2 -2
+		solver/ScalarFunctionConstant.hpp (1.2), "Exp", lines: +2 -2
+		solver/ScalarFunctionDerivative.cpp (1.2), "Exp", lines: +2 -2
+		solver/ScalarFunctionDerivative.hpp (1.2), "Exp", lines: +2 -2
+		solver/ScalarFunctionDifference.hpp (1.2), "Exp", lines: +2 -2
+		solver/ScalarFunctionDivision.hpp (1.2), "Exp", lines: +2 -2
+		solver/ScalarFunctionDomainCharacteristic.hpp (1.2), "Exp", lines: +2 -2
+		solver/ScalarFunctionEqual.hpp (1.2), "Exp", lines: +2 -2
+		solver/ScalarFunctionFEM0.hpp (1.2), "Exp", lines: +2 -2
+		solver/ScalarFunctionGreaterEqual.hpp (1.2), "Exp", lines: +2 -2
+		solver/ScalarFunctionGreaterThan.hpp (1.2), "Exp", lines: +2 -2
+		solver/ScalarFunctionIntegrate.cpp (1.5), "Exp", lines: +2 -2
+		solver/ScalarFunctionIntegrate.hpp (1.3), "Exp", lines: +2 -2
+		solver/ScalarFunctionLinearBasis.hpp (1.2), "Exp", lines: +2 -2
+		solver/ScalarFunctionLowerEqual.hpp (1.2), "Exp", lines: +2 -2
+		solver/ScalarFunctionLowerThan.hpp (1.2), "Exp", lines: +2 -2
+		solver/ScalarFunctionMax.hpp (1.2), "Exp", lines: +2 -2
+		solver/ScalarFunctionMeshCharacteristic.hpp (1.2), "Exp", lines: +2 -2
+		solver/ScalarFunctionMeshElementsReferences.hpp (1.2), "Exp", lines: +2 -2
+		solver/ScalarFunctionMin.hpp (1.2), "Exp", lines: +2 -2
+		solver/ScalarFunctionNormal.hpp (1.2), "Exp", lines: +2 -2
+		solver/ScalarFunctionNot.hpp (1.2), "Exp", lines: +2 -2
+		solver/ScalarFunctionNotEqual.hpp (1.2), "Exp", lines: +2 -2
+		solver/ScalarFunctionObjectCharacteristic.hpp (1.2), "Exp", lines: +2 -2
+		solver/ScalarFunctionOr.hpp (1.2), "Exp", lines: +2 -2
+		solver/ScalarFunctionPower.hpp (1.2), "Exp", lines: +2 -2
+		solver/ScalarFunctionProduct.hpp (1.2), "Exp", lines: +2 -2
+		solver/ScalarFunctionSum.hpp (1.2), "Exp", lines: +2 -2
+		solver/ScalarFunctionUnaryMinus.hpp (1.2), "Exp", lines: +2 -2
+		solver/ScalarFunctionXor.hpp (1.2), "Exp", lines: +2 -2
+
+	Renamed __put function and added __name attribute for variable name
+	transposition
+
+2006-09-13 Wednesday  delpinux
+
+	Changed:
+		solver/FEMFunctionBase.hpp (1.3), "Exp", lines: +2 -4
+
+	Removed useless attribute '__name'
+
+2006-09-13 Wednesday  delpinux
+
+	Changed:
+		solver/DiscretizationType.hpp (1.2), "Exp", lines: +43 -3
+
+	Added name static function that returns the name of the
+	discretization according to the type
+
+2006-09-13 Wednesday  delpinux
+
+	Changed:
+		doc/freefem3dDoc.tex (1.24), "Exp", lines: +5 -5
+
+	Fixed convect keyword documentation
+
+2006-09-11 Monday  delpinux
+
+	Added:
+		solver/ScalarFunctionWriterVTK.cpp (1.1)
+		solver/ScalarFunctionWriterVTK.hpp (1.1)
+	Changed:
+		language/FFLexer.cpp (1.33), "Exp", lines: +4 -2
+		language/Instruction.cpp (1.20), "Exp", lines: +15 -7
+		solver/FileDescriptor.hpp (1.2), "Exp", lines: +8 -4
+		solver/Makefile.am (1.32), "Exp", lines: +3 -1
+
+	Added VTK file format
+
+2006-09-11 Monday  delpinux
+
+	Changed:
+		utils/XMLWriter.hpp (1.2), "Exp", lines: +5 -2
+
+	Added freefem version in a comment
+
+2006-08-28 Monday  delpinux
+
+	Changed:
+		language/Makefile.am (1.14), "Exp", lines: +1 -5
+
+	Fix: BUILT_SOURCES was already present here ...
+
+2006-08-28 Monday  delpinux
+
+	Changed:
+		doc/Makefile.am (1.12), "Exp", lines: +17 -2
+		language/Makefile.am (1.13), "Exp", lines: +6 -2
+
+	Added BUILT_SOURCES missing information
+
+2006-08-27 Sunday  delpinux
+
+	Changed:
+		utils/Makefile.am (1.16), "Exp", lines: +4 -1
+
+	Updated
+
+2006-08-27 Sunday  delpinux
+
+	Changed:
+		utils/XMLAttribute.cpp (1.2), "Exp", lines: +1 -48
+
+	Fixed bad commit
+
+2006-08-27 Sunday  delpinux
+
+	Added:
+		utils/XMLAttribute.cpp (1.1)
+		utils/XMLAttribute.hpp (1.1)
+		utils/XMLTag.hpp (1.1)
+		utils/XMLWriter.hpp (1.1)
+
+	Added xml writer utility classes. This will be useful for VTK's
+	output
+
+2006-08-27 Sunday  delpinux
+
+	Changed:
+		solver/Makefile.am (1.31), "Exp", lines: +7 -1
+
+	Updated
+
+2006-08-27 Sunday  delpinux
+
+	Changed:
+		solver/Mesh.hpp (1.20), "Exp", lines: +126 -34
+
+	clean-up and add id to meshes: each new mesh will be characterized
+	by a unique identifier.
+
+2006-08-27 Sunday  delpinux
+
+	Changed:
+		solver/BoundaryMeshAssociation.hpp (1.7), "Exp", lines: +3 -3
+		solver/FEMFunctionBase.hpp (1.2), "Exp", lines: +0 -2
+
+	clean-up
+
+2006-08-27 Sunday  delpinux
+
+	Changed:
+		solver/BoundaryPOVRay.hpp (1.3), "Exp", lines: +69 -36
+
+	Fixed reference list output
+
+2006-08-27 Sunday  delpinux
+
+	Changed:
+		solver/GmshFormatReader.cpp (1.7), "Exp", lines: +6 -5
+
+	Fixed not (yet) supported entity and ignored entity lists
+
+2006-08-27 Sunday  delpinux
+
+	Changed:
+		solver/MeshOfHexahedra.cpp (1.17), "Exp", lines: +2 -2
+		solver/ScalarFunctionIntegrate.cpp (1.4), "Exp", lines: +1 -3
+
+	removed useless code
+
+2006-08-27 Sunday  delpinux
+
+	Added:
+		solver/ScalarFunctionWriterBase.cpp (1.1)
+		solver/ScalarFunctionWriterBase.hpp (1.1)
+		solver/ScalarFunctionWriterMedit.cpp (1.1)
+		solver/ScalarFunctionWriterMedit.hpp (1.1)
+		solver/ScalarFunctionWriterRaw.cpp (1.1)
+		solver/ScalarFunctionWriterRaw.hpp (1.1)
+
+	New scalar function writer interface
+
+2006-08-27 Sunday  delpinux
+
+	Changed:
+		language/Makefile.am (1.12), "Exp", lines: +137 -121
+
+	Update
+
+2006-08-27 Sunday  delpinux
+
+	Added:
+		language/VariationalDirichletListExpression.cpp (1.1)
+	Changed:
+		language/VariationalDirichletListExpression.hpp (1.5), "Exp", lines: +20 -60
+		language/VariationalProblemExpression.cpp (1.12), "Exp", lines: +3 -1
+
+	Takes Dirichlet expressions new management into account.
+
+2006-08-27 Sunday  delpinux
+
+	Changed:
+		language/Instruction.cpp (1.19), "Exp", lines: +20 -68
+
+	Began writers interface clean-up. Now uses ScalarFunctionWriterRaw
+	and ScalarFunctionWriterMedit classes. This prepares the writing of
+	vtk's writers.
+
+2006-08-27 Sunday  delpinux
+
+	Changed:
+		language/FFLexer.cpp (1.32), "Exp", lines: +8 -7
+		language/parse.ff.yy (1.45), "Exp", lines: +13 -42
+
+	Language improvement: factorized [xyz]{min,max} tokens.
+
+2006-08-27 Sunday  delpinux
+
+	Added:
+		language/BoundaryExpressionList.cpp (1.1)
+		language/BoundaryExpressionList.hpp (1.1)
+		language/BoundaryExpressionPOVRay.cpp (1.1)
+		language/BoundaryExpressionPOVRay.hpp (1.1)
+		language/BoundaryExpressionReferences.cpp (1.1)
+		language/BoundaryExpressionReferences.hpp (1.1)
+		language/BoundaryExpressionSurfaceMesh.cpp (1.1)
+		language/BoundaryExpressionSurfaceMesh.hpp (1.1)
+	Changed:
+		language/BoundaryExpression.cpp (1.9), "Exp", lines: +1 -177
+		language/BoundaryExpression.hpp (1.7), "Exp", lines: +42 -192
+
+	Boundaries expression file splitting and clean-up
+
+2006-08-27 Sunday  delpinux
+
+	Added:
+		language/BoundaryConditionExpressionDirichlet.cpp (1.1)
+		language/BoundaryConditionExpressionDirichlet.hpp (1.1)
+		language/BoundaryConditionExpressionFourrier.cpp (1.1)
+		language/BoundaryConditionExpressionFourrier.hpp (1.1)
+		language/BoundaryConditionExpressionNeumann.cpp (1.1)
+		language/BoundaryConditionExpressionNeumann.hpp (1.1)
+	Changed:
+		language/BoundaryConditionExpression.cpp (1.7), "Exp", lines: +1 -164
+		language/BoundaryConditionExpression.hpp (1.8), "Exp", lines: +6 -100
+
+	Boundary condition expression file splitting and clean-up
+
+2006-08-27 Sunday  delpinux
+
+	Changed:
+		graphics/VTKDriver.cpp (1.19), "Exp", lines: +4 -4
+		graphics/VTKDriver.hpp (1.7), "Exp", lines: +3 -3
+
+	ConstReferenceCounting fix
+
+2006-08-27 Sunday  delpinux
+
+	Changed:
+		config.guess (1.6), "Exp", lines: +12 -9
+		config.sub (1.6), "Exp", lines: +23 -23
+
+	Automake update (thanks Debian ;-)
+
+2006-07-31 Monday  delpinux
+
+	Changed:
+		solver/Makefile.am (1.30), "Exp", lines: +248 -244
+
+	Updated
+
+2006-07-31 Monday  delpinux
+
+	Added:
+		solver/ScalarFunctionMinComputer.cpp (1.1)
+		solver/ScalarFunctionMinComputer.hpp (1.1)
+
+	Computes the min of a function a on mesh
+
+2006-07-31 Monday  delpinux
+
+	Changed:
+		solver/ScalarFunctionMaxComputer.cpp (1.2), "Exp", lines: +2 -2
+
+	used std::max ...
+
+2006-07-31 Monday  delpinux
+
+	Changed:
+		language/RealExpression.cpp (1.18), "Exp", lines: +26 -12
+		language/RealExpression.hpp (1.10), "Exp", lines: +9 -6
+
+	Added min computer
+
+2006-07-31 Monday  delpinux
+
+	Changed:
+		tests/language/function-algebra.at (1.2), "Exp", lines: +5 -3
+
+	Added min/max computers test on meshes
+
+2006-07-31 Monday  delpinux
+
+	Added:
+		solver/ScalarFunctionMax.hpp (1.1)
+		solver/ScalarFunctionMin.hpp (1.1)
+	Changed:
+		solver/BinaryOperation.hpp (1.2), "Exp", lines: +26 -2
+		solver/ScalarFunctionBase.hpp (1.2), "Exp", lines: +4 -1
+		solver/ScalarFunctionBuilder.cpp (1.2), "Exp", lines: +14 -1
+		language/FFLexer.cpp (1.31), "Exp", lines: +8 -5
+		language/FunctionExpressionBinaryOperation.cpp (1.2), "Exp", lines: +13 -1
+		language/FunctionExpressionBinaryOperation.hpp (1.2), "Exp", lines: +18 -7
+		language/parse.ff.yy (1.44), "Exp", lines: +19 -11
+
+	Added min/max functions
+
+2006-07-24 Monday  delpinux
+
+	Changed:
+		solver/ScalarFunctionIntegrate.cpp (1.3), "Exp", lines: +6 -2
+
+	Fixed the case a>b
+
+2006-07-24 Monday  delpinux
+
+	Added:
+		tests/numeric/utils/function-integrale-cartesian-q1.at (1.1)
+	Changed:
+		tests/Makefile.am (1.14), "Exp", lines: +2 -1
+		tests/numeric.at (1.10), "Exp", lines: +2 -1
+		tests/numeric/utils/Makefile.am (1.2), "Exp", lines: +2 -1
+
+	Added test for function integrale
+
+2006-07-24 Monday  delpinux
+
+	Changed:
+		solver/ScalarFunctionIntegrate.cpp (1.2), "Exp", lines: +142 -51
+		solver/ScalarFunctionIntegrate.hpp (1.2), "Exp", lines: +25 -9
+
+	Fixed implementation. It uses now a characteristics like
+	implementation. It is exact for Q1 functions.
+
+2006-07-24 Monday  delpinux
+
+	Changed:
+		language/FunctionExpressionIntegrate.cpp (1.2), "Exp", lines: +46 -31
+		language/FunctionExpressionIntegrate.hpp (1.2), "Exp", lines: +18 -10
+
+	Changed the syntax of functions integrales: "int[a,b] (f) dx". a
+	and b are the bounds of integration, f is the function to integrate
+	and dx is the direction of integration, it can be replaced by dy or
+	dz ...	Since a and b can be functions, the result of the operation
+	is a function also.
+
+2006-07-24 Monday  delpinux
+
+	Changed:
+		language/FFLexer.cpp (1.30), "Exp", lines: +12 -10
+		language/FunctionExpressionDerivative.cpp (1.2), "Exp", lines: +4 -4
+		language/FunctionExpressionDerivative.hpp (1.2), "Exp", lines: +27 -8
+		language/IntegratedOperatorExpression.hpp (1.4), "Exp", lines: +26 -72
+		language/PDEOperatorExpression.hpp (1.7), "Exp", lines: +42 -11
+		language/parse.ff.yy (1.43), "Exp", lines: +14 -79
+
+	Changed DX,DY and DZ tokens management. This simplifies the parser.
+
+2006-07-20 Thursday  delpinux
+
+	Changed:
+		tests/package.m4 (1.3), "Exp", lines: +2 -2
+		tests/environment/help-option.at (1.3), "Exp", lines: +2 -2
+
+	changed release to pre9
+
+2006-07-20 Thursday  delpinux
+
+	Changed:
+		language/Makefile.am (1.11), "Exp", lines: +1 -5
+		m4/compile.m4 (1.2), "Exp", lines: +0 -6
+
+	removed special language compilation options: no more needed
+
+2006-07-20 Thursday  delpinux
+
+	Changed:
+		m4/vtk.m4 (1.5), "Exp", lines: +2 -2
+
+	Fixed
+
+2006-07-20 Thursday  delpinux
+
+	Changed:
+		tests/numeric/pde-system/.cvsignore (1.2), "Exp", lines: +1 -0
+
+	ignores Makefile.in
+
+2006-07-20 Thursday  delpinux
+
+	Changed:
+		NEWS (1.35), "Exp", lines: +2 -0
+		configure.ac (1.32), "Exp", lines: +6 -2
+
+	Prepare pre9
+
+2006-07-20 Thursday  delpinux
+
+	Added:
+		tests/numeric/pde-system/.cvsignore (1.1)
+
+	cvs ignore
+
+2006-07-20 Thursday  delpinux
+
+	Added:
+		solver/BinaryOperation.hpp (1.1)
+	Changed:
+		solver/BoundaryCondition.hpp (1.3), "Exp", lines: +68 -37
+		solver/BoundaryConditionCommonFEMDiscretization.hpp (1.24), "Exp", lines: +10 -10
+		solver/BoundaryConditionSet.hpp (1.3), "Exp", lines: +59 -26
+		solver/BoundaryConditionSurfaceMeshAssociation.hpp (1.4), "Exp", lines: +20 -20
+		solver/BoundaryMeshAssociation.hpp (1.6), "Exp", lines: +15 -15
+		solver/ConformTransformation.cpp (1.14), "Exp", lines: +68 -14
+		solver/ConformTransformation.hpp (1.13), "Exp", lines: +10 -8
+		solver/Convection.hpp (1.13), "Exp", lines: +109 -44
+		solver/DegreeOfFreedomSetBuilder.cpp (1.8), "Exp", lines: +2 -2
+		solver/Dirichlet.hpp (1.2), "Exp", lines: +51 -24
+		solver/Discretization.hpp (1.4), "Exp", lines: +92 -35
+		solver/DiscretizedOperators.hpp (1.6), "Exp", lines: +115 -30
+		solver/DivMuGrad.hpp (1.3), "Exp", lines: +107 -63
+		solver/ElementaryMatrixSet.cpp (1.8), "Exp", lines: +6 -6
+		solver/EliminatedFictitiousDomain.cpp (1.8), "Exp", lines: +4 -1
+		solver/FEMDiscretization.hpp (1.30), "Exp", lines: +27 -32
+		solver/FictitiousDomainMethod.cpp (1.22), "Exp", lines: +5 -3
+		solver/FiniteElementMethod.cpp (1.16), "Exp", lines: +2 -2
+		solver/FirstOrderOperator.hpp (1.4), "Exp", lines: +113 -58
+		solver/Fourrier.hpp (1.3), "Exp", lines: +65 -53
+		solver/KrylovSolver.cpp (1.7), "Exp", lines: +8 -14
+		solver/KrylovSolver.hpp (1.2), "Exp", lines: +42 -22
+		solver/Makefile.am (1.29), "Exp", lines: +52 -5
+		solver/MassOperator.hpp (1.7), "Exp", lines: +76 -63
+		solver/MeshOfHexahedra.cpp (1.16), "Exp", lines: +32 -34
+		solver/Neumann.hpp (1.4), "Exp", lines: +54 -37
+		solver/PDE.hpp (1.3), "Exp", lines: +103 -41
+		solver/PDECondition.hpp (1.2), "Exp", lines: +63 -33
+		solver/PDEOperator.hpp (1.4), "Exp", lines: +76 -39
+		solver/PDEOperatorSum.hpp (1.4), "Exp", lines: +88 -37
+		solver/PDEProblem.hpp (1.3), "Exp", lines: +65 -26
+		solver/PDESolution.cpp (1.4), "Exp", lines: +38 -1
+		solver/PDESolution.hpp (1.6), "Exp", lines: +16 -43
+		solver/PDESystem.hpp (1.4), "Exp", lines: +94 -32
+		solver/Problem.hpp (1.6), "Exp", lines: +20 -19
+		solver/SecondOrderOperator.hpp (1.4), "Exp", lines: +100 -49
+		solver/VariationalBilinearBorderOperator.hpp (1.4), "Exp", lines: +8 -12
+		solver/VariationalBilinearOperator.hpp (1.5), "Exp", lines: +11 -14
+		solver/VariationalBorderOperator.hpp (1.4), "Exp", lines: +11 -22
+		solver/VariationalBorderOperatorAlphaUV.hpp (1.5), "Exp", lines: +22 -17
+		solver/VariationalBorderOperatorFV.hpp (1.3), "Exp", lines: +11 -13
+		solver/VariationalLinearBorderOperator.hpp (1.4), "Exp", lines: +8 -8
+		solver/VariationalLinearOperator.hpp (1.6), "Exp", lines: +10 -13
+		solver/VariationalOperator.hpp (1.3), "Exp", lines: +3 -6
+		solver/VariationalOperatorAlphaDxUDxV.hpp (1.5), "Exp", lines: +44 -44
+		solver/VariationalOperatorAlphaUV.hpp (1.4), "Exp", lines: +31 -22
+		solver/VariationalOperatorFV.hpp (1.4), "Exp", lines: +23 -23
+		solver/VariationalOperatorFdxGV.hpp (1.5), "Exp", lines: +44 -29
+		solver/VariationalOperatorFgradGgradV.hpp (1.5), "Exp", lines: +31 -30
+		solver/VariationalOperatorMuGradUGradV.hpp (1.4), "Exp", lines: +28 -24
+		solver/VariationalOperatorNuDxUV.hpp (1.5), "Exp", lines: +43 -36
+		solver/VariationalOperatorNuUdxV.hpp (1.5), "Exp", lines: +36 -28
+		solver/VariationalProblem.hpp (1.6), "Exp", lines: +16 -13
+		solver/VectorialPDEOperator.hpp (1.3), "Exp", lines: +101 -32
+
+	Used new scalar function algebra implementation and improved
+	doxygen documentation
+
+2006-07-20 Thursday  delpinux
+
+	Changed:
+		solver/FEMFunctionBuilder.cpp (1.3), "Exp", lines: +74 -39
+		solver/FEMFunctionBuilder.hpp (1.3), "Exp", lines: +77 -30
+
+	Factory of FEM functions
+
+2006-07-20 Thursday  delpinux
+
+	Added:
+		solver/FEMFunctionBase.hpp (1.1)
+	Changed:
+		solver/FEMFunction.hpp (1.5), "Exp", lines: +152 -150
+
+	New FEMFunction implementation
+
+2006-07-20 Thursday  delpinux
+
+	Added:
+		solver/ScalarFunctionAnd.hpp (1.1)
+		solver/ScalarFunctionBase.hpp (1.1)
+		solver/ScalarFunctionBuilder.cpp (1.1)
+		solver/ScalarFunctionBuilder.hpp (1.1)
+		solver/ScalarFunctionCFunction.hpp (1.1)
+		solver/ScalarFunctionComposed.cpp (1.1)
+		solver/ScalarFunctionComposed.hpp (1.1)
+		solver/ScalarFunctionConstant.hpp (1.1)
+		solver/ScalarFunctionDerivative.cpp (1.1)
+		solver/ScalarFunctionDerivative.hpp (1.1)
+		solver/ScalarFunctionDifference.hpp (1.1)
+		solver/ScalarFunctionDivision.hpp (1.1)
+		solver/ScalarFunctionDomainCharacteristic.cpp (1.1)
+		solver/ScalarFunctionDomainCharacteristic.hpp (1.1)
+		solver/ScalarFunctionEqual.hpp (1.1)
+		solver/ScalarFunctionFEM0.cpp (1.1)
+		solver/ScalarFunctionFEM0.hpp (1.1)
+		solver/ScalarFunctionGreaterEqual.hpp (1.1)
+		solver/ScalarFunctionGreaterThan.hpp (1.1)
+		solver/ScalarFunctionIntegrate.cpp (1.1)
+		solver/ScalarFunctionIntegrate.hpp (1.1)
+		solver/ScalarFunctionLinearBasis.hpp (1.1)
+		solver/ScalarFunctionLowerEqual.hpp (1.1)
+		solver/ScalarFunctionLowerThan.hpp (1.1)
+		solver/ScalarFunctionMaxComputer.cpp (1.1)
+		solver/ScalarFunctionMaxComputer.hpp (1.1)
+		solver/ScalarFunctionMeshCharacteristic.cpp (1.1)
+		solver/ScalarFunctionMeshCharacteristic.hpp (1.1)
+		solver/ScalarFunctionMeshElementsReferences.cpp (1.1)
+		solver/ScalarFunctionMeshElementsReferences.hpp (1.1)
+		solver/ScalarFunctionNormal.cpp (1.1)
+		solver/ScalarFunctionNormal.hpp (1.1)
+		solver/ScalarFunctionNot.hpp (1.1)
+		solver/ScalarFunctionNotEqual.hpp (1.1)
+		solver/ScalarFunctionObjectCharacteristic.cpp (1.1)
+		solver/ScalarFunctionObjectCharacteristic.hpp (1.1)
+		solver/ScalarFunctionOr.hpp (1.1)
+		solver/ScalarFunctionPower.hpp (1.1)
+		solver/ScalarFunctionProduct.hpp (1.1)
+		solver/ScalarFunctionReaderBase.cpp (1.1)
+		solver/ScalarFunctionReaderBase.hpp (1.1)
+		solver/ScalarFunctionReaderBuilder.cpp (1.1)
+		solver/ScalarFunctionReaderBuilder.hpp (1.1)
+		solver/ScalarFunctionReaderMedit.cpp (1.1)
+		solver/ScalarFunctionReaderMedit.hpp (1.1)
+		solver/ScalarFunctionSum.hpp (1.1)
+		solver/ScalarFunctionUnaryMinus.hpp (1.1)
+		solver/ScalarFunctionXor.hpp (1.1)
+
+	New function algebra and function builder
+
+2006-07-20 Thursday  delpinux
+
+	Deleted:
+		solver/UserFunction.cpp (1.10)
+		solver/UserFunction.hpp (1.8)
+
+	Replaced by ScalarFunctionBase class
+
+2006-07-20 Thursday  delpinux
+
+	Changed:
+		utils/ReferenceCounting.hpp (1.7), "Exp", lines: +58 -33
+
+	Added -> operators that were really missing ...
+
+2006-07-20 Thursday  delpinux
+
+	Added:
+		tests/utils.at (1.1)
+		tests/language/function-algebra.at (1.1)
+		tests/language/real-algebra.at (1.1)
+		tests/numeric/pde-system/Makefile.am (1.1)
+		tests/numeric/utils/.cvsignore (1.1)
+		tests/numeric/utils/Makefile.am (1.1)
+		tests/numeric/utils/function-affectation-cartesian-q1.at (1.1)
+		tests/numeric/utils/function-affectation-p1.at (1.1)
+		tests/numeric/utils/function-reference-elements-cartesian-q1.at (1.1)
+		tests/numeric/utils/function-reference-elements-p1.at (1.1)
+		tests/numeric/utils/function-reference-vertices-cartesian-q1.at (1.1)
+		tests/numeric/utils/function-reference-vertices-p1.at (1.1)
+		tests/numeric/variational-system/.cvsignore (1.1)
+		tests/numeric/variational-system/Makefile.am (1.1)
+		tests/utils/.cvsignore (1.1)
+		tests/utils/Makefile.am (1.1)
+		tests/utils/io-structured-mesh-medit.at (1.1)
+		tests/utils/io-structured-q1-function-medit.at (1.1)
+		tests/utils/io-unstructured-p1-function-medit.at (1.1)
+		tests/utils/io-unstructured-tetra-mesh-medit.at (1.1)
+	Changed:
+		tests/Makefile.am (1.13), "Exp", lines: +18 -3
+		tests/language.at (1.4), "Exp", lines: +4 -2
+		tests/numeric.at (1.9), "Exp", lines: +9 -1
+		tests/testsuite.at (1.5), "Exp", lines: +2 -1
+		tests/language/Makefile.am (1.3), "Exp", lines: +7 -3
+		tests/numeric/Makefile.am (1.5), "Exp", lines: +5 -2
+
+	Set of tests
+
+2006-07-20 Thursday  delpinux
+
+	Changed:
+		language/BoundaryConditionExpression.cpp (1.6), "Exp", lines: +25 -25
+		language/BoundaryConditionExpression.hpp (1.7), "Exp", lines: +4 -6
+		language/BoundaryConditionListExpression.cpp (1.4), "Exp", lines: +12 -11
+		language/BoundaryConditionListExpression.hpp (1.5), "Exp", lines: +4 -4
+		language/FieldExpression.hpp (1.3), "Exp", lines: +7 -7
+		language/Instruction.cpp (1.18), "Exp", lines: +73 -48
+		language/Instruction.hpp (1.11), "Exp", lines: +2 -2
+		language/Makefile.am (1.10), "Exp", lines: +90 -14
+		language/MeshExpression.cpp (1.28), "Exp", lines: +15 -10
+		language/MeshExpression.hpp (1.15), "Exp", lines: +4 -2
+		language/MultiLinearExpression.hpp (1.7), "Exp", lines: +7 -4
+		language/PDEEquationExpression.cpp (1.3), "Exp", lines: +2 -5
+		language/PDEOperatorExpression.cpp (1.4), "Exp", lines: +37 -22
+		language/PDEOperatorExpression.hpp (1.6), "Exp", lines: +6 -13
+		language/RealExpression.cpp (1.17), "Exp", lines: +19 -23
+		language/RealExpression.hpp (1.9), "Exp", lines: +85 -2
+		language/SolverExpression.cpp (1.12), "Exp", lines: +43 -37
+		language/UnknownListExpression.hpp (1.6), "Exp", lines: +2 -2
+		language/Variable.cpp (1.5), "Exp", lines: +2 -2
+		language/Variable.hpp (1.3), "Exp", lines: +4 -4
+		language/VariationalProblemExpression.cpp (1.11), "Exp", lines: +43 -37
+		language/VariationalProblemExpression.hpp (1.6), "Exp", lines: +23 -8
+		graphics/VTKDriver.cpp (1.18), "Exp", lines: +6 -6
+		graphics/VTKDriver.hpp (1.6), "Exp", lines: +6 -6
+
+	Use new FunctionExpression interface
+
+2006-07-20 Thursday  delpinux
+
+	Changed:
+		language/Information.cpp (1.4), "Exp", lines: +11 -11
+		language/Information.hpp (1.4), "Exp", lines: +96 -17
+
+	Changed management: now mesh is stored instead of mesh expression
+
+2006-07-20 Thursday  delpinux
+
+	Changed:
+		language/parse.ff.hpp (1.2), "Exp", lines: +4 -30
+
+	emptied file
+
+2006-07-20 Thursday  delpinux
+
+	Changed:
+		language/parse.pov.hpp (1.2), "Exp", lines: +4 -5
+
+	Cosmetic changes
+
+2006-07-20 Thursday  delpinux
+
+	Changed:
+		language/FFLexer.cpp (1.29), "Exp", lines: +30 -21
+		language/parse.ff.yy (1.42), "Exp", lines: +82 -171
+
+	used new function algebra and simplified some treatments
+
+2006-07-20 Thursday  delpinux
+
+	Changed:
+		language/EmbededFunctions.hpp (1.8), "Exp", lines: +1 -2
+
+	removed duplicate function
+
+2006-07-20 Thursday  delpinux
+
+	Added:
+		language/FunctionExpressionBinaryOperation.cpp (1.1)
+		language/FunctionExpressionBinaryOperation.hpp (1.1)
+		language/FunctionExpressionCFunction.cpp (1.1)
+		language/FunctionExpressionCFunction.hpp (1.1)
+		language/FunctionExpressionComposed.cpp (1.1)
+		language/FunctionExpressionComposed.hpp (1.1)
+		language/FunctionExpressionConstant.cpp (1.1)
+		language/FunctionExpressionConstant.hpp (1.1)
+		language/FunctionExpressionConvection.cpp (1.1)
+		language/FunctionExpressionConvection.hpp (1.1)
+		language/FunctionExpressionDerivative.cpp (1.1)
+		language/FunctionExpressionDerivative.hpp (1.1)
+		language/FunctionExpressionDomainCharacteristic.cpp (1.1)
+		language/FunctionExpressionDomainCharacteristic.hpp (1.1)
+		language/FunctionExpressionFEM.cpp (1.1)
+		language/FunctionExpressionFEM.hpp (1.1)
+		language/FunctionExpressionIntegrate.cpp (1.1)
+		language/FunctionExpressionIntegrate.hpp (1.1)
+		language/FunctionExpressionLinearBasis.cpp (1.1)
+		language/FunctionExpressionLinearBasis.hpp (1.1)
+		language/FunctionExpressionMeshCharacteristic.cpp (1.1)
+		language/FunctionExpressionMeshCharacteristic.hpp (1.1)
+		language/FunctionExpressionMeshReferences.cpp (1.1)
+		language/FunctionExpressionMeshReferences.hpp (1.1)
+		language/FunctionExpressionNormalComponent.cpp (1.1)
+		language/FunctionExpressionNormalComponent.hpp (1.1)
+		language/FunctionExpressionNot.cpp (1.1)
+		language/FunctionExpressionNot.hpp (1.1)
+		language/FunctionExpressionObjectCharacteristic.cpp (1.1)
+		language/FunctionExpressionObjectCharacteristic.hpp (1.1)
+		language/FunctionExpressionRead.cpp (1.1)
+		language/FunctionExpressionRead.hpp (1.1)
+		language/FunctionExpressionUnaryMinus.cpp (1.1)
+		language/FunctionExpressionUnaryMinus.hpp (1.1)
+		language/FunctionExpressionValue.cpp (1.1)
+		language/FunctionExpressionValue.hpp (1.1)
+		language/FunctionExpressionVariable.cpp (1.1)
+		language/FunctionExpressionVariable.hpp (1.1)
+	Changed:
+		language/FunctionExpression.cpp (1.29), "Exp", lines: +37 -915
+		language/FunctionExpression.hpp (1.19), "Exp", lines: +78 -1290
+
+	new function expression management
+
+2006-07-20 Thursday  delpinux
+
+	Deleted:
+		solver/Normal.cpp (1.2)
+		solver/Normal.hpp (1.2)
+
+	removed to match the new ScalarFunction algebra
+
+2006-07-20 Thursday  delpinux
+
+	Deleted:
+		language/FileDescriptor.hpp (1.8)
+	Added:
+		solver/FileDescriptor.hpp (1.1)
+
+	Moved to solver
+
+2006-05-20 Saturday  delpinux
+
+	Changed:
+		NEWS (1.34), "Exp", lines: +2 -2
+
+	Fixed typos.
+
+2006-05-20 Saturday  delpinux
+
+	Changed:
+		NEWS (1.33), "Exp", lines: +1 -0
+
+	Added changes.
+
+2006-05-20 Saturday  delpinux
+
+	Changed:
+		FFThread.cpp (1.16), "Exp", lines: +5 -1
+		FFThread.hpp (1.7), "Exp", lines: +11 -1
+		graphics/MainWindow.cpp (1.11), "Exp", lines: +2 -2
+
+	Uses QThread when compiling with Qt. This is just a sketch.
+
+2006-05-20 Saturday  delpinux
+
+	Changed:
+		FFThread.cpp (1.15), "Exp", lines: +54 -6
+		FFThread.hpp (1.6), "Exp", lines: +23 -11
+		main.cpp (1.18), "Exp", lines: +7 -15
+		graphics/MainWindow.cpp (1.10), "Exp", lines: +16 -10
+
+	Changes for ThreadStaticCenter
+
+2006-05-20 Saturday  delpinux
+
+	Changed:
+		Makefile.am (1.26), "Exp", lines: +18 -1
+
+	Changes for ThreadStaticCenter
+
+2006-05-20 Saturday  delpinux
+
+	Changed:
+		utils/Makefile.am (1.15), "Exp", lines: +7 -2
+
+	Added console files
+
+2006-05-20 Saturday  delpinux
+
+	Changed:
+		utils/ErrorHandler.cpp (1.4), "Exp", lines: +2 -2
+
+	Fixed typos
+
+2006-05-20 Saturday  delpinux
+
+	Changed:
+		utils/OStream.hpp (1.2), "Exp", lines: +20 -4
+
+	Added Qt Console manager
+
+2006-05-20 Saturday  delpinux
+
+	Added:
+		utils/Console.cpp (1.1)
+		utils/Console.hpp (1.1)
+
+	Qt Console manager
+
+2006-05-20 Saturday  delpinux
+
+	Changed:
+		utils/CommandLineParser.cpp (1.13), "Exp", lines: +62 -63
+
+	Command line parser cannot use the StreamCenter: it is now used
+	before StreamCenter creation
+
+2006-05-20 Saturday  delpinux
+
+	Changed:
+		utils/RunningOptions.hpp (1.2), "Exp", lines: +23 -1
+
+	Stored verbosity option
+
+2006-05-20 Saturday  delpinux
+
+	Changed:
+		utils/Stringify.hpp (1.4), "Exp", lines: +8 -2
+
+	Added specialization in the particular case of strings ...
+
+2006-05-20 Saturday  delpinux
+
+	Changed:
+		solver/P1TetrahedronFiniteElement.hpp (1.2), "Exp", lines: +3 -3
+		solver/P1Triangle3DFiniteElement.hpp (1.2), "Exp", lines: +3 -3
+		solver/P2TetrahedronFiniteElement.hpp (1.2), "Exp", lines: +3 -3
+		solver/P2Triangle3DFiniteElement.hpp (1.2), "Exp", lines: +3 -3
+		solver/Q1HexahedronFiniteElement.hpp (1.2), "Exp", lines: +3 -3
+		solver/Q1Quadrangle3DFiniteElement.hpp (1.2), "Exp", lines: +3 -3
+		solver/Q2HexahedronFiniteElement.hpp (1.2), "Exp", lines: +3 -3
+		solver/Q2Quadrangle3DFiniteElement.hpp (1.2), "Exp", lines: +3 -3
+		solver/QuadratureFormula.hpp (1.8), "Exp", lines: +10 -10
+		utils/ReferenceCounting.hpp (1.6), "Exp", lines: +3 -3
+		utils/StaticCenter.cpp (1.7), "Exp", lines: +2 -62
+		utils/StreamCenter.cpp (1.7), "Exp", lines: +16 -1
+		utils/StreamCenter.hpp (1.4), "Exp", lines: +17 -2
+		utils/ThreadStaticCenter.cpp (1.6), "Exp", lines: +70 -1
+
+	Lots of static moved to thread-static
+
+2006-05-20 Saturday  delpinux
+
+	Changed:
+		solver/Convection.hpp (1.12), "Exp", lines: +1 -3
+
+	Removed useless declaration
+
+2006-05-10 Wednesday  delpinux
+
+	Changed:
+		tests/environment/Makefile.am (1.2), "Exp", lines: +2 -2
+		tests/language/Makefile.am (1.2), "Exp", lines: +2 -2
+		graphics/Makefile.am (1.16), "Exp", lines: +2 -2
+
+	Fixed 'make distcheck'
+
+2006-05-10 Wednesday  delpinux
+
+	Changed:
+		tests/numeric/variational/l2-rhs-f-grad-g-cartesian-q1.at (1.2), "Exp", lines: +2 -2
+
+	Fixed typo
+
+2006-04-29 Saturday  delpinux
+
+	Changed:
+		solver/Convection.hpp (1.11), "Exp", lines: +20 -10
+
+	Fixed convection bug
+
+2006-04-29 Saturday  delpinux
+
+	Changed:
+		README (1.14), "Exp", lines: +84 -86
+		utils/CommandLineParser.cpp (1.12), "Exp", lines: +25 -23
+
+	Fixed typos in code description.
+
+2006-04-14 Friday  delpinux
+
+	Changed:
+		language/BoundaryExpression.cpp (1.8), "Exp", lines: +2 -1
+
+	Fixed recently introduced bug for boundary conditions on meshed
+	surfaces.
+
+2006-04-09 Sunday  delpinux
+
+	Added:
+		tests/numeric/variational/l2-rhs-f-grad-g-cartesian-q1.at (1.1)
+		tests/numeric/variational/l2-rhs-f-grad-g-p1.at (1.1)
+	Changed:
+		tests/Makefile.am (1.12), "Exp", lines: +3 -1
+		tests/numeric.at (1.8), "Exp", lines: +3 -1
+
+	New non-regression tests
+
+2006-04-09 Sunday  delpinux
+
+	Changed:
+		tests/numeric/pde-system/laplacian-order1-p1.at (1.3), "Exp", lines: +5 -5
+		tests/numeric/variational/laplace-dirichlet-cartesian-q1.at (1.2), "Exp", lines: +4 -4
+		tests/numeric/variational/laplace-dirichlet-p1.at (1.4), "Exp", lines: +4 -4
+		tests/numeric/variational-system/laplacian-order1-1-p1.at (1.3), "Exp", lines: +5 -5
+		tests/numeric/variational-system/laplacian-order1-2-p1.at (1.3), "Exp", lines: +5 -5
+		tests/numeric/variational-system/laplacian-order1-3-p1.at (1.3), "Exp", lines: +5 -5
+
+	Tests improvements
+
+2006-04-08 Saturday  delpinux
+
+	Changed:
+		NEWS (1.32), "Exp", lines: +1 -0
+
+	Added fixes notification
+
+2006-04-08 Saturday  delpinux
+
+	Changed:
+		utils/CommandLineParser.cpp (1.11), "Exp", lines: +2 -2
+
+	Fixed typo
+
+2006-04-08 Saturday  delpinux
+
+	Changed:
+		tests/numeric/variational/laplace-dirichlet-p1.at (1.3), "Exp", lines: +2 -2
+		tests/numeric/pde/laplace-dirichlet-p1.at (1.6), "Exp", lines: +2 -2
+		tests/numeric/pde-system/laplacian-order1-p1.at (1.2), "Exp", lines: +4 -4
+		tests/numeric/variational-system/laplacian-order1-1-p1.at (1.2), "Exp", lines: +5 -5
+		tests/numeric/variational-system/laplacian-order1-2-p1.at (1.2), "Exp", lines: +5 -5
+		tests/numeric/variational-system/laplacian-order1-3-p1.at (1.2), "Exp", lines: +5 -5
+
+	Fixed tests using the simpler syntax "on M".
+
+2006-04-08 Saturday  delpinux
+
+	Changed:
+		language/BoundaryExpression.cpp (1.7), "Exp", lines: +42 -5
+		language/parse.ff.yy (1.41), "Exp", lines: +4 -17
+		solver/BoundaryMeshAssociation.hpp (1.5), "Exp", lines: +3 -3
+		solver/BoundarySurfaceMesh.cpp (1.2), "Exp", lines: +3 -3
+		solver/BoundarySurfaceMesh.hpp (1.3), "Exp", lines: +6 -6
+
+	Fixed "on M" expression when M is not a cartesian mesh.
+
+2006-04-08 Saturday  delpinux
+
+	Changed:
+		FFThread.hpp (1.5), "Exp", lines: +2 -2
+		algebra/TinyMatrix.hpp (1.13), "Exp", lines: +3 -3
+		language/FFLexer.hpp (1.5), "Exp", lines: +6 -1
+		language/FunctionExpression.cpp (1.28), "Exp", lines: +4 -4
+		language/VariationalFormulaExpression.hpp (1.5), "Exp", lines: +2 -1
+		language/VariationalOperatorExpression.hpp (1.12), "Exp", lines: +1 -16
+		solver/EliminatedFictitiousDomain.hpp (1.5), "Exp", lines: +3 -2
+		solver/FacesSet.hpp (1.2), "Exp", lines: +2 -2
+		solver/FictitiousDomainMethod.hpp (1.8), "Exp", lines: +3 -2
+		solver/MeshOfHexahedra.hpp (1.17), "Exp", lines: +1 -4
+		solver/MeshPeriodizer.hpp (1.3), "Exp", lines: +2 -1
+		solver/PenalizedFictitousDomain.hpp (1.5), "Exp", lines: +3 -2
+		solver/Q2HexahedronFiniteElement.cpp (1.2), "Exp", lines: +5 -5
+		solver/Q2Quadrangle3DFiniteElement.cpp (1.2), "Exp", lines: +5 -5
+		solver/SurfaceMesh.hpp (1.10), "Exp", lines: +2 -1
+
+	Set of doxygen warnings fixes.
+
+2006-04-08 Saturday  delpinux
+
+	Changed:
+		doc/freefem3dDoc.tex (1.23), "Exp", lines: +1 -1
+
+	Small fix thanks to Kirill Pichon Gostaf.
+
+2006-04-02 Sunday  delpinux
+
+	Changed:
+		TODO (1.4), "Exp", lines: +29 -26
+
+	Changed format. Content is somehow obsolete.
+
+2006-04-02 Sunday  delpinux
+
+	Changed:
+		tests/numeric/pde/laplace-dirichlet-p1.at (1.5), "Exp", lines: +2 -2
+		tests/numeric/variational/laplace-dirichlet-p1.at (1.2), "Exp", lines: +2 -2
+
+	Fixed these tests replacing 'on M' by 'on 0,1,2,3,4,5' boundary
+	condition. This reveals a bug in P1 meshes according to 'on M'.
+
+2006-04-02 Sunday  delpinux
+
+	Added:
+		tests/numeric/pde-system/laplacian-order1-p1.at (1.1)
+		tests/numeric/variational-system/laplacian-order1-1-p1.at (1.1)
+		tests/numeric/variational-system/laplacian-order1-2-p1.at (1.1)
+		tests/numeric/variational-system/laplacian-order1-3-cartesian-q1.at (1.1)
+		tests/numeric/variational-system/laplacian-order1-3-p1.at (1.1)
+	Changed:
+		tests/Makefile.am (1.11), "Exp", lines: +8 -3
+		tests/numeric.at (1.7), "Exp", lines: +6 -1
+		tests/numeric/pde-system/laplacian-order1-cartesian-q1.at (1.2), "Exp", lines: +36 -20
+		tests/numeric/variational-system/laplacian-order1-1-cartesian-q1.at (1.2), "Exp", lines: +38 -22
+		tests/numeric/variational-system/laplacian-order1-2-cartesian-q1.at (1.2), "Exp", lines: +38 -22
+
+	Added new system tests for both variational formulae and PDEs.
+
+2006-04-01 Saturday  delpinux
+
+	Added:
+		tests/numeric/pde-system/laplacian-order1-cartesian-q1.at (1.1)
+		tests/numeric/variational-system/laplacian-order1-1-cartesian-q1.at (1.1)
+		tests/numeric/variational-system/laplacian-order1-2-cartesian-q1.at (1.1)
+	Changed:
+		tests/Makefile.am (1.10), "Exp", lines: +5 -2
+		tests/numeric.at (1.6), "Exp", lines: +8 -1
+
+	Added first systems non-regression tests
+
+2006-04-01 Saturday  delpinux
+
+	Changed:
+		NEWS (1.31), "Exp", lines: +1 -0
+		graphics/VTKDriver.hpp (1.5), "Exp", lines: +3 -3
+
+	Fixed Debian Bug#358053: FTBFS with G++ 4.1: extra qualification.
+
+2006-04-01 Saturday  delpinux
+
+	Changed:
+		.cvsignore (1.9), "Exp", lines: +1 -0
+
+	Ignores old testsuite directory
+
+2006-03-19 Sunday  delpinux
+
+	Changed:
+		NEWS (1.30), "Exp", lines: +7 -0
+		solver/FEMDiscretization.hpp (1.29), "Exp", lines: +11 -16
+
+	Fixed first and second order derivatives in right hand side for
+	variational formulae
+
+2006-03-18 Saturday  delpinux
+
+	Changed:
+		tests/numeric/pde/l2-derivative-projection-cartesian-q1.at (1.3), "Exp", lines: +6 -6
+		tests/numeric/pde/l2-derivative-projection-p1.at (1.5), "Exp", lines: +8 -8
+		tests/numeric/pde/l2-projection-cartesian-q1.at (1.4), "Exp", lines: +2 -2
+		tests/numeric/pde/l2-projection-p1.at (1.4), "Exp", lines: +2 -2
+		tests/numeric/pde/laplace-dirichlet-cartesian-q1.at (1.4), "Exp", lines: +2 -2
+		tests/numeric/pde/laplace-dirichlet-p1.at (1.4), "Exp", lines: +2 -2
+
+	Revert to previous version due to a cvs manipulation error :-S
+
+2006-03-18 Saturday  delpinux
+
+	Added:
+		tests/numeric/variational/.cvsignore (1.1)
+		tests/numeric/variational/Makefile.am (1.1)
+		tests/numeric/variational/l2-derivative-projection-cartesian-q1.at (1.1)
+		tests/numeric/variational/l2-derivative-projection-p1.at (1.1)
+		tests/numeric/variational/l2-projection-cartesian-q1.at (1.1)
+		tests/numeric/variational/l2-projection-p1.at (1.1)
+		tests/numeric/variational/laplace-dirichlet-cartesian-q1.at (1.1)
+		tests/numeric/variational/laplace-dirichlet-p1.at (1.1)
+		tests/numeric/variational/semantic.cache (1.1)
+
+	Added a set of regression tests for variational formulae. This
+	revealed few bugs.
+
+2006-03-18 Saturday  delpinux
+
+	Changed:
+		configure.ac (1.31), "Exp", lines: +2 -1
+		tests/Makefile.am (1.9), "Exp", lines: +8 -2
+		tests/numeric.at (1.5), "Exp", lines: +10 -1
+		tests/numeric/Makefile.am (1.4), "Exp", lines: +3 -2
+		tests/numeric/pde/l2-derivative-projection-cartesian-q1.at (1.2), "Exp", lines: +7 -7
+		tests/numeric/pde/l2-derivative-projection-p1.at (1.4), "Exp", lines: +7 -7
+		tests/numeric/pde/l2-projection-cartesian-q1.at (1.3), "Exp", lines: +3 -3
+		tests/numeric/pde/l2-projection-p1.at (1.3), "Exp", lines: +3 -3
+		tests/numeric/pde/laplace-dirichlet-cartesian-q1.at (1.3), "Exp", lines: +3 -3
+		tests/numeric/pde/laplace-dirichlet-p1.at (1.3), "Exp", lines: +3 -3
+
+	Added a set of regression tests for variational formulae. This
+	revealed few bugs.
+
+2006-03-18 Saturday  delpinux
+
+	Changed:
+		language/MultiLinearFormExpression.hpp (1.6), "Exp", lines: +5 -2
+
+	Fixed hasPOVBoundary function for variational forms
+
+2006-03-18 Saturday  delpinux
+
+	Changed:
+		NEWS (1.29), "Exp", lines: +6 -0
+
+	Added bug fix informations for pre9
+
+2006-03-18 Saturday  delpinux
+
+	Added:
+		tests/language/boundary-bad-use.at (1.1)
+	Changed:
+		tests/language.at (1.3), "Exp", lines: +2 -1
+
+	Added test for bad POV boundary use, related to bug #16041
+
+2006-03-18 Saturday  delpinux
+
+	Changed:
+		tests/numeric/pde/l2-derivative-projection-p1.at (1.3), "Exp", lines: +2 -2
+
+	Fixed non-regression test: it was not P1 ...
+
+2006-03-12 Sunday  delpinux
+
+	Changed:
+		language/BoundaryConditionExpression.hpp (1.6), "Exp", lines: +6 -1
+		language/BoundaryConditionListExpression.cpp (1.3), "Exp", lines: +18 -4
+		language/BoundaryConditionListExpression.hpp (1.4), "Exp", lines: +11 -6
+		language/BoundaryExpression.hpp (1.6), "Exp", lines: +29 -1
+		language/MultiLinearFormExpression.hpp (1.5), "Exp", lines: +20 -1
+		language/PDEProblemExpression.cpp (1.3), "Exp", lines: +7 -2
+		language/PDEProblemExpression.hpp (1.3), "Exp", lines: +19 -61
+		language/PDESystemExpression.cpp (1.2), "Exp", lines: +10 -1
+		language/PDESystemExpression.hpp (1.3), "Exp", lines: +62 -13
+		language/ProblemExpression.hpp (1.2), "Exp", lines: +8 -1
+		language/SolverExpression.cpp (1.11), "Exp", lines: +8 -1
+		language/VariationalDirichletListExpression.hpp (1.4), "Exp", lines: +11 -1
+		language/VariationalFormulaExpression.cpp (1.7), "Exp", lines: +7 -1
+		language/VariationalFormulaExpression.hpp (1.4), "Exp", lines: +8 -1
+		language/VariationalProblemExpression.cpp (1.10), "Exp", lines: +9 -1
+		language/VariationalProblemExpression.hpp (1.5), "Exp", lines: +12 -1
+
+	Fixed bug #16041.
+
+2006-03-11 Saturday  delpinux
+
+	Changed:
+		config.guess (1.5), "Exp", lines: +41 -10
+		config.sub (1.5), "Exp", lines: +38 -9
+
+	Autoconf update
+
+2006-03-11 Saturday  delpinux
+
+	Changed:
+		solver/BoundaryConditionCommonFEMDiscretization.hpp (1.23), "Exp", lines: +3 -3
+
+	Fix in diagonal preconditioner for boundary multiple variable
+	bilinear-form when matrix was not built
+
+2006-03-04 Saturday  delpinux
+
+	Changed:
+		tests/numeric.at (1.4), "Exp", lines: +2 -1
+		tests/numeric/pde/l2-derivative-projection-p1.at (1.2), "Exp", lines: +2 -2
+
+	Fixed L2-projection of derivatives test
+
+2006-03-04 Saturday  delpinux
+
+	Added:
+		tests/numeric/pde/l2-derivative-projection-cartesian-q1.at (1.1)
+		tests/numeric/pde/l2-derivative-projection-p1.at (1.1)
+	Changed:
+		tests/Makefile.am (1.8), "Exp", lines: +6 -4
+		tests/numeric.at (1.3), "Exp", lines: +2 -1
+		tests/numeric/pde/Makefile.am (1.2), "Exp", lines: +3 -1
+
+	Added checking for derivatives l2-projections
+
+2006-03-04 Saturday  delpinux
+
+	Changed:
+		tests/numeric/pde/l2-projection-cartesian-q1.at (1.2), "Exp", lines: +3 -3
+		tests/numeric/pde/l2-projection-p1.at (1.2), "Exp", lines: +2 -2
+		tests/numeric/pde/laplace-dirichlet-cartesian-q1.at (1.2), "Exp", lines: +3 -3
+		tests/numeric/pde/laplace-dirichlet-p1.at (1.2), "Exp", lines: +2 -2
+
+	Changed bounds and uses Q1 function to test Q1 methods ...
+
+2006-03-04 Saturday  delpinux
+
+	Added:
+		tests/numeric/pde/.cvsignore (1.1)
+
+	ignore semantic.cache
+
+2006-03-04 Saturday  delpinux
+
+	Added:
+		tests/numeric/pde/Makefile.am (1.1)
+		tests/numeric/pde/l2-projection-cartesian-q1.at (1.1)
+		tests/numeric/pde/l2-projection-p1.at (1.1)
+		tests/numeric/pde/laplace-dirichlet-cartesian-q1.at (1.1)
+		tests/numeric/pde/laplace-dirichlet-p1.at (1.1)
+	Changed:
+		tests/Makefile.am (1.7), "Exp", lines: +7 -4
+		tests/numeric.at (1.2), "Exp", lines: +6 -1
+		tests/numeric/.cvsignore (1.2), "Exp", lines: +1 -0
+		tests/numeric/Makefile.am (1.3), "Exp", lines: +5 -2
+
+	Added first PDE solver tests.
+
+2006-03-04 Saturday  delpinux
+
+	Changed:
+		graphics/MainWindow.cpp (1.9), "Exp", lines: +4 -4
+		graphics/QRealSpinBox.cpp (1.4), "Exp", lines: +3 -3
+		graphics/VTKDriver.cpp (1.17), "Exp", lines: +3 -3
+		language/FFLexer.cpp (1.28), "Exp", lines: +7 -5
+		language/FileDescriptor.hpp (1.7), "Exp", lines: +2 -2
+		language/MeshExpression.cpp (1.27), "Exp", lines: +4 -5
+		solver/BoundaryConditionDiscretizationElimination.hpp (1.16), "Exp", lines: +2 -2
+		solver/DegreeOfFreedomSetBuilder.cpp (1.7), "Exp", lines: +2 -2
+		solver/DegreeOfFreedomSetManager.cpp (1.2), "Exp", lines: +2 -2
+		solver/FEMFunction.hpp (1.4), "Exp", lines: +2 -2
+		solver/SurfaceMeshGenerator.cpp (1.78), "Exp", lines: +2 -2
+
+	Changed error output level for better verbosity "-V 0" option
+
+2006-03-04 Saturday  delpinux
+
+	Changed:
+		configure.ac (1.30), "Exp", lines: +2 -1
+
+	Added tests/numeric/pde/Makefile generation
+
+2006-02-18 Saturday  delpinux
+
+	Changed:
+		utils/StreamCenter.cpp (1.6), "Exp", lines: +1 -4
+
+	Removed useless StreamCenter__NullStream class
+
+2006-02-18 Saturday  delpinux
+
+	Added:
+		utils/OStream.hpp (1.1)
+	Changed:
+		solver/FictitiousDomainMethod.cpp (1.21), "Exp", lines: +3 -3
+		solver/KrylovSolver.cpp (1.6), "Exp", lines: +2 -2
+		solver/SurfaceMeshGenerator.cpp (1.77), "Exp", lines: +10 -10
+		utils/Makefile.am (1.14), "Exp", lines: +2 -1
+		utils/StreamCenter.cpp (1.5), "Exp", lines: +6 -12
+		utils/StreamCenter.hpp (1.3), "Exp", lines: +18 -15
+
+	Added ostream overloading class. This prepares console use for tha
+	GUI.
+
+2006-02-12 Sunday  delpinux
+
+	Changed:
+		ChangeLog (1.8), "Exp", lines: +2606 -0
+		NEWS (1.28), "Exp", lines: +22 -7
+
+	Added 1.0pre8 information.
+
 2006-02-12 Sunday  delpinux
 
 	Changed:
