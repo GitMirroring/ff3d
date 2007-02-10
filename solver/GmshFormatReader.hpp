@@ -104,15 +104,37 @@ private:
    */
   void __proceedData();
 
+  /** 
+   * Reads data in format 1.0
+   * 
+   */
+  void __readGmshFormat1();
+
+  /** 
+   * Reads data in format 2.0
+   * 
+   */
+  void __readGmshFormat2();
+
   /**
    * List of allowed keyword in mesh file
    * 
    */
   enum KeywordType {
+    // gmsh 1.0
     NOD,
     ENDNOD,
     ELM,
     ENDELM,
+
+    // gmsh 2.0
+    MESHFORMAT,
+    ENDMESHFORMAT,
+    NODES,
+    ENDNODES,
+    ELEMENTS,
+    ENDELEMENTS,
+
     Unknown,
     EndOfFile
   };
@@ -157,10 +179,16 @@ private:
   void __readVertices();
 
   /**
-   * Read all elements
+   * Read all elements in format 1.0
    * 
    */
-  void __readElements();
+  void __readElements1();
+
+  /**
+   * Read all elements in format 2.0
+   * 
+   */
+  void __readElements2();
 
   /** 
    * Copy constructor is forbidden

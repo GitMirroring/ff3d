@@ -48,7 +48,7 @@ GmshFormatReader::__readVertices()
 }
 
 void
-GmshFormatReader::__readElements()
+GmshFormatReader::__readElements1()
 {
   const int numberOfElements = this->__getInteger();
   ffout(3) << "- Number Of Elements: " << numberOfElements << '\n';
@@ -89,6 +89,47 @@ GmshFormatReader::__readElements()
 			 errorMsg.str(),
 			 ErrorHandler::normal);
     }
+    __elementVertices[i].resize(numberOfVertices);
+    for (int j=0; j<numberOfVertices; ++j) {
+      __elementVertices[i][j] = this->__getInteger();
+    }
+  }  
+}
+
+void
+GmshFormatReader::__readElements2()
+{
+  const int numberOfElements = this->__getInteger();
+  ffout(3) << "- Number Of Elements: " << numberOfElements << '\n';
+  if (numberOfElements<0) {
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "reading file '"+__fileName
+		       +"': number of elements is negative",
+		       ErrorHandler::normal);
+  }
+
+  __elementType.resize(numberOfElements);
+  __references.resize(numberOfElements);
+  __elementVertices.resize(numberOfElements);
+
+  for (int i=0; i<numberOfElements; ++i) {
+    this->__getInteger(); // drops element number
+    const int elementType = this->__getInteger()-1;
+
+    if ((elementType < 0) or (elementType > 14)) {
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "reading file '"+__fileName
+			 +"': unknown element type '"+stringify(elementType)+"'",
+			 ErrorHandler::normal);
+    }
+    __elementType[i] = elementType;
+    int numberOfTags =  this->__getInteger();
+    __references[i] = this->__getInteger(); // physical reference
+    for (int tag=1; tag<numberOfTags; ++tag) {
+      this->__getInteger(); // drops remaining tags
+    }
+
+    const int numberOfVertices = __numberOfPrimitiveNodes[elementType];
     __elementVertices[i].resize(numberOfVertices);
     for (int j=0; j<numberOfVertices; ++j) {
       __elementVertices[i][j] = this->__getInteger();
@@ -292,10 +333,19 @@ GmshFormatReader::__nextKeyword()
 GmshFormatReader::GmshFormatReader(const std::string & s)
   : MeshReader(s)
 {
+  // gmsh 1.0 format keywords
   __keywordList["$NOD"]    = NOD;
   __keywordList["$ENDNOD"] = ENDNOD;
   __keywordList["$ELM"]    = ELM;
   __keywordList["$ENDELM"] = ENDELM;
+
+  // gmsh 2.0 format keywords
+  __keywordList["$MeshFormat"]    = MESHFORMAT;
+  __keywordList["$EndMeshFormat"] = ENDMESHFORMAT;
+  __keywordList["$Nodes"]         = NODES;
+  __keywordList["$EndNodes"]      = ENDNODES;
+  __keywordList["$Elements"]      = ELEMENTS;
+  __keywordList["$EndElements"]   = ENDELEMENTS;
 
   __numberOfPrimitiveNodes.resize(16);
   __numberOfPrimitiveNodes[ 0] =  2; // edge
@@ -346,19 +396,65 @@ GmshFormatReader::GmshFormatReader(const std::string & s)
   __supportedPrimitives[14]= false;
 
   ffout(3) << "\n";
-  ffout(3) << "Reading file " << s << '\n';
+  ffout(3) << "Reading file '" << s << "'\n";
 
   // Getting vertices list
   GmshFormatReader::Keyword kw = this->__nextKeyword();
-  if (kw.second != NOD) {
+  switch(kw.second) {
+  case NOD: {
+    this->__readGmshFormat1();
+    break;
+  }
+  case MESHFORMAT: {
+    real_t fileVersion = this->__getReal();
+    if (fileVersion != 2) {
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "Cannot read Gmsh format '"+stringify(fileVersion)+"'",
+			 ErrorHandler::normal);
+    }
+    int fileType = this->__getInteger();
+    if (fileType != 0) {
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "Cannot read Gmsh file type '"+stringify(fileType)+"'",
+			 ErrorHandler::normal);
+    }
+    int dataSize = this->__getInteger();
+    if (dataSize != sizeof(double)) {
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "Data size not supported '"+stringify(dataSize)+"'",
+			 ErrorHandler::normal);
+    }
+
+    kw = this->__nextKeyword();
+    if (kw.second != ENDMESHFORMAT) {
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "reading file '"+__fileName
+			 +"': expecting $EndMeshFormat, '"+kw.first+"' was found",
+			 ErrorHandler::normal);
+    }
+
+    this->__readGmshFormat2();
+
+    break;
+  }
+  default: {
     throw ErrorHandler(__FILE__,__LINE__,
-		       "reading file '"+__fileName
-		       +"': expecting $NOD, '"+kw.first+"' was found",
+		       "cannot determine format version of '"+__fileName+"'",
 		       ErrorHandler::normal);
   }
+  }
   
+  this->__proceedData();
+  this->__createMesh();
+}
+
+void GmshFormatReader::
+__readGmshFormat1()
+{
+  ffout(3) << "- Reading Gmsh format 1.0\n";
   this->__readVertices();
 
+  GmshFormatReader::Keyword kw;
   kw = this->__nextKeyword();
   if (kw.second != ENDNOD) {
     throw ErrorHandler(__FILE__,__LINE__,
@@ -376,7 +472,7 @@ GmshFormatReader::GmshFormatReader(const std::string & s)
 		       ErrorHandler::normal);
   }
 
-  this->__readElements();
+  this->__readElements1();
 
   kw = this->__nextKeyword();
   if (kw.second != ENDELM) {
@@ -385,9 +481,47 @@ GmshFormatReader::GmshFormatReader(const std::string & s)
 		       +"': expecting $ENDELM, '"+kw.first+"' was found",
 		       ErrorHandler::normal);
   }
-
-  this->__proceedData();
-
-  this->__createMesh();
 }
 
+void GmshFormatReader::
+__readGmshFormat2()
+{
+  ffout(3) << "- Reading Gmsh format 2.0\n";
+  GmshFormatReader::Keyword kw;
+  kw = this->__nextKeyword();
+  if (kw.second != NODES) {
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "reading file '"+__fileName
+		       +"': expecting $Nodes, '"+kw.first+"' was found",
+		       ErrorHandler::normal);
+  }
+
+  this->__readVertices();
+
+  kw = this->__nextKeyword();
+  if (kw.second != ENDNODES) {
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "reading file '"+__fileName
+		       +"': expecting $EndNodes, '"+kw.first+"' was found",
+		       ErrorHandler::normal);
+  }
+
+  // Getting elements list
+  kw = this->__nextKeyword();
+  if (kw.second != ELEMENTS) {
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "reading file '"+__fileName
+		       +"': expecting $Elements, '"+kw.first+"' was found",
+		       ErrorHandler::normal);
+  }
+
+  this->__readElements2();
+
+  kw = this->__nextKeyword();
+  if (kw.second != ENDELEMENTS) {
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "reading file '"+__fileName
+		       +"': expecting $EndElements, '"+kw.first+"' was found",
+		       ErrorHandler::normal);
+  }
+}
