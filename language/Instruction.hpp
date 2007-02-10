@@ -587,8 +587,7 @@ public:
   }
 };
 
-#include <VariableList.hpp>
-extern VariableList variableList;
+#include <VariableRepository.hpp>
 
 template <typename DataType, typename VarType>
 class InstructionDeclaration
@@ -603,10 +602,10 @@ public:
   {
     ReferenceCounting<Variable> a
       = new VarType(__name, __expression);
-    variableList.add(a);
+    VariableRepository::instance().add(a);
 
     ReferenceCounting<VarType> V 
-      = variableList.findVariable<VarType>(__name);
+      = VariableRepository::instance().findVariable<VarType>(__name);
 
     __expression->execute();
     (*V) = __expression;
@@ -641,7 +640,7 @@ public:
   {
     __expression->execute();
 
-    VarType* V = variableList.findVariable<VarType>(__variableName);
+    VarType* V = VariableRepository::instance().findVariable<VarType>(__variableName);
     (*V) = __expression;
   }
 
@@ -678,7 +677,7 @@ public:
   void execute()
   {
     RealVariable* realVariable
-      = variableList.findVariable<RealVariable>(__variableName);;
+      = VariableRepository::instance().findVariable<RealVariable>(__variableName);;
 
     const real_t r = realVariable->expression()->realValue();
     (*realVariable) = new RealExpressionValue(r+1);
@@ -713,7 +712,7 @@ private:
 public:
   void execute()
   {
-    RealVariable* realVariable = variableList.findVariable<RealVariable>(__variableName);
+    RealVariable* realVariable = VariableRepository::instance().findVariable<RealVariable>(__variableName);
 
     const real_t r = realVariable->expression()->realValue();
     (*realVariable) = new RealExpressionValue(r-1);

@@ -22,9 +22,6 @@
 #include <PDEProblemExpression.hpp>
 #include <PDEProblem.hpp>
 
-#include <VariableList.hpp>
-extern VariableList variableList;
-
 ReferenceCounting<PDEProblem> PDEProblemExpression::pdeProblem()
 {
   return __pdeProblem;

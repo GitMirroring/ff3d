@@ -28,7 +28,7 @@
 #include <VariationalDirichletListExpression.hpp>
 
 #include <UnknownListExpression.hpp>
-#include <TestFunctionExpression.hpp>
+#include <TestFunctionExpressionList.hpp>
 
 #include <BoundaryConditionSet.hpp>
 class PDECondition;

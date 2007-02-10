@@ -29,9 +29,6 @@
 #include <ScalarFunctionBase.hpp>
 #include <Neumann.hpp>
 
-#include <VariableList.hpp>
-extern VariableList variableList;
-
 std::ostream&
 BoundaryConditionExpressionNeumann::
 put(std::ostream& os) const

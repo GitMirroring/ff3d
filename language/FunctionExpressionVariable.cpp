@@ -20,8 +20,7 @@
 #include <FunctionExpressionVariable.hpp>
 #include <ScalarFunctionBase.hpp>
 
-#include <VariableList.hpp>
-extern VariableList variableList;
+#include <VariableRepository.hpp>
 
 std::ostream&
 FunctionExpressionVariable::
@@ -51,7 +50,7 @@ variable()
 void FunctionExpressionVariable::
 execute()
 {
-  __functionVariable = variableList.findVariable<FunctionVariable>(__functionName);
+  __functionVariable = VariableRepository::instance().findVariable<FunctionVariable>(__functionName);
   __scalarFunction = __functionVariable->expression()->function();
   ScalarFunctionBase& function
     = const_cast<ScalarFunctionBase&>(*__scalarFunction);

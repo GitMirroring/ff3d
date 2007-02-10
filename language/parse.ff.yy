@@ -68,6 +68,8 @@
 #include <FunctionExpressionVariable.hpp>
 
 #include <UnknownExpression.hpp>
+#include <UnknownExpressionDeclaration.hpp>
+#include <UnknownExpressionFunction.hpp>
 #include <UnknownListExpression.hpp>
 
 #include <MeshExpression.hpp>
@@ -110,7 +112,7 @@
 
 #include <SolverExpression.hpp>
 
-#include <TestFunctionExpression.hpp>
+#include <TestFunctionExpressionList.hpp>
 #include <IntegratedExpression.hpp>
 #include <IntegratedOperatorExpression.hpp>
 
@@ -124,7 +126,6 @@
 #include <VariationalDirichletListExpression.hpp>
 
 #include <Instruction.hpp>
-#include <VariableList.hpp>
 
 #include <ProblemExpression.hpp>
 
@@ -139,8 +140,6 @@
 #include <Stringify.hpp>
 
 #include <VariableLexerRepository.hpp>
-
-  extern VariableLexerRepository variableLexerRepository;
 
   //! The set of instructions.
   extern std::vector<ReferenceCounting<Instruction> > iSet;
@@ -509,14 +508,14 @@ block:
 openblockexp:
   OPENBLOCK
 {
-  variableLexerRepository.beginBlock();
+  VariableLexerRepository::instance().beginBlock();
 }
 ;
 
 closeblockexp:
  CLOSEBLOCK
 {
-  variableLexerRepository.endBlock();
+  VariableLexerRepository::instance().endBlock();
 }
 ;
 
@@ -557,19 +556,19 @@ declaration:
   DOUBLE NAME
 {
   //! Default value is set to 0.
-  variableLexerRepository.add(*$2,VARREALID);
+  VariableLexerRepository::instance().add(*$2,VARREALID);
   ReferenceCounting<RealExpression> zero
     = new RealExpressionValue(0);
   $$ = new InstructionDeclaration<RealExpression, RealVariable>(*$2, zero);
 }
 | DOUBLE NAME '=' realexp
 {
-  variableLexerRepository.add(*$2,VARREALID);
+  VariableLexerRepository::instance().add(*$2,VARREALID);
   $$ = new InstructionDeclaration<RealExpression, RealVariable>(*$2,$4);
 }
 | VECTOR NAME
 {
-  variableLexerRepository.add(*$2,VARVECTID);
+  VariableLexerRepository::instance().add(*$2,VARVECTID);
   ReferenceCounting<RealExpression> zero
     = new RealExpressionValue(0);
   ReferenceCounting<Vector3Expression> zeroV
@@ -578,12 +577,12 @@ declaration:
 }
 | VECTOR NAME '=' vector3exp
 {
-  variableLexerRepository.add(*$2,VARVECTID);
+  VariableLexerRepository::instance().add(*$2,VARVECTID);
   $$ = new InstructionDeclaration<Vector3Expression, Vector3Variable>(*$2,$4);
 }
 | FUNCTION NAME
 {
-  variableLexerRepository.add(*$2,VARFNCTID);
+  VariableLexerRepository::instance().add(*$2,VARFNCTID);
   ReferenceCounting<RealExpression> __zero
     = new RealExpressionValue(0.);
 
@@ -594,7 +593,7 @@ declaration:
 }
 | FEMFUNCTION NAME '(' meshexp ')'
 {
-  variableLexerRepository.add(*$2,VARFEMFNCTID);
+  VariableLexerRepository::instance().add(*$2,VARFEMFNCTID);
   ReferenceCounting<RealExpression> __zero
     = new RealExpressionValue(0.);
 
@@ -609,7 +608,7 @@ declaration:
 }
 | FEMFUNCTION NAME '(' meshexp ',' DISCRETIZATIONTYPE ')'
 {
-  variableLexerRepository.add(*$2,VARFEMFNCTID);
+  VariableLexerRepository::instance().add(*$2,VARFEMFNCTID);
   fferr(0) << "warning: line " << fflexer->lineno()
 	   << ": deprecated syntaxe \"femfunction name(meshName,discretizationType)\"\n";
   fferr(0) << "warning: use \"femfunction name(meshName:discretizationType)\"\n";
@@ -627,7 +626,7 @@ declaration:
 }
 | FEMFUNCTION NAME '(' meshexp ':' DISCRETIZATIONTYPE ')'
 {
-  variableLexerRepository.add(*$2,VARFEMFNCTID);
+  VariableLexerRepository::instance().add(*$2,VARFEMFNCTID);
 
   ReferenceCounting<RealExpression> __zero
     = new RealExpressionValue(0.);
@@ -642,12 +641,12 @@ declaration:
 }
 | FUNCTION NAME '=' fdexp
 {
-  variableLexerRepository.add(*$2,VARFNCTID);
+  VariableLexerRepository::instance().add(*$2,VARFNCTID);
   $$ = new InstructionDeclaration<FunctionExpression, FunctionVariable>(*$2,$4);
 }
 | FEMFUNCTION NAME '(' meshexp ')' '=' fdexp
 {
-  variableLexerRepository.add(*$2,VARFEMFNCTID);
+  VariableLexerRepository::instance().add(*$2,VARFEMFNCTID);
   ReferenceCounting<FunctionExpression> f
     = new FunctionExpressionFEM($4, $7,				
 				DiscretizationType::LagrangianFEM1);
@@ -655,43 +654,43 @@ declaration:
 }
 | FEMFUNCTION NAME '(' meshexp ',' DISCRETIZATIONTYPE ')' '=' fdexp
 {
-  variableLexerRepository.add(*$2,VARFEMFNCTID);
+  VariableLexerRepository::instance().add(*$2,VARFEMFNCTID);
   ReferenceCounting<FunctionExpression> f
     = new FunctionExpressionFEM($4, $9, $6);
   $$ = new InstructionDeclaration<FunctionExpression, FunctionVariable>(*$2,f);
 }
 | FEMFUNCTION NAME '(' meshexp ':' DISCRETIZATIONTYPE ')' '=' fdexp
 {
-  variableLexerRepository.add(*$2,VARFEMFNCTID);
+  VariableLexerRepository::instance().add(*$2,VARFEMFNCTID);
   ReferenceCounting<FunctionExpression> f
     = new FunctionExpressionFEM($4, $9, $6);
   $$ = new InstructionDeclaration<FunctionExpression, FunctionVariable>(*$2,f);
 }
 | MESH NAME
 {
-  variableLexerRepository.add(*$2,MESHID);
+  VariableLexerRepository::instance().add(*$2,MESHID);
   ReferenceCounting<MeshExpression> M = new MeshExpressionUndefined();
   $$ = new InstructionDeclaration<MeshExpression, MeshVariable>(*$2,M);
 }
 | MESH NAME '=' meshexp
 {
-  variableLexerRepository.add(*$2,MESHID);
+  VariableLexerRepository::instance().add(*$2,MESHID);
   $$ = new InstructionDeclaration<MeshExpression, MeshVariable>(*$2,$4);
 }
 | SCENE NAME
 {
-  variableLexerRepository.add(*$2,VARSCENEID);
+  VariableLexerRepository::instance().add(*$2,VARSCENEID);
   ReferenceCounting<SceneExpression> M = new SceneExpressionUndefined();
   $$ = new InstructionDeclaration<SceneExpression, SceneVariable>(*$2,M);
 }
 | SCENE NAME '=' sceneexp
 {
-  variableLexerRepository.add(*$2,VARSCENEID);
+  VariableLexerRepository::instance().add(*$2,VARSCENEID);
   $$ = new InstructionDeclaration<SceneExpression, SceneVariable>(*$2,$4);
 }
 | DOMAIN_ NAME
 {
-  variableLexerRepository.add(*$2,VARDOMAINID);
+  VariableLexerRepository::instance().add(*$2,VARDOMAINID);
   ReferenceCounting<DomainExpression> D
     = new DomainExpressionUndefined();
   $$ = new InstructionDeclaration<DomainExpression,
@@ -699,14 +698,14 @@ declaration:
 }
 | DOMAIN_ NAME '=' domainexp
 {
-  variableLexerRepository.add(*$2,VARDOMAINID);
+  VariableLexerRepository::instance().add(*$2,VARDOMAINID);
 
   $$ = new InstructionDeclaration<DomainExpression,
     DomainVariable>(*$2,$4);
 }
 | OFSTREAM NAME
 {
-  variableLexerRepository.add(*$2,VAROFSTREAMID);
+  VariableLexerRepository::instance().add(*$2,VAROFSTREAMID);
 
   ReferenceCounting<OFStreamExpression> ofstreamExpression
     = new OFStreamExpressionUndefined();
@@ -715,7 +714,7 @@ declaration:
 }
 | OFSTREAM NAME '=' ofstreamexp
 {
-  variableLexerRepository.add(*$2,VAROFSTREAMID);
+  VariableLexerRepository::instance().add(*$2,VAROFSTREAMID);
 
   $$ = new InstructionDeclaration<OFStreamExpression,
                                   OFStreamVariable>(*$2,$4);
@@ -1155,13 +1154,11 @@ variationalexp:
   testFunctionsExp
 {
   (*fflexer).switchToContext(FFLexer::variationalContext);
-  (*$1).subscribe();
 }
   variationalFormula ';' variationalDirichletList
 {
   $$ = new VariationalProblemExpression($3,$5,$1);
 
-  (*$1).unSubscribe();
   (*fflexer).switchToContext(FFLexer::defaultContext);
 }
 ;
@@ -1190,7 +1187,7 @@ testfunctionexp:
   NAME
 {
   std::string name(*$1);
-  variableLexerRepository.add(name,VARTESTFUNCTIONID);
+  VariableLexerRepository::instance().add(name,VARTESTFUNCTIONID);
   $$ = new TestFunctionVariable(name);
 }
 ;
@@ -1668,12 +1665,12 @@ singleBoundaryexp:
 unknownexp:
   NAME
 {
-  variableLexerRepository.add(*$1,VARUNKNOWNID);
+  VariableLexerRepository::instance().add(*$1,VARUNKNOWNID);
   $$ = new UnknownExpressionDeclaration(*$1);
 }
 | NAME ':' DISCRETIZATIONTYPE
 {
-  variableLexerRepository.add(*$1,VARUNKNOWNID);
+  VariableLexerRepository::instance().add(*$1,VARUNKNOWNID);
   $$ = new UnknownExpressionDeclaration(*$1,$3);
 }
 | VARUNKNOWNID

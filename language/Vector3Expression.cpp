@@ -20,8 +20,7 @@
 #include <Vector3Expression.hpp>
 #include <Variable.hpp>
 
-#include <VariableList.hpp>
-extern VariableList variableList;
+#include <VariableRepository.hpp>
 
 const real_t Vector3ExpressionVariable::value(size_t i) const
 {
@@ -38,9 +37,9 @@ Vector3ExpressionVariable::component(const size_t& i) const
 
 void Vector3ExpressionVariable::execute()
 {
-  __vector3Variable = variableList.findVariable<Vector3Variable>(__vector3Name);
+  __vector3Variable = VariableRepository::instance().findVariable<Vector3Variable>(__vector3Name);
   for (size_t i=0; i<3; ++i)
-    __value[i] = (*(*__vector3Variable).expression()).value(i);
+    __value[i] = __vector3Variable->expression()->value(i);
 }
 
 Vector3ExpressionVariable::

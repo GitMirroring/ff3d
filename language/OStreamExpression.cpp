@@ -22,8 +22,7 @@
 #include <OFStreamExpression.hpp>
 #include <Variable.hpp>
 
-#include <VariableList.hpp>
-extern VariableList variableList;
+#include <VariableRepository.hpp>
 
 std::ostream&
 OStreamExpression::
@@ -38,7 +37,7 @@ execute()
 {
   if (__ostream == 0) {
     __ofstreamVariable
-      = variableList.findVariable<OFStreamVariable>(__ofstreamName);
+      = VariableRepository::instance().findVariable<OFStreamVariable>(__ofstreamName);
   }
 }
 

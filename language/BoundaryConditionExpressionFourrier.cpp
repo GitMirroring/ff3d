@@ -29,9 +29,6 @@
 #include <ScalarFunctionBase.hpp>
 #include <Fourrier.hpp>
 
-#include <VariableList.hpp>
-extern VariableList variableList;
-
 std::ostream&
 BoundaryConditionExpressionFourrier::
 put(std::ostream& os) const

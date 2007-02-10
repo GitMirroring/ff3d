@@ -50,7 +50,7 @@
 
 #include <Instruction.hpp>
 
-#include <TestFunctionExpression.hpp>
+#include <TestFunctionExpressionList.hpp>
 #include <IntegratedExpression.hpp>
 #include <IntegratedOperatorExpression.hpp>
 
@@ -78,11 +78,7 @@
 
 #include <sstream>
 
-#include <VariableList.hpp>
-extern VariableList variableList;
-
 #include <VariableLexerRepository.hpp>
-VariableLexerRepository variableLexerRepository;
 
 #include <ParameterCenter.hpp>
 
@@ -345,7 +341,7 @@ int FFLexer::isOption(const std::string& word)
 */
 int FFLexer::isVariable(const std::string& word)
 {
-  const int token = variableLexerRepository.find(word);
+  const int token = VariableLexerRepository::instance().find(word);
   if (token != -1) {
 //     if (fflval.str != 0) {
 //       delete fflval.str;

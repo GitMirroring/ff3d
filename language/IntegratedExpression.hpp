@@ -21,8 +21,6 @@
 #define INTEGRATED_EXPRESSION_HPP
 
 #include <Expression.hpp>
-#include <VariableList.hpp>
-extern VariableList variableList;
 
 class IntegratedExpression
   : public Expression

@@ -23,8 +23,14 @@
 #include <StreamCenter.hpp>
 #include <Console.hpp>
 
+// language utils
+#include <VariableLexerRepository.hpp>
+#include <VariableRepository.hpp>
+
+// Quadrarure formulae
 #include <QuadratureFormula.hpp>
 
+// Finiye elements
 #include <Q0HexahedronFiniteElement.hpp>
 #include <Q1HexahedronFiniteElement.hpp>
 #include <Q2HexahedronFiniteElement.hpp>
@@ -54,7 +60,8 @@
 #include <DegreeOfFreedomSetManager.hpp>
 #include <NormalManager.hpp>
 
-ThreadStaticCenter::ThreadStaticCenter()
+ThreadStaticCenter::
+ThreadStaticCenter()
 {
   Console::create();
   StreamCenter::create();
@@ -96,10 +103,19 @@ ThreadStaticCenter::ThreadStaticCenter()
   ParameterCenter::create();
   DegreeOfFreedomSetManager::create();
   NormalManager::create();
+
+  /// Language statics
+  VariableLexerRepository::create();
+  VariableRepository::create();
 }
 
-ThreadStaticCenter::~ThreadStaticCenter()
+ThreadStaticCenter::
+~ThreadStaticCenter()
 {
+  /// Language statics
+  VariableRepository::destroy();
+  VariableLexerRepository::destroy();
+
   NormalManager::destroy();
   DegreeOfFreedomSetManager::destroy();
   /// Language utils

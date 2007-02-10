@@ -54,6 +54,8 @@
 #include <DomainExpressionVariable.hpp>
 #include <DomainExpressionAnalytic.hpp>
 
+#include <VariableRepository.hpp>
+
 SolverExpression::
 SolverExpression(const SolverExpression& e)
   : Expression(e),
@@ -339,7 +341,7 @@ execute()
     unknown.execute();
 
     ReferenceCounting<FunctionVariable> unknownVariable
-      = variableList.findVariable<FunctionVariable>(unknown.name());
+      = VariableRepository::instance().findVariable<FunctionVariable>(unknown.name());
 
     ConstReferenceCounting<ScalarFunctionBase> f = unknownVariable->expression()->function();
 
@@ -385,7 +387,7 @@ execute()
     UnknownExpression& unknown = **iunknown;
 
     ReferenceCounting<FunctionVariable> unknownVariable
-      = variableList.findVariable<FunctionVariable>(unknown.name());
+      = VariableRepository::instance().findVariable<FunctionVariable>(unknown.name());
 
     (*unknownVariable)
       = new FunctionExpressionValue(UL[i], false);

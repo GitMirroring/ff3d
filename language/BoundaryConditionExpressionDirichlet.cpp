@@ -29,9 +29,6 @@
 #include <ScalarFunctionBase.hpp>
 #include <Dirichlet.hpp>
 
-#include <VariableList.hpp>
-extern VariableList variableList;
-
 std::ostream&
 BoundaryConditionExpressionDirichlet::
 put(std::ostream& os) const

@@ -20,8 +20,7 @@
 #include <DomainExpressionVariable.hpp>
 #include <Domain.hpp>
 
-#include <VariableList.hpp>
-extern VariableList variableList;
+#include <VariableRepository.hpp>
 
 ReferenceCounting<DomainExpression>
 DomainExpressionVariable::domainExpression() const
@@ -56,6 +55,6 @@ DomainExpressionVariable::
 void DomainExpressionVariable::
 execute()
 {
-  __domainVariable = variableList.findVariable<DomainVariable>(__domainName);
+  __domainVariable = VariableRepository::instance().findVariable<DomainVariable>(__domainName);
   __domain = __domainVariable->expression()->domain();
 }

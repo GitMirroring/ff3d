@@ -24,7 +24,16 @@
 #include <map>
 #include <vector>
 
+#include <ThreadStaticBase.hpp>
+/**
+ * @file   VariableLexerRepository.hpp
+ * @author Stéphane Del Pino
+ * @date   Sat Feb 10 13:17:05 2007
+ * 
+ * @brief Variable repository used during lexical analysis
+ */
 class VariableLexerRepository
+  : public ThreadStaticBase<VariableLexerRepository>
 {
 private:
   typedef int Type;
@@ -33,70 +42,52 @@ private:
   typedef std::map<std::string,
 		   Type> Container;
 
-  std::vector<Container> __repository;
+  std::vector<Container>
+  __repository;			/**< per level variable lists */
 
-  size_t __blockLevel;
+  size_t __blockLevel;		/**< current level */
 
 public:
-  Type find(const std::string& name) const
-  {
-    Container::const_iterator i;
-    size_t level=0;
-    for (; level<=__blockLevel;++level) {
-      i = __repository[level].find(name);
-      if (i != __repository[level].end()) break;
-    }
-    if (level>__blockLevel) return -1;
-    if (i == __repository[level].end()) return -1;
-    else {
-      return i->second;
-    } 
-  }
+  /** 
+   * Search for a variable in the list
+   * 
+   * @param name name of the variable to find
+   * 
+   * @return the type of the variable
+   */
+  Type find(const std::string& name) const;
 
-  void add(const std::string& name, const Type& type)
-  {
-    __repository[__blockLevel][name]=type;
-  }
+  /** 
+   * Adds a variable to the list
+   * 
+   * @param name name of the variable
+   * @param type type of the variable
+   */
+  void add(const std::string& name, const Type& type);
 
-  void clear()
-  {
-    __repository.clear();
-  }
+  /** 
+   * Begins a new block
+   * 
+   */
+  void beginBlock();
 
-  void beginBlock()
-  {
-    __blockLevel++;
-    __repository.push_back(Container());
-  }
+  /** 
+   * Ends a block
+   * 
+   */
+  void endBlock();
 
-  void endBlock()
-  {
-    assert(__blockLevel>0);
-    __repository[__blockLevel].clear();
-    __blockLevel--;
+  /** 
+   * Constructor
+   * 
+   */
+  VariableLexerRepository();
 
-    __repository.pop_back();
-
-    // At the end of a block, unknowns are always variables!
-    for (size_t level=0; level<=__blockLevel;++level) {
-      for (Container::iterator ivariable = __repository[level].begin();
-	   ivariable != __repository[level].end(); ++ivariable) {
-	if (ivariable->second == VARUNKNOWNID) {
-	  ivariable->second = VARFNCTID;
-	}
-      }
-    }    
-  }
-
-  VariableLexerRepository()
-    : __blockLevel(0)
-  {
-    __repository.push_back(Container());
-  }
-
-  ~VariableLexerRepository()
-  {
-    ;
-  }
+  /** 
+   * Destructor
+   * 
+   */
+  ~VariableLexerRepository();
 };
+
 #endif // VARIABLE_LEXER_REPOSITORY_HPP

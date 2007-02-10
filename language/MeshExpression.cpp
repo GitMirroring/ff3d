@@ -58,8 +58,7 @@
 
 #include <StringExpression.hpp>
 
-#include <VariableList.hpp>
-extern VariableList variableList;
+#include <VariableRepository.hpp>
 
 ReferenceCounting<Mesh>
 MeshExpression::
@@ -240,7 +239,7 @@ MeshExpressionSurface::
 void MeshExpressionVariable::
 execute()
 {
-  __meshVariable = variableList.findVariable<MeshVariable>(__meshName);
+  __meshVariable = VariableRepository::instance().findVariable<MeshVariable>(__meshName);
   __mesh = __meshVariable->expression()->mesh();
 }
 

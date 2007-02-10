@@ -61,7 +61,6 @@ Lexer* fflexer;
 int ffparse();
 
 std::vector<ReferenceCounting<Instruction> > iSet;
-VariableList variableList;
 
 void FFThread::run()
 {
@@ -96,7 +95,6 @@ void FFThread::run()
     totalTime.start();
     ffout(1) << "FreeFEM3D computing thread: started\n";
 
-    variableList.clear();
     iSet.clear();
 
     ffout(2) << "Parsing data\n";
@@ -136,7 +134,6 @@ void FFThread::run()
 	     << "  http://savannah.nongnu.org/bugs/?group=ff3d\n";
   }
 
-  variableList.clear();
   iSet.clear(); // cleans memory to avoid bad exit
 }
 

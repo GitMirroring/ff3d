@@ -20,12 +20,8 @@
 #include <Variable.hpp>
 #include <UnknownListExpression.hpp>
 
-#include <VariableList.hpp>
-
-// A pointer to the lexer.
-extern VariableList variableList;
-
-std::ostream& UnknownListExpressionSet::put(std::ostream& os) const
+std::ostream& UnknownListExpressionSet::
+put(std::ostream& os) const
 {
   os << '[';
   for (listType::const_iterator i = __list.begin(); i != __list.end(); ++i) {

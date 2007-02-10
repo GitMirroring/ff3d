@@ -30,9 +30,6 @@
 
 #include <MassOperator.hpp>
 
-#include <VariableList.hpp>
-extern VariableList variableList;
-
 PDEOperatorExpression::
 PDEOperatorExpression(const PDEOperatorExpression& e)
   : Expression(e),

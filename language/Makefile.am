@@ -75,10 +75,14 @@ noinst_HEADERS	=					\
 	StringExpression.hpp				\
 	SubOptionExpression.hpp				\
 	SubOptionListExpression.hpp			\
-	TestFunctionExpression.hpp			\
+	TestFunctionExpressionList.hpp			\
+	UnknownExpression.hpp				\
+	UnknownExpressionDeclaration.hpp		\
+	UnknownExpressionFunction.hpp			\
 	UnknownListExpression.hpp			\
 	Variable.hpp					\
-	VariableList.hpp				\
+	VariableLexerRepository.hpp			\
+	VariableRepository.hpp				\
 	VariationalDirichletListExpression.hpp		\
 	VariationalFormulaExpression.hpp		\
 	VariationalOperatorExpression.hpp		\
@@ -147,9 +151,12 @@ libfflanguage_a_SOURCES=FFLexer.cpp			\
 	SolverExpression.cpp				\
 	StringExpression.cpp				\
 	SubOptionExpression.cpp				\
-	TestFunctionExpression.cpp			\
+	TestFunctionExpressionList.cpp			\
+	UnknownExpressionDeclaration.cpp		\
 	UnknownListExpression.cpp			\
 	Variable.cpp					\
+	VariableLexerRepository.cpp			\
+	VariableRepository.cpp				\
 	VariationalDirichletListExpression.cpp          \
 	VariationalFormulaExpression.cpp		\
 	VariationalProblemExpression.cpp		\

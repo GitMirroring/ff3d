@@ -47,11 +47,9 @@
 #include <ScalarFunctionMaxComputer.hpp>
 #include <ScalarFunctionMinComputer.hpp>
 
-#include <VariableList.hpp>
+#include <VariableRepository.hpp>
 
 #include <limits>
-
-extern VariableList variableList;
 
 ReferenceCounting<RealExpression>
 RealExpressionVariable::
@@ -62,7 +60,7 @@ value()
 
 void RealExpressionVariable::execute()
 {
-  RealVariable* realVariable = variableList.findVariable<RealVariable>(__variableName);
+  RealVariable* realVariable = VariableRepository::instance().findVariable<RealVariable>(__variableName);
 
   __expression = realVariable->expression();
   __realValue = __expression->realValue();

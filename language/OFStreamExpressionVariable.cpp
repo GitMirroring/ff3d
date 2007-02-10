@@ -19,8 +19,7 @@
 
 #include <OFStreamExpressionVariable.hpp>
 
-#include <VariableList.hpp>
-extern VariableList variableList;
+#include <VariableRepository.hpp>
 
 ConstReferenceCounting<OFStreamExpression>
 OFStreamExpressionVariable::ofstreamExpression() const
@@ -55,6 +54,6 @@ OFStreamExpressionVariable::
 void OFStreamExpressionVariable::
 execute()
 {
-  __ofstreamVariable = variableList.findVariable<OFStreamVariable>(__ofstreamName);
+  __ofstreamVariable = VariableRepository::instance().findVariable<OFStreamVariable>(__ofstreamName);
   __fout = __ofstreamVariable->expression()->ofstream();
 }

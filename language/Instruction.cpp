@@ -306,7 +306,7 @@ execute()
   __expression->execute();
   ConstReferenceCounting<ScalarFunctionBase> newValue = __expression->function();
 
-  FunctionVariable* functionVariable = variableList.findVariable<FunctionVariable>(__variableName);
+  FunctionVariable* functionVariable = VariableRepository::instance().findVariable<FunctionVariable>(__variableName);
 
   ConstReferenceCounting<FunctionExpression> f = functionVariable->expression();
 
@@ -464,11 +464,11 @@ void InstructionCoarseMesh::execute()
 
 void InstructionBlockBegin::execute()
 {
-  variableList.beginBlock();
+  VariableRepository::instance().beginBlock();
 }
 
 void InstructionBlockEnd::execute()
 {
-  variableList.endBlock();
+  VariableRepository::instance().endBlock();
 }
 
