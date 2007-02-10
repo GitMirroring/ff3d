@@ -26,7 +26,9 @@
  * 
  */
 
-#if !defined(NDEBUG) && defined (__i386__)
+#include <config.h>
+
+#if !defined(NDEBUG) && defined (__i386__) && !defined(HAVE_GUI_LIBS)
 
 #define MY_FLAGS FE_INVALID
 //( FE_INVALID | FE_DIVBYZERO | FE_OVERFLOW | FE_UNDERFLOW)
@@ -58,5 +60,4 @@ static void __attribute__ ((constructor)) trapfpe ()
 #endif
 }
 
-#endif // not defined( NDEBUG) and defined (__i386__)
-
+#endif // not defined( NDEBUG) and defined (__i386__) and not defined (HAVE_GUI_LIBS)
