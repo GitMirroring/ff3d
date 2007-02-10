@@ -21,6 +21,7 @@
 #define FILE_DESCRIPTOR_HPP
 
 #include <ErrorHandler.hpp>
+#include <StreamCenter.hpp>
 
 /**
  * @file   FileDescriptor.hpp
