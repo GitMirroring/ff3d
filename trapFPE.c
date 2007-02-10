@@ -39,6 +39,9 @@
 /* file containing constants */
 #if __GLIBC_MINOR__ > 0
 #include <fenv.h>
+int feenableexcept (int excepts);
+int fedisableexcept (int excepts);
+int fegetexcept (void);
 #else
 #include <fpu_control.h>
 #endif
