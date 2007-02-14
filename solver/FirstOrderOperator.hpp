@@ -106,17 +106,19 @@ public:
   ConstReferenceCounting<PDEOperator>
   operator*(const ConstReferenceCounting<ScalarFunctionBase>& c) const
   {
-    ReferenceCounting<FirstOrderOperator::Vector> __nu2
+    ReferenceCounting<FirstOrderOperator::Vector> nu2
       = new FirstOrderOperator::Vector;
 
     for (size_t i=0; i<3; ++i) {
-      ScalarFunctionBuilder functionBuilder;
-      functionBuilder.setFunction((*__nu)[i]);
-      functionBuilder.setBinaryOperation(BinaryOperation::product,c);
-      (*__nu2)[i] = functionBuilder.getBuiltFunction();
+      if (this->isSet(i)) {
+	ScalarFunctionBuilder functionBuilder;
+	functionBuilder.setFunction((*__nu)[i]);
+	functionBuilder.setBinaryOperation(BinaryOperation::product,c);
+	(*nu2)[i] = functionBuilder.getBuiltFunction();
+      }
     }
 
-    return new FirstOrderOperator(__nu2);
+    return new FirstOrderOperator(nu2);
   }
 
   /** 
@@ -127,16 +129,18 @@ public:
   ConstReferenceCounting<PDEOperator>
   operator-() const
   {
-    ReferenceCounting<FirstOrderOperator::Vector> __nu2
+    ReferenceCounting<FirstOrderOperator::Vector> nu2
       = new FirstOrderOperator::Vector;
 
     for (size_t i=0; i<3; ++i) {
-      ScalarFunctionBuilder functionBuilder;
-      functionBuilder.setFunction((*__nu)[i]);
-      functionBuilder.setUnaryMinus();
-      (*__nu2)[i] = functionBuilder.getBuiltFunction();
+      if (this->isSet(i)) {
+	ScalarFunctionBuilder functionBuilder;
+	functionBuilder.setFunction((*__nu)[i]);
+	functionBuilder.setUnaryMinus();
+	(*nu2)[i] = functionBuilder.getBuiltFunction();
+      }
     }
-    return new FirstOrderOperator(__nu2);
+    return new FirstOrderOperator(nu2);
   }
 
   /** 
