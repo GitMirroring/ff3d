@@ -192,9 +192,14 @@ execute()
     UnknownExpression& unknown = **i;
     unknown.execute();
 
-//     FEMFunctionBuilder femFunctionBuilder;
-//     femFunctionBuilder.build(discretization, mesh, *(f.value()->function()));
-//     UL.push_back(femFunctionBuilder.getBuiltFunction());
+    ReferenceCounting<FunctionVariable> unknownVariable
+      = VariableRepository::instance().findVariable<FunctionVariable>(unknown.name());
+
+    ConstReferenceCounting<ScalarFunctionBase> f = unknownVariable->expression()->function();
+
+    FEMFunctionBuilder femFunctionBuilder;
+    femFunctionBuilder.build(discretization, mesh, *f);
+    UL.push_back(femFunctionBuilder.getBuiltFunction());
   }
 
   u.setUserFunction(UL);
@@ -226,14 +231,15 @@ execute()
   UnknownListExpressionSet& UList
     = dynamic_cast<UnknownListExpressionSet&>(*__unknownList);
   size_t i=0;
-  for(UnknownListExpressionSet::listType::iterator u = UList.giveList().begin();
-      u != UList.giveList().end(); ++u) {
-    fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-    std::exit(1);
-//     FunctionExpressionVariable& computedU = dynamic_cast<FunctionExpressionVariable&>((*(*u)));
-//     const ScalarFunctionBase* U = UL[i];
-//     (*computedU.variable())
-//       = new FunctionExpressionValue(U, false);
+  for(UnknownListExpressionSet::listType::iterator iunknown = UList.giveList().begin();
+      iunknown != UList.giveList().end(); ++iunknown) {
+    UnknownExpression& unknown = **iunknown;
+
+    ReferenceCounting<FunctionVariable> unknownVariable
+      = VariableRepository::instance().findVariable<FunctionVariable>(unknown.name());
+
+    (*unknownVariable)
+      = new FunctionExpressionValue(UL[i], false);
 
     ++i;
   }
