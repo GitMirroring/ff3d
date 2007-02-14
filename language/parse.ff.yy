@@ -1675,26 +1675,32 @@ unknownexp:
 }
 | VARUNKNOWNID
 {
+  VariableLexerRepository::instance().markAsUnknown($1);
   $$ = new UnknownExpressionFunction($1);
 }
 | VARUNKNOWNID ':' DISCRETIZATIONTYPE
 {
+  VariableLexerRepository::instance().markAsUnknown($1);
   $$ = new UnknownExpressionFunction($1,$3);
 }
 | VARFNCTID
 {
+  VariableLexerRepository::instance().markAsUnknown($1);
   $$ = new UnknownExpressionFunction($1);
 }
 | VARFNCTID ':' DISCRETIZATIONTYPE
 {
+  VariableLexerRepository::instance().markAsUnknown($1);
   $$ = new UnknownExpressionFunction($1,$3);
 }
 | VARFEMFNCTID
 {
+  VariableLexerRepository::instance().markAsUnknown($1);
   $$ = new UnknownExpressionFunction($1);
 }
 | VARFEMFNCTID ':' DISCRETIZATIONTYPE
 {
+  VariableLexerRepository::instance().markAsUnknown($1);
   $$ = new UnknownExpressionFunction($1,$3);
 }
 ;

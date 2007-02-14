@@ -66,6 +66,13 @@ public:
   void add(const std::string& name, const Type& type);
 
   /** 
+   * Marks a function as a variable
+   * 
+   * @param name name of the variable
+   */
+  void markAsUnknown(const std::string& name);
+
+  /** 
    * Begins a new block
    * 
    */

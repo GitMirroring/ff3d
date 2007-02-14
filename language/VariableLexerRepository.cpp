@@ -133,6 +133,33 @@ find(const std::string& name) const
 }
 
 void VariableLexerRepository::
+markAsUnknown(const std::string& name)
+{
+  Container::iterator i;
+  size_t level=0;
+  for (; level<=__blockLevel;++level) {
+    i = __repository[level].find(name);
+    if (i != __repository[level].end()) break;
+  }
+
+  if (level>__blockLevel) {
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "cannot find variable "+name,
+		       ErrorHandler::unexpected);
+  }
+
+  if (i == __repository[level].end())
+  {
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "cannot find variable "+name,
+		       ErrorHandler::unexpected);
+  } else {
+    i->second = VARUNKNOWNID;
+  } 
+}
+
+
+void VariableLexerRepository::
 add(const std::string& name, const Type& type)
 {
   __repository[__blockLevel][name]=type;
