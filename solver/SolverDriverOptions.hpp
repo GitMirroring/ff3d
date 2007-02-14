@@ -33,15 +33,16 @@ private:
   }
 
 public:
-  typedef enum MethodType{
+  enum MethodType {
     penalty,
     eliminate,
-    fatBoundary
+    fatBoundary,
+    undefined
   };
 
   const MethodType type()
   {
-    MethodType __t;
+    MethodType __t = undefined;
     get("type", __t);
     return __t;
   }

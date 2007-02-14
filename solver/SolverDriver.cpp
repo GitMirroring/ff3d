@@ -58,6 +58,12 @@ void SolverDriver::run()
 			  __mesh);
       break;
     }
+    default: {
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "not defined method",
+			 ErrorHandler::unexpected);
+      break;
+    }
     }
     break;
   }
