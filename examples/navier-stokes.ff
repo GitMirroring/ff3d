@@ -56,6 +56,10 @@ double qq;
 
 double i = 1;
 
+function u=0;
+function v=0;
+function w=0;
+
 do{
 
     cout << "========== Navier-Stokes step " << i << "\n";
