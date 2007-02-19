@@ -17,6 +17,8 @@
 
 //  $Id$
 
+#include <MainWindow.hpp>
+
 #include <QtGui/QCloseEvent>
 #include <QtGui/QImage>
 #include <QtGui/QPixmap>
@@ -73,8 +75,6 @@
 #include <StreamCenter.hpp>
 
 #include <sstream>
-
-#include <MainWindow.hpp>
 
 #include <QtGui/QTextCharFormat>
 
