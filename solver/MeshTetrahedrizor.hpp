@@ -28,10 +28,7 @@
  * @date   Sat Sep  4 20:22:47 2004
  * 
  * @brief Transforms a given mesh in a tetrahedral mesh
- * 
- * 
  */
-
 class MeshTetrahedrizor
   : public MeshGenerator
 {
@@ -45,10 +42,10 @@ protected:
    * This template function builds the mesh for a given type of input
    * mesh
    * 
-   * @param builtLocalizationTools tells to build or not the localization tools
+   * @param translateSurface tetrahedrize also the surface mesh
    */
   template <typename MeshType>
-  void __build(const bool& builtLocalizationTools);
+  void __build(const bool& translateSurface);
 
   /** 
    * Implements the motherCells() function.
@@ -74,10 +71,9 @@ public:
   /** 
    * Runs the tetrahedral mesh generation
    * 
-   * @param builtLocalizationTools tells to build or not the localization tools
-   * 
+   * @param translateSurface tetrahedrize also the surface mesh
    */
-  virtual void run(const bool& builtLocalizationTools = true);
+  virtual void run(const bool& translateSurface = true);
 
   /** 
    * Computes and returns a cell mapping between the original mesh and
