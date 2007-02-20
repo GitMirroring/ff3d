@@ -51,7 +51,7 @@ protected:
 private slots:
   void newFile();
   void choose();
-  void load( const QString &fileName );
+  void load(const QString &fileName);
   void save();
   void saveAs();
   void print();
