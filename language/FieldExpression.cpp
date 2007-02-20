@@ -22,37 +22,70 @@
 std::ostream&  FieldExpression::
 put(std::ostream& os) const
 {
-  os << '[' << (*__f1) << ','  << (*__f2) << ','  << (*__f3) << ']' ;
+  if (__field.size()>1) {
+    os << '[';
+  }
+
+  os << __field[0];
+  for (size_t i=1; i<__field.size(); ++i) {
+    os << ',' << __field[0];
+  }
+
+  if (__field.size()>1) {
+    os << ']';
+  }
+
   return os;
 }
 
+ReferenceCounting<FunctionExpression> FieldExpression::
+f(const size_t& i)
+{
+  assert(i<__field.size());
+  return __field[i];
+}
+
+ConstReferenceCounting<FunctionExpression> FieldExpression::
+f(const size_t& i) const
+{
+  assert(i<__field.size());
+  return __field[i];
+}
 
 void FieldExpression::
 execute()
 {
-  (*__f1).execute();
-  (*__f2).execute();
-  (*__f3).execute();
+  for (size_t i=0; i<__field.size(); ++i) {
+    __field[i]->execute();
+  }
 }
 
-FieldExpression::
-FieldExpression(ReferenceCounting<FunctionExpression> f1,
-		ReferenceCounting<FunctionExpression> f2,
-		ReferenceCounting<FunctionExpression> f3)
-  : Expression(Expression::field),
-    __f1(f1),
-    __f2(f2),
-    __f3(f3)
+bool FieldExpression::
+hasBoundaryExpression() const
 {
-  ;
+  for (size_t i=0; i<__field.size(); ++i) {
+    if (this->f(i)->hasBoundaryExpression()) {
+      return true;
+    }
+  }
+  return false;
+}
+
+size_t FieldExpression::
+numberOfComponents() const
+{
+  return __field.size();
+}
+
+void FieldExpression::
+add(ReferenceCounting<FunctionExpression> f)
+{
+  __field.push_back(f);
 }
 
 FieldExpression::
-FieldExpression(const FieldExpression& F)
-  : Expression(F),
-    __f1(F.__f1),
-    __f2(F.__f2),
-    __f3(F.__f3)
+FieldExpression()
+  : Expression(Expression::field)
 {
   ;
 }

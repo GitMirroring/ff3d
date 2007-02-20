@@ -25,27 +25,20 @@
 #include <ReferenceCounting.hpp>
 #include <FunctionExpression.hpp>
 
+#include <vector>
+
 /**
  * @file   FieldExpression.hpp
  * @author Stephane Del Pino
  * @date   Sun Feb  9 16:41:04 2003
  * 
  * @brief  Describes functions fields
- * 
- * @warning only fields with 3 component are now supported
  */
 class FieldExpression
   : public Expression
 {
 private:
-  ReferenceCounting<FunctionExpression>
-  __f1;				/**< First  component of the field */
-
-  ReferenceCounting<FunctionExpression>
-  __f2;				/**< Second component of the field */
-
-  ReferenceCounting<FunctionExpression>
-  __f3;				/**< Third  component of the field */
+  std::vector <ReferenceCounting<FunctionExpression> > __field;
 
   /** 
    * Writes the expression to a stream
@@ -56,66 +49,26 @@ private:
    */
   std::ostream& put(std::ostream& os) const;
 
+  /** 
+   * Copy constructor is forbiden
+   * 
+   */
+  FieldExpression(const FieldExpression&);
+
 public:
   /** 
-   * Access to the first function
+   * Access to the ith function
    * 
-   * @return __f1
+   * @return the ith component
    */
-  ReferenceCounting<FunctionExpression> f1()
-  {
-    return __f1;
-  }
+  ReferenceCounting<FunctionExpression> f(const size_t& i);
 
   /** 
-   * Read-only access to the first function
+   * Read-only access to the ith function
    * 
-   * @return __f1
+   * @return the ith component
    */
-  ConstReferenceCounting<FunctionExpression> f1() const
-  {
-    return __f1;
-  }
-
-  /** 
-   * Access to the second function
-   * 
-   * @return __f2
-   */
-  ReferenceCounting<FunctionExpression> f2()
-  {
-    return __f2;
-  }
-
-  /** 
-   * Read-only access to the first function
-   * 
-   * @return __f2
-   */
-  ConstReferenceCounting<FunctionExpression> f2() const
-  {
-    return __f2;
-  }
-
-  /** 
-   * Access to the second function
-   * 
-   * @return __f3
-   */
-  ReferenceCounting<FunctionExpression> f3()
-  {
-    return __f3;
-  }
-
-  /** 
-   * Read-only access to the first function
-   * 
-   * @return __f3
-   */
-  ConstReferenceCounting<FunctionExpression> f3() const
-  {
-    return __f3;
-  }
+  ConstReferenceCounting<FunctionExpression> f(const size_t& i) const;
 
   /** 
    * Executes the field expression
@@ -124,22 +77,30 @@ public:
   void execute();
 
   /** 
-   * Constructor
+   * Checks if one of the field's functions has a boundary
    * 
-   * @param f1 first component of the field
-   * @param f2 second component of the field
-   * @param f3 third component of the field
+   * @return true if at least one function has a boundary
    */
-  FieldExpression(ReferenceCounting<FunctionExpression> f1,
-		  ReferenceCounting<FunctionExpression> f2,
-		  ReferenceCounting<FunctionExpression> f3);
+  bool hasBoundaryExpression() const;
 
   /** 
-   * Copy constructor
+   * Access to the number of components
    * 
-   * @param F given field
+   * @return the number of components of the field
    */
-  FieldExpression(const FieldExpression& F);
+  size_t numberOfComponents() const;
+
+  /** 
+   * Adds a component to the field
+   * 
+   * @param f next component function
+   */
+  void add(ReferenceCounting<FunctionExpression> f);
+
+  /** 
+   * Constructor
+   */
+  FieldExpression();
 
   /** 
    * Destructor

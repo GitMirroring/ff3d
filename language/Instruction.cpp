@@ -364,18 +364,18 @@ void InstructionSaveField::execute()
 
   switch(__fileDescriptor->format()) {
   case FileDescriptor::medit: {
-    writer = new FieldFunctionWriterMedit(__field->f1()->function(),
-					  __field->f2()->function(),
-					  __field->f3()->function(),
+    writer = new FieldFunctionWriterMedit(__field->f(0)->function(),
+					  __field->f(1)->function(),
+					  __field->f(2)->function(),
 					  __mesh->mesh(),
 					  __fileName->value(),
 					  __fileDescriptor->cr());
     break;
   }
   case FileDescriptor::vtk: {
-    writer = new FieldFunctionWriterVTK(__field->f1()->function(),
-					__field->f2()->function(),
-					__field->f3()->function(),
+    writer = new FieldFunctionWriterVTK(__field->f(0)->function(),
+					__field->f(1)->function(),
+					__field->f(2)->function(),
 					__mesh->mesh(),
 					__fileName->value(),
 					__fileDescriptor->cr());

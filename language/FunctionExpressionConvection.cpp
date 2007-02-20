@@ -46,13 +46,20 @@ execute()
 
     const Mesh& mesh = *Information::instance().getMesh();
 
+    if (__field->numberOfComponents() != 3) {
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "convection needs a 3 component field:\n"
+			 +stringify(*__field)+" has "+stringify(__field->numberOfComponents())+" components",
+			 ErrorHandler::normal);
+    }
+
     switch (mesh.type()) {
     case Mesh::cartesianHexahedraMesh: {
       __scalarFunction
 	= new Convection<Structured3DMesh>(*__convectedFunction->function(),
-					   *__field->f1()->function(),
-					   *__field->f2()->function(),
-					   *__field->f3()->function(),
+					   *__field->f(0)->function(),
+					   *__field->f(1)->function(),
+					   *__field->f(2)->function(),
 					   __timeStep->realValue(),
 					   static_cast<const Structured3DMesh&>(mesh));
       break;
@@ -60,9 +67,9 @@ execute()
     case Mesh::tetrahedraMesh: {
       __scalarFunction
 	= new Convection<MeshOfTetrahedra>(*__convectedFunction->function(),
-					   *__field->f1()->function(),
-					   *__field->f2()->function(),
-					   *__field->f3()->function(),
+					   *__field->f(0)->function(),
+					   *__field->f(1)->function(),
+					   *__field->f(2)->function(),
 					   __timeStep->realValue(),
 					   static_cast<const MeshOfTetrahedra&>(mesh));
       break;

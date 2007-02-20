@@ -59,9 +59,7 @@ public:
    */
   bool hasBoundaryExpression() const
   {
-    return (__field->f1()->hasBoundaryExpression() or
-	    __field->f2()->hasBoundaryExpression() or
-	    __field->f3()->hasBoundaryExpression() or
+    return (__field->hasBoundaryExpression() or
 	    __convectedFunction->hasBoundaryExpression());
   }
 

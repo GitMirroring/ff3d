@@ -301,6 +301,7 @@
 %type <function> fdexp "function or real"
 
 %type <field> fieldexp "field"
+%type <field> componentsexp "components"
 
 %type <boundary> singleBoundaryexp boundaryexp "boundary"
 
@@ -872,9 +873,22 @@ otherinst:
 ;
 
 fieldexp:
-  '[' fdexp ',' fdexp ',' fdexp ']'
+  '[' componentsexp ']'
 {
-  $$ = new FieldExpression($2,$4,$6);
+  $$ = $2;
+}
+;
+
+componentsexp:
+  fdexp
+{
+  $$ = new FieldExpression;
+  $$->add($1);
+}
+| componentsexp ',' fdexp
+{
+  $$ = $1;
+  $$->add($3);
 }
 ;
 

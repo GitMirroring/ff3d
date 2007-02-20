@@ -550,10 +550,18 @@ MeshExpressionTransform::execute()
   __inputMesh->execute();
   __transformationField->execute();
 
+  if (__transformationField->numberOfComponents()) {
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "mesh transformation needs a 3 component field:\n"
+		       +stringify(*__transformationField)+"has "
+		       +stringify(__transformationField->numberOfComponents())+" components",
+		       ErrorHandler::normal);
+  }
+
   MeshTransformer transformer(__inputMesh->mesh(),
-			      __transformationField->f1()->function(),
-			      __transformationField->f2()->function(),
-			      __transformationField->f3()->function());
+			      __transformationField->f(0)->function(),
+			      __transformationField->f(1)->function(),
+			      __transformationField->f(2)->function());
 
   transformer.transform();
 
