@@ -38,14 +38,40 @@
 #define fflex fflexer->fflex
 #define YYERROR_VERBOSE
 
-#include <EmbededFunctions.hpp>
+#include <MeshExpression.hpp>
+#include <SceneExpression.hpp>
 
-#include <Expression.hpp>
-#include <RealExpression.hpp>
-#include <StringExpression.hpp>
+#include <InsideExpression.hpp>
+#include <InsideListExpression.hpp>
 
 #include <BooleanExpression.hpp>
-#include <Vector3Expression.hpp>
+
+#include <BoundaryConditionExpression.hpp>
+
+#include <BoundaryConditionExpressionDirichlet.hpp>
+#include <BoundaryConditionExpressionFourrier.hpp>
+#include <BoundaryConditionExpressionNeumann.hpp>
+
+#include <BoundaryConditionListExpression.hpp>
+
+#include <BoundaryExpression.hpp>
+#include <BoundaryExpressionList.hpp>
+#include <BoundaryExpressionPOVRay.hpp>
+#include <BoundaryExpressionReferences.hpp>
+#include <BoundaryExpressionSurfaceMesh.hpp>
+
+#include <DomainExpression.hpp>
+#include <DomainExpressionAnalytic.hpp>
+#include <DomainExpressionSet.hpp>
+#include <DomainExpressionUndefined.hpp>
+#include <DomainExpressionVariable.hpp>
+
+#include <EmbededFunctions.hpp>
+#include <ErrorHandler.hpp>
+#include <Expression.hpp>
+
+#include <FieldExpression.hpp>
+#include <FieldExpressionList.hpp>
 
 #include <FunctionExpression.hpp>
 #include <FunctionExpressionBinaryOperation.hpp>
@@ -67,67 +93,15 @@
 #include <FunctionExpressionUnaryMinus.hpp>
 #include <FunctionExpressionVariable.hpp>
 
-#include <UnknownExpression.hpp>
-#include <UnknownExpressionDeclaration.hpp>
-#include <UnknownExpressionFunction.hpp>
-#include <UnknownListExpression.hpp>
+#include <Instruction.hpp>
 
-#include <MeshExpression.hpp>
-#include <SceneExpression.hpp>
-
-#include <DomainExpression.hpp>
-#include <DomainExpressionAnalytic.hpp>
-#include <DomainExpressionSet.hpp>
-#include <DomainExpressionUndefined.hpp>
-#include <DomainExpressionVariable.hpp>
-
-#include <InsideExpression.hpp>
-#include <InsideListExpression.hpp>
-
-#include <BoundaryConditionExpression.hpp>
-
-#include <BoundaryConditionExpressionDirichlet.hpp>
-#include <BoundaryConditionExpressionFourrier.hpp>
-#include <BoundaryConditionExpressionNeumann.hpp>
-
-#include <BoundaryExpression.hpp>
-#include <BoundaryExpressionList.hpp>
-#include <BoundaryExpressionPOVRay.hpp>
-#include <BoundaryExpressionReferences.hpp>
-#include <BoundaryExpressionSurfaceMesh.hpp>
-
-#include <BoundaryConditionListExpression.hpp>
-
-#include <PDEOperatorExpression.hpp>
-#include <PDEOperatorSumExpression.hpp>
-
-#include <SolverOptionsExpression.hpp>
-#include <SubOptionExpression.hpp>
-#include <SubOptionListExpression.hpp>
-
-#include <PDEProblemExpression.hpp>
-#include <PDESystemExpression.hpp>
-
-#include <PDEEquationExpression.hpp>
-
-#include <SolverExpression.hpp>
-
-#include <TestFunctionExpressionList.hpp>
 #include <IntegratedExpression.hpp>
 #include <IntegratedOperatorExpression.hpp>
 
 #include <LinearExpression.hpp>
+
 #include <MultiLinearExpression.hpp>
 #include <MultiLinearFormExpression.hpp>
-
-#include <VariationalFormulaExpression.hpp>
-#include <VariationalProblemExpression.hpp>
-
-#include <VariationalDirichletListExpression.hpp>
-
-#include <Instruction.hpp>
-
-#include <ProblemExpression.hpp>
 
 #include <OFStreamExpressionUndefined.hpp>
 #include <OFStreamExpressionValue.hpp>
@@ -136,10 +110,42 @@
 #include <OStreamExpression.hpp>
 #include <OStreamExpressionList.hpp>
 
-#include <ErrorHandler.hpp>
+#include <PDEEquationExpression.hpp>
+
+#include <PDEOperatorExpression.hpp>
+#include <PDEOperatorSumExpression.hpp>
+
+#include <PDEProblemExpression.hpp>
+#include <PDESystemExpression.hpp>
+
+#include <ProblemExpression.hpp>
+
+#include <RealExpression.hpp>
+
+#include <StringExpression.hpp>
 #include <Stringify.hpp>
 
+#include <SolverOptionsExpression.hpp>
+#include <SolverExpression.hpp>
+
+#include <SubOptionExpression.hpp>
+#include <SubOptionListExpression.hpp>
+
+#include <TestFunctionExpressionList.hpp>
+
+#include <UnknownExpression.hpp>
+#include <UnknownExpressionDeclaration.hpp>
+#include <UnknownExpressionFunction.hpp>
+#include <UnknownListExpression.hpp>
+
 #include <VariableLexerRepository.hpp>
+
+#include <VariationalDirichletListExpression.hpp>
+
+#include <VariationalFormulaExpression.hpp>
+#include <VariationalProblemExpression.hpp>
+
+#include <Vector3Expression.hpp>
 
   //! The set of instructions.
   extern std::vector<ReferenceCounting<Instruction> > iSet;
@@ -157,6 +163,7 @@
 
   FunctionExpression* function;
   FunctionExpressionMeshReferences::ReferencesSet* reference;
+  FieldExpressionList* fieldlist;
   FieldExpression* field;
 
   MeshExpression* mesh;
@@ -301,7 +308,9 @@
 %type <function> fdexp "function or real"
 
 %type <field> fieldexp "field"
-%type <field> componentsexp "components"
+%type <field> fieldorfunctionexp componentsexp "field or function"
+
+%type <fieldlist> fieldlistexp fieldorfieldlistexp " field or function list"
 
 %type <boundary> singleBoundaryexp boundaryexp "boundary"
 
@@ -812,25 +821,15 @@ otherinst:
   FileDescriptor* f = new FileDescriptor($3, $9);
   $$ = new InstructionSaveMesh(f, $5, $7);
 }
-| SAVE '(' FILEFORMAT ',' stringexp ',' fdexp ',' meshexp ')' ';'
+| SAVE '(' FILEFORMAT ',' stringexp ',' fieldorfieldlistexp ',' meshexp ')' ';'
 {
   FileDescriptor* f = new FileDescriptor($3, FileDescriptor::Unix);
-  $$ = new InstructionSaveFunction(f, $5, $7, $9);
+  $$ = new InstructionSaveFieldList(f, $5, $7, $9);
 }
-| SAVE '(' FILEFORMAT ',' stringexp ',' fdexp ',' meshexp ',' FILETYPE ')' ';'
+| SAVE '(' FILEFORMAT ',' stringexp ',' fieldorfieldlistexp ',' meshexp ',' FILETYPE ')' ';'
 {
   FileDescriptor* f = new FileDescriptor($3, $11);
-  $$ = new InstructionSaveFunction(f, $5, $7, $9);
-}
-| SAVE '(' FILEFORMAT ',' stringexp ',' fieldexp ',' meshexp ')' ';'
-{
-  FileDescriptor* f = new FileDescriptor($3, FileDescriptor::Unix);
-  $$ = new InstructionSaveField(f, $5, $7, $9);
-}
-| SAVE '(' FILEFORMAT ',' stringexp ',' fieldexp ',' meshexp ',' FILETYPE ')' ';'
-{
-  FileDescriptor* f = new FileDescriptor($3, $11);
-  $$ = new InstructionSaveField(f, $5, $7, $9);
+  $$ = new InstructionSaveFieldList(f, $5, $7, $9);
 }
 | declareSolve IN domainexp BY meshexp solveopts openblockexp problemexp closeblockexp
 {
@@ -869,6 +868,43 @@ otherinst:
 | EXIT '(' realexp ')' ';'
 {
   $$ = new InstructionExit($3);  
+}
+;
+
+fieldorfieldlistexp:
+  fieldorfunctionexp
+{
+  $$ = new FieldExpressionList;
+  $$->add($1);
+}
+| OPENBLOCK fieldlistexp CLOSEBLOCK
+{
+  $$ = $2;
+}
+;
+
+fieldlistexp:
+  fieldorfunctionexp
+{
+  $$ = new FieldExpressionList;
+  $$->add($1);
+}
+| fieldlistexp ',' fieldorfunctionexp
+{
+  $$ = $1;
+  $1->add($3);
+}
+;
+
+fieldorfunctionexp:
+  fdexp
+{
+  $$ = new FieldExpression;
+  $$->add($1);
+}
+| fieldexp
+{
+  $$ = $1;
 }
 ;
 
