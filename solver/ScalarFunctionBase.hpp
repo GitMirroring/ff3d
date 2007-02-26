@@ -108,6 +108,16 @@ public:
   }
 
   /** 
+   * Gets the name of the function
+   * 
+   * @return __name
+   */
+  const std::string& name() const
+  {
+    return __name;
+  }
+
+  /** 
    * Read-only access to the type of the function
    * 
    * @return __type
