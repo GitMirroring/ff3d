@@ -17,34 +17,43 @@
 
 //  $Id$
 
-#ifndef SCALAR_FUNCTION_WRITER_MEDIT_HPP
-#define SCALAR_FUNCTION_WRITER_MEDIT_HPP
+#include <WriterBase.hpp>
 
-#include <ScalarFunctionWriterBase.hpp>
+#include <Structured3DMesh.hpp>
 
-/**
- * @file   ScalarFunctionWriterMedit.hpp
- * @author Stephane Del Pino
- * @date   Mon Aug 21 19:35:53 2006
- * 
- * @brief Writer for scalar functions using the medit format
- * 
- */
-class ScalarFunctionWriterMedit
-  : public ScalarFunctionWriterBase
+#include <ScalarFunctionBase.hpp>
+#include <FEMFunctionBase.hpp>
+#include <FieldOfScalarFunction.hpp>
+
+#include <Mesh.hpp>
+
+
+void WriterBase::
+add(ConstReferenceCounting<ScalarFunctionBase> function)
 {
-private:
-  ScalarFunctionWriterMedit(const ScalarFunctionWriterMedit& writer);
+  __scalarFunctionList.push_back(function);
+}
 
-public:
-  void proceed() const;
+void WriterBase::
+add(ConstReferenceCounting<FieldOfScalarFunction> field)
+{
+  __fieldList.push_back(field);
+}
 
-  ScalarFunctionWriterMedit(ConstReferenceCounting<ScalarFunctionBase> function,
-			    ConstReferenceCounting<Mesh> mesh,
-			    const std::string& fileName,
-			    const std::string& CR);
 
-  virtual ~ScalarFunctionWriterMedit();
-};
+WriterBase::
+WriterBase(ConstReferenceCounting<Mesh> mesh,
+	   const std::string& fileName,
+	   const std::string& CR)
+  : __mesh(mesh),
+    __fileName(fileName),
+    __CR(CR)
+{
+  ;
+}
 
-#endif // SCALAR_FUNCTION_WRITER_MEDIT_HPP
+WriterBase::
+~WriterBase()
+{
+  ;
+}

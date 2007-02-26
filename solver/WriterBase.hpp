@@ -17,41 +17,66 @@
 
 //  $Id$
 
-#ifndef SCALAR_FUNCTION_WRITER_BASE_HPP
-#define SCALAR_FUNCTION_WRITER_BASE_HPP
+#ifndef WRITER_BASE_HPP
+#define WRITER_BASE_HPP
 
 #include <ReferenceCounting.hpp>
+#include <Vector.hpp>
+
+#include <string>
+#include <vector>
 #include <string>
 
 class ScalarFunctionBase;
+class FieldOfScalarFunction;
 class Mesh;
 
 /**
- * @file   ScalarFunctionWriterBase.hpp
- * @author Stephane Del Pino
- * @date   Mon Aug 21 19:24:40 2006
+ * @file   WriterBase.hpp
+ * @author Stéphane Del Pino
+ * @date   Fri Feb 23 12:48:57 2007
  * 
- * @brief  base class for function writer objects
+ * @brief  Writer base class
  */
-class ScalarFunctionWriterBase
+class WriterBase
 {
+public:
+  typedef std::vector<ConstReferenceCounting<FieldOfScalarFunction> > FieldList;
+  typedef std::vector<ConstReferenceCounting<ScalarFunctionBase> > ScalarFunctionList;
+
 protected:
-  ConstReferenceCounting<ScalarFunctionBase>
-  __function;			/**< the function to write */
   ConstReferenceCounting<Mesh>
   __mesh;			/**< the saving mesh */
   const std::string __fileName;	/**< name of the saving mesh */
   const std::string __CR;	/**< type of cardriage return */
 
+  FieldList __fieldList;	/**< the field list */
+
+  ScalarFunctionList __scalarFunctionList;
+				/**< the function list */
+
 private:
   /** 
    * Forbidden copy constructor
    * 
-   * @param writer given writer
    */
-  ScalarFunctionWriterBase(const ScalarFunctionWriterBase& writer);
+  WriterBase(const WriterBase&);
 
 public:
+  /** 
+   * Adds a function to the list of functions
+   * 
+   * @param function given function
+   */
+  void add(ConstReferenceCounting<ScalarFunctionBase> function);
+
+  /** 
+   * Adds a field to the list of fields
+   * 
+   * @param field given field
+   */
+  void add(ConstReferenceCounting<FieldOfScalarFunction> field);
+
   /** 
    * writes the function
    * 
@@ -61,21 +86,19 @@ public:
   /** 
    * Constructor
    * 
-   * @param function the function to save
    * @param mesh the mesh used for saving
    * @param fileName the name of the file
    * @param CR the type of carriage-return sequence
    */
-  ScalarFunctionWriterBase(ConstReferenceCounting<ScalarFunctionBase> function,
-			   ConstReferenceCounting<Mesh> mesh,
-			   const std::string& fileName,
-			   const std::string& CR);
+  WriterBase(ConstReferenceCounting<Mesh> mesh,
+	     const std::string& fileName,
+	     const std::string& CR);
 
   /** 
    * Destructor
    * 
    */
-  virtual ~ScalarFunctionWriterBase();
+  virtual ~WriterBase();
 };
 
-#endif // SCALAR_FUNCTION_WRITER_BASE_HPP
+#endif // WRITER_BASE_HPP
