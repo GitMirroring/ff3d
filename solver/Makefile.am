@@ -56,9 +56,7 @@ noinst_HEADERS	=					\
 	FEMFunction.hpp					\
 	FEMFunctionBase.hpp				\
 	FEMFunctionBuilder.hpp				\
-	FieldFunctionWriterBase.hpp                     \
-	FieldFunctionWriterMedit.hpp                    \
-	FieldFunctionWriterVTK.hpp                      \
+	FieldOfScalarFunction.hpp                       \
 	FictitiousDomainMethod.hpp			\
 	FileDescriptor.hpp				\
 	FiniteElementMethod.hpp				\
@@ -156,10 +154,6 @@ noinst_HEADERS	=					\
 	ScalarFunctionReaderRaw.hpp			\
 	ScalarFunctionSum.hpp				\
 	ScalarFunctionUnaryMinus.hpp			\
-	ScalarFunctionWriterBase.hpp			\
-	ScalarFunctionWriterMedit.hpp			\
-	ScalarFunctionWriterRaw.hpp			\
-	ScalarFunctionWriterVTK.hpp			\
 	ScalarFunctionXor.hpp				\
 	SecondOrderOperator.hpp				\
 	Solution.hpp					\
@@ -198,7 +192,11 @@ noinst_HEADERS	=					\
 	VerticesSet.hpp					\
 	connected_triangle.hpp				\
 	triangulation.hpp				\
-	WorkingMesh.hpp
+	WorkingMesh.hpp					\
+	WriterBase.hpp					\
+	WriterMedit.hpp					\
+	WriterRaw.hpp					\
+	WriterVTK.hpp
 
 noinst_LIBRARIES = libffsolve.a
 
@@ -221,9 +219,7 @@ libffsolve_a_SOURCES =					\
 	ElementaryMatrixSet.cpp				\
 	EliminatedFictitiousDomain.cpp			\
 	FatBoundary.cpp					\
-	FieldFunctionWriterBase.cpp                     \
-	FieldFunctionWriterMedit.cpp                    \
-	FieldFunctionWriterVTK.cpp                      \
+	FieldOfScalarFunction.cpp                       \
 	FictitiousDomainMethod.cpp			\
 	FEMFunctionBuilder.cpp				\
 	FiniteElementMethod.cpp				\
@@ -276,17 +272,16 @@ libffsolve_a_SOURCES =					\
 	ScalarFunctionReaderBuilder.cpp			\
 	ScalarFunctionReaderMedit.cpp			\
 	ScalarFunctionReaderRaw.cpp			\
-	ScalarFunctionWriterBase.cpp			\
-	ScalarFunctionWriterMedit.cpp			\
-	ScalarFunctionWriterRaw.cpp			\
-	ScalarFunctionWriterVTK.cpp			\
 	SolverDriver.cpp				\
 	Structured3DMesh.cpp				\
 	SurfaceMeshGenerator.cpp			\
 	Tetrahedron.cpp					\
 	Triangle.cpp					\
 	triangulation.cpp				\
-	Vertex.cpp
+	Vertex.cpp					\
+	WriterBase.cpp					\
+	WriterMedit.cpp					\
+	WriterRaw.cpp					\
+	WriterVTK.cpp
 
 SUFFIXES = .cpp .hpp .c .h .f .F .o .moc
-
