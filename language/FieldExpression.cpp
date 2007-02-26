@@ -22,49 +22,51 @@
 std::ostream&  FieldExpression::
 put(std::ostream& os) const
 {
-  if (__field.size()>1) {
+  if (__fieldExpression.size()>1) {
     os << '[';
   }
 
-  os << __field[0];
-  for (size_t i=1; i<__field.size(); ++i) {
-    os << ',' << __field[0];
+  os << __fieldExpression[0];
+  for (size_t i=1; i<__fieldExpression.size(); ++i) {
+    os << ',' << __fieldExpression[0];
   }
 
-  if (__field.size()>1) {
+  if (__fieldExpression.size()>1) {
     os << ']';
   }
 
   return os;
 }
 
-ReferenceCounting<FunctionExpression> FieldExpression::
-f(const size_t& i)
+ReferenceCounting<FieldOfScalarFunction>
+FieldExpression::
+field()
 {
-  assert(i<__field.size());
-  return __field[i];
+  return __field;
 }
 
-ConstReferenceCounting<FunctionExpression> FieldExpression::
-f(const size_t& i) const
+ConstReferenceCounting<FieldOfScalarFunction>
+FieldExpression::
+field() const
 {
-  assert(i<__field.size());
-  return __field[i];
+  return __field;
 }
 
 void FieldExpression::
 execute()
 {
-  for (size_t i=0; i<__field.size(); ++i) {
-    __field[i]->execute();
+  __field = new FieldOfScalarFunction;
+  for (size_t i=0; i<__fieldExpression.size(); ++i) {
+    __fieldExpression[i]->execute();
+    __field->add(__fieldExpression[i]->function());
   }
 }
 
 bool FieldExpression::
 hasBoundaryExpression() const
 {
-  for (size_t i=0; i<__field.size(); ++i) {
-    if (this->f(i)->hasBoundaryExpression()) {
+  for (size_t i=0; i<__fieldExpression.size(); ++i) {
+    if (this->__fieldExpression[i]->hasBoundaryExpression()) {
       return true;
     }
   }
@@ -74,13 +76,13 @@ hasBoundaryExpression() const
 size_t FieldExpression::
 numberOfComponents() const
 {
-  return __field.size();
+  return __fieldExpression.size();
 }
 
 void FieldExpression::
-add(ReferenceCounting<FunctionExpression> f)
+add(ReferenceCounting<FunctionExpression> functionExpression)
 {
-  __field.push_back(f);
+  __fieldExpression.push_back(functionExpression);
 }
 
 FieldExpression::

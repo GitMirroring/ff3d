@@ -25,6 +25,7 @@
 #include <ReferenceCounting.hpp>
 #include <FunctionExpression.hpp>
 
+#include <FieldOfScalarFunction.hpp>
 #include <vector>
 
 /**
@@ -38,7 +39,9 @@ class FieldExpression
   : public Expression
 {
 private:
-  std::vector <ReferenceCounting<FunctionExpression> > __field;
+  std::vector <ReferenceCounting<FunctionExpression> > __fieldExpression;
+
+  ReferenceCounting<FieldOfScalarFunction> __field;
 
   /** 
    * Writes the expression to a stream
@@ -57,18 +60,18 @@ private:
 
 public:
   /** 
-   * Access to the ith function
+   * Access to the field of functions
    * 
-   * @return the ith component
+   * @return the field
    */
-  ReferenceCounting<FunctionExpression> f(const size_t& i);
+  ReferenceCounting<FieldOfScalarFunction> field();
 
   /** 
-   * Read-only access to the ith function
+   * Read-only access to the field of functions
    * 
-   * @return the ith component
+   * @return the field
    */
-  ConstReferenceCounting<FunctionExpression> f(const size_t& i) const;
+  ConstReferenceCounting<FieldOfScalarFunction> field() const;
 
   /** 
    * Executes the field expression
@@ -93,9 +96,9 @@ public:
   /** 
    * Adds a component to the field
    * 
-   * @param f next component function
+   * @param functionExpression next component function
    */
-  void add(ReferenceCounting<FunctionExpression> f);
+  void add(ReferenceCounting<FunctionExpression> functionExpression);
 
   /** 
    * Constructor
