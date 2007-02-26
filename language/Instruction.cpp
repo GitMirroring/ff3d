@@ -49,12 +49,9 @@
 #include <FEMFunction.hpp>
 #include <ErrorHandler.hpp>
 
-#include <ScalarFunctionWriterMedit.hpp>
-#include <ScalarFunctionWriterRaw.hpp>
-#include <ScalarFunctionWriterVTK.hpp>
-
-#include <FieldFunctionWriterMedit.hpp>
-#include <FieldFunctionWriterVTK.hpp>
+#include <WriterMedit.hpp>
+#include <WriterRaw.hpp>
+#include <WriterVTK.hpp>
 
 void InstructionExec::execute()
 {
@@ -228,76 +225,76 @@ void InstructionSaveMesh::execute()
   Information::instance().unsetMesh();
 }
 
-InstructionSaveFunction::
-InstructionSaveFunction(ReferenceCounting<FileDescriptor> descriptor,
-			ReferenceCounting<StringExpression> fileName,
-			ReferenceCounting<FunctionExpression> function,
-			ReferenceCounting<MeshExpression> mesh)
-  : InstructionSave(descriptor, fileName, mesh),
-    __function(function)
-{
-  ;
-}
+// InstructionSaveFunction::
+// InstructionSaveFunction(ReferenceCounting<FileDescriptor> descriptor,
+// 			ReferenceCounting<StringExpression> fileName,
+// 			ReferenceCounting<FunctionExpression> function,
+// 			ReferenceCounting<MeshExpression> mesh)
+//   : InstructionSave(descriptor, fileName, mesh),
+//     __function(function)
+// {
+//   ;
+// }
 
-InstructionSaveFunction::
-InstructionSaveFunction(const InstructionSaveFunction& I)
-  : InstructionSave(I),
-    __function(I.__function)
-{
-  ;
-}
+// InstructionSaveFunction::
+// InstructionSaveFunction(const InstructionSaveFunction& I)
+//   : InstructionSave(I),
+//     __function(I.__function)
+// {
+//   ;
+// }
 
-InstructionSaveFunction::
-~InstructionSaveFunction()
-{
-  ;
-}
+// InstructionSaveFunction::
+// ~InstructionSaveFunction()
+// {
+//   ;
+// }
 
-void InstructionSaveFunction::execute()
-{
-  __mesh->execute();
-  __function->execute();
-  __fileName->execute();
-  Information::instance().setMesh(__mesh->mesh());
+// void InstructionSaveFunction::execute()
+// {
+//   __mesh->execute();
+//   __function->execute();
+//   __fileName->execute();
+//   Information::instance().setMesh(__mesh->mesh());
 
-  const std::string CR = __fileDescriptor->cr();
+//   const std::string CR = __fileDescriptor->cr();
 
-  ReferenceCounting<ScalarFunctionWriterBase> writer;
+//   ReferenceCounting<ScalarFunctionWriterBase> writer;
 
-  switch(__fileDescriptor->format()) {
-  case FileDescriptor::medit: {
-    writer = new ScalarFunctionWriterMedit(__function->function(),
-					   __mesh->mesh(),
-					   __fileName->value(),
-					   __fileDescriptor->cr());
-    break;
-  }
-  case FileDescriptor::raw: {
-    writer = new ScalarFunctionWriterRaw(__function->function(),
-					 __mesh->mesh(),
-					 __fileName->value(),
-					 __fileDescriptor->cr());
-    break;
-  }
-  case FileDescriptor::vtk: {
-    writer = new ScalarFunctionWriterVTK(__function->function(),
-					 __mesh->mesh(),
-					 __fileName->value(),
-					 __fileDescriptor->cr());
-    break;
-  }
-  default: {
-    throw ErrorHandler(__FILE__,__LINE__,
-		       "file type \""+__fileDescriptor->toString()+'\"',
-		       ErrorHandler::unexpected);
-  }
-  }
+//   switch(__fileDescriptor->format()) {
+//   case FileDescriptor::medit: {
+//     writer = new ScalarFunctionWriterMedit(__function->function(),
+// 					   __mesh->mesh(),
+// 					   __fileName->value(),
+// 					   __fileDescriptor->cr());
+//     break;
+//   }
+//   case FileDescriptor::raw: {
+//     writer = new ScalarFunctionWriterRaw(__function->function(),
+// 					 __mesh->mesh(),
+// 					 __fileName->value(),
+// 					 __fileDescriptor->cr());
+//     break;
+//   }
+//   case FileDescriptor::vtk: {
+//     writer = new ScalarFunctionWriterVTK(__function->function(),
+// 					 __mesh->mesh(),
+// 					 __fileName->value(),
+// 					 __fileDescriptor->cr());
+//     break;
+//   }
+//   default: {
+//     throw ErrorHandler(__FILE__,__LINE__,
+// 		       "file type \""+__fileDescriptor->toString()+'\"',
+// 		       ErrorHandler::unexpected);
+//   }
+//   }
 
-  writer->proceed();
+//   writer->proceed();
 
-  //! The mesh is nomore used in this region.
-  Information::instance().unsetMesh();
-}
+//   //! The mesh is nomore used in this region.
+//   Information::instance().unsetMesh();
+// }
 
 void
 InstructionAffectation<FunctionExpressionFEM, FunctionVariable>::
@@ -325,67 +322,85 @@ execute()
 }
 
 
-InstructionSaveField::
-InstructionSaveField(ReferenceCounting<FileDescriptor> descriptor,
-		     ReferenceCounting<StringExpression> fileName,
-		     ReferenceCounting<FieldExpression> field,
-		     ReferenceCounting<MeshExpression> mesh)
+InstructionSaveFieldList::
+InstructionSaveFieldList(ReferenceCounting<FileDescriptor> descriptor,
+			 ReferenceCounting<StringExpression> fileName,
+			 ReferenceCounting<FieldExpressionList> fieldList,
+			 ReferenceCounting<MeshExpression> mesh)
   : InstructionSave(descriptor,fileName,mesh),
-    __field(field)
+    __fieldList(fieldList)
 {
   ;
 }
 
-InstructionSaveField::
-InstructionSaveField(const InstructionSaveField& I)
+InstructionSaveFieldList::
+InstructionSaveFieldList(const InstructionSaveFieldList& I)
   : InstructionSave(I),
-    __field(I.__field)
+    __fieldList(I.__fieldList)
 {
   ;
 }
 
-InstructionSaveField::
-~InstructionSaveField()
+InstructionSaveFieldList::
+~InstructionSaveFieldList()
 {
   ;
 }
 
-void InstructionSaveField::execute()
+void InstructionSaveFieldList::
+execute()
 {
   __mesh->execute();
-  __field->execute();
+  __fieldList->execute();
   __fileName->execute();
 
   Information::instance().setMesh(__mesh->mesh());
 
   const std::string CR = __fileDescriptor->cr();
 
-  ReferenceCounting<FieldFunctionWriterBase> writer;
+  ReferenceCounting<WriterBase> writer;
 
   switch(__fileDescriptor->format()) {
   case FileDescriptor::medit: {
-    writer = new FieldFunctionWriterMedit(__field->f(0)->function(),
-					  __field->f(1)->function(),
-					  __field->f(2)->function(),
-					  __mesh->mesh(),
-					  __fileName->value(),
-					  __fileDescriptor->cr());
+    writer = new WriterMedit(__mesh->mesh(),
+			     __fileName->value(),
+			     __fileDescriptor->cr());
+    break;
+  }
+  case FileDescriptor::raw: {
+    writer = new WriterRaw(__mesh->mesh(),
+			   __fileName->value(),
+			   __fileDescriptor->cr());
     break;
   }
   case FileDescriptor::vtk: {
-    writer = new FieldFunctionWriterVTK(__field->f(0)->function(),
-					__field->f(1)->function(),
-					__field->f(2)->function(),
-					__mesh->mesh(),
-					__fileName->value(),
-					__fileDescriptor->cr());
+    writer = new WriterVTK(__mesh->mesh(),
+			   __fileName->value(),
+			   __fileDescriptor->cr());
     break;
   }
   default: {
     throw ErrorHandler(__FILE__,__LINE__,
-		       "not implemented",
+		       "file type \""+__fileDescriptor->toString()+'\"',
 		       ErrorHandler::unexpected);
   }
+  }
+
+  for (size_t iList = 0; iList<__fieldList->numberOfFields(); ++iList) {
+    ReferenceCounting<FieldExpression> field = __fieldList->field(iList);
+
+    switch(field->numberOfComponents()) {
+    case 0: {
+      break;
+    }
+    case 1: {
+      writer->add(field->field()->function(0));
+      break;
+    }
+    default: {
+      writer->add(field->field());
+    }
+    }
   }
 
   writer->proceed();

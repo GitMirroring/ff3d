@@ -30,7 +30,7 @@
 #include <OStreamExpression.hpp>
 
 #include <FileDescriptor.hpp>
-#include <FieldExpression.hpp>
+#include <FieldExpressionList.hpp>
 
 #include <ErrorHandler.hpp>
 
@@ -452,60 +452,29 @@ public:
 };
 
 /**
- * @class  InstructionSaveFunction
- * @author Stephane Del Pino
- * @date   Sun Feb  9 17:25:15 2003
- * 
- * @brief  Saves functions to files according to given format
- * 
- */
-
-class InstructionSaveFunction
-  : public InstructionSave
-{
-private:
-  ReferenceCounting<FunctionExpression> __function;
-
-public:
-  void execute();
-
-  InstructionSaveFunction(ReferenceCounting<FileDescriptor> descriptor,
-			  ReferenceCounting<StringExpression> fileName,
-			  ReferenceCounting<FunctionExpression> function,
-			  ReferenceCounting<MeshExpression> mesh);
-
-  InstructionSaveFunction(const InstructionSaveFunction& I);
-
-  ~InstructionSaveFunction();
-};
-
-/**
  * @class  InstructionSaveField
  * @author Stephane Del Pino
  * @date   Sun Feb  9 17:25:44 2003
  * 
  * @brief  Saves fields of function according to a given format.
- * 
- * 
  */
-
-class InstructionSaveField
+class InstructionSaveFieldList
   : public InstructionSave
 {
 private:
-  ReferenceCounting<FieldExpression> __field;
+  ReferenceCounting<FieldExpressionList> __fieldList;
 
 public:
   void execute();
 
-  InstructionSaveField(ReferenceCounting<FileDescriptor> descriptor,
-		       ReferenceCounting<StringExpression> fileName,
-		       ReferenceCounting<FieldExpression> field,
-		       ReferenceCounting<MeshExpression> mesh);
+  InstructionSaveFieldList(ReferenceCounting<FileDescriptor> descriptor,
+			   ReferenceCounting<StringExpression> fileName,
+			   ReferenceCounting<FieldExpressionList> fieldList,
+			   ReferenceCounting<MeshExpression> mesh);
 
-  InstructionSaveField(const InstructionSaveField& I);
+  InstructionSaveFieldList(const InstructionSaveFieldList& I);
 
-  ~InstructionSaveField();
+  ~InstructionSaveFieldList();
 };
 
 
