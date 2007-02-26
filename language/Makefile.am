@@ -22,6 +22,7 @@ noinst_HEADERS	=					\
 	Expression.hpp					\
 	FFLexer.hpp					\
 	FieldExpression.hpp				\
+	FieldExpressionList.hpp				\
 	FunctionExpression.hpp				\
 	FunctionExpressionBinaryOperation.hpp		\
 	FunctionExpressionCFunction.hpp			\
@@ -115,6 +116,7 @@ libfflanguage_a_SOURCES=FFLexer.cpp			\
 	DomainExpressionVariable.cpp			\
 	EmbededFunctions.cpp				\
 	FieldExpression.cpp				\
+	FieldExpressionList.cpp				\
 	FunctionExpression.cpp				\
 	FunctionExpressionBinaryOperation.cpp		\
 	FunctionExpressionCFunction.cpp			\

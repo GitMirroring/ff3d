@@ -34,6 +34,8 @@
 #include <InsideExpression.hpp>
 #include <InsideListExpression.hpp>
 
+#include <FieldExpression.hpp>
+#include <FieldExpressionList.hpp>
 
 #include <BoundaryExpression.hpp>
 #include <BoundaryConditionExpression.hpp>

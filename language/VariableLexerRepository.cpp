@@ -31,6 +31,7 @@ class FunctionExpression;
 #include <FunctionExpressionMeshReferences.hpp>
 
 class FieldExpression;
+class FieldExpressionList;
 
 class MeshExpression;
 class MeshExpressionSurface;
