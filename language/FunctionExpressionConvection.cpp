@@ -57,9 +57,7 @@ execute()
     case Mesh::cartesianHexahedraMesh: {
       __scalarFunction
 	= new Convection<Structured3DMesh>(*__convectedFunction->function(),
-					   *__field->f(0)->function(),
-					   *__field->f(1)->function(),
-					   *__field->f(2)->function(),
+					   *__field->field(),
 					   __timeStep->realValue(),
 					   static_cast<const Structured3DMesh&>(mesh));
       break;
@@ -67,9 +65,7 @@ execute()
     case Mesh::tetrahedraMesh: {
       __scalarFunction
 	= new Convection<MeshOfTetrahedra>(*__convectedFunction->function(),
-					   *__field->f(0)->function(),
-					   *__field->f(1)->function(),
-					   *__field->f(2)->function(),
+					   *__field->field(),
 					   __timeStep->realValue(),
 					   static_cast<const MeshOfTetrahedra&>(mesh));
       break;
