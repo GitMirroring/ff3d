@@ -36,7 +36,7 @@ class ScalarFunctionCFunction
   : public ScalarFunctionBase
 {
 private:
-  const std::string __name;	/**< name of a C-function */
+  const std::string __cFunctionName; /**< name of a C-function */
   ConstReferenceCounting<ScalarFunctionBase>
   __function;			/**< argument to the C-function */
 
@@ -51,7 +51,7 @@ private:
    */
   std::ostream& __put(std::ostream& os) const
   {
-    os << __name << '(' << *__function << ')';
+    os << __cFunctionName << '(' << *__function << ')';
     return os;
   }
 
@@ -86,46 +86,46 @@ public:
   ScalarFunctionCFunction(const std::string& cfunction,
 			  ConstReferenceCounting<ScalarFunctionBase> function)
     : ScalarFunctionBase(ScalarFunctionBase::cfunction),
-      __name(cfunction),
+      __cFunctionName(cfunction),
       __function(function)
   {
-    if (__name == "abs") {
+    if (__cFunctionName == "abs") {
       __cfunction = &std::abs;
       return;
     }
-    if (__name == "sin") {
+    if (__cFunctionName == "sin") {
       __cfunction = &std::sin;
       return;
     }
-    if (__name == "cos") {
+    if (__cFunctionName == "cos") {
       __cfunction = &std::cos;
       return;
     }
-    if (__name == "tan") {
+    if (__cFunctionName == "tan") {
       __cfunction = &std::tan;
       return;
     }
-    if (__name == "asin") {
+    if (__cFunctionName == "asin") {
       __cfunction = &std::asin;
       return;
     }
-    if (__name == "acos") {
+    if (__cFunctionName == "acos") {
       __cfunction = &std::acos;
       return;
     }
-    if (__name == "atan") {
+    if (__cFunctionName == "atan") {
       __cfunction = &std::atan;
       return;
     }
-    if (__name == "sqrt") {
+    if (__cFunctionName == "sqrt") {
       __cfunction = &std::sqrt;
       return;
     }
-    if (__name == "exp") {
+    if (__cFunctionName == "exp") {
       __cfunction = &std::exp;
       return;
     }
-    if (__name == "log") {
+    if (__cFunctionName == "log") {
       __cfunction = &std::log;
       return;
     }
@@ -141,7 +141,7 @@ public:
    */
   ScalarFunctionCFunction(const ScalarFunctionCFunction& f)
     : ScalarFunctionBase(f),
-      __name(f.__name),
+      __cFunctionName(f.__cFunctionName),
       __function(f.__function),
       __cfunction(f.__cfunction)
   {
