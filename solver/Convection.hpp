@@ -22,6 +22,7 @@
 #define CONVECTION_HPP
 
 #include <ScalarFunctionBase.hpp>
+#include <FieldOfScalarFunction.hpp>
 
 #include <Structured3DMesh.hpp>
 #include <MeshOfTetrahedra.hpp>
@@ -43,7 +44,10 @@
  * This template class is specialized for allowed mesh types
  */
 template <typename MeshType>
-class Convection : public ScalarFunctionBase {};
+struct Convection
+  : public ScalarFunctionBase
+{
+};
 
 /**
  * @file   Convection.hpp
@@ -52,7 +56,6 @@ class Convection : public ScalarFunctionBase {};
  * 
  * @brief Specialization of the convection operator in the case of
  * underlying cartesian structured mesh
- * 
  */
 template <>
 class Convection<Structured3DMesh>
@@ -68,7 +71,7 @@ private:
    */
   std::ostream& __put(std::ostream& os) const
   {
-    os << "convect([" << __u0 << ',' << __u1 << ',' << __u2 << "],"
+    os << "convect(" << __u << ","
        << __deltaT << ',' << __phi << ')';
     return os;
   }
@@ -79,14 +82,8 @@ private:
   //! \a __mesh where to convect v.
   const Structured3DMesh& __mesh;
 
-  //! The \f$ u_x\f$ function.
-  const ScalarFunctionBase& __u0;
-
-  //! The \f$ u_y\f$ function.
-  const ScalarFunctionBase& __u1;
-
-  //! The \f$ u_z\f$ function.
-  const ScalarFunctionBase& __u2;
+  //! The \f$ u\f$ function.
+  const FieldOfScalarFunction& __u;
 
   //! \a __phi The scalar function that is to convect.
   const ScalarFunctionBase& __phi;
@@ -106,6 +103,10 @@ public:
     if (h.end()) {
       return 0; // we are outside the mesh
     }
+
+    const ScalarFunctionBase& u0 = *__u.function(0);
+    const ScalarFunctionBase& u1 = *__u.function(1);
+    const ScalarFunctionBase& u2 = *__u.function(2);
 
     const Connectivity<Structured3DMesh>& connectivity = __mesh.connectivity();
     if (not(connectivity.hasCellToCells())) {
@@ -132,9 +133,9 @@ public:
       T.value(Xhat0,X0);
 
       TinyVector<3, real_t> X1;
-      X1[0] = X0[0]-__u0(X0)*dt0;
-      X1[1] = X0[1]-__u1(X0)*dt0;
-      X1[2] = X0[2]-__u2(X0)*dt0;
+      X1[0] = X0[0]-u0(X0)*dt0;
+      X1[1] = X0[1]-u1(X0)*dt0;
+      X1[2] = X0[2]-u2(X0)*dt0;
 
       TinyVector<3, real_t> Xhat1;
       T.invertT(X1, Xhat1);
@@ -207,27 +208,25 @@ public:
    * Constructor
    * 
    * @param phi the function to convect
-   * @param u the first componenet of the velocity field
-   * @param v the second componenet of the velocity field
-   * @param w the third componenet of the velocity field
+   * @param u the velocity field
    * @param dt the time step
    * @param M the mesh
    */
   Convection(const ScalarFunctionBase& phi,
-	     const ScalarFunctionBase& u,
-	     const ScalarFunctionBase& v,
-	     const ScalarFunctionBase& w,
+	     const FieldOfScalarFunction& u,
 	     const real_t& dt,
 	     const Structured3DMesh& M)
     : ScalarFunctionBase(ScalarFunctionBase::convection),
       __deltaT(dt),
       __mesh(M),
-      __u0(u),
-      __u1(v),
-      __u2(w),
+      __u(u),
       __phi(phi)
   {
-    ;
+    if (__u.numberOfComponents() != 3) {
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "Convection needs a 3 component field, you provided "+stringify(__u),
+			 ErrorHandler::normal);
+    }
   }
 
   /** 
@@ -255,7 +254,7 @@ class Convection<MeshOfTetrahedra>
 private:
   std::ostream& __put(std::ostream& os) const
   {
-    os << "convect([" << __u0 << ',' << __u1 << ',' << __u2 << "],"
+    os << "convect(" << __u << ","
        << __deltaT << ',' << __phi << ')';
     return os;
   }
@@ -266,14 +265,8 @@ private:
   //! \a __mesh where to convect v.
   const MeshOfTetrahedra& __mesh;
 
-  //! The \f$ u_x\f$ function.
-  const ScalarFunctionBase& __u0;
-
-  //! The \f$ u_y\f$ function.
-  const ScalarFunctionBase& __u1;
-
-  //! The \f$ u_z\f$ function.
-  const ScalarFunctionBase& __u2;
+  //! The \f$ u\f$ function.
+  const FieldOfScalarFunction& __u;
 
   //! \a __phi The scalar function that is to convect.
   const ScalarFunctionBase& __phi;
@@ -284,6 +277,10 @@ public:
     const real_t epsilon = 1E-6;
     MeshOfTetrahedra::const_iterator t = __mesh.find(X[0], X[1], X[2]);
     if (t.end()) return 0; // we are outside the mesh
+
+    const ScalarFunctionBase& u0 = *__u.function(0);
+    const ScalarFunctionBase& u1 = *__u.function(1);
+    const ScalarFunctionBase& u2 = *__u.function(2);
 
     const Connectivity<MeshOfTetrahedra>& connectivity = __mesh.connectivity();
     if (not(connectivity.hasCellToCells())) {
@@ -296,9 +293,9 @@ public:
     real_t dt0 = __deltaT;
     do {
       TinyVector<3, real_t> X1;
-      X1[0] = X0[0]-__u0(X0)*dt0;
-      X1[1] = X0[1]-__u1(X0)*dt0;
-      X1[2] = X0[2]-__u2(X0)*dt0;
+      X1[0] = X0[0]-u0(X0)*dt0;
+      X1[1] = X0[1]-u1(X0)*dt0;
+      X1[2] = X0[2]-u2(X0)*dt0;
 
       TinyVector<4, real_t> lambda1;
       const Tetrahedron& T = (*t);
@@ -358,9 +355,7 @@ public:
     : ScalarFunctionBase(ScalarFunctionBase::convection),
       __deltaT(C.__deltaT),
       __mesh(C.__mesh),
-      __u0(C.__u0),
-      __u1(C.__u1),
-      __u2(C.__u2),
+      __u(C.__u),
       __phi(C.__phi)
   {
     ;
@@ -370,24 +365,18 @@ public:
    * Constructor
    * 
    * @param phi the function to convect
-   * @param u the first componenet of the velocity field
-   * @param v the second componenet of the velocity field
-   * @param w the third componenet of the velocity field
+   * @param u the velocity field
    * @param dt the time step
    * @param M the mesh
    */
   Convection(const ScalarFunctionBase& phi,
-	     const ScalarFunctionBase& u,
-	     const ScalarFunctionBase& v,
-	     const ScalarFunctionBase& w,
+	     const FieldOfScalarFunction& u,
 	     const real_t& dt,
 	     const MeshOfTetrahedra& M)
     : ScalarFunctionBase(ScalarFunctionBase::convection),
       __deltaT(dt),
       __mesh(M),
-      __u0(u),
-      __u1(v),
-      __u2(w),
+      __u(u),
       __phi(phi)
   {
     ;

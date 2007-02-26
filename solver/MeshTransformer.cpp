@@ -19,6 +19,8 @@
 
 #include <MeshTransformer.hpp>
 
+#include <FieldOfScalarFunction.hpp>
+
 #include <Structured3DMesh.hpp>
 #include <MeshOfTetrahedra.hpp>
 #include <MeshOfHexahedra.hpp>
@@ -116,9 +118,17 @@ __transformSurface()
   ReferenceCounting<VerticesSet> v = new VerticesSet(m.numberOfVertices());
 
   VerticesSet& vertices = *v;
-  const ScalarFunctionBase& f1 = *__f1;
-  const ScalarFunctionBase& f2 = *__f2;
-  const ScalarFunctionBase& f3 = *__f3;
+
+  if (__field->numberOfComponents() != 3) {
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "Transformation field require 3 components, you provided:"
+		       +stringify(*__field),
+		       ErrorHandler::normal);
+  }
+
+  const ScalarFunctionBase& f1 = *__field->function(0);
+  const ScalarFunctionBase& f2 = *__field->function(1);
+  const ScalarFunctionBase& f3 = *__field->function(2);
 
   for (size_t i=0; i<m.numberOfVertices(); ++i) {
     const Vertex& X = m.vertex(i);
@@ -160,9 +170,17 @@ __transformVolume()
   ReferenceCounting<VerticesSet> v = new VerticesSet(m.numberOfVertices());
 
   VerticesSet& vertices = *v;
-  const ScalarFunctionBase& f1 = *__f1;
-  const ScalarFunctionBase& f2 = *__f2;
-  const ScalarFunctionBase& f3 = *__f3;
+
+  if (__field->numberOfComponents() != 3) {
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "Transformation field require 3 components, you provided:"
+		       +stringify(*__field),
+		       ErrorHandler::normal);
+  }
+
+  const ScalarFunctionBase& f1 = *__field->function(0);
+  const ScalarFunctionBase& f2 = *__field->function(1);
+  const ScalarFunctionBase& f3 = *__field->function(2);
 
   for (size_t i=0; i<m.numberOfVertices(); ++i) {
     const Vertex& X = m.vertex(i);

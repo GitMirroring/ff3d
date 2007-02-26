@@ -21,9 +21,9 @@
 #define MESH_TRANSFORMER_HPP
 
 #include <MeshGenerator.hpp>
-#include <ScalarFunctionBase.hpp>
 
 class VerticesSet;
+class FieldOfScalarFunction;
 
 /**
  * @file   MeshTransformer.hpp
@@ -37,11 +37,11 @@ class MeshTransformer
   : public MeshGenerator
 {
 protected:
-  ConstReferenceCounting<Mesh> __input; /**< given mesh */
+  ConstReferenceCounting<Mesh>
+  __input;			/**< given mesh */
 
-  ConstReferenceCounting<ScalarFunctionBase> __f1;
-  ConstReferenceCounting<ScalarFunctionBase> __f2;
-  ConstReferenceCounting<ScalarFunctionBase> __f3;
+  ConstReferenceCounting<FieldOfScalarFunction>
+  __field;			/**< field of transformation */
 
 private:
   /** 
@@ -89,17 +89,13 @@ public:
    * Constructor
    * 
    * @param inputMesh the mesh to tetrahedrize
-   * @param referencesMapping periodic references mapping
+   * @param field field of the transformation
    */
   MeshTransformer(ConstReferenceCounting<Mesh> inputMesh,
-		  ConstReferenceCounting<ScalarFunctionBase> f1,
-		  ConstReferenceCounting<ScalarFunctionBase> f2,
-		  ConstReferenceCounting<ScalarFunctionBase> f3)
+		  ConstReferenceCounting<FieldOfScalarFunction> field)
     : MeshGenerator(),
       __input(inputMesh),
-      __f1(f1),
-      __f2(f2),
-      __f3(f3)
+      __field(field)
   {
     ;
   }
