@@ -20,6 +20,13 @@
 #include <WriterMedit.hpp>
 #include <Mesh.hpp>
 
+#include <Structured3DMesh.hpp>
+#include <MeshOfHexahedra.hpp>
+#include <MeshOfTetrahedra.hpp>
+#include <SurfaceMeshOfTriangles.hpp>
+#include <SurfaceMeshOfQuadrangles.hpp>
+#include <MeshOfTriangles.hpp>
+
 #include <fstream>
 
 #include <ScalarFunctionBase.hpp>
@@ -61,7 +68,7 @@ __fillCrossedComponent(const FieldOfScalarFunction& field,
 
 
 void WriterMedit::
-proceed() const
+__proceedData() const
 {
   std::string fileName = __fileName;
   fileName += ".bb";
@@ -118,6 +125,120 @@ proceed() const
     }
   }
 }
+
+template <typename MeshType>
+void WriterMedit::
+__saveElements(std::ostream& os,
+	       const MeshType& mesh) const
+{
+  typedef typename MeshType::CellType CellType;
+
+  os << mesh.numberOfCells() << __CR;
+
+  for (size_t i = 0; i<mesh.numberOfCells(); ++i) {
+    const CellType& c = mesh.cell(i);
+
+    for (size_t j=0; j<CellType::NumberOfVertices; ++j) {
+      os << mesh.vertexNumber(c(j))+1 << ' ';
+    }
+
+    os << c.reference() << __CR;
+  }
+}
+
+void WriterMedit::
+__proceedMesh() const
+{
+  std::string fileName = __fileName;
+  fileName += ".mesh";
+  std::ofstream file(fileName.c_str());
+  if (not(file)) {
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "cannot open file '"+stringify(fileName)+"'",
+		       ErrorHandler::normal);
+  }
+
+  file << "MeshVersionFormatted 1" << __CR;
+  file << "Dimension" << __CR;
+  file << 3 << __CR;
+
+  file << "Vertices " << __mesh->numberOfVertices() << __CR;
+
+  for (size_t i=0; i<__mesh->numberOfVertices(); ++i) {
+    const TinyVector<3>& X = __mesh->vertex(i);
+    file << X[0] << ' ' <<  X[1] << ' ' << X[2]
+	 << ' ' << __mesh->vertex(i).reference() << __CR;
+  }
+
+  switch (__mesh->type()) {
+  case Mesh::cartesianHexahedraMesh: {
+    const Structured3DMesh& mesh = dynamic_cast<const Structured3DMesh&>(*__mesh);
+    file << "Hexahedra ";
+    this->__saveElements(file, mesh);
+    if (mesh.hasSurfaceMesh()) {
+      file << "Quadrilaterals ";
+      this->__saveElements(file, *mesh.surfaceMesh());
+    }
+    break;
+  }
+  case Mesh::hexahedraMesh: {
+    const MeshOfHexahedra& mesh = dynamic_cast<const MeshOfHexahedra&>(*__mesh);
+    file << "Hexahedra ";
+    this->__saveElements(file, mesh);
+    if (mesh.hasSurfaceMesh()) {
+      file << "Quadrilaterals ";
+      this->__saveElements(file, *mesh.surfaceMesh());
+    }
+    break;
+  }
+  case Mesh::tetrahedraMesh: {
+    const MeshOfTetrahedra& mesh = dynamic_cast<const MeshOfTetrahedra&>(*__mesh);
+    file << "Tetrahedra ";
+    this->__saveElements(file, mesh);
+    if (mesh.hasSurfaceMesh()) {
+      file << "Triangles ";
+      this->__saveElements<SurfaceMeshOfTriangles>(file, *mesh.surfaceMesh());
+    }
+    break;
+  }
+  case Mesh::trianglesMesh: {
+    const MeshOfTriangles& mesh = dynamic_cast<const MeshOfTriangles&>(*__mesh);
+    file << "Triangles ";
+    this->__saveElements(file, mesh);
+    break;
+  }
+  case Mesh::surfaceMeshTriangles: {
+    const SurfaceMeshOfTriangles& mesh = dynamic_cast<const SurfaceMeshOfTriangles&>(*__mesh);
+    file << "Triangles ";
+    this->__saveElements(file, mesh);
+    break;
+  }
+  case Mesh::surfaceMeshQuadrangles: {
+    const SurfaceMeshOfQuadrangles& mesh = dynamic_cast<const SurfaceMeshOfQuadrangles&>(*__mesh);
+    file << "Quadrilaterals ";
+    this->__saveElements(file, mesh);
+    break;
+  }
+  default: {
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "unexpected mesh type",
+		       ErrorHandler::unexpected);
+  }
+  }
+
+  file << "End" << __CR;
+}
+
+void WriterMedit::
+proceed() const
+{
+  if (__fieldList.size() + __scalarFunctionList.size() == 0) {
+    this->__proceedMesh();
+  } else {
+    this->__proceedData();
+  }
+}
+
 
 WriterMedit::
 WriterMedit(ConstReferenceCounting<Mesh> mesh,

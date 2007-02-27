@@ -87,7 +87,6 @@ noinst_HEADERS	=					\
 	MeshSimplifier.hpp				\
 	MeshTetrahedrizor.hpp				\
 	MeshTransformer.hpp				\
-	MeshWriter.hpp					\
 	Method.hpp					\
 	Neumann.hpp					\
 	NormalManager.hpp				\
@@ -238,7 +237,6 @@ libffsolve_a_SOURCES =					\
 	MeshSimplifier.cpp				\
 	MeshTetrahedrizor.cpp				\
 	MeshTransformer.cpp				\
-	MeshWriter.cpp					\
 	Method.cpp					\
 	P0TetrahedronFiniteElement.cpp			\
 	P0Triangle3DFiniteElement.cpp			\

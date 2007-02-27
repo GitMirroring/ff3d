@@ -48,6 +48,27 @@ private:
   void __fillCrossedComponent(const FieldOfScalarFunction& field,
 			      Vector<real_t>& values) const;
 
+  /** 
+   * Write mesh elements to a stream
+   * 
+   * @param os given stream
+   * @param m mesh
+   */
+  template <typename MeshType>
+  void __saveElements(std::ostream& os,
+		      const MeshType& mesh) const;
+
+  /** 
+   * Writes mesh file
+   * 
+   */
+  void __proceedMesh() const;
+
+  /** 
+   * Write data file
+   * 
+   */
+  void __proceedData() const;
 public:
   /** 
    * Write the Medit file
