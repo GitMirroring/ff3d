@@ -63,7 +63,14 @@ proceed() const
 		       ErrorHandler::normal);
   }
 
-  if (__fieldList.size() + __scalarFunctionList.size() > 0) {
+  if (__fieldList.size() + __scalarFunctionList.size() == 0) {
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "cannot save mesh in raw format: '"
+		       +stringify(__fileName)+"'",
+		       ErrorHandler::normal);
+  }
+
+  if (__fieldList.size() + __scalarFunctionList.size() > 1) {
     throw ErrorHandler(__FILE__,__LINE__,
 		       "cannot save more than one field or function in raw format: '"
 		       +stringify(__fileName)+"'",
