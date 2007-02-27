@@ -19,9 +19,15 @@
 
 SUFFIXES = .cpp .hpp .idl .c .h .f .F .o .moc 
 
-EXTRA_DIST = \
-	io-structured-mesh-medit.at \
-	io-unstructured-tetra-mesh-medit.at \
-	io-structured-q1-function-medit.at \
-	io-unstructured-p1-function-medit.at \
+EXTRA_DIST =					\
+	io-structured-mesh-medit.at		\
+	io-unstructured-tetra-mesh-medit.at	\
+	io-structured-q1-field-medit.at		\
+	io-structured-q1-function-medit.at	\
+	io-unstructured-p1-field-medit.at	\
+	io-unstructured-p1-function-medit.at	\
+	io-structured-q1-field-raw.at		\
+	io-structured-q1-function-raw.at	\
+	io-unstructured-p1-field-raw.at		\
+	io-unstructured-p1-function-raw.at	\
 	ostream.at

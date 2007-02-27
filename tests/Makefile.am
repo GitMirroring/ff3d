@@ -18,58 +18,64 @@
 # $Id$
 
 AT_FILES = \
-	environment.at \
-	language.at \
-	numeric.at \
-	testsuite.at \
-	utils.at \
-	environment/bad-filename.at \
-	environment/help-option.at \
-	language/boundary-bad-use.at \
-	language/function-algebra.at \
-	language/normal-bad-use.at \
-	language/real-algebra.at \
-	numeric/quadrature.at \
-	numeric/pde/l2-projection-cartesian-q1.at \
-	numeric/pde/l2-projection-p1.at \
-	numeric/pde/l2-derivative-projection-cartesian-q1.at \
-	numeric/pde/l2-derivative-projection-p1.at \
-	numeric/pde/laplace-dirichlet-cartesian-q1.at \
-	numeric/pde/laplace-dirichlet-p1.at \
-	numeric/variational/l2-projection-cartesian-q1.at \
-	numeric/variational/l2-projection-p1.at \
-	numeric/variational/l2-derivative-projection-cartesian-q1.at \
-	numeric/variational/l2-derivative-projection-p1.at \
-	numeric/variational/l2-rhs-f-grad-g-cartesian-q1.at \
-	numeric/variational/l2-rhs-f-grad-g-p1.at \
-	numeric/variational/laplace-dirichlet-cartesian-q1.at \
-	numeric/variational/laplace-dirichlet-p1.at \
-	numeric/pde-system/laplacian-order1-cartesian-q1.at \
-	numeric/pde-system/laplacian-order1-p1.at \
-	numeric/variational-system/laplacian-order1-1-cartesian-q1.at \
-	numeric/variational-system/laplacian-order1-1-p1.at \
-	numeric/variational-system/laplacian-order1-2-cartesian-q1.at \
-	numeric/variational-system/laplacian-order1-2-p1.at \
-	numeric/variational-system/laplacian-order1-3-cartesian-q1.at \
-	numeric/variational-system/laplacian-order1-3-p1.at \
-	numeric/utils/femfunction-simplification.at \
-	numeric/utils/function-affectation-p1.at \
-	numeric/utils/function-affectation-cartesian-q1.at \
-	numeric/utils/function-integrale-cartesian-q1.at \
-	numeric/utils/function-reference-elements-p1.at \
-	numeric/utils/function-reference-elements-cartesian-q1.at \
-	numeric/utils/function-reference-vertices-p1.at \
-	numeric/utils/function-reference-vertices-cartesian-q1.at \
-	utils/io-structured-mesh-medit.at \
-	utils/io-unstructured-tetra-mesh-medit.at \
-	utils/io-structured-q1-function-medit.at \
-	utils/io-unstructured-p1-function-medit.at \
+	environment.at							\
+	language.at							\
+	numeric.at							\
+	testsuite.at							\
+	utils.at							\
+	environment/bad-filename.at					\
+	environment/help-option.at					\
+	language/boundary-bad-use.at					\
+	language/function-algebra.at					\
+	language/normal-bad-use.at					\
+	language/real-algebra.at					\
+	numeric/quadrature.at						\
+	numeric/pde/l2-projection-cartesian-q1.at			\
+	numeric/pde/l2-projection-p1.at					\
+	numeric/pde/l2-derivative-projection-cartesian-q1.at		\
+	numeric/pde/l2-derivative-projection-p1.at			\
+	numeric/pde/laplace-dirichlet-cartesian-q1.at			\
+	numeric/pde/laplace-dirichlet-p1.at				\
+	numeric/variational/l2-projection-cartesian-q1.at		\
+	numeric/variational/l2-projection-p1.at				\
+	numeric/variational/l2-derivative-projection-cartesian-q1.at	\
+	numeric/variational/l2-derivative-projection-p1.at		\
+	numeric/variational/l2-rhs-f-grad-g-cartesian-q1.at		\
+	numeric/variational/l2-rhs-f-grad-g-p1.at			\
+	numeric/variational/laplace-dirichlet-cartesian-q1.at		\
+	numeric/variational/laplace-dirichlet-p1.at			\
+	numeric/pde-system/laplacian-order1-cartesian-q1.at		\
+	numeric/pde-system/laplacian-order1-p1.at			\
+	numeric/variational-system/laplacian-order1-1-cartesian-q1.at	\
+	numeric/variational-system/laplacian-order1-1-p1.at		\
+	numeric/variational-system/laplacian-order1-2-cartesian-q1.at	\
+	numeric/variational-system/laplacian-order1-2-p1.at		\
+	numeric/variational-system/laplacian-order1-3-cartesian-q1.at	\
+	numeric/variational-system/laplacian-order1-3-p1.at		\
+	numeric/utils/femfunction-simplification.at			\
+	numeric/utils/function-affectation-p1.at			\
+	numeric/utils/function-affectation-cartesian-q1.at		\
+	numeric/utils/function-integrale-cartesian-q1.at		\
+	numeric/utils/function-reference-elements-p1.at			\
+	numeric/utils/function-reference-elements-cartesian-q1.at	\
+	numeric/utils/function-reference-vertices-p1.at			\
+	numeric/utils/function-reference-vertices-cartesian-q1.at	\
+	utils/io-structured-mesh-medit.at				\
+	utils/io-unstructured-tetra-mesh-medit.at			\
+	utils/io-structured-q1-field-medit.at				\
+	utils/io-structured-q1-function-medit.at			\
+	utils/io-unstructured-p1-field-medit.at				\
+	utils/io-unstructured-p1-function-medit.at			\
+	utils/io-structured-q1-field-raw.at				\
+	utils/io-structured-q1-function-raw.at				\
+	utils/io-unstructured-p1-field-raw.at				\
+	utils/io-unstructured-p1-function-raw.at			\
 	utils/ostream.at
 
-EXTRA_DIST = \
-	$(TESTSUITE_AT) \
-	atlocal.in \
-	package.m4 \
+EXTRA_DIST =					\
+	$(TESTSUITE_AT)				\
+	atlocal.in				\
+	package.m4				\
 	$(AT_FILES)
 
 CLEANFILES =  testsuite.log
@@ -80,13 +86,13 @@ clean-local:
 DISTCLEANFILES = atconfig atlocal $(TESTSUITE)
 
 $(srcdir)/package.m4: $(top_srcdir)/configure.ac
-	{					\
-	  echo '# Signature of the current package.'; \
-	  echo 'm4_define([AT_PACKAGE_NAME],      [@PACKAGE_NAME@])'; \
-	  echo 'm4_define([AT_PACKAGE_TARNAME],   [@PACKAGE_TARNAME@])'; \
-	  echo 'm4_define([AT_PACKAGE_VERSION],   [@PACKAGE_VERSION@])'; \
-	  echo 'm4_define([AT_PACKAGE_STRING],    [@PACKAGE_STRING@])'; \
-	  echo 'm4_define([AT_PACKAGE_BUGREPORT], [@PACKAGE_BUGREPORT@])'; \
+	{									\
+	  echo '# Signature of the current package.';				\
+	  echo 'm4_define([AT_PACKAGE_NAME],      [@PACKAGE_NAME@])';		\
+	  echo 'm4_define([AT_PACKAGE_TARNAME],   [@PACKAGE_TARNAME@])';	\
+	  echo 'm4_define([AT_PACKAGE_VERSION],   [@PACKAGE_VERSION@])';	\
+	  echo 'm4_define([AT_PACKAGE_STRING],    [@PACKAGE_STRING@])';		\
+	  echo 'm4_define([AT_PACKAGE_BUGREPORT], [@PACKAGE_BUGREPORT@])';	\
 	} >$(srcdir)/package.m4
 
 
@@ -99,8 +105,8 @@ AUTOTEST = autom4te --language=autotest
 $(TESTSUITE): $(srcdir)/package.m4 $(AT_FILES) 
 	$(AUTOTEST) -I$(srcdir) $(srcdir)/$@.at -o $@
 
-SUBDIRS  = \
-	environment \
-	language \
-	numeric \
+SUBDIRS  =					\
+	environment				\
+	language				\
+	numeric					\
 	utils

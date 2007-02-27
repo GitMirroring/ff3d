@@ -19,7 +19,7 @@
 
 AT_SETUP([Medit structured Q1-FEM IO])
 
-AT_KEYWORDS (io)
+AT_KEYWORDS ([io])
 
 ####################################
 # CHECKS STRUCTURED Q1 FUNCTION IO #
@@ -34,18 +34,48 @@ vector n = (3,2,5);
 mesh m = structured(n,a,b);
 
 femfunction f(m) = x*y*z;
-double intf = int[m](f);
 
 save(medit,"f",f,m);
 
 function g = read(medit,"f.bb",m);
-double intg = int[m](g);
 
-cout << "f-g=" << intf-intg << "\n";
+cout << "f-g=" << int[m](f-g) << "\n";
+cat("f.bb");
 ]])
 
 AT_CHECK([$abs_top_builddir/ff3d -V 0 -nw test.ff],0,
 [[f-g=0
+3 1 30 2
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0.75
+1.5
+2.25
+3
+0
+0
+0
+0
+0
+0
+1.5
+3
+4.5
+6
 ]],
 [])
 
