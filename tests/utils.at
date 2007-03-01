@@ -37,4 +37,8 @@ m4_include([utils/io-structured-q1-function-raw.at])
 m4_include([utils/io-unstructured-p1-field-raw.at])
 m4_include([utils/io-unstructured-p1-function-raw.at])
 
+# Vtk functions and fields
+m4_include([utils/io-structured-q1-vtk.at])
+m4_include([utils/io-unstructured-p1-vtk.at])
+
 m4_include([utils/ostream.at])

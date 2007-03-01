@@ -30,4 +30,6 @@ EXTRA_DIST =					\
 	io-structured-q1-function-raw.at	\
 	io-unstructured-p1-field-raw.at		\
 	io-unstructured-p1-function-raw.at	\
+	io-structured-q1-vtk.at			\
+	io-unstructured-p1-vtk.at		\
 	ostream.at

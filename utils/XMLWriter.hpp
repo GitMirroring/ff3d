@@ -42,7 +42,7 @@ private:
 public:
   void insert(const float& f)
   {
-    __os << f << ' ';
+    __os << ' ' << f;
   }
 
   void insertNewLine()

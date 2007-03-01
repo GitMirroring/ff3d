@@ -70,6 +70,8 @@ AT_FILES = \
 	utils/io-structured-q1-function-raw.at				\
 	utils/io-unstructured-p1-field-raw.at				\
 	utils/io-unstructured-p1-function-raw.at			\
+	utils/io-structured-q1-vtk.at					\
+	utils/io-unstructured-p1-vtk.at					\
 	utils/ostream.at
 
 EXTRA_DIST =					\
