@@ -28,7 +28,7 @@
 
 #include <config.h>
 
-#if !defined(NDEBUG) && defined (__i386__) && !defined(HAVE_GUI_LIBS)
+#if !defined(NDEBUG) && defined (__i386__) && !defined(HAVE_GUI_LIBS) && !defined(__CYGWIN__)
 
 #define MY_FLAGS FE_INVALID
 //( FE_INVALID | FE_DIVBYZERO | FE_OVERFLOW | FE_UNDERFLOW)
