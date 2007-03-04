@@ -2,6 +2,7 @@ Makefile
 Makefile.in
 atconfig
 atlocal
+package.m4
 semantic.cache
 testsuite
 testsuite.dir
