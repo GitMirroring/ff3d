@@ -40,7 +40,7 @@ save(medit,"f",[f,z,-y],m);
 cat("f.bb");
 ]])
 
-AT_CHECK([$abs_top_builddir/ff3d -V 0 -nw test.ff],0,
+AT_CHECK([$abs_top_builddir/ff3d]EXEEXT [-nw -V 0 test.ff],0,
 [[3 3 30 2
 0
 0

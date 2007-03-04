@@ -40,7 +40,7 @@ save(raw,"f.dat",[f,x,0],m);
 cat("f.dat");
 ]])
 
-AT_CHECK([$abs_top_builddir/ff3d -V 0 -nw test.ff],0,
+AT_CHECK([$abs_top_builddir/ff3d]EXEEXT [-nw -V 0 test.ff],0,
 [[0
 0.25
 0.5

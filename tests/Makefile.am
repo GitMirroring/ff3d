@@ -87,7 +87,7 @@ clean-local:
 
 DISTCLEANFILES = atconfig atlocal $(TESTSUITE)
 
-$(srcdir)/package.m4: $(top_srcdir)/configure.ac
+package.m4: $(top_srcdir)/configure.ac
 	{									\
 	  echo '# Signature of the current package.';				\
 	  echo 'm4_define([AT_PACKAGE_NAME],      [@PACKAGE_NAME@])';		\
@@ -95,8 +95,8 @@ $(srcdir)/package.m4: $(top_srcdir)/configure.ac
 	  echo 'm4_define([AT_PACKAGE_VERSION],   [@PACKAGE_VERSION@])';	\
 	  echo 'm4_define([AT_PACKAGE_STRING],    [@PACKAGE_STRING@])';		\
 	  echo 'm4_define([AT_PACKAGE_BUGREPORT], [@PACKAGE_BUGREPORT@])';	\
-	} >$(srcdir)/package.m4
-
+	  echo 'm4_define([EXEEXT], [@EXEEXT@])';	\
+	} > package.m4
 
 
 TESTSUITE = testsuite
@@ -104,7 +104,8 @@ check-local: atconfig atlocal $(TESTSUITE)
 	$(SHELL) $(TESTSUITE)
 
 AUTOTEST = autom4te --language=autotest
-$(TESTSUITE): $(srcdir)/package.m4 $(AT_FILES) 
+
+$(TESTSUITE): package.m4 $(AT_FILES) $(check_PROGRAMS)
 	$(AUTOTEST) -I$(srcdir) $(srcdir)/$@.at -o $@
 
 SUBDIRS  =					\

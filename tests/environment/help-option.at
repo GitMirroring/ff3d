@@ -18,9 +18,9 @@
 # $Id$
 
 AT_SETUP([Help option])
-AT_CHECK([$abs_top_builddir/ff3d -h],[],
-[[ff3d - a General PDE solver - Ver. 1.0pre10
-USAGE:  ff3d [ -<flag> [<val>] | --<name>[ <val>] ]... [filename]
+AT_CHECK([$abs_top_builddir/ff3d]EXEEXT -h,[],
+[[ff3d - a General PDE solver - Ver. ]]AT_PACKAGE_VERSION
+[[USAGE:  ff3d]]EXEEXT[[ [ -<flag> [<val>] | --<name>[ <val>] ]... [filename]
  Flag,       Name Args Description
    -v,  --version      Display version information and exit
    -h,     --help      Display usage information and exit

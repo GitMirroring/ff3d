@@ -39,7 +39,7 @@ cout << "volume(m2)=" << int[m2](1) << "\n";
 cat("m.mesh");
 ]])
 
-AT_CHECK([$abs_top_builddir/ff3d -V 0 -nw test.ff],0,
+AT_CHECK([$abs_top_builddir/ff3d]EXEEXT [-nw -V 0 test.ff],0,
 [[volume(m2)=6
 MeshVersionFormatted 1
 Dimension

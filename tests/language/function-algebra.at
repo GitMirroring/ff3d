@@ -28,7 +28,7 @@ AT_DATA([construction.ff],
 cout << sin(x)*(2*(x+y)-3*z)^2 << "\n";
 ]])
 
-AT_CHECK([$abs_top_builddir/ff3d -V 0 -nw construction.ff],0,
+AT_CHECK([$abs_top_builddir/ff3d]EXEEXT [-nw -V 0 construction.ff],0,
 [[(sin(x)*(((2*(x+y))-(3*z))^2))
 ]],
 [])
@@ -47,7 +47,7 @@ double pi = acos(-1);
 cout << g(1,pi/2,pi) << "\n";
 ]])
 
-AT_CHECK([$abs_top_builddir/ff3d -V 0 -nw composition.ff],0,
+AT_CHECK([$abs_top_builddir/ff3d]EXEEXT [-nw -V 0 composition.ff],0,
 [[-1
 ]],
 [])
@@ -68,7 +68,7 @@ cout << "max value = " << max[m](f) << "\n";
 cout << "min value = " << min[m](f) << "\n";
 ]])
 
-AT_CHECK([$abs_top_builddir/ff3d -V 0 -nw function-evaluation.ff],0,
+AT_CHECK([$abs_top_builddir/ff3d]EXEEXT [-nw -V 0 function-evaluation.ff],0,
 [[max value = 3
 min value = 0
 ]],
@@ -172,7 +172,7 @@ if (abs(POW(3,3,0) - 27) < eps)  {
 }
 ]])
 
-AT_CHECK([$abs_top_builddir/ff3d -V 0 -nw cfunctions.ff],0,
+AT_CHECK([$abs_top_builddir/ff3d]EXEEXT [-nw -V 0 cfunctions.ff],0,
 [[abs ok
 sin ok
 asin ok
@@ -235,7 +235,7 @@ cout << "one(not(x!=y))(1,0,0) = " << one(not(x!=y))(1,0,0) << "\n";
 cout << "one(not(x!=y))(0,0,0) = " << one(not(x!=y))(0,0,0) << "\n";
 ]])
 
-AT_CHECK([$abs_top_builddir/ff3d -V 0 -nw boolean.ff],0,
+AT_CHECK([$abs_top_builddir/ff3d]EXEEXT [-nw -V 0 boolean.ff],0,
 [[one(x>y)(1,0,0) = 1
 one(x>y)(1,1,0) = 0
 one(x>=y)(1,1,0) = 1

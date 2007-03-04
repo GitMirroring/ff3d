@@ -28,7 +28,7 @@ AT_DATA([normal-affectation.ff],
 double n = nx(0,0,0);
 ]])
 
-AT_CHECK([$abs_top_builddir/ff3d -V 0 -nw normal-affectation.ff],0,
+AT_CHECK([$abs_top_builddir/ff3d]EXEEXT [-nw -V 0 normal-affectation.ff],0,
 [],
 [[error: Cannot evaluate "nx": missing boundary
 ]])
@@ -45,7 +45,7 @@ mesh m = structured(n,a,b);
 double value = int[m](nx);
 ]])
 
-AT_CHECK([$abs_top_builddir/ff3d -V 0 -nw normal-integration.ff],0,
+AT_CHECK([$abs_top_builddir/ff3d]EXEEXT [-nw -V 0 normal-integration.ff],0,
 [],
 [[error: Cannot evaluate "nx": missing boundary
 ]])
@@ -65,7 +65,7 @@ solve(u) in m
 }
 ]])
 
-AT_CHECK([$abs_top_builddir/ff3d -V 0 -nw normal-variational-rhs.ff],0,
+AT_CHECK([$abs_top_builddir/ff3d]EXEEXT [-nw -V 0 normal-variational-rhs.ff],0,
 [],
 [[error: cannot evaluate the expression "nz*v" in the volume
 ]])
@@ -85,7 +85,7 @@ solve(u) in m
 }
 ]])
 
-AT_CHECK([$abs_top_builddir/ff3d -V 0 -nw normal-variational-lhs.ff],0,
+AT_CHECK([$abs_top_builddir/ff3d]EXEEXT [-nw -V 0 normal-variational-lhs.ff],0,
 [],
 [[error: cannot evaluate the expression "ny*u*v" in the volume
 ]])
@@ -104,7 +104,7 @@ solve(u) in m {
 }
 ]])
 
-AT_CHECK([$abs_top_builddir/ff3d -V 0 -nw normal-pde-rhs.ff],0,
+AT_CHECK([$abs_top_builddir/ff3d]EXEEXT [-nw -V 0 normal-pde-rhs.ff],0,
 [],
 [[error: cannot evaluate the expression "ny" in the volume
 ]])
@@ -123,7 +123,7 @@ solve(u) in m {
 }
 ]])
 
-AT_CHECK([$abs_top_builddir/ff3d -V 0 -nw normal-pde-lhs-0.ff],0,
+AT_CHECK([$abs_top_builddir/ff3d]EXEEXT [-nw -V 0 normal-pde-lhs-0.ff],0,
 [],
 [[error: cannot evaluate the expression "nx*u" in the volume
 ]])
@@ -142,7 +142,7 @@ solve(u) in m {
 }
 ]])
 
-AT_CHECK([$abs_top_builddir/ff3d -V 0 -nw normal-pde-lhs-1.ff],0,
+AT_CHECK([$abs_top_builddir/ff3d]EXEEXT [-nw -V 0 normal-pde-lhs-1.ff],0,
 [],
 [[error: cannot evaluate the expression "(nz*1)*dx(u)" in the volume
 ]])
@@ -161,7 +161,7 @@ solve(u) in m {
 }
 ]])
 
-AT_CHECK([$abs_top_builddir/ff3d -V 0 -nw normal-pde-lhs-2.ff],0,
+AT_CHECK([$abs_top_builddir/ff3d]EXEEXT [-nw -V 0 normal-pde-lhs-2.ff],0,
 [],
 [[error: cannot evaluate the expression "dy((ny*1)*dz(u))" in the volume
 ]])

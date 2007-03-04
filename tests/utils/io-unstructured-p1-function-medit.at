@@ -43,7 +43,7 @@ cout << "f-g=" << int[m](f-g) << "\n";
 cat("f.bb");
 ]])
 
-AT_CHECK([$abs_top_builddir/ff3d -V 0 -nw test.ff],0,
+AT_CHECK([$abs_top_builddir/ff3d]EXEEXT [-nw -V 0 test.ff],0,
 [[f-g=0
 3 1 30 2
 0

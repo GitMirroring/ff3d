@@ -18,7 +18,7 @@
 # $Id$
 
 AT_SETUP([Bad filename])
-AT_CHECK([$abs_top_builddir/ff3d -nw -V 0 test.ff],1,[],
+AT_CHECK([$abs_top_builddir/ff3d]EXEEXT [-nw -V 0 test.ff],1,[],
 [[Error: cannot open file "test.ff"
 ]])
 AT_CLEANUP
