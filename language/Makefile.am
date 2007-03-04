@@ -94,7 +94,7 @@ noinst_HEADERS	=					\
 
 noinst_LIBRARIES=libpovlanguage.a libfflanguage.a
 
-libpovlanguage_a_SOURCES=POVLexer.cpp parse.pov.cc
+libpovlanguage_a_SOURCES=POVLexer.cpp parse.pov.yy
 
 libfflanguage_a_SOURCES=FFLexer.cpp			\
 							\
@@ -163,7 +163,7 @@ libfflanguage_a_SOURCES=FFLexer.cpp			\
 	VariationalFormulaExpression.cpp		\
 	VariationalProblemExpression.cpp		\
 	Vector3Expression.cpp				\
-	parse.ff.cc 
+	parse.ff.yy 
 
 CLEANFILES=parse.ff.cc parse.ff.h parse.ff.output parse.pov.cc parse.pov.h parse.pov.output
 
