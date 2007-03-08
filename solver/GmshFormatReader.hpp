@@ -32,6 +32,7 @@
 
 #include <Hexahedron.hpp>
 #include <Tetrahedron.hpp>
+#include <Quadrangle.hpp>
 #include <Triangle.hpp>
 
 #include <set>

@@ -19,6 +19,9 @@
 
 #include <GmshFormatReader.hpp>
 
+#include <SurfaceMeshOfQuadrangles.hpp>
+#include <MeshOfHexahedra.hpp>
+
 #include <SurfaceMeshOfTriangles.hpp>
 #include <MeshOfTetrahedra.hpp>
 
@@ -123,10 +126,13 @@ GmshFormatReader::__readElements2()
 			 ErrorHandler::normal);
     }
     __elementType[i] = elementType;
-    int numberOfTags =  this->__getInteger();
+    const int numberOfTags =  this->__getInteger();
     __references[i] = this->__getInteger(); // physical reference
-    for (int tag=1; tag<numberOfTags; ++tag) {
-      this->__getInteger(); // drops remaining tags
+    if (numberOfTags>1) {
+      __references[i] = this->__getInteger(); // reference to use
+      for (int tag=2; tag<numberOfTags; ++tag) {
+	this->__getInteger(); // drops remaining tags
+      }
     }
 
     const int numberOfVertices = __numberOfPrimitiveNodes[elementType];
@@ -171,17 +177,23 @@ GmshFormatReader::__proceedData()
 	  __triangles = new Vector<Triangle>(elementNumber[i]);
 	  break;
 	}
+	case  2: { // quadrangles
+	  __quadrilaterals = new Vector<Quadrangle>(elementNumber[i]);
+	  break;
+	}
 	case 3: { // tetrahedra
 	  __tetrahedra = new Vector<Tetrahedron>(elementNumber[i]);
 	  break;
 	}
+	case  4: {// hexahedra
+	  __hexahedra = new Vector<Hexahedron>(elementNumber[i]);
+	}
 	  // Ignored entities
-	case  0: {// edge
+	case  0:  // edge
+	case 14: {// point
 	  break; 
 	}
 	  // Unsupported entities
-	case  2: // quadrangle
-	case  4: // hexaredron
 	case  5: // prism
 	case  6: // pyramid
 	case  7: // second order edge
@@ -191,7 +203,6 @@ GmshFormatReader::__proceedData()
 	case 11: // second order hexahedron
 	case 12: // second order prism
 	case 13: // second order pyramid
-	case 14: // point
 	default: {
 	  throw ErrorHandler(__FILE__,__LINE__,
 			     "reading file '"+__fileName
@@ -243,10 +254,37 @@ GmshFormatReader::__proceedData()
       const size_t a = __verticesCorrepondance[elementVertices[0]];
       const size_t b = __verticesCorrepondance[elementVertices[1]];
       const size_t c = __verticesCorrepondance[elementVertices[2]];
+      if ((a<0) or (b<0) or (c<0)) {
+	throw ErrorHandler(__FILE__,__LINE__,
+			   "reading file '"+__fileName
+			   +"': error reading element "+stringify(i)
+			   +" [bad vertices definition]",
+			   ErrorHandler::normal);
+      }
       (*__triangles)[triangleNumber]
 	= Triangle(vertices[a], vertices[b], vertices[c],
 		   __references[i]);
       triangleNumber++; // one more triangle
+      break;
+    }
+    case 2: { // quadrangle
+      int& quadrilateralNumber = elementNumber[2];
+
+      const size_t a = __verticesCorrepondance[elementVertices[0]];
+      const size_t b = __verticesCorrepondance[elementVertices[1]];
+      const size_t c = __verticesCorrepondance[elementVertices[2]];
+      const size_t d = __verticesCorrepondance[elementVertices[3]];
+      if ((a<0) or (b<0) or (c<0) or (d<0)) {
+	throw ErrorHandler(__FILE__,__LINE__,
+			   "reading file '"+__fileName
+			   +"': error reading element "+stringify(i)
+			   +" [bad vertices definition]",
+			   ErrorHandler::normal);
+      }
+      (*__quadrilaterals)[quadrilateralNumber]
+	= Quadrangle(vertices[a], vertices[b], vertices[c], vertices[d],
+		     __references[i]);
+      quadrilateralNumber++; // one more quadrangle
       break;
     }
     case 3: { // tetrahedra
@@ -266,13 +304,38 @@ GmshFormatReader::__proceedData()
       (*__tetrahedra)[tetrahedronNumber]
 	= Tetrahedron(vertices[a], vertices[b], vertices[c], vertices[d],
 		      __references[i]);
-      tetrahedronNumber++; // one more triangle
+      tetrahedronNumber++; // one more tetrahedron
       break;
     }
+    case  4: { // hexaredron
+      int& hexahedronNumber = elementNumber[4];
+
+      const int a = __verticesCorrepondance[elementVertices[0]];
+      const int b = __verticesCorrepondance[elementVertices[1]];
+      const int c = __verticesCorrepondance[elementVertices[2]];
+      const int d = __verticesCorrepondance[elementVertices[3]];
+      const int e = __verticesCorrepondance[elementVertices[4]];
+      const int f = __verticesCorrepondance[elementVertices[5]];
+      const int g = __verticesCorrepondance[elementVertices[6]];
+      const int h = __verticesCorrepondance[elementVertices[7]];
+      if ((a<0) or (b<0) or (c<0) or (d<0) or (e<0) or (f<0) or (g<0) or (h<0)) {
+	throw ErrorHandler(__FILE__,__LINE__,
+			   "reading file '"+__fileName
+			   +"': error reading element "+stringify(i)
+			   +" [bad vertices definition]",
+			   ErrorHandler::normal);
+      }
+      (*__hexahedra)[hexahedronNumber]
+	= Hexahedron(vertices[a], vertices[b], vertices[c], vertices[d],
+		     vertices[e], vertices[f], vertices[g], vertices[h],
+		     __references[i]);
+      hexahedronNumber++; // one more hexahedron
+      break;    }
       // Unsupported entities
     case  0: // edge
-    case  2: // quadrangle
-    case  4: // hexaredron
+    case 14:{// point
+      break;
+    }
     case  5: // prism
     case  6: // pyramid
     case  7: // second order edge
@@ -281,9 +344,7 @@ GmshFormatReader::__proceedData()
     case 10: // second order tetrahedron
     case 11: // second order hexahedron
     case 12: // second order prism
-    case 13: // second order pyramid
-    case 14:{// point
-      break; 
+    case 13:{// second order pyramid
     }
     default: {
 	  throw ErrorHandler(__FILE__,__LINE__,
