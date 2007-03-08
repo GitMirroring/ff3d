@@ -29,6 +29,7 @@
 #include <Mesh.hpp>
 #include <Structured3DMesh.hpp>
 #include <MeshOfTetrahedra.hpp>
+#include <MeshOfHexahedra.hpp>
 
 #include <XMLWriter.hpp>
 
@@ -42,6 +43,14 @@ struct WriterVTK::Traits<Tetrahedron>
 {
   enum {
     VTKType = 10
+  };
+};
+
+template <>
+struct WriterVTK::Traits<Hexahedron>
+{
+  enum {
+    VTKType = 12
   };
 };
 
@@ -515,13 +524,16 @@ proceed() const
   case Mesh::cartesianHexahedraMesh: {
     return this->__proceed<Structured3DMesh>();
   }
+  case Mesh::hexahedraMesh: {
+    return this->__proceed<MeshOfHexahedra>();
+  }
   case Mesh::tetrahedraMesh: {
     return this->__proceed<MeshOfTetrahedra>();
   }
   default: {
     throw ErrorHandler(__FILE__,__LINE__,
-		       "not implemented",
-		       ErrorHandler::unexpected);
+		       "cannot save this mesh type to VTK format",
+		       ErrorHandler::normal);
   }
   }
 }
