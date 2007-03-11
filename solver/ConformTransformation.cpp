@@ -64,11 +64,11 @@ __inside(const real_t& x,
 }
 
 //! Computes Xhat, the point which transformed is (x,y,z)
-bool
-ConformTransformationQ1Hexahedron::invertT(const real_t& x,
-					   const real_t& y,
-					   const real_t& z,
-					   TinyVector<3,real_t>& Xhat) const
+bool ConformTransformationQ1Hexahedron::
+invertT(const real_t& x,
+	const real_t& y,
+	const real_t& z,
+	TinyVector<3,real_t>& Xhat) const
 {
   // initialization
   for(size_t i=0; i<3; ++i)
@@ -76,12 +76,9 @@ ConformTransformationQ1Hexahedron::invertT(const real_t& x,
 
   TinyVector<3,real_t> X;
   TinyVector<3,real_t> f;
-  TinyVector<3> delta;
-  const size_t maxiter = 1000;
+  TinyVector<3,real_t> delta;
+  const size_t maxiter = 100;
   size_t niter = 0;
-
-  fferr(1) << "====================================================\n";
-  fferr(1) << "Looking for (" << x << ", " << y << ", " << z << ")\n";
 
   do {
     niter++;
@@ -106,34 +103,23 @@ ConformTransformationQ1Hexahedron::invertT(const real_t& x,
     for (size_t i=0; i<3; ++i)
       J(i,2) = X[i];
 
-
     delta = f/J;
 
     // Uses relaxation to help convergence (the functional is not convexe)
     Xhat -= delta;
     
     if ((niter>maxiter)or(Norm(f)>10)) {
-      value(Xhat,f);
-      fferr(1) << "NOT CONV.:  " << f << " ->  Xhat[ " << niter << "] = " << Xhat<< '\n';
       return false;
     }
+
   } while(Norm(f)>1E-8);
   bool found = true;
   for (size_t i = 0; i<Xhat.size(); ++i) {
     if ((Xhat[i] < 0) or (Xhat[i]>1)) {
-      value(Xhat,f);
-      fferr(1) << "NOT FOUND:  " << f << " ->  Xhat[ " << niter << "] = " << Xhat<< '\n';
-      throw ErrorHandler(__FILE__,__LINE__,
-			 "Implementation not finished",
-			 ErrorHandler::unexpected);
-#warning Implementation not finished
-//       bool isInside = this->__inside(x,y,z, Xhat);
-//       assert(isInside == found);
       return false;
     }
   }
-  value(Xhat,f);
-  fferr(1) << "Found:      " << f << " -> Xhat[ " << niter << "] = " << Xhat<< '\n';
+
   return true;
 }
 

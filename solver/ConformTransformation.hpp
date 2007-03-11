@@ -155,8 +155,6 @@ public:
     result += __b_a*u[0];
     result += __c_a*u[1];
 
-//     std::cerr << "Xhat: " << Xhat << " => " << result << " <-> " << x << ',' << y << '\n';
-
     return true;
   }
 
@@ -412,7 +410,7 @@ public:
     __result = __b;
     __result += y*__e;
     __result += z*__f;
-    __result += y*z*__h;
+    __result += (y*z)*__h;
   }
 
   inline void dy(const TinyVector<3, real_t>& X,
@@ -427,7 +425,7 @@ public:
     __result = __c;
     __result += x*__e;
     __result += z*__g;
-    __result += x*z*__h;
+    __result += (x*z)*__h;
   }
 
   inline void dz(const TinyVector<3, real_t>& X,
@@ -442,7 +440,7 @@ public:
     __result = __d;
     __result += x*__f;
     __result += y*__g;
-    __result += x*y*__h;
+    __result += (x*y)*__h;
   }
 
   inline void value(const TinyVector<3, real_t>& X,
