@@ -21,10 +21,8 @@
 // is the portability: it is not available at this very moment using CodeWarrior 6.
 // This is a base class. Its derived classes will be used for different languages.
 
-
-
-#ifndef _LEXER_HPP_
-#define _LEXER_HPP_
+#ifndef LEXER_HPP
+#define LEXER_HPP
 
 #include <string>
 #include <map>
@@ -81,7 +79,7 @@ protected:
 
   /*!  This contains the token associated to a type. This is used for
     variables declaration to know its type.
-   */
+  */
   int declarationToken;
 public:
 
@@ -107,10 +105,10 @@ public:
   virtual int yylex() = 0;
 
   //! Read-only access to the current line number.
-   const size_t& lineno() const
-   {
-     return linenumber;
-   }
+  const size_t& lineno() const
+  {
+    return linenumber;
+  }
 
   //! Read-only access to the current Word
   const char* YYText() const
@@ -119,5 +117,4 @@ public:
   }
 };
 
-#endif // _LEXER_HPP_
-
+#endif // LEXER_HPP
