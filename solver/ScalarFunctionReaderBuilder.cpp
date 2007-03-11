@@ -23,6 +23,7 @@
 
 #include <ScalarFunctionReaderMedit.hpp>
 #include <ScalarFunctionReaderRaw.hpp>
+#include <ScalarFunctionReaderVTK.hpp>
 
 #include <Mesh.hpp>
 
@@ -37,9 +38,13 @@ getReader() const
   case FileDescriptor::raw: {
     return new ScalarFunctionReaderRaw(__filename, __mesh);
   }
+  case FileDescriptor::vtk: {
+    return new ScalarFunctionReaderVTK(__filename, __mesh);
+  }
   default: {
-    fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-    std::exit(1);
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "Cannot read function in format "+__fileDescriptor.toString(),
+		       ErrorHandler::normal);
     return 0;
   }
   }
