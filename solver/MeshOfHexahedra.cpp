@@ -75,25 +75,26 @@ void MeshOfHexahedra::buildLocalizationTools()
   ffout(3) << "- Building the octree\n";
   __octree = new Octree<size_t, 3>(__a,__b);
 
-  const TinyVector<3,real_t> center(0.5,0.5,0.5);
-
   for (size_t i = 0; i < this->numberOfCells(); ++i) {
 
     ConformTransformationQ1Hexahedron T(this->cell(i));
 
-    TinyVector<3,real_t> X;
-    T.value(center, X);
-
-    (*__octree).add(i,X);
+    for (size_t k=0; k<QuadratureFormulaQ1Hexahedron::numberOfQuadraturePoints; ++k) {
+      TinyVector<3,real_t> X;
+      T.value(QuadratureFormulaQ1Hexahedron::instance()[k], X);
+      __octree->add(i,X);
+    }
   }
 }
 
 
-MeshOfHexahedra::const_iterator MeshOfHexahedra::find(const double& x,
-						      const double& y,
-						      const double& z) const
+MeshOfHexahedra::const_iterator
+MeshOfHexahedra::find(const double& x,
+		      const double& y,
+		      const double& z) const
 {
   TinyVector<3,real_t> X(x,y,z);
+
   Octree<size_t, 3>::iterator i = (*__octree).fuzzySearch(X);
 
   size_t cellNumber = (*i).value();
@@ -111,7 +112,11 @@ MeshOfHexahedra::const_iterator MeshOfHexahedra::find(const double& x,
   MeshOfHexahedra::const_iterator h(*this);
 
   TinyVector<3, real_t> Xhat;
+  size_t cpt = 0;
   do {
+    if (cpt > 125) {
+      break; // test 3 layers arround the seeked point then consideres that point was missed
+    }
     // treating next cell
     h = toVisitQueue.front();
 
@@ -120,23 +125,13 @@ MeshOfHexahedra::const_iterator MeshOfHexahedra::find(const double& x,
     visited.insert(h);
 
     const Hexahedron& H = *h;
-    
-    TinyVector<3> Hmin=H(0);
-    TinyVector<3> Hmax=H(0);
-
-    for (size_t k=1; k<H.numberOfVertices(); ++k) {
-      for (size_t l=0; l<3; ++l) {
-	Hmin[l] = std::min(Hmin[l], H(k)[l]);
-	Hmax[l] = std::max(Hmax[l], H(k)[l]);
-      }
-    }
 
     ConformTransformationQ1Hexahedron T(H);
     found = T.invertT(x,y,z, Xhat);
 
     if (not found) {
       for (size_t k=0; k<6; ++k) {
-	MeshOfHexahedra::const_iterator icell(*this);
+	MeshOfHexahedra::const_iterator icell(*this,const_iterator::End);
 	icell = __connectivity.cells(*h)[k];
 	if (not(icell.end())) {
 	  if (visited.find(icell) == visited.end()) {
@@ -148,14 +143,11 @@ MeshOfHexahedra::const_iterator MeshOfHexahedra::find(const double& x,
 	}
       }
     }
+    cpt++;
   } while (not(found) and not(toVisitQueue.empty()));
 
-  if (not(found)) {
-    fferr(1) << "Not Found\n";
-    throw ErrorHandler(__FILE__, __LINE__, "vertex not found",ErrorHandler::unexpected);
-  } else {
-    fferr(1) << "Found vertex: " << Xhat << '\n';
+  if (not found) {
+    return MeshOfHexahedra::const_iterator(*this,const_iterator::End);
   }
-
   return  h;
 }
