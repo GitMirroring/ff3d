@@ -1,4 +1,22 @@
 # -*- Mode: makefile  -*-
+
+#  This file is part of ff3d - http://www.freefem.org/ff3d
+#  Copyright (C) 2001, 2002, 2003 Stéphane Del Pino
+
+#  This program is free software; you can redistribute it and/or modify
+#  it under the terms of the GNU General Public License as published by
+#  the Free Software Foundation; either version 2, or (at your option)
+#  any later version.
+
+#  This program is distributed in the hope that it will be useful,
+#  but WITHOUT ANY WARRANTY; without even the implied warranty of
+#  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+#  GNU General Public License for more details.
+
+#  You should have received a copy of the GNU General Public License
+#  along with this program; if not, write to the Free Software Foundation,
+#  Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.  
+
 # $Id$
 
 noinst_HEADERS	=					\
@@ -89,14 +107,17 @@ noinst_HEADERS	=					\
 	VariationalOperatorExpression.hpp		\
 	VariationalProblemExpression.hpp		\
 	Vector3Expression.hpp				\
-	parse.pov.hpp					\
-	parse.ff.hpp
+	XMLLexer.hpp					\
+	parse.ff.hpp					\
+	parse.pov.hpp
 
-noinst_LIBRARIES=libpovlanguage.a libfflanguage.a
+noinst_LIBRARIES=				\
+	libfflanguage.a				\
+	libpovlanguage.a			\
+	libxmllanguage.a
 
-libpovlanguage_a_SOURCES=POVLexer.cpp parse.pov.yy
-
-libfflanguage_a_SOURCES=FFLexer.cpp			\
+libfflanguage_a_SOURCES=				\
+	FFLexer.cpp					\
 							\
 	BooleanExpression.cpp				\
 	BoundaryConditionExpression.cpp			\
@@ -165,14 +186,39 @@ libfflanguage_a_SOURCES=FFLexer.cpp			\
 	Vector3Expression.cpp				\
 	parse.ff.yy 
 
-CLEANFILES=parse.ff.cc parse.ff.h parse.ff.output parse.pov.cc parse.pov.h parse.pov.output
+libpovlanguage_a_SOURCES=			\
+	POVLexer.cpp				\
+	parse.pov.yy
 
-BUILT_SOURCES=parse.ff.cc parse.ff.h parse.pov.cc parse.pov.h
+libxmllanguage_a_SOURCES=			\
+	parse.xml.yy
 
+
+CLEANFILES=					\
+	parse.ff.cc				\
+	parse.ff.h				\
+	parse.ff.output				\
+	parse.pov.cc				\
+	parse.pov.h				\
+	parse.pov.output			\
+	parse.xml.cc				\
+	parse.xml.h				\
+	parse.xml.output
+
+BUILT_SOURCES=					\
+	parse.ff.cc				\
+	parse.ff.h				\
+	parse.pov.cc				\
+	parse.pov.h				\
+	parse.xml.cc				\
+	parse.xml.h
 
 parse.ff.cc parse.ff.h: $(srcdir)/parse.ff.yy
 	$(YACC) -p ff -o parse.ff.cc --defines="parse.ff.h" -v $<
 
 parse.pov.cc parse.pov.h: $(srcdir)/parse.pov.yy
 	$(YACC) -p pov -o parse.pov.cc --defines="parse.pov.h" -v $<
+
+parse.xml.cc parse.xml.h: $(srcdir)/parse.xml.yy
+	$(YACC) -p xml -o parse.xml.cc --defines="parse.xml.h" -v $<
 
