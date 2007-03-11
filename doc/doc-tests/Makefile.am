@@ -22,20 +22,20 @@
 
 SUFFIXES	= .cpp .hpp .idl .c .h .f .F .o .moc 
 
-EXTRA_DIST	= \
-	example1.ff \
-	example1.general \
-	example1.pov \
-	example2.ff \
-	example3.ff \
-	example4.ff \
-	example5.ff \
-	penal1.ff \
-	penal2.ff \
-	penal3.ff \
-	penal4.ff \
-	penal5.ff \
-	sphere.pov \
-	statements.ff \
-	scalar.net \
+EXTRA_DIST =					\
+	example1.ff				\
+	example1.general			\
+	example1.pov				\
+	example2.ff				\
+	example3.ff				\
+	example4.ff				\
+	example5.ff				\
+	penal1.ff				\
+	penal2.ff				\
+	penal3.ff				\
+	penal4.ff				\
+	penal5.ff				\
+	sphere.pov				\
+	statements.ff				\
+	scalar.net				\
 	void.pov

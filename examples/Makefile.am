@@ -28,12 +28,22 @@ SUFFIXES	= .cpp .hpp .idl .c .h .f .F .o .moc
 
 docdir		= @docdir@/examples
 
-dist_doc_DATA	= elasticity.ff elasticity.pov hydrostatic.ff \
-                  hydrostatic.pov \
-                  laplacian-lens.pov laplacian-spike.pov \
-                  natural-convection.ff natural-convection.pov \
-                  navier-stokes.ff navier-stokes.pov \
-                  potential-fluid-flow.ff potential-fluid-flow.pov \
-                  stokes.ff stokes.pov \
-                  temperature.ff temperature.pov \
-                  test.ff test.pov
+dist_doc_DATA =					\
+	elasticity.ff				\
+	elasticity.pov				\
+	hydrostatic.ff				\
+	hydrostatic.pov				\
+	laplacian-lens.pov			\
+	laplacian-spike.pov			\
+	natural-convection.ff			\
+	natural-convection.pov			\
+	navier-stokes.ff			\
+	navier-stokes.pov			\
+	potential-fluid-flow.ff			\
+	potential-fluid-flow.pov		\
+	stokes.ff				\
+	stokes.pov				\
+	temperature.ff				\
+	temperature.pov				\
+	test.ff					\
+	test.pov

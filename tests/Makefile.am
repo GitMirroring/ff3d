@@ -17,7 +17,7 @@
 
 # $Id$
 
-AT_FILES = \
+AT_FILES =								\
 	environment.at							\
 	language.at							\
 	numeric.at							\

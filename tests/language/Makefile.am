@@ -19,8 +19,8 @@
 
 SUFFIXES = .cpp .hpp .idl .c .h .f .F .o .moc 
 
-EXTRA_DIST = \
-	normal-bad-use.at \
-	boundary-bad-use.at \
-	function-algebra.at \
+EXTRA_DIST =					\
+	normal-bad-use.at			\
+	boundary-bad-use.at			\
+	function-algebra.at			\
 	real-algebra.at

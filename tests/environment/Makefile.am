@@ -19,4 +19,6 @@
 
 SUFFIXES	= .cpp .hpp .idl .c .h .f .F .o .moc 
 
-EXTRA_DIST	= help-option.at bad-filename.at
+EXTRA_DIST	=				\
+	help-option.at				\
+	bad-filename.at
