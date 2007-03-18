@@ -128,11 +128,8 @@ GmshFormatReader::__readElements2()
     __elementType[i] = elementType;
     const int numberOfTags =  this->__getInteger();
     __references[i] = this->__getInteger(); // physical reference
-    if (numberOfTags>1) {
-      __references[i] = this->__getInteger(); // reference to use
-      for (int tag=2; tag<numberOfTags; ++tag) {
-	this->__getInteger(); // drops remaining tags
-      }
+    for (int tag=1; tag<numberOfTags; ++tag) {
+      this->__getInteger(); // drops remaining tags
     }
 
     const int numberOfVertices = __numberOfPrimitiveNodes[elementType];
