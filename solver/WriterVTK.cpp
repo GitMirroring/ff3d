@@ -27,9 +27,14 @@
 #include <FEMFunctionBase.hpp>
 
 #include <Mesh.hpp>
+
 #include <Structured3DMesh.hpp>
+
 #include <MeshOfTetrahedra.hpp>
 #include <MeshOfHexahedra.hpp>
+
+#include <SurfaceMeshOfTriangles.hpp>
+#include <SurfaceMeshOfQuadrangles.hpp>
 
 #include <XMLWriter.hpp>
 
@@ -37,6 +42,22 @@
 
 template <typename CellType>
 struct WriterVTK::Traits {};
+
+template <>
+struct WriterVTK::Traits<Triangle>
+{
+  enum {
+    VTKType = 5
+  };
+};
+
+template <>
+struct WriterVTK::Traits<Quadrangle>
+{
+  enum {
+    VTKType = 9
+  };
+};
 
 template <>
 struct WriterVTK::Traits<Tetrahedron>
@@ -529,6 +550,12 @@ proceed() const
   }
   case Mesh::tetrahedraMesh: {
     return this->__proceed<MeshOfTetrahedra>();
+  }
+  case Mesh::surfaceMeshTriangles: {
+    return this->__proceed<SurfaceMeshOfTriangles>();
+  }
+  case Mesh::surfaceMeshQuadrangles: {
+    return this->__proceed<SurfaceMeshOfQuadrangles>();
   }
   default: {
     throw ErrorHandler(__FILE__,__LINE__,
