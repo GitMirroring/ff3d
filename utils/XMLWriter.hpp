@@ -40,11 +40,21 @@ private:
   std::stack<std::string> __openTagsName;
 
 public:
-  void insert(const float& f)
+  void insert(const real_t& f)
   {
     __os << ' ' << f;
   }
 
+  void insert(const int& f)
+  {
+    __os << ' ' << f;
+  }
+
+  void insert(const size_t& f)
+  {
+    __os << ' ' << f;
+  }
+ 
   void insertNewLine()
   {
     __os << '\n';
