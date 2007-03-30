@@ -58,11 +58,11 @@ public:
    * 
    * @param X position of evaluation
    * 
-   * @return @f$ (f+g)(X) @f$
+   * @return @f$ E(f(X)) \bmod E(g(X)) @f$
    */
   real_t operator()(const TinyVector<3,real_t>& X) const
   {
-    return (*__f)(X)+(*__g)(X);
+    return static_cast<int>((*__f)(X))%static_cast<int>((*__g)(X));
   }
 
   /** 
