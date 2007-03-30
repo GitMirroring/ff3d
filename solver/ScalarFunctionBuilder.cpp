@@ -340,11 +340,11 @@ public:
     }
 
     switch (binaryOperation.type()) {
-    case BinaryOperation::sum: {
-      return __getOperatorSimplifiedFunction<BinaryOperatorSum>(f,g);
-    }
     case BinaryOperation::modulo: {
       return __getOperatorSimplifiedFunction<BinaryOperatorModulo>(f,g);
+    }
+    case BinaryOperation::sum: {
+      return __getOperatorSimplifiedFunction<BinaryOperatorSum>(f,g);
     }
     case BinaryOperation::difference: {
       return __getOperatorSimplifiedFunction<BinaryOperatorDifference>(f,g);
