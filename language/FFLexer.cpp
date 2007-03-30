@@ -463,6 +463,9 @@ int FFLexer::yylex()
 	return yylex();
       }
     }
+    case '%': {
+      return MODULO;
+    }
     case '+': {
       if (nextChar == '+') {	// increment operator
 	in >> readChar;
