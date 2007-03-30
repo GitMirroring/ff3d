@@ -187,6 +187,26 @@ pow ok
 ]],
 [])
 
+########################################
+# CHECKS SPECIAL-FUNCTIONS EXPRESSIONS #
+########################################
+
+AT_DATA([special-functions.ff],
+[[function MOD= x%3;
+
+cout << "modulo ";
+if (MOD(5,0,0) == 2) {
+ cout << "ok\n";
+} else {
+ cout << "failed! " << MOD(5,0,0) << "\n";
+}
+]])
+
+AT_CHECK([$abs_top_builddir/ff3d]EXEEXT [-nw -V 0 special-functions.ff],0,
+[[modulo ok
+]],
+[])
+
 #############################
 # CHECKS BOOLEAN OPERATIONS #
 #############################

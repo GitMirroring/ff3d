@@ -143,4 +143,22 @@ pow ok
 ]],
 [])
 
+###################################
+# CHECKS SPECIAL-REAL EXPRESSIONS #
+###################################
+
+AT_DATA([special-real.ff],
+[[cout << "modulo ";
+if ((5%3) == 2) {
+ cout << "ok\n";
+} else {
+ cout << "failed! " << 5%3 << "\n";
+}
+]])
+
+AT_CHECK([$abs_top_builddir/ff3d]EXEEXT [-nw -V 0 special-real.ff],0,
+[[modulo ok
+]],
+[])
+
 AT_CLEANUP
