@@ -432,8 +432,6 @@
 %token COUT
 %token CERR
 
-%token MODULO
-
 %token <str> ITEMS
 %token <str> CFUNCTION
 %token <str> MINMAX
@@ -447,7 +445,7 @@
 %right '='
 %left '-' '+' OR XOR
 %left '*' '/' AND LEQ GEQ EQ GT LT
-%left MODULO NEG NOT  /* Negation--unary minus          */
+%left '%' NEG NOT  /* Negation--unary minus          */
 %right '^' '(' ')'  /* Exponentiation and parenthesis */
 
 %expect 9
@@ -1856,7 +1854,7 @@ functionexp:
 {
   $$ = new FunctionExpressionBinaryOperation($1,$3,$5);
 }
-| functionexp MODULO functionexp
+| functionexp '%' functionexp
 {
   $$ = new FunctionExpressionBinaryOperation(BinaryOperation::modulo,$1,$3);
 }
@@ -1922,12 +1920,12 @@ functionexp:
   ReferenceCounting<FunctionExpression> C = new FunctionExpressionConstant($5);
   $$ = new FunctionExpressionBinaryOperation($1,$3,C);
 }
-| realexp MODULO functionexp
+| realexp '%' functionexp
 {
   ReferenceCounting<FunctionExpression> C = new FunctionExpressionConstant($1);
   $$ = new FunctionExpressionBinaryOperation(BinaryOperation::modulo,C,$3);
 }
-| functionexp MODULO realexp 
+| functionexp '%' realexp 
 {
   ReferenceCounting<FunctionExpression> C = new FunctionExpressionConstant($3);
   $$ = new FunctionExpressionBinaryOperation(BinaryOperation::modulo,$1,C);
@@ -2080,7 +2078,7 @@ realexp:
   $$ = $2;
 }
 /* Birary Operators */
-| realexp MODULO realexp
+| realexp '%' realexp
 { 
   $$ = new RealExpressionBinaryOperator<modulo>($1,$3);
 }
