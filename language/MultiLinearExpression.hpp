@@ -52,7 +52,8 @@ public:
     gradFgradV,
     dxV,
     V,
-    dxFV
+    dxFV,
+    undefined
   };
 
   typedef std::list<ReferenceCounting<LinearExpression> > LinearListType;
@@ -370,7 +371,7 @@ public:
       }
     }
 
-    OperatorType t;
+    OperatorType t = undefined;
 
     switch (__linearList.size()) {
     case 1: {
