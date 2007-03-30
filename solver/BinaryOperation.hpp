@@ -77,7 +77,8 @@ public:
    * 
    * @return os
    */
-  friend std::ostream& operator<<(std::ostream& os, const BinaryOperation& b)
+  friend std::ostream& operator<<(std::ostream& os,
+				  const BinaryOperation& b)
   {
     os << b.name();
     return os;
@@ -102,6 +103,9 @@ public:
     }
     case division: {
       return "/";
+    }
+    case modulo: {
+      return "%";
     }
     case power: {
       return "^";
