@@ -26,6 +26,8 @@
 #include <ScalarFunctionUnaryMinus.hpp>
 #include <ScalarFunctionNot.hpp>
 
+#include <ScalarFunctionModulo.hpp>
+
 #include <ScalarFunctionSum.hpp>
 #include <ScalarFunctionDifference.hpp>
 #include <ScalarFunctionProduct.hpp>
@@ -53,6 +55,19 @@
 
 class ScalarFunctionBuilder::Simplifier
 {
+  struct BinaryOperatorModulo
+  {
+    /** 
+     * Static evaluation of modulo of values
+     * 
+     * @param x first operand
+     * @param y second operand
+     * 
+     * @return @f$ x%y @f$
+     */
+    static real_t eval(const real_t& x,const real_t& y) { return static_cast<int>(x)%static_cast<int>(y); }
+  };
+
   struct BinaryOperatorSum
   {
     /** 
@@ -328,6 +343,9 @@ public:
     case BinaryOperation::sum: {
       return __getOperatorSimplifiedFunction<BinaryOperatorSum>(f,g);
     }
+    case BinaryOperation::modulo: {
+      return __getOperatorSimplifiedFunction<BinaryOperatorModulo>(f,g);
+    }
     case BinaryOperation::difference: {
       return __getOperatorSimplifiedFunction<BinaryOperatorDifference>(f,g);
     }
@@ -410,6 +428,10 @@ setBinaryOperation(const BinaryOperation binaryOperation,
     __builtFunction = simplifiedFunction;
   } else {
     switch (binaryOperation.type()) {
+    case BinaryOperation::modulo: {
+      __builtFunction = new ScalarFunctionModulo(__builtFunction, f);
+      break;
+    }
     case BinaryOperation::sum: {
       __builtFunction = new ScalarFunctionSum(__builtFunction, f);
       break;

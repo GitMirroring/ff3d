@@ -31,6 +31,13 @@ bool not_(bool a)
 }
 
 // binary operators
+real_t modulo(real_t x, real_t y)
+{
+  int a = static_cast<int>(x);
+  int b = static_cast<int>(y);
+  return a%b;
+}
+
 real_t sum(real_t x, real_t y)
 {
   return x+y;

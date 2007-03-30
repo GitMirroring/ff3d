@@ -36,9 +36,10 @@ public:
   enum Type {
     sum,
     difference,
-    product,
     division,
+    modulo,
     power,
+    product,
 
     min,
     max,

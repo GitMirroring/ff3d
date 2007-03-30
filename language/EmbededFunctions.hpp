@@ -40,6 +40,8 @@ real_t difference(real_t x, real_t y);
 real_t division(real_t x, real_t y);
 real_t product(real_t x, real_t y);
 
+real_t modulo(real_t x, real_t y);
+
 // binary bool operators.
 bool gt(real_t x, real_t y);
 bool lt(real_t x, real_t y);

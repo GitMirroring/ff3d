@@ -44,6 +44,7 @@ public:
     linearBasis,
     unaryMinus,
 
+    modulo,
     sum,
     difference,
     product,

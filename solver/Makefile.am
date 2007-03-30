@@ -74,7 +74,7 @@ noinst_HEADERS	=					\
 	FEMFunction.hpp					\
 	FEMFunctionBase.hpp				\
 	FEMFunctionBuilder.hpp				\
-	FieldOfScalarFunction.hpp                       \
+	FieldOfScalarFunction.hpp			\
 	FictitiousDomainMethod.hpp			\
 	FileDescriptor.hpp				\
 	FiniteElementMethod.hpp				\
@@ -158,6 +158,7 @@ noinst_HEADERS	=					\
 	ScalarFunctionMinComputer.hpp			\
 	ScalarFunctionMeshCharacteristic.hpp		\
 	ScalarFunctionMeshElementsReferences.hpp	\
+	ScalarFunctionModulo.hpp			\
 	ScalarFunctionNormal.hpp			\
 	ScalarFunctionNot.hpp				\
 	ScalarFunctionNotEqual.hpp			\
