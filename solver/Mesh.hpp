@@ -43,6 +43,7 @@ public:
     hexahedraMesh,
     tetrahedraMesh,
     trianglesMesh,
+    spectralMesh,
     surfaceMeshTriangles,
     surfaceMeshQuadrangles,
   } Type;

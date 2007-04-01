@@ -179,6 +179,8 @@ noinst_HEADERS	=					\
 	Solver.hpp					\
 	SolverDriver.hpp				\
 	SolverDriverOptions.hpp				\
+	SpectralFunction.hpp				\
+	SpectralMesh.hpp				\
 	Structured3DMesh.hpp				\
 	Structured3DMeshShape.hpp			\
 	SurfElem.hpp					\
@@ -292,6 +294,7 @@ libffsolve_a_SOURCES =					\
 	ScalarFunctionReaderRaw.cpp			\
 	ScalarFunctionReaderVTK.cpp			\
 	SolverDriver.cpp				\
+	SpectralMesh.cpp				\
 	Structured3DMesh.cpp				\
 	SurfaceMeshGenerator.cpp			\
 	Tetrahedron.cpp					\

@@ -42,6 +42,7 @@ public:
     convection,
     femfunction,
     linearBasis,
+    spectral,
     unaryMinus,
 
     modulo,

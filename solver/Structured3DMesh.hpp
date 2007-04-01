@@ -24,8 +24,6 @@
 
 #include <Mesh.hpp>
 
-#include <string>
-
 #include <TinyVector.hpp>
 
 #include <Domain.hpp>
@@ -182,27 +180,27 @@ public:
   }
 
   //! Access to the Vertex (\a i,\a j,\a k) of the mesh.
-  inline Vertex& vertex(const size_t i,
-			const size_t j,
-			const size_t k);
+  inline Vertex& vertex(const size_t& i,
+			const size_t& j,
+			const size_t& k);
 
   //! Read-only access to the Vertex (\a i,\a j,\a k) of the mesh.
-  inline const Vertex& vertex(const size_t i,
-			      const size_t j,
-			      const size_t k) const;
+  inline const Vertex& vertex(const size_t& i,
+			      const size_t& j,
+			      const size_t& k) const;
 
   //! Access to the Cell (\a i,\a j,\a k) of the mesh.
-  inline CartesianHexahedron& cell(const size_t i,
-				   const size_t j,
-				   const size_t k);
+  inline CartesianHexahedron& cell(const size_t& i,
+				   const size_t& j,
+				   const size_t& k);
 
   //! Read-only access to the Cell (\a i,\a j,\a k) of the mesh.
-  inline const CartesianHexahedron& cell(const size_t i,
-					 const size_t j,
-					 const size_t k) const;
+  inline const CartesianHexahedron& cell(const size_t& i,
+					 const size_t& j,
+					 const size_t& k) const;
 
   //! Access to the Cell \a i of the mesh.
-  inline CartesianHexahedron& cell(const size_t i)
+  inline CartesianHexahedron& cell(const size_t& i)
   {
     return __cells[i];
   }
@@ -228,7 +226,7 @@ public:
   }
 
   //! Read-only access to the Cell \a i of the mesh.
-  inline const CartesianHexahedron& cell(const size_t i) const
+  inline const CartesianHexahedron& cell(const size_t& i) const
   {
     return __cells[i];
   }
@@ -266,22 +264,17 @@ public:
   /*! Returns the Index of the Cell contaning the Vertex \a V if none, returns
     error!
    */
-  inline const Index cellIndex(const Vertex& V) const;
+  inline Index cellIndex(const Vertex& V) const;
 
   /*! Returns the Index of the Cell contaning the point \a P if none, returns
     error!
    */
-  inline const Index cellIndex(const TinyVector<3>& V) const;
+  inline Index cellIndex(const TinyVector<3>& V) const;
 
   /*! Return the Index of \a V's closest Vertex in SMesh if none, return
     error!
   */
-  inline const Index vertexIndex(const Vertex& V) const;
-
-  /*! Saves the mesh into \a filename using gnuplot format.
-    \warning not really used, should be removed.
-   */
-  void gnuplot(std::string filename);
+  inline Index vertexIndex(const Vertex& V) const;
 
   //! Returns \p true if the point \a p is inside the mesh.
   inline bool inside(const real_t& x, const real_t& y, const real_t& z) const
@@ -311,33 +304,33 @@ public:
 };
 
 //! Access to the Vertex (\a i,\a j,\a k) of the mesh.
-inline Vertex& Structured3DMesh::vertex(const size_t i,
-					const size_t j,
-					const size_t k)
+inline Vertex& Structured3DMesh::vertex(const size_t& i,
+					const size_t& j,
+					const size_t& k)
 {
   return (*__verticesSet)[__verticesShape(i, j, k)];
 }
 
 //! Read-only access to the Vertex (\a i,\a j,\a k) of the mesh.
-inline const Vertex& Structured3DMesh::vertex(const size_t i,
-					      const size_t j,
-					      const size_t k) const
+inline const Vertex& Structured3DMesh::vertex(const size_t& i,
+					      const size_t& j,
+					      const size_t& k) const
 {
   return (*__verticesSet)[__verticesShape(i, j, k)];
 }
 
 //! Access to the Cell (\a i, \a j, \a k).
-inline CartesianHexahedron& Structured3DMesh::cell(const size_t i,
-						   const size_t j,
-						   const size_t k)
+inline CartesianHexahedron& Structured3DMesh::cell(const size_t& i,
+						   const size_t& j,
+						   const size_t& k)
 {
   return (__cells[__cellShape(i, j, k)]);
 }
 
 //! Read-only access to the Cell (\a i, \a j, \a k).
-inline const CartesianHexahedron& Structured3DMesh::cell(const size_t i,
-							 const size_t j,
-							 const size_t k) const
+inline const CartesianHexahedron& Structured3DMesh::cell(const size_t& i,
+							 const size_t& j,
+							 const size_t& k) const
 {
   return (__cells[__cellShape(i, j, k)]);
 }
@@ -368,7 +361,7 @@ inline const CartesianHexahedron& Structured3DMesh::cell(const Index& I) const
 /*! Returns the Index of the Cell contaning the point \a P if none, returns
   error!
 */
-inline const Index Structured3DMesh::cellIndex(const TinyVector<3>& V) const
+inline Index Structured3DMesh::cellIndex(const TinyVector<3>& V) const
 {
   const real_t& x = V[0];
   const real_t& y = V[1];
@@ -407,7 +400,7 @@ inline const Index Structured3DMesh::cellIndex(const TinyVector<3>& V) const
 /*! Return the Index of \a V's closest Vertex in SMesh if none, return
   error!
 */
-inline const Index Structured3DMesh::vertexIndex(const Vertex& V) const
+inline Index Structured3DMesh::vertexIndex(const Vertex& V) const
 {
   const real_t& x = V.x();
   const real_t& y = V.y();
