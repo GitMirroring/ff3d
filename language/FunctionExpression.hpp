@@ -44,6 +44,7 @@ public:
     linearBase,
     normalComponent,
     fem,
+    spectral,
     derivative,
     meshReferences,
     composed,

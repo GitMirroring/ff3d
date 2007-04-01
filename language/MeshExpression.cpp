@@ -24,6 +24,7 @@
 
 #include <MeshOfHexahedra.hpp>
 #include <MeshOfTetrahedra.hpp>
+#include <SpectralMesh.hpp>
 #include <Structured3DMesh.hpp>
 
 #include <SurfaceMeshOfQuadrangles.hpp>
@@ -152,6 +153,69 @@ MeshExpressionStructured(const MeshExpressionStructured& m)
 
 MeshExpressionStructured::
 ~MeshExpressionStructured()
+{
+  ;
+}
+
+
+
+std::ostream&
+MeshExpressionSpectral::
+put(std::ostream& os) const
+{
+  const SpectralMesh& smesh = static_cast<const SpectralMesh&>(*__mesh);
+  os << "spectral mesh of {(" << smesh.shape().shape().nx() << ','
+     << smesh.shape().shape().ny() << ','<< smesh.shape().shape().nz()
+     << ");" << smesh.shape().a() << ';' << smesh.shape().b() << '}';
+  return os;
+}
+
+void MeshExpressionSpectral::
+execute()
+{
+  TinyVector<3> a;
+  TinyVector<3> b;
+  TinyVector<3,int> n;
+  __corner1->execute();
+  __corner2->execute();
+  __degree->execute();
+  for (size_t i=0; i<3; ++i) {
+    a[i] = __corner1->value(i);
+    b[i] = __corner2->value(i);
+    n[i] = static_cast<int>(__degree->value(i));
+  }
+  ffout(2) << "Building Mesh ... ";
+  Structured3DMeshShape S(n[0], n[1], n[2], a, b);
+  __mesh
+    = new SpectralMesh(S,new VerticesCorrespondance(S.numberOfVertices()));
+  ffout(2) << "done\n";
+}
+
+MeshExpressionSpectral::
+MeshExpressionSpectral(ReferenceCounting<Vector3Expression> degree,
+		       ReferenceCounting<Vector3Expression> corner1,
+		       ReferenceCounting<Vector3Expression> corner2)
+  : MeshExpression(0, MeshExpression::spectral),
+    __degree(degree),
+    __corner1(corner1),
+    __corner2(corner2)
+{
+  ;
+}
+
+
+MeshExpressionSpectral::
+MeshExpressionSpectral(const MeshExpressionSpectral& m)
+  : MeshExpression(m),
+    __degree(m.__degree),
+    __corner1(m.__corner1),
+    __corner2(m.__corner2)
+{
+  ;
+}
+
+MeshExpressionSpectral::
+~MeshExpressionSpectral()
 {
   ;
 }

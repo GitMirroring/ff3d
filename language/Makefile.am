@@ -58,6 +58,7 @@ noinst_HEADERS	=					\
 	FunctionExpressionNot.hpp			\
 	FunctionExpressionObjectCharacteristic.hpp	\
 	FunctionExpressionRead.hpp			\
+	FunctionExpressionSpectral.hpp			\
 	FunctionExpressionUnaryMinus.hpp		\
 	FunctionExpressionValue.hpp			\
 	FunctionExpressionVariable.hpp			\
@@ -155,6 +156,7 @@ libfflanguage_a_SOURCES=				\
 	FunctionExpressionNot.cpp			\
 	FunctionExpressionObjectCharacteristic.cpp	\
 	FunctionExpressionRead.cpp			\
+	FunctionExpressionSpectral.cpp			\
 	FunctionExpressionUnaryMinus.cpp		\
 	FunctionExpressionValue.cpp			\
 	FunctionExpressionVariable.cpp			\

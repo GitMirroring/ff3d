@@ -90,6 +90,7 @@
 #include <FunctionExpressionNot.hpp>
 #include <FunctionExpressionObjectCharacteristic.hpp>
 #include <FunctionExpressionRead.hpp>
+#include <FunctionExpressionSpectral.hpp>
 #include <FunctionExpressionUnaryMinus.hpp>
 #include <FunctionExpressionVariable.hpp>
 
@@ -167,6 +168,7 @@
   FieldExpression* field;
 
   MeshExpression* mesh;
+  MeshExpressionSpectral* spectralmesh;
   MeshExpressionSurface* surfacemesh;
   MeshExpressionStructured* structured3dmesh;
   MeshExpressionPeriodic::MappedReferencesList* mapreference;
@@ -257,7 +259,7 @@
 /* Variables */
 %token <str> VARREALID "real_t variable"
 %token <str> VARVECTID "vector variable"
-%token <str> VARFNCTID VARFEMFNCTID "function variable"
+%token <str> VARFNCTID VARFEMFNCTID VARSPECFNCTID "function variable"
 %token <str> MESHID
 
 %token <str> VARSCENEID "scene variable"
@@ -285,6 +287,7 @@
 %type <mesh> meshexp "mesh"
 %type <surfacemesh> surfacemeshexp "surface mesh"
 %type <structured3dmesh> structured3dmeshexp "structured 3d mesh"
+%type <spectralmesh> spectralmeshexp "spectral mesh"
 %type <scene> sceneexp "scene"
 %type <domain> domainexp "domain"
 %type <insideExpression> inoutexp 
@@ -362,7 +365,7 @@
 %token<str> STRING
 
 /* Declaration keywords */
-%token FEMFUNCTION STRUCTMESH SURFMESH  SCENE
+%token SFUNCTION FEMFUNCTION STRUCTMESH SPECTRALMESH SURFMESH  SCENE
 
 /* This is use to specify global use
    (e.g.: if one has 2 scenes and wants one to be used has default).
@@ -601,6 +604,20 @@ declaration:
     = new FunctionExpressionConstant(__zero);
 
   $$ = new InstructionDeclaration<FunctionExpression, FunctionVariable>(*$2,zero);
+}
+| SFUNCTION NAME '(' meshexp ')'
+{
+  VariableLexerRepository::instance().add(*$2,VARSPECFNCTID);
+  ReferenceCounting<RealExpression> __zero
+    = new RealExpressionValue(0.);
+
+  ReferenceCounting<FunctionExpression> zero
+    = new FunctionExpressionConstant(__zero);
+
+  ReferenceCounting<FunctionExpression> f
+    = new FunctionExpressionSpectral($4, zero);
+
+  $$ = new InstructionDeclaration<FunctionExpression, FunctionVariable>(*$2,f);
 }
 | FEMFUNCTION NAME '(' meshexp ')'
 {
@@ -978,6 +995,10 @@ meshexp:
 {
   $$ = $1;
 }
+| spectralmeshexp
+{
+  $$ = $1;
+}
 | surfacemeshexp
 {
   $$ = $1;
@@ -1035,6 +1056,13 @@ structured3dmeshexp:
   STRUCTMESH '(' vector3exp ',' vector3exp ',' vector3exp ')'
 {
   $$ = new MeshExpressionStructured($3,$5,$7);
+}
+;
+
+spectralmeshexp:
+  SPECTRALMESH '(' vector3exp ',' vector3exp ',' vector3exp ')'
+{
+  $$ = new MeshExpressionSpectral($3,$5,$7);
 }
 ;
 

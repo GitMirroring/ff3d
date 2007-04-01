@@ -90,16 +90,18 @@ void FFLexer::define(Lexer::KeyWordList& kw)
   kw["y"] = XYZ;
   kw["z"] = XYZ;
   kw["double"] = DOUBLE;
+  kw["extract"] = EXTRACT;
   kw["femfunction"] = FEMFUNCTION;
   kw["function"] = FUNCTION;
   kw["mesh"] = MESH;
+  kw["periodic"] = PERIODIC;
+  kw["sfunction"] = SFUNCTION;
+  kw["simplify"] = SIMPLIFY;
+  kw["spectral"] = SPECTRALMESH;
   kw["structured"] = STRUCTMESH;
   kw["surface"] = SURFMESH;
   kw["tetrahedrize"] = TETRAHEDRIZE;
-  kw["periodic"] = PERIODIC;
   kw["transform"] = TRANSFORM;
-  kw["simplify"] = SIMPLIFY;
-  kw["extract"] = EXTRACT;
 
  // Those two keywords are equivalent!
   kw["vector"] = VECTOR;

@@ -53,8 +53,9 @@ public:
     periodic,
     read,
     simplify,
-    structured,
     surface,
+    spectral,
+    structured,
     tetrahedrize,
     tetrahedrizeDomain,
     transform,
@@ -111,6 +112,35 @@ public:
   MeshExpressionStructured(const MeshExpressionStructured& m);
 
   ~MeshExpressionStructured();
+};
+
+/*!
+  \class MeshExpressionSpectral
+
+  This class defines the class of structured Mesh expressions.
+
+  \author Stephane Del Pino
+ */
+class MeshExpressionSpectral
+  : public MeshExpression
+{
+private:
+  ReferenceCounting<Vector3Expression> __degree;
+  ReferenceCounting<Vector3Expression> __corner1;
+  ReferenceCounting<Vector3Expression> __corner2;
+
+  std::ostream& put(std::ostream& os) const;
+
+public:
+  void execute();
+
+  MeshExpressionSpectral(ReferenceCounting<Vector3Expression> degrees,
+			 ReferenceCounting<Vector3Expression> corner1,
+			 ReferenceCounting<Vector3Expression> corner2);
+
+  MeshExpressionSpectral(const MeshExpressionSpectral& m);
+
+  ~MeshExpressionSpectral();
 };
 
 /*!
