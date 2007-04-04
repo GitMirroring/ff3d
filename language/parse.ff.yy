@@ -672,6 +672,15 @@ declaration:
   VariableLexerRepository::instance().add(*$2,VARFNCTID);
   $$ = new InstructionDeclaration<FunctionExpression, FunctionVariable>(*$2,$4);
 }
+| SFUNCTION NAME '(' meshexp ')' '=' fdexp
+{
+  VariableLexerRepository::instance().add(*$2,VARSPECFNCTID);
+
+  ReferenceCounting<FunctionExpression> f
+    = new FunctionExpressionSpectral($4, $7);
+
+  $$ = new InstructionDeclaration<FunctionExpression, FunctionVariable>(*$2,f);
+}
 | FEMFUNCTION NAME '(' meshexp ')' '=' fdexp
 {
   VariableLexerRepository::instance().add(*$2,VARFEMFNCTID);
@@ -1846,6 +1855,10 @@ functionexp:
   $$ = new FunctionExpressionVariable($1);
 }
 | VARFEMFNCTID
+{
+  $$ = new FunctionExpressionVariable($1);
+}
+| VARSPECFNCTID
 {
   $$ = new FunctionExpressionVariable($1);
 }
