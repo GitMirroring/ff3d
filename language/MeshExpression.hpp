@@ -155,15 +155,20 @@ class MeshExpressionSurface
 {
 private:
   ReferenceCounting<DomainExpression> __domain;
-  ReferenceCounting<MeshExpression> __smesh;
+  ReferenceCounting<MeshExpression> __volumeMesh;
 
   std::ostream& put(std::ostream& os) const;
+
+  template <typename MeshType>
+  void __getSurfaceMesh(MeshType& mesh);
 
 public:
   void execute();
 
   MeshExpressionSurface(ReferenceCounting<DomainExpression> domain,
-			ReferenceCounting<MeshExpression> smesh);
+			ReferenceCounting<MeshExpression> volumeMesh);
+
+  MeshExpressionSurface(ReferenceCounting<MeshExpression> volumeMesh);
 
   MeshExpressionSurface(const MeshExpressionSurface& m);
 

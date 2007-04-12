@@ -229,57 +229,108 @@ put(std::ostream& os) const
   return os;
 }
 
+template <typename MeshType>
+void MeshExpressionSurface::
+__getSurfaceMesh(MeshType& mesh)
+{
+  if (mesh.hasSurfaceMesh()) {
+    __mesh = mesh.surfaceMesh();
+  } else {
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "mesh \""+stringify(*__volumeMesh)+"\" has no surface mesh",
+		       ErrorHandler::normal);
+  }
+}
+
+
 void MeshExpressionSurface::
 execute()
 {
-  __domain->execute();
-  __smesh->execute();
+  __volumeMesh->execute();
 
-  if (__smesh->mesh()->family() != Mesh::volume) {
+  if (__volumeMesh->mesh()->family() != Mesh::volume) {
     throw ErrorHandler(__FILE__,__LINE__,
 		       "Cannot build a surface mesh using mesh \""+
-		       stringify(*__smesh)+
+		       stringify(*__volumeMesh)+
 		       "\" a volume mesh is mandatory!",
 		       ErrorHandler::normal);
   }
 
-  Domain& omega = *__domain->domain();
+  if (__domain == 0) {
+    
+    switch (__volumeMesh->mesh()->type()) {
+    case Mesh::cartesianHexahedraMesh: {
+      this->__getSurfaceMesh(dynamic_cast<Structured3DMesh&>(*__volumeMesh->mesh()));
+      break;
+    }
+    case Mesh::hexahedraMesh: {
+      this->__getSurfaceMesh(dynamic_cast<MeshOfHexahedra&>(*__volumeMesh->mesh()));
+      break;
+    }
+    case Mesh::tetrahedraMesh: {
+      this->__getSurfaceMesh(dynamic_cast<MeshOfTetrahedra&>(*__volumeMesh->mesh()));
+      break;
+    }
+    case Mesh::spectralMesh: {
+      this->__getSurfaceMesh(dynamic_cast<SpectralMesh&>(*__volumeMesh->mesh()));
+      break;
+    }
+    default: {
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "cannot get boundary of mesh \""+stringify(*__volumeMesh)+"\"",
+			 ErrorHandler::unexpected);
+    }
+    }
+  } else {
+    __domain->execute();
 
-  if(omega.isR3()) {
-    throw ErrorHandler(__FILE__,__LINE__,
-		       "trying to mesh the boundary of R3!",
-		       ErrorHandler::normal);
-  }
+    Domain& omega = *__domain->domain();
 
-  switch (__smesh->mesh()->type()) {
-  case Mesh::cartesianHexahedraMesh: {
-    __mesh = new SurfaceMeshOfTriangles();
-    Structured3DMesh& SMesh
-      = dynamic_cast<Structured3DMesh&>(*__smesh->mesh());
-    SurfaceMeshOfTriangles& surfaceMesh
-      = dynamic_cast<SurfaceMeshOfTriangles&>(*__mesh);
+    if(omega.isR3()) {
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "trying to mesh the boundary of R3!",
+			 ErrorHandler::normal);
+    }
 
-    SurfaceMeshGenerator S;
-    S.generateSurfacicMesh(omega,
-			   SMesh,
-			   surfaceMesh);
-    break;
-  }
-  default: {
-    throw ErrorHandler(__FILE__,__LINE__,
-		       "mesh generation not yet implemented for \""+
-		       stringify(*__smesh)+"\"'s type",
-		       ErrorHandler::normal);
-  }
+    switch (__volumeMesh->mesh()->type()) {
+    case Mesh::cartesianHexahedraMesh: {
+      __mesh = new SurfaceMeshOfTriangles();
+      Structured3DMesh& volumeMesh
+	= dynamic_cast<Structured3DMesh&>(*__volumeMesh->mesh());
+      SurfaceMeshOfTriangles& surfaceMesh
+	= dynamic_cast<SurfaceMeshOfTriangles&>(*__mesh);
+
+      SurfaceMeshGenerator S;
+      S.generateSurfacicMesh(omega,
+			     volumeMesh,
+			     surfaceMesh);
+      break;
+    }
+    default: {
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "mesh generation not yet implemented for \""+
+			 stringify(*__volumeMesh)+"\"'s type",
+			 ErrorHandler::normal);
+    }
+    }
   }
 }
 
 MeshExpressionSurface::
 MeshExpressionSurface(ReferenceCounting<DomainExpression> domain,
-		      ReferenceCounting<MeshExpression> smesh)
+		      ReferenceCounting<MeshExpression> volumeMesh)
   : MeshExpression(0, MeshExpression::surface),
     __domain(domain),
-    __smesh(smesh)
+    __volumeMesh(volumeMesh)
+{
+  ;
+}
+
+MeshExpressionSurface::
+MeshExpressionSurface(ReferenceCounting<MeshExpression> volumeMesh)
+  : MeshExpression(0, MeshExpression::surface),
+    __domain(0),
+    __volumeMesh(volumeMesh)
 {
   ;
 }
@@ -289,7 +340,7 @@ MeshExpressionSurface::
 MeshExpressionSurface(const MeshExpressionSurface& m)
   : MeshExpression(m),
     __domain(m.__domain),
-    __smesh(m.__smesh)
+    __volumeMesh(m.__volumeMesh)
 {
   ;
 }

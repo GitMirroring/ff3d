@@ -1080,6 +1080,10 @@ surfacemeshexp:
 {
   $$ = new MeshExpressionSurface($3,$5);
 }
+| SURFMESH '(' meshexp ')'
+{
+  $$ = new MeshExpressionSurface($3);
+}
 ;
 
 sceneexp:
