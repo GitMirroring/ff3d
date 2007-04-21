@@ -101,8 +101,8 @@ public:
   {
     ReferenceCounting<Shape> shape = this->__getCopy();
     TransformationsList transformationsList;
-    for (TransformationsList::const_iterator i=transformationsList.begin();
-	 i != transformationsList.end(); ++i) {
+    for (TransformationsList::const_iterator i=__trans.begin();
+	 i != __trans.end(); ++i) {
       const ConstReferenceCounting<Transform>& t = *i;
       transformationsList.push_back(t->getCopy());
     }
