@@ -264,7 +264,7 @@ MeshTetrahedrizor::motherCells()
   default: {
     throw ErrorHandler(__FILE__,__LINE__,
 		       "not implemented: unexpected mesh type",
-		       ErrorHandler::unexpected);
+		       ErrorHandler::normal);
     return 0;
   }
   }
@@ -281,7 +281,7 @@ MeshTetrahedrizor::run(const bool& builtLocalizationTools)
   default: {
     throw ErrorHandler(__FILE__,__LINE__,
 		       "not implemented: unexpected mesh type",
-		       ErrorHandler::unexpected);
+		       ErrorHandler::normal);
   }
   }
 }
