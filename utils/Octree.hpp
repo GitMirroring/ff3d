@@ -446,7 +446,7 @@ public:
     ;
   }
 
-  Octree(TinyVector<Dimension, real_t>& a, TinyVector<Dimension, real_t>& b)
+  Octree(const TinyVector<Dimension, real_t>& a, const TinyVector<Dimension, real_t>& b)
     : __node(0)
   {
     this->setSize(a,b);
