@@ -18,6 +18,8 @@
 //  $Id$
 
 #include <FunctionExpressionConvection.hpp>
+
+#include <MeshOfHexahedra.hpp>
 #include <Information.hpp>
 
 #include <Convection.hpp>
@@ -68,6 +70,14 @@ execute()
 					   *__field->field(),
 					   __timeStep->realValue(),
 					   static_cast<const MeshOfTetrahedra&>(mesh));
+      break;
+    }
+    case Mesh::hexahedraMesh: {
+      __scalarFunction
+	= new Convection<MeshOfHexahedra>(*__convectedFunction->function(),
+					  *__field->field(),
+					  __timeStep->realValue(),
+					  static_cast<const MeshOfHexahedra&>(mesh));
       break;
     }
     default: {

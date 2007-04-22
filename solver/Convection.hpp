@@ -391,5 +391,190 @@ public:
     ;
   }
 };
+/**
+ * @file   Convection.hpp
+ * @author Stephane Del Pino
+ * @date   Wed Jul 19 15:11:46 2006
+ * 
+ * @brief this is the specialization for unstructured hexahedra meshes
+ * 
+ */
+template <>
+class Convection<MeshOfHexahedra>
+  : public ScalarFunctionBase
+{
+private:
+  std::ostream& __put(std::ostream& os) const
+  {
+    os << "convect(" << __u << ","
+       << __deltaT << ',' << __phi << ')';
+    return os;
+  }
+
+  //! The time interval for the equation integration.
+  const real_t __deltaT;
+
+  //! \a __mesh where to convect v.
+  const MeshOfHexahedra& __mesh;
+
+  //! The \f$ u\f$ function.
+  const FieldOfScalarFunction& __u;
+
+  //! \a __phi The scalar function that is to convect.
+  const ScalarFunctionBase& __phi;
+
+public:
+  //! Ealuates the convected function at position \a X.
+  real_t operator()(const TinyVector<3>& X) const
+  {
+    MeshOfHexahedra::const_iterator h = __mesh.find(X[0], X[1], X[2]);
+    if (h.end()) return 0; // we are outside the mesh
+
+    const ScalarFunctionBase& u0 = *__u.function(0);
+    const ScalarFunctionBase& u1 = *__u.function(1);
+    const ScalarFunctionBase& u2 = *__u.function(2);
+
+    const Connectivity<MeshOfHexahedra>& connectivity = __mesh.connectivity();
+    if (not(connectivity.hasCellToCells())) {
+      ConnectivityBuilder<MeshOfHexahedra> c(__mesh);
+      c.generates(Connectivity<MeshOfHexahedra>::CellToCells);
+    }
+
+    TinyVector<3, real_t> X0 = X;
+
+    TinyVector<3, real_t> Xhat0;
+    {
+      ConformTransformationQ1Hexahedron T0(*h);
+      T0.invertT(X0, Xhat0);
+    }
+
+    real_t dt0 = __deltaT;
+
+    const size_t faceNumberConverter[6] = {4,2,1,3,0,5};
+
+    do {
+      const Hexahedron& H = (*h);
+      ConformTransformationQ1Hexahedron T(H);
+
+      T.value(Xhat0,X0);
+
+      TinyVector<3, real_t> X1;
+      X1[0] = X0[0]-u0(X0)*dt0;
+      X1[1] = X0[1]-u1(X0)*dt0;
+      X1[2] = X0[2]-u2(X0)*dt0;
+
+      TinyVector<3, real_t> Xhat1;
+      T.invertT(X1, Xhat1);
+
+      if((   Xhat1[0] >= 0)
+	 and(Xhat1[1] >= 0)
+	 and(Xhat1[2] >= 0)
+	 and(Xhat1[0] <= 1)
+	 and(Xhat1[1] <= 1)
+	 and(Xhat1[2] <= 1)) {
+	dt0 = 0;
+	X0 = X1;
+      } else {
+
+	const TinyVector<3, real_t> deltaX = Xhat1-Xhat0;
+	
+	// Get the planes which are required to compute intersection
+	TinyVector<3, real_t> x0 = 0;
+	for (size_t i=0; i<3; ++i) {
+	  if (deltaX[i]>0) x0[i] = 1;
+	}
+
+	// Computes the linear abcisse required to reach faces
+	TinyVector<3, real_t> coef = std::numeric_limits<real_t>::max();
+	for (size_t i=0; i<3; ++i) {
+	  if (std::abs(deltaX[i])>0) {
+	    coef[i] = std::abs((x0[i]-Xhat0[i])/deltaX[i]);
+	  }
+	}
+
+	size_t minimumCoefficentNumber = 0;
+	for (size_t i=1; i<3; ++i) {
+	  minimumCoefficentNumber
+	    = (coef[minimumCoefficentNumber]<coef[i])?minimumCoefficentNumber:i;
+	}
+
+	const size_t outGoingFace
+	  = faceNumberConverter[2*minimumCoefficentNumber + ((deltaX[minimumCoefficentNumber]>0)?1:0)];
+
+	const real_t dt = dt0*coef[minimumCoefficentNumber];
+
+	Xhat0 += coef[minimumCoefficentNumber] * deltaX;
+	dt0-=dt;
+
+	h = connectivity.cells(*h)[outGoingFace];
+	if (h.end()) {
+	  T.value(Xhat0,X0);
+	  dt0=0;
+	} // takes the value on the border when going outside
+
+	// X0 is not updated. We compute the value of Xhat0 in the next cell
+	// This make the periodic boundary conditions valid
+	Xhat0[minimumCoefficentNumber] = 1-x0[minimumCoefficentNumber];
+      }
+    } while (dt0>0);
+
+    return __phi(X0);
+  }
+
+  /** 
+   * Checks if the function can be simplified
+   * 
+   * @return false
+   */
+  bool canBeSimplified() const
+  {
+    return false;
+  }
+
+  /** 
+   * Copy constructor
+   * 
+   * @param C given convection function
+   */
+  Convection(const Convection<MeshOfHexahedra>& C)
+    : ScalarFunctionBase(ScalarFunctionBase::convection),
+      __deltaT(C.__deltaT),
+      __mesh(C.__mesh),
+      __u(C.__u),
+      __phi(C.__phi)
+  {
+    ;
+  }
+
+  /** 
+   * Constructor
+   * 
+   * @param phi the function to convect
+   * @param u the velocity field
+   * @param dt the time step
+   * @param M the mesh
+   */
+  Convection(const ScalarFunctionBase& phi,
+	     const FieldOfScalarFunction& u,
+	     const real_t& dt,
+	     const MeshOfHexahedra& M)
+    : ScalarFunctionBase(ScalarFunctionBase::convection),
+      __deltaT(dt),
+      __mesh(M),
+      __u(u),
+      __phi(phi)
+  {
+    ;
+  }
+
+  /** 
+   * Destructor
+   * 
+   */
+  ~Convection()
+  {
+    ;
+  }
+};
 
 #endif // CONVECTION_HPP

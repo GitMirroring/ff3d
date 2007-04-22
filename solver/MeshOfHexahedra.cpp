@@ -25,21 +25,23 @@
 #include <ConformTransformation.hpp>
 #include <FacesBuilder.hpp>
 
-
-void MeshOfHexahedra::buildEdges()
+void MeshOfHexahedra::
+buildEdges()
 {
   EdgesBuilder<MeshOfHexahedra> edgesBuilder(*this);
   __edgesSet = edgesBuilder.edgesSet();
 }
 
-void MeshOfHexahedra::buildFaces()
+void MeshOfHexahedra::
+buildFaces()
 {
   FacesBuilder<MeshOfHexahedra> facesBuilder(*this);
   __facesSet = facesBuilder.facesSet();
 }
 
 
-void MeshOfHexahedra::buildLocalizationTools()
+void MeshOfHexahedra::
+buildLocalizationTools()
 {
   if (this->numberOfVertices()==0) {
     throw ErrorHandler(__FILE__,__LINE__,
@@ -66,14 +68,14 @@ void MeshOfHexahedra::buildLocalizationTools()
   for (size_t i=1; i<this->numberOfVertices(); ++i) {
     Vertex& x = this->vertex(i);
     for (size_t k=0; k<3; ++k) {
-      __a[k] = (__a[k]<x[k])?__a[k]:x[k];
-      __b[k] = (__b[k]>x[k])?__b[k]:x[k];
+      __a[k] = std::min(__a[k],x[k]);
+      __b[k] = std::max(__b[k],x[k]);
     }
   }
   ffout(3) << "- Bounding box is " << __a << ',' << __b << '\n';
 
   ffout(3) << "- Building the octree\n";
-  __octree = new Octree<size_t, 3>(__a,__b);
+  __octree = new Octree<size_t, 3>(1.1*__a,1.1*__b);
 
   for (size_t i = 0; i < this->numberOfCells(); ++i) {
 

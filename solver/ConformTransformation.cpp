@@ -108,14 +108,14 @@ invertT(const real_t& x,
     // Uses relaxation to help convergence (the functional is not convexe)
     Xhat -= delta;
     
-    if ((niter>maxiter)or(Norm(f)>10)) {
+    if (niter>maxiter) { // or(Norm(f)>10)) {
       return false;
     }
 
-  } while(Norm(f)>1E-8);
+  } while(Norm(f)>1E-3);
   bool found = true;
   for (size_t i = 0; i<Xhat.size(); ++i) {
-    if ((Xhat[i] < 0) or (Xhat[i]>1)) {
+    if ((Xhat[i]<1E-3) or (Xhat[i]>1.001)) {
       return false;
     }
   }
