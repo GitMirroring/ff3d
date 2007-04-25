@@ -55,7 +55,7 @@
 #include <iostream>
 #include <fstream>
 #include <stack>
-
+#include <algorithm>
 
 inline double SDet(const Vertex & V1, const Vertex & V2, const Vertex & V3) {
     return (V2[0]-V1[0]) * (V3[1]-V1[1]) -  (V2[1]-V1[1]) * (V3[0]-V1[0]);

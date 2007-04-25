@@ -22,6 +22,8 @@
 #include <Mesh.hpp>
 #include <ScalarFunctionBase.hpp>
 
+#include <limits>
+
 ScalarFunctionMinComputer::
 ScalarFunctionMinComputer(ConstReferenceCounting<Mesh> mesh,
 			  ConstReferenceCounting<ScalarFunctionBase> function)

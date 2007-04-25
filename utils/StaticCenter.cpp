@@ -18,6 +18,7 @@
 //  $Id$
 
 #include <StaticCenter.hpp>
+#include <cstdlib>
 #include <iostream>
 
 #include <StreamCenter.hpp>

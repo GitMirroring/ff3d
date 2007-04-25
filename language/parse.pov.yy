@@ -24,6 +24,7 @@
 
 #define YYDEBUG 1
 
+#include <cstdlib>
 #include <sstream>
 
 #include <iostream>

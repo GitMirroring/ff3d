@@ -24,6 +24,8 @@
 
 #include <Cell.hpp>
 
+#include <limits>
+
 /**
  * @file   SurfElem.hpp
  * @author Stephane Del Pino

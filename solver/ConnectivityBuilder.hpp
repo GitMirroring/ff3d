@@ -21,6 +21,7 @@
 #define CONNECTIVITY_BUILDER_HPP
 
 #include <set>
+#include <limits>
 #include <list>
 #include <map>
 

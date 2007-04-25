@@ -74,6 +74,7 @@
 
 #include <parse.ff.h>
 
+#include <cstdlib>
 #include <cctype>
 
 #include <FFLexer.hpp>

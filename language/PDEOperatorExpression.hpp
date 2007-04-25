@@ -32,6 +32,8 @@
 
 #include <ErrorHandler.hpp>
 
+#include <limits>
+
 class PDEOperator;
 
 class PDEOperatorExpression

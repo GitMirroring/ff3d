@@ -20,6 +20,7 @@
 #ifndef TRIANGULATION_HPP
 #define TRIANGULATION_HPP
 
+#include <cstdlib>
 #include <ostream>
 #include <vector>
 #include <list>
