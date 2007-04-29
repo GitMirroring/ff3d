@@ -81,13 +81,16 @@ noinst_HEADERS	=					\
 	FiniteElementTraits.hpp				\
 	FirstOrderOperator.hpp				\
 	Fourrier.hpp					\
+	GaussLobatto.hpp				\
 	GmshFormatReader.hpp				\
 	Hexahedron.hpp					\
 	Index.hpp					\
+	Interval.hpp					\
 	KrylovSolver.hpp				\
 	KrylovSolverOptionalInformations.hpp		\
 	KrylovSolverOptions.hpp				\
 	LagrangianFiniteElement.hpp			\
+	LegendreBasis.hpp				\
 	MassOperator.hpp				\
 	MatrixManagement.hpp				\
 	MemoryManagerOptions.hpp			\
@@ -179,6 +182,7 @@ noinst_HEADERS	=					\
 	Solver.hpp					\
 	SolverDriver.hpp				\
 	SolverDriverOptions.hpp				\
+	SpectralConformTransformation.hpp               \
 	SpectralFunction.hpp				\
 	SpectralMesh.hpp				\
 	Structured3DMesh.hpp				\
@@ -244,9 +248,12 @@ libffsolve_a_SOURCES =					\
 	FictitiousDomainMethod.cpp			\
 	FEMFunctionBuilder.cpp				\
 	FiniteElementMethod.cpp				\
+	GaussLobatto.cpp				\
 	GmshFormatReader.cpp				\
 	Hexahedron.cpp					\
+	Interval.cpp					\
 	KrylovSolver.cpp				\
+	LegendreBasis.cpp				\
 	MatrixManagement.cpp				\
 	MeshDomainTetrahedrizor.cpp			\
 	MeshFormatReader.cpp				\
@@ -294,6 +301,7 @@ libffsolve_a_SOURCES =					\
 	ScalarFunctionReaderRaw.cpp			\
 	ScalarFunctionReaderVTK.cpp			\
 	SolverDriver.cpp				\
+	SpectralConformTransformation.cpp		\
 	SpectralMesh.cpp				\
 	Structured3DMesh.cpp				\
 	SurfaceMeshGenerator.cpp			\

@@ -1,5 +1,5 @@
 //  This file is part of ff3d - http://www.freefem.org/ff3d
-//  Copyright (C) 2001, 2002, 2003 Stéphane Del Pino
+//  Copyright (C) 2007 Stéphane Del Pino&Driss Yakoui
 
 //  This program is free software; you can redistribute it and/or modify
 //  it under the terms of the GNU General Public License as published by
@@ -32,6 +32,10 @@
 #include <FacesBuilder.hpp>
 #include <EdgesBuilder.hpp>
 
+#include <GaussLobatto.hpp>
+
+#include <SpectralConformTransformation.hpp>
+
 void SpectralMesh::
 buildEdges()
 {
@@ -53,15 +57,16 @@ buildFaces()
   axis.
 */
 SpectralMesh::
-SpectralMesh(const Structured3DMeshShape& SMShape,
+SpectralMesh(const Structured3DMeshShape& degrees, 
 	     ReferenceCounting<VerticesCorrespondance> correspondances)
   : Mesh(Mesh::spectralMesh,
 	 Mesh::volume,
-	 new VerticesSet(SMShape.numberOfVertices()),
+	 new VerticesSet((degrees.shape().nx()+1)*(degrees.shape().ny()+1)*(degrees.shape().nz()+1)),
 	 correspondances),
-    __verticesShape(SMShape),
-    __cellShape(__verticesShape.shape()-1),
-    __cells(SMShape.numberOfCells()),
+    __degrees(degrees.shape().nx(),degrees.shape().ny(),degrees.shape().nz()),
+  __verticesShape(degrees.shape().nx()+1,degrees.shape().ny()+1,degrees.shape().nz()+1, degrees.a(), degrees.b()),
+    __cellShape(degrees.shape().nx(),degrees.shape().ny(),degrees.shape().nz()),
+    __cells((degrees.shape().nx())*(degrees.shape().ny())*(degrees.shape().nz())),
     __facesSet(0),
     __connectivity(*this)
 {
@@ -69,28 +74,35 @@ SpectralMesh(const Structured3DMeshShape& SMShape,
   // compute vertices position between a and b.
   // for example wj1 is the weight computed for the jth point in the
   // 'y' direction for v1
-
-  const size_t nx = __verticesShape.nx();
-  const size_t ny = __verticesShape.ny();
-  const size_t nz = __verticesShape.nz();
-
+  // const size_t degreeX = degrees.shape().nx();
+  //   const size_t degreeY = degrees.shape().ny();
+  //   const size_t degreeZ = degrees.shape().nz();
+  
+  const size_t degreeX = degrees.nx();
+  const size_t degreeY = degrees.ny();
+  const size_t degreeZ = degrees.nz();
+  
   const size_t nx_1 = __cellShape.nx();
   const size_t ny_1 = __cellShape.ny();
   const size_t nz_1 = __cellShape.nz();
+  Interval intervalX(__verticesShape.a()[0],__verticesShape.b()[0]) ;
+  Interval intervalY(__verticesShape.a()[1],__verticesShape.b()[1]) ;
+  Interval intervalZ(__verticesShape.a()[2],__verticesShape.b()[2]) ;
+  GaussLobatto gaussLobattoX(degreeX); 
+  GaussLobatto gaussLobattoY(degreeY);
+  GaussLobatto gaussLobattoZ(degreeZ);
 
-  for (size_t i=0; i<nx; i++) {
-    real_t wi0 = static_cast<real_t>(i) / static_cast<real_t>(nx_1);
-    real_t wi1 = static_cast<real_t>(nx_1-i) / static_cast<real_t>(nx_1);;
-    for (size_t j=0; j<ny; j++) {
-      real_t wj0 = static_cast<real_t>(j) / static_cast<real_t>(ny_1);
-      real_t wj1 = static_cast<real_t>(ny_1-j) / static_cast<real_t>(ny_1);
-      for (size_t k=0; k<nz; k++) {
-	real_t wk0 = static_cast<real_t>(k) / static_cast<real_t>(nz_1);
-	real_t wk1 = static_cast<real_t>(nz_1-k)/static_cast<real_t>(nz_1);
+  SpectralConformTransformation transformationX(intervalX);
+  SpectralConformTransformation transformationY(intervalY);
+  SpectralConformTransformation transformationZ(intervalZ);
+  for (size_t i=0; i<__verticesShape.nx(); i++) {
+    for (size_t j=0; j<__verticesShape.ny(); j++) {
+      for (size_t k=0; k<__verticesShape.nz(); k++) {
 	Vertex& v = vertex(i,j,k);
-	v.x() = wi0 * __verticesShape.b(0) + wi1 * __verticesShape.a(0);
-	v.y() = wj0 * __verticesShape.b(1) + wj1 * __verticesShape.a(1);
-	v.z() = wk0 * __verticesShape.b(2) + wk1 * __verticesShape.a(2);
+
+	v.x() = transformationX(gaussLobattoX(i));
+	v.y() = transformationY(gaussLobattoY(j));
+	v.z() = transformationZ(gaussLobattoZ(k));
       }
     }
   }

@@ -57,6 +57,9 @@ public:
     family = Mesh::volume
   };
 private:
+  //! degree
+  const TinyVector<3,size_t> __degrees;
+
   //! The shape of the vertices' set
   const Structured3DMeshShape __verticesShape;
 
@@ -81,6 +84,18 @@ private:
   SpectralMesh(const SpectralMesh&);
 
 public:
+  size_t degree(const size_t& i) const
+  {
+    return __degrees[i];
+  }
+
+  size_t dofNumber(const size_t& i,
+		   const size_t& j,
+		   const size_t& k) const
+  {
+    return __verticesShape.shape()(i, j, k);
+  }
+
   /** 
    * Builds the mesh internal edges
    * 
@@ -454,4 +469,4 @@ SpectralMesh::find(const double& x,
 				      __cellShape(i, j, k));
 }
 
-#endif // STRUCTURED_3D_MESH_HPP
+#endif // SPECTRAL_MESH_HPP
