@@ -60,7 +60,7 @@ public:
    * 
    * @return N
    */  
-  inline const size_t size() const
+   const size_t size() const
   {
     return N;
   }
@@ -768,7 +768,7 @@ public:
    * @param x2 second component
    * @param x3 third component
    */
-  TinyVector (const real_t& x1, const real_t& x2, const real_t& x3)
+  TinyVector (const T& x1, const T& x2, const T& x3)
   {
     __x[0] = x1;
     __x[1] = x2;
