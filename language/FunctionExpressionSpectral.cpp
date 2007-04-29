@@ -27,6 +27,8 @@
 
 #include <Mesh.hpp>
 
+#include <ErrorHandler.hpp>
+
 void FunctionExpressionSpectral::
 execute()
 {
@@ -34,28 +36,29 @@ execute()
 
   Information::instance().setMesh(__mesh->mesh());
 
-  fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
-  std::exit(1);
+  if (__mesh->mesh()->type() != Mesh::spectralMesh) {
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "cannot built spectral function on non spectral mesh",
+		       ErrorHandler::normal);
+  }
 
-//   SpectralFunctionBuilder builder;
+  const Mesh* mesh = __mesh->mesh();
+  ConstReferenceCounting<SpectralMesh> smesh
+    = dynamic_cast<const SpectralMesh*>(mesh);
 
-//   if (__functionExpression != 0) {
-//     __functionExpression->execute();
+  SpectralFunction* s = new SpectralFunction(smesh);
+  if (__functionExpression != 0) {
+    __functionExpression->execute();
 
-//     builder.build(DiscretizationType(__discretizationType),
-// 		  __mesh->mesh(),
-// 		  *(__functionExpression->function()));
-//   } else {
-//     builder.build(DiscretizationType(__discretizationType),
-// 		  __mesh->mesh());
-//   }
+    (*s) = *(__functionExpression->function());
+  }
 
-//   __scalarFunction = builder.getBuiltFunction();
+
+  __scalarFunction = s;
 
   // function has now been evaluated.
   __functionExpression = 0;
   Information::instance().unsetMesh();
-
 }
 
 FunctionExpressionSpectral::
