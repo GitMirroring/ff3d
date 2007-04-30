@@ -133,6 +133,32 @@ class ScalarFunctionBuilder::Simplifier
     static real_t eval(const real_t& x,const real_t& y) { return std::pow(x,y); }
   };
 
+  struct BinaryOperatorMin
+  {
+    /** 
+     * Static evaluation of min of values
+     * 
+     * @param x first operand
+     * @param y second operand
+     * 
+     * @return @f$ \min(x,y) @f$
+     */
+    static real_t eval(const real_t& x,const real_t& y) { return std::min(x,y); }
+  };
+
+  struct BinaryOperatorMax
+  {
+    /** 
+     * Static evaluation of max of values
+     * 
+     * @param x first operand
+     * @param y second operand
+     * 
+     * @return @f$ max(x,y) @f$
+     */
+    static real_t eval(const real_t& x,const real_t& y) { return std::max(x,y); }
+  };
+
   /** 
    * Computes constant function resulting of two constant functions
    * 
@@ -358,9 +384,13 @@ public:
     case BinaryOperation::power: {
       return __getOperatorSimplifiedFunction<BinaryOperatorPower>(f,g);
     }
+    case BinaryOperation::min: {
+      return __getOperatorSimplifiedFunction<BinaryOperatorMin>(f,g);
+    }
+    case BinaryOperation::max: {
+      return __getOperatorSimplifiedFunction<BinaryOperatorMax>(f,g);
+    }
       // these functions are not treated
-    case BinaryOperation::min:
-    case BinaryOperation::max:
     case BinaryOperation::gt:
     case BinaryOperation::lt:
     case BinaryOperation::ge:
