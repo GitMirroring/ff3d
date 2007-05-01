@@ -97,6 +97,16 @@ private:
 
 public:
   /** 
+   * real-only access to the spectral mesh
+   * 
+   * @return __mesh
+   */
+  ConstReferenceCounting<SpectralMesh> mesh() const
+  {
+    return __mesh;
+  }
+
+  /** 
    * Checks if the function can be simplified
    * 
    * @return true
@@ -327,6 +337,7 @@ public:
   SpectralFunction(ConstReferenceCounting<SpectralMesh> mesh, 
 		   const ScalarFunctionBase& f)
     : ScalarFunctionBase(ScalarFunctionBase::spectral),
+      __values(mesh->numberOfVertices()),
       __mesh(mesh),
       __intervalX(__mesh->shape().a()[0],__mesh->shape().b()[0]),
       __intervalY(__mesh->shape().a()[1],__mesh->shape().b()[1]),
@@ -354,6 +365,7 @@ public:
   SpectralFunction(ConstReferenceCounting<SpectralMesh> mesh,
 		   const real_t& d)
     : ScalarFunctionBase(ScalarFunctionBase::spectral),
+      __values(mesh->numberOfVertices()),
       __mesh(mesh),
       __intervalX(__mesh->shape().a()[0],__mesh->shape().b()[0]),
       __intervalY(__mesh->shape().a()[1],__mesh->shape().b()[1]),
@@ -381,6 +393,7 @@ public:
 		   const Vector<real_t>& values)
     
     : ScalarFunctionBase(ScalarFunctionBase::spectral),
+      __values(mesh->numberOfVertices()),
       __mesh(mesh),
       __intervalX(__mesh->shape().a()[0],__mesh->shape().b()[0]),
       __intervalY(__mesh->shape().a()[1],__mesh->shape().b()[1]),
