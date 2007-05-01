@@ -61,12 +61,12 @@ SpectralMesh(const Structured3DMeshShape& degrees,
 	     ReferenceCounting<VerticesCorrespondance> correspondances)
   : Mesh(Mesh::spectralMesh,
 	 Mesh::volume,
-	 new VerticesSet((degrees.shape().nx()+1)*(degrees.shape().ny()+1)*(degrees.shape().nz()+1)),
+	 new VerticesSet((degrees.shape().nx()+2)*(degrees.shape().ny()+2)*(degrees.shape().nz()+2)),
 	 correspondances),
     __degrees(degrees.shape().nx(),degrees.shape().ny(),degrees.shape().nz()),
   __verticesShape(degrees.shape().nx()+1,degrees.shape().ny()+1,degrees.shape().nz()+1, degrees.a(), degrees.b()),
-    __cellShape(degrees.shape().nx(),degrees.shape().ny(),degrees.shape().nz()),
-    __cells((degrees.shape().nx())*(degrees.shape().ny())*(degrees.shape().nz())),
+    __cellShape(degrees.shape().nx()+1,degrees.shape().ny()+1,degrees.shape().nz()+1),
+    __cells((degrees.shape().nx()+1)*(degrees.shape().ny()+1)*(degrees.shape().nz()+1)),
     __facesSet(0),
     __connectivity(*this)
 {
@@ -88,9 +88,9 @@ SpectralMesh(const Structured3DMeshShape& degrees,
   Interval intervalX(__verticesShape.a()[0],__verticesShape.b()[0]) ;
   Interval intervalY(__verticesShape.a()[1],__verticesShape.b()[1]) ;
   Interval intervalZ(__verticesShape.a()[2],__verticesShape.b()[2]) ;
-  GaussLobatto gaussLobattoX(degreeX); 
-  GaussLobatto gaussLobattoY(degreeY);
-  GaussLobatto gaussLobattoZ(degreeZ);
+  GaussLobatto gaussLobattoX(degreeX+1); 
+  GaussLobatto gaussLobattoY(degreeY+1);
+  GaussLobatto gaussLobattoZ(degreeZ+1);
 
   SpectralConformTransformation transformationX(intervalX);
   SpectralConformTransformation transformationY(intervalY);
