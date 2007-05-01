@@ -240,29 +240,6 @@ public:
   }
   
   /** 
-   * Evaluates the function's gradient at position @a x
-   * 
-   * @param x position of evaluation
-   * 
-   * @return @f$ \nabla f (x) \nabla @f$
-   */
-  TinyVector<3,real_t>
-  gradient(const TinyVector<3,real_t>& x) const
-  {
-    Vector<real_t> baseDerivativeValuesX(__basisX.dimension());
-    Vector<real_t> baseDerivativeValuesY(__basisY.dimension());
-    Vector<real_t> baseDerivativeValuesZ(__basisZ.dimension());
-    
-    __basisX.getDerivativeValues(__transformX.inverse(x[0]),baseDerivativeValuesX);
-    __basisY.getDerivativeValues(__transformY.inverse(x[1]),baseDerivativeValuesY);
-    __basisZ.getDerivativeValues(__transformZ.inverse(x[2]),baseDerivativeValuesZ);
-    
-    return TinyVector<3,real_t>((baseDerivativeValuesX*__values) *__transformX.inverseDeterminant(),
-				(baseDerivativeValuesY* __values) *__transformY.inverseDeterminant(),
-				(baseDerivativeValuesZ* __values) *__transformZ.inverseDeterminant());
-  }
-  
-  /** 
    * Evaluates first derivative of the function
    * 
    * @param x position of evaluation
@@ -271,7 +248,31 @@ public:
    */
   real_t dx(const TinyVector<3>& x) const
   {
-    return gradient(x)[0];
+    Vector<real_t> baseDerivativeValuesX(__basisX.dimension());
+    Vector<real_t> baseValuesY(__basisY.dimension());
+    Vector<real_t> baseValuesZ(__basisZ.dimension());
+
+    __basisX.getDerivativeValues(__transformX.inverse(x[0]),baseDerivativeValuesX);
+    __basisY.getValues(__transformY.inverse(x[1]),baseValuesY);
+    __basisZ.getValues(__transformZ.inverse(x[2]),baseValuesZ);
+
+    size_t l = 0;
+    real_t sum = 0;
+    for (size_t i=0; i<__basisX.dimension(); ++i) {
+      const real_t vi = baseDerivativeValuesX[i];
+      for (size_t j=0;j<__basisY.dimension(); ++j) { 
+	const real_t vj = baseValuesY[j];
+	const real_t vi_vj = vi*vj;
+    	for (size_t k=0; k<__basisZ.dimension(); ++k) {
+	  const real_t vk = baseValuesZ[k];
+	  const real_t vi_vj_vk = vi_vj * vk;
+ 	  sum += vi_vj_vk*__values[l];
+	  l++;
+	}
+      }
+    }
+    
+    return sum * __transformX.inverseDeterminant();
   }
   
   /** 
@@ -283,7 +284,31 @@ public:
    */
   real_t dy(const TinyVector<3>& x) const
   {
-    return gradient(x)[1];
+    Vector<real_t> baseValuesX(__basisX.dimension());
+    Vector<real_t> baseDerivativeValuesY(__basisY.dimension());
+    Vector<real_t> baseValuesZ(__basisZ.dimension());
+
+    __basisX.getValues(__transformX.inverse(x[0]),baseValuesX);
+    __basisY.getDerivativeValues(__transformY.inverse(x[1]),baseDerivativeValuesY);
+    __basisZ.getValues(__transformZ.inverse(x[2]),baseValuesZ);
+
+    size_t l = 0;
+    real_t sum = 0;
+    for (size_t i=0; i<__basisX.dimension(); ++i) {
+      const real_t vi = baseValuesX[i];
+      for (size_t j=0;j<__basisY.dimension(); ++j) { 
+	const real_t vj = baseDerivativeValuesY[j];
+	const real_t vi_vj = vi*vj;
+    	for (size_t k=0; k<__basisZ.dimension(); ++k) {
+	  const real_t vk = baseValuesZ[k];
+	  const real_t vi_vj_vk = vi_vj * vk;
+ 	  sum += vi_vj_vk*__values[l];
+	  l++;
+	}
+      }
+    }
+    
+    return sum * __transformY.inverseDeterminant();
   }
   
   /** 
@@ -295,7 +320,31 @@ public:
    */
   real_t dz(const TinyVector<3>& x) const
   {
-    return gradient(x)[2];
+    Vector<real_t> baseValuesX(__basisX.dimension());
+    Vector<real_t> baseValuesY(__basisY.dimension());
+    Vector<real_t> baseDerivativeValuesZ(__basisZ.dimension());
+   
+    __basisX.getValues(__transformX.inverse(x[0]),baseValuesX);
+    __basisY.getValues(__transformY.inverse(x[1]),baseValuesY);
+    __basisZ.getDerivativeValues(__transformZ.inverse(x[2]),baseDerivativeValuesZ);
+  
+    size_t l = 0;
+    real_t sum = 0;
+    for (size_t i=0; i<__basisX.dimension(); ++i) {
+      const real_t vi = baseValuesX[i];
+      for (size_t j=0;j<__basisY.dimension(); ++j) { 
+	const real_t vj = baseValuesY[j];
+	const real_t vi_vj = vi*vj;
+    	for (size_t k=0; k<__basisZ.dimension(); ++k) {
+	  const real_t vk = baseDerivativeValuesZ[k];
+	  const real_t vi_vj_vk = vi_vj * vk;
+ 	  sum += vi_vj_vk*__values[l];
+	  l++;
+	}
+      }
+    }
+    
+    return sum * __transformZ.inverseDeterminant();
   }
   
   /** 
@@ -314,9 +363,9 @@ public:
       __transformX(__intervalX),
       __transformY(__intervalY),
       __transformZ(__intervalZ),
-      __gaussLobattoX(__mesh->degree(0)),
-      __gaussLobattoY(__mesh->degree(1)),
-      __gaussLobattoZ(__mesh->degree(2)),   
+      __gaussLobattoX(__mesh->degree(0)+1),
+      __gaussLobattoY(__mesh->degree(1)+1),
+      __gaussLobattoZ(__mesh->degree(2)+1),   
       __basisX(__mesh->degree(0)),
       __basisY(__mesh->degree(1)),
       __basisZ(__mesh->degree(2))
@@ -345,9 +394,9 @@ public:
       __transformX(__intervalX),
       __transformY(__intervalY),
       __transformZ(__intervalZ),
-      __gaussLobattoX(__mesh->degree(0)),
-      __gaussLobattoY(__mesh->degree(1)),
-      __gaussLobattoZ(__mesh->degree(2)),   
+      __gaussLobattoX(__mesh->degree(0)+1),
+      __gaussLobattoY(__mesh->degree(1)+1),
+      __gaussLobattoZ(__mesh->degree(2)+1),   
       __basisX(__mesh->degree(0)),
       __basisY(__mesh->degree(1)),
       __basisZ(__mesh->degree(2)) /*((__mesh->degree(2))*/
@@ -373,9 +422,9 @@ public:
       __transformX(__intervalX),
       __transformY(__intervalY),
       __transformZ(__intervalZ),
-      __gaussLobattoX(__mesh->degree(0)),
-      __gaussLobattoY(__mesh->degree(1)),
-      __gaussLobattoZ(__mesh->degree(2)),         
+      __gaussLobattoX(__mesh->degree(0)+1),
+      __gaussLobattoY(__mesh->degree(1)+1),
+      __gaussLobattoZ(__mesh->degree(2)+1),         
       __basisX(__mesh->degree(0)),
       __basisY(__mesh->degree(1)),
       __basisZ(__mesh->degree(2))/*((__mesh->degree(2))*/
@@ -401,9 +450,9 @@ public:
       __transformX(__intervalX),
       __transformY(__intervalY),
       __transformZ(__intervalZ),
-      __gaussLobattoX(__mesh->degree(0)),
-      __gaussLobattoY(__mesh->degree(1)),
-      __gaussLobattoZ(__mesh->degree(2)),        
+      __gaussLobattoX(__mesh->degree(0)+1),
+      __gaussLobattoY(__mesh->degree(1)+1),
+      __gaussLobattoZ(__mesh->degree(2)+1),        
       __basisX(__mesh->degree(0)),
       __basisY(__mesh->degree(1)),
       __basisZ(__mesh->degree(2))/*((__mesh->degree(2))*/
