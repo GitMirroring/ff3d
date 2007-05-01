@@ -33,6 +33,8 @@
 #include <SurfaceMeshOfTriangles.hpp>
 #include <SurfaceMeshOfQuadrangles.hpp>
 
+#include <SpectralMesh.hpp>
+
 #include <Information.hpp>
 
 #include <Hexahedron.hpp>
@@ -290,6 +292,16 @@ void RealExpressionIntegrate::execute()
     const SurfaceMeshOfQuadrangles& m
       = static_cast<const SurfaceMeshOfQuadrangles&>(M);
     integral = __integrate(m, f);
+    break;
+  }
+  case Mesh::spectralMesh: {
+    const SpectralMesh& m = static_cast<const SpectralMesh&>(M);
+
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "integral over spectral mesh is not implemented yet!",
+		       ErrorHandler::normal);
+
+    integral = 0;
     break;
   }
   default: {
