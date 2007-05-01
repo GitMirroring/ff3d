@@ -19,12 +19,13 @@
 
 SUFFIXES	= .cpp .hpp .idl .c .h .f .F .o .moc 
 
-EXTRA_DIST	= \
-	femfunction-simplification.at \
-	function-affectation-p1.at \
-	function-affectation-cartesian-q1.at \
-	function-integrale-cartesian-q1.at \
-	function-reference-elements-p1.at \
-	function-reference-elements-cartesian-q1.at \
-	function-reference-vertices-p1.at \
+EXTRA_DIST	=					\
+	femfunction-simplification.at			\
+	function-affectation-cartesian-q1.at		\
+	function-affectation-legendre.at		\
+	function-affectation-p1.at			\
+	function-derivative-legendre.at			\
+	function-integrale-cartesian-q1.at		\
+	function-reference-elements-p1.at		\
+	function-reference-vertices-p1.at		\
 	function-reference-vertices-cartesian-q1.at
