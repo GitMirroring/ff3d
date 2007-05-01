@@ -69,3 +69,5 @@ public:
 
   ~SolverExpression();
 };
+
+#endif // SOLVER_EXPRESSION_HPP
