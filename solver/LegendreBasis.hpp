@@ -102,7 +102,7 @@ public:
    * @return  @f$ L'_i(x) @f$
    */
   real_t getDerivativeValue(const real_t& x,
- 			  const size_t& i) const;
+			    const size_t& i) const;
 
   /** 
    * Constructor
