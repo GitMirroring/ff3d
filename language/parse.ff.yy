@@ -259,7 +259,7 @@
 /* Variables */
 %token <str> VARREALID "real_t variable"
 %token <str> VARVECTID "vector variable"
-%token <str> VARFNCTID VARFEMFNCTID VARSPECFNCTID "function variable"
+%token <str> VARFNCTID "function variable"
 %token <str> MESHID
 
 %token <str> VARSCENEID "scene variable"
@@ -607,7 +607,7 @@ declaration:
 }
 | SFUNCTION NAME '(' meshexp ')'
 {
-  VariableLexerRepository::instance().add(*$2,VARSPECFNCTID);
+  VariableLexerRepository::instance().add(*$2,VARFNCTID);
   ReferenceCounting<RealExpression> __zero
     = new RealExpressionValue(0.);
 
@@ -621,7 +621,7 @@ declaration:
 }
 | FEMFUNCTION NAME '(' meshexp ')'
 {
-  VariableLexerRepository::instance().add(*$2,VARFEMFNCTID);
+  VariableLexerRepository::instance().add(*$2,VARFNCTID);
   ReferenceCounting<RealExpression> __zero
     = new RealExpressionValue(0.);
 
@@ -636,7 +636,7 @@ declaration:
 }
 | FEMFUNCTION NAME '(' meshexp ',' DISCRETIZATIONTYPE ')'
 {
-  VariableLexerRepository::instance().add(*$2,VARFEMFNCTID);
+  VariableLexerRepository::instance().add(*$2,VARFNCTID);
   fferr(0) << "warning: line " << fflexer->lineno()
 	   << ": deprecated syntaxe \"femfunction name(meshName,discretizationType)\"\n";
   fferr(0) << "warning: use \"femfunction name(meshName:discretizationType)\"\n";
@@ -654,7 +654,7 @@ declaration:
 }
 | FEMFUNCTION NAME '(' meshexp ':' DISCRETIZATIONTYPE ')'
 {
-  VariableLexerRepository::instance().add(*$2,VARFEMFNCTID);
+  VariableLexerRepository::instance().add(*$2,VARFNCTID);
 
   ReferenceCounting<RealExpression> __zero
     = new RealExpressionValue(0.);
@@ -674,7 +674,7 @@ declaration:
 }
 | SFUNCTION NAME '(' meshexp ')' '=' fdexp
 {
-  VariableLexerRepository::instance().add(*$2,VARSPECFNCTID);
+  VariableLexerRepository::instance().add(*$2,VARFNCTID);
 
   ReferenceCounting<FunctionExpression> f
     = new FunctionExpressionSpectral($4, $7);
@@ -683,7 +683,7 @@ declaration:
 }
 | FEMFUNCTION NAME '(' meshexp ')' '=' fdexp
 {
-  VariableLexerRepository::instance().add(*$2,VARFEMFNCTID);
+  VariableLexerRepository::instance().add(*$2,VARFNCTID);
   ReferenceCounting<FunctionExpression> f
     = new FunctionExpressionFEM($4, $7,				
 				DiscretizationType::LagrangianFEM1);
@@ -691,14 +691,14 @@ declaration:
 }
 | FEMFUNCTION NAME '(' meshexp ',' DISCRETIZATIONTYPE ')' '=' fdexp
 {
-  VariableLexerRepository::instance().add(*$2,VARFEMFNCTID);
+  VariableLexerRepository::instance().add(*$2,VARFNCTID);
   ReferenceCounting<FunctionExpression> f
     = new FunctionExpressionFEM($4, $9, $6);
   $$ = new InstructionDeclaration<FunctionExpression, FunctionVariable>(*$2,f);
 }
 | FEMFUNCTION NAME '(' meshexp ':' DISCRETIZATIONTYPE ')' '=' fdexp
 {
-  VariableLexerRepository::instance().add(*$2,VARFEMFNCTID);
+  VariableLexerRepository::instance().add(*$2,VARFNCTID);
   ReferenceCounting<FunctionExpression> f
     = new FunctionExpressionFEM($4, $9, $6);
   $$ = new InstructionDeclaration<FunctionExpression, FunctionVariable>(*$2,f);
@@ -786,10 +786,6 @@ affectation:
 | VARFNCTID '=' fdexp
 {
   $$ = new InstructionAffectation<FunctionExpression, FunctionVariable>($1,$3);
-}
-| VARFEMFNCTID '=' fdexp
-{
-  $$ = new InstructionAffectation<FunctionExpressionFEM, FunctionVariable>($1,$3);
 }
 | MESHID '=' meshexp
 {
@@ -1785,16 +1781,6 @@ unknownexp:
   VariableLexerRepository::instance().markAsUnknown($1);
   $$ = new UnknownExpressionFunction($1,$3);
 }
-| VARFEMFNCTID
-{
-  VariableLexerRepository::instance().markAsUnknown($1);
-  $$ = new UnknownExpressionFunction($1);
-}
-| VARFEMFNCTID ':' DISCRETIZATIONTYPE
-{
-  VariableLexerRepository::instance().markAsUnknown($1);
-  $$ = new UnknownExpressionFunction($1,$3);
-}
 ;
 
 fdexp:
@@ -1855,14 +1841,6 @@ functionexp:
   $$ = new FunctionExpressionComposed($1,F1,F2,$7);
 }
 | VARFNCTID
-{
-  $$ = new FunctionExpressionVariable($1);
-}
-| VARFEMFNCTID
-{
-  $$ = new FunctionExpressionVariable($1);
-}
-| VARSPECFNCTID
 {
   $$ = new FunctionExpressionVariable($1);
 }
