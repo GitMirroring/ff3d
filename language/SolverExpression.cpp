@@ -56,19 +56,19 @@
 
 #include <VariableRepository.hpp>
 
-SolverExpression::
-SolverExpression(const SolverExpression& e)
-  : Expression(e),
-    __solver(e.__solver),
-    __solverType(e.__solverType)
-{
-  ;
-}
 
 SolverExpression::
-SolverExpression(const SolverExpression::SolverType& t)
+SolverExpression(ReferenceCounting<UnknownListExpression> unknownList,
+		 ReferenceCounting<MeshExpression> mesh,
+		 ReferenceCounting<SolverOptionsExpression> solverOptions,
+		 ReferenceCounting<ProblemExpression> problemExpression,
+		 ReferenceCounting<DomainExpression> domainExpression)
   : Expression(Expression::solver),
-    __solverType(t)
+    __unknownList(unknownList),
+    __mesh(mesh),
+    __solverOptions(solverOptions),
+    __problemExpression(problemExpression),
+    __domain(domainExpression)
 {
   ;
 }
@@ -257,24 +257,11 @@ SolverExpressionSolveFDM(ReferenceCounting<UnknownListExpression> unknownList,
 			 ReferenceCounting<MeshExpression> mesh,
 			 ReferenceCounting<SolverOptionsExpression> solverOptions,
 			 ReferenceCounting<ProblemExpression> problemExpression)
-  : SolverExpression(SolverExpression::solve),
-    __unknownList(unknownList),
-    __domain(domain),
-    __mesh(mesh),
-    __solverOptions(solverOptions),
-    __problemExpression(problemExpression)
-{
-  ;
-}
-
-SolverExpressionSolveFDM::
-SolverExpressionSolveFDM(const SolverExpressionSolveFDM& s)
-  : SolverExpression(s),
-    __unknownList(s.__unknownList),
-    __domain(s.__domain),
-    __mesh(s.__mesh),
-    __solverOptions(s.__solverOptions),
-    __problemExpression(s.__problemExpression)
+  : SolverExpression(unknownList,
+		     mesh,
+		     solverOptions,
+		     problemExpression,
+		     domain)
 {
   ;
 }
@@ -413,22 +400,10 @@ SolverExpressionSolveFEM(ReferenceCounting<UnknownListExpression> unknownList,
 			 ReferenceCounting<MeshExpression> mesh,
 			 ReferenceCounting<SolverOptionsExpression> solverOptions,
 			 ReferenceCounting<ProblemExpression> problemExpression)
-  : SolverExpression(SolverExpression::solve),
-    __unknownList(unknownList),
-    __mesh(mesh),
-    __solverOptions(solverOptions),
-    __problemExpression(problemExpression)
-{
-  ;
-}
-
-SolverExpressionSolveFEM::
-SolverExpressionSolveFEM(const SolverExpressionSolveFEM& s)
-  : SolverExpression(s),
-    __unknownList(s.__unknownList),
-    __mesh(s.__mesh),
-    __solverOptions(s.__solverOptions),
-    __problemExpression(s.__problemExpression)
+  : SolverExpression(unknownList,
+		     mesh,
+		     solverOptions,
+		     problemExpression)
 {
   ;
 }

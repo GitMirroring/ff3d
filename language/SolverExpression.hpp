@@ -39,35 +39,27 @@
 
   \author Stephane Del Pino
  */
-class Solver;
 class SolverExpression
   : public Expression
 {
 protected:
-  ReferenceCounting<Solver> __solver;
+  ReferenceCounting<UnknownListExpression> __unknownList;
+  ReferenceCounting<MeshExpression> __mesh;
 
-public:
-  enum SolverType {
-    solve,
-    varsolve,
-    variable,
-    undefined
-  };
+  ReferenceCounting<SolverOptionsExpression> __solverOptions;
+  ReferenceCounting<ProblemExpression> __problemExpression;
+
+  ReferenceCounting<DomainExpression> __domain;
 
 private:
-  SolverExpression::SolverType __solverType;
+  SolverExpression(const SolverExpression&);
 
 public:
-  ReferenceCounting<Solver> solver();
-
-  const SolverExpression::SolverType& solverType() const
-  {
-    return __solverType;
-  }
-
-  SolverExpression(const SolverExpression& e);
-
-  SolverExpression(const SolverExpression::SolverType& t);
+  SolverExpression(ReferenceCounting<UnknownListExpression> unknownList,
+		   ReferenceCounting<MeshExpression> mesh,
+		   ReferenceCounting<SolverOptionsExpression> solverOptions,
+		   ReferenceCounting<ProblemExpression> problemExpression,
+		   ReferenceCounting<DomainExpression> domainExpression = 0);
 
   virtual ~SolverExpression();
 };
@@ -76,14 +68,8 @@ class SolverExpressionSolveFEM
   : public SolverExpression
 {
 private:
-  ReferenceCounting<UnknownListExpression> __unknownList;
-
-  ReferenceCounting<MeshExpression> __mesh;
-
-  ReferenceCounting<SolverOptionsExpression> __solverOptions;
-  ReferenceCounting<ProblemExpression> __problemExpression;
-
   std::ostream& put(std::ostream& os) const;
+  SolverExpressionSolveFEM(const SolverExpressionSolveFEM&);
 
 public:
   void execute();
@@ -92,8 +78,6 @@ public:
 			   ReferenceCounting<MeshExpression> mesh,
 			   ReferenceCounting<SolverOptionsExpression> solverOptions,
 			   ReferenceCounting<ProblemExpression> problemExpression);
-
-  SolverExpressionSolveFEM(const SolverExpressionSolveFEM& m);
 
   ~SolverExpressionSolveFEM();
 };
@@ -106,16 +90,9 @@ class SolverExpressionSolveFDM
 private:
   void __setScene(ReferenceCounting<DomainExpression> d) const;
 
-  ReferenceCounting<UnknownListExpression> __unknownList;
-
-  ReferenceCounting<DomainExpression> __domain;
-  ReferenceCounting<MeshExpression> __mesh;
-
-  ReferenceCounting<SolverOptionsExpression> __solverOptions;
-  ReferenceCounting<ProblemExpression> __problemExpression;
-
   std::ostream& put(std::ostream& os) const;
 
+  SolverExpressionSolveFDM(const SolverExpressionSolveFDM&);
 public:
   void execute();
 
@@ -125,43 +102,7 @@ public:
 			   ReferenceCounting<SolverOptionsExpression> solverOptions,
 			   ReferenceCounting<ProblemExpression> problemExpression);
 
-  SolverExpressionSolveFDM(const SolverExpressionSolveFDM& m);
-
   ~SolverExpressionSolveFDM();
-};
-
-class SolverExpressionUndefined
-  : public SolverExpression
-{
-private:
-  std::ostream& put(std::ostream& os) const
-  {
-    os << "undefined solver";
-    return os;
-  }
-
-public:
-  void execute()
-  {
-    ;
-  }
-
-  SolverExpressionUndefined()
-    : SolverExpression(SolverExpression::undefined)
-  {
-    ;
-  }
-
-  SolverExpressionUndefined(const SolverExpressionUndefined& m)
-    : SolverExpression(m)
-  {
-    ;
-  }
-
-  ~SolverExpressionUndefined()
-  {
-    ;
-  }
 };
 
 #endif // SOLVER_EXPRESSION_HPP
