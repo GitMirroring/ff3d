@@ -205,33 +205,6 @@ public:
   gradient(const TinyVector<3,real_t>& x) const = 0;
 
   /** 
-   * Evaluates first derivative of the function
-   * 
-   * @param x position of evaluation
-   * 
-   * @return @f$ \partial_x f at position x @f$
-   */
-  virtual real_t dx(const TinyVector<3, real_t>& V) const = 0;
-
-  /** 
-   * Evaluates second derivative of the function
-   * 
-   * @param x position of evaluation
-   * 
-   * @return @f$ \partial_y f at position x @f$
-   */
-  virtual real_t dy(const TinyVector<3, real_t>& V) const = 0;
-
-  /** 
-   * Evaluates third derivative of the function
-   * 
-   * @param x position of evaluation
-   * 
-   * @return @f$ \partial_z f at position x @f$
-   */
-  virtual real_t dz(const TinyVector<3, real_t>& V) const = 0;
-
-  /** 
    * Constructor
    * 
    * @param mesh the mesh supporting the function

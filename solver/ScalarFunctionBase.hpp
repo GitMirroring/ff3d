@@ -24,6 +24,7 @@
 #include <TinyVector.hpp>
 
 #include <iostream>
+#include <ErrorHandler.hpp>
 
 /**
  * @file   ScalarFunctionBase.hpp
@@ -172,6 +173,69 @@ public:
    * @return @f$ f(X) @f$
    */
   virtual real_t operator()(const TinyVector<3, real_t>& X) const = 0;
+
+  /** 
+   * Evaluates first derivative of the function
+   * 
+   * @param x position of evaluation
+   * 
+   * @return @f$ \partial_x f at position x @f$
+   */
+  virtual real_t dx(const TinyVector<3, real_t>& V) const
+  {
+    std::stringstream errorMsg;
+
+    errorMsg << "cannot compute derivative of non discrete functions :-(\n";
+    errorMsg << "the function " << (*this) << " is not of that kind"
+	     << std::ends;
+
+    throw ErrorHandler(__FILE__,__LINE__,
+		       errorMsg.str(),
+		       ErrorHandler::normal);
+    return 0;
+  }
+
+  /** 
+   * Evaluates second derivative of the function
+   * 
+   * @param x position of evaluation
+   * 
+   * @return @f$ \partial_y f at position x @f$
+   */
+  virtual real_t dy(const TinyVector<3, real_t>& V) const
+  {
+    std::stringstream errorMsg;
+
+    errorMsg << "cannot compute derivative of non discrete functions :-(\n";
+    errorMsg << "the function " << (*this) << " is not of that kind"
+	     << std::ends;
+
+    throw ErrorHandler(__FILE__,__LINE__,
+		       errorMsg.str(),
+		       ErrorHandler::normal);
+    return 0;
+  }
+
+  /** 
+   * Evaluates third derivative of the function
+   * 
+   * @param x position of evaluation
+   * 
+   * @return @f$ \partial_z f at position x @f$
+   */
+  virtual real_t dz(const TinyVector<3, real_t>& V) const
+  {
+    std::stringstream errorMsg;
+
+    errorMsg << "cannot compute derivative of non discrete functions :-(\n";
+    errorMsg << "the function " << (*this) << " is not of that kind"
+	     << std::ends;
+
+    throw ErrorHandler(__FILE__,__LINE__,
+		       errorMsg.str(),
+		       ErrorHandler::normal);
+    return 0;
+  }
 
   /** 
    * Checks if the function can be simplified: it means that composed
