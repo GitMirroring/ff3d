@@ -52,57 +52,67 @@ protected:
   ReferenceCounting<DomainExpression> __domain;
 
 private:
+  void __setScene(ReferenceCounting<DomainExpression> d) const;
+
+  std::ostream& put(std::ostream& os) const;
+
   SolverExpression(const SolverExpression&);
 
 public:
+  void execute();
+
   SolverExpression(ReferenceCounting<UnknownListExpression> unknownList,
 		   ReferenceCounting<MeshExpression> mesh,
 		   ReferenceCounting<SolverOptionsExpression> solverOptions,
 		   ReferenceCounting<ProblemExpression> problemExpression,
 		   ReferenceCounting<DomainExpression> domainExpression = 0);
 
-  virtual ~SolverExpression();
+  ~SolverExpression();
 };
 
-class SolverExpressionSolveFEM
-  : public SolverExpression
-{
-private:
-  std::ostream& put(std::ostream& os) const;
-  SolverExpressionSolveFEM(const SolverExpressionSolveFEM&);
+// class SolverExpressionSolveFEM
+//   : public SolverExpression
+// {
+// private:
+//   std::ostream& put(std::ostream& os) const;
+//   SolverExpressionSolveFEM(const SolverExpressionSolveFEM&);
 
-public:
-  void execute();
+// public:
+//   //  void execute();
 
-  SolverExpressionSolveFEM(ReferenceCounting<UnknownListExpression> unknownList,
-			   ReferenceCounting<MeshExpression> mesh,
-			   ReferenceCounting<SolverOptionsExpression> solverOptions,
-			   ReferenceCounting<ProblemExpression> problemExpression);
+//   SolverExpressionSolveFEM(ReferenceCounting<UnknownListExpression> unknownList,
+// 			   ReferenceCounting<MeshExpression> mesh,
+// 			   ReferenceCounting<SolverOptionsExpression> solverOptions,
+// 			   ReferenceCounting<ProblemExpression> problemExpression);
 
-  ~SolverExpressionSolveFEM();
-};
+//   ~SolverExpressionSolveFEM()
+//   {
+//     ;
+//   }
+// };
 
 
 
-class SolverExpressionSolveFDM
-  : public SolverExpression
-{
-private:
-  void __setScene(ReferenceCounting<DomainExpression> d) const;
+// class SolverExpressionSolveFDM
+//   : public SolverExpression
+// {
+// private:
+//   //  void __setScene(ReferenceCounting<DomainExpression> d) const;
 
-  std::ostream& put(std::ostream& os) const;
+//   std::ostream& put(std::ostream& os) const;
 
-  SolverExpressionSolveFDM(const SolverExpressionSolveFDM&);
-public:
-  void execute();
+//   SolverExpressionSolveFDM(const SolverExpressionSolveFDM&);
+// public:
+//   //  void execute();
 
-  SolverExpressionSolveFDM(ReferenceCounting<UnknownListExpression> unknownList,
-			   ReferenceCounting<DomainExpression> domain,
-			   ReferenceCounting<MeshExpression> mesh,
-			   ReferenceCounting<SolverOptionsExpression> solverOptions,
-			   ReferenceCounting<ProblemExpression> problemExpression);
+//   SolverExpressionSolveFDM(ReferenceCounting<UnknownListExpression> unknownList,
+// 			   ReferenceCounting<DomainExpression> domain,
+// 			   ReferenceCounting<MeshExpression> mesh,
+// 			   ReferenceCounting<SolverOptionsExpression> solverOptions,
+// 			   ReferenceCounting<ProblemExpression> problemExpression);
 
-  ~SolverExpressionSolveFDM();
-};
+//   ~SolverExpressionSolveFDM();
+// }
+  ;
 
 #endif // SOLVER_EXPRESSION_HPP

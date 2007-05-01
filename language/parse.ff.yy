@@ -858,19 +858,19 @@ otherinst:
 {
   $$ = new InstructionList();
 
-  ReferenceCounting<SolverExpressionSolveFDM> solver
-    = new SolverExpressionSolveFDM($1, $3, $5, $6, $8);
+  ReferenceCounting<SolverExpression> solver
+    = new SolverExpression($1, $5, $6, $8, $3);
 
-  $$ = new InstructionEvaluation<SolverExpressionSolveFDM>(solver);
+  $$ = new InstructionEvaluation<SolverExpression>(solver);
 }
 | declareSolve IN meshexp solveopts openblockexp problemexp closeblockexp
 {
   $$ = new InstructionList();
 
-  ReferenceCounting<SolverExpressionSolveFEM> solver
-    = new SolverExpressionSolveFEM($1, $3, $4, $6);
+  ReferenceCounting<SolverExpression> solver
+    = new SolverExpression($1, $3, $4, $6);
 
-  $$ = new InstructionEvaluation<SolverExpressionSolveFEM>(solver);
+  $$ = new InstructionEvaluation<SolverExpression>(solver);
 }
 | USING sceneexp ';'
 {

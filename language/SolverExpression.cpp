@@ -57,6 +57,14 @@
 #include <VariableRepository.hpp>
 
 
+std::ostream& SolverExpression::
+put(std::ostream& os) const
+{
+  os << __FILE__ << ':' << __LINE__ << ": NOT IMPLEMENTED\n";
+  return os;
+}
+
+
 SolverExpression::
 SolverExpression(ReferenceCounting<UnknownListExpression> unknownList,
 		 ReferenceCounting<MeshExpression> mesh,
@@ -79,14 +87,7 @@ SolverExpression::
   ;
 }
 
-std::ostream& SolverExpressionSolveFDM::
-put(std::ostream& os) const
-{
-  os << __FILE__ << ':' << __LINE__ << ": NOT IMPLEMENTED\n";
-  return os;
-}
-
-void SolverExpressionSolveFDM::
+void SolverExpression::
 __setScene(ReferenceCounting<DomainExpression> domainExp) const
 {
   switch(domainExp->domainType()) {
@@ -125,7 +126,7 @@ __setScene(ReferenceCounting<DomainExpression> domainExp) const
   }
 }
 
-void SolverExpressionSolveFDM::
+void SolverExpression::
 execute()
 {
   //! The unknowns
@@ -141,27 +142,38 @@ execute()
 
   __unknownList->execute();
 
-  __domain->execute();
-
-  __setScene(__domain);
+  if (__domain != 0) {
+    __domain->execute();
+    __setScene(__domain);
+  }
 
   __solverOptions->execute();
   __problemExpression->execute();
 
-  switch (__problemExpression->problemType()) {
-  case ProblemExpression::pdeSystem: {
-    (*dynamic_cast<PDESystemExpression&>(*__problemExpression).pdeSystem()).setDomain(__domain->domain());
-    break;
-  }
-  case ProblemExpression::variationalProblem: {
-    (*dynamic_cast<VariationalProblemExpression&>(*__problemExpression).variationalProblem()).setDomain(__domain->domain());
-    break;
-  }
-  default: {
-    throw ErrorHandler(__FILE__,__LINE__,
-		       "unexpected problem type",
-		       ErrorHandler::unexpected);
-  }
+  if (__domain != 0) {
+    switch (__problemExpression->problemType()) {
+    case ProblemExpression::pdeSystem: {
+      (*dynamic_cast<PDESystemExpression&>(*__problemExpression).pdeSystem()).setDomain(__domain->domain());
+      break;
+    }
+    case ProblemExpression::variationalProblem: {
+      (*dynamic_cast<VariationalProblemExpression&>(*__problemExpression).variationalProblem()).setDomain(__domain->domain());
+      break;
+    }
+    default: {
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "unexpected problem type",
+			 ErrorHandler::unexpected);
+    }
+    }
+  } else {
+    if (__problemExpression->hasPOVBoundary()) {
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "cannot use POVRay references in standard FEM discretization.\n"
+			 "You probably forgot to specify the domain in the 'solve' bloc.\n"
+			 "Refere to the Fictitious Domain part of the documentation",
+			 ErrorHandler::normal);
+    }
   }
 
   ffout(2) << "Solving Problem:\n" << '\n';
@@ -171,13 +183,21 @@ execute()
   // Not very nice coding ...
   DiscretizationType discretization((*__unknownList->begin())->discretizationType());
 
-  DegreeOfFreedomSetBuilder dofBuilder(__unknownList->size(),
-				       discretization,
-				       *__mesh->mesh(),
-				       *__domain->domain());
+  ReferenceCounting<DegreeOfFreedomSetBuilder> dofBuilder;
+  if (__domain != 0) {
+    dofBuilder = new DegreeOfFreedomSetBuilder(__unknownList->size(),
+					       discretization,
+					       *__mesh->mesh(),
+					       *__domain->domain());
+  } else {
+    dofBuilder = new DegreeOfFreedomSetBuilder(__unknownList->size(),
+					       discretization,
+					       *__mesh->mesh());
+  }
+
 
   const DegreeOfFreedomSet& degreeOfFreedomSet
-    = dofBuilder.degreeOfFreedomSet();
+    = dofBuilder->degreeOfFreedomSet();
 
   PDESolution u(degreeOfFreedomSet);
 
@@ -221,10 +241,15 @@ execute()
   }
   }
 
-  SolverDriver sd(P, u, discretization,__mesh->mesh(), degreeOfFreedomSet,
-		  SolverDriver::fictitiousDomainMethod);
-
-  sd.run();
+  if (__domain != 0) {
+    SolverDriver sd(P, u, discretization,__mesh->mesh(), degreeOfFreedomSet,
+		    SolverDriver::fictitiousDomainMethod);
+    sd.run();
+  } else {
+    SolverDriver sd(P, u, discretization,__mesh->mesh(), degreeOfFreedomSet,
+		    SolverDriver::standardFEM);
+    sd.run();
+  }
 
   u.getUserFunction(UL);
 
@@ -249,167 +274,4 @@ execute()
 
   //! The mesh is no more used in this region.
   Information::instance().unsetMesh();
-}
-
-SolverExpressionSolveFDM::
-SolverExpressionSolveFDM(ReferenceCounting<UnknownListExpression> unknownList,
-			 ReferenceCounting<DomainExpression> domain,
-			 ReferenceCounting<MeshExpression> mesh,
-			 ReferenceCounting<SolverOptionsExpression> solverOptions,
-			 ReferenceCounting<ProblemExpression> problemExpression)
-  : SolverExpression(unknownList,
-		     mesh,
-		     solverOptions,
-		     problemExpression,
-		     domain)
-{
-  ;
-}
-
-SolverExpressionSolveFDM::
-~SolverExpressionSolveFDM()
-{
-  ;
-}
-
-std::ostream& SolverExpressionSolveFEM::
-put(std::ostream& os) const
-{
-  os << __FILE__ << ':' << __LINE__ << ": NOT IMPLEMENTED\n";
-  return os;
-}
-
-void SolverExpressionSolveFEM::
-execute()
-{
-  //! The unknowns
-  Information::instance().setUnknownList(__unknownList);
-
-  //! Reset solver options.
-  ParameterCenter::instance().reset();
-
-  __mesh->execute();
-
-  //! A mesh is used there. We inform others about that ...
-  Information::instance().setMesh(__mesh->mesh());
-
-  __unknownList->execute();
-
-  __solverOptions->execute();
-  __problemExpression->execute();
-
-  if (__problemExpression->hasPOVBoundary()) {
-    throw ErrorHandler(__FILE__,__LINE__,
-		       "cannot use POVRay references in standard FEM discretization.\n"
-		       "You probably forgot to specify the domain in the 'solve' bloc.\n"
-		       "Refere to the Fictitious Domain part of the documentation",
-		       ErrorHandler::normal);
-  }
-
-  ffout(2) << "Solving Problem:\n" << '\n';
-  ffout(2) << "\tUnknowns: " << (*__unknownList) << '\n';
-  ffout(2) << "\tProblem:  " << (*__problemExpression) << '\n';
-
-  // Not very nice coding ...
-  DiscretizationType discretization((*__unknownList->begin())->discretizationType());
-
-  DegreeOfFreedomSetBuilder dofBuilder(__unknownList->size(),
-				       discretization,
-				       *__mesh->mesh());
-
-  const DegreeOfFreedomSet& degreeOfFreedomSet
-    = dofBuilder.degreeOfFreedomSet();
-
-  PDESolution u(degreeOfFreedomSet);
-
-  typedef
-    std::vector<ConstReferenceCounting<ScalarFunctionBase> >
-    UnknownList;
-  UnknownList UL;
-  ConstReferenceCounting<Mesh> mesh = __mesh->mesh();
-
-  for (UnknownListExpression::iterator i= __unknownList->begin();
-       i != __unknownList->end(); ++i) {
-    UnknownExpression& unknown = **i;
-    unknown.execute();
-
-    ReferenceCounting<FunctionVariable> unknownVariable
-      = VariableRepository::instance().findVariable<FunctionVariable>(unknown.name());
-
-    ConstReferenceCounting<ScalarFunctionBase> f = unknownVariable->expression()->function();
-
-    FEMFunctionBuilder femFunctionBuilder;
-    femFunctionBuilder.build(discretization, mesh, *f);
-    UL.push_back(femFunctionBuilder.getBuiltFunction());
-  }
-
-  u.setUserFunction(UL);
-
-  ConstReferenceCounting<Problem> P;
-  switch (__problemExpression->problemType()) {
-  case ProblemExpression::pdeSystem: {
-    P = (PDESystem*)(dynamic_cast<PDESystemExpression&>(*__problemExpression).pdeSystem());
-    break;
-  }
-  case ProblemExpression::variationalProblem: {
-    P = (VariationalProblem*)(dynamic_cast<VariationalProblemExpression&>(*__problemExpression).variationalProblem());
-    break;
-  }
-  default: {
-    throw ErrorHandler(__FILE__,__LINE__,
-		       "unexpected problem type",
-		       ErrorHandler::unexpected);
-  }
-  }
-
-  SolverDriver sd(P, u, discretization,
-		  (*__mesh).mesh(),
-		  degreeOfFreedomSet,
-		  SolverDriver::standardFEM);
-
-  sd.run();
-
-  u.getUserFunction(UL);
-
-  UnknownListExpressionSet& UList
-    = dynamic_cast<UnknownListExpressionSet&>(*__unknownList);
-  size_t i=0;
-
-  for(UnknownListExpressionSet::listType::iterator iunknown = UList.giveList().begin();
-      iunknown != UList.giveList().end(); ++iunknown) {
-    UnknownExpression& unknown = **iunknown;
-
-    ReferenceCounting<FunctionVariable> unknownVariable
-      = VariableRepository::instance().findVariable<FunctionVariable>(unknown.name());
-
-    (*unknownVariable)
-      = new FunctionExpressionValue(UL[i], false);
-
-    ++i;
-  }
-
-  //! The unknown are no more there.
-  Information::instance().unsetUnknownList();
-
-  //! The mesh is no more used in this region.
-  Information::instance().unsetMesh();
-}
-
-SolverExpressionSolveFEM::
-SolverExpressionSolveFEM(ReferenceCounting<UnknownListExpression> unknownList,
-			 ReferenceCounting<MeshExpression> mesh,
-			 ReferenceCounting<SolverOptionsExpression> solverOptions,
-			 ReferenceCounting<ProblemExpression> problemExpression)
-  : SolverExpression(unknownList,
-		     mesh,
-		     solverOptions,
-		     problemExpression)
-{
-  ;
-}
-
-SolverExpressionSolveFEM::
-~SolverExpressionSolveFEM()
-{
-  ;
 }
