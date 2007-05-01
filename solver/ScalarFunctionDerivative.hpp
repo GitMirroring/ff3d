@@ -21,7 +21,7 @@
 #define SCALAR_FUNCTION_DERIVATIVE_HPP
 
 #include <ScalarFunctionBase.hpp>
-#include <FEMFunctionBase.hpp>
+#include <ReferenceCounting.hpp>
 
 /**
  * @file   ScalarFunctionDerivative.hpp
@@ -30,7 +30,7 @@
  * 
  * @brief  scalar function derivative
  * 
- * @bug only implemented for FEM functions
+ * @bug only implemented for discret functions
  */
 class ScalarFunctionDerivative
   : public ScalarFunctionBase
@@ -44,8 +44,8 @@ public:
 
 private:
   const Direction __direction;	/**< direction of derivation */
-  ConstReferenceCounting<FEMFunctionBase>
-  __functionToDerive;		/**< function to derive */
+  ConstReferenceCounting<ScalarFunctionBase>
+  __functionToDerive;	/**< function to derive */
 
   /** 
    * Writes the function to a stream

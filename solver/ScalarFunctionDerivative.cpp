@@ -79,10 +79,18 @@ ScalarFunctionDerivative(const ScalarFunctionDerivative::Direction& direction,
   : ScalarFunctionBase(ScalarFunctionBase::derivate),
     __direction(direction)
 {
+  switch(functionToDerive->type()) {
+  case ScalarFunctionBase::femfunction:
+  case ScalarFunctionBase::spectral: {
+    const ScalarFunctionBase* f = functionToDerive;
+    __functionToDerive = f;
+    break;
+  }
+  default:
   if (functionToDerive->type() != ScalarFunctionBase::femfunction) {
     std::stringstream errorMsg;
 
-    errorMsg << "cannot compute derivative of non FEM functions :-(\n";
+    errorMsg << "cannot compute derivative of non discrete functions :-(\n";
     errorMsg << "the function " << (*functionToDerive) << " is not of that kind"
 	     << std::ends;
 
@@ -91,8 +99,7 @@ ScalarFunctionDerivative(const ScalarFunctionDerivative::Direction& direction,
 		       ErrorHandler::normal);
 
   }
-  const ScalarFunctionBase* f = functionToDerive;
-  __functionToDerive = dynamic_cast<const FEMFunctionBase*>(f);
+  }
 }
 
 ScalarFunctionDerivative::
