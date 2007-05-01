@@ -710,7 +710,7 @@ public:
 class FunctionExpression;
 class FunctionExpressionFEM;
 template<>
-class InstructionAffectation<FunctionExpressionFEM, FunctionVariable>
+class InstructionAffectation<FunctionExpression, FunctionVariable>
   : public Instruction
 {
 private:
@@ -729,7 +729,7 @@ public:
     ;
   }
 
-  InstructionAffectation(const InstructionAffectation<FunctionExpressionFEM,
+  InstructionAffectation(const InstructionAffectation<FunctionExpression,
 			                              FunctionVariable>& I)
     : Instruction(I),
       __variableName(I.__variableName),

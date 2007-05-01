@@ -46,6 +46,8 @@
 #include <VTKDriver.hpp>
 
 #include <FEMFunction.hpp>
+#include <SpectralFunction.hpp>
+
 #include <ErrorHandler.hpp>
 
 #include <WriterMedit.hpp>
@@ -223,7 +225,7 @@ void InstructionSaveMesh::execute()
 }
 
 void
-InstructionAffectation<FunctionExpressionFEM, FunctionVariable>::
+InstructionAffectation<FunctionExpression, FunctionVariable>::
 execute()
 {
   __expression->execute();
@@ -233,18 +235,33 @@ execute()
 
   ConstReferenceCounting<FunctionExpression> f = functionVariable->expression();
 
-  const FEMFunctionBase& femfunction = dynamic_cast<const FEMFunctionBase&>(*f->function());
+  const ScalarFunctionBase& scalarFunction = *f->function();
 
-  Information::instance().setMesh(femfunction.baseMesh());
+  switch(scalarFunction.type()) {
+  case ScalarFunctionBase::femfunction: {
+    const FEMFunctionBase& femFunction = dynamic_cast<const FEMFunctionBase&>(scalarFunction);
 
-  FEMFunctionBuilder builder;
-  builder.build(femfunction.discretizationType(),
-		femfunction.baseMesh(),
-		*newValue);
+    Information::instance().setMesh(femFunction.baseMesh());
 
-  (*functionVariable) = new FunctionExpressionValue(builder.getBuiltFunction(), false);
+    FEMFunctionBuilder builder;
+    builder.build(femFunction.discretizationType(),
+		  femFunction.baseMesh(),
+		  *newValue);
 
-  Information::instance().unsetMesh();
+    (*functionVariable) = new FunctionExpressionValue(builder.getBuiltFunction(), false);
+
+    Information::instance().unsetMesh();
+    break;
+  }
+  case ScalarFunctionBase::spectral: {
+    const SpectralFunction& spectralFunction = dynamic_cast<const SpectralFunction&>(scalarFunction);
+    (*functionVariable) = new FunctionExpressionValue(new SpectralFunction(spectralFunction.mesh(), *newValue),false);
+    break;
+  }
+  default: {
+    (*functionVariable) = __expression;
+  }
+  }
 }
 
 
