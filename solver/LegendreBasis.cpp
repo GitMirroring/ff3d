@@ -56,11 +56,11 @@ getDerivativeValues(const real_t& x,
   derivateValues[0]= 0;
   if (__degree == 0) return ;
 
-  Vector<real_t> values(derivateValues.size()-1);
-  getValues(x,values);
-    
   derivateValues[1]= 1;
   if (__degree == 1) return ;
+
+  Vector<real_t> values(derivateValues.size()-1);
+  getValues(x,values);
 
   for (size_t n=1; n<derivateValues.size()-1; ++n) {
     derivateValues[n+1]
@@ -68,7 +68,7 @@ getDerivativeValues(const real_t& x,
 	 - n*derivateValues[n-1])
       / (n+1);
   }
-}
+ }
 
 real_t LegendreBasis::
 getValue(const real_t& x, 
