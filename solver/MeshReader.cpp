@@ -56,13 +56,17 @@ MeshReader::__createMesh()
     = new VerticesCorrespondance((*__vertices).numberOfVertices());
 
   if (__hexahedra != 0) {
+    SurfaceMeshOfQuadrangles* quadrilaterals = 0;
+    if (__quadrilaterals != 0) {
+      quadrilaterals = new SurfaceMeshOfQuadrangles(__vertices,
+						    correspondance,
+						    __quadrilatermals);
+    }
     MeshOfHexahedra* m
       = new MeshOfHexahedra(__vertices,
 			    correspondance,
 			    __hexahedra,
-			    new SurfaceMeshOfQuadrangles(__vertices,
-							 correspondance,
-							 __quadrilaterals));
+			    quadrilaterals);
     __mesh = m;
     ffout(3) << "- Number of Hexahedra: " << (*__hexahedra).size() << '\n';
     return;
@@ -70,13 +74,17 @@ MeshReader::__createMesh()
 
 
   if (__tetrahedra != 0) {
+    SurfaceMeshOfTriangles* triangles = 0;
+    if (__triangles != 0) {
+      triangles = new SurfaceMeshOfTriangles(__vertices,
+					     correspondance,
+					     __triangles);
+    }
     MeshOfTetrahedra* m
       = new MeshOfTetrahedra(__vertices,
 			     correspondance,
 			     __tetrahedra,
-			     new SurfaceMeshOfTriangles(__vertices,
-							correspondance,
-							__triangles));
+			     triangles);
     __mesh = m;
     ffout(3) << "- Number of Tetrahedra: " << (*__tetrahedra).size() << '\n';
     return;
