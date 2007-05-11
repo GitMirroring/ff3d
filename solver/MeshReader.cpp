@@ -60,7 +60,7 @@ MeshReader::__createMesh()
     if (__quadrilaterals != 0) {
       quadrilaterals = new SurfaceMeshOfQuadrangles(__vertices,
 						    correspondance,
-						    __quadrilatermals);
+						    __quadrilaterals);
     }
     MeshOfHexahedra* m
       = new MeshOfHexahedra(__vertices,
