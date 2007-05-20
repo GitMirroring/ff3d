@@ -72,9 +72,9 @@ getFunction() const
   }
 
   FEMFunctionBuilder builder;
-  DiscretizationType d(DiscretizationType::LagrangianFEM1);
+  DiscretizationType d(DiscretizationType::lagrangianFEM1);
   builder.build(d, __mesh, v);
-  return builder.getBuiltFunction();
+  return builder.getBuiltScalarFunction();
 }
 
 ScalarFunctionReaderMedit::

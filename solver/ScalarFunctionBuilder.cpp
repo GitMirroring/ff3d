@@ -206,7 +206,7 @@ class ScalarFunctionBuilder::Simplifier
 		  f2.baseMesh(),
 		  femValues,
 		  outsideValue);
-    return builder.getBuiltFunction();
+    return builder.getBuiltScalarFunction();
   }
 
   /** 
@@ -239,7 +239,7 @@ class ScalarFunctionBuilder::Simplifier
 		  f1.baseMesh(),
 		  femValues,
 		  outsideValue);
-    return builder.getBuiltFunction();
+    return builder.getBuiltScalarFunction();
   }
 
   /** 
@@ -258,8 +258,8 @@ class ScalarFunctionBuilder::Simplifier
   {
     Vector<real_t> femValues(f1.values().size());
 
-    assert(f1.discretizationType() == f2.discretizationType());
-    assert(f1.baseMesh() == f2.baseMesh());
+    ASSERT(f1.discretizationType() == f2.discretizationType());
+    ASSERT(f1.baseMesh() == f2.baseMesh());
 
     for (size_t i=0; i<femValues.size(); ++i) {
       femValues[i] = BinaryOperatorType::eval(f1[i],f2[i]);
@@ -273,7 +273,7 @@ class ScalarFunctionBuilder::Simplifier
 		  f1.baseMesh(),
 		  femValues,
 		  outsideValue);
-    return builder.getBuiltFunction();
+    return builder.getBuiltScalarFunction();
   }
 
 
@@ -436,7 +436,7 @@ public:
 void ScalarFunctionBuilder::
 setFunction(ConstReferenceCounting<ScalarFunctionBase> f)
 {
-  assert(__builtFunction == 0);
+  ASSERT(__builtFunction == 0);
   __builtFunction = f;
 }
 
@@ -444,7 +444,7 @@ void ScalarFunctionBuilder::
 setBinaryOperation(const BinaryOperation binaryOperation,
 		   ConstReferenceCounting<ScalarFunctionBase> f)
 {
-  assert(__builtFunction != 0);
+  ASSERT(__builtFunction != 0);
 
   Simplifier simplifier;
 
@@ -543,7 +543,7 @@ setBinaryOperation(const BinaryOperation binaryOperation,
 void ScalarFunctionBuilder::
 setUnaryMinus()
 {
-  assert(__builtFunction != 0);
+  ASSERT(__builtFunction != 0);
   switch (__builtFunction->type()) {
   case ScalarFunctionBase::constant: {
     const ScalarFunctionConstant& f
@@ -573,7 +573,7 @@ setUnaryMinus()
 		  f.baseMesh(),
 		  femValues,
 		  outsideValue);
-    __builtFunction = builder.getBuiltFunction();
+    __builtFunction = builder.getBuiltScalarFunction();
     break;
   }
   default: {
@@ -585,7 +585,7 @@ setUnaryMinus()
 void ScalarFunctionBuilder::
 setNot()
 {
-  assert(__builtFunction != 0);
+  ASSERT(__builtFunction != 0);
   __builtFunction = new ScalarFunctionNot(__builtFunction);
 }
 
@@ -593,6 +593,6 @@ setNot()
 void ScalarFunctionBuilder::
 setCFunction(const std::string& cfunction)
 {
-  assert(__builtFunction != 0);
+  ASSERT(__builtFunction != 0);
   __builtFunction = new ScalarFunctionCFunction(cfunction, __builtFunction);
 }

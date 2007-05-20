@@ -92,9 +92,9 @@ execute()
     }
 
     FEMFunctionBuilder builder;
-    DiscretizationType d(DiscretizationType::LagrangianFEM1);
+    DiscretizationType d(DiscretizationType::lagrangianFEM1);
     builder.build(d,m,values);
-    __scalarFunction = builder.getBuiltFunction();
+    __scalarFunction = builder.getBuiltScalarFunction();
     break;
   }
   default: {

@@ -23,6 +23,7 @@
 #include <FiniteElementTraits.hpp>
 
 #include <Structured3DMesh.hpp>
+#include <SpectralMesh.hpp>
 #include <MeshOfTetrahedra.hpp>
 #include <MeshOfHexahedra.hpp>
 
@@ -39,27 +40,27 @@ __build(const DiscretizationType& d,
   typedef typename MeshType::CellType CellType;
 
   switch(d.type()) {
-  case DiscretizationType::LagrangianFEM0: {
+  case DiscretizationType::lagrangianFEM0: {
     typedef
-      FiniteElementTraits<CellType,DiscretizationType::LagrangianFEM0>
+      FiniteElementTraits<CellType,DiscretizationType::lagrangianFEM0>
       FETraits;
 
     __builtFunction
       = new FEMFunction<MeshType, FETraits>(mesh);
     break;
   }
-  case DiscretizationType::LagrangianFEM1: {
+  case DiscretizationType::lagrangianFEM1: {
     typedef
-      FiniteElementTraits<CellType,DiscretizationType::LagrangianFEM1>
+      FiniteElementTraits<CellType,DiscretizationType::lagrangianFEM1>
       FETraits;
 
     __builtFunction
       = new FEMFunction<MeshType, FETraits>(mesh);
     break;
   }
-  case DiscretizationType::LagrangianFEM2: {
+  case DiscretizationType::lagrangianFEM2: {
     typedef
-      FiniteElementTraits<CellType,DiscretizationType::LagrangianFEM2>
+      FiniteElementTraits<CellType,DiscretizationType::lagrangianFEM2>
       FETraits;
 
     __builtFunction
@@ -91,6 +92,12 @@ build(const DiscretizationType& d,
   case Mesh::hexahedraMesh: {
     const MeshOfHexahedra* m
       = dynamic_cast<const MeshOfHexahedra*>(mesh);
+    this->__build(d, m);
+    break;
+  }
+  case Mesh::spectralMesh: {
+    const SpectralMesh* m
+      = dynamic_cast<const SpectralMesh*>(mesh);
     this->__build(d, m);
     break;
   }
@@ -139,11 +146,18 @@ build(const DiscretizationType& d,
   femFunctionView.setOutsideValue(outsideValue);
 }
 
-ConstReferenceCounting<ScalarFunctionBase>
+ReferenceCounting<FEMFunctionBase>
 FEMFunctionBuilder::
-getBuiltFunction() const
+getBuiltFEMFunction()
 {
   return __builtFunction;
+}
+
+ConstReferenceCounting<ScalarFunctionBase>
+FEMFunctionBuilder::
+getBuiltScalarFunction() const
+{
+  return static_cast<const FEMFunctionBase*>(__builtFunction);
 }
 
 FEMFunctionBuilder::

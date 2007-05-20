@@ -48,7 +48,7 @@ void FunctionExpressionFEM::execute()
 		  __mesh->mesh());
   }
 
-  __scalarFunction = builder.getBuiltFunction();
+  __scalarFunction = builder.getBuiltScalarFunction();
 
   // function has now been evaluated.
   __functionExpression = 0;

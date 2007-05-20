@@ -248,7 +248,7 @@ execute()
 		  femFunction.baseMesh(),
 		  *newValue);
 
-    (*functionVariable) = new FunctionExpressionValue(builder.getBuiltFunction(), false);
+    (*functionVariable) = new FunctionExpressionValue(builder.getBuiltScalarFunction(), false);
 
     Information::instance().unsetMesh();
     break;

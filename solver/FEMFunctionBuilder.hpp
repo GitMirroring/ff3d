@@ -24,6 +24,7 @@
 #include <Vector.hpp>
 
 class ScalarFunctionBase;
+class FEMFunctionBase;
 class Mesh;
 
 /**
@@ -38,7 +39,7 @@ class Mesh;
 class FEMFunctionBuilder
 {
 private:
-  ReferenceCounting<ScalarFunctionBase>
+  ReferenceCounting<FEMFunctionBase>
   __builtFunction;		/**< the built function */
 
   /** 
@@ -88,11 +89,19 @@ public:
 	     const real_t& outsideValue = 0);
 
   /** 
-   * Read-only access to the built function
+   * Access to the built function
    * 
    * @return __builtFunction
    */
-  ConstReferenceCounting<ScalarFunctionBase> getBuiltFunction() const;
+  ReferenceCounting<FEMFunctionBase> getBuiltFEMFunction();
+
+  /** 
+   * Read-only access to the built function viewed as a standard
+   * scalar function
+   * 
+   * @return __builtFunction
+   */
+  ConstReferenceCounting<ScalarFunctionBase> getBuiltScalarFunction() const;
 
   /** 
    * Constructor
