@@ -49,6 +49,10 @@ private:
   ConstReferenceCounting<SpectralMesh>
   __mesh;			/**< the mesh where the function
 				   leaves */
+
+  const DiscretizationType::Type
+  __discretizationType;		/**< type of discretization*/
+
   const Interval __intervalX;	/**< interval in the @f$ x @f$ direction */
   const Interval __intervalY;	/**< interval in the @f$ y @f$ direction */
   const Interval __intervalZ;	/**< interval in the @f$ z @f$ direction */
@@ -97,6 +101,40 @@ private:
 
 public:
   /** 
+   * Read-only access to the set of values
+   * 
+   * @return __values
+   */
+  const Vector<real_t>& values() const
+  {
+    return __values;
+  }
+
+  /** 
+   * access to the value at the ith degree of freedom
+   * 
+   * @param i number of the degree of freedom
+   * 
+   * @return __values[i]
+   */
+  inline real_t& operator[](const size_t& i)
+  {
+    return __values[i];
+  }
+
+  /** 
+   * Read only Access to the value at the ith degree of freedom
+   * 
+   * @param i number of the degree of freedom
+   * 
+   * @return __values[i]
+   */
+  inline const real_t& operator[](const size_t& i) const
+  {
+    return __values[i];
+  }
+
+  /** 
    * real-only access to the spectral mesh
    * 
    * @return __mesh
@@ -114,6 +152,16 @@ public:
   bool canBeSimplified() const
   {
     return false;//true;
+  }
+
+  /** 
+   * The type of the spectral function
+   * 
+   * @return __discretizationType
+   */
+  const DiscretizationType::Type& discretizationType() const
+  {
+    return __discretizationType;
   }
 
   /** 
@@ -357,6 +405,7 @@ public:
     : ScalarFunctionBase(ScalarFunctionBase::spectral),
       __values(mesh->numberOfVertices()),
       __mesh(mesh),
+      __discretizationType(DiscretizationType::spectralLegendre),
       __intervalX(__mesh->shape().a()[0],__mesh->shape().b()[0]),
       __intervalY(__mesh->shape().a()[1],__mesh->shape().b()[1]),
       __intervalZ(__mesh->shape().a()[2],__mesh->shape().b()[2]),
@@ -369,10 +418,6 @@ public:
       __basisX(__mesh->degree(0)),
       __basisY(__mesh->degree(1)),
       __basisZ(__mesh->degree(2))
-    
-   
-    
-    /*((__mesh->degree(2))*/
   {
     ;
   }
@@ -388,6 +433,7 @@ public:
     : ScalarFunctionBase(ScalarFunctionBase::spectral),
       __values(mesh->numberOfVertices()),
       __mesh(mesh),
+      __discretizationType(DiscretizationType::spectralLegendre),
       __intervalX(__mesh->shape().a()[0],__mesh->shape().b()[0]),
       __intervalY(__mesh->shape().a()[1],__mesh->shape().b()[1]),
       __intervalZ(__mesh->shape().a()[2],__mesh->shape().b()[2]),
@@ -416,6 +462,7 @@ public:
     : ScalarFunctionBase(ScalarFunctionBase::spectral),
       __values(mesh->numberOfVertices()),
       __mesh(mesh),
+      __discretizationType(DiscretizationType::spectralLegendre),
       __intervalX(__mesh->shape().a()[0],__mesh->shape().b()[0]),
       __intervalY(__mesh->shape().a()[1],__mesh->shape().b()[1]),
       __intervalZ(__mesh->shape().a()[2],__mesh->shape().b()[2]),
@@ -444,6 +491,7 @@ public:
     : ScalarFunctionBase(ScalarFunctionBase::spectral),
       __values(mesh->numberOfVertices()),
       __mesh(mesh),
+      __discretizationType(DiscretizationType::spectralLegendre),
       __intervalX(__mesh->shape().a()[0],__mesh->shape().b()[0]),
       __intervalY(__mesh->shape().a()[1],__mesh->shape().b()[1]),
       __intervalZ(__mesh->shape().a()[2],__mesh->shape().b()[2]),
@@ -457,7 +505,7 @@ public:
       __basisY(__mesh->degree(1)),
       __basisZ(__mesh->degree(2))/*((__mesh->degree(2))*/
   {
-    assert(__values.size() == values.size());
+    ASSERT(__values.size() == values.size());
     __values = values;
   }
   
