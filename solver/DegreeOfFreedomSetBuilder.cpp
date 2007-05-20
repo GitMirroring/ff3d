@@ -22,6 +22,7 @@
 
 #include <DegreeOfFreedomSetManager.hpp>
 
+#include <SpectralMesh.hpp>
 #include <Structured3DMesh.hpp>
 #include <MeshOfTetrahedra.hpp>
 #include <MeshOfHexahedra.hpp>
@@ -53,20 +54,20 @@ __buildFEMCorrespondance(const MeshType& mesh,
   size_t numberOfUsedDOF = 0;
   size_t dofPositionNumber = 0;
 
-  const VerticesCorrespondance& verticeCorrespondance = *mesh.verticesCorrespondance();
+  const VerticesCorrespondance& verticesCorrespondance = *mesh.verticesCorrespondance();
 
   // vertices dof management
   if (FiniteElementType::numberOfVertexDegreesOfFreedom > 0) {
     for (size_t i=0; i<mesh.numberOfVertices(); ++i) {
-      correspondance[i] = verticeCorrespondance[i];
-      numberOfUsedDOF = std::max(verticeCorrespondance[i],numberOfUsedDOF);
+      correspondance[i] = verticesCorrespondance[i];
+      numberOfUsedDOF = std::max(verticesCorrespondance[i],numberOfUsedDOF);
       dofPositionNumber++;
     }
   }
 
   // edge dof management
   if (FiniteElementType::numberOfEdgeDegreesOfFreedom > 0) {
-    assert(mesh.hasEdges());
+    ASSERT(mesh.hasEdges());
 
     typedef TinyVector<2,size_t> VerticesPair;
 
@@ -79,8 +80,8 @@ __buildFEMCorrespondance(const MeshType& mesh,
 
     for (size_t i=0; i<mesh.numberOfEdges(); ++i) {
       const Edge& edge = mesh.edge(i);
-      const size_t v0 = verticeCorrespondance[mesh.vertexNumber(edge(0))];
-      const size_t v1 = verticeCorrespondance[mesh.vertexNumber(edge(1))];
+      const size_t v0 = verticesCorrespondance[mesh.vertexNumber(edge(0))];
+      const size_t v1 = verticesCorrespondance[mesh.vertexNumber(edge(1))];
 
       TinyVector<2,size_t> verticesPair;
       verticesPair[0] = std::min(v0,v1);
@@ -105,7 +106,7 @@ __buildFEMCorrespondance(const MeshType& mesh,
 
   // faces dof management
   if (FiniteElementType::numberOfFaceDegreesOfFreedom > 0) {
-    assert(mesh.hasFaces());
+    ASSERT(mesh.hasFaces());
 
     typedef TinyVector<MeshType::FaceType::NumberOfVertices,size_t> VerticesList;
 
@@ -121,7 +122,7 @@ __buildFEMCorrespondance(const MeshType& mesh,
       std::set<size_t> verticesSet;
 
       for (size_t j=0; j<MeshType::FaceType::NumberOfVertices; ++j) {
-	verticesSet.insert(verticeCorrespondance[mesh.vertexNumber(face(j))]);
+	verticesSet.insert(verticesCorrespondance[mesh.vertexNumber(face(j))]);
       }
       VerticesList verticesList;
       {
@@ -178,18 +179,18 @@ __buildCorrespondance(const MeshType& mesh,
   typedef typename MeshType::CellType CellType;
 
   switch (discretization.type()) {
-  case DiscretizationType::LagrangianFEM1: {
+  case DiscretizationType::lagrangianFEM1: {
     typedef
       typename FiniteElementTraits<CellType,
-      DiscretizationType::LagrangianFEM1>::Type
+      DiscretizationType::lagrangianFEM1>::Type
       FiniteElementType;
 
     return this->__buildFEMCorrespondance<MeshType,FiniteElementType>(mesh,correspondance);
   }
-  case DiscretizationType::LagrangianFEM2: {
+  case DiscretizationType::lagrangianFEM2: {
     typedef
       typename FiniteElementTraits<CellType,
-      DiscretizationType::LagrangianFEM2>::Type
+      DiscretizationType::lagrangianFEM2>::Type
       FiniteElementType;
 
     return this->__buildFEMCorrespondance<MeshType,FiniteElementType>(mesh,correspondance);
@@ -292,10 +293,10 @@ __buildFictitious(const size_t& numberOfVariables,
   typedef typename MeshType::CellType CellType;
 
   switch (discretization.type()) {
-  case DiscretizationType::LagrangianFEM1: {
+  case DiscretizationType::lagrangianFEM1: {
     typedef
       typename FiniteElementTraits<CellType,
-      DiscretizationType::LagrangianFEM1>::Type
+      DiscretizationType::lagrangianFEM1>::Type
       FiniteElementType;
 
     this->__buildFEMFictitious<MeshType,FiniteElementType>(numberOfVariables,
@@ -303,10 +304,10 @@ __buildFictitious(const size_t& numberOfVariables,
 							   domain);
     break;
   }
-  case DiscretizationType::LagrangianFEM2: {
+  case DiscretizationType::lagrangianFEM2: {
     typedef
       typename FiniteElementTraits<CellType,
-      DiscretizationType::LagrangianFEM2>::Type
+      DiscretizationType::lagrangianFEM2>::Type
       FiniteElementType;
 
     this->__buildFEMFictitious<MeshType,FiniteElementType>(numberOfVariables,
@@ -345,6 +346,13 @@ DegreeOfFreedomSetBuilder(const size_t& numberOfVariables,
 				    correspondance);
     break;
   }
+  case Mesh::hexahedraMesh: {
+    numberOfUsedDegreeOfFreedom
+      = this->__buildCorrespondance(static_cast<const MeshOfHexahedra&>(mesh),
+				    discretization,
+				    correspondance);
+    break;
+  }
   case Mesh::tetrahedraMesh: {
     numberOfUsedDegreeOfFreedom
       = this->__buildCorrespondance(static_cast<const MeshOfTetrahedra&>(mesh),
@@ -352,9 +360,9 @@ DegreeOfFreedomSetBuilder(const size_t& numberOfVariables,
 				    correspondance);
     break;
   }
-  case Mesh::hexahedraMesh: {
+  case Mesh::spectralMesh: {
     numberOfUsedDegreeOfFreedom
-      = this->__buildCorrespondance(static_cast<const MeshOfHexahedra&>(mesh),
+      = this->__buildCorrespondance(static_cast<const SpectralMesh&>(mesh),
 				    discretization,
 				    correspondance);
     break;
