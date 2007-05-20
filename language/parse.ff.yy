@@ -630,7 +630,7 @@ declaration:
 
   ReferenceCounting<FunctionExpression> f
     = new FunctionExpressionFEM($4, zero,
-				DiscretizationType::LagrangianFEM1);
+				DiscretizationType::lagrangianFEM1);
 
   $$ = new InstructionDeclaration<FunctionExpression, FunctionVariable>(*$2,f);
 }
@@ -686,7 +686,7 @@ declaration:
   VariableLexerRepository::instance().add(*$2,VARFNCTID);
   ReferenceCounting<FunctionExpression> f
     = new FunctionExpressionFEM($4, $7,				
-				DiscretizationType::LagrangianFEM1);
+				DiscretizationType::lagrangianFEM1);
   $$ = new InstructionDeclaration<FunctionExpression, FunctionVariable>(*$2,f);
 }
 | FEMFUNCTION NAME '(' meshexp ',' DISCRETIZATIONTYPE ')' '=' fdexp
