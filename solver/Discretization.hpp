@@ -44,7 +44,8 @@ class Discretization
 public:
   //! The set of discretization types
   enum Type {
-    FEM
+    FEM,
+    spectral
   };
 
 protected:
@@ -71,7 +72,7 @@ public:
    */
   void setDirichletList(const Vector<bool>& dirichletList)
   {
-    assert(__dirichletList == 0);
+    ASSERT(__dirichletList == 0);
     __dirichletList = &dirichletList;
   }
 
