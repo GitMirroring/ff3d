@@ -1,5 +1,5 @@
 //  This file is part of ff3d - http://www.freefem.org/ff3d
-//  Copyright (C) 2001, 2002, 2003 Stéphane Del Pino
+//  Copyright (C) 2007 Stéphane Del Pino
 
 //  This program is free software; you can redistribute it and/or modify
 //  it under the terms of the GNU General Public License as published by
@@ -21,29 +21,19 @@
 #define UNKNOWN_EXPRESSION_FUNCTION_HPP
 
 #include <UnknownExpression.hpp>
+#include <string>
 
 class UnknownExpressionFunction
   : public UnknownExpression
 {
 private:
-  void __preExecute()
-  {
-    ;
-  }
-
+  void __preExecute();
+  static DiscretizationType::Type __getFunctionType(const std::string& functionName);
 public:
   UnknownExpressionFunction(const std::string& name,
-			    const DiscretizationType::Type& type
-			    = DiscretizationType::LagrangianFEM1)
-    : UnknownExpression(UnknownExpression::declaration, name, type)
-  {
-    ;
-  }
+			    const DiscretizationType::Type& type = DiscretizationType::functionLike);
 
-  ~UnknownExpressionFunction()
-  {
-    ;
-  }
+  ~UnknownExpressionFunction();
 };
 
 #endif // UNKNOWN_EXPRESSION_FUNCTION_HPP

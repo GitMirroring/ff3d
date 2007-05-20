@@ -48,7 +48,7 @@ public:
    */
   UnknownExpressionDeclaration(const std::string& name,
 			       const DiscretizationType::Type& type
-			       = DiscretizationType::LagrangianFEM1);
+			       = DiscretizationType::undefined);
 
   /** 
    * Destructor
