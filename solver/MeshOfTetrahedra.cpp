@@ -97,17 +97,35 @@ void MeshOfTetrahedra::buildLocalizationTools()
   }
   ffout(3) << "- Bounding box is " << __a << ',' << __b << '\n';
 
+  __a -= TinyVector<3,real_t>(1,1,1);
+  __b += TinyVector<3,real_t>(1,1,1);
+
   ffout(3) << "- Building the octree\n";
   __octree = new Octree<size_t, 3>(__a,__b);
 
   for (size_t i = 0; i < this->numberOfCells(); ++i) {
     ConformTransformationP1Tetrahedron T(this->cell(i));
 
-    TinyVector<3,real_t> X;
-    T.value(P1TetrahedronFiniteElement::massCenter(), X);
-
-    (*__octree).add(i,X);
+    for (size_t k=0; k<QuadratureFormulaP1Tetrahedron::numberOfQuadraturePoints; ++k) {
+      TinyVector<3,real_t> X;
+      T.value(QuadratureFormulaP1Tetrahedron::instance()[k], X);
+      (*__octree).add(i,X);
+    }
   }
+
+  Vector<bool> usedVertices(this->numberOfVertices());
+  usedVertices = false;
+  for (size_t i = 0; i < this->numberOfCells(); ++i) {
+    for (size_t k=0; k<CellType::NumberOfVertices; ++k) {
+      const Vertex& x = this->cell(i)(k);
+      const size_t vertexNumber = this->vertexNumber(x);
+      if (not usedVertices[vertexNumber]) {
+	usedVertices[vertexNumber] = true;
+	(*__octree).add(i,x);
+      }
+    }
+  }
+
   ffout(3) << "Generating localization in tetrahedra mesh: done\n";
 }
 
