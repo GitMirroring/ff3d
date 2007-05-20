@@ -185,6 +185,7 @@ noinst_HEADERS	=					\
 	SolverDriver.hpp				\
 	SolverDriverOptions.hpp				\
 	SpectralConformTransformation.hpp               \
+	SpectralDiscretization.hpp			\
 	SpectralFunction.hpp				\
 	SpectralMesh.hpp				\
 	SpectralMethod.hpp				\
