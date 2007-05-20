@@ -313,7 +313,7 @@ void MeshSimplifier::Internals<CellType>::__triangleExist(size_t& frontSize,
     edgesList.remove(ed1);
     --frontSize;
   }
-  assert(frontSize==edgesList.size());
+  ASSERT(frontSize==edgesList.size());
   ffout(4)<<"edge qu'on garde "<<eadd1.first<<" "<<eadd1.second<<"\n";
   //on cherche l'arete qui nous a amene la et on garde le tr non courant
   //ffout(4)<<"edge delete "<<edelete.first<<" "<<edelete.second<<"\n";
@@ -323,12 +323,12 @@ void MeshSimplifier::Internals<CellType>::__triangleExist(size_t& frontSize,
     typename std::set<CellType*>::iterator jjt=eT.begin();
     if((*jjt)!=(currentElt)) {
       eAdd.insert(*jjt);
-      //assert(!((*jjt)->find(otherPoint)));
+      //ASSERT(!((*jjt)->find(otherPoint)));
       (*(*jjt)).replace(commonPoint,otherPoint);
     } else {
       ++jjt;
       eAdd.insert(*jjt);
-      //assert(!((*jjt)->find(otherPoint)));
+      //ASSERT(!((*jjt)->find(otherPoint)));
       (*(*jjt)).replace(commonPoint,otherPoint);
     }
   }
@@ -339,7 +339,7 @@ void MeshSimplifier::Internals<CellType>::__triangleExist(size_t& frontSize,
     edgesList.remove(edelete);
     --frontSize;
   }
-  assert(frontSize==edgesList.size());
+  ASSERT(frontSize==edgesList.size());
   eadd1=__order(eadd1);
   edgeElements[eadd1]=eAdd;
 
@@ -432,7 +432,7 @@ bool MeshSimplifier::Internals<CellType>::__findReplaceEdge(bool& isDelete,
     //ffout(4)<<"ewhile avt"<<ewhile.first<<" "<<ewhile.second<<"\n";
 
     ierelements=edgeElements.find(ewhile);
-    assert(ierelements!=edgeElements.end());
+    ASSERT(ierelements!=edgeElements.end());
     //les 2 tr associes a l'arete
     eT=(*ierelements).second;
     //l'arete modifiee
@@ -460,7 +460,7 @@ bool MeshSimplifier::Internals<CellType>::__findReplaceEdge(bool& isDelete,
 	etemp.exist=true;
 	vEdgeDelete.push_back(etemp);
 	if(eT.size()!=2) {
-	  assert(eT.size()==1);
+	  ASSERT(eT.size()==1);
 	  ffout(4)<<"boule non ferme \n";
 	  forcontinue=false;
 	} else {
@@ -499,7 +499,7 @@ bool MeshSimplifier::Internals<CellType>::__findReplaceEdge(bool& isDelete,
       etemp.exist=false;
       vEdgeDelete.push_back(etemp);
       if(eT.size()!=2) {
-	assert(eT.size()==1);
+	ASSERT(eT.size()==1);
 	ffout(4)<<"boule non ferme \n";
 	forcontinue=false;
       } else {
@@ -569,7 +569,7 @@ bool MeshSimplifier::Internals<CellType>::__findReplaceEdge(bool& isDelete,
 	//ffout(4)<<"cas convexe\n";
 	Edge::Pair eerase=vEdgeDelete[n].edel;
 	CellType* Terase=vEdgeDelete[n].Tdel;
-	assert(!((Terase)->find(otherPoint)));
+	ASSERT(!((Terase)->find(otherPoint)));
 	(Terase)->replace(commonPoint,otherPoint);
 	if(!forcontinue or n!=vEdgeDelete.size()-1/* and !edgeExist*/) {
 	  typename EdgeElements::iterator ierelements=edgeElements.find(eerase);
@@ -579,7 +579,7 @@ bool MeshSimplifier::Internals<CellType>::__findReplaceEdge(bool& isDelete,
 	    edgesList.remove(eerase);
 	    --frontSize;
 	  }
-	  assert(frontSize==edgesList.size());
+	  ASSERT(frontSize==edgesList.size());
 	  //l'arete modifiee
 	  //ffout(4)<<"eerase "<<eerase.first<<" "<<eerase.second<<"\n";
 	  Edge::Pair eadd(otherPoint,eerase.second);
@@ -618,10 +618,10 @@ void MeshSimplifier::Internals<CellType>::__deleteTriangle(size_t nTr,
   Edge::Pair eadd;
   //ffout(4)<<"edge qu'on retire "<<e.first<<" "<<e.second<<" "<<*e.first<<" "<<*e.second<<"\n";
   //ffout(4)<<"front 2 avtavt"<<frontSize<<" "<<edgesList.size()<<"\n";
-  assert(&T);
+  ASSERT(&T != 0);
   for (unsigned n = 0; n<CellType::NumberOfEdges; ++n) {
     const Edge en = T.edge(n);
-    assert(&en);
+    ASSERT(&en != 0);
     if (not(e == static_cast<Edge::Pair>(en))) {
       if(&en(0)==otherPoint or &en(1)==otherPoint) {
 	eadd=en;
@@ -642,7 +642,7 @@ void MeshSimplifier::Internals<CellType>::__deleteTriangle(size_t nTr,
 	frontSize--;
       }
       //ffout(4)<<"front 2 "<<frontSize<<" "<<edgesList.size()<<"\n";
-      assert(frontSize==edgesList.size());
+      ASSERT(frontSize==edgesList.size());
       for(typename std::set<CellType*>::iterator j
 	    = (*ierase).second.begin(); j != (*ierase).second.end(); ++j) {
 	if (*j != &T) {
@@ -828,7 +828,7 @@ void MeshSimplifier::__proceed(const MeshType& givenMesh)
       //e = arete qu'on traite
       const Edge::Pair& e = (*ilist);
       typename EdgeElements::iterator i=(__internals).edgeElements.find(e);
-      //assert(i!=edgeElements.end());
+      //ASSERT(i!=edgeElements.end());
       //ffout(4)<<"----------------- iteration "<<nt<<" "<<frontSize<<"\n";
       //ffout(4)<<"edge qu'on traite first: "<<((*i).first).first<<" "<<*((*i).first).first<<"\n";
       //ffout(4)<<"edge qu'on traite second: "<<((*i).first).second<<" "<<*((*i).first).second<<"\n";
@@ -858,7 +858,7 @@ void MeshSimplifier::__proceed(const MeshType& givenMesh)
 	  std::vector<EdgeDelete<CellType> > vEdgeDelete;
 
 	  Triangle& T = *(*j);
-	  assert(&T(0)!=&T(1) and &T(0)!=&T(2) and &T(2)!=&T(1));
+	  ASSERT(&T(0)!=&T(1) and &T(0)!=&T(2) and &T(2)!=&T(1));
 	  const Cell* Tmother = &T.mother();
 	  //les deux points constituant l'arete a enlever
 	  if(testMother) {
@@ -888,7 +888,7 @@ void MeshSimplifier::__proceed(const MeshType& givenMesh)
 	      //pour tous les elements associes a l'edge
 	      //ffout(4)<<"voici l'edge qu'on traite "<<&en(0)<<" "<<&en(1)<<" "<<
 	      //		(*enElements).second.size()<<"\n";
-	      assert(enElements!=(__internals).edgeElements.end());
+	      ASSERT(enElements!=(__internals).edgeElements.end());
 	      for(typename std::set<CellType*>::iterator j
 		    = (*enElements).second.begin(); j != (*enElements).second.end(); ++j) {
 		//si l'elt n'est pas le tr qu'on traite

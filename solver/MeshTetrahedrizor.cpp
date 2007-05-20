@@ -141,7 +141,7 @@ __build<Structured3DMesh>(const bool& translateSurface)
 	  face[k] = verticesSet.number(T(Tetrahedron::faces[j][k]));
 	  vertices.insert(face[k]);
 	}
-	assert(vertices.size() == Triangle::NumberOfVertices);
+	ASSERT(vertices.size() == Triangle::NumberOfVertices);
 	FaceVertices faceId;
 	size_t k=0;
 	for (std::set<size_t>::const_iterator iv = vertices.begin();

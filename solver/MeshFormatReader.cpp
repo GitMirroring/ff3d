@@ -376,7 +376,6 @@ MeshFormatReader::MeshFormatReader(const std::string & s)
     throw ErrorHandler(__FILE__,__LINE__,
 		       errorMsg.str(),
 		       ErrorHandler::normal);
-    std::exit(1);
   }
   __skipComments();
   integer = __getInteger();
