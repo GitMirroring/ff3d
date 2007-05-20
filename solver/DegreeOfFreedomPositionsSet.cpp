@@ -17,6 +17,7 @@
 
 //  $Id$
 
+#include <SpectralMesh.hpp>
 #include <Structured3DMesh.hpp>
 #include <MeshOfTetrahedra.hpp>
 #include <MeshOfHexahedra.hpp>
@@ -51,7 +52,7 @@ private:
    */
   template <typename FiniteElementType,
 	    typename MeshType>
-  size_t __computeNbDOF(const MeshType& mesh)
+  size_t __computeFEMNbDOF(const MeshType& mesh)
   {
     size_t nbDOF = 0;
     size_t neededConnectivities = 0;
@@ -114,7 +115,7 @@ private:
    */
   template<typename MeshType,
 	   typename FiniteElementType>
-  void __build(const MeshType& mesh)
+  void __buildFEM(const MeshType& mesh)
   {
     typedef typename MeshType::CellType CellType;
 
@@ -124,7 +125,7 @@ private:
     __dofPositionsSet.__dofNumber = std::numeric_limits<size_t>::max();
 
     // Computes the number of degrees of freedom
-    const size_t nbDOF = __computeNbDOF<FiniteElementType>(mesh);
+    const size_t nbDOF = __computeFEMNbDOF<FiniteElementType>(mesh);
 
     __dofPositionsSet.__positions.resize(nbDOF);
 
@@ -266,6 +267,15 @@ private:
     }
   }
 
+  template<typename MeshType>
+  void __buildLegendre(const MeshType& mesh)
+  {
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "Cannot build spectral degrees of freefom on '"
+		       +mesh.typeName()+"'",
+		       ErrorHandler::unexpected);
+  }
+
   /** 
    * Builds the degrees of freedom position set for a discretization
    * type and a given mesh
@@ -275,42 +285,7 @@ private:
    */
   template <typename MeshType>
   void __build(const DiscretizationType& discretizationType,
-	       const MeshType& mesh)
-  {
-    typedef typename MeshType::CellType CellType;
-    switch(discretizationType.type()) {
-    case DiscretizationType::LagrangianFEM0: {
-      typedef
-	typename FiniteElementTraits<CellType,
-	                             DiscretizationType::LagrangianFEM0>::Type
-	FiniteElementType;
-      __build<MeshType, FiniteElementType>(mesh);
-      break;
-    }
-    case DiscretizationType::LagrangianFEM1: {
-      typedef
-	typename FiniteElementTraits<CellType,
-	                             DiscretizationType::LagrangianFEM1>::Type
-	FiniteElementType;
-      __build<MeshType, FiniteElementType>(mesh);
-      break;
-    }
-    case DiscretizationType::LagrangianFEM2: {
-      typedef
-	typename FiniteElementTraits<CellType,
-	                             DiscretizationType::LagrangianFEM2>::Type
-	FiniteElementType;
-      __build<MeshType, FiniteElementType>(mesh);
-      break;
-    }
-    default: {
-      throw ErrorHandler(__FILE__,__LINE__,
-			 "not implemented",
-			 ErrorHandler::unexpected);
-    }
-    }
-  }
-
+	       const MeshType& mesh);
 public:
   /** 
    * Constructor
@@ -339,36 +314,105 @@ public:
    * @param mesh given mesh
    */
   void build(const DiscretizationType& discretizationType,
-	     const Mesh& mesh)
-  {
-    ffout(2) << "Computing degrees of freedom positions...\n";
-    switch(mesh.type()) {
-    case Mesh::cartesianHexahedraMesh: {
-      __build(discretizationType, static_cast<const Structured3DMesh&>(mesh));
-      break;
-    }
-    case Mesh::tetrahedraMesh: {
-      __build(discretizationType, static_cast<const MeshOfTetrahedra&>(mesh));
-      break;
-    }
-    case Mesh::hexahedraMesh: {
-      __build(discretizationType, static_cast<const MeshOfHexahedra&>(mesh));
-      break;
-    }
-    case Mesh::trianglesMesh: {
-      __build(discretizationType, static_cast<const MeshOfTriangles&>(mesh));
-      break;
-    }
-    default: {
-      throw ErrorHandler(__FILE__,__LINE__,
-			 "not implemented",
-			 ErrorHandler::unexpected);
-    }
-    }
-    ffout(2) << "Computing degrees of freedom positions: done\n";
-  }
+	     const Mesh& mesh);
 };
 
+
+template<>
+void DegreeOfFreedomPositionsSet::Builder::
+__buildLegendre<SpectralMesh>(const SpectralMesh& mesh)
+{
+  // All the degrees of freedom are contained in 1 spectral cell...
+  __dofPositionsSet.__numberOfDOFPerCell = mesh.degree(0)*mesh.degree(1)*mesh.degree(2);
+  __dofPositionsSet.__dofNumber.resize(__dofPositionsSet.__numberOfDOFPerCell);
+  for (size_t i=0; i<__dofPositionsSet.__dofNumber.size(); ++i) {
+    __dofPositionsSet.__dofNumber[i]=i;
+  }
+
+  // legendre degrees of freedom do not really have a position...
+  __dofPositionsSet.__positions.resize(__dofPositionsSet.__numberOfDOFPerCell);
+  __dofPositionsSet.__positions = TinyVector<3,real_t>(0,0,0);
+}
+
+
+template <typename MeshType>
+void DegreeOfFreedomPositionsSet::Builder::
+__build(const DiscretizationType& discretizationType,
+	const MeshType& mesh)
+{
+  typedef typename MeshType::CellType CellType;
+  switch(discretizationType.type()) {
+  case DiscretizationType::lagrangianFEM0: {
+    typedef
+      typename FiniteElementTraits<CellType,
+      DiscretizationType::lagrangianFEM0>::Type
+      FiniteElementType;
+    __buildFEM<MeshType, FiniteElementType>(mesh);
+    break;
+  }
+  case DiscretizationType::lagrangianFEM1: {
+    typedef
+      typename FiniteElementTraits<CellType,
+      DiscretizationType::lagrangianFEM1>::Type
+      FiniteElementType;
+    __buildFEM<MeshType, FiniteElementType>(mesh);
+    break;
+  }
+  case DiscretizationType::lagrangianFEM2: {
+    typedef
+      typename FiniteElementTraits<CellType,
+      DiscretizationType::lagrangianFEM2>::Type
+      FiniteElementType;
+    __buildFEM<MeshType, FiniteElementType>(mesh);
+    break;
+  }
+  case DiscretizationType::spectralLegendre: {
+    __buildLegendre<MeshType>(mesh);
+    break;
+  }
+  default: {
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "not implemented",
+		       ErrorHandler::unexpected);
+  }
+  }
+}
+
+
+void DegreeOfFreedomPositionsSet::Builder::
+build(const DiscretizationType& discretizationType,
+      const Mesh& mesh)
+{
+  ffout(2) << "Computing degrees of freedom positions...\n";
+  switch(mesh.type()) {
+  case Mesh::cartesianHexahedraMesh: {
+    __build(discretizationType, static_cast<const Structured3DMesh&>(mesh));
+    break;
+  }
+  case Mesh::hexahedraMesh: {
+    __build(discretizationType, static_cast<const MeshOfHexahedra&>(mesh));
+    break;
+  }
+  case Mesh::spectralMesh: {
+    __build(discretizationType, static_cast<const SpectralMesh&>(mesh));
+    break;
+  }
+  case Mesh::tetrahedraMesh: {
+    __build(discretizationType, static_cast<const MeshOfTetrahedra&>(mesh));
+    break;
+  }
+  case Mesh::trianglesMesh: {
+    __build(discretizationType, static_cast<const MeshOfTriangles&>(mesh));
+    break;
+  }
+  default: {
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "not implemented",
+		       ErrorHandler::unexpected);
+  }
+  }
+  ffout(2) << "Computing degrees of freedom positions: done\n";
+}
 
 void DegreeOfFreedomPositionsSet::
 __build(const DiscretizationType& discretizationType,
