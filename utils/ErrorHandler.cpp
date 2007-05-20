@@ -39,18 +39,17 @@ void ErrorHandler::writeErrorMessage()
     break;
   }
   case unexpected: {
-    fferr(0) << '\n' << __filename << ':' << __lineNumber << ": " << __errorMessage << '\n';
+    fferr(0) << '\n' << __filename << ':' << __lineNumber << ":\n" << __errorMessage << '\n';
     fferr(0) << "\nUNEXPECTED ERROR: this should not occure, please report it\n";
     fferr(0) << "\nBUG REPORT: Please send bug reports to:\n"
 	     << "  ff3d-dev@nongnu.org or freefem@ann.jussieu.fr\n"
 	     << "or better, use the Bug Tracking System:\n"
 	     << "  http://savannah.nongnu.org/bugs/?group=ff3d\n";
-    
     break;
   }
   default: {
     fferr(0) << __filename << ':' << __lineNumber << ": " << __errorMessage << '\n';
-    fferr(0) << __FILE__ << ':' << __LINE__ << ":remark: not implemented error type!\n";
+    fferr(0) << __FILE__ << ':' << __LINE__ << ":remark:  error type not implemented!\n";
   }
   }
 }
@@ -60,10 +59,10 @@ ErrorHandler(const std::string& filename,
 	     const size_t& lineNumber,
 	     const std::string& errorMessage,
 	     const Type& type)
-    : __filename(baseName(filename)),
-      __lineNumber(lineNumber),
-      __errorMessage(errorMessage),
-      __type(type)
-  {
-    ;
-  }
+  : __filename(baseName(filename)),
+    __lineNumber(lineNumber),
+    __errorMessage(errorMessage),
+    __type(type)
+{
+  ;
+}
