@@ -32,6 +32,8 @@
 
 #include <Variable.hpp>
 
+class DiscretizationType;
+
 /*!
   \class SolverExpression
 
@@ -57,6 +59,9 @@ private:
   std::ostream& put(std::ostream& os) const;
 
   SolverExpression(const SolverExpression&);
+
+  void __solveFEM(const DiscretizationType& discretization);
+  void __solveLegendre(const DiscretizationType& discretization);
 
 public:
   void execute();

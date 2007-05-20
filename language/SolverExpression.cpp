@@ -32,7 +32,8 @@
 
 #include <ScalarFunctionBase.hpp>
 
-#include <PDESolution.hpp>
+#include <FEMSolution.hpp>
+#include <LegendreSolution.hpp>
 
 #include <VariationalProblem.hpp>
 
@@ -46,6 +47,7 @@
 
 #include <ParameterCenter.hpp>
 
+#include <SpectralFunction.hpp>
 #include <FEMFunction.hpp>
 #include <FEMFunctionBuilder.hpp>
 
@@ -176,13 +178,71 @@ execute()
     }
   }
 
-  ffout(2) << "Solving Problem:\n" << '\n';
-  ffout(2) << "\tUnknowns: " << (*__unknownList) << '\n';
-  ffout(2) << "\tProblem:  " << (*__problemExpression) << '\n';
 
-  // Not very nice coding ...
-  DiscretizationType discretization((*__unknownList->begin())->discretizationType());
+  for (UnknownListExpression::iterator i= __unknownList->begin();
+       i != __unknownList->end(); ++i) {
+    UnknownExpression& unknown = **i;
+    unknown.execute();
 
+    DiscretizationType discretization
+      = DiscretizationType::getDefault(unknown.discretizationType());
+
+    if (discretization.type() == DiscretizationType::functionLike) {
+      UnknownExpression& unknown = **__unknownList->begin();
+      unknown.execute();
+
+      ReferenceCounting<FunctionVariable> unknownVariable
+	= VariableRepository::instance().findVariable<FunctionVariable>(unknown.name());
+
+      ConstReferenceCounting<ScalarFunctionBase> f = unknownVariable->expression()->function();
+      switch (f->type()) {
+      case ScalarFunctionBase::femfunction: {
+	discretization = dynamic_cast<const FEMFunctionBase&>(*f).discretizationType();
+	break;
+      }
+      case ScalarFunctionBase::spectral: {
+	discretization = dynamic_cast<const SpectralFunction&>(*f).discretizationType();
+	break;
+      }
+      default: {
+	discretization = DiscretizationType::lagrangianFEM1;
+      }
+      }
+      unknown.setDiscretizationType(discretization.type());
+    }
+  }
+
+  DiscretizationType discretization
+    = DiscretizationType::getDefault((*__unknownList->begin())->discretizationType());
+
+  switch (discretization.type()) {
+  case DiscretizationType::lagrangianFEM0:
+  case DiscretizationType::lagrangianFEM1:
+  case DiscretizationType::lagrangianFEM2: {
+    this->__solveFEM(discretization);
+    break;
+  }
+  case DiscretizationType::spectralLegendre: {
+    this->__solveLegendre(discretization);
+    break;
+  }
+  default: {
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "'"+DiscretizationType::name(discretization)+"' discretization not implemented",
+		       ErrorHandler::unexpected);
+  }
+  }
+
+  //! The unknown are no more there.
+  Information::instance().unsetUnknownList();
+
+  //! The mesh is no more used in this region.
+  Information::instance().unsetMesh();
+}
+
+void SolverExpression::
+__solveFEM(const DiscretizationType& discretization)
+{
   ReferenceCounting<DegreeOfFreedomSetBuilder> dofBuilder;
   if (__domain != 0) {
     dofBuilder = new DegreeOfFreedomSetBuilder(__unknownList->size(),
@@ -195,14 +255,13 @@ execute()
 					       *__mesh->mesh());
   }
 
-
   const DegreeOfFreedomSet& degreeOfFreedomSet
     = dofBuilder->degreeOfFreedomSet();
 
-  PDESolution u(degreeOfFreedomSet);
+  FEMSolution u(degreeOfFreedomSet);
 
   typedef
-    std::vector<ConstReferenceCounting<ScalarFunctionBase> >
+    std::vector<ReferenceCounting<FEMFunctionBase> >
     UnknownList;
   UnknownList UL;
   ConstReferenceCounting<Mesh> mesh = __mesh->mesh();
@@ -210,7 +269,6 @@ execute()
   for (UnknownListExpression::iterator i= __unknownList->begin();
        i != __unknownList->end(); ++i) {
     UnknownExpression& unknown = **i;
-    unknown.execute();
 
     ReferenceCounting<FunctionVariable> unknownVariable
       = VariableRepository::instance().findVariable<FunctionVariable>(unknown.name());
@@ -219,7 +277,106 @@ execute()
 
     FEMFunctionBuilder femFunctionBuilder;
     femFunctionBuilder.build(discretization, mesh, *f);
-    UL.push_back(femFunctionBuilder.getBuiltFunction());
+    UL.push_back(femFunctionBuilder.getBuiltFEMFunction());
+  }
+
+  u.setUserFunction(UL);
+
+  ConstReferenceCounting<Problem> P;
+  switch (__problemExpression->problemType()) {
+  case ProblemExpression::pdeSystem: {
+    P = (PDESystem*)(dynamic_cast<PDESystemExpression&>(*__problemExpression).pdeSystem());
+    break;
+  }
+  case ProblemExpression::variationalProblem: {
+    P = (VariationalProblem*)(dynamic_cast<VariationalProblemExpression&>(*__problemExpression).variationalProblem());
+    break;
+  }
+  default: {
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "unexpected problem type",
+		       ErrorHandler::unexpected);
+  }
+  }
+
+  ffout(2) << "Solving Problem:\n" << '\n';
+  ffout(2) << "\tUnknowns: " << *__unknownList << '\n';
+  ffout(2) << "\tProblem:  " << *__problemExpression << '\n';
+
+  if (__domain != 0) {
+    SolverDriver sd(P, u, discretization,__mesh->mesh(), degreeOfFreedomSet,
+		    SolverDriver::fictitiousFEM);
+    sd.run();
+  } else {
+    SolverDriver sd(P, u, discretization,__mesh->mesh(), degreeOfFreedomSet,
+		    SolverDriver::fem);
+    sd.run();
+  }
+
+  u.getUserFunction(UL);
+
+  UnknownListExpressionSet& UList
+    = dynamic_cast<UnknownListExpressionSet&>(*__unknownList);
+  size_t i=0;
+  for(UnknownListExpressionSet::listType::iterator iunknown = UList.giveList().begin();
+      iunknown != UList.giveList().end(); ++iunknown) {
+    UnknownExpression& unknown = **iunknown;
+
+    ReferenceCounting<FunctionVariable> unknownVariable
+      = VariableRepository::instance().findVariable<FunctionVariable>(unknown.name());
+
+    const FEMFunctionBase* value = UL[i];
+    (*unknownVariable)
+      = new FunctionExpressionValue(value, false);
+
+    ++i;
+  }
+}
+
+void SolverExpression::
+__solveLegendre(const DiscretizationType& discretization)
+{
+  ReferenceCounting<DegreeOfFreedomSetBuilder> dofBuilder;
+  if (__domain != 0) {
+    dofBuilder = new DegreeOfFreedomSetBuilder(__unknownList->size(),
+					       discretization,
+					       *__mesh->mesh(),
+					       *__domain->domain());
+  } else {
+    dofBuilder = new DegreeOfFreedomSetBuilder(__unknownList->size(),
+					       discretization,
+					       *__mesh->mesh());
+  }
+
+  if (__mesh->mesh()->type() != Mesh::spectralMesh) {
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "cannot use spectral method on '"+__mesh->mesh()->typeName()+"'",
+		       ErrorHandler::normal);
+  }
+
+  ConstReferenceCounting<SpectralMesh> mesh
+    = dynamic_cast<const SpectralMesh*>(static_cast<const Mesh*>(__mesh->mesh()));
+
+  const DegreeOfFreedomSet& degreeOfFreedomSet
+    = dofBuilder->degreeOfFreedomSet();
+
+  LegendreSolution u(degreeOfFreedomSet);
+
+  typedef
+    std::vector<ReferenceCounting<SpectralFunction> >
+    UnknownList;
+  UnknownList UL;
+
+  for (UnknownListExpression::iterator i= __unknownList->begin();
+       i != __unknownList->end(); ++i) {
+    UnknownExpression& unknown = **i;
+
+    ReferenceCounting<FunctionVariable> unknownVariable
+      = VariableRepository::instance().findVariable<FunctionVariable>(unknown.name());
+
+    ConstReferenceCounting<ScalarFunctionBase> f = unknownVariable->expression()->function();
+
+    UL.push_back(new SpectralFunction(mesh,*f));
   }
 
   u.setUserFunction(UL);
@@ -243,11 +400,11 @@ execute()
 
   if (__domain != 0) {
     SolverDriver sd(P, u, discretization,__mesh->mesh(), degreeOfFreedomSet,
-		    SolverDriver::fictitiousDomainMethod);
+		    SolverDriver::fictitiousSpectral);
     sd.run();
   } else {
     SolverDriver sd(P, u, discretization,__mesh->mesh(), degreeOfFreedomSet,
-		    SolverDriver::standardFEM);
+		    SolverDriver::spectral);
     sd.run();
   }
 
@@ -263,15 +420,10 @@ execute()
     ReferenceCounting<FunctionVariable> unknownVariable
       = VariableRepository::instance().findVariable<FunctionVariable>(unknown.name());
 
+    const SpectralFunction* value = UL[i];
     (*unknownVariable)
-      = new FunctionExpressionValue(UL[i], false);
+      = new FunctionExpressionValue(value, false);
 
     ++i;
   }
-
-  //! The unknown are no more there.
-  Information::instance().unsetUnknownList();
-
-  //! The mesh is no more used in this region.
-  Information::instance().unsetMesh();
 }
