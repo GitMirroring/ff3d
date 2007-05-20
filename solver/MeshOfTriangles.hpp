@@ -67,6 +67,11 @@ private:
   Connectivity<MeshOfTriangles> __connectivity; /**< Connectivity */
 
 public:
+  std::string typeName() const
+  {
+    return "mesh of triangles";
+  }
+
   void buildLocalizationTools();
 
   /** 

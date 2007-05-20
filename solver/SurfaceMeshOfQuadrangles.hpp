@@ -174,6 +174,12 @@ private:
   ReferenceCounting<Vector<Quadrangle> > __cells;
 
 public:
+  std::string typeName() const
+  {
+    return "surface mesh of quadrilaterals";
+  }
+
+
   void buildEdges()
   {
     EdgesBuilder<SurfaceMeshOfQuadrangles> edgesBuilder(*this);

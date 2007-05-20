@@ -188,6 +188,11 @@ private:
   Connectivity<SurfaceMeshOfTriangles> __connectivity; /**< Connectivity */
 
 public:
+  std::string typeName() const
+  {
+    return "surface mesh of triangles";
+  }
+
   void buildEdges()
   {
     EdgesBuilder<SurfaceMeshOfTriangles> edgesBuilder(*this);

@@ -78,6 +78,11 @@ private:
   MeshOfTetrahedra(const MeshOfTetrahedra& m);
 
 public:
+  std::string typeName() const
+  {
+    return "mesh of tetrahedra";
+  }
+
   //! Returns \p true if the point \a p is inside the mesh.
   inline bool inside(const real_t& x, const real_t& y, const real_t& z) const
   {
@@ -142,25 +147,25 @@ public:
    */
   const FaceType& face(const size_t& i) const
   {
-    assert(__facesSet != 0);
+    ASSERT(__facesSet != 0);
     return (*__facesSet)[i];
   }
 
   //! Read-only access to the number of faces.
   inline const size_t& numberOfFaces() const
   {
-    assert(__facesSet != 0);
+    ASSERT(__facesSet != 0);
     return (*__facesSet).numberOfFaces();
   }
 
-  const size_t cellNumber(const Tetrahedron& h) const
+  size_t cellNumber(const Tetrahedron& h) const
   {
     return (*__cells).number(h);
   }
 
-  const size_t faceNumber(const FaceType& f) const
+  size_t faceNumber(const FaceType& f) const
   {
-    assert(__facesSet != 0);
+    ASSERT(__facesSet != 0);
     return (*__facesSet).number(f);
   }
 

@@ -90,6 +90,11 @@ private:
   Structured3DMesh(const Structured3DMesh& M);
 
 public:
+  std::string typeName() const
+  {
+    return "cartesian mesh of hedrahedra";
+  }
+
   /** 
    * Builds the mesh internal edges
    * 

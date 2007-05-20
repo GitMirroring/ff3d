@@ -84,6 +84,11 @@ private:
   SpectralMesh(const SpectralMesh&);
 
 public:
+  std::string typeName() const
+  {
+    return "spectral mesh";
+  }
+
   size_t degree(const size_t& i) const
   {
     return __degrees[i];

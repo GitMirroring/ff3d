@@ -32,6 +32,8 @@
 #include <Cell.hpp>
 #include <Edge.hpp>
 
+#include <string>
+
 template <typename MeshType>
 class MeshExtractor;
 
@@ -232,6 +234,13 @@ public:
   }
 
   /** 
+   * Returns the typename of the mesh
+   * 
+   * @return type name of the mesh
+   */
+  virtual std::string typeName() const = 0;
+
+  /** 
    * Checks if @f$ (x,y,z) @f$ is inside the mesh
    * 
    * @param x @f$ x @f$
@@ -336,7 +345,7 @@ public:
    */
   inline size_t edgeNumber(const Edge& e) const
   {
-    assert(__edgesSet != 0);
+    ASSERT(__edgesSet != 0);
     return __edgesSet->number(e);
   }
 
@@ -381,7 +390,7 @@ public:
    */
   inline size_t numberOfEdges() const
   {
-    assert(__edgesSet != 0);
+    ASSERT(__edgesSet != 0);
     return __edgesSet->numberOfEdges();
   }
 

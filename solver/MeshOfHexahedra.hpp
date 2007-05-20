@@ -82,11 +82,15 @@ private:
   MeshOfHexahedra(const MeshOfHexahedra& m);
 
 public:
+  std::string typeName() const
+  {
+    return "unstructured mesh of hexahedra";
+  }
+
   //! Returns \p true if the point \a p is inside the mesh.
   inline bool inside(const real_t& x, const real_t& y, const real_t& z) const
   {
     return not(this->find(x, y, z).end());
-
   }
 
   //! Returns \p true if the point \a p is inside the mesh.
