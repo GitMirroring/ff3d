@@ -41,7 +41,7 @@ __fillCrossedComponent(const FieldOfScalarFunction& field,
 		       Vector<real_t>& values) const
 {
   const size_t numberOfComponents = field.numberOfComponents();
-  assert(values.size() == __mesh->numberOfVertices()*numberOfComponents);
+  ASSERT(values.size() == __mesh->numberOfVertices()*numberOfComponents);
 
   for (size_t i = 0; i<numberOfComponents; ++i) {
     const ScalarFunctionBase& function = *field.function(i);
@@ -51,7 +51,7 @@ __fillCrossedComponent(const FieldOfScalarFunction& field,
       const FEMFunctionBase& fem
 	= static_cast<const FEMFunctionBase&>(function);
       if ((fem.baseMesh() == __mesh) and
-	  ((fem.discretizationType() == DiscretizationType::LagrangianFEM1))) {
+	  ((fem.discretizationType() == DiscretizationType::lagrangianFEM1))) {
 	for (size_t j=0; j<fem.values().size(); ++j) {
 	  values[numberOfComponents*j+i] = fem[i];
 	}
@@ -97,8 +97,7 @@ __proceedData() const
     case ScalarFunctionBase::femfunction: {
       const FEMFunctionBase& fem = static_cast<const FEMFunctionBase&>(f);
       if ((fem.baseMesh() == __mesh) and
-	  ((fem.discretizationType() == DiscretizationType::LagrangianFEM1) or
-	   (fem.discretizationType() == DiscretizationType::LagrangianFEM1))) {
+	  (fem.discretizationType() == DiscretizationType::lagrangianFEM1)) {
 	for (size_t i=0; i<fem.values().size(); ++i) {
 	  file << fem[i] << __CR;
 	}

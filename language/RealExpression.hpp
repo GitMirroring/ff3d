@@ -220,7 +220,7 @@ public:
 
   RealExpressionIntegrate(ReferenceCounting<FunctionExpression> f,
 			  ReferenceCounting<MeshExpression> m,
-			  const DiscretizationType::Type& discretizationType = DiscretizationType::LagrangianFEM1);
+			  const DiscretizationType::Type& discretizationType = DiscretizationType::lagrangianFEM1);
 
   RealExpressionIntegrate(const RealExpressionIntegrate& e);
 

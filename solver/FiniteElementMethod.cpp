@@ -138,7 +138,7 @@ void FiniteElementMethod::__discretize()
   }
   default: {
     throw ErrorHandler(__FILE__, __LINE__,
-		       "mesh type cannot be used for computation",
+		       "Cannot use '"+mesh().typeName()+"' for finite element computations",
 		       ErrorHandler::normal);
   }
   }
@@ -149,16 +149,16 @@ void FiniteElementMethod::Discretize (ConstReferenceCounting<Problem> Pb)
   __problem = Pb;
 
   switch(__discretizationType.type()) {
-  case DiscretizationType::LagrangianFEM0: {
-    this->__discretize<DiscretizationType::LagrangianFEM0>();
+  case DiscretizationType::lagrangianFEM0: {
+    this->__discretize<DiscretizationType::lagrangianFEM0>();
     return;
   }
-  case DiscretizationType::LagrangianFEM1: {
-    this->__discretize<DiscretizationType::LagrangianFEM1>();
+  case DiscretizationType::lagrangianFEM1: {
+    this->__discretize<DiscretizationType::lagrangianFEM1>();
     return;
   }
-  case DiscretizationType::LagrangianFEM2: {
-    this->__discretize<DiscretizationType::LagrangianFEM2>();
+  case DiscretizationType::lagrangianFEM2: {
+    this->__discretize<DiscretizationType::lagrangianFEM2>();
     return;
   }
   default: {

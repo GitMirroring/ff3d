@@ -126,7 +126,7 @@ public:
    */
   FunctionExpressionVariable(const std::string& functionName,
 			     const DiscretizationType::Type& type
-			     = DiscretizationType::LagrangianFEM1);
+			     = DiscretizationType::lagrangianFEM1);
 
   /** 
    * Copy constructor

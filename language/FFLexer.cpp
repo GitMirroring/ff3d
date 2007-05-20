@@ -301,15 +301,19 @@ int FFLexer::isKeyword(const std::string& word)
     case DISCRETIZATIONTYPE: {
       const char* c = word.c_str();
       if (std::strcmp(c,"P0") == 0) {
-	fflval.discretizationType = DiscretizationType::LagrangianFEM0;
+	fflval.discretizationType = DiscretizationType::lagrangianFEM0;
 	break;
       }
       if (std::strcmp(c,"P1") == 0) {
-	fflval.discretizationType = DiscretizationType::LagrangianFEM1;
+	fflval.discretizationType = DiscretizationType::lagrangianFEM1;
 	break;
       }
       if (std::strcmp(c,"P2") == 0) {
-	fflval.discretizationType = DiscretizationType::LagrangianFEM2;
+	fflval.discretizationType = DiscretizationType::lagrangianFEM2;
+	break;
+      }
+      if (std::strcmp(c,"Legendre") == 0) {
+	fflval.discretizationType = DiscretizationType::spectralLegendre;
 	break;
       }
       // Should not reach this place
@@ -456,8 +460,9 @@ int FFLexer::yylex()
 	    }
 	    }
 	  } else {
-	    fferr(3) << linenumber <<": opened comment never closed\n";
-	    exit(1);
+	    throw ErrorHandler(__FILE__,linenumber,
+			       "opened comment never closed",
+			       ErrorHandler::compilation);
 	  }
 	}
 	in >> readChar;

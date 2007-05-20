@@ -51,10 +51,10 @@ struct FiniteElementTraits {};
 
 template <>
 struct FiniteElementTraits<Hexahedron,
-			   DiscretizationType::LagrangianFEM0>
+			   DiscretizationType::lagrangianFEM0>
 {
   enum {
-    DiscretizationType = DiscretizationType::LagrangianFEM0
+    DiscretizationType = DiscretizationType::lagrangianFEM0
   };
 
   typedef Q0HexahedronFiniteElement Type;
@@ -68,10 +68,10 @@ struct FiniteElementTraits<Hexahedron,
 
 template <>
 struct FiniteElementTraits<Hexahedron,
-			   DiscretizationType::LagrangianFEM1>
+			   DiscretizationType::lagrangianFEM1>
 {
   enum {
-    DiscretizationType = DiscretizationType::LagrangianFEM1
+    DiscretizationType = DiscretizationType::lagrangianFEM1
   };
 
   typedef Q1HexahedronFiniteElement Type;
@@ -85,10 +85,10 @@ struct FiniteElementTraits<Hexahedron,
 
 template <>
 struct FiniteElementTraits<Hexahedron,
-			  DiscretizationType::LagrangianFEM2>
+			  DiscretizationType::lagrangianFEM2>
 {
   enum {
-    DiscretizationType = DiscretizationType::LagrangianFEM2
+    DiscretizationType = DiscretizationType::lagrangianFEM2
   };
 
   typedef Q2HexahedronFiniteElement Type;
@@ -102,10 +102,10 @@ struct FiniteElementTraits<Hexahedron,
 
 template <>
 struct FiniteElementTraits<CartesianHexahedron,
-			  DiscretizationType::LagrangianFEM0>
+			  DiscretizationType::lagrangianFEM0>
 {
   enum {
-    DiscretizationType = DiscretizationType::LagrangianFEM0
+    DiscretizationType = DiscretizationType::lagrangianFEM0
   };
 
   typedef Q0HexahedronFiniteElement Type;
@@ -119,10 +119,10 @@ struct FiniteElementTraits<CartesianHexahedron,
 
 template <>
 struct FiniteElementTraits<CartesianHexahedron,
-			  DiscretizationType::LagrangianFEM1>
+			  DiscretizationType::lagrangianFEM1>
 {
   enum {
-    DiscretizationType = DiscretizationType::LagrangianFEM1
+    DiscretizationType = DiscretizationType::lagrangianFEM1
   };
 
   typedef Q1HexahedronFiniteElement Type;
@@ -136,10 +136,10 @@ struct FiniteElementTraits<CartesianHexahedron,
 
 template <>
 struct FiniteElementTraits<CartesianHexahedron,
-			  DiscretizationType::LagrangianFEM2>
+			  DiscretizationType::lagrangianFEM2>
 {
   enum {
-    DiscretizationType = DiscretizationType::LagrangianFEM2
+    DiscretizationType = DiscretizationType::lagrangianFEM2
   };
 
   typedef Q2HexahedronFiniteElement Type;
@@ -153,10 +153,10 @@ struct FiniteElementTraits<CartesianHexahedron,
 
 template <>
 struct FiniteElementTraits<Tetrahedron,
-			   DiscretizationType::LagrangianFEM0>
+			   DiscretizationType::lagrangianFEM0>
 {
   enum {
-    DiscretizationType = DiscretizationType::LagrangianFEM0
+    DiscretizationType = DiscretizationType::lagrangianFEM0
   };
 
   typedef P0TetrahedronFiniteElement Type;
@@ -170,10 +170,10 @@ struct FiniteElementTraits<Tetrahedron,
 
 template <>
 struct FiniteElementTraits<Tetrahedron,
-			   DiscretizationType::LagrangianFEM1>
+			   DiscretizationType::lagrangianFEM1>
 {
   enum {
-    DiscretizationType = DiscretizationType::LagrangianFEM1
+    DiscretizationType = DiscretizationType::lagrangianFEM1
   };
 
   typedef P1TetrahedronFiniteElement Type;
@@ -187,10 +187,10 @@ struct FiniteElementTraits<Tetrahedron,
 
 template <>
 struct FiniteElementTraits<Tetrahedron,
-			   DiscretizationType::LagrangianFEM2>
+			   DiscretizationType::lagrangianFEM2>
 {
   enum {
-    DiscretizationType = DiscretizationType::LagrangianFEM2
+    DiscretizationType = DiscretizationType::lagrangianFEM2
   };
 
   typedef P2TetrahedronFiniteElement Type;
@@ -204,10 +204,10 @@ struct FiniteElementTraits<Tetrahedron,
 
 template <>
 struct FiniteElementTraits<Triangle,
-			   DiscretizationType::LagrangianFEM0>
+			   DiscretizationType::lagrangianFEM0>
 {
   enum {
-    DiscretizationType = DiscretizationType::LagrangianFEM0
+    DiscretizationType = DiscretizationType::lagrangianFEM0
   };
 
 
@@ -222,10 +222,10 @@ struct FiniteElementTraits<Triangle,
 
 template <>
 struct FiniteElementTraits<Triangle,
-			   DiscretizationType::LagrangianFEM1>
+			   DiscretizationType::lagrangianFEM1>
 {
   enum {
-    DiscretizationType = DiscretizationType::LagrangianFEM1
+    DiscretizationType = DiscretizationType::lagrangianFEM1
   };
 
 
@@ -240,10 +240,10 @@ struct FiniteElementTraits<Triangle,
 
 template <>
 struct FiniteElementTraits<Triangle,
-			   DiscretizationType::LagrangianFEM2>
+			   DiscretizationType::lagrangianFEM2>
 {
   enum {
-    DiscretizationType = DiscretizationType::LagrangianFEM2
+    DiscretizationType = DiscretizationType::lagrangianFEM2
   };
 
   typedef P2Triangle3DFiniteElement Type;
@@ -257,10 +257,10 @@ struct FiniteElementTraits<Triangle,
 
 template <>
 struct FiniteElementTraits<Quadrangle,
-			   DiscretizationType::LagrangianFEM0>
+			   DiscretizationType::lagrangianFEM0>
 {
   enum {
-    DiscretizationType = DiscretizationType::LagrangianFEM0
+    DiscretizationType = DiscretizationType::lagrangianFEM0
   };
 
   typedef Q0Quadrangle3DFiniteElement Type;
@@ -274,10 +274,10 @@ struct FiniteElementTraits<Quadrangle,
 
 template <>
 struct FiniteElementTraits<Quadrangle,
-			   DiscretizationType::LagrangianFEM1>
+			   DiscretizationType::lagrangianFEM1>
 {
   enum {
-    DiscretizationType = DiscretizationType::LagrangianFEM1
+    DiscretizationType = DiscretizationType::lagrangianFEM1
   };
 
   typedef Q1Quadrangle3DFiniteElement Type;
@@ -292,10 +292,10 @@ struct FiniteElementTraits<Quadrangle,
 
 template <>
 struct FiniteElementTraits<Quadrangle,
-			   DiscretizationType::LagrangianFEM2>
+			   DiscretizationType::lagrangianFEM2>
 {
   enum {
-    DiscretizationType = DiscretizationType::LagrangianFEM2
+    DiscretizationType = DiscretizationType::lagrangianFEM2
   };
 
   typedef Q2Quadrangle3DFiniteElement Type;

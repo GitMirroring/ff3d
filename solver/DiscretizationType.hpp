@@ -35,15 +35,32 @@ class DiscretizationType
 {
 public:
   enum Type {
-    LagrangianFEM0 = 0,		/**< Lagrangian finite element of degree 0 */
-    LagrangianFEM1 = 1,		/**< Lagrangian finite element of degree 1 */
-    LagrangianFEM2 = 2		/**< Lagrangian finite element of degree 2 */
+    undefined       =-1,	/**< not defined */
+    functionLike    = 0,	/**< keeps function type if possible */
+
+    // finite element-like discretizations
+    lagrangianFEM0  =10,	/**< Lagrangian finite element of degree 0 */
+    lagrangianFEM1  =11,	/**< Lagrangian finite element of degree 1 */
+    lagrangianFEM2  =12,	/**< Lagrangian finite element of degree 2 */
+
+    // Spectral-like discretizations
+    spectralLegendre=20		/**< Lagrange spectral method */
   };
 
 private:
-  const Type __type;		/**< Type of discretization */
+  Type __type;		/**< Type of discretization */
 
 public:
+  static Type getDefault(const Type& type)
+  {
+    return (type==undefined)?lagrangianFEM1:type;
+  }
+
+  const DiscretizationType& operator=(const DiscretizationType::Type& type)
+  {
+    __type=type;
+    return *this;
+  }
 
   /** 
    * convertes type in its name
@@ -55,13 +72,28 @@ public:
   static std::string name(const DiscretizationType::Type& type)
   {
     switch (type) {
-    case LagrangianFEM0: return "P0";
-    case LagrangianFEM1: return "P1";
-    case LagrangianFEM2: return "P2";
+    case lagrangianFEM0:  return "P0";
+    case lagrangianFEM1:  return "P1";
+    case lagrangianFEM2:  return "P2";
+    case spectralLegendre:return "Legendre";
+    case undefined:       return "undefined";
+    case functionLike:    return "function-like";
     }
     throw ErrorHandler(__FILE__,__LINE__,
-		       "unknown FEM type",
+		       "unknown Discretization type",
 		       ErrorHandler::unexpected);
+  }
+
+  /** 
+   * convertes type in its name
+   * 
+   * @param type type of discretization
+   * 
+   * @return name of the type 
+   */
+  static std::string name(const DiscretizationType& discretization)
+  {
+    return DiscretizationType::name(discretization.type());
   }
 
   /** 
@@ -79,7 +111,7 @@ public:
    * 
    * @param type type of discretization
    */
-  DiscretizationType(const DiscretizationType::Type& type = LagrangianFEM1)
+  DiscretizationType(const DiscretizationType::Type& type = undefined)
     : __type(type)
   {
     ;

@@ -128,13 +128,13 @@ __computesDegreesOfFreedom(ConstReferenceCounting<Problem> givenProblem)
     }
   }
 
-  DiscretizationType discretizationType(DiscretizationType::LagrangianFEM0);
+  DiscretizationType discretizationType(DiscretizationType::lagrangianFEM0);
 
   FEMFunctionBuilder femBuilder;
   femBuilder.build(discretizationType,
 		   __mesh,
 		   kiValues);
-  ConstReferenceCounting<ScalarFunctionBase> u = femBuilder.getBuiltFunction();
+  ConstReferenceCounting<ScalarFunctionBase> u = femBuilder.getBuiltScalarFunction();
 
   __problem = (*givenProblem) * u;
   ffout(2) << "Adding Characteristic function of the domain to PDEs: done\n";
@@ -252,12 +252,12 @@ void FictitiousDomainMethod::Discretize(ConstReferenceCounting<Problem> givenPro
   this->computesDegreesOfFreedom(givenProblem);
 
   switch(__discretizationType.type()) {
-  case DiscretizationType::LagrangianFEM1: {
-    this->__discretize<DiscretizationType::LagrangianFEM1>();
+  case DiscretizationType::lagrangianFEM1: {
+    this->__discretize<DiscretizationType::lagrangianFEM1>();
     return;
   }
-  case DiscretizationType::LagrangianFEM2: {
-    this->__discretize<DiscretizationType::LagrangianFEM2>();
+  case DiscretizationType::lagrangianFEM2: {
+    this->__discretize<DiscretizationType::lagrangianFEM2>();
     return;
   }
   default: {

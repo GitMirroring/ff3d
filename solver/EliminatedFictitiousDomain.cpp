@@ -60,12 +60,12 @@ ReferenceCounting<BoundaryConditionDiscretization>
 EliminatedFictitiousDomain::discretizeBoundaryConditions()
 {
   switch (this->__discretizationType.type()) {
-  case DiscretizationType::LagrangianFEM1: {
-    return this->__discretizeBoundaryConditions<DiscretizationType::LagrangianFEM1>();
+  case DiscretizationType::lagrangianFEM1: {
+    return this->__discretizeBoundaryConditions<DiscretizationType::lagrangianFEM1>();
     break;
   }
-  case DiscretizationType::LagrangianFEM2: {
-    return this->__discretizeBoundaryConditions<DiscretizationType::LagrangianFEM2>();
+  case DiscretizationType::lagrangianFEM2: {
+    return this->__discretizeBoundaryConditions<DiscretizationType::lagrangianFEM2>();
     break;
   }
   default: {
