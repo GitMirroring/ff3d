@@ -46,8 +46,10 @@ class SolverDriver
 {
 public:
   enum MethodClass {
-    standardFEM,
-    fictitiousDomainMethod
+    fem,
+    fictitiousFEM,
+    spectral,
+    fictitiousSpectral
   };
 
 private:

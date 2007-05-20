@@ -20,11 +20,13 @@
 
 #include <SolverDriver.hpp>
 
+#include <FiniteElementMethod.hpp>
 #include <PenalizedFictitousDomain.hpp>
 #include <EliminatedFictitiousDomain.hpp>
-#include <FiniteElementMethod.hpp>
 
 #include <FatBoundary.hpp>
+
+#include <SpectralMethod.hpp>
 
 #include <PDESolution.hpp>
 #include <PDESolver.hpp>
@@ -35,8 +37,8 @@ void SolverDriver::run()
   ReferenceCounting<Method> M = NULL;
 
   switch (__methodClass) {
-  case SolverDriver::fictitiousDomainMethod: {
-    ffout(2) << "Using fictitious domain discretization:\n";
+  case SolverDriver::fictitiousFEM: {
+    ffout(2) << "Using FEM fictitious domain discretization:\n";
     ffout(2) << "Method:  ";
     switch (__methodType) {
     case (SolverDriverOptions::penalty): {
@@ -67,9 +69,9 @@ void SolverDriver::run()
     }
     break;
   }
-  case SolverDriver::standardFEM: {
+  case SolverDriver::fem: {
+    ffout(2) << "Using FEM discretization:\n";
     switch(__methodType) {
-    ffout(2) << "Using standard FEM discretization:\n";
     case SolverDriverOptions::penalty: {
       fferr(2) << 
 	"WARNING: penalty method is not an option for standard FEM\n"
@@ -83,15 +85,22 @@ void SolverDriver::run()
 				__degreeOfFreedomSet);
     break;
   }
+  case SolverDriver::spectral: {
+    ffout(2) << "Using spectral discretization:\n";
+    M = new SpectralMethod(__discretizationType,
+			   __mesh,
+			   __degreeOfFreedomSet);
+    break;
+  }
   default: {
     throw ErrorHandler(__FILE__,__LINE__,
-		       "unexpected method class",
+		       "method type is not implemented",
 		       ErrorHandler::unexpected);
   }
   }
 
-  PDESolver S (__p, M, u);
+  PDESolver solver(__p, M, u);
 
-  S.Solve();
+  solver.Solve();
 }
 
