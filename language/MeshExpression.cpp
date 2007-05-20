@@ -65,7 +65,7 @@ ReferenceCounting<Mesh>
 MeshExpression::
 mesh() const
 {
-  assert(__typeOfMesh != MeshExpression::undefined);
+  ASSERT(__typeOfMesh != MeshExpression::undefined);
   return __mesh;
 }
 
@@ -185,9 +185,10 @@ execute()
     n[i] = static_cast<int>(__degree->value(i));
   }
   ffout(2) << "Building Mesh ... ";
-  Structured3DMeshShape S(n[0], n[1], n[2], a, b);
+  Structured3DMeshShape degrees(n[0], n[1], n[2], a, b);
+  Structured3DMeshShape shape  (n[0]+2, n[1]+2, n[2]+2, a, b);
   __mesh
-    = new SpectralMesh(S,new VerticesCorrespondance(S.numberOfVertices()));
+    = new SpectralMesh(degrees,new VerticesCorrespondance(shape.numberOfVertices()));
   ffout(2) << "done\n";
 }
 
