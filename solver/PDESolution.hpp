@@ -30,25 +30,20 @@
 #include <vector>
 
 #include <ScalarFunctionBase.hpp>
-#include <FEMFunction.hpp>
 
 class PDESolution
   : public Solution
 {
-private:
+protected:
   const DegreeOfFreedomSet& __degreeOfFreedomSet;
 
   ReferenceCounting<Vector<real_t> > __values;;
 
-  //! Not copy constructor ?
-  PDESolution(const PDESolution& pdeSolution);
+private:
+  //! No copy constructor
+  PDESolution(const PDESolution&);
 
 public:
-
-  void setUserFunction (const std::vector<ConstReferenceCounting<ScalarFunctionBase> >& U);
-
-  void getUserFunction(std::vector<ConstReferenceCounting<ScalarFunctionBase> >& U) const;
-
   ReferenceCounting<Vector<real_t> > values()
   {
     return __values;
@@ -66,7 +61,7 @@ public:
 
   PDESolution(const DegreeOfFreedomSet& d);
 
-  ~PDESolution()
+  virtual ~PDESolution()
   {
     ;
   }
