@@ -61,11 +61,11 @@ ReferenceCounting<BoundaryConditionDiscretization>
 PenalizedFictitousDomain::discretizeBoundaryConditions()
 {
   switch(__discretizationType.type()) {
-  case DiscretizationType::LagrangianFEM1: {
-    return this->__discretizeBoundaryConditions<DiscretizationType::LagrangianFEM1>();
+  case DiscretizationType::lagrangianFEM1: {
+    return this->__discretizeBoundaryConditions<DiscretizationType::lagrangianFEM1>();
   }
-  case DiscretizationType::LagrangianFEM2: {
-    return this->__discretizeBoundaryConditions<DiscretizationType::LagrangianFEM2>();
+  case DiscretizationType::lagrangianFEM2: {
+    return this->__discretizeBoundaryConditions<DiscretizationType::lagrangianFEM2>();
   }
   default: {
     throw ErrorHandler(__FILE__,__LINE__,
