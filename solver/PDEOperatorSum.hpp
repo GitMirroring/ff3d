@@ -88,7 +88,7 @@ public:
   ConstReferenceCounting<PDEOperator>
   operator[](const size_t& i) const
   {
-    assert (i<__operators.size());
+    ASSERT (i<__operators.size());
     return (__operators[i]);
   }
 

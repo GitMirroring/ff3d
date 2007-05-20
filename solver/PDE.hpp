@@ -97,7 +97,7 @@ public:
   ConstReferenceCounting<PDEOperatorSum>
   operator [] (const size_t& i) const
   {
-    assert (i<(*__vectorPDEOperator).size());
+    ASSERT (i<(*__vectorPDEOperator).size());
     return (*__vectorPDEOperator)[i];
   }
 

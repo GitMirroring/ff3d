@@ -78,7 +78,7 @@ public:
    */
   const TinyVector<3>& reference() const
   {
-    assert(__hasReference);
+    ASSERT(__hasReference);
     return __reference;
   }
 
@@ -89,7 +89,7 @@ public:
    */
   ConstReferenceCounting<Shape> shape() const
   {
-    assert(__shape != 0);
+    ASSERT(__shape != 0);
     return __shape;
   }
 
@@ -112,7 +112,7 @@ public:
    */
   void setReference(const TinyVector<3, real_t>& aReference)
   {
-    assert(__hasReference == false);
+    ASSERT(__hasReference == false);
     __hasReference = true;
     __reference = aReference;
   }

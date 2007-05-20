@@ -63,7 +63,7 @@ public:
 	  edge[k] = mesh.vertexNumber(cell(CellType::edges[j][k]));
 	  vertices.insert(edge[k]);
 	}
-	assert(vertices.size() == Edge::NumberOfVertices);
+	ASSERT(vertices.size() == Edge::NumberOfVertices);
 	EdgeVertices edgeId;
 	size_t k=0;
 	for (std::set<size_t>::const_iterator iv = vertices.begin();

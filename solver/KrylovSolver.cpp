@@ -52,7 +52,7 @@ void KrylovSolverDim(ReferenceCounting<Vector<real_t> > u,
 {
 #warning temporay implementation
 #ifdef    HAVE_PETSC
-  assert(A.type() == BaseMatrix::petscMatrix);
+  ASSERT(A.type() == BaseMatrix::petscMatrix);
   PETScKrylovSolver pks(static_cast<const Vector<real_t>&>(b),
 			static_cast<const PETScMatrix&>(A),
 			static_cast<Vector<real_t>&>(u));

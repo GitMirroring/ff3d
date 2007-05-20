@@ -69,7 +69,7 @@ inline double SDet(const Vertex & V1, const Vertex & V2, const Vertex & V3) {
 
 inline bool checkInter(const Vertex &P1, const Vertex &P2, const Vertex &Q1, const Vertex &Q2) {
     // retourne true si P1P2 inter Q1Q2 != vide
-    assert(!(P1 == P2 || P1 == Q1 || P1 == Q2 || P2 == Q1 || P2 == Q2 || Q1 == Q2));
+    ASSERT(!(P1 == P2 || P1 == Q1 || P1 == Q2 || P2 == Q1 || P2 == Q2 || Q1 == Q2));
     return (SDet(P1,P2,Q1)*SDet(P1,P2,Q2) < 0) && (SDet(Q1,Q2,P1)*SDet(Q1,Q2,P2) < 0); // version optimisée
 }
 
@@ -95,7 +95,7 @@ void Triangulation::setBox(const PointNumType xmin, const PointNumType ymin,
   __triangles.back().neigh(1) = (&__triangles.front());
 
 #ifdef STEP_WRITE
-  { assert(__checkAll()); std::ofstream o("init.mesh"); export_mesh(o); }
+  { ASSERT(__checkAll()); std::ofstream o("init.mesh"); export_mesh(o); }
 #endif /* STEP_WRITE */
 }
 
@@ -176,7 +176,7 @@ void Triangulation::__permutation(TriangleIndex num_tri1, const unsigned k1) {
     // => modification de V1 qui deivient T2 et V3 qui devient T1
 
     const TriangleIndex num_tri2 = num_tri1->neigh(k1);
-    assert(num_tri2 != NULL);
+    ASSERT(num_tri2 != NULL);
     const unsigned k2 = num_tri2->localizeNeigh(num_tri1);
 
     const PointIndex
@@ -189,8 +189,8 @@ void Triangulation::__permutation(TriangleIndex num_tri1, const unsigned k1) {
     //   say() << *num_tri1 << " " << k1 << " " << tag01 << " " << (tag01 & HSide[k1]) << "\n";
     //   say() << *num_tri2 << " " << k2 << " " << tag02 << " " << (tag02 & HSide[k2]) << "\n";
 
-    assert((tag01 & HSide[k1]) == 0); // Ne flip pas des arêtes marquées
-    assert((tag02 & HSide[k2]) == 0);
+    ASSERT((tag01 & HSide[k1]) == 0); // Ne flip pas des arêtes marquées
+    ASSERT((tag02 & HSide[k2]) == 0);
     num_tri1->tag = ((tag01&HSide[(k1+2)%3])?HSide[2]:0)|((tag02&HSide[(k2+1)%3])?HSide[0]:0);
     num_tri2->tag = ((tag01&HSide[(k1+1)%3])?HSide[1]:0)|((tag02&HSide[(k2+2)%3])?HSide[0]:0);
 
@@ -250,11 +250,11 @@ TriangleIndex Triangulation::__find_P_in_elt(const Vertex & P) {
 #ifdef DEBUG_FIND
   // Version non optimisée de debug (en cas de trous de maillages supposé convexe)
   for(Triangles::iterator i = __triangles.begin();true;++i) {
-    assert(i != __triangles.end());
+    ASSERT(i != __triangles.end());
     const Vertex & P1 = (*i)(0);
     const Vertex & P2 = (*i)(1);
     const Vertex & P3 = (*i)(2);
-    assert(SDet(P1,P2,P3)>=0);
+    ASSERT(SDet(P1,P2,P3)>=0);
 //    ffout(4)<<P1<<"\n";
 //    ffout(4)<<P2<<"\n";
 //    ffout(4)<<P3<<"\n";
@@ -271,7 +271,7 @@ TriangleIndex Triangulation::__find_P_in_elt(const Vertex & P) {
 //   if (lastFind == NULL) lastFind = &*__triangles.begin();
   
   for(TriangleIndex i = &*__triangles.begin();;) {
-    assert(i != NULL);
+    ASSERT(i != NULL);
 
     const Vertex & P2 = (*i)(1);
     const Vertex & P3 = (*i)(2);
@@ -377,9 +377,9 @@ void Triangulation::__resetTags() {
 
 
 bool Triangulation::__checkLine(const CurveVertex &L, const bool closed) {
-    assert(L.size() > 1);
-    assert(closed); // !closed not implemented
-    assert(!closed || L.front() == L.back());
+    ASSERT(L.size() > 1);
+    ASSERT(closed); // !closed not implemented
+    ASSERT(!closed || L.front() == L.back());
 
     typedef TinyVector<2,PointIndex> Edge;
     typedef std::map<Edge,TinyVector<2,TriangleIndex> > EdgeMapping;
@@ -428,7 +428,7 @@ EdgeMapping::iterator foundi = edgeMapping.find(*i);
 		// say() << "Edge " << *(*i)[0] << " " << *(*i)[1] << " found\n";
 		TriangleIndex tr0 = foundi->second[0];
 		TriangleIndex tr1 = foundi->second[1];
-		assert(tr0 != NULL && tr1 != NULL);
+		ASSERT(tr0 != NULL && tr1 != NULL);
 		tr0->tag |= HSide[tr0->localizeNeigh(tr1)];
 		tr1->tag |= HSide[tr1->localizeNeigh(tr0)];
 		edgeMapping.erase(foundi);
@@ -446,7 +446,7 @@ EdgeMapping::iterator e = edgeMapping.begin();
 		const PointIndex P2 = e->first[1];
 		TriangleIndex tr0 = e->second[0];
 		TriangleIndex tr1 = e->second[1];
-		assert(tr0 != NULL && tr1 != NULL);
+		ASSERT(tr0 != NULL && tr1 != NULL);
 		const unsigned l0 = tr0->localizeNeigh(tr1);
 		const unsigned l1 = tr1->localizeNeigh(tr0);
 		const PointIndex Q1 = tr0->base()[l0];
@@ -534,7 +534,7 @@ TriangleIndex Triangulation::__findVertex(const Vertex * const p) {
       if (i->base()[j] == p)
 	return &*i;
   }
-  assert(false);
+  ASSERT(false);
   return NULL;
 }
 
@@ -543,7 +543,7 @@ bool Triangulation::triangulize(Points & points,
 				const std::vector<CurveVertex> & holes,
 				const std::vector<CurveVertex> & curves) {
 
-    assert(points.size() > 0);
+    ASSERT(points.size() > 0);
   __points = &points;
   const Vertex & firstPoint = points[0];
 
@@ -573,7 +573,7 @@ bool Triangulation::triangulize(Points & points,
   //Timer timer(true);
 #endif /* STEP_DETAILS */
   for(unsigned i=0;i<points.size();++i) {
-    assert(__checkAll());
+    ASSERT(__checkAll());
     __findInsert(points[i]);
   }
 #ifdef STEP_DETAILS
@@ -581,7 +581,7 @@ bool Triangulation::triangulize(Points & points,
 #endif /* STEP_DETAILS */
 
 #ifdef STEP_WRITE
-  { assert(__checkAll()); std::ofstream o("insert.mesh"); export_mesh(o); }
+  { ASSERT(__checkAll()); std::ofstream o("insert.mesh"); export_mesh(o); }
 #endif /* STEP_WRITE */
 
   // Important car c'est les CheckLine qui marque les cotés frontières dans les triangles
@@ -593,7 +593,7 @@ bool Triangulation::triangulize(Points & points,
     
   {
       ffout(4) << "\tPasse " << ++i << "\n";
-      assert(checkAll()); std::ofstream o("passe.mesh"); export_mesh(o);
+      ASSERT(checkAll()); std::ofstream o("passe.mesh"); export_mesh(o);
   }
 #else /* STEP_DETAILS */
   while(__checkLine(envVertex,true));
@@ -620,7 +620,7 @@ bool Triangulation::triangulize(Points & points,
 #endif /* STEP_DETAILS */
 
 #ifdef STEP_WRITE
-  { assert(__checkAll()); std::ofstream o("check.mesh"); export_mesh(o); }
+  { ASSERT(__checkAll()); std::ofstream o("check.mesh"); export_mesh(o); }
 #endif /* STEP_WRITE */
 
 #ifdef STEP_DETAILS
@@ -629,7 +629,7 @@ bool Triangulation::triangulize(Points & points,
   __colorize(points);
 
 #ifdef STEP_WRITE
-  { assert(__checkAll()); std::ofstream o("color.mesh"); export_mesh(o); }
+  { ASSERT(__checkAll()); std::ofstream o("color.mesh"); export_mesh(o); }
 #endif /* STEP_WRITE */
 
   unsigned count_tri = 0;
@@ -646,7 +646,7 @@ bool Triangulation::triangulize(Points & points,
 #endif /* STEP_DETAILS */
 
 #ifdef STEP_WRITE
-  { assert(__checkAll()); std::ofstream o("final.mesh"); export_mesh(o); }
+  { ASSERT(__checkAll()); std::ofstream o("final.mesh"); export_mesh(o); }
 #endif /* STEP_WRITE */
 
   return true;
@@ -712,7 +712,7 @@ bool Triangulation::__checkAll() {
       ffout(4) << "Warning  : Triangle " << jj << " Plat : " /*<< *i */<< "\n";
       ok = false;
     }
-    assert(check_point);
+    ASSERT(check_point);
     if (S <= 0) {
       ffout(4) << "< triangle " << jj << " " /*<< *i */<< " : " << S << "\n";
       ok = false;

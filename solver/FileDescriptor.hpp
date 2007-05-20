@@ -205,7 +205,7 @@ public:
     case vtk:
       return "vtk";
     default:
-      assert(false); // never occurs except if a keyword has been forgot
+      ASSERT(false); // never occurs except if a keyword has been forgot
       return "error";
     }
   }

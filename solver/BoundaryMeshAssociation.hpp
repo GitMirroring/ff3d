@@ -206,7 +206,7 @@ public:
 	 i != __boundaryMesh.end(); ++i) {
       const Boundary& b = (*(i->first));
       if (b.type() == Boundary::povRay) {
-	assert(i->second == 0);
+	ASSERT(i->second == 0);
 	const BoundaryPOVRay& pov = dynamic_cast<const BoundaryPOVRay&>(b);
 	std::set<size_t> references;
 	for (size_t n=0; n<pov.numberOfPOVReferences(); ++n) {

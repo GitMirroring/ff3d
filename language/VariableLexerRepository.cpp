@@ -176,7 +176,7 @@ beginBlock()
 void VariableLexerRepository::
 endBlock()
 {
-  assert(__blockLevel>0);
+  ASSERT(__blockLevel>0);
   __repository[__blockLevel].clear();
   __blockLevel--;
 

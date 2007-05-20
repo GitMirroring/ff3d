@@ -172,7 +172,7 @@ public:
    */
   inline Vertex& operator () (const size_t& i)
   {
-    assert (i<numberOfVertices());
+    ASSERT (i<numberOfVertices());
     return *__vertices[i];
   }
 
@@ -185,7 +185,7 @@ public:
    */
   inline const Vertex& operator () (const size_t& i) const
   {
-    assert (i<numberOfVertices());
+    ASSERT (i<numberOfVertices());
     return *(__vertices[i]);
   }
 
@@ -217,7 +217,7 @@ public:
       __volume(0),
       __isFictitious(false)
   {
-    assert(numberOfVertices > 0);
+    ASSERT(numberOfVertices > 0);
     __vertices = new Vertex*[numberOfVertices];
   }
 
@@ -233,7 +233,7 @@ public:
       __volume(0),
       __isFictitious(false)
   {
-    assert(numberOfVertices > 0);
+    ASSERT(numberOfVertices > 0);
     __vertices = new Vertex*[numberOfVertices];
   }
 

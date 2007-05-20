@@ -25,7 +25,7 @@
 
 ReferenceCounting<Domain> DomainExpression::domain() const
 {
-  assert(__domainType != DomainExpression::undefined);
+  ASSERT(__domainType != DomainExpression::undefined);
   return __domain;
 }
 

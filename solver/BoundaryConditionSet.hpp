@@ -68,7 +68,7 @@ public:
    */
   const BoundaryCondition& operator[] (const size_t i) const
   {
-    assert(i<__boundaryConditionSet.size());
+    ASSERT(i<__boundaryConditionSet.size());
     return *(__boundaryConditionSet[i]);
   }
 

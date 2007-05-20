@@ -85,7 +85,7 @@ public:
    */
   void update(const SurfElem* s)
   {
-    assert(__surfElem != 0);
+    ASSERT(__surfElem != 0);
     __surfElem = s;
     __normal = 0; // normal is to recompute
   }
@@ -96,7 +96,7 @@ public:
    */
   void unsubscribe()
   {
-    assert(__counter != 0);
+    ASSERT(__counter != 0);
     __counter--;
     if (__counter == 0) {
       __surfElem = 0;
@@ -155,9 +155,9 @@ public:
    */
   ~NormalManager()
   {
-    assert(__counter  == 0);
-    assert(__surfElem == 0);
-    assert(__normal   == 0);
+    ASSERT(__counter  == 0);
+    ASSERT(__surfElem == 0);
+    ASSERT(__normal   == 0);
   }
 };
 

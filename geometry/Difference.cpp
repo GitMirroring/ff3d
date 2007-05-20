@@ -45,7 +45,7 @@ push_back(const ReferenceCounting<Object>& o)
 bool Difference::
 __inShape (const TinyVector<3, real_t>& p) const
 {
-  assert(__objects.begin() != __objects.end());
+  ASSERT(__objects.begin() != __objects.end());
   const_iterator i = __objects.begin();
 
   if (not((*i)->inside(p))) {

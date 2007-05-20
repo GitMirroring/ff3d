@@ -95,7 +95,7 @@ private:
 	return;
       }
     }
-    assert(false);
+    ASSERT(false);
     exit(1);
   }
 

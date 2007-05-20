@@ -19,8 +19,6 @@
 
 #include <VariableRepository.hpp>
 
-#include <cassert>
-
 #include <ReferenceCounting.hpp>
 #include <Variable.hpp>
 
@@ -86,7 +84,7 @@ beginBlock()
 void VariableRepository::
 endBlock()
 {
-  assert(__blockLevel>0);
+  ASSERT(__blockLevel>0);
   __variableList[__blockLevel].clear();
   __blockLevel--;
   __variableList.pop_back();

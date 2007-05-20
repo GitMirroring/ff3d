@@ -72,13 +72,13 @@ public:
 
   const ElementaryMatrixType& divMuGrad() const
   {
-    assert(__divMuGrad);
+    ASSERT(__divMuGrad);
     return __divMuGradMatrix;
   }
 
   ElementaryMatrixType& divMuGrad()
   {
-    assert(__divMuGrad);
+    ASSERT(__divMuGrad);
     return __divMuGradMatrix;
   }
 
@@ -89,13 +89,13 @@ public:
 
   const ElementaryMatrixType& massOperator() const
   {
-    assert(__massOperator);
+    ASSERT(__massOperator);
     return __massOperatorMatrix;
   }
 
   ElementaryMatrixType& massOperator()
   {
-    assert(__massOperator);
+    ASSERT(__massOperator);
     return __massOperatorMatrix;
   }
 
@@ -111,13 +111,13 @@ public:
 
   const ElementaryMatrixType& secondOrderOperator(const size_t i, const size_t j) const
   {
-    assert(__secondOrderOperatorList(i,j));
+    ASSERT(__secondOrderOperatorList(i,j));
     return __secondOrderOperatorMatrix(i,j);
   }
 
   ElementaryMatrixType& secondOrderOperator(const size_t i, const size_t j)
   {
-    assert(__secondOrderOperatorList(i,j));
+    ASSERT(__secondOrderOperatorList(i,j));
     return __secondOrderOperatorMatrix(i,j);
   }
 
@@ -133,13 +133,13 @@ public:
 
   const ElementaryMatrixType& firstOrderOperatorUdxV(const size_t i) const
   {
-    assert(__firstOrderUdxVList[i]);
+    ASSERT(__firstOrderUdxVList[i]);
     return __firstOrderUdxVMatrix[i];
   }
 
   ElementaryMatrixType& firstOrderOperatorUdxV(const size_t i)
   {
-    assert(__firstOrderUdxVList[i]);
+    ASSERT(__firstOrderUdxVList[i]);
     return __firstOrderUdxVMatrix[i];
   }
 
@@ -150,13 +150,13 @@ public:
 
   const ElementaryMatrixType& firstOrderOperatorDxUV(const size_t i) const
   {
-    assert(__firstOrderDxUVList[i]);
+    ASSERT(__firstOrderDxUVList[i]);
     return __firstOrderDxUVMatrix[i];
   }
 
   ElementaryMatrixType& firstOrderOperatorDxUV(const size_t i)
   {
-    assert(__firstOrderDxUVList[i]);
+    ASSERT(__firstOrderDxUVList[i]);
     return __firstOrderDxUVMatrix[i];
   }
 

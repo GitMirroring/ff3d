@@ -262,7 +262,7 @@ public:
     : FEMFunctionBase(mesh, DiscretizationType::Type(FiniteElementTraits::DiscretizationType)),
       __mesh(mesh)
   {
-    assert(__values.size() == values.size());
+    ASSERT(__values.size() == values.size());
     __values = values;
   }
 

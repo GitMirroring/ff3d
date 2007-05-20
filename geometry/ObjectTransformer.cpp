@@ -51,7 +51,7 @@ ObjectTransformer::operator()(const Object& o) const
   for (size_t i=0; i<__addedTransformations.size(); ++i) {
     transformations[i] = __addedTransformations[i];
   }
-  assert(newShape != 0);
+  ASSERT(newShape != 0);
 
   newShape->setTransformationsList(transformations);
   Object* newObject = new Object(newShape);

@@ -22,7 +22,7 @@
 std::ostream& operator << (std::ostream& os,
 			   const FieldOfScalarFunction& field)
 {
-  assert(field.numberOfComponents()>0);
+  ASSERT(field.numberOfComponents()>0);
   if (field.numberOfComponents()>1) os << '[';
 
   os << *field.function(0);
@@ -39,7 +39,7 @@ ConstReferenceCounting<ScalarFunctionBase>
 FieldOfScalarFunction::
 function(const size_t& i) const
 {
-  assert(i<__field.size());
+  ASSERT(i<__field.size());
   return __field[i];
 }
 

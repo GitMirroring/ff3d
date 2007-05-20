@@ -24,8 +24,6 @@
 #include <Mesh.hpp>
 #include <Connectivity.hpp>
 
-#include <cassert>
-
 /**
  * @file   DegreeOfFreedomPositionsSet.hpp
  * @author Stephane Del Pino

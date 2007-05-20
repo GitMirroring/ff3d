@@ -96,7 +96,7 @@ computes(const Vector<real_t>& r ,
 	   Vector<real_t>& z) const
 {
   const SparseMatrix& Lstar = *__Lstar;
-  assert ((Lstar.size() == r.size())&&(Lstar.size() == z.size()));
+  ASSERT ((Lstar.size() == r.size())&&(Lstar.size() == z.size()));
 
   z = r;
 

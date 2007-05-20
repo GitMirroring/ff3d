@@ -27,7 +27,6 @@
 #include <config.h>
 
 #include <iomanip>
-#include <cassert>
 #include <cstdlib>
 #include <cstdio>
 
@@ -287,8 +286,8 @@ CommandLineParser(int argc,
     const std::string& shortName = c.shortName();
     const std::string& longName  = c.longName();
 
-    assert(__shortOptionsLexer.find(shortName) == __shortOptionsLexer.end());
-    assert(__longOptionsLexer.find(longName) == __longOptionsLexer.end());
+    ASSERT(__shortOptionsLexer.find(shortName) == __shortOptionsLexer.end());
+    ASSERT(__longOptionsLexer.find(longName) == __longOptionsLexer.end());
 
     __shortOptionsLexer[shortName] = i;
     __longOptionsLexer[longName] = i;

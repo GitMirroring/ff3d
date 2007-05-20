@@ -123,7 +123,7 @@ public:
   */
   inline SparseElem& operator[](const size_t& i)
   {
-    assert (i<s);
+    ASSERT (i<s);
     return element[i];
   }
 
@@ -132,7 +132,7 @@ public:
   */
   inline const SparseElem& operator[](const size_t& i) const
   {
-    assert (i<s);
+    ASSERT (i<s);
     return element[i];
   }
 
@@ -237,7 +237,7 @@ public:
   //! Read-only access to the SparseLine \a i.
   const SparseLine& line(const size_t i) const
   {
-    assert(i<__size);
+    ASSERT(i<__size);
     return __line[i];
   }
 
@@ -292,8 +292,8 @@ public:
   {
     const Vector<real_t>& x = dynamic_cast<const Vector<real_t>&>(X);
     Vector<real_t>& z = dynamic_cast<Vector<real_t>&>(Z);
-    assert(x.size()==z.size());
-    assert(this->size()==x.size());
+    ASSERT(x.size()==z.size());
+    ASSERT(this->size()==x.size());
     z = 0;
 
     for (size_t i=0; i<__size; ++i) {

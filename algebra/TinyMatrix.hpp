@@ -67,7 +67,7 @@ public:
    */
   inline T& operator()(const size_t& i, const size_t& j)
   {
-    assert ((i<M) && (j<N));
+    ASSERT ((i<M) && (j<N));
     return __x[i][j];
   }
 
@@ -81,7 +81,7 @@ public:
    */
   inline const T& operator()(const size_t& i, const size_t& j) const
   {
-    assert ((i<M) && (j<N));
+    ASSERT ((i<M) && (j<N));
     return __x[i][j];
   }
 
@@ -192,7 +192,7 @@ public:
    */
   inline TinyMatrix<M,N,T> operator / (const T& t) const
   {
-    assert(t != 0);
+    ASSERT(t != 0);
     TinyMatrix<M,N,T> B;
     const T t_1 = 1./t;
     for (size_t i=0; i<M; i++)
@@ -404,7 +404,7 @@ public:
    */
   inline T& operator()(const size_t& i, const size_t& j)
   {
-    assert ((i<N) && (j<N));
+    ASSERT ((i<N) && (j<N));
     return __x[i][j];
   }
 
@@ -418,7 +418,7 @@ public:
    */
   inline const T& operator()(const size_t& i, const size_t& j) const
   {
-    assert ((i<N) && (j<N));
+    ASSERT ((i<N) && (j<N));
     return __x[i][j];
   }
 
@@ -573,7 +573,7 @@ public:
    */
   inline TinyMatrix<N,N,T> operator / (const T& t) const
   {
-    assert (t!=0);
+    ASSERT (t!=0);
     const T t_1 = 1./t;
     TinyMatrix<N,N,T> B;
     for (size_t i=0; i<N; i++)
@@ -991,7 +991,7 @@ public:
    */
   T& operator()(const size_t& i, const size_t& j)
   {
-    assert ((i==0)&&(j==0));
+    ASSERT ((i==0)&&(j==0));
     return __x;
   }
 
@@ -1005,7 +1005,7 @@ public:
    */
   const T& operator()(const size_t& i, const size_t& j) const
   {
-    assert ((i==0)&&(j==0));
+    ASSERT ((i==0)&&(j==0));
     return __x;
   }
 

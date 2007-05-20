@@ -25,8 +25,6 @@
 #include <TinyVector.hpp>
 #include <StreamCenter.hpp>
 
-#include <cassert>
-
 /**
  * @file   Vertex.hpp
  * @author Stephane Del Pino

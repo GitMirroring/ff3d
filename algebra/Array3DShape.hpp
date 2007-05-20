@@ -80,7 +80,7 @@ public:
 
   inline const size_t& operator[](const size_t& i) const
   {
-    assert(i<3);
+    ASSERT(i<3);
     return __shape[i];
   }
 
@@ -95,7 +95,7 @@ public:
   */
   inline Array3DShape operator-(size_t i) const
   {
-    assert ((i<__shape[0])&&(i<__shape[1])&&(i<__shape[2]));
+    ASSERT ((i<__shape[0])&&(i<__shape[1])&&(i<__shape[2]));
     return Array3DShape(__shape[0]-i, __shape[1]-i, __shape[2]-i);
   }
 

@@ -22,7 +22,7 @@
 std::ostream& FieldExpressionList::
 put(std::ostream& os) const
 {
-  assert(__list.size()>0);
+  ASSERT(__list.size()>0);
   if (__list.size()>1) {
     os << '{';
   }
@@ -42,14 +42,14 @@ put(std::ostream& os) const
 ReferenceCounting<FieldExpression> FieldExpressionList::
 field(const size_t& i)
 {
-  assert(i<__list.size());
+  ASSERT(i<__list.size());
   return __list[i];
 }
 
 ConstReferenceCounting<FieldExpression> FieldExpressionList::
 field(const size_t& i) const
 {
-  assert(i<__list.size());
+  ASSERT(i<__list.size());
   return __list[i];
 }
 

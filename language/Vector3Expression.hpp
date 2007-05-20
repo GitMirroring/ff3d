@@ -29,7 +29,6 @@
 #include <ErrorHandler.hpp>
 
 #include <cmath>
-#include <cassert>
 
 class Vector3Expression
   : public Expression
@@ -87,7 +86,7 @@ private:
 public:
   const real_t value(size_t i) const
   {
-    assert (i<3);
+    ASSERT (i<3);
     switch (i) {
     case 0:
       return (*__v0).realValue();
@@ -106,7 +105,7 @@ public:
 
   ReferenceCounting<RealExpression> component(const size_t& i) const
   {
-    assert (i<3);
+    ASSERT (i<3);
     switch (i) {
     case 0:
       return __v0;
@@ -164,13 +163,13 @@ private:
 public:
   const real_t value(size_t i) const
   {
-    assert (i<3);
+    ASSERT (i<3);
     return ((*__vector).value(i) * (*__scalar).realValue());
   }
 
   ReferenceCounting<RealExpression> component(const size_t& i) const
   {
-    assert (i<3);
+    ASSERT (i<3);
     return new RealExpressionBinaryOperator<product>((*__vector).component(i),__scalar);
   }
 

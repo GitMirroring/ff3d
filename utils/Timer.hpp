@@ -70,7 +70,7 @@ public:
   void start()
   {
 #ifndef __MINGW32__
-    assert(!__started);
+    ASSERT(!__started);
     __started=true;
     __stopped=false;
     __startTime = std::time(NULL);
@@ -81,7 +81,7 @@ public:
   void stop()
   {
 #ifndef __MINGW32__
-    assert(__started);
+    ASSERT(__started);
     __started=false;
     __stopped=true;
 

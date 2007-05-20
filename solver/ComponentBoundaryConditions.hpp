@@ -56,7 +56,7 @@ public:
   //! returns the ith boundary condition.
   const BoundaryCondition& operator[] (const size_t i) const
   {
-    assert(i<bclist.size());
+    ASSERT(i<bclist.size());
     return *(bclist[i]);
   }
 

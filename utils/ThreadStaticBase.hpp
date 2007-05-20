@@ -21,12 +21,12 @@
 #define THREAD_STATIC_BASE_HPP
 
 #include <config.h>
+#include <Assert.hpp>
 
 #ifdef HAVE_PTHREAD
 #include <pthread.h>
 
 #include <map>
-#include <cassert>
 
 /**
  * @file   ThreadStaticBase.hpp
@@ -52,7 +52,7 @@ public:
   static EmbeddingClass& instance()
   {
     const pthread_t threadId = pthread_self();
-    assert(__pInstances.find(threadId) != __pInstances.end());
+    ASSERT(__pInstances.find(threadId) != __pInstances.end());
     return *(__pInstances[threadId]);
   }
 
@@ -63,7 +63,7 @@ public:
   static void create()
   {
     const pthread_t threadId = pthread_self();
-    assert(__pInstances.find(threadId) == __pInstances.end());
+    ASSERT(__pInstances.find(threadId) == __pInstances.end());
     __pInstances[threadId] = new EmbeddingClass();
   }
 
@@ -74,7 +74,7 @@ public:
   static void destroy()
   {
     const pthread_t threadId = pthread_self();
-    assert(__pInstances.find(threadId) != __pInstances.end());
+    ASSERT(__pInstances.find(threadId) != __pInstances.end());
     delete __pInstances[threadId];
     __pInstances.erase(threadId);
   }

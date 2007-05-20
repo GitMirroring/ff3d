@@ -20,7 +20,6 @@
 #ifndef REFERENCE_HPP
 #define REFERENCE_HPP
 
-#include <cassert>
 #include <vector>
 /**
  * @file   Reference.hpp
@@ -66,7 +65,7 @@ public:
 
   void set(const Representation& r)
   {
-    assert(r.size() == __reference.size());
+    ASSERT(r.size() == __reference.size());
     __reference = r;
   }
 
@@ -83,7 +82,7 @@ public:
 
   const bool isSet(const Reference::Representation& r) const
   {
-    assert(r.size() == __reference.size());
+    ASSERT(r.size() == __reference.size());
 
     for (size_t i=0; i<r.size(); ++i) {
       if (r[i] && !__reference[i])
@@ -116,14 +115,14 @@ public:
 
   inline void set(const size_t i, const bool b)
   {
-    assert(i<__reference.size());
+    ASSERT(i<__reference.size());
     __reference[i] = b;
   }
 
 
   inline const bool get(const size_t i) const
   {
-    assert(i<__reference.size());
+    ASSERT(i<__reference.size());
     return __reference[i];
   }
 

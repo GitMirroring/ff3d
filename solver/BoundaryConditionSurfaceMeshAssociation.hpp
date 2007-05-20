@@ -144,7 +144,7 @@ public:
    */
   DirichletMeshAssociation& bc(const size_t& i)
   {
-    assert(i<__dirichletMeshAssociation.size());
+    ASSERT(i<__dirichletMeshAssociation.size());
     return __dirichletMeshAssociation[i];
   }
 
@@ -156,7 +156,7 @@ public:
    */
   const DirichletMeshAssociation& bc(const size_t& i) const
   {
-    assert(i<__dirichletMeshAssociation.size());
+    ASSERT(i<__dirichletMeshAssociation.size());
     return __dirichletMeshAssociation[i];
   }
 

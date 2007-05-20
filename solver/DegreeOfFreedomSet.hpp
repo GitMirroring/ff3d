@@ -27,7 +27,6 @@
 
 #include <DegreeOfFreedomPositionsSet.hpp>
 
-#include <cassert>
 #include <cstddef>
 /*!
   \class DegreeOfFreedomSet
@@ -78,7 +77,7 @@ public:
   size_t operator()(const size_t& variableNumber,
 		    const size_t& dofNumber) const
   {
-    assert((*__correspondance)[dofNumber] != -1);
+    ASSERT((*__correspondance)[dofNumber] != -1);
     return ((*__correspondance)[dofNumber]*__numberOfVariables+variableNumber);
   }
 

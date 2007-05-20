@@ -86,7 +86,7 @@ public:
    */
   inline  Vertex& operator() (const size_t& i) 
   {
-    assert (i<2);
+    ASSERT (i<2);
     switch(i) {
     case 0:
       return *(__verticesPair.first);
@@ -104,7 +104,7 @@ public:
    */
   inline  const Vertex& operator() (const size_t& i) const
   {
-    assert (i<2);
+    ASSERT (i<2);
     switch(i) {
     case 0:
       return *(__verticesPair.first);

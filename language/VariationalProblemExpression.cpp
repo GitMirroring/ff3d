@@ -262,7 +262,7 @@ __internalSetLinearBC(VariationalFormulaExpression::LinearOperatorList& linearLi
       ConstReferenceCounting<ScalarFunctionBase> f = AlgebraicOperator::convert(I.f());
 
       ReferenceCounting<BoundaryExpression> boundary = I.border();
-      assert(boundary != 0);
+      ASSERT(boundary != 0);
 
       if (boundary->boundary()->type() == Boundary::list) {
 	this->__splitLinearBoundaryList(testNumber, f, boundary->boundary());

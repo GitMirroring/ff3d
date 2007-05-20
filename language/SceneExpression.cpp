@@ -39,7 +39,7 @@ int povparse();
 
 ReferenceCounting<Scene> SceneExpression::scene() const
 {
-  assert(__sceneType != SceneExpression::undefined);
+  ASSERT(__sceneType != SceneExpression::undefined);
   return __scene;
 }
 

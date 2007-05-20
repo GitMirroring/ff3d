@@ -26,7 +26,7 @@
 ConstReferenceCounting<Mesh> Information::
 getMesh()
 {
-  assert(not __mesh.empty());
+  ASSERT(not __mesh.empty());
   return __mesh.top();
 }
 

@@ -73,7 +73,7 @@ execute()
     break;
   }
   case Mesh::surface: {
-    assert(m->type() == Mesh::surfaceMeshTriangles);
+    ASSERT(m->type() == Mesh::surfaceMeshTriangles);
     __boundary
       = new BoundarySurfaceMesh(dynamic_cast<const SurfaceMeshOfTriangles*>(m));
     break;

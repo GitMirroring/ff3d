@@ -68,13 +68,13 @@ public:
 
   const T& operator()(size_t i, size_t j, size_t k) const
   {
-    assert ((i<shape_.nx()) && (j<shape_.ny()) && (k<shape_.nz()));
+    ASSERT ((i<shape_.nx()) && (j<shape_.ny()) && (k<shape_.nz()));
     return structuredAccess[i][j][k];
   }
 
   T& operator()(size_t i, size_t j, size_t k)
   {
-    assert ((i<shape_.nx()) && (j<shape_.ny()) && (k<shape_.nz()));
+    ASSERT ((i<shape_.nx()) && (j<shape_.ny()) && (k<shape_.nz()));
     return structuredAccess[i][j][k];
   }
 
@@ -85,7 +85,7 @@ public:
 
   const Structured3DVector<T>& operator=(const Structured3DVector<T>& v)
   {
-    assert (shape_==v.shape_);
+    ASSERT (shape_==v.shape_);
     this->Vector<T>::operator=(v);
     return *this;
   }

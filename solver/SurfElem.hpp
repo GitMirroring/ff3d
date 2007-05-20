@@ -54,7 +54,7 @@ public:
    */
   const Cell& mother() const
   {
-    assert(__motherCell!=0);
+    ASSERT(__motherCell!=0);
     return *__motherCell;
   }
 
@@ -64,7 +64,7 @@ public:
    */
   const size_t motherCellFaceNumber() const
   {
-    assert(__motherCell!=0);
+    ASSERT(__motherCell!=0);
     return __motherCellFaceNumber;
   }
 

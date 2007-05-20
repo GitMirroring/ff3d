@@ -22,7 +22,6 @@
 
 #include <map>
 #include <vector>
-#include <cassert>
 
 #include <ReferenceCounting.hpp>
 #include <Variable.hpp>
@@ -72,7 +71,7 @@ public:
   {
     ReferenceCounting<Variable> reference = this->find(name);
     Variable* variable = reference;
-    assert(variable);
+    ASSERT(variable != 0);
 
     VariableType* castedVariable = dynamic_cast<VariableType*>(variable);
     if(not(castedVariable)) {

@@ -257,7 +257,7 @@ public:
 
   ReferenceCounting<FunctionExpression> nu(const size_t i) const
   {
-    assert (i<3);
+    ASSERT (i<3);
     return __nu[i];
   }
 

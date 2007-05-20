@@ -68,7 +68,7 @@ public:
   void computes(const Vector<real_t>& r ,
 		Vector<real_t>& z) const
   {
-    assert ((P.size() == r.size())&&(P.size() == z.size()));
+    ASSERT ((P.size() == r.size())&&(P.size() == z.size()));
     for (size_t i=0; i<P.size(); ++i) {
     z[i] = P[i]*r[i];
     }

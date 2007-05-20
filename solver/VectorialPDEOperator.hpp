@@ -64,7 +64,7 @@ public:
   ReferenceCounting<PDEOperatorSum>
   operator[](const size_t& i)
   {
-    assert(i<__vectorPDEOperator.size());
+    ASSERT(i<__vectorPDEOperator.size());
     return __vectorPDEOperator[i];
   }
 
@@ -78,7 +78,7 @@ public:
   ConstReferenceCounting<PDEOperatorSum>
   operator[](const size_t& i) const
   {
-    assert(i<__vectorPDEOperator.size());
+    ASSERT(i<__vectorPDEOperator.size());
     return __vectorPDEOperator[i];
   }
 
@@ -134,7 +134,7 @@ public:
   const VectorialPDEOperator&
   operator+=(const VectorialPDEOperator& vectorialPDEOperator)
   {
-    assert(__vectorPDEOperator.size() == vectorialPDEOperator.__vectorPDEOperator.size());
+    ASSERT(__vectorPDEOperator.size() == vectorialPDEOperator.__vectorPDEOperator.size());
 
     for (size_t i=0; i<__vectorPDEOperator.size(); ++i)
       for (size_t j=0; j< vectorialPDEOperator.__vectorPDEOperator[i]->numberOfOperators(); ++j)
@@ -153,7 +153,7 @@ public:
   const VectorialPDEOperator&
   operator-=(const VectorialPDEOperator& vectorialPDEOperator)
   {
-    assert(__vectorPDEOperator.size() == vectorialPDEOperator.__vectorPDEOperator.size());
+    ASSERT(__vectorPDEOperator.size() == vectorialPDEOperator.__vectorPDEOperator.size());
 
     for (size_t i=0; i<__vectorPDEOperator.size(); ++i)
       for (size_t j=0; j<vectorialPDEOperator.__vectorPDEOperator[i]->numberOfOperators(); ++j)

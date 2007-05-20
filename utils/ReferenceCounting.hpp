@@ -30,7 +30,6 @@
 
 #include <map>
 #include <iomanip>
-#include <cassert>
 
 #include <StreamCenter.hpp>
 
@@ -223,7 +222,7 @@ public:
    */
   const ReferencedClass* operator->() const
   {
-    assert(__ref != 0);
+    ASSERT(__ref != 0);
     return __ref;
   }
 
@@ -235,7 +234,7 @@ public:
    */
   const ReferencedClass& operator *() const
   {
-    assert(__ref != 0);
+    ASSERT(__ref != 0);
     return *__ref;
   }
 
@@ -373,7 +372,7 @@ public:
    */
   const ReferencedClass* operator ->() const
   {
-    assert(__ref != 0);
+    ASSERT(__ref != 0);
     return __ref;
   }
 
@@ -385,7 +384,7 @@ public:
    */
   const ReferencedClass& operator *() const
   {
-    assert(__ref != 0);
+    ASSERT(__ref != 0);
     return *__ref;
   }
 
@@ -397,7 +396,7 @@ public:
    */
   ReferencedClass* operator ->()
   {
-    assert(__ref != 0);
+    ASSERT(__ref != 0);
     return __ref;
   }
 
@@ -409,7 +408,7 @@ public:
    */
   ReferencedClass& operator *()
   {
-    assert(__ref != 0);
+    ASSERT(__ref != 0);
     return *__ref;
   }
 

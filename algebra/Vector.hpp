@@ -23,8 +23,8 @@
 
 // Include STD definitions to get same environment ...
 #include <stddef.h>
-#include <cassert>
 #include <cstdlib>
+#include <Assert.hpp>
 
 #include <ZoneCopy.hpp>
 
@@ -66,7 +66,7 @@ public:
   //! Finds the number of an element of the vector.
   inline size_t number(T const& e) const
   {
-    assert ((&e >= __values)&&(static_cast<size_t>(&e-__values) < __size));
+    ASSERT ((&e >= __values)&&(static_cast<size_t>(&e-__values) < __size));
     return (&e-__values);
   }
 
@@ -82,14 +82,14 @@ public:
   //! Read-only access to the ith __values of the vector.
   inline const T& operator[](const size_t& i) const
   {
-    assert (i<__size);
+    ASSERT (i<__size);
     return __values[i];
   }
 
   //! Access to the ith element of the vector.
   inline T& operator[](const size_t& i)
   {
-    assert (i<__size);
+    ASSERT (i<__size);
     return __values[i];
   }
 
@@ -99,7 +99,7 @@ public:
   */
   inline const T& operator()(const size_t& i) const
   {
-    assert (i<__size);
+    ASSERT (i<__size);
     return __values[i];
   }
 
@@ -109,7 +109,7 @@ public:
   */
   inline T& operator()(const size_t& i)
   {
-    assert (i<__size);
+    ASSERT (i<__size);
     return __values[i];
   }
 
@@ -120,7 +120,7 @@ public:
    */
   void resize(const size_t& newSize)
   {
-    assert (newSize>=0);
+    ASSERT (newSize>=0);
 
     if (newSize != __size) {
       if (__size!=0)	{		// Destroy previous vector
@@ -144,7 +144,7 @@ public:
   //! \c operator= overloading. Copies the vector \a V.
   inline const Vector<T>& operator=(const Vector<T>& V)
   {
-    assert (__size == V.__size);
+    ASSERT (__size == V.__size);
     ZoneCopy(__values, V.__values, __size);
 
     return (*this);
@@ -196,7 +196,7 @@ public:
   */
   inline Vector<T> operator+(const Vector<T>& V) const
   {
-    assert(__size==V.__size);
+    ASSERT(__size==V.__size);
     Vector<T> W(__size);
     for (size_t i=0; i<__size; ++i)
       W.__values[i] = __values[i] + V.__values[i];
@@ -209,7 +209,7 @@ public:
   */
   inline Vector<T> operator-(const Vector<T>& V) const
   {
-    assert(__size==V.__size);
+    ASSERT(__size==V.__size);
 
     Vector<T> W(__size);
     for (size_t i=0; i<__size; ++i) {
@@ -223,7 +223,7 @@ public:
   //! \c operator+= overloading. Addes \a V to the vector.
   inline const Vector<T>& operator+=(const Vector<T>& V)
   {
-    assert(__size==V.__size);
+    ASSERT(__size==V.__size);
 
     for (size_t i=0; i<__size; ++i)
       __values[i] += V.__values[i];
@@ -243,7 +243,7 @@ public:
   //! \c operator-= overloading. Substractes \a V to the vector.
   inline const Vector<T>& operator-=(const Vector<T>& V)
   {
-    assert(__size==V.__size);
+    ASSERT(__size==V.__size);
 
     for (size_t i=0; i<__size; ++i)
       __values[i] -= V.__values[i];
@@ -254,7 +254,7 @@ public:
   //! \c operator* overloading. Scalar product.
   inline real_t operator*(const Vector<T>& V) const
   {
-    assert(__size==V.__size);
+    ASSERT(__size==V.__size);
 
     real_t t = 0;
     for (size_t i=0; i<__size; ++i)

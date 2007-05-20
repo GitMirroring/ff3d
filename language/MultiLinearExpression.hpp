@@ -306,7 +306,7 @@ public:
       }
       ++i;
     }
-    assert(f != 0);
+    ASSERT(f != 0);
     return f;
   }
 

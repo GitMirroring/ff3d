@@ -71,7 +71,7 @@ private:
 
     const size_t& operator()(const size_t i) const
     {
-      assert (i<__positions.size());
+      ASSERT (i<__positions.size());
       return __positions[i];
     }
 
@@ -230,8 +230,8 @@ public:
 		     Vector<real_t>& v,
 		     const size_t level) const
   {
-    assert(v.size() == __meshesShape[__level-level].numberOfVertices());
-    assert(u.size() == __meshesShape[__level-level].numberOfVertices());
+    ASSERT(v.size() == __meshesShape[__level-level].numberOfVertices());
+    ASSERT(u.size() == __meshesShape[__level-level].numberOfVertices());
 
     for(std::list<DirichletPositions>::const_iterator i
 	  = __positionList.begin();
@@ -246,7 +246,7 @@ public:
 		       const Vector<real_t>& u2,
 		       const size_t level) const
   {
-    assert(v.size() == __meshesShape[__level-level].numberOfVertices());
+    ASSERT(v.size() == __meshesShape[__level-level].numberOfVertices());
     for(std::list<DirichletPositions>::const_iterator i
 	  = __positionList.begin();
 	i != __positionList.end(); ++i) {
@@ -358,8 +358,8 @@ public:
 
     r = 0.;
 
-    assert (u.shape()==r.shape());
-    assert (u.shape()==f.shape());
+    ASSERT (u.shape()==r.shape());
+    ASSERT (u.shape()==f.shape());
 
       for (size_t i=1; i<u.nx()-1; ++i)
 	for (size_t j=1; j<u.ny()-1; ++j)
@@ -385,9 +385,9 @@ public:
   {
 
     getDirichlet(currentLevel,u);
-    assert(u.nx() == ((u2.nx()-1)*2+1));
-    assert(u.ny() == ((u2.ny()-1)*2+1));
-    assert(u.nz() == ((u2.nz()-1)*2+1));
+    ASSERT(u.nx() == ((u2.nx()-1)*2+1));
+    ASSERT(u.ny() == ((u2.ny()-1)*2+1));
+    ASSERT(u.nz() == ((u2.nz()-1)*2+1));
 
     for (size_t i=1; i<u.nx()-1; ++i) {
       std::vector<int> indicesI;
@@ -527,8 +527,8 @@ public:
     Structured3DVector<real_t> u(__meshShape.shape());
     Structured3DVector<real_t> b(__meshShape.shape());
 
-    assert(u.size() == v.size());
-    assert(b.size() == f.size());
+    ASSERT(u.size() == v.size());
+    ASSERT(b.size() == f.size());
 
     static_cast<Vector<real_t>&>(u) = v;
     static_cast<Vector<real_t>&>(b) = f;

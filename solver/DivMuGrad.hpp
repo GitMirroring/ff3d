@@ -66,7 +66,7 @@ public:
   ConstReferenceCounting<ScalarFunctionBase>
   coefficient(const size_t& i)
   {
-    assert (i<1);
+    ASSERT (i<1);
     return __mu;
   }
 

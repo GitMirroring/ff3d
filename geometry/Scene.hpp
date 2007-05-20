@@ -109,7 +109,7 @@ public:
   //! Read-only access to the Object \a i.
   ConstReferenceCounting<Object> object(const size_t& i) const
   {
-    assert (i<__objects.size());
+    ASSERT (i<__objects.size());
     return __objects[i];
   }
 

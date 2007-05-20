@@ -20,9 +20,9 @@
 #ifndef TINY_VECTOR_HPP
 #define TINY_VECTOR_HPP
 
-#include <cassert>
 #include <cmath>
 #include <typeinfo>
+#include <Assert.hpp>
 
 #include <Types.hpp>
 #include <StreamCenter.hpp>
@@ -74,7 +74,7 @@ public:
    */
   inline T& operator[](const size_t& i)
   {
-    assert (i<N);
+    ASSERT (i<N);
     return __x[i];
   }
 
@@ -87,7 +87,7 @@ public:
    */
   inline const T& operator[](const size_t& i) const
   {
-    assert (i<N);
+    ASSERT (i<N);
     return __x[i];
   }
 
@@ -143,7 +143,7 @@ public:
    */
   inline real_t operator*(const TinyVector<N,T>& V) const
   {
-    assert(typeid(T) == typeid(real_t));
+    ASSERT(typeid(T) == typeid(real_t));
     real_t s=0;
     for (size_t i=0; i<N; i++)
       s += __x[i] * V.__x[i];
@@ -365,7 +365,7 @@ public:
   inline friend std::ostream& operator<<(std::ostream& os,
 					 const TinyVector<N, T>& V)
   {
-    assert (N>0);
+    ASSERT (N>0);
     os << '(';
     for (size_t i=0; i<N-1; i++)
       os << V[i] << ", ";
@@ -460,7 +460,7 @@ public:
    */
   inline T& operator[](const size_t& i)
   {
-    assert (i<3);
+    ASSERT (i<3);
     return __x[i];
   }
 
@@ -473,7 +473,7 @@ public:
    */
   inline const T& operator[](const size_t& i) const
   {
-    assert (i<3);
+    ASSERT (i<3);
     return __x[i];
   }
 
@@ -530,7 +530,7 @@ public:
    */
   inline real_t operator*(const TinyVector<3,T>& V) const
   {
-    assert(typeid(T) == typeid(real_t));
+    ASSERT(typeid(T) == typeid(real_t));
     real_t s=0;
     for (size_t i=0; i<3; i++)
       s += __x[i] * V.__x[i];
@@ -721,7 +721,7 @@ public:
    */
   inline friend real_t Norm(const TinyVector<3, T>& V)
   {
-    assert(typeid(T) == typeid(real_t));
+    ASSERT(typeid(T) == typeid(real_t));
     real_t d = 0;
     for (size_t i=0; i<3; i++)
       d += V.__x[i]*V.__x[i];
@@ -873,7 +873,7 @@ public:
    */
   inline T& operator[](const size_t& i)
   {
-    assert(i==0);
+    ASSERT(i==0);
     return __x;
   }
 
@@ -886,7 +886,7 @@ public:
    */
   inline const T& operator[](const size_t& i) const
   {
-    assert(i==0);
+    ASSERT(i==0);
     return __x;
   }
 

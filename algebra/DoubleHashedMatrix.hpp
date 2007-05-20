@@ -29,7 +29,6 @@
 #include <Types.hpp>
 #include <ErrorHandler.hpp>
 
-#include <cassert>
 #include <map>
 #include <vector>
 
@@ -225,13 +224,13 @@ public:
 
   std::map<size_t,real_t*>::iterator beginOfColumn(const size_t& i)
   {
-    assert (i<__columns.size());
+    ASSERT (i<__columns.size());
     return __columns[i].begin();
   }
 
   std::map<size_t,real_t*>::iterator endOfColumn(const size_t& i)
   {
-    assert (i<__columns.size());
+    ASSERT (i<__columns.size());
     return __columns[i].end();
   }
 
@@ -242,25 +241,25 @@ public:
 
   std::map<size_t,real_t*>::iterator beginOfLine(const size_t& i)
   {
-    assert (i<__lines.size());
+    ASSERT (i<__lines.size());
     return __lines[i].begin();
   }
 
   std::map<size_t,real_t*>::iterator endOfLine(const size_t& i)
   {
-    assert (i<__lines.size());
+    ASSERT (i<__lines.size());
     return __lines[i].end();
   }
 
   std::map<size_t,real_t*>::const_iterator beginOfLine(const size_t& i) const
   {
-    assert (i<__lines.size());
+    ASSERT (i<__lines.size());
     return __lines[i].begin();
   }
 
   std::map<size_t,real_t*>::const_iterator endOfLine(const size_t& i) const
   {
-    assert (i<__lines.size());
+    ASSERT (i<__lines.size());
     return __lines[i].end();
   }
 
@@ -307,7 +306,7 @@ public:
 
   real_t& operator()(const size_t& i, const size_t& j)
   {
-    assert ((i<__lines.size())&&(j<__columns.size()));
+    ASSERT ((i<__lines.size())&&(j<__columns.size()));
     
     // seeks if the element is already stored
     std::map<DoubleEntry, real_t>::iterator elem

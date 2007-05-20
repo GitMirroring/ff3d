@@ -56,14 +56,14 @@ public:
   //! Access to the element \a i if the Index.
   size_t& operator[] (const size_t i)
   {
-    assert ((i>=0) && (i<__size));
+    ASSERT ((i>=0) && (i<__size));
     return __index[i];
   }
 
   //! Read-only access to the element \a i if the Index.
   const size_t& operator[] (const size_t i) const
   {
-    assert ((i>=0) && (i<__size));
+    ASSERT ((i>=0) && (i<__size));
     return __index[i];
   }
 
@@ -91,7 +91,7 @@ public:
   */
   const Index& operator= (const size_t& i)
   {
-    assert ((i>=0)&&(i<8));
+    ASSERT ((i>=0)&&(i<8));
     __index[2] = ( i >> 2);
     __index[1] = ((i - (__index[2] << 2)) >> 1);
     __index[0] = ( i - (__index[1] << 1) - (__index[2] << 2));
@@ -103,7 +103,7 @@ public:
   Index(const size_t i, const size_t j, const size_t k)
     : __good(true)
   {
-    assert ((i>=0) && (j>=0) && (k>=0));
+    ASSERT ((i>=0) && (j>=0) && (k>=0));
 
     __index[0] = i;
     __index[1] = j;
@@ -118,7 +118,7 @@ public:
   explicit Index(const size_t& i)
     : __good(true)
   {
-    assert ((i>=0)&&(i<8));
+    ASSERT ((i>=0)&&(i<8));
     __index[2] = ( i >> 2);
     __index[1] = ((i - (__index[2] << 2)) >> 1);
     __index[0] = ( i - (__index[1] << 1) - (__index[2] << 2));

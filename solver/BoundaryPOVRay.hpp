@@ -90,7 +90,7 @@ public:
   const TinyVector<3,real_t>&
   povReference(const size_t& i) const
   {
-    assert(i<__povReferences.size());
+    ASSERT(i<__povReferences.size());
     return __povReferences[i];
   }
 

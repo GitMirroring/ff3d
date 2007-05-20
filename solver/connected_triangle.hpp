@@ -20,7 +20,6 @@
 #ifndef CONNECTED_TRIANGLE_HPP
 #define CONNECTED_TRIANGLE_HPP
 
-#include <cassert>
 #include <Triangle.hpp>
 
 class ConnectedTriangle; // prédéclaration
@@ -70,12 +69,12 @@ public:
       return __vertices;
   }
 
-  const TriangleIndex & neigh(const unsigned k) const { assert(k < 3); return __neighs[k]; }
-  TriangleIndex & neigh(const unsigned k) { assert(k < 3); return __neighs[k]; }
+  const TriangleIndex & neigh(const unsigned k) const { ASSERT(k < 3); return __neighs[k]; }
+  TriangleIndex & neigh(const unsigned k) { ASSERT(k < 3); return __neighs[k]; }
 
   //! Modification globale des sommets.
   void setVertices(const PointIndex &s1,const PointIndex &s2,const PointIndex &s3) {
-    assert(s1 != s2 & s2 != s3 & s3 !=s1); // A remettre pour un bon debug de insert_point.    
+    ASSERT(s1 != s2 & s2 != s3 & s3 !=s1); // A remettre pour un bon debug de insert_point.    
     __vertices[0]=s1; __vertices[1]=s2; __vertices[2]=s3; 
   }
   
@@ -89,7 +88,7 @@ public:
     unsigned local = 0;
     while(base()[local] != P) {
       ++local;
-      assert(local < 3);
+      ASSERT(local < 3);
     }
     return local;
   }
@@ -99,7 +98,7 @@ public:
     unsigned local = 0;
     while(__neighs[local] != N) {
       ++local; 
-      assert(local < 3); 
+      ASSERT(local < 3); 
     }
     return local;
   }

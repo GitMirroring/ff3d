@@ -63,7 +63,7 @@ public:
 	  face[k] = mesh.vertexNumber(cell(CellType::faces[j][k]));
 	  vertices.insert(face[k]);
 	}
-	assert(vertices.size() == FaceType::NumberOfVertices);
+	ASSERT(vertices.size() == FaceType::NumberOfVertices);
 	FaceVertices faceId;
 	size_t k=0;
 	for (std::set<size_t>::const_iterator iv = vertices.begin();

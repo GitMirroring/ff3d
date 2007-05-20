@@ -147,7 +147,7 @@ public:
    */
   Edge edge(size_t i) const
   {
-    assert(i<NumberOfVertices);
+    ASSERT(i<NumberOfVertices);
     return Edge(*__vertices[(i+1)%3], *__vertices[(i+2)%3]);
   }
 

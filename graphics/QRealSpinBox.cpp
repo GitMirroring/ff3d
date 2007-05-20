@@ -22,7 +22,6 @@
 #include <QRealSpinBox.hpp>
 
 #include <cmath>
-#include <cassert>
 
 /*!
   \class Real_TSpinBox real_tspinbox.h

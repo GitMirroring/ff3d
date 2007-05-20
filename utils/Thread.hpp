@@ -32,10 +32,9 @@
 #ifndef THREAD_HPP
 #define THREAD_HPP
 
-#include <cassert>
 #include <cstddef>
-
 #include <config.h>
+#include <Assert.hpp>
 
 //! Virtual Runnable Function
 /*! Used as template independent virtual class */
@@ -68,7 +67,7 @@ extern "C" {
   //! C function called for starting a thread class
   inline void * thread_function(void * t) {
     Runnable *f = reinterpret_cast<Runnable *>(t);
-    assert(f != NULL);
+    ASSERT(f != NULL);
     pthread_cleanup_push(clean_function,f);
     f->run(); // Appel par virtual
     pthread_cleanup_pop(0);
@@ -99,7 +98,7 @@ public:
       pthread_create(&thread,NULL,
 		     thread_function,
 		     this);
-    assert(ret == 0);
+    ASSERT(ret == 0);
     return true;
   }
 

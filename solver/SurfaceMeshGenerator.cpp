@@ -63,7 +63,7 @@ inline double SDet(const Vertex & V1, const Vertex & V2, const Vertex & V3) {
 
 inline bool checkInterbis(const Vertex &P1, const Vertex &P2, const Vertex &Q1, const Vertex &Q2) {
     // retourne true si P1P2 inter Q1Q2 != vide
-    assert(!(P1 == P2 || P1 == Q1 || P1 == Q2 || P2 == Q1 || P2 == Q2 || Q1 == Q2));
+    ASSERT(!(P1 == P2 || P1 == Q1 || P1 == Q2 || P2 == Q1 || P2 == Q2 || Q1 == Q2));
     //const double eps = 1e-15;
     /*if (std::abs(SDet(Q1,Q2,P1)) <eps||
 	std::abs(SDet(Q1,Q2,P2)) <eps) {
@@ -117,7 +117,7 @@ private:
 
     const Vertex*& operator[](const size_t& i)
     {
-      assert(i<__listOfPoints.size());
+      ASSERT(i<__listOfPoints.size());
       return __listOfPoints[i];
     }
 
@@ -454,7 +454,7 @@ public :
 
   ReferenceCounting<Shape> shapeReference() const
   {
-    assert(__shape != 0);
+    ASSERT(__shape != 0);
     return __shape;
   }
 
@@ -557,7 +557,7 @@ __splitEdge(const Edge& e,
     }
   }
 
-  assert((in != -1)&&(out != -1));
+  ASSERT((in != -1)&&(out != -1));
 
   TinyVector<3> vi = e(in);
   TinyVector<3> vo = e(out);
@@ -793,7 +793,7 @@ __calculatePointsIntersection(const MeshedObject& O1,
     MapCellTriangle::const_iterator it0=hexaToTriangle0.find(*i);
     MapCellTriangle::const_iterator it1=hexaToTriangle1.find(*i);
 
-    assert(it0!=hexaToTriangle0.end() and it1!=hexaToTriangle1.end());
+    ASSERT(it0!=hexaToTriangle0.end() and it1!=hexaToTriangle1.end());
 
     std::list<Triangle*> listTriangle0=(*it0).second;
     std::list<Triangle*> listTriangle1=(*it1).second;
@@ -1065,7 +1065,7 @@ __inout(const size_t& numobject,
     refVertex0=0;
     refVertex1=0;
   } else {
-    // CECILE: ne serait-ce pas plutôt une assertion ?
+    // CECILE: ne serait-ce pas plutôt une ASSERTION ?
     if(refVertex0+refVertex1==2 and edgeCut==0) {
       refVertex0=2;
       refVertex1=2;
@@ -2557,7 +2557,7 @@ __createGeneral(const TriangleCut& K,const Cell* cell,
 	  PP.push_back(&K(i));
 	}
       }
-      assert(PP.size()==3);
+      ASSERT(PP.size()==3);
       real_t norm0=Norm(*PP[0]-*PP[1]);
       real_t norm1=Norm(*PP[0]-*PP[2]);
       real_t norm2=Norm(*PP[2]-*PP[1]);

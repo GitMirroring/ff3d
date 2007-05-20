@@ -183,7 +183,7 @@ public:
    */
   void operator=(const Vector<real_t>& values)
   {
-    assert (values.size() == __values.size());
+    ASSERT (values.size() == __values.size());
     __values = values;
   }
 

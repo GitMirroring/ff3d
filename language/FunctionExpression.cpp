@@ -49,7 +49,7 @@ ConstReferenceCounting<ScalarFunctionBase>
 FunctionExpression::
 function() const
 {
-  assert(__scalarFunction != 0);
+  ASSERT(__scalarFunction != 0);
   return __scalarFunction;
 }
 

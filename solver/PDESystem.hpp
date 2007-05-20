@@ -65,7 +65,7 @@ public:
   const PDEProblem&
   operator[](const size_t& i) const
   {
-    assert(i<__pdeProblems.size());
+    ASSERT(i<__pdeProblems.size());
     return *(__pdeProblems[i]);
   }
 
