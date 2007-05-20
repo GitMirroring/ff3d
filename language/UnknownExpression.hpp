@@ -47,9 +47,14 @@ protected:
   const Type __type;
 
   const std::string __name;
-  const DiscretizationType::Type __discretizationType;
+  DiscretizationType::Type __discretizationType;
 
 public:
+  void setDiscretizationType(const DiscretizationType::Type& type)
+  {
+    __discretizationType = type;
+  }
+
   const std::string& name() const
   {
     return __name;
