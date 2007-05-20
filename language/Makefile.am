@@ -178,6 +178,7 @@ libfflanguage_a_SOURCES=				\
 	SubOptionExpression.cpp				\
 	TestFunctionExpressionList.cpp			\
 	UnknownExpressionDeclaration.cpp		\
+	UnknownExpressionFunction.cpp			\
 	UnknownListExpression.cpp			\
 	Variable.cpp					\
 	VariableLexerRepository.cpp			\

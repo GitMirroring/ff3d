@@ -74,6 +74,7 @@ noinst_HEADERS	=					\
 	FEMFunction.hpp					\
 	FEMFunctionBase.hpp				\
 	FEMFunctionBuilder.hpp				\
+	FEMSolution.hpp					\
 	FieldOfScalarFunction.hpp			\
 	FictitiousDomainMethod.hpp			\
 	FileDescriptor.hpp				\
@@ -91,6 +92,7 @@ noinst_HEADERS	=					\
 	KrylovSolverOptions.hpp				\
 	LagrangianFiniteElement.hpp			\
 	LegendreBasis.hpp				\
+	LegendreSolution.hpp				\
 	MassOperator.hpp				\
 	MatrixManagement.hpp				\
 	MemoryManagerOptions.hpp			\
@@ -185,6 +187,7 @@ noinst_HEADERS	=					\
 	SpectralConformTransformation.hpp               \
 	SpectralFunction.hpp				\
 	SpectralMesh.hpp				\
+	SpectralMethod.hpp				\
 	Structured3DMesh.hpp				\
 	Structured3DMeshShape.hpp			\
 	SurfElem.hpp					\
@@ -247,6 +250,7 @@ libffsolve_a_SOURCES =					\
 	FieldOfScalarFunction.cpp                       \
 	FictitiousDomainMethod.cpp			\
 	FEMFunctionBuilder.cpp				\
+	FEMSolution.cpp					\
 	FiniteElementMethod.cpp				\
 	GaussLobatto.cpp				\
 	GmshFormatReader.cpp				\
@@ -254,6 +258,7 @@ libffsolve_a_SOURCES =					\
 	Interval.cpp					\
 	KrylovSolver.cpp				\
 	LegendreBasis.cpp				\
+	LegendreSolution.cpp				\
 	MatrixManagement.cpp				\
 	MeshDomainTetrahedrizor.cpp			\
 	MeshFormatReader.cpp				\
@@ -303,6 +308,7 @@ libffsolve_a_SOURCES =					\
 	SolverDriver.cpp				\
 	SpectralConformTransformation.cpp		\
 	SpectralMesh.cpp				\
+	SpectralMethod.cpp				\
 	Structured3DMesh.cpp				\
 	SurfaceMeshGenerator.cpp			\
 	Tetrahedron.cpp					\

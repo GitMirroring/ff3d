@@ -24,6 +24,7 @@ AM_CXXFLAGS=@QT_CXXFLAGS@
 endif # BUILT_GUI
 
 noinst_HEADERS =				\
+	Assert.hpp				\
 	AutoPointer.hpp				\
 	BaseName.hpp				\
 	Console.hpp				\
