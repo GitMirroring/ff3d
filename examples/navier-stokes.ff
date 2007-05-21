@@ -22,8 +22,7 @@
 // Navier-Stokes flow around a cylinder
 // Uses a projection scheme over the velocity divergence free space.
 
-// Fictitious domain method uses the poor elimination method to run
-// faster in this example.
+// Fictitious domain method uses volume penalty method
 
 // Only 5 iterations are performed
 
@@ -36,74 +35,79 @@ domain Omega = domain(S,outside(<1,0,0>));
 
 mesh obstacle = surface(Omega,M);
 
-femfunction Ki(M) = 1 - one(<1,0,0>);
+function P = 1E3*one(<1,0,0>)+1;
 
 // Computes the area of Omega
-double area = int[M](Ki);
+double area = int[M](1);
 
-// Cylinder diameter is 0.2 => Re = 400
 function uin = 12.5;
-function mu = 0.005;
+function mu = 0.1;
 femfunction u0(M) = uin;
 femfunction v0(M) = 0;
 femfunction w0(M) = 0;
 femfunction p0(M) = 2 - x;
 
 double dt = 0.01;
-double eps = 0.001;
+double eps = 0.01;
 double pp;
 double qq;
 
 double i = 1;
 
-function u=0;
-function v=0;
-function w=0;
+function u = 0;
+function v = 0;
+function w = 0;
 
 do{
 
     cout << "========== Navier-Stokes step " << i << "\n";
 
-    solve(u) in Omega by M memory(matrix=none),method(type=eliminate),
-    krylov(type=cg,precond=diagonal){
-
+    solve(u) in M
+      krylov(type=cg,precond=ichol)
+    {
 	pde(u)
-	    (1/dt)*u - div(mu*grad(u))
+	    (P/dt)*u - div(mu*grad(u))
 	    = ((1/dt)*convect([u0,v0,w0],dt,u0) - dx(p0));
-	u = 0 on obstacle;
 	u = uin on M xmin;
 	u = convect([u0,v0,w0],dt,u0) on M xmax;
+	u = 0 on M ymin;
+	u = 0 on M ymax;
+	u = 0 on M zmin;
+	u = 0 on M zmax;
     };
 
-    solve(v) in Omega by M memory(matrix=none),method(type=eliminate),
-    krylov(type=cg,precond= diagonal){
-	
-	pde(v)
-	    (1/dt)*v - div(mu*grad(v))
+    solve(v) in M
+    krylov(type=cg,precond=ichol)
+    {
+      	pde(v)
+	    (P/dt)*v - div(mu*grad(v))
 	    = ((1/dt)*convect([u0,v0,w0],dt,v0) - dy(p0));
-	v = 0 on obstacle;
 	v = 0 on M xmin;
 	v = convect([u0,v0,w0],dt,v0) on M xmax;
 	v = 0 on M ymin;
 	v = 0 on M ymax;
+	v = 0 on M zmin;
+	v = 0 on M zmax;
     };
 
-    solve(w) in Omega by M memory(matrix=none),method(type=eliminate),
-    krylov(type=cg,precond=diagonal){
-
+    solve(w) in M
+      krylov(type=cg,precond=ichol)
+    {
 	pde(w)
-	    (1/dt)*w - div(mu*grad(w))
+	    (P/dt)*w - div(mu*grad(w))
 	    = ((1/dt)*convect([u0,v0,w0],dt,w0) - dz(p0));
-	w = 0 on obstacle;
 	w = 0 on M xmin;
 	w = convect([u0,v0,w0],dt,w0) on M xmax;
+	w = 0 on M ymin;
+	w = 0 on M ymax;
 	w = 0 on M zmin;
 	w = 0 on M zmax;
     };
 
     qq = int[M](dx(u)+dy(v)+dz(w))/area;
-    solve(q) in Omega by M memory(matrix=none),method(type=eliminate),
-    krylov(type=cg,precond=diagonal){
+    solve(q) in M
+      krylov(type=cg,precond=ichol)
+    {
 
 	pde(q)
 	    (eps*dt)*q - div(dt*grad(q)) = (dx(u)+dy(v)+dz(w) - qq);
@@ -124,7 +128,11 @@ do{
 
 // Final results.
 
-save(medit,"velocity",M);
-save(medit,"velocity",[u,v,w],M);
-save(medit,"pressure",M);
-save(medit,"pressure",p0,M);
+mesh T = tetrahedrize(Omega,M);
+
+save(vtk,"ns",[u,v,w],M);
+
+save(medit,"velocity",T);
+save(medit,"velocity",[u,v,w],T);
+save(medit,"pressure",T);
+save(medit,"pressure",p0,T);
