@@ -26,10 +26,13 @@
 
 // Only 5 iterations are performed
 
-vector n = (50,10,10);
+vector n2 = (25, 5, 5);
+vector n1 = 2*n2;
+
 vertex A = (0,0,0);
 vertex B = (5,1,1);
-mesh M = structured(n,A,B);
+mesh M = structured(n1,A,B);
+mesh M2= structured(n2,A,B);
 scene S = pov("navier-stokes.pov");
 domain Omega = domain(S,outside(<1,0,0>));
 
@@ -42,13 +45,12 @@ double area = int[M](1);
 
 function uin = 12.5;
 function mu = 0.1;
-femfunction u0(M) = uin;
+femfunction u0(M) = 0;
 femfunction v0(M) = 0;
 femfunction w0(M) = 0;
-femfunction p0(M) = 2 - x;
+femfunction p0(M2) = 0;
 
 double dt = 0.01;
-double eps = 0.01;
 double pp;
 double qq;
 
@@ -69,7 +71,6 @@ do{
 	    (P/dt)*u - div(mu*grad(u))
 	    = ((1/dt)*convect([u0,v0,w0],dt,u0) - dx(p0));
 	u = uin on M xmin;
-	u = convect([u0,v0,w0],dt,u0) on M xmax;
 	u = 0 on M ymin;
 	u = 0 on M ymax;
 	u = 0 on M zmin;
@@ -83,7 +84,6 @@ do{
 	    (P/dt)*v - div(mu*grad(v))
 	    = ((1/dt)*convect([u0,v0,w0],dt,v0) - dy(p0));
 	v = 0 on M xmin;
-	v = convect([u0,v0,w0],dt,v0) on M xmax;
 	v = 0 on M ymin;
 	v = 0 on M ymax;
 	v = 0 on M zmin;
@@ -97,7 +97,6 @@ do{
 	    (P/dt)*w - div(mu*grad(w))
 	    = ((1/dt)*convect([u0,v0,w0],dt,w0) - dz(p0));
 	w = 0 on M xmin;
-	w = convect([u0,v0,w0],dt,w0) on M xmax;
 	w = 0 on M ymin;
 	w = 0 on M ymax;
 	w = 0 on M zmin;
@@ -105,12 +104,12 @@ do{
     };
 
     qq = int[M](dx(u)+dy(v)+dz(w))/area;
-    solve(q) in M
+    solve(q) in M2
       krylov(type=cg,precond=ichol)
     {
 
 	pde(q)
-	    (eps*dt)*q - div(dt*grad(q)) = (dx(u)+dy(v)+dz(w) - qq);
+	    - div(dt*grad(q)) = (dx(u)+dy(v)+dz(w) - qq);
 
 	q = 0 on M xmax;
     };
@@ -124,7 +123,7 @@ do{
 
     i = i+1;
 
-} while(i <= 5);
+} while(i <= 10);
 
 // Final results.
 
