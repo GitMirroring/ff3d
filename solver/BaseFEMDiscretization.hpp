@@ -112,7 +112,7 @@ protected:
   void
   generatesElementaryVector(ElementaryVectorType& eVector,
 			    const JacobianTransformation& J,
-			    const ElementaryVectorType& f) const
+			    const TinyVector<FiniteElement::numberOfQuadraturePoints,real_t>& f) const
   {
     FiniteElement::instance().integrateWj(eVector,J,f);
   }

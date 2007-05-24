@@ -24,10 +24,10 @@ const size_t
 
 P2TetrahedronFiniteElement::
 facesDOF[Tetrahedron::NumberOfFaces][P2TetrahedronFiniteElement::numberOfFaceLivingDegreesOfFreedom]
-= {{1,2,3,5,8,9},
-   {0,2,3,6,7,9},
-   {0,1,3,4,7,8},
-   {0,1,2,4,5,6}};
+= {{1,2,3,7,8,9},
+   {3,2,0,5,6,9},
+   {0,1,3,4,6,8},
+   {2,1,0,4,5,7}};
 
 real_t
 P2TetrahedronFiniteElement::W(const size_t& i,
@@ -56,13 +56,13 @@ P2TetrahedronFiniteElement::W(const size_t& i,
     return 4*(1-x-y-z)*x;
   }
   case 5: {
-    return 4*x*y;
-  }
-  case 6: {
     return 4*(1-x-y-z)*y;
   }
-  case 7: {
+  case 6: {
     return 4*(1-x-y-z)*z;
+  }
+  case 7: {
+    return 4*x*y;
   }
   case 8: {
     return 4*x*z;
@@ -106,13 +106,13 @@ P2TetrahedronFiniteElement::dxW(const size_t& i,
     return 4*(1-2*x-y-z);
   }
   case 5: {
-    return 4*y;
-  }
-  case 6: {
     return -4*y;
   }
-  case 7: {
+  case 6: {
     return -4*z;
+  }
+  case 7: {
+    return 4*y;
   }
   case 8: {
     return 4*z;

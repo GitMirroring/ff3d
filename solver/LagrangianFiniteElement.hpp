@@ -333,7 +333,7 @@ public:
   template <typename ConformTransformation>
   inline void integrateWj(ElementaryVector& vectElem,
 			  const ConformTransformation& T,
-			  const ElementaryVector& f) const
+			  const TinyVector<numberOfQuadraturePoints, real_t>& f) const
   {
     vectElem = 0;
 

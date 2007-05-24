@@ -289,7 +289,7 @@ protected:
 
   template <typename BoundaryMeshType>
   void __setSecondMemberDirichlet(const Dirichlet& dirichlet,
-				  const size_t equationNumber,
+				  const size_t& equationNumber,
 				  const BoundaryMeshType& surfMesh) const
   {
     typedef FiniteElementTraits<typename BoundaryMeshType::CellType,

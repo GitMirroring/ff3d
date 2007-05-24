@@ -372,10 +372,10 @@ public:
 	}
 
 	for (size_t i=0; i<this->problem().numberOfUnknown(); ++i) {
-	  ElementaryVectorType f;
+	  TinyVector<FiniteElement::numberOfQuadraturePoints, real_t> f;
 	  const ScalarFunctionBase& F = pdeSystem.secondMember(i);
 
-	  for (size_t l=0; l<QuadratureType::numberOfQuadraturePoints; ++l)
+	  for (size_t l=0; l<FiniteElement::numberOfQuadraturePoints; ++l)
 	    f[l] = F(quadrature[l]);
 
 	  generatesElementaryVector(eVect,J,f);
@@ -423,9 +423,9 @@ public:
 	      index[l] = dofPositions(cellNumber,l);
 	    }
 
-	    ElementaryVectorType f;
+	    TinyVector<FiniteElement::numberOfQuadraturePoints,real_t> f;
 
-	    for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l)
+	    for (size_t l=0; l<FiniteElement::numberOfQuadraturePoints; ++l)
 	      f[l] = F(quadrature[l]);
 
 	    generatesElementaryVector(eVect,J,f);
