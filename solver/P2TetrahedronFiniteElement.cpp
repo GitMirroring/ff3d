@@ -24,9 +24,9 @@ const size_t
 
 P2TetrahedronFiniteElement::
 facesDOF[Tetrahedron::NumberOfFaces][P2TetrahedronFiniteElement::numberOfFaceLivingDegreesOfFreedom]
-= {{1,2,3,7,8,9},
+= {{1,2,3,9,8,7},
    {3,2,0,5,6,9},
-   {0,1,3,4,6,8},
+   {0,1,3,8,6,4},
    {2,1,0,4,5,7}};
 
 real_t
