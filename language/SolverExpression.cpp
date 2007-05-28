@@ -398,6 +398,10 @@ __solveLegendre(const DiscretizationType& discretization)
   }
   }
 
+  ffout(2) << "Solving Problem:\n" << '\n';
+  ffout(2) << "\tUnknowns: " << *__unknownList << '\n';
+  ffout(2) << "\tProblem:  " << *__problemExpression << '\n';
+
   if (__domain != 0) {
     SolverDriver sd(P, u, discretization,__mesh->mesh(), degreeOfFreedomSet,
 		    SolverDriver::fictitiousSpectral);
