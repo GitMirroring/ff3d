@@ -323,8 +323,9 @@ void DegreeOfFreedomPositionsSet::Builder::
 __buildLegendre<SpectralMesh>(const SpectralMesh& mesh)
 {
   // All the degrees of freedom are contained in 1 spectral cell...
-  __dofPositionsSet.__numberOfDOFPerCell = mesh.degree(0)*mesh.degree(1)*mesh.degree(2);
+  __dofPositionsSet.__numberOfDOFPerCell = (mesh.degree(0)+1)*(mesh.degree(1)+1)*(mesh.degree(2)+1);
   __dofPositionsSet.__dofNumber.resize(__dofPositionsSet.__numberOfDOFPerCell);
+
   for (size_t i=0; i<__dofPositionsSet.__dofNumber.size(); ++i) {
     __dofPositionsSet.__dofNumber[i]=i;
   }
