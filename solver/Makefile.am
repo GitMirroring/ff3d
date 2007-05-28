@@ -35,6 +35,7 @@ noinst_HEADERS	=					\
 	BoundaryConditionDiscretizationElimination.hpp	\
 	BoundaryConditionDiscretizationFEM.hpp		\
 	BoundaryConditionDiscretizationPenalty.hpp	\
+	BoundaryConditionDiscretizationSpectral.hpp	\
 	BoundaryConditionFDMDiscretization.hpp		\
 	BoundaryConditionSet.hpp			\
 	BoundaryConditionSurfaceMeshAssociation.hpp	\
@@ -234,6 +235,7 @@ libffsolve_a_SOURCES =					\
 	BoundarySurfaceMesh.cpp				\
 	BoundaryConditionDiscretizationElimination.cpp	\
 	BoundaryConditionDiscretizationPenalty.cpp	\
+	BoundaryConditionDiscretizationSpectral.cpp	\
 	Cell.cpp					\
 	CartesianHexahedron.cpp				\
 	ConformTransformation.cpp			\
