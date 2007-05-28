@@ -17,8 +17,10 @@
 
 //  $Id$
 
-#include <SpectralDiscretization.hpp>
 #include <SpectralMethod.hpp>
+
+#include <SpectralDiscretization.hpp>
+#include <BoundaryConditionDiscretizationSpectral.hpp>
 
 #include <PDESolution.hpp>
 
@@ -68,26 +70,23 @@ void SpectralMethod::__discretizeOnMesh()
 
   spectralMethod->assembleSecondMember();
 
-
   ffout(2) << "- discretizing boundary conditions\n";
 
-//   BoundaryConditionDiscretizationFEM<MeshType,
-//                                      TypeOfDiscretization>* bcd
-//     = new BoundaryConditionDiscretizationFEM<MeshType,
-//                                              TypeOfDiscretization>(problem(),
-// 								   dynamic_cast<MeshType&>(mesh()),
-// 								   __degreeOfFreedomSet);
+  BoundaryConditionDiscretizationSpectral* bcd
+    = new BoundaryConditionDiscretizationSpectral(problem(),
+						  dynamic_cast<MeshType&>(mesh()),
+						  __degreeOfFreedomSet);
 //   bcd->associatesMeshesToBoundaryConditions();
-//   ReferenceCounting<BoundaryConditionDiscretization> bcDiscretization = bcd;
+  ReferenceCounting<BoundaryConditionDiscretization> bcDiscretization = bcd;
 
 //   // Set Dirichlet information to the matrix
 //   FEM->setDirichletList(bcDiscretization->getDirichletList());
 
-//   ffout(2) << "- second member modification\n";
-//   bcDiscretization->setSecondMember(__A,__b);
+  ffout(2) << "- second member modification\n";
+  bcDiscretization->setSecondMember(__A,__b);
 
-//   ffout(2) << "- matrix modification\n";
-//   bcDiscretization->setMatrix(__A,__b);
+  ffout(2) << "- matrix modification\n";
+  bcDiscretization->setMatrix(__A,__b);
 
   ffout(2) << "Spectral method: disretization done\n";
 
@@ -144,4 +143,5 @@ void SpectralMethod::Compute (Solution& U)
   KrylovSolver K(*__A, *__b, __degreeOfFreedomSet);
   K.solve(problem(), u.values());
 }
+
 
