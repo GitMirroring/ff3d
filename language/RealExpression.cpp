@@ -34,7 +34,9 @@
 #include <SurfaceMeshOfQuadrangles.hpp>
 
 #include <SpectralMesh.hpp>
-
+#include <SpectralConformTransformation.hpp>
+#include <GaussLobatto.hpp>
+#include <Interval.hpp>
 #include <Information.hpp>
 
 #include <Hexahedron.hpp>
@@ -252,7 +254,7 @@ void RealExpressionIntegrate::execute()
 
   __realFunction->execute();
   FunctionExpression& f = (*__realFunction);
-
+  
   if (M.family() ==Mesh::volume) {
     if (f.hasBoundaryExpression()) {
       throw ErrorHandler(__FILE__,__LINE__,
@@ -295,13 +297,54 @@ void RealExpressionIntegrate::execute()
     break;
   }
   case Mesh::spectralMesh: {
-    const SpectralMesh& m = static_cast<const SpectralMesh&>(M);
+    const SpectralMesh& m 
+      = static_cast<const SpectralMesh&>(M);
 
-    throw ErrorHandler(__FILE__,__LINE__,
-		       "integral over spectral mesh is not implemented yet!",
-		       ErrorHandler::normal);
+    const ScalarFunctionBase& f = *__realFunction->function();
+    TinyVector<3, real_t> X;
+    Interval intervalX(m.shape().a()[0],m.shape().b()[0]);
+    Interval intervalY(m.shape().a()[1],m.shape().b()[1]);
+    Interval intervalZ(m.shape().a()[2],m.shape().b()[2]);
+    
+    SpectralConformTransformation  transformX(intervalX);
+    SpectralConformTransformation  transformY(intervalY);
+    SpectralConformTransformation  transformZ(intervalZ);
+    
+    GaussLobatto   gaussLobattoX(m.degree(0)+1);
+    GaussLobatto   gaussLobattoY(m.degree(1)+1);
+    GaussLobatto   gaussLobattoZ(m.degree(2)+1);
 
-    integral = 0;
+    __realFunction->execute();    
+    Vector<real_t>  nodesX(gaussLobattoX.numberOfPoints());
+    for (size_t i=0; i<gaussLobattoX.numberOfPoints(); ++i) {
+      nodesX[i] = transformX(gaussLobattoX(i));
+    }
+    Vector<real_t> nodesY(gaussLobattoY.numberOfPoints());
+    for (size_t i=0; i<gaussLobattoY.numberOfPoints(); ++i) {
+      nodesY[i] = transformY(gaussLobattoY(i));
+    }
+    Vector<real_t> nodesZ(gaussLobattoZ.numberOfPoints());
+    for (size_t i=0; i<gaussLobattoZ.numberOfPoints(); ++i) {
+      nodesZ[i] = transformZ(gaussLobattoZ(i));
+    }
+    
+    for (size_t i=0; i < gaussLobattoX.numberOfPoints(); ++i) {
+      X[0]= nodesX[i];
+      const real_t& wi = gaussLobattoX.weight(i);
+      for (size_t j=0; j < gaussLobattoY.numberOfPoints(); ++j) {
+	X[1] = nodesY[j];
+	const real_t& wj = gaussLobattoY.weight(j);
+	for (size_t k=0; k < gaussLobattoZ.numberOfPoints(); ++k) {	  
+	  X[2]= nodesZ[k];
+	  const real_t& wk = gaussLobattoZ.weight(k);
+	  integral += wi * wj*wk *f(X);
+	}
+      }
+    }
+    integral =  integral *1/(transformX.inverseDeterminant()
+			     * transformY.inverseDeterminant()
+			     *transformZ.inverseDeterminant()
+			     );   
     break;
   }
   default: {
@@ -310,7 +353,7 @@ void RealExpressionIntegrate::execute()
 		       ErrorHandler::unexpected);
   }
   }
-
+  
   Information::instance().unsetMesh();
 }
 
