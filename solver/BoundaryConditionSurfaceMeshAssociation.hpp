@@ -41,7 +41,7 @@
  * 
  * @brief  This class is used to map boundary conditions to there meshes
  * 
- * This class is used to map boundary conditions to there meshes, and
+ * This class is used to map boundary conditions to their meshes, and
  * more over, it classifies them by sorting natural and non-natural
  * boundary conditions when they come from PDE-like problem definition.
  * 
