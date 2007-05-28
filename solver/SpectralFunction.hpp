@@ -431,7 +431,7 @@ public:
   SpectralFunction(ConstReferenceCounting<SpectralMesh> mesh, 
 		   const ScalarFunctionBase& f)
     : ScalarFunctionBase(ScalarFunctionBase::spectral),
-      __values(mesh->numberOfVertices()),
+      __values((mesh->degree(0)+1)*(mesh->degree(1)+1)*(mesh->degree(2)+1)),
       __mesh(mesh),
       __discretizationType(DiscretizationType::spectralLegendre),
       __intervalX(__mesh->shape().a()[0],__mesh->shape().b()[0]),
@@ -460,7 +460,7 @@ public:
   SpectralFunction(ConstReferenceCounting<SpectralMesh> mesh,
 		   const real_t& d)
     : ScalarFunctionBase(ScalarFunctionBase::spectral),
-      __values(mesh->numberOfVertices()),
+      __values((mesh->degree(0)+1)*(mesh->degree(1)+1)*(mesh->degree(2)+1)),
       __mesh(mesh),
       __discretizationType(DiscretizationType::spectralLegendre),
       __intervalX(__mesh->shape().a()[0],__mesh->shape().b()[0]),
@@ -489,7 +489,7 @@ public:
 		   const Vector<real_t>& values)
     
     : ScalarFunctionBase(ScalarFunctionBase::spectral),
-      __values(mesh->numberOfVertices()),
+      __values((mesh->degree(0)+1)*(mesh->degree(1)+1)*(mesh->degree(2)+1)),
       __mesh(mesh),
       __discretizationType(DiscretizationType::spectralLegendre),
       __intervalX(__mesh->shape().a()[0],__mesh->shape().b()[0]),
