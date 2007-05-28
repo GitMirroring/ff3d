@@ -26,6 +26,8 @@
 #include <BaseMatrix.hpp>
 #include <BaseVector.hpp>
 
+#include <BoundaryReferences.hpp>
+
 #include <UnAssembledMatrix.hpp>
 
 void BoundaryConditionDiscretizationSpectral::
@@ -103,10 +105,34 @@ timesX(const BaseVector& X, BaseVector& Z) const
       case VariationalBilinearBorderOperator::alphaUV: {
 	const VariationalBorderOperatorAlphaUV& operatorAlphaUV
 	  = dynamic_cast<const VariationalBorderOperatorAlphaUV&>(borderOperator);
+	ConstReferenceCounting<Boundary> boundary = operatorAlphaUV.boundary();
 
-	throw ErrorHandler(__FILE__,__LINE__,
-			   "not implemented",
-			   ErrorHandler::unexpected);	
+	switch(boundary->type()) {
+	case Boundary::references: {
+	  const BoundaryReferences& boundaryReference = dynamic_cast<const BoundaryReferences&>(*boundary);
+	  for (BoundaryReferences::ReferencesSet::const_iterator
+		 iBoundary = boundaryReference.references().begin();
+	       iBoundary != boundaryReference.references().end(); ++iBoundary) {
+	    const size_t boundaryNumber = *iBoundary;
+
+	    // DRISS !
+	    // Boundary number contient maintenant le numéro de la face sur laquelle intégrer:
+	    // 0 -> xmin, 1 -> xmax, 2 -> ymin, 3 -> ymax, 4 -> zmin et 5 -> zmax
+	    // A toi de jouer maintenant.
+
+	  }
+	  break;
+	}
+	default: {
+	  throw ErrorHandler(__FILE__,__LINE__,
+			     "not implemented",
+			     ErrorHandler::unexpected);	
+	}
+	}
+
+// 	throw ErrorHandler(__FILE__,__LINE__,
+// 			   "not implemented",
+// 			   ErrorHandler::unexpected);	
 	
 	break;
       }
