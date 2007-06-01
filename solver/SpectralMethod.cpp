@@ -43,7 +43,7 @@ template <typename MeshType,
 void SpectralMethod::__discretizeOnMesh()
 {
   // overwritting memory matrix
-  ParameterCenter::instance().set("memory::matrix","none");
+  // ParameterCenter::instance().set("memory::matrix","none");
 
   MemoryManager MM;
 
@@ -62,13 +62,13 @@ void SpectralMethod::__discretizeOnMesh()
 						       dynamic_cast<MeshType&>(mesh()),
 						       *__A,*__b, __degreeOfFreedomSet);
 
-  if (performAssembling) {
+//   if (performAssembling) {
     spectralMethod->assembleMatrix();
-  } else {
-    ffout(2) << "- keeping previous operator discretization\n";
-  }
+//   } else {
+//     ffout(2) << "- keeping previous operator discretization\n";
+//   }
 
-  spectralMethod->assembleSecondMember();
+   spectralMethod->assembleSecondMember();
 
   ffout(2) << "- discretizing boundary conditions\n";
 

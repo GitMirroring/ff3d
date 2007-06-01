@@ -98,7 +98,7 @@ public:
 		   const size_t& j,
 		   const size_t& k) const
   {
-    return __verticesShape.shape()(i, j, k);
+    return __cellShape(i, j, k);
   }
 
   /** 
