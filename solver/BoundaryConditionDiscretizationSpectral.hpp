@@ -22,6 +22,10 @@
 
 #include <BoundaryConditionDiscretization.hpp>
 #include <SpectralMesh.hpp>
+#include <Interval.hpp>
+#include <GaussLobatto.hpp>
+#include <LegendreBasis.hpp>
+#include <SpectralConformTransformation.hpp>
 
 #include <BaseMatrix.hpp>
 #include <BaseVector.hpp>
@@ -32,6 +36,10 @@ class BoundaryConditionDiscretizationSpectral
 private:
   const SpectralMesh& __mesh;
 
+  TinyVector<3,ConstReferenceCounting<Interval> > __interval;
+  TinyVector<3,ConstReferenceCounting<SpectralConformTransformation> >__transform;
+  TinyVector<3,ConstReferenceCounting<GaussLobatto> >__gaussLobatto;
+  TinyVector<3,ConstReferenceCounting<LegendreBasis> >__basis;
 public:
   void getDiagonal(BaseVector& X) const;
 
@@ -50,11 +58,23 @@ public:
 					  const SpectralMesh& mesh,
 					  const DegreeOfFreedomSet& dof)
     : BoundaryConditionDiscretization(problem,dof),
-      __mesh(mesh)
+      __mesh(mesh),
+      __interval(new Interval(__mesh.shape().a()[0],__mesh.shape().b()[0]),
+		 new Interval(__mesh.shape().a()[1],__mesh.shape().b()[1]),
+		 new Interval(__mesh.shape().a()[2],__mesh.shape().b()[2])),
+      __transform(new SpectralConformTransformation(*__interval[0]),
+		  new SpectralConformTransformation(*__interval[1]),
+		  new SpectralConformTransformation(*__interval[2])),
+      __gaussLobatto(new GaussLobatto(__mesh.degree(0)+1),
+		     new GaussLobatto(__mesh.degree(1)+1),
+		     new GaussLobatto(__mesh.degree(2)+1)),
+      __basis(new LegendreBasis(__mesh.degree(0)),
+	      new LegendreBasis(__mesh.degree(1)),
+	      new LegendreBasis(__mesh.degree(2)))
   {
     ;
   }
-
+  
   ~BoundaryConditionDiscretizationSpectral()
   {
     ;
