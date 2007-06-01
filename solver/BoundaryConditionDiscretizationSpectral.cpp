@@ -22,6 +22,8 @@
 
 #include <VariationalProblem.hpp>
 #include <VariationalBorderOperatorAlphaUV.hpp>
+#include<VariationalBorderOperatorFV.hpp>
+#include <VariationalLinearOperator.hpp>
 
 #include <BaseMatrix.hpp>
 #include <BaseVector.hpp>
@@ -29,6 +31,9 @@
 #include <BoundaryReferences.hpp>
 
 #include <UnAssembledMatrix.hpp>
+
+#include <DoubleHashedMatrix.hpp>
+
 
 void BoundaryConditionDiscretizationSpectral::
 getDiagonal(BaseVector& X) const
@@ -44,9 +49,180 @@ setMatrix(ReferenceCounting<BaseMatrix> givenA,
 {
   switch((*givenA).type()) {
   case BaseMatrix::doubleHashedMatrix: {
-    throw ErrorHandler(__FILE__,__LINE__,
-		       "not implemented",
-		       ErrorHandler::unexpected);
+
+    DoubleHashedMatrix& A = dynamic_cast<DoubleHashedMatrix&>(*givenA);
+
+    switch(this->problem().type()) {
+    case Problem::variationalProblem: {
+      const VariationalProblem& variationalProblem
+	=  dynamic_cast<const VariationalProblem&>(this->problem());
+
+      for (VariationalProblem::bilinearBorderOperatorConst_iterator
+	     iBorderOperator = variationalProblem.beginBilinearBorderOperator();
+	   iBorderOperator != variationalProblem.endBilinearBorderOperator();
+	   ++iBorderOperator) {
+
+	const VariationalBilinearBorderOperator& borderOperator = **iBorderOperator;
+	switch (borderOperator.type()) {
+	case VariationalBilinearBorderOperator::alphaUV: {
+	  const VariationalBorderOperatorAlphaUV& operatorAlphaUV
+	    = dynamic_cast<const VariationalBorderOperatorAlphaUV&>(borderOperator);
+	  ConstReferenceCounting<Boundary> boundary = operatorAlphaUV.boundary();
+
+	  switch(boundary->type()) {
+	  case Boundary::references: {
+	    const BoundaryReferences& boundaryReference = dynamic_cast<const BoundaryReferences&>(*boundary);
+	    for (BoundaryReferences::ReferencesSet::const_iterator
+		   iBoundary = boundaryReference.references().begin();
+		 iBoundary != boundaryReference.references().end(); ++iBoundary) {
+
+	      const ScalarFunctionBase& alpha = operatorAlphaUV.alpha();
+	      const size_t boundaryNumber = *iBoundary;  
+
+	      TinyVector<3, size_t> direction;
+	      for (size_t i=0; i<3; ++i) {
+		direction[i] = (boundaryNumber/2+i+1) % 3;
+	      }
+
+	      // constructs the quadrature vertices
+	      TinyVector<3,Vector<Vector<real_t> > > quadratureBaseValues;
+	      for (size_t i=0; i<2; ++i) {
+		quadratureBaseValues[i].resize((*__gaussLobatto[direction[i]]).numberOfPoints());
+		for (size_t j=0; j < (*__gaussLobatto[direction[i]]).numberOfPoints(); ++j) {
+		  real_t xj= (*__gaussLobatto[direction[i]])(j);
+		  quadratureBaseValues[i][j].resize((*__basis[direction[i]]).dimension());
+		  (*__basis[direction[i]]).getValues(xj,quadratureBaseValues[i][j]);
+		}
+	      }
+	      quadratureBaseValues[2].resize(2);
+	      for (size_t j=0; j<2 ; ++j) {
+		real_t xj= -1.+2.*j;
+		quadratureBaseValues[2][j].resize((*__basis[direction[2]]).dimension());
+		(*__basis[direction[2]]).getValues(xj,quadratureBaseValues[2][j]);
+		std::cout << "quadratureBaseValues[2][j]=\n" <<quadratureBaseValues[2][j]<<'\n';
+	      }
+
+	      //construction des nodes
+	      TinyVector<2, Vector<real_t> >nodes;
+	      for (size_t i=0; i<2; ++i) {
+		nodes[i].resize((*__gaussLobatto[direction[i]]).numberOfPoints());
+		for (size_t j=0; j<(*__gaussLobatto[direction[i]]).numberOfPoints(); ++j) {
+		  nodes[i][j] =(*__transform[direction[i]])((*__gaussLobatto[direction[i]])(j));
+		  std::cout << "nodes["<<i<<"]["<<j<<"]=" << nodes[i][j] << '\n';
+		}
+	      }
+
+	      const real_t jacobianDet = 1./((*__transform[direction[0]]).inverseDeterminant()*
+					      (*__transform[direction[1]]).inverseDeterminant());
+
+	      for (size_t i=0; i < (*__gaussLobatto[direction[0]]).numberOfPoints(); ++i) {
+		const real_t x = nodes[0][i];
+		const real_t wi = (*__gaussLobatto[direction[0]]).weight(i);
+	    
+		for (size_t j=0; j < (*__gaussLobatto[direction[1]]).numberOfPoints(); ++j) {
+		  const real_t y = nodes[1][j];
+		  const real_t wij = (*__gaussLobatto[direction[1]]).weight(j)*wi;
+
+		  real_t alphaValue = wij * jacobianDet;
+		  switch(boundaryNumber) {
+		  case 0: {
+		    alphaValue *= alpha(__mesh.shape().a(0), x, y);
+		    break;
+		  }
+		  case 1: {
+		    alphaValue *= alpha(__mesh.shape().b(0), x, y);
+		    break;
+		  }
+		  case 2: {
+		    alphaValue *= alpha(y, __mesh.shape().a(1), x);
+		    break;
+		  }
+		  case 3: {
+		    alphaValue *= alpha(y, __mesh.shape().b(1), x);
+		    break;
+		  }
+		  case 4: {
+		    alphaValue *= alpha(x, y, __mesh.shape().a(2));
+		    break;
+		  }
+		  case 5: {
+		    alphaValue *= alpha(x, y, __mesh.shape().b(2));
+		    break;
+		  }
+		  }
+
+		  TinyVector<3,size_t> J;
+		  for (size_t ml=0; ml<(*__basis[direction[0]]).dimension(); ++ml){
+		    J[direction[0]] = ml;
+		    for (size_t pl=0; pl<(*__basis[direction[1]]).dimension(); ++pl){
+		      J[direction[1]] = pl;
+		      for (size_t ql=0; ql<(*__basis[direction[2]]).dimension(); ++ql){
+			J[direction[2]] = ql;
+			const size_t l=__mesh.dofNumber(J[0],J[1],J[2]);
+
+			TinyVector<3,size_t> I;
+			for (size_t mm=0; mm<(*__basis[direction[0]]).dimension(); ++mm){
+			  I[direction[0]] = mm;
+			  for (size_t pm=0; pm<(*__basis[direction[1]]).dimension(); ++pm){
+			    I[direction[1]] = pm;
+			    for (size_t qm=0; qm<(*__basis[direction[2]]).dimension(); ++qm){
+			      I[direction[2]] = qm;
+
+			      const size_t m = __mesh.dofNumber(I[0],I[1],I[2]);
+			      A(__degreeOfFreedomSet(operatorAlphaUV.testFunctionNumber(),m),
+				__degreeOfFreedomSet(operatorAlphaUV.unknownNumber(),l))
+				+=quadratureBaseValues[0][i][ml]
+				* quadratureBaseValues[0][i][mm]
+
+				* quadratureBaseValues[1][j][pl]
+				* quadratureBaseValues[1][j][pm]
+
+				* quadratureBaseValues[2][boundaryNumber%2][qm]
+				* quadratureBaseValues[2][boundaryNumber%2][ql]
+
+				* alphaValue;
+
+			    }
+			  }
+			}
+		      }
+		    }
+		  }
+		}
+	      }
+	    }
+	    // DRISS !
+	    // Boundary number contient maintenant le numéro de la face sur laquelle intégrer:
+	    // 0 -> xmin, 1 -> xmax, 2 -> ymin, 3 -> ymax, 4 -> zmin et 5 -> zmax
+	    // A toi de jouer maintenant.
+	  
+	    break;
+	  }
+	  default: {
+	    throw ErrorHandler(__FILE__,__LINE__,
+			       "not implemented",
+			       ErrorHandler::unexpected);	
+	  }
+	  }
+	
+	  break;
+	}
+	default: {
+	  throw ErrorHandler(__FILE__,__LINE__,
+			     "not implemented",
+			     ErrorHandler::unexpected);	
+	}
+	}
+      }
+      break;
+    }
+
+    default: {
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "not implemented",
+			 ErrorHandler::unexpected);
+    }
+    }
     break;
   }
 
@@ -66,40 +242,208 @@ setMatrix(ReferenceCounting<BaseMatrix> givenA,
 
 
 void BoundaryConditionDiscretizationSpectral::
-setSecondMember(ReferenceCounting<BaseMatrix> A,
-		ReferenceCounting<BaseVector> b) const
+setSecondMember(ReferenceCounting<BaseMatrix> givenA,
+		ReferenceCounting<BaseVector> givenb) const
 {
-  switch(this->problem().type()) {
-  case Problem::variationalProblem: {
-    const VariationalProblem& variationalProblem
-      =  dynamic_cast<const VariationalProblem&>(this->problem());
+ 
+  //return;
+  //  Timer t;
+  //t.star();
+  ffout(2)<<"-assembling second membre-boundary\n";
+  Vector<real_t>& b= (static_cast<Vector<real_t>&>(*givenb));
 
-    
-    break;
-  }
-  case Problem::pdeProblem: {
-  }
-  default: {
-    throw ErrorHandler(__FILE__,__LINE__,
-		       "not implemented",
-		       ErrorHandler::unexpected);
-  }
-  }
+  //  switch((*givenA).type()) {
+  // case BaseMatrix::doubleHashedMatrix: {
+      
+  //   DoubleHashedMatrix& A = dynamic_cast<DoubleHashedMatrix&>(*givenA);
+      
+      switch(this->problem().type()) {
+      case Problem::variationalProblem: {
+	const VariationalProblem& variationalProblem
+	  =  dynamic_cast<const VariationalProblem&>(this->problem());
+	
+	for (VariationalProblem::linearBorderOperatorConst_iterator
+	       iLinearBorderOperator = variationalProblem.beginLinearBorderOperator();
+	     iLinearBorderOperator != variationalProblem.endLinearBorderOperator();
+	     ++iLinearBorderOperator) {
+
+	const VariationalLinearBorderOperator& linearBorderOperator = **iLinearBorderOperator;
+	switch (linearBorderOperator.type()) {
+	case VariationalLinearBorderOperator::FV: {
+	  const VariationalBorderOperatorFV& operatorFV
+	    = dynamic_cast<const VariationalBorderOperatorFV&>(linearBorderOperator);
+	  ConstReferenceCounting<Boundary> boundary = operatorFV.boundary();
+
+	  switch(boundary->type()) {
+	  case Boundary::references: {
+	    const BoundaryReferences& boundaryReference = 
+	      dynamic_cast<const BoundaryReferences&>(*boundary);
+	    
+	    for (BoundaryReferences::ReferencesSet::const_iterator
+		   iBoundary = boundaryReference.references().begin();
+		 iBoundary != boundaryReference.references().end(); ++iBoundary) {
+
+	      const ScalarFunctionBase& g = operatorFV.f();
+	      const size_t boundaryNumber = *iBoundary;  
+	      
+	      TinyVector<3, size_t> direction;
+	      for (size_t i=0; i<3; ++i) {
+		direction[i] = (boundaryNumber/2+i+1) % 3;
+	      }
+	      
+	      // constructs the quadrature vertices
+	      TinyVector<3,Vector<Vector<real_t> > > quadratureBaseValues;
+	      for (size_t i=0; i<2; ++i) {
+		quadratureBaseValues[i].resize((*__gaussLobatto[direction[i]]).numberOfPoints());
+		for (size_t j=0; j < (*__gaussLobatto[direction[i]]).numberOfPoints(); ++j) {
+		  real_t xj= (*__gaussLobatto[direction[i]])(j);
+		  quadratureBaseValues[i][j].resize((*__basis[direction[i]]).dimension());
+		  (*__basis[direction[i]]).getValues(xj,quadratureBaseValues[i][j]);
+		}
+	      }
+	      quadratureBaseValues[2].resize(2);
+	      for (size_t j=0; j<2 ; ++j) {
+		real_t xj= -1.+2.*j;
+		quadratureBaseValues[2][j].resize((*__basis[direction[2]]).dimension());
+		(*__basis[direction[2]]).getValues(xj,quadratureBaseValues[2][j]);
+	      }
+	      
+	      //construction des nodes
+	      TinyVector<2, Vector<real_t> >nodes;
+	      for (size_t i=0; i<2; ++i) {
+		nodes[i].resize((*__gaussLobatto[direction[i]]).numberOfPoints());
+		for (size_t j=0; j<(*__gaussLobatto[direction[i]]).numberOfPoints(); ++j) {
+		  nodes[i][j] =(*__transform[direction[i]])((*__gaussLobatto[direction[i]])(j));
+		}
+	      }
+	      
+	      const real_t jacobianDet = 1. /((*__transform[direction[0]]).inverseDeterminant()*
+					      (*__transform[direction[1]]).inverseDeterminant());
+	      
+	      for (size_t i=0; i < (*__gaussLobatto[direction[0]]).numberOfPoints(); ++i) {
+		const real_t& x = nodes[0][i];
+		const real_t& wi = (*__gaussLobatto[direction[0]]).weight(i);
+		
+		for (size_t j=0; j < (*__gaussLobatto[direction[1]]).numberOfPoints(); ++j) {
+		  const real_t& y = nodes[1][j];
+		  const real_t& wij = (*__gaussLobatto[direction[1]]).weight(j)*wi;
+		  
+		  real_t gValue = wij * jacobianDet;
+		  switch(boundaryNumber) {
+		  case 0: {
+		    gValue *= g(__mesh.shape().a(0), x, y);
+		    break;
+		  }
+		  case 1: {
+		    gValue *= g(__mesh.shape().b(0), x, y);
+		    break;
+		  }
+		  case 2: {
+		    gValue *= g(y, __mesh.shape().a(1), x);
+		    break;
+		  }
+		  case 3: {
+		    gValue *= g(y, __mesh.shape().b(1), x);
+		    break;
+		  }
+		  case 4: {
+		    gValue *= g(x, y, __mesh.shape().a(2));
+		    break;
+		  }
+		  case 5: {
+		    gValue *= g(x, y, __mesh.shape().b(2));
+		    break;
+		  }
+		  default: {
+		    throw ErrorHandler(__FILE__,__LINE__,
+  				       "not implemented",
+				       ErrorHandler::unexpected);
+		  }
+		  }
+
+
+		  TinyVector<3,size_t> J;
+		  for (size_t ml=0; ml<(*__basis[direction[0]]).dimension(); ++ml){
+		    J[direction[0]] = ml;
+		    for (size_t pl=0; pl<(*__basis[direction[1]]).dimension(); ++pl){
+		      J[direction[1]] = pl;
+		      for (size_t ql=0; ql<(*__basis[direction[2]]).dimension(); ++ql){
+			J[direction[2]] = ql;
+			const size_t l=__mesh.dofNumber(J[0],J[1],J[2]);
+
+			
+	
+		  // size_t l=0;
+// 		  for (size_t ml=0; ml<(*__basis[direction[0]]).dimension(); ++ml){
+// 		    for (size_t pl=0; pl<(*__basis[direction[1]]).dimension(); ++pl){
+// 		      for (size_t ql=0; ql<(*__basis[direction[2]]).dimension(); ++ql){
+			
+			b[__degreeOfFreedomSet(operatorFV.testFunctionNumber(),l)] 
+			  
+			  +=quadratureBaseValues[0][i][ml]
+			  * quadratureBaseValues[1][j][pl]
+			  * quadratureBaseValues[2][boundaryNumber%2][ql]
+			  *gValue
+			  ;		
+		      }
+		    }
+		  }
+		}
+	      }
+	    }
+	    break;
+	  }
+	  default: {
+	    throw ErrorHandler(__FILE__,__LINE__,
+			       "not implemented",
+			       ErrorHandler::unexpected);
+	  }
+	    
+	  }
+	  break;
+	}
+	default: {
+	  throw ErrorHandler(__FILE__,__LINE__,
+			     "not implemented",
+			     ErrorHandler::unexpected);
+	}
+	}
+	}
+	
+	//    case Problem::pdeProblem:{
+	//}
+	
+	break;
+      }
+	
+      default: {
+	throw ErrorHandler(__FILE__,__LINE__,
+			   "not implemented",
+			   ErrorHandler::unexpected);
+      }
+      }
 }
 
 
 void BoundaryConditionDiscretizationSpectral::
 timesX(const BaseVector& X, BaseVector& Z) const
 {
+  
+  const Vector<real_t>& u = dynamic_cast<const Vector<real_t>&>(X);
+  
+  Vector<real_t>& v = dynamic_cast<Vector<real_t>&>(Z);
+  
+  
   switch(this->problem().type()) {
   case Problem::variationalProblem: {
     const VariationalProblem& variationalProblem
       =  dynamic_cast<const VariationalProblem&>(this->problem());
-
+    
     for (VariationalProblem::bilinearBorderOperatorConst_iterator
 	   iBorderOperator = variationalProblem.beginBilinearBorderOperator();
 	 iBorderOperator != variationalProblem.endBilinearBorderOperator();
 	 ++iBorderOperator) {
+      
       const VariationalBilinearBorderOperator& borderOperator = **iBorderOperator;
       switch (borderOperator.type()) {
       case VariationalBilinearBorderOperator::alphaUV: {
@@ -113,14 +457,126 @@ timesX(const BaseVector& X, BaseVector& Z) const
 	  for (BoundaryReferences::ReferencesSet::const_iterator
 		 iBoundary = boundaryReference.references().begin();
 	       iBoundary != boundaryReference.references().end(); ++iBoundary) {
-	    const size_t boundaryNumber = *iBoundary;
+	    
+	    const ScalarFunctionBase& alpha = operatorAlphaUV.alpha();
+	    const size_t boundaryNumber = *iBoundary;  
+	    
+	    TinyVector<3, size_t> direction;
+	    for (size_t i=0; i<3; ++i) {
+	      direction[i] = (boundaryNumber/2+i+1) % 3;
+	    }
 
-	    // DRISS !
-	    // Boundary number contient maintenant le numéro de la face sur laquelle intégrer:
-	    // 0 -> xmin, 1 -> xmax, 2 -> ymin, 3 -> ymax, 4 -> zmin et 5 -> zmax
-	    // A toi de jouer maintenant.
+	    // constructs the quadrature vertices
+	    TinyVector<3,Vector<Vector<real_t> > > quadratureBaseValues;
+	    for (size_t i=0; i<2; ++i) {
+	      quadratureBaseValues[i].resize((*__gaussLobatto[direction[i]]).numberOfPoints());
+	      for (size_t j=0; j < (*__gaussLobatto[direction[i]]).numberOfPoints(); ++j) {
+		real_t xj= (*__gaussLobatto[direction[i]])(j);
+		quadratureBaseValues[i][j].resize((*__basis[direction[i]]).dimension());
+		(*__basis[direction[i]]).getValues(xj,quadratureBaseValues[i][j]);
+	      }
+	    }
+	    quadratureBaseValues[2].resize(2);
+	    for (size_t j=0; j<2 ; ++j) {
+	      real_t xj= -1.+2.*j;
+	      quadratureBaseValues[2][j].resize((*__basis[direction[2]]).dimension());
+	      (*__basis[direction[2]]).getValues(xj,quadratureBaseValues[2][j]);
+	    }
 
+	    //construction des nodes
+	    TinyVector<2, Vector<real_t> >nodes;
+	    for (size_t i=0; i<2; ++i) {
+	      nodes[i].resize((*__gaussLobatto[direction[i]]).numberOfPoints());
+	      for (size_t j=0; j<(*__gaussLobatto[direction[i]]).numberOfPoints(); ++j) {
+		nodes[i][j] =(*__transform[direction[i]])((*__gaussLobatto[direction[i]])(j));
+	      }
+	    }
+
+	    const real_t jacobianDet = 1. /((*__transform[direction[0]]).inverseDeterminant()*
+					    (*__transform[direction[1]]).inverseDeterminant());
+
+	    for (size_t i=0; i < (*__gaussLobatto[direction[0]]).numberOfPoints(); ++i) {
+	      const real_t& x = nodes[0][i];
+	      const real_t& wi = (*__gaussLobatto[direction[0]]).weight(i);
+	    
+	      for (size_t j=0; j < (*__gaussLobatto[direction[1]]).numberOfPoints(); ++j) {
+		const real_t& y = nodes[1][j];
+		const real_t& wij = (*__gaussLobatto[direction[1]]).weight(j) * wi;
+
+		real_t alphaValue = wij * jacobianDet;
+		switch(boundaryNumber) {
+		case 0: {
+		  alphaValue *= alpha(__mesh.shape().a(0), x, y);
+		  break;
+		}
+		case 1: {
+		  alphaValue *= alpha(__mesh.shape().b(0), x, y);
+		  break;
+		}
+		case 2: {
+		  alphaValue *= alpha(y, __mesh.shape().a(1), x);
+		  break;
+		}
+		case 3: {
+		  alphaValue *= alpha(y, __mesh.shape().b(1), x);
+		  break;
+		}
+		case 4: {
+		  alphaValue *= alpha(x, y, __mesh.shape().a(2));
+		  break;
+		}
+		case 5: {
+		  alphaValue *= alpha(x, y, __mesh.shape().b(2));
+		  break;
+		}
+		}
+
+		
+
+		TinyVector<3,size_t> J;
+		for (size_t ml=0; ml<(*__basis[direction[0]]).dimension(); ++ml){
+		  J[direction[0]] = ml;
+		  for (size_t pl=0; pl<(*__basis[direction[1]]).dimension(); ++pl){
+		    J[direction[1]] = pl;
+		    for (size_t ql=0; ql<(*__basis[direction[2]]).dimension(); ++ql){
+		      J[direction[2]] = ql;
+		      const size_t l=__mesh.dofNumber(J[0],J[1],J[2]);
+
+		      TinyVector<3,size_t> I;
+		      for (size_t mm=0; mm<(*__basis[direction[0]]).dimension(); ++mm){
+			I[direction[0]] = mm;
+			for (size_t pm=0; pm<(*__basis[direction[1]]).dimension(); ++pm){
+			  I[direction[1]] = pm;
+			  for (size_t qm=0; qm<(*__basis[direction[2]]).dimension(); ++qm){
+			    I[direction[2]] = qm;
+
+			    const size_t m=__mesh.dofNumber(I[0],I[1],I[2]);
+ 
+			    v[__degreeOfFreedomSet(operatorAlphaUV.testFunctionNumber(),m)]
+			      +=quadratureBaseValues[0][i][ml]
+			      * quadratureBaseValues[0][i][mm]
+			      
+			      * quadratureBaseValues[1][j][pl]
+			      * quadratureBaseValues[1][j][pm]
+			      
+			      * quadratureBaseValues[2][boundaryNumber%2][qm]
+			      * quadratureBaseValues[2][boundaryNumber%2][ql]
+			      * alphaValue
+			      * u[__degreeOfFreedomSet(operatorAlphaUV.unknownNumber(),l)];
+			  }
+			}
+		      }
+		    }
+		  }
+		}
+	      }
+	    }
 	  }
+	 // DRISS !
+	  // Boundary number contient maintenant le numéro de la face sur laquelle intégrer:
+	  // 0 -> xmin, 1 -> xmax, 2 -> ymin, 3 -> ymax, 4 -> zmin et 5 -> zmax
+	  // A toi de jouer maintenant.
+	  
 	  break;
 	}
 	default: {
@@ -129,11 +585,6 @@ timesX(const BaseVector& X, BaseVector& Z) const
 			     ErrorHandler::unexpected);	
 	}
 	}
-
-// 	throw ErrorHandler(__FILE__,__LINE__,
-// 			   "not implemented",
-// 			   ErrorHandler::unexpected);	
-	
 	break;
       }
       default: {
@@ -143,11 +594,11 @@ timesX(const BaseVector& X, BaseVector& Z) const
       }
       }
     }
-    
     break;
   }
   case Problem::pdeProblem: {
-  }
+    break; 
+ }
   default: {
     throw ErrorHandler(__FILE__,__LINE__,
 		       "not implemented",
