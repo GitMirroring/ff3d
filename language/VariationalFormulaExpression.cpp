@@ -283,15 +283,40 @@ __getBandLForms3D(MultiLinearExpressionSum::iterator begin,
       break;
     }
     case MultiLinearExpression::gradV: {
-	throw ErrorHandler(__FILE__,__LINE__,
-			   "not implemented",
-			   ErrorHandler::unexpected);
+      const std::string& testFunctionName = (*j)->getTestFunctionName();
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "cannot discretize 'int("+stringify(*f)+"*grad("+testFunctionName+"))'",
+			 ErrorHandler::normal);
       break;
     }
     case MultiLinearExpression::dxV: {
-      throw ErrorHandler(__FILE__,__LINE__,
-			 "not implemented",
-			 ErrorHandler::unexpected);
+      const std::string& testFunctionName = (*j)->getTestFunctionName();
+
+      IntegratedOperatorExpression::OperatorType t
+	= (*j)->getTestFunctionOperator();
+
+      size_t n = 0;
+      switch (t) {
+      case (IntegratedOperatorExpression::dx): {
+	n=0;
+	break;
+      }
+      case (IntegratedOperatorExpression::dy): {
+	n=1;
+	break;
+      }
+      case (IntegratedOperatorExpression::dz): {
+	n=2;
+	break;
+      }
+      default: {
+	throw ErrorHandler(__FILE__,__LINE__,
+			   "unexpected derivative number",
+			   ErrorHandler::unexpected);
+      }
+      }
+
+      linearMinus.push_back(new VariationalFdxVExpression(f,testFunctionName,n));
       break;
     }
     case MultiLinearExpression::V: {

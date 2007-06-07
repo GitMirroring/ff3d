@@ -486,6 +486,48 @@ public:
 	  }
 	  break;
 	}
+	case VariationalLinearOperator::FdxV: {
+	  const VariationalOperatorFdxV& fv
+	    = dynamic_cast<const VariationalOperatorFdxV&>(*(*i));
+
+	  const ScalarFunctionBase& F = fv.f();
+	  const size_t testFunctionNumber = fv.testFunctionNumber();
+
+	  Vector<real_t> fValues (dofPositions.number());
+
+	  for (size_t i=0; i<dofPositions.number(); ++i) {
+	    fValues[i] = F(dofPositions.vertex(i));
+	  }
+
+	  for(typename MeshType::const_iterator icell(this->__mesh);
+	      not(icell.end()); ++icell) {
+	    const CellType& K = *icell;
+
+	    ConformTransformation T(K);
+	    JacobianTransformation J(T);
+
+	    ElementaryMatrixType eUdxV = 0;
+	    generatesElementaryMatrix(PDEOperator::firstorderopTransposed,
+				      J, eUdxV, fv.number());
+
+	    const size_t cellNumber = icell.number();
+
+	    TinyVector<FiniteElement::numberOfDegreesOfFreedom,int> index;
+	    for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
+	      index[l] = dofPositions(cellNumber,l);
+	    }
+
+	    for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
+	      const size_t dof
+		= this->__degreeOfFreedomSet(testFunctionNumber,index[l]);
+
+	      for (size_t m=0; m<FiniteElement::numberOfDegreesOfFreedom; ++m) {
+		b[dof] += eUdxV(l,m)*fValues[index[m]];
+	      }
+	    }
+	  }
+	  break;
+	}
 	case VariationalLinearOperator::FgradGgradV: {
 	  const VariationalOperatorFgradGgradV& fv
 	    = dynamic_cast<const VariationalOperatorFgradGgradV&>(*(*i));
@@ -1040,6 +1082,51 @@ public:
 
 	      for (size_t m=0; m<FiniteElement::numberOfDegreesOfFreedom; ++m) {
 		b[dof] += edxUV(l,m)*gValues[index[m]]*fValue;
+	      }
+	    }
+	  }
+	  break;
+	}
+	case VariationalLinearOperator::FdxV: {
+	  const VariationalOperatorFdxV& fv
+	    = dynamic_cast<const VariationalOperatorFdxV&>(*(*i));
+
+	  const ScalarFunctionBase& F = fv.f();
+	  const size_t testFunctionNumber = fv.testFunctionNumber();
+
+	  Vector<real_t> fValues (dofPositions.number());
+
+	  for (size_t i=0; i<dofPositions.number(); ++i) {
+	    fValues[i] = F(dofPositions.vertex(i));
+	  }
+
+	  MeshType::const_iterator icell0(this->__mesh);
+	  ConformTransformation T0(*icell0);
+	  JacobianTransformation J(T0);
+
+	  ElementaryMatrixType eUdxV = 0;
+	  generatesElementaryMatrix(PDEOperator::firstorderopTransposed,
+				    J, eUdxV, fv.number());
+
+	  for(MeshType::const_iterator icell(this->__mesh);
+	      not(icell.end()); ++icell) {
+	    const CellType& K = *icell;
+
+	    ConformTransformation T(K);
+
+	    const size_t cellNumber = icell.number();
+
+	    TinyVector<FiniteElement::numberOfDegreesOfFreedom,int> index;
+	    for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
+	      index[l] = dofPositions(cellNumber,l);
+	    }
+
+	    for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
+	      const size_t dof
+		= this->__degreeOfFreedomSet(testFunctionNumber,index[l]);
+
+	      for (size_t m=0; m<FiniteElement::numberOfDegreesOfFreedom; ++m) {
+		b[dof] += eUdxV(l,m)*fValues[index[m]];
 	      }
 	    }
 	  }

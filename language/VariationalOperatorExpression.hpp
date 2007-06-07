@@ -219,6 +219,7 @@ public:
   enum OperatorType {
     FV,				/**< \f$\int fv\f$ */
     FdxGV,			/**< \f$ \int f\partial_{x_i} g v \f$ */
+    FdxV,			/**< \f$ \int f\partial_{x_i} v \f$ */
     FgradGgradV			/**< \f$ \int f\\nabla g\cdot\nabla v \f$ */
   };
 
@@ -1034,9 +1035,7 @@ public:
  * @date   Sun Jun 23 19:51:48 2002
  * 
  * @brief  \f$ b(v) = \int f\partial_{x_i} g v \f$
- * 
  */
-
 class VariationalFdxGVExpression
   : public VariationalLinearOperatorExpression
 {
@@ -1155,6 +1154,116 @@ public:
    * 
    */
   ~VariationalFdxGVExpression()
+  {
+    ;
+  }
+};
+
+/**
+ * @class  VariationalFdxGVExpression
+ * @author Stephane Del Pino
+ * @date   Sun Jun 23 19:51:48 2007
+ * 
+ * @brief  \f$ b(v) = \int f\partial_{x_i} v \f$
+ */
+class VariationalFdxVExpression
+  : public VariationalLinearOperatorExpression
+{
+private:
+  ReferenceCounting<FunctionExpression> __f; /**< \f$ f\f$*/
+  const size_t __number;	/**< \f$ i \f$ in \f$\partial_{x_i}\f$ */
+
+  bool __hasBoundaryExpression() const
+  {
+    return __f->hasBoundaryExpression();
+  }
+
+  /** 
+   * VariationalLinearOperatorExpression::__executeRemaining() overloading
+   * 
+   */
+  void __executeRemaining()
+  {
+    __f->execute();
+  }
+
+  /** 
+   * put function overloading
+   * 
+   * @param os the input (modified) stream
+   * 
+   * @return os
+   */
+  std::ostream& put(std::ostream& os) const
+  {
+    os << *__f << "*d"<< __directionName(__number)
+       << '(' <<  __testFunctionName << ')';
+    return os;
+  }
+
+public:
+  /** 
+   * Access to __number
+   * 
+   * @return __number
+   */
+  const size_t& number() const
+  {
+    return __number;
+  }
+
+  /** 
+   * 
+   * Returns the \f$ f\f$ function
+   * 
+   * @return __f
+   */
+  ReferenceCounting<FunctionExpression> f()
+  {
+    return __f;
+  }
+
+  /** 
+   * Constructor
+   * 
+   * @param f the function \f$ f\f$
+   * @param t a test function
+   * @param n the number of the derivative variable (\f$ i\f$)
+   * @param border the border where it is computed
+   * 
+   */
+  VariationalFdxVExpression(ReferenceCounting<FunctionExpression> f,
+			    const std::string& testFunctionName,
+			    const size_t& n,
+			    ReferenceCounting<BoundaryExpression> border = 0)
+    : VariationalLinearOperatorExpression(VariationalLinearOperatorExpression::FdxV,
+					  border, testFunctionName),
+      __f(f),
+      __number(n)
+  {
+    ;
+  }
+
+  /** 
+   * Copy Constructor
+   * 
+   * @param V 
+   *
+   */
+  VariationalFdxVExpression(const VariationalFdxVExpression& V)
+    : VariationalLinearOperatorExpression(V),
+      __f(V.__f),
+      __number(V.__number)
+  {
+    ;
+  }
+
+  /** 
+   * 
+   * Destructor
+   * 
+   */
+  ~VariationalFdxVExpression()
   {
     ;
   }

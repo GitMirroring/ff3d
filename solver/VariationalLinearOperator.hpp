@@ -38,6 +38,7 @@ public:
   enum Type {
     FV,
     FdxGV,
+    FdxV,
     FgradGgradV
   };
 
