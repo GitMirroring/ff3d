@@ -26,7 +26,7 @@ std::ostream&
 FunctionExpressionVariable::
 put(std::ostream& os) const
 {
-  os << __functionVariable->name();
+  os << __functionName;
   if (StreamCenter::instance().getDebugLevel() > 3) {
     os << '{' << (*__scalarFunction) << '}';
   }
