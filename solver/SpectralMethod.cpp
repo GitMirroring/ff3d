@@ -43,7 +43,7 @@ template <typename MeshType,
 void SpectralMethod::__discretizeOnMesh()
 {
   // overwritting memory matrix
-  // ParameterCenter::instance().set("memory::matrix","none");
+  ParameterCenter::instance().set("memory::matrix","none");
 
   MemoryManager MM;
 
