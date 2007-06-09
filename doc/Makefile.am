@@ -22,7 +22,6 @@
 
 SUFFIXES	= .cpp .hpp .idl .c .h .f .F .o .moc .tex .eps .pdf .ps .dvi
 
-SUBDIRS		= . doc-tests
 EXTRA_DIST	=				\
 	freefem3dDoc.tex			\
 	cygwin.eps				\
@@ -63,13 +62,53 @@ EXTRA_DIST	=				\
 
 if GENERATE_DOCUMENTATION
 
-dist_doc_DATA = freefem3dDoc.pdf freefem3dDoc.dvi freefem3dDoc.ps
+DOCTESTS =					\
+	doc-tests/example1.ff			\
+	doc-tests/example1.general		\
+	doc-tests/example1.pov			\
+	doc-tests/example2.ff			\
+	doc-tests/example3.ff			\
+	doc-tests/example4.ff			\
+	doc-tests/example5.ff			\
+	doc-tests/penal1.ff			\
+	doc-tests/penal2.ff			\
+	doc-tests/penal3.ff			\
+	doc-tests/penal4.ff			\
+	doc-tests/penal5.ff			\
+	doc-tests/sphere.pov			\
+	doc-tests/statements.ff			\
+	doc-tests/scalar.net			\
+	doc-tests/void.pov
+
+
+dist_doc_DATA =					\
+	freefem3dDoc.pdf			\
+	freefem3dDoc.dvi			\
+	freefem3dDoc.ps
 
 all: freefem3dDoc.pdf freefem3dDoc.dvi freefem3dDoc.ps
 	make mostlyclean
 
-freefem3dDoc.pdf: freefem3dDoc.tex parameters.tex example1-u-medit.pdf example1-u-dx.pdf example1-v-medit.pdf example1-v-dx.pdf scene1.pdf
-freefem3dDoc.dvi: freefem3dDoc.tex parameters.tex example1-u-medit.ps example1-u-dx.ps example1-v-medit.ps example1-v-dx.ps scene1.eps
+freefem3dDoc.pdf:				\
+	example1-u-medit.pdf			\
+	example1-u-dx.pdf			\
+	example1-v-medit.pdf			\
+	example1-v-dx.pdf			\
+	freefem3dDoc.tex			\
+	parameters.tex				\
+	scene1.pdf				\
+	$(DOCTESTS)
+
+freefem3dDoc.dvi:				\
+	example1-u-medit.ps			\
+	example1-u-dx.ps			\
+	example1-v-medit.ps			\
+	example1-v-dx.ps			\
+	freefem3dDoc.tex			\
+	parameters.tex				\
+	scene1.eps				\
+	$(DOCTESTS)
+
 freefem3dDoc.ps: freefem3dDoc.dvi
 
 .tex.pdf:
@@ -93,7 +132,7 @@ freefem3dDoc.ps: freefem3dDoc.dvi
 parameters.tex:
 	(cd $(top_srcdir) && scripts/listOptions) > $(top_builddir)/doc/parameters.tex
 
-BUILT_SOURCES= \
+BUILT_SOURCES=					\
 	parameters.tex
 
 else ! GENERATE_DOCUMENTATION
@@ -123,3 +162,7 @@ CLEANFILES=					\
 	freefem3dDoc.ps				\
 	freefem3dDoc.dvi			\
 	parameters.tex
+
+SUBDIRS	=					\
+	 doc-tests
+

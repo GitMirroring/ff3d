@@ -27,8 +27,8 @@ solve(u,v) in Omega by M
   int(grad(u)*grad(w1)) + int(0.5*grad(v)*grad(w1))
   + int(0.5*grad(u)*grad(w2)) + int(grad(v)*grad(w2))
   = int(f1*w1) + int(f2*w2)
-    + int(M xmin)(v1*w2 + u1*w1)
-    + int(M xmin)(0.5*v1*w1 + 0.5*u1*w2);
+    + int[M xmin](v1*w2 + u1*w1)
+    + int[M xmin](0.5*v1*w1 + 0.5*u1*w2);
   u=u0 on M xmax;
   u=u0 on M ymin;
   u=u0 on M ymax;
@@ -41,6 +41,6 @@ solve(u,v) in Omega by M
   v=v0 on M zmax;
 }
 
-double I = int(M)((u-u0)^2+(v-v0)^2);
+double I = int[M]((u-u0)^2+(v-v0)^2);
 
 cout << "error: " << sqrt(I) << "\n";

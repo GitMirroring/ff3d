@@ -13,7 +13,7 @@ function g = uexact-y*z;
 solve(u) in Omega by M
 {
   test(w)
-  int(mu*grad(u)*grad(w)) + int(M xmin)(mu*u*w) = int(M xmin)(mu*g*w);
+  int(mu*grad(u)*grad(w)) + int[M xmin](mu*u*w) = int[M xmin](mu*g*w);
   u=uexact on M xmax;
   u=uexact on M ymin;
   u=uexact on M ymax;
@@ -21,6 +21,6 @@ solve(u) in Omega by M
   u=uexact on M zmax;
 }
 
-double I = int(M)((u-uexact)^2);
+double I = int[M]((u-uexact)^2);
 
 cout << "error: " << sqrt(I) << "\n";

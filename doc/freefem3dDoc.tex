@@ -2152,10 +2152,10 @@ close to the mathematics, but still needs some explanation:
 \item[\texttt{int(mu*grad(u)*grad(w))}] defines $\int_\Omega\mu\nabla
 u\cdot\nabla w$. The
    integration domain is implicit;
-\item[\texttt{int(M xmin)(mu*u*w)}] corresponds to $\int_{\Gamma_1}\mu\,uw$
+\item[\texttt{int[M xmin](mu*u*w)}] corresponds to $\int_{\Gamma_1}\mu\,uw$
 with
    $\Gamma_1$ being the face $x=0$ of the domain; and
-\item[\texttt{int(M xmin)(mu*g*w)}] which is $\int_{\Gamma_1}\mu\,gw$.
+\item[\texttt{int[M xmin](mu*g*w)}] which is $\int_{\Gamma_1}\mu\,gw$.
 \end{description}
 
 The last lines define the Dirichlet boundary conditions. Note that
@@ -2385,7 +2385,7 @@ $\mathcal{L}$ can be of the following forms:
 
 Let us write some examples combining linear and bilinear forms.
 \begin{code}
-   int(<1,0,0>)(2*u*alpha*v)+int(grad(v)*grad(u))-int(v)=0;
+   int[<1,0,0>](2*u*alpha*v)+int(grad(v)*grad(u))-int(v)=0;
 \end{code}
 is associated to $\int_\Omega\nabla u\nabla v+\int_{\Gamma_i}2\alpha
 uv=\int_\Omega v$, where $\Gamma_i$ is the border referenced by

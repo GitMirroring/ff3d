@@ -43,6 +43,6 @@ solve(u,v) in Omega by M
   v=v0 on M zmax;
 }
 
-double I = int(M)((u-u0)^2+(v-v0)^2);
+double I = int[M]((u-u0)^2+(v-v0)^2);
 
 cout << "error: " << sqrt(I) << "\n";
