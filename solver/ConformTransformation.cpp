@@ -113,7 +113,7 @@ invertT(const real_t& x,
     }
 
   } while(Norm(f)>1E-3);
-  bool found = true;
+
   for (size_t i = 0; i<Xhat.size(); ++i) {
     if ((Xhat[i]<1E-3) or (Xhat[i]>1.001)) {
       return false;

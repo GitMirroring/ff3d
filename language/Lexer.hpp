@@ -24,7 +24,7 @@
 #ifndef LEXER_HPP
 #define LEXER_HPP
 
-#include <string>
+#include <cstring>
 #include <map>
 
 #include <StreamCenter.hpp>
@@ -51,7 +51,7 @@ private:
   {
     bool operator()(const char* s1, const char* s2) const
     {
-      return strcmp(s1, s2) < 0;
+      return std::strcmp(s1, s2) < 0;
     }
   };
 

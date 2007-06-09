@@ -42,7 +42,7 @@ public:
 
   ReferenceCounting<BaseMatrix>& getMatrix(int i);
 
-  const bool stored(int i) const;
+  bool stored(int i) const;
 
   ~MemoryRepository()
   {

@@ -41,7 +41,7 @@ public:
     Returns the value of the expression.
     \todo Return type should use traits.
    */
-  const bool boolValue() const
+  bool boolValue() const
   {
     return __boolValue;
   }

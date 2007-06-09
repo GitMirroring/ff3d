@@ -39,60 +39,60 @@ public:
     return "multigrid";
   }
 
-  const real_t epsilon()
+  real_t epsilon()
   {
-    real_t __eps;
-    get("epsilon",__eps);
-    return __eps;
+    real_t eps;
+    get("epsilon",eps);
+    return eps;
   }
 
-  const real_t omega()
+  real_t omega()
   {
-    real_t __omega;
-    get("omega",__omega);
-    return __omega;
+    real_t omega;
+    get("omega",omega);
+    return omega;
   }
 
-  const int maxiter()
+  int maxiter()
   {
-    int __maxiter;
-    get("maxiter",__maxiter);
-    return __maxiter;
+    int maxiter;
+    get("maxiter",maxiter);
+    return maxiter;
   }
 
-  const int level()
+  int level()
   {
-    int __level;
-    get("level",__level);
-    return __level;
+    int level;
+    get("level",level);
+    return level;
   }
 
-  const int mu1()
+  int mu1()
   {
-    int __mu1;
-    get("mu1",__mu1);
-    return __mu1;
+    int mu1;
+    get("mu1",mu1);
+    return mu1;
   }
 
-  const int mu2()
+  int mu2()
   {
-    int __mu2;
-    get("mu2",__mu2);
-    return __mu2;
+    int mu2;
+    get("mu2",mu2);
+    return mu2;
   }
 
-  const int nu1()
+  int nu1()
   {
-    int __nu1;
-    get("nu1",__nu1);
-    return __nu1;
+    int nu1;
+    get("nu1",nu1);
+    return nu1;
   }
 
-  const int nu2()
+  int nu2()
   {
-    int __nu2;
-    get("nu2",__nu2);
-    return __nu2;
+    int nu2;
+    get("nu2",nu2);
+    return nu2;
   }
 
   explicit MultiGridOptions()

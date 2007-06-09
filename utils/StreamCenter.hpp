@@ -90,7 +90,7 @@ public:
       return __nullStream;
   }
 
-  const int getDebugLevel() const
+  int getDebugLevel() const
   {
     return __debugLevel;
   }

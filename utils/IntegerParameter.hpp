@@ -85,7 +85,7 @@ public:
     return __intValue;
   }
 
-  operator const int() const
+  operator int() const
   {
     return __intValue;
   }

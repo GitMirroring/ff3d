@@ -17,8 +17,8 @@
 
 //  $Id$
 
-#ifndef _KRYLOV_SOLVER_OPTIONS_HPP_
-#define _KRYLOV_SOLVER_OPTIONS_HPP_
+#ifndef KRYLOV_SOLVER_OPTIONS_HPP
+#define KRYLOV_SOLVER_OPTIONS_HPP
 
 #include <ParametrizableObject.hpp>
 
@@ -47,18 +47,18 @@ public:
     none
   };
 
-  const Type type()
+  Type type()
   {
-    KrylovSolverOptions::Type __t = conjugateGradient;
-    get("type", __t);
-    return __t;
+    KrylovSolverOptions::Type t = conjugateGradient;
+    get("type", t);
+    return t;
   }
 
-  const PreconditionerType precond()
+  PreconditionerType precond()
   {
-    KrylovSolverOptions::PreconditionerType __t = none;
-    get("precond", __t);
-    return __t;
+    KrylovSolverOptions::PreconditionerType t = none;
+    get("precond", t);
+    return t;
   }
 
   static const char * identifier()
@@ -115,5 +115,4 @@ public:
   }
 };
 
-#endif // _KRYLOV_SOLVER_OPTIONS_HPP_
-
+#endif // KRYLOV_SOLVER_OPTIONS_HPP

@@ -17,8 +17,10 @@
 
 //  $Id$
 
-#ifndef _STRING_EQUALITY_HPP_
-#define _STRING_EQUALITY_HPP_
+#ifndef STRING_EQUALITY_HPP
+#define STRING_EQUALITY_HPP
+
+#include <cstring>
 
 //! @todo rename this class
 struct StringEquality
@@ -29,5 +31,4 @@ struct StringEquality
   }
 };
 
-#endif // _STRING_EQUALITY_HPP_
-
+#endif // STRING_EQUALITY_HPP

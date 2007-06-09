@@ -58,7 +58,7 @@ public:
     __reference.resize(i);
   }
 
-  inline const size_t size() const
+  inline size_t size() const
   {
     return __reference.size();
   }
@@ -69,7 +69,7 @@ public:
     __reference = r;
   }
 
-  const bool isSet() const
+  bool isSet() const
   {
     for(Representation::const_iterator i = __reference.begin();
 	i != __reference.end(); ++i) {
@@ -80,7 +80,7 @@ public:
     return false;  
   }
 
-  const bool isSet(const Reference::Representation& r) const
+  bool isSet(const Reference::Representation& r) const
   {
     ASSERT(r.size() == __reference.size());
 
@@ -91,17 +91,17 @@ public:
     return true;
   }
 
-  const bool operator == (const Reference& R) const
+  bool operator == (const Reference& R) const
   {
     return (__reference == R.__reference);
   }
 
-  const bool operator != (const Reference& R) const
+  bool operator != (const Reference& R) const
   {
     return (__reference != R.__reference);
   }
 
-  const Reference& operator = (const size_t i)
+  const Reference& operator = (const size_t& i)
   {
     __reference[i] = true;
     return *this;
@@ -113,14 +113,14 @@ public:
     return *this;
   }
 
-  inline void set(const size_t i, const bool b)
+  inline void set(const size_t& i, const bool& b)
   {
     ASSERT(i<__reference.size());
     __reference[i] = b;
   }
 
 
-  inline const bool get(const size_t i) const
+  inline bool get(const size_t& i) const
   {
     ASSERT(i<__reference.size());
     return __reference[i];

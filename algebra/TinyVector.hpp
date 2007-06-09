@@ -60,7 +60,7 @@ public:
    * 
    * @return N
    */  
-   const size_t size() const
+  size_t size() const
   {
     return N;
   }
@@ -446,7 +446,7 @@ public:
    * 
    * @return 3
    */  
-  inline const size_t size() const
+  inline size_t size() const
   {
     return 3;
   }
@@ -895,7 +895,7 @@ public:
    * 
    * @return 1
    */  
-  inline const size_t size() const
+  inline size_t size() const
   {
     return 1;
   }

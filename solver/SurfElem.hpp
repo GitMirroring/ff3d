@@ -62,7 +62,7 @@ public:
    * Access to the mother cell face number
    * 
    */
-  const size_t motherCellFaceNumber() const
+  size_t motherCellFaceNumber() const
   {
     ASSERT(__motherCell!=0);
     return __motherCellFaceNumber;

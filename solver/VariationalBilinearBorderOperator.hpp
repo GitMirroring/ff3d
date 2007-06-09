@@ -52,7 +52,7 @@ public:
    * 
    * @return __type
    */
-  const VariationalBilinearBorderOperator::Type
+  const VariationalBilinearBorderOperator::Type&
   type() const
   {
     return __type;

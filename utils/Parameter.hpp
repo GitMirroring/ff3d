@@ -71,7 +71,7 @@ public:
 
   virtual const std::string typeName() const = 0;
 
-  const Type type() const
+  const Type& type() const
   {
     return __type;
   }

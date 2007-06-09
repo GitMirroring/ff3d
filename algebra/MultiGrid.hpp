@@ -64,7 +64,7 @@ private:
     Vector<size_t> __positions;
 
   public:
-    const size_t size() const
+    size_t size() const
     {
       return __positions.size();
     }
@@ -537,7 +537,7 @@ public:
     real_t dy = __meshShape.hy();
     real_t dz = __meshShape.hy();
 
-    real_t pi = std::atan(1.)*4.;
+//     real_t pi = std::atan(1.)*4.;
 
 //     for (size_t i=0; i<b.nx(); ++i)
 //       for (size_t j=0; j<b.ny(); ++j)

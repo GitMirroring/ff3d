@@ -23,6 +23,8 @@
 #include <ErrorHandler.hpp>
 #include <StreamCenter.hpp>
 
+#include <cstring>
+
 /**
  * @file   FileDescriptor.hpp
  * @author Stephane Del Pino

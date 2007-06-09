@@ -75,7 +75,7 @@ public:
    * 
    * @return the system size
    */
-  const size_t size() const
+  size_t size() const
   {
     return __system.size();
   }

@@ -64,7 +64,7 @@ private:
 
   void __buildReferenceAssociation(const Object& o);
 
-  const bool __inShape(const TinyVector<3>& X) const
+  bool __inShape(const TinyVector<3>& X) const
   {
     return (*__objects).inside(X);
   }
@@ -118,7 +118,7 @@ public:
    * 
    * @return 
    */
-  const bool inside(const TinyVector<3>& X) const
+  bool inside(const TinyVector<3>& X) const
   {
     return (__isR3 || __inShape(X));
   }

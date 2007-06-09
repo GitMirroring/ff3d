@@ -1544,22 +1544,22 @@ __putRefByFront(const size_t numobject,
 	      ref1=2;
 	      ref2=2;
 	    }  else {
-	      if((ref1==2 xor ref0==2) and edge0==0 and (ref1!=1 and ref0!=1)) {
+	      if(((ref1==2) xor (ref0==2)) and (edge0==0) and (ref1!=1) and (ref0!=1)) {
 		  ref1=2;
 		  ref0=2;
 		  test=1;
 	      }
-	      if((ref2==2 xor ref0==2) and edge1==0 and (ref2!=1 and ref0!=1)) {
+	      if(((ref2==2) xor (ref0==2)) and (edge1==0) and (ref2!=1) and (ref0!=1)) {
 		    ref2=2;
 		    ref0=2;
 		    test=1;
 	      }
-	      if((ref1==2 xor ref2==2) and edge2==0 and (ref1!=1 and ref2!=1)) {
+	      if(((ref1==2) xor (ref2==2)) and (edge2==0) and (ref1!=1) and (ref2!=1)) {
 		    ref1=2;
 		    ref2=2;
 		    test=1;
 	      }
-	      if((ref1==2 xor ref0==2) and edge0==1 and sum>1 ){
+	      if(((ref1==2) xor (ref0==2)) and (edge0==1) and (sum>1)){
 		//ffout(4)<<"ref 1 2 0 partout\n";
 		//ffout(4)<<ref0<<" "<<ref1<<"\n";
 		if(ref1+ref0!=3) {
@@ -1571,7 +1571,7 @@ __putRefByFront(const size_t numobject,
 		  ref0=1;
 		}
 	      }
-	      if((ref2==2 xor ref0==2) and edge1==1 and sum>1){
+	      if(((ref2==2) xor (ref0==2)) and (edge1==1) and (sum>1)) {
 		//ffout(0)<<"ref 1 2 1 partout\n";
 		//ffout(4)<<ref0<<" "<<ref2<<"\n";
 		if(ref2+ref0!=3) {
@@ -1583,7 +1583,7 @@ __putRefByFront(const size_t numobject,
 		  ref0=1;
 		}
 	      }
-	      if((ref2==2 xor ref1==2) and edge2==1 and sum>1){
+	      if(((ref2==2) xor (ref1==2)) and (edge2==1) and (sum>1)) {
 		//ffout(0)<<"ref 1 2 2 partout\n";
 		//ffout(4)<<ref1<<" "<<ref2<<"\n";
 		if(ref1+ref2!=3) {

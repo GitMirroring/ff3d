@@ -75,7 +75,7 @@ public:
     return __realValue;
   }
 
-  operator const real_t() const
+  operator real_t() const
   {
     return __realValue;
   }

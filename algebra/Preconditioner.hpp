@@ -89,7 +89,7 @@ public:
   }
 
   // Read-only access to the type of the Preconditioner.
-  const Preconditioner::Type Type() const
+  const Preconditioner::Type& Type() const
   {
     return __type;
   }

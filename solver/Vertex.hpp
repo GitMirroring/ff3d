@@ -49,7 +49,7 @@ class Vertex
    * 
    * @return true if the two vertices are the \b same
    */
-  inline const bool operator == (const Vertex& V) const
+  inline bool operator == (const Vertex& V) const
   {
     return (&V == this);
   }
@@ -233,7 +233,7 @@ class Vertex
    * 
    * @return \f$ ||U-V||^2 \f$
    */
-  inline const real_t distance(const TinyVector<3, real_t>& V) const
+  inline real_t distance(const TinyVector<3, real_t>& V) const
   {
     return std::sqrt((V[0]-x())*(V[0]-x())
 		     +(V[1]-y())*(V[1]-y())

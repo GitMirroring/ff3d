@@ -22,7 +22,7 @@
 
 #include <VariableRepository.hpp>
 
-const real_t Vector3ExpressionVariable::value(size_t i) const
+real_t Vector3ExpressionVariable::value(const size_t& i) const
 {
   ASSERT(i<3);
   return __value[i];
@@ -60,8 +60,8 @@ Vector3ExpressionVariable(const Vector3ExpressionVariable& e)
     __value[i]=e.__value[i];
 }
 
-Vector3ExpressionVariable::~Vector3ExpressionVariable()
+Vector3ExpressionVariable::
+~Vector3ExpressionVariable()
 {
   ;
 }
-

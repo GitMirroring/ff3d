@@ -22,7 +22,8 @@
 #define TIMER_HPP
 
 #ifndef __MINGW32__
-#include <sys/time.h>  // std::time()
+
+#include <ctime>
 #include <unistd.h>    // std::sysconf()
 #include <sys/times.h> // std::times()
 #endif // __MINGW32__
@@ -30,6 +31,7 @@
 #include <iostream>
 
 #include <Types.hpp>
+
 
 /*!
   \class timer

@@ -82,7 +82,7 @@ private:
 
 public:
   //! Returns the number of Object.
-  inline const size_t nbObjects() const
+  inline size_t nbObjects() const
   {
     return __objects.size();
   }

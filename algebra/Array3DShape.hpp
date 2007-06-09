@@ -67,7 +67,7 @@ public:
   }
 
   //! Access to the second component of the shape.
-  inline const size_t ny() const
+  inline const size_t& ny() const
   {
     return __shape[1];
   }

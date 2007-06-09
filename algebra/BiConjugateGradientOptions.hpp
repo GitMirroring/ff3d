@@ -44,18 +44,18 @@ public:
   }
 
 
-  const real_t epsilon()
+  real_t epsilon()
   {
-    real_t __eps = 0;
-    get("epsilon",__eps);
-    return __eps;
+    real_t eps = 0;
+    get("epsilon",eps);
+    return eps;
   }
 
-  const int maxiter()
+  int maxiter()
   {
-    int __maxiter = 0;
-    get("maxiter",__maxiter);
-    return __maxiter;
+    int maxiter = 0;
+    get("maxiter",maxiter);
+    return maxiter;
   }
 
   explicit BiConjugateGradientOptions()

@@ -150,7 +150,7 @@ public:
     return (*__facesSet)[i];
   }
 
-  const size_t faceNumber(const FaceType& f) const
+  size_t faceNumber(const FaceType& f) const
   {
     return (*__facesSet).number(f);
   }

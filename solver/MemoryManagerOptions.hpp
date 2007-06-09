@@ -42,7 +42,7 @@ public:
     return "memory";
   }
 
-  const MatrixType matrixType()
+  MatrixType matrixType()
   {
     MemoryManagerOptions::MatrixType __t = none;
     get("matrix", __t);

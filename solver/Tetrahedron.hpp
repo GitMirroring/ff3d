@@ -92,7 +92,7 @@ public:
   }
 
   //! Number of Edges.
-  const size_t numberOfEdges() const
+  size_t numberOfEdges() const
   {
     return NumberOfEdges;
   }

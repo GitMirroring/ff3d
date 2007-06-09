@@ -46,8 +46,7 @@ __bisection(const Interval& interval,
 
 GaussLobatto::
 GaussLobatto(const size_t& degree,
-	     const bool& computeWeight)
-
+	     const bool computeWeight)
   : __degree(degree),
     __vertices(degree+1),
     __weights(degree+1)

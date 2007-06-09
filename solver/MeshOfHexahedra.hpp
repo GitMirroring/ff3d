@@ -147,7 +147,7 @@ public:
     return (*__facesSet)[i];
   }
 
-  const size_t faceNumber(const FaceType& f) const
+  size_t faceNumber(const FaceType& f) const
   {
     return (*__facesSet).number(f);
   }
@@ -164,7 +164,7 @@ public:
     return (*__cells).size();
   }
 
-  const size_t cellNumber(const Hexahedron& h) const
+  size_t cellNumber(const Hexahedron& h) const
   {
     return (*__cells).number(h);
   }

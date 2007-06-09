@@ -34,11 +34,11 @@ private:
 
 public:
 
-  const real_t epsilon()
+  real_t epsilon()
   {
-    real_t __eps = 0;
-    get("epsilon",__eps);
-    return __eps;
+    real_t eps = 0;
+    get("epsilon",eps);
+    return eps;
   }
 
   static const char* identifier()

@@ -190,7 +190,7 @@ public:
       return (*this);
     }
 
-    const size_t first() const
+    const size_t& first() const
     {
       return ((*__i).first);
     }
@@ -217,7 +217,7 @@ private:
   //! stored the elements
   std::map<DoubleEntry, real_t> __elements;
 public:
-  const size_t numberOfColumns() const
+  size_t numberOfColumns() const
   {
     return __columns.size();
   }
@@ -234,7 +234,7 @@ public:
     return __columns[i].end();
   }
 
-  const size_t numberOfLines() const
+  size_t numberOfLines() const
   {
     return __lines.size();
   }

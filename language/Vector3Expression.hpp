@@ -47,7 +47,7 @@ public:
    * Returns the value of the expression.
    * \todo Return type should use traits.
    */
-  virtual const real_t value(size_t i) const = 0;
+  virtual real_t value(const size_t& i) const = 0;
 
   /**
    * Returns the value of the expression.
@@ -84,7 +84,7 @@ private:
   ReferenceCounting<RealExpression> __v2;
 
 public:
-  const real_t value(size_t i) const
+  real_t value(const size_t& i) const
   {
     ASSERT (i<3);
     switch (i) {
@@ -161,7 +161,7 @@ private:
   ReferenceCounting<RealExpression> __scalar;
 
 public:
-  const real_t value(size_t i) const
+  real_t value(const size_t& i) const
   {
     ASSERT (i<3);
     return ((*__vector).value(i) * (*__scalar).realValue());
@@ -210,7 +210,7 @@ private:
   real_t __value[3];
 
 public:
-  const real_t value(size_t i) const;
+  real_t value(const size_t& i) const;
 
   ReferenceCounting<RealExpression> component(const size_t& i) const;
 
@@ -234,7 +234,7 @@ private:
   ReferenceCounting<Vector3Expression> __r2;
 
 public:
-  const real_t value(size_t i) const
+  real_t value(const size_t& i) const
   {
     return B((*__r1).value(i), (*__r2).value(i));
   }

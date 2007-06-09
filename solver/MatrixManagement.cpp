@@ -49,7 +49,7 @@ ReferenceCounting<BaseMatrix>& MemoryRepository::getMatrix(int i)
   return __matrices[0];
 }
 
-const bool MemoryRepository::stored(int i) const
+bool MemoryRepository::stored(int i) const
 {
   return (__matrices.count(i) != 0);
 }

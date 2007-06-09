@@ -43,7 +43,7 @@ protected:
   ReferenceCounting<IntegratedExpression> __integratedExpression;
 
 public:
-  const OperatorType operatorType() const
+  const OperatorType& operatorType() const
   {
     return __operatorType;
   }

@@ -40,11 +40,11 @@ public:
     undefined
   };
 
-  const MethodType type()
+  MethodType type()
   {
-    MethodType __t = undefined;
-    get("type", __t);
-    return __t;
+    MethodType t = undefined;
+    get("type", t);
+    return t;
   }
 
   static const char* identifier()

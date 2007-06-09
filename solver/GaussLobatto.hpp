@@ -97,7 +97,7 @@ public:
    * @param computeWeight specifies if weight should be calculated
    */
   GaussLobatto(const size_t& d,
-	       const bool& computeWeight = true);
+	       const bool computeWeight = true);
 
   /** 
    * Destructor

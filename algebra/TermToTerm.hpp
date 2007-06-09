@@ -38,7 +38,7 @@ template<>
 class TermToTermProduct<real_t>
 {
 public:
-  inline const real_t operator()(const real_t& t1, const real_t& t2)
+  inline real_t operator()(const real_t& t1, const real_t& t2)
   {
     return t1*t2;
   }
@@ -63,7 +63,7 @@ template<>
 class TermToTermDivision<real_t>
 {
 public:
-  inline const real_t operator()(const real_t& t1, const real_t& t2)
+  inline real_t operator()(const real_t& t1, const real_t& t2)
   {
     return t1/t2;
   }
@@ -76,7 +76,7 @@ class TermToTermLess
 {
   bool less;
 public:
-  inline const bool operator()(const T& t1, const T& t2)
+  inline bool operator()(const T& t1, const T& t2)
   {
     less = true;
     for (size_t i=0; i<t1.size(); ++i)
@@ -89,7 +89,7 @@ template<>
 class TermToTermLess<real_t>
 {
 public:
-  inline const real_t operator()(const real_t& t1, const real_t& t2)
+  inline real_t operator()(const real_t& t1, const real_t& t2)
   {
     return (t1<t2);
   }

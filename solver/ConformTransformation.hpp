@@ -742,7 +742,7 @@ private:
   }
 public:
 
-  inline const real_t
+  inline real_t
   jacobian(const size_t i, const size_t j) const
   {
     return __jacobian(i,j);

@@ -46,17 +46,17 @@ private:
   const Array3DShape shape_;
 public:
 
-  const size_t nx() const
+  size_t nx() const
   {
     return shape_.nx();
   }
 
-  const size_t ny() const
+  size_t ny() const
   {
     return shape_.ny();
   }
 
-  const size_t nz() const
+  size_t nz() const
   {
     return shape_.nz();
   }
