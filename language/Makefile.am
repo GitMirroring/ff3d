@@ -72,6 +72,7 @@ noinst_HEADERS	=					\
 	LinearExpression.hpp				\
 	MeshExpression.hpp				\
 	MultiLinearExpression.hpp			\
+	MultiLinearExpressionSum.hpp			\
 	MultiLinearFormExpression.hpp			\
 	OptionExpression.hpp				\
 	OFStreamExpression.hpp				\
@@ -164,6 +165,8 @@ libfflanguage_a_SOURCES=				\
 	Instruction.cpp					\
 	InsideListExpression.cpp			\
 	MeshExpression.cpp				\
+	MultiLinearExpression.cpp			\
+	MultiLinearExpressionSum.cpp			\
 	OFStreamExpressionVariable.cpp			\
 	OStreamExpression.cpp                           \
 	PDEOperatorExpression.cpp			\
@@ -194,6 +197,7 @@ libpovlanguage_a_SOURCES=			\
 	parse.pov.yy
 
 libxmllanguage_a_SOURCES=			\
+	XMLLexer.cpp				\
 	parse.xml.yy
 
 
