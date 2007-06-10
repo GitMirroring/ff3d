@@ -37,11 +37,22 @@ femfunction f(m) = x*y*z;
 double intf = int[m](f);
 
 save(raw,"f.dat",[f,z,-y],m);
+
+function zz = read(raw,"f.dat":1,m);
+double error = int[m](abs(zz-z));
+
+if (error < 1E-8) {
+  cout << "read: ok\n";
+} else {
+  cout << "read: failed\n";
+}
+
 cat("f.dat");
 ]])
 
 AT_CHECK([$abs_top_builddir/ff3d]EXEEXT [-nw -V 0 test.ff],0,
-[[0
+[[read: ok
+0
 0
 0
 0
