@@ -87,16 +87,21 @@ public:
    * Constructor
    * 
    * @param unknownNumber unknown number
-   * @param testFunctionNumber test function number
+   * @param unknownProperty unknown property
+   * @param testFunctionNumber  test function number
+   * @param testFunctionProperty  test function property
    * @param nu @f$\nu@f$
    * @param i the @f$ i@f$ in @f$\partial_{x_i}@f$
    */
   VariationalNuDxUVOperator(const size_t& unknownNumber,
+			    const VariationalOperator::Property& unknownProperty,
 			    const size_t& testFunctionNumber,
+			    const VariationalOperator::Property& testFunctionProperty,
 			    ConstReferenceCounting<ScalarFunctionBase> nu,
 			    const size_t& i)
     : VariationalBilinearOperator(VariationalBilinearOperator::nuDxUV,
-				  unknownNumber, testFunctionNumber),
+				  unknownNumber, unknownProperty,
+				  testFunctionNumber, testFunctionProperty),
       __nu(nu),
       __i(i)
   {

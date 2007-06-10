@@ -73,12 +73,14 @@ public:
    * Constructor
    * 
    * @param testFunctionNumber tes function number
+   * @param testFunctionProperty  test function property
    * @param f @f$ f @f$
    */
   VariationalOperatorFV(const size_t& testFunctionNumber,
+			const VariationalOperator::Property& testFunctionProperty,
 			ConstReferenceCounting<ScalarFunctionBase> f)
     : VariationalLinearOperator(VariationalLinearOperator::FV,
-				testFunctionNumber),
+				testFunctionNumber, testFunctionProperty),
       __f(f)
   {
     ;

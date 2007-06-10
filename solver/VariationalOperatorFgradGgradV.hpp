@@ -86,14 +86,16 @@ public:
    * Constructor
    * 
    * @param testFunctionNumber test function number
+   * @param testFunctionProperty  test function property
    * @param f @f$ f @f$
    * @param g @f$ g @f$
    */
   VariationalOperatorFgradGgradV(const size_t& testFunctionNumber,
+				 const VariationalOperator::Property& testFunctionProperty,
 				 ConstReferenceCounting<ScalarFunctionBase> f,
 				 ConstReferenceCounting<ScalarFunctionBase> g)
     : VariationalLinearOperator(VariationalLinearOperator::FgradGgradV,
-				testFunctionNumber),
+				testFunctionNumber, testFunctionProperty),
       __f(f),
       __g(g)
   {

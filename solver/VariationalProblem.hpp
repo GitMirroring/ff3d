@@ -304,6 +304,26 @@ public:
     return *(__bc[i]);
   }
 
+  bool hasJumpOrMean() const
+  {
+    for (BilinearOperatorListType::const_iterator i=__bilinearOperatorList.begin();
+	 i != __bilinearOperatorList.end(); ++i) {
+      if (((*i)->testFunctionProperty() != VariationalOperator::normal) or
+	  ((*i)->unknownProperty() != VariationalOperator::normal)) {
+	return true;
+      }
+    }
+
+    for (LinearOperatorListType::const_iterator i=__linearOperatorList.begin();
+	 i != __linearOperatorList.end(); ++i) {
+      if ((*i)->testFunctionProperty() != VariationalOperator::normal) {
+	return true;
+      }
+    }
+
+    return false;
+  }
+
   /** 
    * Constructor
    * 

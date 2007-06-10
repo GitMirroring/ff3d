@@ -26,12 +26,22 @@
  * @date   Thu May 30 18:19:22 2002
  * 
  * @brief  Variational Operator
- * 
  */
 class VariationalOperator
 {
+public:
+  enum Property {
+    normal,
+    jump,
+    mean
+  };
 private:
-  const size_t __testFunctionNumber; /**< test function number */
+  const size_t
+  __testFunctionNumber;		/**< test function number */
+
+protected:
+  const VariationalOperator::Property
+  __testFunctionProperty;	/**< stores test function properties */
 
 public:
   /** 
@@ -45,12 +55,24 @@ public:
   }
 
   /** 
+   * Returns the test function property
+   * 
+   * @return __testFunctionProperty
+   */
+  const VariationalOperator::Property& testFunctionProperty() const
+  {
+    return __testFunctionProperty;
+  }
+
+  /** 
    * Copy constructor
    * 
    * @param number number of the test function
    */
-  VariationalOperator(const size_t& number)
-    : __testFunctionNumber(number)
+  VariationalOperator(const size_t& number,
+		      const VariationalOperator::Property& property)
+    : __testFunctionNumber(number),
+      __testFunctionProperty(property)
   {
     ;
   }
@@ -61,7 +83,8 @@ public:
    * @param vo VariationalOperator
    */
   VariationalOperator(const VariationalOperator& vo)
-    : __testFunctionNumber(vo.__testFunctionNumber)
+    : __testFunctionNumber(vo.__testFunctionNumber),
+      __testFunctionProperty(vo.__testFunctionProperty)
   {
     ;
   }

@@ -84,14 +84,16 @@ public:
    * Constructor
    * 
    * @param testFunctionNumber the test function number
+   * @param testFunctionProperty  test function property
    * @param f the given @f$ f @f$ function
    * @param i the index in @f$ \int f \partial_{x_i} g @f$
    */
   VariationalOperatorFdxV(const size_t& testFunctionNumber,
+			  const VariationalOperator::Property& testFunctionProperty,
 			  ConstReferenceCounting<ScalarFunctionBase> f,
 			  const size_t& i)
     : VariationalLinearOperator(VariationalLinearOperator::FdxV,
-				testFunctionNumber),
+				testFunctionNumber, testFunctionProperty),
       __f(f),
       __i(i)
   {

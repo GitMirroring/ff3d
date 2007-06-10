@@ -77,14 +77,19 @@ public:
    * Constructor
    * 
    * @param unknownNumber unknown number
+   * @param unknownProperty unknown property
    * @param testFunctionNumber  test function number
+   * @param testFunctionProperty  test function property
    * @param mu viscosity @f$\mu@f$
    */
-  VariationalMuGradUGradVOperator(const size_t& unknownNumber,
+  VariationalMuGradUGradVOperator(const size_t& unknownNumber ,
+				  const VariationalOperator::Property& unknownProperty,
 				  const size_t& testFunctionNumber,
+				  const VariationalOperator::Property& testFunctionProperty,
 				  ConstReferenceCounting<ScalarFunctionBase> mu)
     : VariationalBilinearOperator(VariationalBilinearOperator::muGradUGradV,
-				  unknownNumber, testFunctionNumber),
+				  unknownNumber, unknownProperty,
+				  testFunctionNumber, testFunctionProperty),
       __mu(mu)
   {
     ;

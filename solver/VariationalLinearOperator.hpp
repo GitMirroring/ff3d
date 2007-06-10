@@ -72,10 +72,12 @@ public:
    * 
    * @param t the linear operator type
    * @param testFunctionNumber the test function number
+   * @param testFunctionProperty the test function operator property
    */
   VariationalLinearOperator(const VariationalLinearOperator::Type& t,
-			    const size_t& testFunctionNumber)
-    : VariationalOperator(testFunctionNumber),
+			    const size_t& testFunctionNumber,
+			    const VariationalOperator::Property& testFunctionProperty)
+    : VariationalOperator(testFunctionNumber, testFunctionProperty),
       __type(t)
   {
     ;

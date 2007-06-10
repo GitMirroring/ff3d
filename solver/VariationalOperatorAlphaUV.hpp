@@ -73,15 +73,20 @@ public:
   /** 
    * Constructor
    * 
-   * @param unknownNumber the unknown number
-   * @param testFunctionNumber the test function number
+   * @param unknownNumber unknown number
+   * @param unknownProperty unknown property
+   * @param testFunctionNumber  test function number
+   * @param testFunctionProperty  test function property
    * @param alpha the mass coefficient
    */
   VariationalAlphaUVOperator(const size_t& unknownNumber,
+			     const VariationalOperator::Property& unknownProperty,
 			     const size_t& testFunctionNumber,
+			     const VariationalOperator::Property& testFunctionProperty,
 			     ConstReferenceCounting<ScalarFunctionBase> alpha)
     : VariationalBilinearOperator(VariationalBilinearOperator::alphaUV,
-				  unknownNumber, testFunctionNumber),
+				  unknownNumber, unknownProperty,
+				  testFunctionNumber, testFunctionProperty),
       __Alpha(alpha)
   {
     ;

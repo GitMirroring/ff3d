@@ -44,11 +44,11 @@ public:
   };
 
 private:
-  const VariationalBilinearOperator::Type
-  __type;			/**< bilinear operator type */
-
+  const Type __type;		/**< bilinear operator type */
   const size_t __unknownNumber;	/**< number of the considered unknown */
 
+  const VariationalOperator::Property
+  __unknownProperty;		/**< unknown operator property */
 public:
 
   /** 
@@ -73,6 +73,16 @@ public:
   }
 
   /** 
+   * Returns the property of the unknown operator
+   * 
+   * @return __unknownProperty
+   */
+  const VariationalOperator::Property& unknownProperty() const
+  {
+    return __unknownProperty;
+  }
+
+  /** 
    * "Multiplies" the bilinear operator by some function
    * 
    * @param u the given function
@@ -87,14 +97,20 @@ public:
    * 
    * @param t the type of the variational bilinear border operator
    * @param unknownNumber the unknown number
+   * @param unknownProperty the unknown operator property
    * @param testFunctionNumber the test function number
+   * @param testFunctionProperty the test function operator property
    */
   VariationalBilinearOperator(const VariationalBilinearOperator::Type& t,
 			      const size_t& unknownNumber,
-			      const size_t& testFunctionNumber)
-    : VariationalOperator(testFunctionNumber),
+			      const VariationalOperator::Property& unknownProperty,
+			      const size_t& testFunctionNumber,
+			      const VariationalOperator::Property& testFunctionProperty)
+    : VariationalOperator(testFunctionNumber,
+			  testFunctionProperty),
       __type(t),
-      __unknownNumber(unknownNumber)
+      __unknownNumber(unknownNumber),
+      __unknownProperty(unknownProperty)
   {
     ;
   }
@@ -107,7 +123,8 @@ public:
   VariationalBilinearOperator(const VariationalBilinearOperator& V)
     : VariationalOperator(V),
       __type(V.__type),
-      __unknownNumber(V.__unknownNumber)
+      __unknownNumber(V.__unknownNumber),
+      __unknownProperty(V.__unknownProperty)
   {
     ;
   }

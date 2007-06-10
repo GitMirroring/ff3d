@@ -96,19 +96,24 @@ public:
   /** 
    * Constructor
    * 
-   * @param unknownNumber the unknown number
-   * @param testFunctionNumber the test function number
+   * @param unknownNumber unknown number
+   * @param unknownProperty unknown property
+   * @param testFunctionNumber  test function number
+   * @param testFunctionProperty  test function property
    * @param alpha the diffusion coefficient
    * @param i first derivative component number (in @f$\partial_{x_i}@f$)
    * @param j second derivative component number (in @f$\partial_{x_j}@f$)
    */
   VariationalAlphaDxUDxVOperator(const size_t& unknownNumber,
+				 const VariationalOperator::Property& unknownProperty,
 				 const size_t& testFunctionNumber,
+				 const VariationalOperator::Property& testFunctionProperty,
 				 ConstReferenceCounting<ScalarFunctionBase> alpha,
 				 const size_t& i,
 				 const size_t& j)
     : VariationalBilinearOperator(VariationalBilinearOperator::alphaDxUDxV,
-				  unknownNumber, testFunctionNumber),
+				  unknownNumber, unknownProperty,
+				  testFunctionNumber, testFunctionProperty),
       __Alpha(alpha),
       __i(i),
       __j(j)
