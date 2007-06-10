@@ -25,7 +25,7 @@ const size_t
 P1TetrahedronFiniteElement::
 facesDOF[Tetrahedron::NumberOfFaces][P1TetrahedronFiniteElement::numberOfFaceLivingDegreesOfFreedom]
 = {{1,2,3},
-   {3,2,0},
+   {2,3,0},
    {0,1,3},
    {2,1,0}};
 
