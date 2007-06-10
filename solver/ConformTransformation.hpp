@@ -551,16 +551,17 @@ public:
   ConformTransformationQ1HexahedronJacobian(const ConformTransformationQ1Hexahedron& T)
     : __T(T)
   {
-    const TinyVector<8, TinyVector<3, real_t> >& IntegrationVertices
+    const TinyVector<QuadratureFormulaQ1Hexahedron::numberOfQuadraturePoints,
+                     TinyVector<3, real_t> >& IntegrationVertices
       = QuadratureFormulaQ1Hexahedron::instance().vertices();
 
     __jacobian = 0;
 
-    TinyVector<8, TinyVector<3, real_t> > dxPhi;
-    TinyVector<8, TinyVector<3, real_t> > dyPhi;
-    TinyVector<8, TinyVector<3, real_t> > dzPhi;
+    TinyVector<QuadratureFormulaQ1Hexahedron::numberOfQuadraturePoints, TinyVector<3, real_t> > dxPhi;
+    TinyVector<QuadratureFormulaQ1Hexahedron::numberOfQuadraturePoints, TinyVector<3, real_t> > dyPhi;
+    TinyVector<QuadratureFormulaQ1Hexahedron::numberOfQuadraturePoints, TinyVector<3, real_t> > dzPhi;
 
-    for (size_t i=0; i<8; ++i) {
+    for (size_t i=0; i<QuadratureFormulaQ1Hexahedron::numberOfQuadraturePoints; ++i) {
       __T.dx(IntegrationVertices[i][0],
 	     IntegrationVertices[i][1],
 	     IntegrationVertices[i][2],dxPhi[i]);
@@ -577,7 +578,7 @@ public:
       }
     }
 
-    __jacobian *= 1/8.;
+    __jacobian *= 1./QuadratureFormulaQ1Hexahedron::numberOfQuadraturePoints;
 
     TinyVector<3, TinyVector<3, real_t> > I;
     for (size_t i=0; i<3; ++i) {
