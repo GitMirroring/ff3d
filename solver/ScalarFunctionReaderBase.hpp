@@ -44,6 +44,11 @@ protected:
   __mesh;			/**< mesh associated with the
 				   function */
 
+  const std::string
+  __functionName;		/**< function name */
+
+  const size_t __componentNumber; /**< component number */
+
 public:
   /** 
    * Reads the function in the file file
@@ -57,10 +62,14 @@ public:
    * Constructor
    * 
    * @param filename file name
-   * @param mesh associated mesh
+   * @param mesh given mesh
+   * @param functionName function name
+   * @param componentNumber component number
    */
   ScalarFunctionReaderBase(const std::string& filename,
-			   ConstReferenceCounting<Mesh> mesh);
+			   ConstReferenceCounting<Mesh> mesh,
+			   const std::string& functionName,
+			   const size_t& componentNumber);
 
   /** 
    * Copy constructor

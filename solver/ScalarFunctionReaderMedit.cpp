@@ -43,11 +43,20 @@ getFunction() const
 		       ErrorHandler::normal);
   }
 
-  size_t a, b, c, numberOfVertices;
-  fin >> a >> b >> numberOfVertices >> c;
+  size_t a, numberOfComponents, c, numberOfVertices;
+  fin >> a >> numberOfComponents >> numberOfVertices >> c;
+
+  if (__componentNumber>=numberOfComponents) {
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "The file '"+__filename+"' does only contain "
+		       +stringify(__componentNumber)+" components.\n"
+		       +"Cannot read component number "+stringify(__componentNumber),
+		       ErrorHandler::normal);
+
+  }
   const Mesh& mesh = (*__mesh);
 
-  if ((a!=3)or(b!=1)or(c!=2)) {
+  if ((a!=3)or(c!=2)) {
     throw ErrorHandler(__FILE__,__LINE__,
 		       "Unknown file descriptor while reading file '"+__filename+"'",
 		       ErrorHandler::normal);
@@ -61,8 +70,12 @@ getFunction() const
   }
 
   Vector<real_t> v(numberOfVertices);
+  Vector<real_t> componentValue(numberOfComponents);
   for (size_t i=0; i<numberOfVertices; ++i) {
-    fin >> v[i];
+    for (size_t j=0; j<numberOfComponents; ++j) {
+      fin >> componentValue[j];
+    }
+    v[i] = componentValue[__componentNumber];
   }
 
   if (fin.bad()) {
@@ -79,8 +92,10 @@ getFunction() const
 
 ScalarFunctionReaderMedit::
 ScalarFunctionReaderMedit(const std::string& filename,
-			  ConstReferenceCounting<Mesh> mesh)
-  : ScalarFunctionReaderBase(filename, mesh)
+			  ConstReferenceCounting<Mesh> mesh,
+			  const std::string& functionName,
+			  const int& componentNumber)
+  : ScalarFunctionReaderBase(filename, mesh, functionName, componentNumber)
 {
   ;
 }

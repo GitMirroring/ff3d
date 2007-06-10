@@ -27,19 +27,40 @@
 
 #include <Mesh.hpp>
 
+void
+ScalarFunctionReaderBuilder::
+setFunctionName(const std::string& functionName)
+{
+  __functionName = functionName;
+}
+
+void
+ScalarFunctionReaderBuilder::
+setComponent(const size_t& component)
+{
+  __componentNumber = component;
+}
+
+
 ReferenceCounting<ScalarFunctionReaderBase>
 ScalarFunctionReaderBuilder::
 getReader() const
 {
+  if (__componentNumber<0) {
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "cannot read negative component number: "+stringify(__componentNumber),
+		       ErrorHandler::normal);
+  }
+
   switch (__fileDescriptor.format()) {
   case FileDescriptor::medit: {
-    return new ScalarFunctionReaderMedit(__filename, __mesh);
+    return new ScalarFunctionReaderMedit(__filename, __mesh, __functionName, __componentNumber);
   }
   case FileDescriptor::raw: {
-    return new ScalarFunctionReaderRaw(__filename, __mesh);
+    return new ScalarFunctionReaderRaw(__filename, __mesh, __functionName, __componentNumber);
   }
   case FileDescriptor::vtk: {
-    return new ScalarFunctionReaderVTK(__filename, __mesh);
+    return new ScalarFunctionReaderVTK(__filename, __mesh, __functionName, __componentNumber);
   }
   default: {
     throw ErrorHandler(__FILE__,__LINE__,
@@ -56,7 +77,8 @@ ScalarFunctionReaderBuilder(const std::string& filename,
 			    const FileDescriptor& fileDescriptor)
   : __filename(filename),
     __mesh(mesh),
-    __fileDescriptor(fileDescriptor)
+    __fileDescriptor(fileDescriptor),
+    __componentNumber(0)
 {
   ;
 }
@@ -65,7 +87,9 @@ ScalarFunctionReaderBuilder::
 ScalarFunctionReaderBuilder(const ScalarFunctionReaderBuilder& builder)
   : __filename(builder.__filename),
     __mesh(builder.__mesh),
-    __fileDescriptor(builder.__fileDescriptor)
+    __fileDescriptor(builder.__fileDescriptor),
+    __functionName(builder.__functionName),
+    __componentNumber(builder.__componentNumber)
 {
   ;
 }

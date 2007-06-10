@@ -47,9 +47,13 @@ public:
    * 
    * @param filename file name
    * @param mesh given mesh
+   * @param functionName function name
+   * @param componentNumber component number
    */
   ScalarFunctionReaderRaw(const std::string& filename,
-			  ConstReferenceCounting<Mesh> mesh);
+			  ConstReferenceCounting<Mesh> mesh,
+			  const std::string& functionName,
+			  const int& componentNumber);
 
   /** 
    * Copy cnstructor

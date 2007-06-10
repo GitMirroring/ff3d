@@ -46,7 +46,24 @@ private:
   const FileDescriptor
   __fileDescriptor;		/**< required type of reader */
 
+  std::string __functionName;	/**< function name */
+  int __componentNumber;	/**< component number */
+
 public:
+  /** 
+   * sets the name of the function to read
+   * 
+   * @param functionName the name of the function
+   */
+  void setFunctionName(const std::string& functionName);
+
+  /** 
+   * Sets the component number
+   * 
+   * @param component number of the component
+   */
+  void setComponent(const size_t& component);
+
   /** 
    * Build the appropriate file reader
    * 

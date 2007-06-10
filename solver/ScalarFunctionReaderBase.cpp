@@ -22,9 +22,13 @@
 
 ScalarFunctionReaderBase::
 ScalarFunctionReaderBase(const std::string& filename,
-			 ConstReferenceCounting<Mesh> mesh)
+			 ConstReferenceCounting<Mesh> mesh,
+			 const std::string& functionName,
+			 const size_t& componentNumber)
   : __filename(filename),
-    __mesh(mesh)
+    __mesh(mesh),
+    __functionName(functionName),
+    __componentNumber(componentNumber)
 {
   ;
 }
@@ -32,7 +36,9 @@ ScalarFunctionReaderBase(const std::string& filename,
 ScalarFunctionReaderBase::
 ScalarFunctionReaderBase(const ScalarFunctionReaderBase& f)
   : __filename(f.__filename),
-    __mesh(f.__mesh)
+    __mesh(f.__mesh),
+    __functionName(f.__functionName),
+    __componentNumber(f.__componentNumber)
 {
   ;
 }

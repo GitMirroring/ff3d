@@ -29,13 +29,18 @@
 
 #include <FEMFunctionBuilder.hpp>
 
-
 #include <fstream>
 
 ConstReferenceCounting<ScalarFunctionBase>
 ScalarFunctionReaderRaw::
 getFunction() const
 {
+  if (__functionName != "") {
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "cannot name function in raw format",
+		       ErrorHandler::normal);
+  }
+
   std::ifstream fin(__filename.c_str());
   if (not(fin)) {
     throw ErrorHandler(__FILE__,__LINE__,
@@ -46,14 +51,17 @@ getFunction() const
   const Mesh& mesh = (*__mesh);
 
   Vector<real_t> v(mesh.numberOfVertices());
-  for (size_t i=0; i<v.size(); ++i) {
-    fin >> v[i];
-  }
 
-  if (fin.bad()) {
-    throw ErrorHandler(__FILE__,__LINE__,
-		       "cannot read all datas in file '"+__filename+"'",
-		       ErrorHandler::normal);
+  for (size_t j=0; j<=__componentNumber; ++j) {
+    for (size_t i=0; i<v.size(); ++i) {
+      fin >> v[i];
+    }
+
+    if (fin.bad()) {
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "cannot read all datas in file '"+__filename+"'",
+			 ErrorHandler::normal);
+    }
   }
 
   FEMFunctionBuilder builder;
@@ -64,8 +72,10 @@ getFunction() const
 
 ScalarFunctionReaderRaw::
 ScalarFunctionReaderRaw(const std::string& filename,
-			  ConstReferenceCounting<Mesh> mesh)
-  : ScalarFunctionReaderBase(filename, mesh)
+			ConstReferenceCounting<Mesh> mesh,
+			const std::string& functionName,
+			const int& componentNumber)
+  : ScalarFunctionReaderBase(filename, mesh, functionName, componentNumber)
 {
   ;
 }
