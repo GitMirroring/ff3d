@@ -27,10 +27,13 @@
 #include <VariableLexerRepository.hpp>
 #include <VariableRepository.hpp>
 
+// reader utils
+#include <XMLFileReader.hpp>
+
 // Quadrarure formulae
 #include <QuadratureFormula.hpp>
 
-// Finiye elements
+// Finite elements
 #include <Q0HexahedronFiniteElement.hpp>
 #include <Q1HexahedronFiniteElement.hpp>
 #include <Q2HexahedronFiniteElement.hpp>
@@ -98,6 +101,9 @@ ThreadStaticCenter()
   P2Triangle3DFiniteElement::create();
   Q2Quadrangle3DFiniteElement::create();
 
+  // file utils
+  XMLFileReader::create();
+
   /// Language utils
   Information::create();
   ParameterCenter::create();
@@ -121,6 +127,9 @@ ThreadStaticCenter::
   /// Language utils
   ParameterCenter::destroy();
   Information::destroy();
+
+  // file utils
+  XMLFileReader::destroy();
 
   /// Finite elements
   Q2HexahedronFiniteElement::destroy();

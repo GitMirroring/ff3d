@@ -57,9 +57,13 @@ noinst_HEADERS =				\
 	Timer.hpp				\
 	Types.hpp				\
 	Stringify.hpp				\
-	XMLWriter.hpp				\
-	XMLTag.hpp				\
 	XMLAttribute.hpp			\
+	XMLContentBase.hpp			\
+	XMLContentPosition.hpp			\
+	XMLFileReader.hpp			\
+	XMLTag.hpp				\
+	XMLTree.hpp				\
+	XMLWriter.hpp				\
 	ZoneCopy.hpp 
 
 noinst_LIBRARIES = libffutils.a
@@ -75,6 +79,8 @@ libffutils_a_SOURCES=				\
 	ReferenceCounting.cpp			\
 	StaticCenter.cpp			\
 	StreamCenter.cpp			\
+	XMLFileReader.cpp			\
+	XMLTree.cpp				\
 	ZoneCopy.cpp
 
 SUFFIXES = .cpp .hpp .c .h .f .F .o .moc
