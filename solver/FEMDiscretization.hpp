@@ -392,6 +392,12 @@ public:
       const VariationalProblem& variationalProblem
 	=  dynamic_cast<const VariationalProblem&>(this->problem());
 
+      if (variationalProblem.hasJumpOrMean()) {
+	throw ErrorHandler(__FILE__,__LINE__,
+			   "cannot discretize problems with jumps or means in FEM !",
+			   ErrorHandler::normal);
+      }
+
       for (VariationalProblem::linearOperatorConst_iterator i
 	     = variationalProblem.beginLinearOperator();
 	   i != variationalProblem.endLinearOperator(); ++i) {
@@ -989,6 +995,12 @@ public:
     case Problem::variationalProblem: {
       const VariationalProblem& variationalProblem
 	=  dynamic_cast<const VariationalProblem&>(this->problem());
+
+      if (variationalProblem.hasJumpOrMean()) {
+	throw ErrorHandler(__FILE__,__LINE__,
+			   "cannot discretize problems with jumps or means in FEM !",
+			   ErrorHandler::normal);
+      }
 
       for (VariationalProblem::linearOperatorConst_iterator i
 	     = variationalProblem.beginLinearOperator();
