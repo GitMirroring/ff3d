@@ -21,7 +21,7 @@
 #define MULTI_LINEAR_FORM_EXPRESSION_HPP
 
 #include <Expression.hpp>
-#include <MultiLinearExpression.hpp>
+#include <MultiLinearExpressionSum.hpp>
 
 #include <BoundaryExpression.hpp>
 

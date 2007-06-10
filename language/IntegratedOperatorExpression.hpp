@@ -42,7 +42,40 @@ private:
 protected:
   ReferenceCounting<IntegratedExpression> __integratedExpression;
 
+private:
+  bool __isMean;
+  bool __isJump;
+
+protected:
+  std::string __vo;
+  std::string __vf;
+
+
 public:
+  const bool& isJump() const
+  {
+    return __isJump;
+  }
+
+  void setJump()
+  {
+    __isJump=true;
+    __vo = "[";
+    __vf = "]";
+  }
+
+  const bool& isMean() const
+  {
+    return __isMean;
+  }
+
+  void setMean()
+  {
+    __isMean=true;
+    __vo = "{";
+    __vf = "}";
+  }
+
   const OperatorType& operatorType() const
   {
     return __operatorType;
@@ -58,7 +91,11 @@ public:
 			       ReferenceCounting<IntegratedExpression> i)
     : Expression(Expression::integratedOperator),
       __operatorType(t),
-      __integratedExpression(i)
+      __integratedExpression(i),
+      __isMean(false),
+      __isJump(false),
+      __vo(""),
+      __vf("")
   {
     ;
   }
@@ -66,7 +103,11 @@ public:
   IntegratedOperatorExpression(const IntegratedOperatorExpression& I)
     : Expression(I),
       __operatorType(I.__operatorType),
-      __integratedExpression(I.__integratedExpression)
+      __integratedExpression(I.__integratedExpression),
+      __isMean(I.__isMean),
+      __isJump(I.__isJump),
+      __vo(I.__vo),
+      __vf(I.__vf)
   {
     ;
   }
@@ -84,7 +125,7 @@ class IntegratedOperatorExpressionOrderZero
 private:
   std::ostream& put(std::ostream& os) const
   {
-    os << *__integratedExpression;
+    os << __vo << *__integratedExpression << __vf;
     return os;
   }
 public:
@@ -120,7 +161,7 @@ class IntegratedOperatorExpressionGrad
 private:
   std::ostream& put(std::ostream& os) const
   {
-    os << "grad(" << *__integratedExpression << ')';
+    os << __vo << "grad(" << *__integratedExpression << ')' << __vf;
     return os;
   }
 public:
@@ -156,7 +197,7 @@ private:
 
   std::ostream& put(std::ostream& os) const
   {
-    os << __operatorName << '(' << *__integratedExpression << ')';
+    os << __vo << __operatorName << '(' << *__integratedExpression << ')' << __vf;
     return os;
   }
 

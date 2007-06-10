@@ -19,6 +19,8 @@
 
 #include <VariationalFormulaExpression.hpp>
 
+#include <FunctionExpressionConstant.hpp>
+
 #include <PDESystem.hpp>
 
 bool VariationalFormulaExpression::
@@ -39,20 +41,32 @@ __getBandLForms2D(MultiLinearExpressionSum::iterator begin,
   for (MultiLinearExpressionSum::iterator j = begin;
        j != end; ++j) {
     ReferenceCounting<FunctionExpression> f
-      = (*(*j)).getFunction();
+      = (*j)->getFunction();
 
-    switch ((*(*j)).operatorType()) {
+    switch ((*j)->operatorType()) {
     case MultiLinearExpression::UV: {
       const std::string& unknownName = (*j)->getUnknownName();
       const std::string& testFunctionName = (*j)->getTestFunctionName();
 
-      bilinearPlus.push_back(new VariationalAlphaUVExpression(f, unknownName, testFunctionName, borderExpression));
+      const VariationalOperator::Property unknownProperty = (*j)->getUnknownProperty();
+      const VariationalOperator::Property testFunctionProperty = (*j)->getTestFunctionProperty();
+
+      bilinearPlus.push_back(new VariationalAlphaUVExpression(f,
+							      unknownName,
+							      unknownProperty,
+							      testFunctionName,
+							      testFunctionProperty,
+							      borderExpression));
       break;
     }
     case MultiLinearExpression::V: {
       const std::string& testFunctionName = (*j)->getTestFunctionName();
+      const VariationalOperator::Property testFunctionProperty = (*j)->getTestFunctionProperty();
 
-      linearMinus.push_back(new VariationalFVExpression(f, testFunctionName, borderExpression));
+      linearMinus.push_back(new VariationalFVExpression(f,
+							testFunctionName,
+							testFunctionProperty,
+							borderExpression));
       break;
     }
     default: {
@@ -144,7 +158,14 @@ __getBandLForms3D(MultiLinearExpressionSum::iterator begin,
       const std::string& unknownName = (*j)->getUnknownName();
       const std::string& testFunctionName = (*j)->getTestFunctionName();
 
-      bilinearPlus.push_back(new VariationalMuGradUGradVExpression(f,unknownName,testFunctionName));
+      const VariationalOperator::Property unknownProperty = (*j)->getUnknownProperty();
+      const VariationalOperator::Property testFunctionProperty = (*j)->getTestFunctionProperty();
+
+      bilinearPlus.push_back(new VariationalMuGradUGradVExpression(f,
+								   unknownName,
+								   unknownProperty,
+								   testFunctionName,
+								   testFunctionProperty));
       break;
     }
     case MultiLinearExpression::dxUdxV: {
@@ -198,7 +219,14 @@ __getBandLForms3D(MultiLinearExpressionSum::iterator begin,
       }
       }
 
-      bilinearPlus.push_back(new VariationalAlphaDxUDxVExpression(f,m,n,unknownName,testFunctionName));
+      const VariationalOperator::Property unknownProperty = (*j)->getUnknownProperty();
+      const VariationalOperator::Property testFunctionProperty = (*j)->getTestFunctionProperty();
+
+      bilinearPlus.push_back(new VariationalAlphaDxUDxVExpression(f,m,n,
+								  unknownName,
+								  unknownProperty,
+								  testFunctionName,
+								  testFunctionProperty));
       break;
     }
     case MultiLinearExpression::UdxV: {
@@ -235,7 +263,14 @@ __getBandLForms3D(MultiLinearExpressionSum::iterator begin,
       }
       }
 
-      bilinearPlus.push_back(new VariationalNuUdxVExpression(f,n,unknownName,testFunctionName));
+      const VariationalOperator::Property unknownProperty = (*j)->getUnknownProperty();
+      const VariationalOperator::Property testFunctionProperty = (*j)->getTestFunctionProperty();
+
+      bilinearPlus.push_back(new VariationalNuUdxVExpression(f,n,
+							     unknownName,
+							     unknownProperty,
+							     testFunctionName,
+							     testFunctionProperty));
       break;
     }
     case MultiLinearExpression::dxUV: {
@@ -271,15 +306,28 @@ __getBandLForms3D(MultiLinearExpressionSum::iterator begin,
 			   ErrorHandler::unexpected);
       }
       }
+      const VariationalOperator::Property unknownProperty = (*j)->getUnknownProperty();
+      const VariationalOperator::Property testFunctionProperty = (*j)->getTestFunctionProperty();
 
-      bilinearPlus.push_back(new VariationalNuDxUVExpression(f,n,unknownName,testFunctionName));
+      bilinearPlus.push_back(new VariationalNuDxUVExpression(f,n,
+							     unknownName,
+							     unknownProperty,
+							     testFunctionName,
+							     testFunctionProperty));
       break;
     }
     case MultiLinearExpression::UV: {
       const std::string& unknownName = (*j)->getUnknownName();
       const std::string& testFunctionName = (*j)->getTestFunctionName();
 
-      bilinearPlus.push_back(new VariationalAlphaUVExpression(f,unknownName,testFunctionName));
+      const VariationalOperator::Property unknownProperty = (*j)->getUnknownProperty();
+      const VariationalOperator::Property testFunctionProperty = (*j)->getTestFunctionProperty();
+
+      bilinearPlus.push_back(new VariationalAlphaUVExpression(f,
+							      unknownName,
+							      unknownProperty,
+							      testFunctionName,
+							      testFunctionProperty));
       break;
     }
     case MultiLinearExpression::gradV: {
@@ -316,13 +364,22 @@ __getBandLForms3D(MultiLinearExpressionSum::iterator begin,
       }
       }
 
-      linearMinus.push_back(new VariationalFdxVExpression(f,testFunctionName,n));
+      const VariationalOperator::Property testFunctionProperty = (*j)->getTestFunctionProperty();
+
+      linearMinus.push_back(new VariationalFdxVExpression(f,
+							  testFunctionName,
+							  testFunctionProperty,
+							  n));
       break;
     }
     case MultiLinearExpression::V: {
       const std::string& testFunctionName = (*j)->getTestFunctionName();
 
-      linearMinus.push_back(new VariationalFVExpression(f,testFunctionName));
+      const VariationalOperator::Property testFunctionProperty = (*j)->getTestFunctionProperty();
+
+      linearMinus.push_back(new VariationalFVExpression(f,
+							testFunctionName,
+							testFunctionProperty));
       break;
     }
     case MultiLinearExpression::dxFV: {
@@ -355,7 +412,12 @@ __getBandLForms3D(MultiLinearExpressionSum::iterator begin,
       }
       }
 
-      linearMinus.push_back(new VariationalFdxGVExpression(f,g,testFunctionName,n));
+      const VariationalOperator::Property testFunctionProperty = (*j)->getTestFunctionProperty();
+
+      linearMinus.push_back(new VariationalFdxGVExpression(f,g,
+							   testFunctionName,
+							   testFunctionProperty,
+							   n));
       break;
     }
     case MultiLinearExpression::gradFgradV: {
@@ -363,7 +425,11 @@ __getBandLForms3D(MultiLinearExpressionSum::iterator begin,
 	= (*j)->getFunctionExpression();
       const std::string& testFunctionName = (*j)->getTestFunctionName();
 
-      linearMinus.push_back(new VariationalFgradGgradVExpression(f,g,testFunctionName));
+      const VariationalOperator::Property testFunctionProperty = (*j)->getTestFunctionProperty();
+
+      linearMinus.push_back(new VariationalFgradGgradVExpression(f,g,
+								 testFunctionName,
+								 testFunctionProperty));
       break;
     }
     default: {

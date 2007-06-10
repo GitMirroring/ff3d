@@ -165,9 +165,10 @@ __internalSetBilinear(VariationalFormulaExpression::BilinearOperatorList& biline
       const size_t testNumber = __testFunctionList->number(I.testFunctionName());
 
       __variationalProblem->add(new VariationalMuGradUGradVOperator(unknownNumber,
+								    I.unknownProperty(),
 								    testNumber,
-								      mu));
-
+								    I.testFunctionProperty(),
+								    mu));
       break;
     }
     case VariationalBilinearOperatorExpression::alphaDxUDxV: {
@@ -181,11 +182,12 @@ __internalSetBilinear(VariationalFormulaExpression::BilinearOperatorList& biline
       const size_t testNumber = __testFunctionList->number(I.testFunctionName());
 
       __variationalProblem->add(new VariationalAlphaDxUDxVOperator(unknownNumber,
+								   I.unknownProperty(),
 								   testNumber,
+								   I.testFunctionProperty(),
 								   alpha,
 								   I.i(),
 								   I.j()));
-
       break;
     }
     case VariationalBilinearOperatorExpression::nuUdxV: {
@@ -199,10 +201,11 @@ __internalSetBilinear(VariationalFormulaExpression::BilinearOperatorList& biline
       const size_t testNumber = __testFunctionList->number(I.testFunctionName());
 
       __variationalProblem->add(new VariationalNuUdxVOperator(unknownNumber,
+							      I.unknownProperty(),
 							      testNumber,
+							      I.testFunctionProperty(),
 							      nu,
 							      I.number()));
-
       break;
     }
     case VariationalBilinearOperatorExpression::nuDxUV: {
@@ -216,10 +219,11 @@ __internalSetBilinear(VariationalFormulaExpression::BilinearOperatorList& biline
       const size_t testNumber = __testFunctionList->number(I.testFunctionName());
 
       __variationalProblem->add(new VariationalNuDxUVOperator(unknownNumber,
+							      I.unknownProperty(),
 							      testNumber,
+							      I.testFunctionProperty(),
 							      nu,
 							      I.number()));
-
       break;
     }
     case VariationalBilinearOperatorExpression::alphaUV: {
@@ -233,9 +237,10 @@ __internalSetBilinear(VariationalFormulaExpression::BilinearOperatorList& biline
       const size_t& testNumber = __testFunctionList->number(I.testFunctionName());
 
       __variationalProblem->add(new VariationalAlphaUVOperator(unknownNumber,
+							       I.unknownProperty(),
 							       testNumber,
+							       I.testFunctionProperty(),
 							       alpha));
-
       break;
     }
     default: {
@@ -290,17 +295,21 @@ __internalSetLinear(VariationalFormulaExpression::LinearOperatorList& linearList
 {
   for (VariationalFormulaExpression::LinearOperatorList::iterator
 	 i = linearList.begin(); i != linearList.end(); ++i) {
+
+    VariationalOperator::Property testFunctionProperty = VariationalOperator::normal;
+
     switch ((*i)->operatorType()) {
     case VariationalLinearOperatorExpression::FV: {
       VariationalFVExpression& I
 	= dynamic_cast<VariationalFVExpression&>(**i);
       I.execute();
 
-      const size_t testNumber = __testFunctionList->number(I.testFunctionName());
+      const size_t testFunctionNumber = __testFunctionList->number(I.testFunctionName());
       ConstReferenceCounting<ScalarFunctionBase> f = AlgebraicOperator::convert(I.f());
 
-      __variationalProblem->add(new VariationalOperatorFV(testNumber,f));
-
+      __variationalProblem->add(new VariationalOperatorFV(testFunctionNumber,
+							  testFunctionProperty,
+							  f));
       break;
     }
     case VariationalLinearOperatorExpression::FdxGV: {
@@ -309,11 +318,13 @@ __internalSetLinear(VariationalFormulaExpression::LinearOperatorList& linearList
 
       I.execute();
 
-      const size_t testNumber = __testFunctionList->number(I.testFunctionName());
+      const size_t testFunctionNumber = __testFunctionList->number(I.testFunctionName());
       ConstReferenceCounting<ScalarFunctionBase> f = AlgebraicOperator::convert(I.f());
       ConstReferenceCounting<ScalarFunctionBase> g = I.g()->function();
 
-      __variationalProblem->add(new VariationalOperatorFdxGV(testNumber,f,g,
+      __variationalProblem->add(new VariationalOperatorFdxGV(testFunctionNumber,
+							     testFunctionProperty,
+							     f,g,
 							     I.number()));
 
       break;
@@ -324,11 +335,12 @@ __internalSetLinear(VariationalFormulaExpression::LinearOperatorList& linearList
 
       I.execute();
 
-      const size_t testNumber = __testFunctionList->number(I.testFunctionName());
+      const size_t testFunctionNumber = __testFunctionList->number(I.testFunctionName());
       ConstReferenceCounting<ScalarFunctionBase> f = AlgebraicOperator::convert(I.f());
 
-      __variationalProblem->add(new VariationalOperatorFdxV(testNumber,f,I.number()));
-
+      __variationalProblem->add(new VariationalOperatorFdxV(testFunctionNumber,
+							    testFunctionProperty,
+							    f,I.number()));
       break;
     }
     case VariationalLinearOperatorExpression::FgradGgradV: {
@@ -337,11 +349,13 @@ __internalSetLinear(VariationalFormulaExpression::LinearOperatorList& linearList
 
       I.execute();
 
-      const size_t testNumber = __testFunctionList->number(I.testFunctionName());
+      const size_t testFunctionNumber = __testFunctionList->number(I.testFunctionName());
       ConstReferenceCounting<ScalarFunctionBase> f = AlgebraicOperator::convert(I.f());
       ConstReferenceCounting<ScalarFunctionBase> g = I.g()->function();
 
-      __variationalProblem->add(new VariationalOperatorFgradGgradV(testNumber,f,g));
+      __variationalProblem->add(new VariationalOperatorFgradGgradV(testFunctionNumber,
+								   testFunctionProperty,
+								   f,g));
 
       break;
     }

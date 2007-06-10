@@ -29,6 +29,8 @@
 
 #include <BoundaryExpression.hpp>
 
+#include <VariationalOperator.hpp>
+
 /**
  * @file   VariationalOperatorExpression.hpp
  * @author Stephane Del Pino
@@ -93,8 +95,17 @@ protected:
   }
 
 
-  const std::string __unknownName; /**< unknown variable */
-  const std::string __testFunctionName;	/**< test function */
+  const std::string
+  __unknownName;		/**< unknown variable */
+  
+  const VariationalOperator::Property
+  __unknownProperty;		/**< unknown property */
+
+  const std::string
+  __testFunctionName;		/**< test function */
+
+  const VariationalOperator::Property
+  __testFunctionProperty;	/**< test function property */
 
 public:
 
@@ -156,6 +167,26 @@ public:
   }
 
   /** 
+   * Gets unknown property
+   * 
+   * @return __unknownProperty
+   */
+  const VariationalOperator::Property& unknownProperty() const
+  {
+    return __unknownProperty;
+  }
+
+  /** 
+   * Gets test function property
+   * 
+   * @return __testFunctionProperty
+   */
+  const VariationalOperator::Property& testFunctionProperty() const
+  {
+    return __testFunctionProperty;
+  }
+
+  /** 
    * Copy Constructor
    * 
    * @param V Variational Bilinear Operator
@@ -165,7 +196,9 @@ public:
       __operatorType(V.__operatorType),
       __border(V.__border),
       __unknownName(V.__unknownName),
-      __testFunctionName(V.__testFunctionName)
+      __unknownProperty(V.__unknownProperty),
+      __testFunctionName(V.__testFunctionName),
+      __testFunctionProperty(V.__testFunctionProperty)
   {
     ;
   }
@@ -181,12 +214,16 @@ public:
   VariationalBilinearOperatorExpression(VariationalBilinearOperatorExpression::OperatorType type,
 					ReferenceCounting<BoundaryExpression> border,
 					const std::string& unknownName,
-					const std::string& testFunctionName)
+					const VariationalOperator::Property& unknownProperty,
+					const std::string& testFunctionName,
+					const VariationalOperator::Property& testFunctionProperty)
     : Expression(Expression::variationalBilinearOperator),
       __operatorType(type),
       __border(border),
       __unknownName(unknownName),
-      __testFunctionName(testFunctionName)
+      __unknownProperty(unknownProperty),
+      __testFunctionName(testFunctionName),
+      __testFunctionProperty(testFunctionProperty)
   {
     ;
   }
@@ -224,7 +261,8 @@ public:
   };
 
 private:
-  OperatorType __operatorType;	/**< operator type */
+  const OperatorType
+  __operatorType;		/**< operator type */
 
   ReferenceCounting<BoundaryExpression> __border; /**< border */
 
@@ -256,7 +294,11 @@ protected:
     }
   }
 
-  const std::string __testFunctionName;	/**< test function name */
+  const std::string
+  __testFunctionName;		/**< test function name */
+
+  const VariationalOperator::Property
+  __testFunctionProperty;	/**< test function property */
 
 public:
   /** 
@@ -290,7 +332,8 @@ public:
    * Access to the operator type
    * 
    * @return __operatorType
-   */  OperatorType operatorType()
+   */
+  OperatorType operatorType()
   {
     return __operatorType;
   }
@@ -315,7 +358,8 @@ public:
     : Expression(V),
       __operatorType(V.__operatorType),
       __border(V.__border),
-      __testFunctionName(V.__testFunctionName)
+      __testFunctionName(V.__testFunctionName),
+      __testFunctionProperty(V.__testFunctionProperty)
   {
     ;
   }
@@ -324,16 +368,19 @@ public:
    * Constructor
    * 
    * @param type type of operator 
-   * @param testFunctionName test function
    * @param border the border where the variational linear operator is defined
+   * @param testFunctionName test function
+   * @param testFunctionProperty test function property
    */
   VariationalLinearOperatorExpression(VariationalLinearOperatorExpression::OperatorType type,
 				      ReferenceCounting<BoundaryExpression> border,
-				      const std::string& testFunctionName)
+				      const std::string& testFunctionName,
+				      const VariationalOperator::Property& testFunctionProperty)
     : Expression(Expression::variationalBilinearOperator),
       __operatorType(type),
       __border(border),
-      __testFunctionName(testFunctionName)
+      __testFunctionName(testFunctionName),
+      __testFunctionProperty(testFunctionProperty)
   {
     ;
   }
@@ -420,12 +467,17 @@ public:
    */
   VariationalMuGradUGradVExpression(ReferenceCounting<FunctionExpression> mu,
 				    const std::string& unknownName,
+				    const VariationalOperator::Property& unknownProperty,
 				    const std::string& testFunctionName,
+				    const VariationalOperator::Property& testFunctionProperty,
 				    ReferenceCounting<BoundaryExpression> border = 0)
     : VariationalBilinearOperatorExpression(VariationalBilinearOperatorExpression::
 					    mugradUgradV,
 					    border,
-					    unknownName, testFunctionName),
+					    unknownName,
+					    unknownProperty,
+					    testFunctionName,
+					    testFunctionProperty),
       __mu(mu)
   {
     ;
@@ -552,12 +604,17 @@ public:
 				   const size_t i,
 				   const size_t j,
 				   const std::string& unknownName,
+				   const VariationalOperator::Property& unknownProperty,
 				   const std::string& testFunctionName,
+				   const VariationalOperator::Property& testFunctionProperty,
 				   ReferenceCounting<BoundaryExpression> border = 0)
     : VariationalBilinearOperatorExpression(VariationalBilinearOperatorExpression::
 					    alphaDxUDxV,
 					    border,
-					    unknownName, testFunctionName),
+					    unknownName,
+					    unknownProperty,
+					    testFunctionName,
+					    testFunctionProperty),
       __Alpha(alpha),
       __i(i),
       __j(j)
@@ -674,12 +731,17 @@ public:
   VariationalNuUdxVExpression(ReferenceCounting<FunctionExpression> nu,
 			      const size_t& number,
 			      const std::string& unknownName,
+			      const VariationalOperator::Property& unknownProperty,
 			      const std::string& testFunctionName,
+			      const VariationalOperator::Property& testFunctionProperty,
 			      ReferenceCounting<BoundaryExpression> border = 0)
     : VariationalBilinearOperatorExpression(VariationalBilinearOperatorExpression::
 					    nuUdxV,
 					    border,
-					    unknownName, testFunctionName),
+					    unknownName,
+					    unknownProperty,
+					    testFunctionName,
+					    testFunctionProperty),
       __nu(nu),
       __number(number)
   {
@@ -792,12 +854,17 @@ public:
   VariationalNuDxUVExpression(ReferenceCounting<FunctionExpression> nu,
 			      const size_t& number,
 			      const std::string& unknownName,
+			      const VariationalOperator::Property& unknownProperty,
 			      const std::string& testFunctionName,
+			      const VariationalOperator::Property& testFunctionProperty,
 			      ReferenceCounting<BoundaryExpression> border = 0)
     : VariationalBilinearOperatorExpression(VariationalBilinearOperatorExpression::
 					    nuDxUV,
 					    border,
-					    unknownName, testFunctionName),
+					    unknownName,
+					    unknownProperty,
+					    testFunctionName,
+					    testFunctionProperty),
       __nu(nu),
       __number(number)
   {
@@ -891,11 +958,16 @@ public:
    */
   VariationalAlphaUVExpression(ReferenceCounting<FunctionExpression> alpha,
 			       const std::string& unknownName,
+			       const VariationalOperator::Property& unknownProperty,
 			       const std::string& testFunctionName,
+			       const VariationalOperator::Property& testFunctionProperty,
 			       ReferenceCounting<BoundaryExpression> border = 0)
     : VariationalBilinearOperatorExpression(VariationalBilinearOperatorExpression::alphaUV,
 					    border,
-					    unknownName, testFunctionName),
+					    unknownName,
+					    unknownProperty,
+					    testFunctionName,
+					    testFunctionProperty),
       __Alpha(alpha)
   {
     ;
@@ -992,14 +1064,16 @@ public:
    * 
    * @param f \f$ f\f$, the second member
    * @param testFunctionName a test function
+   * @param testFunctionProperty a test function property
    * @param border the border where it is computed
    * 
    */
   VariationalFVExpression(ReferenceCounting<FunctionExpression> f,
 			  const std::string& testFunctionName,
+			  const VariationalOperator::Property& testFunctionProperty,
 			  ReferenceCounting<BoundaryExpression> border = 0)
     : VariationalLinearOperatorExpression(VariationalLinearOperatorExpression::FV,
-					  border, testFunctionName),
+					  border, testFunctionName, testFunctionProperty),
       __f(f)
   {
     ;
@@ -1113,7 +1187,8 @@ public:
    * 
    * @param f the function \f$ f\f$
    * @param g the function \f$ g \f$
-   * @param t a test function
+   * @param testFunctionName a test function
+   * @param testFunctionProperty a test function property
    * @param n the number of the derivative variable (\f$ i\f$)
    * @param border the border where it is computed
    * 
@@ -1121,10 +1196,11 @@ public:
   VariationalFdxGVExpression(ReferenceCounting<FunctionExpression> f,
 			     ReferenceCounting<FunctionExpression> g,
 			     const std::string& testFunctionName,
+			     const VariationalOperator::Property& testFunctionProperty,
 			     const size_t& n,
 			     ReferenceCounting<BoundaryExpression> border = 0)
     : VariationalLinearOperatorExpression(VariationalLinearOperatorExpression::FdxGV,
-					  border, testFunctionName),
+					  border, testFunctionName, testFunctionProperty),
       __f(f),
       __g(g),
       __number(n)
@@ -1227,17 +1303,18 @@ public:
    * Constructor
    * 
    * @param f the function \f$ f\f$
-   * @param t a test function
+   * @param testFunctionName a test function
+   * @param testFunctionProperty a test function property
    * @param n the number of the derivative variable (\f$ i\f$)
    * @param border the border where it is computed
-   * 
    */
   VariationalFdxVExpression(ReferenceCounting<FunctionExpression> f,
 			    const std::string& testFunctionName,
+			    const VariationalOperator::Property& testFunctionProperty,
 			    const size_t& n,
 			    ReferenceCounting<BoundaryExpression> border = 0)
     : VariationalLinearOperatorExpression(VariationalLinearOperatorExpression::FdxV,
-					  border, testFunctionName),
+					  border, testFunctionName, testFunctionProperty),
       __f(f),
       __number(n)
   {
@@ -1343,16 +1420,17 @@ public:
    * 
    * @param f the function \f$ f\f$
    * @param g the function \f$ g \f$
-   * @param t a test function
+   * @param testFunctionName a test function
+   * @param testFunctionProperty a test function property
    * @param border the border where it is computed
-   * 
    */
   VariationalFgradGgradVExpression(ReferenceCounting<FunctionExpression> f,
 				   ReferenceCounting<FunctionExpression> g,
 				   const std::string& testFunctionName,
+				   const VariationalOperator::Property& testFunctionProperty,
 				   ReferenceCounting<BoundaryExpression> border = 0)
     : VariationalLinearOperatorExpression(VariationalLinearOperatorExpression::FgradGgradV,
-					  border, testFunctionName),
+					  border, testFunctionName, testFunctionProperty),
       __f(f),
       __g(g)
   {
