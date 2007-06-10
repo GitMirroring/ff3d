@@ -1408,6 +1408,16 @@ elementarylinearexp:
 {
   $$ = new IntegratedOperatorExpressionDx($1,$3);
 }
+| '[' elementarylinearexp ']'
+{
+  $2->setJump();
+  $$ = $2;
+}
+| OPENBLOCK elementarylinearexp CLOSEBLOCK 
+{
+  $2->setMean();
+  $$ = $2;
+}
 ;
 
 operatorOrFunctionExp:
@@ -1860,6 +1870,21 @@ functionexp:
 {
   FileDescriptor* f = new FileDescriptor($3, FileDescriptor::Unix);
   $$ = new FunctionExpressionRead(f, $5, $7);
+}
+| READ '(' FILEFORMAT ',' stringexp ':' stringexp ',' meshexp ')'
+{
+  FileDescriptor* f = new FileDescriptor($3, FileDescriptor::Unix);
+  $$ = new FunctionExpressionRead(f, $5, $7, $9);
+}
+| READ '(' FILEFORMAT ',' stringexp ':' stringexp ':' realexp ',' meshexp ')'
+{
+  FileDescriptor* f = new FileDescriptor($3, FileDescriptor::Unix);
+  $$ = new FunctionExpressionRead(f, $5, $7, $9, $11);
+}
+| READ '(' FILEFORMAT ',' stringexp ':' realexp ',' meshexp ')'
+{
+  FileDescriptor* f = new FileDescriptor($3, FileDescriptor::Unix);
+  $$ = new FunctionExpressionRead(f, $5, $7, $9);
 }
 | ONE '(' vector3exp ')'
 {

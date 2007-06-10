@@ -33,7 +33,8 @@
 
 #include <fstream>
 
-void FunctionExpressionRead::execute()
+void FunctionExpressionRead::
+execute()
 {
   __mesh->execute();
   __fileName->execute();
@@ -44,6 +45,17 @@ void FunctionExpressionRead::execute()
   ScalarFunctionReaderBuilder readerBuilder(filename,
 					    __mesh->mesh(),
 					    fileDescriptor);
+
+  if (__functionName != 0) {
+    __functionName->execute();
+    readerBuilder.setFunctionName(__functionName->value());
+  }
+
+  if (__componentNumber != 0) {
+    __componentNumber->execute();
+    readerBuilder.setComponent(__componentNumber->realValue());
+  }
+
   ReferenceCounting<ScalarFunctionReaderBase> reader
     = readerBuilder.getReader();
 
@@ -57,22 +69,74 @@ FunctionExpressionRead(ReferenceCounting<FileDescriptor> descriptor,
   : FunctionExpression(FunctionExpression::read),
     __fileDescriptor(descriptor),
     __fileName(fileName),
+    __functionName(0),
+    __componentNumber(0),
     __mesh(mesh)
 {
   ;
 }
 
 FunctionExpressionRead::
+FunctionExpressionRead(ReferenceCounting<FileDescriptor> descriptor,
+		       ReferenceCounting<StringExpression> fileName,
+		       ReferenceCounting<StringExpression> functionName,
+		       ReferenceCounting<RealExpression> componentNumber,
+		       ReferenceCounting<MeshExpression> mesh)
+  : FunctionExpression(FunctionExpression::read),
+    __fileDescriptor(descriptor),
+    __fileName(fileName),
+    __functionName(functionName),
+    __componentNumber(componentNumber),
+    __mesh(mesh)
+{
+  ;
+}
+
+FunctionExpressionRead::
+FunctionExpressionRead(ReferenceCounting<FileDescriptor> descriptor,
+		       ReferenceCounting<StringExpression> fileName,
+		       ReferenceCounting<StringExpression> functionName,
+		       ReferenceCounting<MeshExpression> mesh)
+  : FunctionExpression(FunctionExpression::read),
+    __fileDescriptor(descriptor),
+    __fileName(fileName),
+    __functionName(functionName),
+    __componentNumber(0),
+    __mesh(mesh)
+{
+  ;
+}
+
+FunctionExpressionRead::
+FunctionExpressionRead(ReferenceCounting<FileDescriptor> descriptor,
+		       ReferenceCounting<StringExpression> fileName,
+		       ReferenceCounting<RealExpression> componentNumber,
+		       ReferenceCounting<MeshExpression> mesh)
+  : FunctionExpression(FunctionExpression::read),
+    __fileDescriptor(descriptor),
+    __fileName(fileName),
+    __functionName(0),
+    __componentNumber(componentNumber),
+    __mesh(mesh)
+{
+  ;
+}
+
+
+FunctionExpressionRead::
 FunctionExpressionRead(const FunctionExpressionRead& f)
   : FunctionExpression(f),
     __fileDescriptor(f.__fileDescriptor),
     __fileName(f.__fileName),
+    __functionName(f.__functionName),
+    __componentNumber(f.__componentNumber),
     __mesh(f.__mesh)
 {
   ;
 }
 
-FunctionExpressionRead::~FunctionExpressionRead()
+FunctionExpressionRead::
+~FunctionExpressionRead()
 {
   ;
 }

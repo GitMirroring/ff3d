@@ -24,6 +24,7 @@
 
 class FileDescriptor;
 class StringExpression;
+class RealExpression;
 class MeshExpression;
 /**
  * @file   FunctionExpressionRead.hpp
@@ -41,6 +42,10 @@ private:
   ReferenceCounting<FileDescriptor> __fileDescriptor; /**< file descriptor */
 
   ReferenceCounting<StringExpression> __fileName; /**< file name */
+
+  ReferenceCounting<StringExpression> __functionName; /**< function name */
+
+  ReferenceCounting<RealExpression>   __componentNumber; /**< component numberxo */
 
   ReferenceCounting<MeshExpression>  __mesh; /**< mesh associated */
 
@@ -60,6 +65,48 @@ public:
    */
   FunctionExpressionRead(ReferenceCounting<FileDescriptor> descriptor,
 			 ReferenceCounting<StringExpression> fileName,
+			 ReferenceCounting<MeshExpression> mesh);
+
+  /** 
+   * Constructor
+   * 
+   * @param descriptor file descriptor
+   * @param fileName file name
+   * @param functionName function name
+   * @param mesh the mesh
+   */
+  FunctionExpressionRead(ReferenceCounting<FileDescriptor> descriptor,
+			 ReferenceCounting<StringExpression> fileName,
+			 ReferenceCounting<StringExpression> functionName,
+			 ReferenceCounting<MeshExpression> mesh);
+
+  /** 
+   * Constructor
+   * 
+   * @param descriptor file descriptor
+   * @param fileName file name
+   * @param functionName function name
+   * @param componentNumber component number
+   * @param mesh the mesh
+   */
+  FunctionExpressionRead(ReferenceCounting<FileDescriptor> descriptor,
+			 ReferenceCounting<StringExpression> fileName,
+			 ReferenceCounting<StringExpression> functionName,
+			 ReferenceCounting<RealExpression> componentNumber,
+			 ReferenceCounting<MeshExpression> mesh);
+
+  /** 
+   * Constructor
+   * 
+   * @param descriptor file descriptor
+   * @param fileName file name
+   * @param functionName function name
+   * @param componentNumber component number
+   * @param mesh the mesh
+   */
+  FunctionExpressionRead(ReferenceCounting<FileDescriptor> descriptor,
+			 ReferenceCounting<StringExpression> fileName,
+			 ReferenceCounting<RealExpression> componentNumber,
 			 ReferenceCounting<MeshExpression> mesh);
 
   /** 

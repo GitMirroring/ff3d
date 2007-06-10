@@ -25,13 +25,16 @@
 class XMLLexer
   : public Lexer
 {
+private:
+  bool __definingToken;
+
 public:
     //! The lexer function.
   int yylex();
 
   //! Constructs a XMLLexer for given std::istream and std::ostream.
-  XMLLexer(std::istream& In,
-	   std::ostream& Out = std::cout);
+  XMLLexer(std::istream& in,
+	   std::ostream& out = std::cout);
 
   //! Destructor.
   ~XMLLexer()
