@@ -62,6 +62,8 @@ ff3d_LDADD =					\
 	language/libxmllanguage.a		\
 	geometry/libffgeometry.a		\
 	utils/libffutils.a			\
+	language/parse.xml.o			\
+	language/XMLLexer.o			\
 	$(LIBGUI_LDADD)				\
 	$(LIBPETSC_LDADD)			\
 	@PTHREAD_CFLAGS@ @PTHREAD_LIBS@
