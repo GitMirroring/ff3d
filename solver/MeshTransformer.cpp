@@ -25,6 +25,8 @@
 #include <MeshOfTetrahedra.hpp>
 #include <MeshOfHexahedra.hpp>
 
+#include <SpectralMesh.hpp>
+
 #include <SurfaceMeshOfTriangles.hpp>
 #include <SurfaceMeshOfQuadrangles.hpp>
 
@@ -257,6 +259,10 @@ transform()
   }
   case Mesh::tetrahedraMesh: {
     this->__transformVolume<MeshOfTetrahedra>();
+    break;
+  }
+  case Mesh::spectralMesh: {
+    this->__transformVolume<SpectralMesh>();
     break;
   }
   case Mesh::surfaceMeshTriangles: {
