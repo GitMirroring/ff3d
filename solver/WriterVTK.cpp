@@ -33,6 +33,8 @@
 #include <MeshOfTetrahedra.hpp>
 #include <MeshOfHexahedra.hpp>
 
+#include <SpectralMesh.hpp>
+
 #include <SurfaceMeshOfTriangles.hpp>
 #include <SurfaceMeshOfQuadrangles.hpp>
 
@@ -69,6 +71,14 @@ struct WriterVTK::Traits<Tetrahedron>
 
 template <>
 struct WriterVTK::Traits<Hexahedron>
+{
+  enum {
+    VTKType = 12
+  };
+};
+
+template <>
+struct WriterVTK::Traits<CartesianHexahedron>
 {
   enum {
     VTKType = 12
@@ -550,6 +560,9 @@ proceed() const
   }
   case Mesh::tetrahedraMesh: {
     return this->__proceed<MeshOfTetrahedra>();
+  }
+  case Mesh::spectralMesh: {
+    return this->__proceed<SpectralMesh>();
   }
   case Mesh::surfaceMeshTriangles: {
     return this->__proceed<SurfaceMeshOfTriangles>();
