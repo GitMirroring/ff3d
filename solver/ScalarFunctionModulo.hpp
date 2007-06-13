@@ -27,7 +27,7 @@
  * @author Stephane Del Pino
  * @date   Thu Jul 20 11:33:47 2006
  * 
- * @brief returns the modulo of two operands @f$ f%g @f$
+ * @brief returns the modulo of two operands @f$ f\% g @f$
  * 
  */
 class ScalarFunctionModulo
