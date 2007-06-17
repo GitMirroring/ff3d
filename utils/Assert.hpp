@@ -25,11 +25,18 @@
 #include <ErrorHandler.hpp>
 #include <Stringify.hpp>
 
+#include <unistd.h>
+#include <iostream>
+
 #define ASSERT(expression)						\
   if (not (expression)) {						\
-   throw ErrorHandler(__FILE__,__LINE__,				\
-		      "assertion failed: '"+stringify(#expression)+"'",	\
-                      ErrorHandler::unexpected);			\
+    std::cerr << "##############################################\n";	\
+    std::cerr << "assertion failed: '"+stringify(#expression)+"'\n";	\
+    std::cerr << "to attach gdb to this process do\n";			\
+    std::cerr << "\tgdb -pid " << getpid() << '\n';			\
+    std::cerr << "else press control-c\n";				\
+    std::cerr << "##############################################\n";	\
+    pause();								\
   }
 
 
