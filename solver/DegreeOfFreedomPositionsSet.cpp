@@ -239,7 +239,7 @@ private:
 	  position += cell(l);
 	}
 	position /= MeshType::CellType::NumberOfVertices;
-	__dofPositionsSet.__positions[i] = position;
+	__dofPositionsSet.__positions[i+begin] = position;
       }
 
       // Take into account vertices, edges and face degrees of freedom
@@ -263,7 +263,6 @@ private:
 	__dofPositionsSet.__dofNumber[i*FiniteElementType::numberOfDegreesOfFreedom+inputShift]
 	  = i + outputShift;
       }
-
     }
   }
 
