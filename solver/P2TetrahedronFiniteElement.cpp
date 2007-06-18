@@ -40,16 +40,17 @@ P2TetrahedronFiniteElement::W(const size_t& i,
   switch (i) {
     // Vertices basis functions 
   case 0: {
-    return (1-x-y-z)*(1-x-y-z);
+    const real_t lambda = 1-x-y-z;
+    return lambda*(2*lambda-1);
   }
   case 1: {
-    return x*x;
+    return x*(2*x-1);
   }
   case 2: {
-    return y*y;
+    return y*(2*y-1);
   }
   case 3: {
-    return z*z;
+    return z*(2*z-1);
   }
     // Edges basis functions
   case 4: {
@@ -90,10 +91,10 @@ P2TetrahedronFiniteElement::dxW(const size_t& i,
   switch (i) {
     // Vertices basis functions 
   case 0: {
-    return -2*(1-x-y-z);
+    return -3+4*x+4*y+4*z;
   }
   case 1: {
-    return 2*x;
+    return 4*x-1;
   }
   case 2: {
     return 0;
@@ -140,13 +141,13 @@ P2TetrahedronFiniteElement::dyW(const size_t& i,
   switch (i) {
     // Vertices basis functions 
   case 0: {
-    return -2*(1-x-y-z);
+    return -3+4*x+4*y+4*z;
   }
   case 1: {
     return 0;
   }
   case 2: {
-    return 2*y;
+    return 4*y-1;
   }
   case 3: {
     return 0;
@@ -156,13 +157,13 @@ P2TetrahedronFiniteElement::dyW(const size_t& i,
     return -4*x;
   }
   case 5: {
-    return 4*x;
-  }
-  case 6: {
     return 4*(1-x-2*y-z);
   }
-  case 7: {
+  case 6: {
     return -4*z;
+  }
+  case 7: {
+    return 4*x;
   }
   case 8: {
     return 0;
@@ -190,7 +191,7 @@ P2TetrahedronFiniteElement::dzW(const size_t& i,
   switch (i) {
     // Vertices basis functions 
   case 0: {
-    return -2*(1-x-y-z);
+    return -3+4*x+4*y+4*z;
   }
   case 1: {
     return 0;
@@ -199,20 +200,20 @@ P2TetrahedronFiniteElement::dzW(const size_t& i,
     return 0;
   }
   case 3: {
-    return 2*z;
+    return 4*z-1;
   }
     // Edges basis functions
   case 4: {
     return -4*x;
   }
   case 5: {
-    return 0;
-  }
-  case 6: {
     return -4*y;
   }
-  case 7: {
+  case 6: {
     return 4*(1-x-y-2*z);
+  }
+  case 7: {
+    return 0;
   }
   case 8: {
     return 4*x;
