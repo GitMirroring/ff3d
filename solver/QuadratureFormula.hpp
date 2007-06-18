@@ -658,8 +658,8 @@ private:
   {
     const real_t a = (7.+std::sqrt(15))/34.;
     const real_t b = (7.-std::sqrt(15))/34.;
-    const real_t c = (13.+3*std::sqrt(15))/34.;
-    const real_t d = (13.-3*std::sqrt(15))/34.;
+    const real_t c = (13.-3*std::sqrt(15))/34.;
+    const real_t d = (13.+3*std::sqrt(15))/34.;
     const real_t e = (5.-std::sqrt(15))/20.;
     const real_t f = (5.+std::sqrt(15))/20.;
     const real_t h = (2665-14*std::sqrt(15))/226800.;
