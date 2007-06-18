@@ -19,10 +19,14 @@
 
 SUFFIXES	= .cpp .hpp .idl .c .h .f .F .o .moc 
 
-EXTRA_DIST	= \
-	l2-projection-p1.at \
-	l2-projection-cartesian-q1.at \
-	l2-derivative-projection-p1.at \
-	l2-derivative-projection-cartesian-q1.at \
-	laplace-dirichlet-p1.at \
-	laplace-dirichlet-cartesian-q1.at
+EXTRA_DIST	=					\
+	l2-projection-cartesian-q1.at			\
+	l2-projection-cartesian-q2.at			\
+	l2-projection-p1.at				\
+	l2-projection-p2.at				\
+	l2-derivative-projection-cartesian-q1.at	\
+	l2-derivative-projection-cartesian-q2.at	\
+	l2-derivative-projection-p1.at			\
+	l2-derivative-projection-p2.at			\
+	laplace-dirichlet-cartesian-q1.at		\
+	laplace-dirichlet-p1.at
