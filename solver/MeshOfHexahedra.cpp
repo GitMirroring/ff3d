@@ -74,8 +74,11 @@ buildLocalizationTools()
   }
   ffout(3) << "- Bounding box is " << __a << ',' << __b << '\n';
 
+  __a -= TinyVector<3,real_t>(1,1,1);
+  __b += TinyVector<3,real_t>(1,1,1);
+
   ffout(3) << "- Building the octree\n";
-  __octree = new Octree<size_t, 3>(1.1*__a,1.1*__b);
+  __octree = new Octree<size_t, 3>(__a,__b);
 
   for (size_t i = 0; i < this->numberOfCells(); ++i) {
 
