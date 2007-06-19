@@ -53,7 +53,7 @@ execute()
 
   if (__componentNumber != 0) {
     __componentNumber->execute();
-    readerBuilder.setComponent(__componentNumber->realValue());
+    readerBuilder.setComponent(size_t(__componentNumber->realValue()));
   }
 
   ReferenceCounting<ScalarFunctionReaderBase> reader
