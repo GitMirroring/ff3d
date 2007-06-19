@@ -23,13 +23,17 @@ AT_FILES =								\
 	numeric.at							\
 	testsuite.at							\
 	utils.at							\
+									\
 	environment/bad-filename.at					\
 	environment/help-option.at					\
+									\
 	language/boundary-bad-use.at					\
 	language/function-algebra.at					\
 	language/normal-bad-use.at					\
 	language/real-algebra.at					\
+									\
 	numeric/quadrature.at						\
+									\
 	numeric/pde/l2-projection-cartesian-q1.at			\
 	numeric/pde/l2-projection-cartesian-q2.at			\
 	numeric/pde/l2-projection-p1.at					\
@@ -42,22 +46,32 @@ AT_FILES =								\
 	numeric/pde/laplace-dirichlet-cartesian-q2.at			\
 	numeric/pde/laplace-dirichlet-p1.at				\
 	numeric/pde/laplace-dirichlet-p2.at				\
+									\
 	numeric/variational/l2-projection-cartesian-q1.at		\
+	numeric/variational/l2-projection-cartesian-q2.at		\
 	numeric/variational/l2-projection-p1.at				\
+	numeric/variational/l2-projection-p2.at				\
 	numeric/variational/l2-derivative-projection-cartesian-q1.at	\
+	numeric/variational/l2-derivative-projection-cartesian-q2.at	\
 	numeric/variational/l2-derivative-projection-p1.at		\
+	numeric/variational/l2-derivative-projection-p2.at		\
 	numeric/variational/l2-rhs-f-grad-g-cartesian-q1.at		\
+	numeric/variational/l2-rhs-f-grad-g-cartesian-q2.at		\
 	numeric/variational/l2-rhs-f-grad-g-p1.at			\
+	numeric/variational/l2-rhs-f-grad-g-p2.at			\
 	numeric/variational/laplace-dirichlet-cartesian-q1.at		\
 	numeric/variational/laplace-dirichlet-p1.at			\
+									\
 	numeric/pde-system/laplacian-order1-cartesian-q1.at		\
 	numeric/pde-system/laplacian-order1-p1.at			\
+									\
 	numeric/variational-system/laplacian-order1-1-cartesian-q1.at	\
 	numeric/variational-system/laplacian-order1-1-p1.at		\
 	numeric/variational-system/laplacian-order1-2-cartesian-q1.at	\
 	numeric/variational-system/laplacian-order1-2-p1.at		\
 	numeric/variational-system/laplacian-order1-3-cartesian-q1.at	\
 	numeric/variational-system/laplacian-order1-3-p1.at		\
+									\
 	numeric/utils/femfunction-simplification.at			\
 	numeric/utils/function-affectation-cartesian-q1.at		\
 	numeric/utils/function-affectation-legendre.at			\
@@ -68,6 +82,7 @@ AT_FILES =								\
 	numeric/utils/function-reference-elements-cartesian-q1.at	\
 	numeric/utils/function-reference-vertices-p1.at			\
 	numeric/utils/function-reference-vertices-cartesian-q1.at	\
+									\
 	utils/io-structured-mesh-medit.at				\
 	utils/io-unstructured-tetra-mesh-medit.at			\
 	utils/io-structured-q1-field-medit.at				\
