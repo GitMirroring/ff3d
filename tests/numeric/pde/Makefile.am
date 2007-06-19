@@ -29,4 +29,6 @@ EXTRA_DIST	=					\
 	l2-derivative-projection-p1.at			\
 	l2-derivative-projection-p2.at			\
 	laplace-dirichlet-cartesian-q1.at		\
-	laplace-dirichlet-p1.at
+	laplace-dirichlet-cartesian-q2.at		\
+	laplace-dirichlet-p1.at				\
+	laplace-dirichlet-p2.at
