@@ -2,11 +2,14 @@ Bugs fixed in 1.0pre10:
 * Bug #11530: "cannot install..." [bison checking in configure]
 * Bug #7709 : "Mesh Transformation code not finished" [code finished]
 * The code is built even when cannot build documentation
+* P2 and Q2 elements are now fully working
 
 New in 1.0pre10:
 * Added function building simplifier [optimization]
 * Removed deprecated functions from language syntax
 * Added function field output for VTK
+* Many ff3d feature are now tests in the testsuite
+* Output improvements: save/read in vtk format for vectors, fields,...
 
 
 
