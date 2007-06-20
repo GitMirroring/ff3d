@@ -71,7 +71,7 @@ class SpectralDiscretization
   : public Discretization
 {
 private:
-  /// Set of degrees of freedom
+  // Set of degrees of freedom
   const DegreeOfFreedomSet& __degreeOfFreedomSet;
 
   const SpectralMesh& __mesh;
@@ -214,7 +214,8 @@ private:
 	  for (size_t k=0; k < __basis[2]->dimension(); ++k) {
 	    const real_t value_rjk = v_rjk[r][j][k]*detX*wr;
 	    for (size_t i=0; i<__basis[0]->dimension(); ++i) {
-	      v[__degreeOfFreedomSet(testFunctionNumber,__mesh.dofNumber(i,j,k))] += value_rjk * basisOrDerivativeValueV0[r][i];
+	      v[__degreeOfFreedomSet(testFunctionNumber, __mesh.dofNumber(i,j,k))] +=
+		value_rjk * basisOrDerivativeValueV0[r][i];
 	    }
 	  }
 	}
@@ -622,10 +623,345 @@ public:
     Vector<real_t>& z = dynamic_cast<Vector<real_t>&>(Z);
     z=0;
 
-    throw ErrorHandler(__FILE__,__LINE__,
-		       "not implemented yet!",
-		       ErrorHandler::unexpected);
+
+    //  Vector<real_t>& v = dynamic_cast<Vector<real_t>&>(V);
+    // v=0;
+
+
+    TinyVector<3,Vector<Vector<real_t> > > quadratureBaseValues;
+    quadratureBaseValues[0].resize((*__gaussLobatto[0]).numberOfPoints());
+    quadratureBaseValues[1].resize((*__gaussLobatto[1]).numberOfPoints());
+    quadratureBaseValues[2].resize((*__gaussLobatto[2]).numberOfPoints());
+	
+    TinyVector<3,Vector<Vector<real_t> > > quadratureBaseDerivativeValues;
+    quadratureBaseDerivativeValues[0].resize((*__gaussLobatto[0]).numberOfPoints());
+    quadratureBaseDerivativeValues[1].resize((*__gaussLobatto[1]).numberOfPoints());
+    quadratureBaseDerivativeValues[2].resize((*__gaussLobatto[2]).numberOfPoints());
+	
+    for (size_t i=0; i < (*__gaussLobatto[0]).numberOfPoints(); ++i) {
+      real_t xi= (*__gaussLobatto[0])(i);
+      quadratureBaseValues[0][i].resize((*__basis[0]).dimension());
+      quadratureBaseDerivativeValues[0][i].resize((*__basis[0]).dimension());
+	  
+      (*__basis[0]).getValues(xi,quadratureBaseValues[0][i]);
+      (*__basis[0]).getDerivativeValues(xi,quadratureBaseDerivativeValues[0][i]);
+    }
+	
+    for (size_t j=0; j < (*__gaussLobatto[1]).numberOfPoints(); ++j) {
+      real_t yj= (*__gaussLobatto[1])(j);
+      quadratureBaseValues[1][j].resize((*__basis[1]).dimension());
+      quadratureBaseDerivativeValues[1][j].resize((*__basis[1]).dimension());
+      (*__basis[1]).getValues(yj,quadratureBaseValues[1][j]);
+      (*__basis[1]).getDerivativeValues(yj,quadratureBaseDerivativeValues[1][j]);
+    }
+	  
+    for (size_t k=0; k < (*__gaussLobatto[2]).numberOfPoints(); ++k) {
+      real_t zk= (*__gaussLobatto[2])(k);
+      quadratureBaseValues[2][k].resize((*__basis[2]).dimension());
+      quadratureBaseDerivativeValues[2][k].resize((*__basis[2]).dimension());
+      (*__basis[2]).getValues(zk,quadratureBaseValues[2][k]);
+      (*__basis[2]).getDerivativeValues(zk,quadratureBaseDerivativeValues[2][k]);
+    }
+	  
+    //construction des nodes
+    Vector<real_t> nodesX((*__gaussLobatto[0]).numberOfPoints());
+    for (size_t i=0; i<(*__gaussLobatto[0]).numberOfPoints(); ++i) {
+      nodesX[i] =(*__transform[0])((*__gaussLobatto[0])(i));
+    }
+    Vector<real_t> nodesY((*__gaussLobatto[1]).numberOfPoints());
+    for (size_t i=0; i<(*__gaussLobatto[1]).numberOfPoints(); ++i) {
+      nodesY[i] =(*__transform[1])((*__gaussLobatto[1])(i));
+    }
+    Vector<real_t> nodesZ((*__gaussLobatto[2]).numberOfPoints());
+    for (size_t i=0; i<(*__gaussLobatto[2]).numberOfPoints(); ++i) {
+      nodesZ[i] = (*__transform[2])((*__gaussLobatto[2])(i));
+    }
+
+
+    switch (this->problem().type()) {
+    case Problem::pdeProblem: {
+      const PDESystem& pdeSystem = dynamic_cast<const PDESystem&>(this->problem());
+  
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "not implemented yet!",
+			 ErrorHandler::unexpected);
+      break;
+    }
+    case Problem::variationalProblem: {
+      const VariationalProblem& P
+	= dynamic_cast<const VariationalProblem&>(this->problem());
+
+      for (VariationalProblem::bilinearOperatorConst_iterator
+	     iOperator = P.beginBilinearOperator();
+	   iOperator != P.endBilinearOperator(); ++iOperator) {
+
+	switch ((**iOperator).type()) {	 
+	case VariationalBilinearOperator::alphaUV: {
+	  const VariationalAlphaUVOperator& alphaUV
+	    = dynamic_cast<const VariationalAlphaUVOperator&>(**iOperator);
+
+	  const ScalarFunctionBase& alpha = *alphaUV.alpha();
+
+	  Vector<Vector<Vector<real_t> > > alpha_rst(__gaussLobatto[0]->numberOfPoints());
+	  for (size_t r=0; r<__gaussLobatto[0]->numberOfPoints(); ++r) {
+	    alpha_rst[r].resize(__gaussLobatto[1]->numberOfPoints());
+	    for (size_t s=0; s<__gaussLobatto[1]->numberOfPoints(); ++s) {
+	      alpha_rst[r][s].resize(__gaussLobatto[2]->numberOfPoints());
+	      alpha_rst[r][s] = 0;
+	    }
+	  }
+
+	  for (size_t r=0; r < __gaussLobatto[0]->numberOfPoints(); ++r) {
+	    const real_t& x = nodesX[r];
+	    for (size_t s=0; s < __gaussLobatto[1]->numberOfPoints(); ++s) {
+	      const real_t& y = nodesY[s];
+	      for (size_t t=0; t < __gaussLobatto[2]->numberOfPoints(); ++t) {
+		const real_t& z = nodesZ[t];
+		alpha_rst[r][s][t] = alpha(x,y,z);
+	      }
+	    }
+	  }
+	  _getAu(alpha_rst,
+		 1./__transform[0]->inverseDeterminant(),
+		 1./__transform[1]->inverseDeterminant(),
+		 1./__transform[2]->inverseDeterminant(),
+		 quadratureBaseValues[0],quadratureBaseValues[1],quadratureBaseValues[2],
+		 quadratureBaseValues[0],quadratureBaseValues[1],quadratureBaseValues[2],
+		 alphaUV.testFunctionNumber(), alphaUV.unknownNumber(),
+		 x,z);
+	  break;
+	}
+	
+	case VariationalBilinearOperator::muGradUGradV: {
+	  const VariationalMuGradUGradVOperator& muGradUgradV
+	    = dynamic_cast<const VariationalMuGradUGradVOperator&>(**iOperator);
+	  const ScalarFunctionBase& mu = *muGradUgradV.mu();
+
+	  Vector<Vector<Vector<real_t> > > mu_rst(__gaussLobatto[0]->numberOfPoints());
+	  for (size_t r=0; r<__gaussLobatto[0]->numberOfPoints(); ++r) {
+	    mu_rst[r].resize(__gaussLobatto[1]->numberOfPoints());
+	    for (size_t s=0; s<__gaussLobatto[1]->numberOfPoints(); ++s) {
+	      mu_rst[r][s].resize(__gaussLobatto[2]->numberOfPoints());
+	      mu_rst[r][s] = 0;
+	    }
+	  }
+
+	  for (size_t r=0; r < __gaussLobatto[0]->numberOfPoints(); ++r) {
+	    const real_t& x = nodesX[r];
+	    for (size_t s=0; s < __gaussLobatto[1]->numberOfPoints(); ++s) {
+	      const real_t& y = nodesY[s];
+	      for (size_t t=0; t < __gaussLobatto[2]->numberOfPoints(); ++t) {
+		const real_t& z = nodesZ[t];
+		mu_rst[r][s][t] = mu(x,y,z);
+	      }
+	    }
+	  }
+	  _getAu(mu_rst,
+		 __transform[0]->inverseDeterminant(),
+		 1./__transform[1]->inverseDeterminant(),
+		 1./__transform[2]->inverseDeterminant(),
+		 quadratureBaseDerivativeValues[0],quadratureBaseValues[1],quadratureBaseValues[2],
+		 quadratureBaseDerivativeValues[0],quadratureBaseValues[1],quadratureBaseValues[2],
+		 muGradUgradV.testFunctionNumber(), muGradUgradV.unknownNumber(),
+		 x,z);
+	  _getAu(mu_rst,
+		 1./__transform[0]->inverseDeterminant(),
+		 __transform[1]->inverseDeterminant(),
+		 1./__transform[2]->inverseDeterminant(),
+		 quadratureBaseValues[0],quadratureBaseDerivativeValues[1],quadratureBaseValues[2],
+		 quadratureBaseValues[0],quadratureBaseDerivativeValues[1],quadratureBaseValues[2],
+		 muGradUgradV.testFunctionNumber(), muGradUgradV.unknownNumber(),
+		 x,z);
+	  _getAu(mu_rst,
+		 1./__transform[0]->inverseDeterminant(),
+		 1./__transform[1]->inverseDeterminant(),
+		 __transform[2]->inverseDeterminant(),
+		 quadratureBaseValues[0],quadratureBaseValues[1],quadratureBaseDerivativeValues[2],
+		 quadratureBaseValues[0],quadratureBaseValues[1],quadratureBaseDerivativeValues[2],
+		 muGradUgradV.testFunctionNumber(), muGradUgradV.unknownNumber(),
+		 x,z);
+	  break;
+	}
+	case VariationalBilinearOperator::alphaDxUDxV: {
+	  const VariationalAlphaDxUDxVOperator& alphaDxUDxV
+	    = dynamic_cast<const VariationalAlphaDxUDxVOperator&>(**iOperator);
+	  const ScalarFunctionBase& alpha = *alphaDxUDxV.alpha();
+
+	  Vector<Vector<Vector<real_t> > > alpha_rst(__gaussLobatto[0]->numberOfPoints());
+	  for (size_t r=0; r<__gaussLobatto[0]->numberOfPoints(); ++r) {
+	    alpha_rst[r].resize(__gaussLobatto[1]->numberOfPoints());
+	    for (size_t s=0; s<__gaussLobatto[1]->numberOfPoints(); ++s) {
+	      alpha_rst[r][s].resize(__gaussLobatto[2]->numberOfPoints());
+	      alpha_rst[r][s] = 0;
+	    }
+	  }
+
+	  for (size_t r=0; r < __gaussLobatto[0]->numberOfPoints(); ++r) {
+	    const real_t& x = nodesX[r];
+	    for (size_t s=0; s < __gaussLobatto[1]->numberOfPoints(); ++s) {
+	      const real_t& y = nodesY[s];
+	      for (size_t t=0; t < __gaussLobatto[2]->numberOfPoints(); ++t) {
+		const real_t& z = nodesZ[t];
+		alpha_rst[r][s][t] = alpha(x,y,z);
+	      }
+	    }
+	  }
+
+	  // sets default determinant values
+	  TinyVector<3, real_t> dets;
+	  dets[0] = 1./ __transform[0]->inverseDeterminant();
+	  dets[1] = 1./ __transform[1]->inverseDeterminant();
+	  dets[2] = 1./ __transform[2]->inverseDeterminant();
+
+	  TinyVector<3,Vector<Vector<real_t> >*> pQuadratureUValues(0,0,0);
+	  TinyVector<3,Vector<Vector<real_t> >*> pQuadratureVValues(0,0,0);
+	  // Set default legendre base quadrature values
+	  for (size_t i=0; i<3;++i) {
+	    pQuadratureUValues[i] = &quadratureBaseValues[i];
+	    pQuadratureVValues[i] = &quadratureBaseValues[i];
+	  }
+
+	  dets[alphaDxUDxV.j()] *= __transform[alphaDxUDxV.j()]->inverseDeterminant();
+	  dets[alphaDxUDxV.i()] *= __transform[alphaDxUDxV.i()]->inverseDeterminant();
+
+	  pQuadratureUValues[alphaDxUDxV.j()] = &quadratureBaseDerivativeValues[alphaDxUDxV.j()];
+	  pQuadratureVValues[alphaDxUDxV.i()] = &quadratureBaseDerivativeValues[alphaDxUDxV.i()];
+
+	  _getAu(alpha_rst,
+		 dets[0], dets[1], dets[2],
+		 *pQuadratureUValues[0],*pQuadratureUValues[1],*pQuadratureUValues[2],
+		 *pQuadratureVValues[0],*pQuadratureVValues[1],*pQuadratureVValues[2],
+		 alphaDxUDxV.testFunctionNumber(), alphaDxUDxV.unknownNumber(),
+		 x,z);
+	  break;
+	}
+
+	case VariationalBilinearOperator::nuUdxV: {
+	  const VariationalNuUdxVOperator& nuUdxV
+	    = dynamic_cast<const VariationalNuUdxVOperator&>(**iOperator);
+
+	  const ScalarFunctionBase& nu = *nuUdxV.nu();
+
+	  Vector<Vector<Vector<real_t> > > nu_rst(__gaussLobatto[0]->numberOfPoints());
+	  for (size_t r=0; r<__gaussLobatto[0]->numberOfPoints(); ++r) {
+	    nu_rst[r].resize(__gaussLobatto[1]->numberOfPoints());
+	    for (size_t s=0; s<__gaussLobatto[1]->numberOfPoints(); ++s) {
+	      nu_rst[r][s].resize(__gaussLobatto[2]->numberOfPoints());
+	      nu_rst[r][s] = 0;
+	    }
+	  }
+
+	  for (size_t r=0; r < __gaussLobatto[0]->numberOfPoints(); ++r) {
+	    const real_t& x = nodesX[r];
+	    for (size_t s=0; s < __gaussLobatto[1]->numberOfPoints(); ++s) {
+	      const real_t& y = nodesY[s];
+	      for (size_t t=0; t < __gaussLobatto[2]->numberOfPoints(); ++t) {
+		const real_t& z = nodesZ[t];
+		nu_rst[r][s][t] = nu(x,y,z);
+	      }
+	    }
+	  }
+		  
+	  TinyVector<3, real_t> dets;
+	  dets[0] = 1./ __transform[0]->inverseDeterminant();
+	  dets[1] = 1./ __transform[1]->inverseDeterminant();
+	  dets[2] = 1./ __transform[2]->inverseDeterminant();
+
+	  TinyVector<3,Vector<Vector<real_t> >*> pQuadratureVValues(0,0,0);
+	  	  
+	  for (size_t i=0; i<3;++i) {
+	  
+	    pQuadratureVValues[i] = &quadratureBaseValues[i];
+	  }
+
+	  dets[nuUdxV.i()] *= __transform[nuUdxV.i()]->inverseDeterminant();
+	  // dets[nuUDxV.i()] *= __transform[nuUDxV.i()]->inverseDeterminant();
+
+	  //	  pQuadratureUValues[nuUDxV.j()] = &quadratureBaseDerivativeValues[nuUDxV.j()];
+	  pQuadratureVValues[nuUdxV.i()] = &quadratureBaseDerivativeValues[nuUdxV.i()];
+
+	  _getAu(nu_rst,
+		 dets[0], dets[1], dets[2],
+		 //	 quadratureBaseValues[0], quadratureBaseValues[1], quadratureBaseValues[2],
+		 *pQuadratureVValues[0],*pQuadratureVValues[1],*pQuadratureVValues[2],
+		 quadratureBaseValues[0], quadratureBaseValues[1], quadratureBaseValues[2],
+		 nuUdxV.testFunctionNumber(), nuUdxV.unknownNumber(),
+		 x,z);
+	  break;
+	}
+
+
+	case VariationalBilinearOperator::nuDxUV: {
+	  const VariationalNuDxUVOperator& nuDxUV
+	    = dynamic_cast<const VariationalNuDxUVOperator&>(**iOperator);
+
+	  const ScalarFunctionBase& nu = *nuDxUV.nu();
+
+	  Vector<Vector<Vector<real_t> > > nu_rst(__gaussLobatto[0]->numberOfPoints());
+	  for (size_t r=0; r<__gaussLobatto[0]->numberOfPoints(); ++r) {
+	    nu_rst[r].resize(__gaussLobatto[1]->numberOfPoints());
+	    for (size_t s=0; s<__gaussLobatto[1]->numberOfPoints(); ++s) {
+	      nu_rst[r][s].resize(__gaussLobatto[2]->numberOfPoints());
+	      nu_rst[r][s] = 0;
+	    }
+	  }
+
+	  for (size_t r=0; r < __gaussLobatto[0]->numberOfPoints(); ++r) {
+	    const real_t& x = nodesX[r];
+	    for (size_t s=0; s < __gaussLobatto[1]->numberOfPoints(); ++s) {
+	      const real_t& y = nodesY[s];
+	      for (size_t t=0; t < __gaussLobatto[2]->numberOfPoints(); ++t) {
+		const real_t& z = nodesZ[t];
+		nu_rst[r][s][t] = nu(x,y,z);
+	      }
+	    }
+	  }
+	  // sets default determinant values
+	  
+	  TinyVector<3, real_t> dets;
+	  dets[0] = 1./ __transform[0]->inverseDeterminant();
+	  dets[1] = 1./ __transform[1]->inverseDeterminant();
+	  dets[2] = 1./ __transform[2]->inverseDeterminant();
+
+	  TinyVector<3,Vector<Vector<real_t> >*> pQuadratureUValues(0,0,0);
+	  
+	
+	  
+	  for (size_t i=0; i<3;++i) {
+	    pQuadratureUValues[i] = &quadratureBaseValues[i];
+	
+	  }
+	
+	  dets[nuDxUV.i()] *= __transform[nuDxUV.i()]->inverseDeterminant();
+
+	  pQuadratureUValues[nuDxUV.i()] = &quadratureBaseDerivativeValues[nuDxUV.i()];
+
+	  _getAu(nu_rst,
+		 dets[0], dets[1], dets[2],
+		 // *pQuadratureUValues[0],*pQuadratureUValues[1],*pQuadratureUValues[2],
+		 quadratureBaseValues[0], quadratureBaseValues[1], quadratureBaseValues[2],
+		 *pQuadratureUValues[0],*pQuadratureUValues[1],*pQuadratureUValues[2],
+		  nuDxUV.testFunctionNumber(),nuDxUV.unknownNumber(),
+		 x,z);
+	  break;
+	}
+	default: {
+	  throw ErrorHandler(__FILE__,__LINE__,
+			     "unexpected operator type",
+			     ErrorHandler::unexpected);
+	}
+      }
+      }
+      break;
+    }
+    default: {
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "unexpected problem type",
+			 ErrorHandler::unexpected);
+    }
+    }
   }
+  
 
   /** 
    * Computes diagonal of the operator
@@ -842,7 +1178,6 @@ public:
 		const real_t& wrst = __gaussLobatto[2]->weight(t)*wrs;
 		
 		real_t fdxgweight = f(x,y,z)* wrst *dets[0]*dets[1]*dets[2];
-		
 		
 		switch(fdxGV.number()){
 		case 0:{
