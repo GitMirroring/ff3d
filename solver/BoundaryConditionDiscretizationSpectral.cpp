@@ -757,7 +757,7 @@ transposedTimesX(const BaseVector& X, BaseVector& Z) const
 		    const size_t dofNumberU = __mesh.dofNumber(J[0],J[1],J[2]);
 		    u_jk_value
 		      += quadratureBaseValues[2][boundaryNumber%2][i]
-		      *  u[__degreeOfFreedomSet(dofNumberU,operatorAlphaUV.unknownNumber())];
+		      *  u[__degreeOfFreedomSet(operatorAlphaUV.testFunctionNumber(),dofNumberU)];
 		  }
 		}
 	      }
@@ -889,8 +889,7 @@ transposedTimesX(const BaseVector& X, BaseVector& Z) const
 		for(size_t p=0; p<__basis[direction[1]]->dimension(); ++p){
 		  I[direction[1]]=p;
 		  const size_t dofNumberV =  __mesh.dofNumber(I[0],I[1],I[2]);
-		  v[__degreeOfFreedomSet(dofNumberV,operatorAlphaUV.testFunctionNumber())]
-				
+		  v[__degreeOfFreedomSet(operatorAlphaUV.unknownNumber(),dofNumberV)]
 		    += quadratureBaseValues[2][boundaryNumber%2][m]*v_np[n][p];
 		}
 	      }
