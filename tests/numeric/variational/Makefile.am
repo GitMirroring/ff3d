@@ -36,4 +36,6 @@ EXTRA_DIST	=					\
 	l2-rhs-f-grad-g-p2.at				\
 							\
 	laplace-dirichlet-cartesian-q1.at		\
-	laplace-dirichlet-p1.at
+	laplace-dirichlet-cartesian-q2.at		\
+	laplace-dirichlet-p1.at				\
+	laplace-dirichlet-p2.at

@@ -19,6 +19,7 @@
 
 SUFFIXES	= .cpp .hpp .idl .c .h .f .F .o .moc 
 
-EXTRA_DIST	= \
-	laplacian-order1-p1.at \
-	laplacian-order1-cartesian-q1.at
+EXTRA_DIST	=				\
+	laplacian-order1-cartesian-q1.at	\
+	laplacian-order1-cartesian-q2.at	\
+	laplacian-order1-p1.at

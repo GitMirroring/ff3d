@@ -60,10 +60,14 @@ AT_FILES =								\
 	numeric/variational/l2-rhs-f-grad-g-p1.at			\
 	numeric/variational/l2-rhs-f-grad-g-p2.at			\
 	numeric/variational/laplace-dirichlet-cartesian-q1.at		\
+	numeric/variational/laplace-dirichlet-cartesian-q2.at		\
 	numeric/variational/laplace-dirichlet-p1.at			\
+	numeric/variational/laplace-dirichlet-p2.at			\
 									\
 	numeric/pde-system/laplacian-order1-cartesian-q1.at		\
+	numeric/pde-system/laplacian-order1-cartesian-q2.at		\
 	numeric/pde-system/laplacian-order1-p1.at			\
+	numeric/pde-system/laplacian-order1-p2.at			\
 									\
 	numeric/variational-system/laplacian-order1-1-cartesian-q1.at	\
 	numeric/variational-system/laplacian-order1-1-p1.at		\
