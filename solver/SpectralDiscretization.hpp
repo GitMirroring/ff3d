@@ -223,6 +223,7 @@ private:
     }
   }
 
+
 public:  
   /** 
    * Assembles the matrix associated to the PDE operators of the PDE
@@ -1165,6 +1166,9 @@ public:
 	  
 	  dets[fdxGV.number()] *= __transform[fdxGV.number()]->inverseDeterminant();
 	 
+	  Vector<real_t> gValues(__mesh.numberOfVertices());
+	  gValues = 0;
+	  
 	  for (size_t r=0; r < __gaussLobatto[0]->numberOfPoints(); ++r) {
 	    const real_t& x = nodesX[r];
 	    const real_t& wr = __gaussLobatto[0]->weight(r);
@@ -1177,30 +1181,47 @@ public:
 		const real_t& z = nodesZ[t];
 		const real_t& wrst = __gaussLobatto[2]->weight(t)*wrs;
 		
-		real_t fdxgweight = f(x,y,z)* wrst *dets[0]*dets[1]*dets[2];
+		real_t fweight = f(x,y,z)* wrst *dets[0]*dets[1]*dets[2];
+		real_t gweight = g(x,y,z)* wrst;
 		
-		switch(fdxGV.number()){
-		case 0:{
-		  fdxgweight *= g.dx(TinyVector<3>(x,y,z));	    
-		  break;
-		}
-		case 1:{
-		  fdxgweight *= g.dy(TinyVector<3>(x,y,z));
-		  break;
-		}
-		case 2:{
-		  fdxgweight *=g.dz(TinyVector<3>(x,y,z)); ;
-		  break;
-		}	 
-		}
-		size_t l=0;
+		real_t mm=0;
 		for (size_t m=0; m<__basis[0]->dimension(); ++m) {
-		  const real_t p1 =  fdxgweight * quadratureBaseValues[0][r][m];
+		  for (size_t p=0;  p<__basis[1]->dimension(); ++p) {
+		    for (size_t q=0; q<__basis[2]->dimension(); ++q) {
+		      switch(fdxGV.number()){
+		      case 0:{
+			gValues[mm] += quadratureBaseDerivativeValues[0][r][m]*
+			  quadratureBaseValues[1][s][p]*quadratureBaseValues[2][t][q]
+			  * gweight;
+			mm++;
+			break;
+		      }
+		      case 1:{
+			gValues[mm] += quadratureBaseValues[0][r][m]*
+			  quadratureBaseDerivativeValues[1][s][p]*quadratureBaseValues[2][t][q]
+			  * gweight;
+			mm++;
+			break;
+		      }
+		      case 2:{
+			gValues[mm] += quadratureBaseValues[0][r][m]*
+			  quadratureBaseValues[1][s][p]*quadratureBaseDerivativeValues[2][t][q]
+			  * gweight;
+			mm++;
+			break;
+		      }	 
+		      }
+		    }
+		  }
+		}
+		  size_t l=0;
+		for (size_t m=0; m<__basis[0]->dimension(); ++m) {
+		  const real_t p1 =  fweight * quadratureBaseValues[0][r][m];
 		  for (size_t p=0;  p<__basis[1]->dimension(); ++p) {
 		    const real_t p2= quadratureBaseValues[1][s][p] *p1;
 		    for (size_t q=0; q<__basis[2]->dimension(); ++q) {
 		      const real_t p3= quadratureBaseValues[2][t][q]*p2;
-		      b[__degreeOfFreedomSet(fdxGV.testFunctionNumber(),l)] +=p3;
+		      b[__degreeOfFreedomSet(fdxGV.testFunctionNumber(),l)] +=p3 * gValues[l];
 		      l++;
 		    }
 		  }
