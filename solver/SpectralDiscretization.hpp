@@ -1009,18 +1009,24 @@ public:
 	    real_t xi= (*__gaussLobatto[0])(i);
 	    quadratureBaseValues[0][i].resize((*__basis[0]).dimension());
 	    (*__basis[0]).getValues(xi,quadratureBaseValues[0][i]);
+	    quadratureBaseDerivativeValues[0][i].resize((*__basis[0]).dimension());
+	    (*__basis[0]).getDerivativeValues(xi,quadratureBaseDerivativeValues[0][i]);
 	  }
 
 	  for (size_t j=0; j < (*__gaussLobatto[1]).numberOfPoints(); ++j) {
 	    real_t yj= (*__gaussLobatto[1])(j);
 	    quadratureBaseValues[1][j].resize((*__basis[1]).dimension());
 	    (*__basis[1]).getValues(yj,quadratureBaseValues[1][j]);
+	    quadratureBaseDerivativeValues[1][j].resize((*__basis[1]).dimension());
+	    (*__basis[1]).getDerivativeValues(yj,quadratureBaseDerivativeValues[1][j]);
 	  }
 
 	  for (size_t k=0; k < (*__gaussLobatto[2]).numberOfPoints(); ++k) {
 	    real_t zk= (*__gaussLobatto[2])(k);
 	    quadratureBaseValues[2][k].resize((*__basis[2]).dimension());
 	    (*__basis[2]).getValues(zk,quadratureBaseValues[2][k]);
+	    quadratureBaseDerivativeValues[2][k].resize((*__basis[2]).dimension());
+	    (*__basis[2]).getDerivativeValues(zk,quadratureBaseDerivativeValues[2][k]);
 	  }
 	  
 	  //construction des nodes
@@ -1182,7 +1188,7 @@ public:
 		const real_t& wrst = __gaussLobatto[2]->weight(t)*wrs;
 		
 		real_t fweight = f(x,y,z)* wrst *dets[0]*dets[1]*dets[2];
-		real_t gweight = g(x,y,z)* wrst;
+		real_t gweight = g(x,y,z);
 		
 		real_t mm=0;
 		for (size_t m=0; m<__basis[0]->dimension(); ++m) {
