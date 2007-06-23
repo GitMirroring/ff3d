@@ -300,7 +300,7 @@ void RealExpressionIntegrate::execute()
     const SpectralMesh& m 
       = static_cast<const SpectralMesh&>(M);
 
-    const ScalarFunctionBase& f = *__realFunction->function();
+    const ScalarFunctionBase& integratedFunction = *f.function();
     TinyVector<3, real_t> X;
     Interval intervalX(m.shape().a()[0],m.shape().b()[0]);
     Interval intervalY(m.shape().a()[1],m.shape().b()[1]);
@@ -314,7 +314,6 @@ void RealExpressionIntegrate::execute()
     GaussLobatto   gaussLobattoY(m.degree(1)+1);
     GaussLobatto   gaussLobattoZ(m.degree(2)+1);
 
-    __realFunction->execute();    
     Vector<real_t>  nodesX(gaussLobattoX.numberOfPoints());
     for (size_t i=0; i<gaussLobattoX.numberOfPoints(); ++i) {
       nodesX[i] = transformX(gaussLobattoX(i));
@@ -337,7 +336,7 @@ void RealExpressionIntegrate::execute()
 	for (size_t k=0; k < gaussLobattoZ.numberOfPoints(); ++k) {	  
 	  X[2]= nodesZ[k];
 	  const real_t& wk = gaussLobattoZ.weight(k);
-	  integral += wi * wj*wk *f(X);
+	  integral += wi * wj * wk *integratedFunction(X);
 	}
       }
     }
