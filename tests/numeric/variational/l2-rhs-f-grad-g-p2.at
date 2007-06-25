@@ -27,16 +27,16 @@ vertex n = (3,3,4);
 
 mesh M = tetrahedrize(structured(n,a,b));
 
-function fx = x+2*y-6*z;
-function gx = 2*x-3*y+5*z;
+function fx =   x + 2*y - 6*z;
+function gx = 2*x - 3*y + 5*z;
 
-function fy = 2*x-3*y-6*z;
-function gy = x-2*y+6*z;
+function fy = 2*x - 3*y - 6*z;
+function gy =   x - 2*y + 6*z;
 
-function fz = 6*x+2*y-z;
-function gz = x+2*y-6*z;
+function fz = 6*x + 2*y - z;
+function gz =   x + 2*y - 6*z;
 
-function uexact = 2*fx-2*fy-6*fz;
+function uexact = 2*fx - 2*fy - 6*fz;
 
 solve(u:P2) in M
   cg(epsilon=1E-30),

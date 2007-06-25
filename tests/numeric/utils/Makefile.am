@@ -22,8 +22,10 @@ SUFFIXES	= .cpp .hpp .idl .c .h .f .F .o .moc
 EXTRA_DIST	=					\
 	femfunction-simplification.at			\
 	function-affectation-cartesian-q1.at		\
+	function-affectation-cartesian-q2.at		\
 	function-affectation-legendre.at		\
 	function-affectation-p1.at			\
+	function-affectation-p2.at			\
 	function-derivative-legendre.at			\
 	function-integrale-cartesian-q1.at		\
 	function-reference-elements-p1.at		\

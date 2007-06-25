@@ -1,0 +1,110 @@
+# This file is part of ff3d - http://www.freefem.org/ff3d
+# Copyright (C) 2005 Stephane Del Pino
+
+# This program is free software; you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation; either version 2, or (at your option)
+# any later version.
+
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+
+# You should have received a copy of the GNU General Public License
+# along with this program; if not, write to the Free Software Foundation,
+# Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.  
+
+# $Id$
+
+AT_SETUP([Laplacian/order 1 [ver.1] (P2-FEM)])
+
+AT_DATA([test.ff],
+[[
+vertex a = (1,0,0);
+vertex b = (3,2,3);
+vertex n = (2,2,3);
+
+mesh M = tetrahedrize(structured(n,a,b));
+
+double a1 = 01;
+double b1 = 02;
+double c1 = 03;
+double d1 = 04;
+
+double a2 = 05;
+double b2 = 06;
+double c2 = 07;
+double d2 = 08;
+
+double a3 = 09;
+double b3 = 10;
+double c3 = 11;
+double d3 = 12;
+
+double ap = 13;
+double bp = 14;
+double cp = 15;
+double dp = 16;
+
+function u1exact = a1*x+b1*y+c1*z+d1 + x*x;
+function u2exact = a2*x+b2*y+c2*z+d2 + y*y;
+function u3exact = a3*x+b3*y+c3*z+d3 + z*z;
+
+function pexact = ap*x+bp*y+cp*z+dp + x*y + x*z + y*z;
+
+solve(u1:P2, u2:P2, u3:P2, p:P2) in M
+  krylov(type=bicg),
+  bicg(epsilon=1E-20)
+{
+  test(v1,v2,v3,q)
+    int(grad(u1)*grad(v1) +dx(p)*v1)
+   +int(grad(u2)*grad(v2) +dy(p)*v2)
+   +int(grad(u3)*grad(v3) +dz(p)*v3)
+   +int(grad(p)*grad(q) +dx(u1)*q+dy(u2)*q+dz(u3)*q)
+   =
+    int((-2+ap+y+z)*v1)
+   +int((-2+bp+x+z)*v2)
+   +int((-2+cp+x+y)*v3)
+   +int(q*(a1+2*x + b2+2*y + c3+2*z));
+
+   u1 = u1exact on M;
+   u2 = u2exact on M;
+   u3 = u3exact on M;
+   p  = pexact  on M;
+}
+
+
+double l2u1error = sqrt(int[M:P2]((u1-u1exact)^2));
+if (l2u1error < 1E-8)
+  cout << "u1: ok\n";
+else
+  cout << "oops: dx(u) u1-u1exact " << l2u1error << "\n";
+
+double l2u2error = sqrt(int[M:P2]((u2-u2exact)^2));
+if (l2u2error < 1E-8)
+  cout << "u2: ok\n";
+else
+  cout << "oops: dx(u) u2-u2exact " << l2u2error << "\n";
+
+double l2u3error = sqrt(int[M:P2]((u3-u3exact)^2));
+if (l2u3error < 1E-8)
+  cout << "u3: ok\n";
+else
+  cout << "oops: dx(u) u3-u3exact " << l2u3error << "\n";
+
+double l2perror = sqrt(int[M:P2]((p-pexact)^2));
+if (l2perror < 1E-8)
+  cout << "p: ok\n";
+else
+  cout << "oops: dx(u) p-pexact " << l2perror << "\n";
+]])
+
+AT_CHECK([$abs_top_builddir/ff3d -V 0 -nw test.ff],0,
+[[u1: ok
+u2: ok
+u3: ok
+p: ok
+]])
+
+AT_CLEANUP

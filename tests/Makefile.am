@@ -70,16 +70,23 @@ AT_FILES =								\
 	numeric/pde-system/laplacian-order1-p2.at			\
 									\
 	numeric/variational-system/laplacian-order1-1-cartesian-q1.at	\
+	numeric/variational-system/laplacian-order1-1-cartesian-q2.at	\
 	numeric/variational-system/laplacian-order1-1-p1.at		\
+	numeric/variational-system/laplacian-order1-1-p2.at		\
 	numeric/variational-system/laplacian-order1-2-cartesian-q1.at	\
+	numeric/variational-system/laplacian-order1-2-cartesian-q2.at	\
 	numeric/variational-system/laplacian-order1-2-p1.at		\
+	numeric/variational-system/laplacian-order1-2-p2.at		\
 	numeric/variational-system/laplacian-order1-3-cartesian-q1.at	\
+	numeric/variational-system/laplacian-order1-3-cartesian-q2.at	\
 	numeric/variational-system/laplacian-order1-3-p1.at		\
 									\
 	numeric/utils/femfunction-simplification.at			\
 	numeric/utils/function-affectation-cartesian-q1.at		\
+	numeric/utils/function-affectation-cartesian-q2.at		\
 	numeric/utils/function-affectation-legendre.at			\
 	numeric/utils/function-affectation-p1.at			\
+	numeric/utils/function-affectation-p2.at			\
 	numeric/utils/function-derivative-legendre.at			\
 	numeric/utils/function-integrale-cartesian-q1.at		\
 	numeric/utils/function-reference-elements-p1.at			\
