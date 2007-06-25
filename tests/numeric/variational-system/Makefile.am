@@ -30,4 +30,5 @@ EXTRA_DIST	=				\
 	laplacian-order1-2-p2.at		\
 	laplacian-order1-3-cartesian-q1.at	\
 	laplacian-order1-3-cartesian-q2.at	\
-	laplacian-order1-3-p1.at
+	laplacian-order1-3-p1.at		\
+	laplacian-order1-3-p2.at
