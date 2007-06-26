@@ -80,6 +80,60 @@ protected:
   virtual void __executeRemaining() = 0;
   virtual bool __hasBoundaryExpression() const = 0;
 
+  std::string __propertyBeginWrite(const VariationalOperator::Property& property) const
+  {
+    switch(property) {
+    case VariationalOperator::mean: {
+      return "{";
+      break;
+    }
+    case VariationalOperator::jump: {
+      return "[";
+      break;
+    }
+    default: {
+      return "";
+    }
+    }
+  }
+
+  std::string __propertyEndWrite(const VariationalOperator::Property& property) const
+  {
+    switch(property) {
+    case VariationalOperator::mean: {
+      return "}";
+      break;
+    }
+    case VariationalOperator::jump: {
+      return "]";
+      break;
+    }
+    default: {
+      return "";
+    }
+    }
+  }
+
+  std::string __unknownTypeBeginWrite() const
+  {
+    return __propertyBeginWrite(__unknownProperty);
+  }
+
+  std::string __unknownTypeEndWrite() const
+  {
+    return __propertyEndWrite(__unknownProperty);
+  }
+
+  std::string __testTypeBeginWrite() const
+  {
+    return __propertyBeginWrite(__testFunctionProperty);
+  }
+
+  std::string __testTypeEndWrite() const
+  {
+    return __propertyEndWrite(__testFunctionProperty);
+  }
+
   char __directionName(const size_t& i) const
   {
     switch(i) {
@@ -278,6 +332,51 @@ private:
   }
 
 protected:
+
+  std::string __propertyBeginWrite(const VariationalOperator::Property& property) const
+  {
+    switch(property) {
+    case VariationalOperator::mean: {
+      return "{";
+      break;
+    }
+    case VariationalOperator::jump: {
+      return "[";
+      break;
+    }
+    default: {
+      return "";
+    }
+    }
+  }
+
+  std::string __propertyEndWrite(const VariationalOperator::Property& property) const
+  {
+    switch(property) {
+    case VariationalOperator::mean: {
+      return "}";
+      break;
+    }
+    case VariationalOperator::jump: {
+      return "]";
+      break;
+    }
+    default: {
+      return "";
+    }
+    }
+  }
+
+  std::string __testTypeBeginWrite() const
+  {
+    return __propertyBeginWrite(__testFunctionProperty);
+  }
+
+  std::string __testTypeEndWrite() const
+  {
+    return __propertyEndWrite(__testFunctionProperty);
+  }
+
   virtual bool __hasBoundaryExpression() const = 0;
 
   char __directionName(const size_t& i) const
@@ -451,8 +550,14 @@ public:
   std::ostream& put(std::ostream& os) const
   {
     os << *__mu
-       << "*grad(" << __unknownName
-       << ")*grad(" << __testFunctionName << ')';
+       << '*'
+       << this->__unknownTypeBeginWrite()
+       << "grad(" << __unknownName << ')'
+       << this->__unknownTypeEndWrite()
+       << '*'
+       << this->__testTypeBeginWrite()
+       << "grad(" << __testFunctionName << ')'
+       << this->__testTypeEndWrite();
     return os;
   }
 
@@ -536,8 +641,14 @@ private:
   std::ostream& put(std::ostream& os) const
   {
     os << *__Alpha
-       << "*d" << __directionName(__j) << '(' << __unknownName << ')'
-       << "*d" << __directionName(__i) << '(' << __testFunctionName << ')';
+       << '*'
+       << this->__unknownTypeBeginWrite()
+       << 'd' << __directionName(__j) << '(' << __unknownName << ')'
+       << this->__unknownTypeEndWrite()
+       << '*'
+       << this->__testTypeBeginWrite()
+       << 'd' << __directionName(__i) << '(' << __testFunctionName << ')'
+       << this->__testTypeEndWrite();
     return os;
   }
 
@@ -676,8 +787,15 @@ private:
   std::ostream& put(std::ostream& os) const
   {
     os << *__nu
-       << '*' << __unknownName
-       << "*d" << __directionName(__number) << "(" << __testFunctionName << ')';
+       << '*'
+       << this->__unknownTypeBeginWrite()
+       << __unknownName
+       << this->__unknownTypeEndWrite()
+       << '*'
+       << this->__testTypeBeginWrite()
+       << 'd' << __directionName(__number) << '(' << __testFunctionName << ')'
+       << this->__testTypeEndWrite();
+
     return os;
   }
 
@@ -799,8 +917,14 @@ private:
   std::ostream& put(std::ostream& os) const
   {
     os << *__nu
-       << "*d" << __directionName(__number) << '(' << __unknownName << ')'
-       << '*' << __testFunctionName;
+       << '*'
+       << this->__unknownTypeBeginWrite()
+       << 'd' << __directionName(__number) << '(' << __unknownName << ')'
+       << this->__unknownTypeEndWrite()
+       << '*'
+       << this->__testTypeBeginWrite()
+       << __testFunctionName
+       << this->__testTypeEndWrite();
     return os;
   }
 
@@ -942,8 +1066,14 @@ public:
   std::ostream& put(std::ostream& os) const
   {
     os << *__Alpha
-       << '*' << __unknownName
-       << '*' << __testFunctionName;
+       << '*'
+       << this->__unknownTypeBeginWrite()
+       << __unknownName
+       << this->__unknownTypeEndWrite()
+       << '*'
+       << this->__testTypeBeginWrite()
+       << __testFunctionName
+       << this->__testTypeEndWrite();
     return os;
   }
 
@@ -1042,7 +1172,10 @@ private:
   std::ostream& put(std::ostream& os) const
   {
     os << *__f
-       << '*' << __testFunctionName;
+       << '*'
+       << this->__testTypeBeginWrite()
+       << __testFunctionName
+       << this->__testTypeEndWrite();
     return os;
   }
 
@@ -1143,9 +1276,11 @@ private:
    */
   std::ostream& put(std::ostream& os) const
   {
-    os << *__f << "*d"<< __directionName(__number)
-       << '(' << *__g
-       << ")*" << __testFunctionName;
+    os << *__f << '*'
+       << 'd'<< __directionName(__number) << '(' << *__g << ')'
+       << this->__testTypeBeginWrite()
+       << '*' << __testFunctionName
+       << this->__testTypeEndWrite();
     return os;
   }
 
@@ -1272,8 +1407,10 @@ private:
    */
   std::ostream& put(std::ostream& os) const
   {
-    os << *__f << "*d"<< __directionName(__number)
-       << '(' <<  __testFunctionName << ')';
+    os << *__f << '*'
+       << this->__testTypeBeginWrite()
+       <<'d'<< __directionName(__number) << '(' <<  __testFunctionName << ')'
+       << this->__testTypeEndWrite();
     return os;
   }
 
@@ -1386,8 +1523,11 @@ private:
    */
   std::ostream& put(std::ostream& os) const
   {
-    os << *__f << "*grad("<< *__g
-       << ")*grad(" << __testFunctionName << ')';
+    os << *__f << "*grad("<< *__g << ')'
+       <<'*'
+       << this->__testTypeBeginWrite()
+       << "grad(" << __testFunctionName << ')'
+       << this->__testTypeEndWrite();
     return os;
   }
 
