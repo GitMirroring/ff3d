@@ -39,6 +39,7 @@
 \def\pov{\texttt{POV-Ray}}
 \def\medit{\texttt{Medit}}
 \def\pw{\texttt{ParaView}}
+\def\mv{\texttt{MayaVi}}
 \def\dx{\texttt{OpenDx}}
 
 \def\eq#1{\Blue{\begin{equation}#1\end{equation}}}
@@ -141,11 +142,11 @@ runs on a number of operating systems. You will need to learn to use
 Finally 3D graphics to display the solution of PDEs is also a
 formidable problem and so {\ff} produces output files which can be
 visualized with {\medit} (a simple package written by Pascal
-\textsc{Frey}), {\pw} (from KitWare) or {\dx} (data explorer), IBM's
-display software.  While {\medit} or {\pw} run in
-MS-Windows, MacOS and Unix (so long as \texttt{OpenGL} is installed),
-{\dx} is really a unix package and so to run it in windows one needs
-to install an X11 package (such as Xfree86) and \texttt{cygwin}.
+\textsc{Frey}), {\pw} (from KitWare), {\mv} or {\dx} (data explorer),
+IBM's display software.  While {\medit} or {\pw} run in MS-Windows,
+MacOS and Unix (so long as \texttt{OpenGL} is installed), {\dx} is
+really a unix package and so to run it in windows one needs to install
+an X11 package (such as Xfree86) and \texttt{cygwin}.
 
 \section{Configurations}
 
@@ -255,6 +256,10 @@ have to install, the pre-processing and and post-processing tools:
   freely download from
   \begin{quotation}
     \URL{http://www.paraview.org}.
+  \end{quotation}
+\item Another interesting tool based on VTK is {\mv}
+  \begin{quotation}
+    \URL{http://mayavi.sourceforge.net}.
   \end{quotation}
 \item {\dx}, another free visualization software, very powerful and
   open source but somewhat complex; it uses the same pipeline approach
@@ -2441,10 +2446,14 @@ A \emph{built-in} input and output instruction set can be used to
 read/write files using complex formats. User cannot really change
 them but can provide options.
 
-Those functions are typically variants of\texttt{save} and
-\texttt{read}. Their syntax is
+Those functions are typically variants of \texttt{save} and
+\texttt{read}.
+
+\subparagraph{The \texttt{save} instruction.}
+
+The syntax of the \texttt{save} instruction is
 \begin{code}
-   save(<format>, <filename>, <function-or-field>, <mesh>[, <filetype>]);
+  save(<format>, <filename>, <function-or-field-list>, <mesh>[, <filetype>]);
 \end{code}
 With the following options:
 \begin{itemize}
@@ -2461,7 +2470,7 @@ With the following options:
        \hline
        MEdit (mesh) & \texttt{medit}\\
        \hline
-       {\pw} & \texttt{vtk}\\
+       {\pw} / {\mv} & \texttt{vtk}\\
        \hline
      \end{tabular}
      \caption{Supported file formats}
@@ -2470,11 +2479,11 @@ With the following options:
 
  \item \texttt{<filename>} is a \emph{string} containing the name of
    the file stored on the disk,
- \item \texttt{<function-or-field>} is used to refer to a
+ \item \texttt{<function-or-field-list>} is used to refer to a
    \emph{function} (usually a \emph{function variable}) or a field of
-   functions.
- \item \texttt{<mesh>} is used to define the mesh which will be used
-   to proceed saving.
+   functions, or a list of both of them.
+ \item \texttt{<mesh>} is the mesh that will be used to proceed
+   saving (automatic interpolation is possible).
  \item The last parameter \texttt{<filetype>} is the second
    \emph{optional} parameter, it is used to define the file type.
    Possible file types are given on table~\ref{tab:file-types}. Note
@@ -2510,7 +2519,15 @@ With the following options:
    File extensions are generated automatically according to the type of
    the mesh, for instance \texttt{.vti} (cartesian mesh of hexahedra)
    or \texttt{.vtu} (unstructured grid). \textbf{The mesh is saved
-     with the function in one file.}
+     with the function in one file.} Up to now, the \texttt{vtk}
+   format is the only one that supports lists of functions and
+   fields. The instruction
+   \begin{code}
+     save(vtk,"foo",{[u,v,w],p,rho},M);
+   \end{code}
+   saves the field $(u,v,w)$ and the scalar functions $p$ and $\rho$
+   into one file: \texttt{foo.vtu} (if \texttt{M} is unstructured) or
+   \texttt{foo.vti} (if \texttt{M} is a cartesian mesh).
  \end{remark}
 
  \begin{remark}[\texttt{medit} format]
@@ -2525,6 +2542,70 @@ With the following options:
    \end{code}
    This code creates the two files \texttt{foo.bb} and \texttt{foo.mesh}.
  \end{remark}
+
+\subparagraph{The \texttt{read} instruction.}
+
+In fact, there is two kind of read instruction:
+\begin{itemize}
+\item to read a mesh (an tetrahedral unstructured grid for instance)
+\item to read a function defined on a given mesh
+\end{itemize}
+
+The syntax to read a mesh is
+\begin{code}
+  read(<format>, <filename> [, <filetype>]);
+\end{code}
+\begin{itemize}
+\item The \texttt{<format>} is one of
+  \begin{itemize}
+  \item \texttt{gmsh} format from \texttt{http://www.geuz.org/gmsh/},
+  \item \texttt{medit} INRIA mesh format,
+  \item \texttt{vtk} the VTK XML format.
+  \end{itemize}
+\end{itemize}
+
+An example of use is
+\begin{code}
+  mesh M = read(gmsh,"mesh.msh");
+\end{code}
+
+The syntax of the \texttt{read} \emph{function} instruction is
+\begin{code}
+  read(<format>, <filename>[:<function-or-field-name>][:<number>],
+       <mesh> [, <filetype>]);
+\end{code}
+\begin{itemize}
+\item The \texttt{<format>} is given in table~\ref{tab:fileFormat},
+\item \texttt{<mesh>} is the mesh where the function is defined,
+\item \texttt{<filename>} is the file name containing the function values,
+\item if the format support multiple data (\textsc{vtk} for instance)
+  one must precise which field or function is to be read.
+\item The read instruction only returns scalar functions, so a field
+  is to be read component by component, \texttt{<number>} is the
+  component number.
+\end{itemize}
+
+Let \texttt{M} be an arbitrary mesh.
+\begin{code}
+  function f = read(medit,"data.bb",M);
+\end{code}
+reads a function from the file \texttt{data.bb}.
+\begin{code}
+  function u = read(medit,"velocity.bb":0,M);
+  function v = read(medit,"velocity.bb":1,M);
+  function w = read(medit,"velocity.bb":2,M);
+\end{code}
+places the three components of a field stored in the file
+\texttt{velocity.bb} into three functions \texttt{u}, \texttt{v} and
+\texttt{w}.
+\begin{code}
+  function u = read(medit,"ns.vti":"[u,v,w]":0,M);
+  function v = read(medit,"ns.vti":"[u,v,w]":1,M);
+  function w = read(medit,"ns.vti":"[u,v,w]":2,M);
+  function p = read(medit,"ns.vti":"p",M);
+\end{code}
+reads the field labeled \texttt{[u,v,w]} and the function \texttt{p}
+from the same file.
 
 \paragraph{User ``defined''}
 This provides more basic stuffs to allow the user to read/write to
