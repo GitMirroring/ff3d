@@ -207,7 +207,7 @@ __proceed() const
       {  
 	XMLTag dataarray("DataArray");
 	ReferenceCounting<XMLAttribute>
-	  type = new XMLAttribute("type","Float32");
+	  type = new XMLAttribute("type","Float64");
 	dataarray.add(type);
 	ReferenceCounting<XMLAttribute>
 	  name = new XMLAttribute("Name","Position");
@@ -325,7 +325,7 @@ __proceed() const
 
       XMLTag dataarray("DataArray");
       ReferenceCounting<XMLAttribute>
-	type = new XMLAttribute("type","Float32");
+	type = new XMLAttribute("type","Float64");
       dataarray.add(type);
       ReferenceCounting<XMLAttribute>
 	name = new XMLAttribute("Name",stringify(function));
@@ -371,7 +371,7 @@ __proceed() const
 
       XMLTag dataArray("DataArray");
       ReferenceCounting<XMLAttribute> type
-	= new XMLAttribute("type","Float32");
+	= new XMLAttribute("type","Float64");
       dataArray.add(type);
       ReferenceCounting<XMLAttribute> name
 	= new XMLAttribute("Name",stringify(field));
@@ -470,7 +470,7 @@ __proceed<Structured3DMesh>() const
 
       XMLTag dataArray("DataArray");
       ReferenceCounting<XMLAttribute> type
-	= new XMLAttribute("type","Float32");
+	= new XMLAttribute("type","Float64");
       dataArray.add(type);
       ReferenceCounting<XMLAttribute> name
 	= new XMLAttribute("Name",stringify(function));
@@ -517,7 +517,7 @@ __proceed<Structured3DMesh>() const
 
       XMLTag dataArray("DataArray");
       ReferenceCounting<XMLAttribute> type
-	= new XMLAttribute("type","Float32");
+	= new XMLAttribute("type","Float64");
       dataArray.add(type);
       ReferenceCounting<XMLAttribute> name
 	= new XMLAttribute("Name",stringify(field));

@@ -57,7 +57,7 @@ AT_CHECK([$abs_top_builddir/ff3d]EXEEXT [-nw -V 0 test.ff],0,
   <UnstructuredGrid>
     <Piece NumberOfCells="40" NumberOfPoints="30">
       <Points>
-        <DataArray Name="Position" NumberOfComponents="3" format="ascii" type="Float32">
+        <DataArray Name="Position" NumberOfComponents="3" format="ascii" type="Float64">
  0 0 0 0 0 0.25 0 0 0.5 0 0 0.75 0 0 1 0 3 0 0 3 0.25 0 3 0.5 0 3 0.75 0 3 1 1 0 0 1 0 0.25 1 0 0.5 1 0 0.75 1 0 1 1 3 0 1 3 0.25 1 3 0.5 1 3 0.75 1 3 1 2 0 0 2 0 0.25 2 0 0.5 2 0 0.75 2 0 1 2 3 0 2 3 0.25 2 3 0.5 2 3 0.75 2 3 1
         </DataArray>
       </Points>
@@ -73,10 +73,10 @@ AT_CHECK([$abs_top_builddir/ff3d]EXEEXT [-nw -V 0 test.ff],0,
         </DataArray>
       </Cells>
       <PointData>
-        <DataArray Name="x" NumberOfComponents="1" format="ascii" type="Float32">
+        <DataArray Name="x" NumberOfComponents="1" format="ascii" type="Float64">
  0 0 0 0 0 0 0 0 0 0 1 1 1 1 1 1 1 1 1 1 2 2 2 2 2 2 2 2 2 2
         </DataArray>
-        <DataArray Name="[f,(z+1),(-y+2)]" NumberOfComponents="3" format="ascii" type="Float32">
+        <DataArray Name="[f,(z+1),(-y+2)]" NumberOfComponents="3" format="ascii" type="Float64">
  0 1 2 0 1.25 2 0 1.5 2 0 1.75 2 0 2 2 0 1 -1 0 1.25 -1 0 1.5 -1 0 1.75 -1 0 2 -1 0 1 2 0 1.25 2 0 1.5 2 0 1.75 2 0 2 2 0 1 -1 0.75 1.25 -1 1.5 1.5 -1 2.25 1.75 -1 3 2 -1 0 1 2 0 1.25 2 0 1.5 2 0 1.75 2 0 2 2 0 1 -1 1.5 1.25 -1 3 1.5 -1 4.5 1.75 -1 6 2 -1
         </DataArray>
       </PointData>
