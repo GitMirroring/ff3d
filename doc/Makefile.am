@@ -166,3 +166,5 @@ CLEANFILES=					\
 SUBDIRS	=					\
 	 doc-tests
 
+#  install the man page
+man_MANS=ff3d.1
