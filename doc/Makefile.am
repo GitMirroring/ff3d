@@ -23,9 +23,9 @@
 SUFFIXES	= .cpp .hpp .idl .c .h .f .F .o .moc .tex .eps .pdf .ps .dvi
 
 EXTRA_DIST	=				\
-	freefem3dDoc.tex			\
 	cygwin.eps				\
 	cygwin.pdf				\
+	eclbkbox.sty				\
 	example1-u-dx.pdf			\
 	example1-u-dx.ps			\
 	example1-u-medit.pdf			\
@@ -36,6 +36,7 @@ EXTRA_DIST	=				\
 	example1-v-medit.ps			\
 	folder.eps				\
 	folder.pdf				\
+	freefem3dDoc.tex			\
 	onesphere.eps				\
 	onesphere.pdf				\
 	penal1.ps				\
@@ -58,7 +59,8 @@ EXTRA_DIST	=				\
 	u.pdf					\
 	uu.eps					\
 	uu.pdf					\
-	eclbkbox.sty
+						\
+	ff3d.1
 
 if GENERATE_DOCUMENTATION
 

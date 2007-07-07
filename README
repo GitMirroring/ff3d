@@ -1,4 +1,4 @@
-	FreeFEM3D (aka ff3d) is a 3d version of FreeFEM.
+	FreeFEM3D (aka ff3d) is a 3d general solver
 
 
 0) Contents
@@ -25,7 +25,7 @@
 1) License issue and Warranty
    ==========================
 
-  Copyright (C) 2001-2006 Stéphane Del Pino
+  Copyright (C) 2001-2007 Stéphane Del Pino
 
   ff3d is free software; you can redistribute it and/or modify
   it under the terms of the GNU General Public License as published by
@@ -55,15 +55,16 @@
   either the PDE in strong formulation or weak (variational)
   formulation.
 
-  ff3d does not use standard Finite Elements method but a Fictitious
-  Domain approach. The geometry is described using Constructive Solid
+  ff3d can use either the Finite Elements method (the mesh of the
+  geometry being provided by the user) or a Fictitious Domain like
+  approach where the geometry is described using Constructive Solid
   Geometry (CSG). This description is done using the POV-Ray language
   but others such as VRML could be added.
 
   The processing of the results is left to the user.  One can use
-  various graphic tools: OpenDX being the most powerful free software
-  on the market nowadays. The implementation of a VTK base
-  visualization module is underway.
+  various graphic tools: output in the MEdit mesh format or VTK are
+  supported. The implementation of a VTK base visualization module is
+  underway.
 
   The goal of ff3d is to provide a good teaching tool and a research
   toolbox (the code is written in C++ and its design is such that new
@@ -127,17 +128,17 @@
   a) Generalities
      ------------
 
-  Note that g++-3.x is required to compile ff3d!
-  [ Previous versions (g++-2.x) compilers are NOT supported! ]
+  Note that g++-4.x is required to compile ff3d!
+  [ Previous versions (g++-3.x) compilers are no more supported! ]
 
   If you got the sources using cvs, to generate the configure script,
   you will also need:
   - autoconf (version higher than 2.50)
-  - automake (version 1.6 recommanded)
+  - automake (version 1.9 recommended)
   - libtools
 
-  The following softwares are required
-  - g++ (version >= 3)
+  The following packages are required
+  - g++ (version >= 4)
   - bison
 
   The following are optional (but recommended)
@@ -199,10 +200,12 @@
 	- Olivier Pironneau <Olivier.Pironneau@math.jussieu.fr>
 
   Developers:
+	- Jean-Baptiste Apoung Kamga Del Pino <apoung@ann.jussieu.fr>
 	- Stéphane Del Pino <Stephane.DelPino@math.jussieu.fr>
-	- Cécile Dobrzynski <dobrzyns@ann.jussieu.fr>
+	- Driss Yakoubi <yakoubi@ann.jussieu.fr>
 
   Contributor:
+	- Cécile Dobrzynski <dobrzyns@ann.jussieu.fr>
 	- Pascal Havé <Pascal.Have@math.jussieu.fr>
 
   Debian Packager:
