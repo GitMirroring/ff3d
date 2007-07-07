@@ -106,22 +106,25 @@
 Finite Element
   Method in 3~Dimensions''}.
 
-This software will assist you in solving problems which are modeled
-by partial differential equations.  As the name indicates it is
-free, (subject to the GPL guidelines), it uses FEM (the finite
-element method) and it is for three dimensional problems.
+This software will assist you in solving problems which are modeled by
+partial differential equations.  As the name indicates it is free
+(subject to the GPL guidelines), it uses FEM (the finite element
+method) and it is for three dimensional problems.
 
 Some mathematical knowledge is needed to use {\ff}, since you are
 required to input the partial differential equations which describe
 your problem.
 
-Based on our experience with \texttt{FreeFEM 3.4, FreeFEM+,
-FreeFEM++} we believe that the best way to describe a problem is
-through a language adapted to partial differential equations (PDE).
-Thus for each problem one needs to write a program and submit it to
-{\ff} which will compile it and run it, and/or report bugs.
-Therefore it is impossible to use {\ff} without reading some part of
-this manual or going through some of the examples.
+\section{Introduction}
+\label{sec:introduction}
+
+Based on our experience with \texttt{FreeFEM 3.4, FreeFEM+, FreeFEM++}
+we believe that the best way to describe a problem is through a
+language adapted to partial differential equations (PDE).  Thus for
+each problem one needs to write a program and submit it to {\ff} which
+will compile it and run it, and/or report bugs.  Therefore it is
+impossible to use {\ff} without reading some part of this manual or
+going through some of the examples.
 
 There are 3 steps to solve a PDE
 %
@@ -131,13 +134,78 @@ There are 3 steps to solve a PDE
 \item display graphically the output.
 \end{enumerate}
 %
+\subsection{Geometry description}
+\label{eq:geometry-description}
+
 The input of the geometry for a tri-dimensional problem is a
 formidable task; the entire CAD industry is busy with it. Realizing
-this, {\ff} relies on another program to define the geometry: \pov.
+this, {\ff} offers two possibilities:
+\begin{enumerate}
+\item use an unstructured mesh that describes the geometry, or
+\item use Constructive Solid Geometry (CSG) and then a fictitious
+  domain like method
+\end{enumerate}
 
-{\pov} is an image synthesis software which is also free and also
-runs on a number of operating systems. You will need to learn to use
-{\pov} to use {\ff}.
+We will now give a short description for these two approaches since it
+is essential for the user to have them in mind. Much more details will
+be given in this manual.
+
+\subsubsection{Using standard finite elements}
+\label{sec:using-standard-fem}
+
+{\ff} does not contain 3D unstructured mesh generator. However it can
+manage unstructured meshes. One can use an external mesh
+generator. Typically, one can generate a tetrahedral mesh (conforming
+to the geometry) that {\ff} will read. Some free 3D mesh generator
+packages are now available, for instance one can use
+\begin{itemize}
+\item \texttt{tetgen} hosted at \URL{http://tetgen.berlios.de},
+\item \texttt{gmsh} that can be downloaded at \URL{http://www.geuz.org/gmsh}.
+\end{itemize}
+See section~\ref{sec:input-ouput} for more information about the
+formats that {\ff} can read.
+
+\begin{remark}
+Using this strategy, {\ff} behaves as a standard finite element solver.
+\end{remark}
+
+\subsubsection{Using fictitious domain approaches}
+\label{seq:using-standard-fem}
+
+The other strategy consists in solving the problem without creating a
+conforming mesh of the geometry. To do so, we use a fictitious domain
+method. Shortly, it consists in solving the problem in a box and
+impose in some way the boundary conditions to get a good approximation
+of the initial problem. The paragraph~\ref{sec:efdm} gives more
+details on the penalty method implemented in {\ff}.
+
+In fact, this method only requires the knowledge of the characteristic
+function $\mathbf{1}_{\Omega}$ of the computational domain $\Omega$:
+\begin{bequation*}
+  \mathbf{1}_{\Omega}(x)=
+  \left\{
+  \begin{array}{l}
+    1\mbox{ if }x\in\Omega,\\
+    0\mbox{ if }x\not\in\Omega.
+  \end{array}
+  \right.
+\end{bequation*}
+
+{\ff} allows different ways to define this characteristic function. It
+can be analytic, for instance the domain can be defined being the set
+or $\setR^3$ such that $x^2+y^2+z^2<1$.
+
+The domain can also be defined using Constructive Solid
+Geometry\footnote{\URL{http://en.wikipedia.org/wiki/Constructive\_solid\_geometry}}. However,
+to describe the geometric constructions {\ff} uses another language:
+{\pov}'s language.
+
+{\pov} is an image synthesis software which is also free and also runs
+on a number of operating systems. You will need to learn to use {\pov}
+to use {\ff}.
+
+\subsection{Post-processing}
+\label{sec:intro-post-processing}
 
 Finally 3D graphics to display the solution of PDEs is also a
 formidable problem and so {\ff} produces output files which can be
@@ -1135,7 +1203,7 @@ invoked to solve (\ref{eq:laplace1}):
 For Neumann problem the fictitious domain method is much more
 natural. Consider
 \begin{bequation}
-   \label{eq:laplace1b}
+   \label{eq:laplace2}
    \left|
      \begin{array}[l]{l}
        u-\nabla\cdot\nu\nabla u = f\mbox{ in }\Omega\\
@@ -2439,6 +2507,7 @@ be evaluated at the quadrature vertices.
 \section{Other Instructions}
 
 \subsection{Input and output}
+\label{sec:input-ouput}
 
 \paragraph{Built-in.}
 
@@ -2848,9 +2917,5 @@ which the solution is displayed could have been included as well.}
 %%\input{freefem3dDoc.ind}
 
 \end{document}
-
-% Local Variables:
-% TeX-master: "freefem3dDoc"
-% End:
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
