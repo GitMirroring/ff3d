@@ -634,24 +634,6 @@ declaration:
 
   $$ = new InstructionDeclaration<FunctionExpression, FunctionVariable>(*$2,f);
 }
-| FEMFUNCTION NAME '(' meshexp ',' DISCRETIZATIONTYPE ')'
-{
-  VariableLexerRepository::instance().add(*$2,VARFNCTID);
-  fferr(0) << "warning: line " << fflexer->lineno()
-	   << ": deprecated syntaxe \"femfunction name(meshName,discretizationType)\"\n";
-  fferr(0) << "warning: use \"femfunction name(meshName:discretizationType)\"\n";
-
-  ReferenceCounting<RealExpression> __zero
-    = new RealExpressionValue(0.);
-
-  ReferenceCounting<FunctionExpression> zero
-    = new FunctionExpressionConstant(__zero);
-
-  ReferenceCounting<FunctionExpression> f
-    = new FunctionExpressionFEM($4, zero, $6);
-
-  $$ = new InstructionDeclaration<FunctionExpression, FunctionVariable>(*$2,f);
-}
 | FEMFUNCTION NAME '(' meshexp ':' DISCRETIZATIONTYPE ')'
 {
   VariableLexerRepository::instance().add(*$2,VARFNCTID);
@@ -687,13 +669,6 @@ declaration:
   ReferenceCounting<FunctionExpression> f
     = new FunctionExpressionFEM($4, $7,				
 				DiscretizationType::lagrangianFEM1);
-  $$ = new InstructionDeclaration<FunctionExpression, FunctionVariable>(*$2,f);
-}
-| FEMFUNCTION NAME '(' meshexp ',' DISCRETIZATIONTYPE ')' '=' fdexp
-{
-  VariableLexerRepository::instance().add(*$2,VARFNCTID);
-  ReferenceCounting<FunctionExpression> f
-    = new FunctionExpressionFEM($4, $9, $6);
   $$ = new InstructionDeclaration<FunctionExpression, FunctionVariable>(*$2,f);
 }
 | FEMFUNCTION NAME '(' meshexp ':' DISCRETIZATIONTYPE ')' '=' fdexp
