@@ -228,10 +228,8 @@ void
 InstructionAffectation<FunctionExpression, FunctionVariable>::
 execute()
 {
-  __expression->execute();
-  ConstReferenceCounting<ScalarFunctionBase> newValue = __expression->function();
-
-  FunctionVariable* functionVariable = VariableRepository::instance().findVariable<FunctionVariable>(__variableName);
+  FunctionVariable* functionVariable
+    = VariableRepository::instance().findVariable<FunctionVariable>(__variableName);
 
   ConstReferenceCounting<FunctionExpression> f = functionVariable->expression();
 
@@ -243,19 +241,32 @@ execute()
 
     Information::instance().setMesh(femFunction.baseMesh());
 
+    __expression->execute();
+
     FEMFunctionBuilder builder;
     builder.build(femFunction.discretizationType(),
 		  femFunction.baseMesh(),
-		  *newValue);
+		  *__expression->function());
 
-    (*functionVariable) = new FunctionExpressionValue(builder.getBuiltScalarFunction(), false);
+    (*functionVariable)
+      = new FunctionExpressionValue(builder.getBuiltScalarFunction(), false);
 
     Information::instance().unsetMesh();
     break;
   }
   case ScalarFunctionBase::spectral: {
-    const SpectralFunction& spectralFunction = dynamic_cast<const SpectralFunction&>(scalarFunction);
-    (*functionVariable) = new FunctionExpressionValue(new SpectralFunction(spectralFunction.mesh(), *newValue),false);
+    const SpectralFunction& spectralFunction
+      = dynamic_cast<const SpectralFunction&>(scalarFunction);
+    const Mesh* mesh = spectralFunction.mesh();
+    Information::instance().setMesh(mesh);
+
+    __expression->execute();
+
+    (*functionVariable)
+      = new FunctionExpressionValue(new SpectralFunction(spectralFunction.mesh(),
+							 *__expression->function()),
+				    false);
+    Information::instance().unsetMesh();
     break;
   }
   default: {
