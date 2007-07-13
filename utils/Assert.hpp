@@ -22,6 +22,8 @@
 
 #ifndef NDEBUG
 
+#include <config.h>
+
 #include <ErrorHandler.hpp>
 #include <Stringify.hpp>
 
@@ -31,6 +33,7 @@
 #define ASSERT(expression)						\
   if (not (expression)) {						\
     std::cerr << "##############################################\n";	\
+    std::cerr << __FILE__ << ':' << __LINE__  << '\n';			\
     std::cerr << "assertion failed: '"+stringify(#expression)+"'\n";	\
     std::cerr << "to attach gdb to this process do\n";			\
     std::cerr << "\tgdb -pid " << getpid() << '\n';			\
