@@ -192,9 +192,9 @@ real_t RealExpressionIntegrate::__integrate(const MeshType& M,
        not(iCell.end()); ++iCell) {
     const CellType& C = *iCell;
     typename FiniteElementTraits<CellType,
-                                 DiscretizationType::lagrangianFEM1>::Transformation T(C);
+                                 ScalarDiscretizationType::lagrangianFEM1>::Transformation T(C);
     typename FiniteElementTraits<CellType,
-                                 DiscretizationType::lagrangianFEM1>::JacobianTransformation J(T);
+                                 ScalarDiscretizationType::lagrangianFEM1>::JacobianTransformation J(T);
 
     TinyVector<3, real_t> X;
     for (size_t i=0; i<QuadratureType::numberOfQuadraturePoints; ++i) {
@@ -211,25 +211,25 @@ real_t RealExpressionIntegrate::__integrate(const MeshType& M,
 					    FunctionExpression& f)
 {
   switch(this->__discretizationType) {
-  case DiscretizationType::lagrangianFEM0: {
+  case ScalarDiscretizationType::lagrangianFEM0: {
     typedef typename FiniteElementTraits<typename MeshType::CellType,
-                                         DiscretizationType::lagrangianFEM0>::Type
+                                         ScalarDiscretizationType::lagrangianFEM0>::Type
       FiniteElementType;
     typedef typename FiniteElementType::QuadratureType QuadratureType;
     const QuadratureType& Q  = QuadratureType::instance();
     return __integrate(M,Q,f);
   }
-  case DiscretizationType::lagrangianFEM1: {
+  case ScalarDiscretizationType::lagrangianFEM1: {
     typedef typename FiniteElementTraits<typename MeshType::CellType,
-                                         DiscretizationType::lagrangianFEM1>::Type
+                                         ScalarDiscretizationType::lagrangianFEM1>::Type
       FiniteElementType;
     typedef typename FiniteElementType::QuadratureType QuadratureType;
     const QuadratureType& Q  = QuadratureType::instance();
     return __integrate(M,Q,f);
   }
-  case DiscretizationType::lagrangianFEM2: {
+  case ScalarDiscretizationType::lagrangianFEM2: {
     typedef typename FiniteElementTraits<typename MeshType::CellType,
-                                         DiscretizationType::lagrangianFEM2>::Type
+                                         ScalarDiscretizationType::lagrangianFEM2>::Type
       FiniteElementType;
     typedef typename FiniteElementType::QuadratureType QuadratureType;
     const QuadratureType& Q  = QuadratureType::instance();
@@ -358,7 +358,7 @@ void RealExpressionIntegrate::execute()
 
 RealExpressionIntegrate::RealExpressionIntegrate(ReferenceCounting<FunctionExpression> f,
 						 ReferenceCounting<MeshExpression> m,
-						 const DiscretizationType::Type& discretizationType)
+						 const ScalarDiscretizationType::Type& discretizationType)
   : __realFunction(f),
     __mesh(m),
     __discretizationType(discretizationType)

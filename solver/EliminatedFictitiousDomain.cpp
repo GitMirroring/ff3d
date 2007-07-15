@@ -23,7 +23,7 @@
 #include <ScalarFunctionBase.hpp>
 #include <Mesh.hpp>
 
-template <DiscretizationType::Type TypeOfDiscretization,
+template <ScalarDiscretizationType::Type TypeOfDiscretization,
 	  typename MeshType>
 ReferenceCounting<BoundaryConditionDiscretization>
 EliminatedFictitiousDomain::__discretizeBoundaryConditionsOnMesh()
@@ -38,7 +38,7 @@ EliminatedFictitiousDomain::__discretizeBoundaryConditionsOnMesh()
 }
 
 
-template <DiscretizationType::Type TypeOfDiscretization>
+template <ScalarDiscretizationType::Type TypeOfDiscretization>
 ReferenceCounting<BoundaryConditionDiscretization>
 EliminatedFictitiousDomain::__discretizeBoundaryConditions()
 {
@@ -59,13 +59,13 @@ EliminatedFictitiousDomain::__discretizeBoundaryConditions()
 ReferenceCounting<BoundaryConditionDiscretization>
 EliminatedFictitiousDomain::discretizeBoundaryConditions()
 {
-  switch (this->__discretizationType.type()) {
-  case DiscretizationType::lagrangianFEM1: {
-    return this->__discretizeBoundaryConditions<DiscretizationType::lagrangianFEM1>();
+  switch (this->__discretizationType[0].type()) {
+  case ScalarDiscretizationType::lagrangianFEM1: {
+    return this->__discretizeBoundaryConditions<ScalarDiscretizationType::lagrangianFEM1>();
     break;
   }
-  case DiscretizationType::lagrangianFEM2: {
-    return this->__discretizeBoundaryConditions<DiscretizationType::lagrangianFEM2>();
+  case ScalarDiscretizationType::lagrangianFEM2: {
+    return this->__discretizeBoundaryConditions<ScalarDiscretizationType::lagrangianFEM2>();
     break;
   }
   default: {

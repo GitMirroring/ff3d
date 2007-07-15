@@ -283,7 +283,7 @@ private:
    * @param mesh given mesh
    */
   template <typename MeshType>
-  void __build(const DiscretizationType& discretizationType,
+  void __build(const ScalarDiscretizationType& discretizationType,
 	       const MeshType& mesh);
 public:
   /** 
@@ -312,7 +312,7 @@ public:
    * @param discretizationType given discretizationType
    * @param mesh given mesh
    */
-  void build(const DiscretizationType& discretizationType,
+  void build(const ScalarDiscretizationType& discretizationType,
 	     const Mesh& mesh);
 };
 
@@ -337,36 +337,36 @@ __buildLegendre<SpectralMesh>(const SpectralMesh& mesh)
 
 template <typename MeshType>
 void DegreeOfFreedomPositionsSet::Builder::
-__build(const DiscretizationType& discretizationType,
+__build(const ScalarDiscretizationType& discretizationType,
 	const MeshType& mesh)
 {
   typedef typename MeshType::CellType CellType;
   switch(discretizationType.type()) {
-  case DiscretizationType::lagrangianFEM0: {
+  case ScalarDiscretizationType::lagrangianFEM0: {
     typedef
       typename FiniteElementTraits<CellType,
-      DiscretizationType::lagrangianFEM0>::Type
+      ScalarDiscretizationType::lagrangianFEM0>::Type
       FiniteElementType;
     __buildFEM<MeshType, FiniteElementType>(mesh);
     break;
   }
-  case DiscretizationType::lagrangianFEM1: {
+  case ScalarDiscretizationType::lagrangianFEM1: {
     typedef
       typename FiniteElementTraits<CellType,
-      DiscretizationType::lagrangianFEM1>::Type
+      ScalarDiscretizationType::lagrangianFEM1>::Type
       FiniteElementType;
     __buildFEM<MeshType, FiniteElementType>(mesh);
     break;
   }
-  case DiscretizationType::lagrangianFEM2: {
+  case ScalarDiscretizationType::lagrangianFEM2: {
     typedef
       typename FiniteElementTraits<CellType,
-      DiscretizationType::lagrangianFEM2>::Type
+      ScalarDiscretizationType::lagrangianFEM2>::Type
       FiniteElementType;
     __buildFEM<MeshType, FiniteElementType>(mesh);
     break;
   }
-  case DiscretizationType::spectralLegendre: {
+  case ScalarDiscretizationType::spectralLegendre: {
     __buildLegendre<MeshType>(mesh);
     break;
   }
@@ -380,7 +380,7 @@ __build(const DiscretizationType& discretizationType,
 
 
 void DegreeOfFreedomPositionsSet::Builder::
-build(const DiscretizationType& discretizationType,
+build(const ScalarDiscretizationType& discretizationType,
       const Mesh& mesh)
 {
   ffout(2) << "Computing degrees of freedom positions...\n";
@@ -415,7 +415,7 @@ build(const DiscretizationType& discretizationType,
 }
 
 void DegreeOfFreedomPositionsSet::
-__build(const DiscretizationType& discretizationType,
+__build(const ScalarDiscretizationType& discretizationType,
 	const Mesh& mesh)
 {
   Builder builder(*this);

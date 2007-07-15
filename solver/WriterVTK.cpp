@@ -103,7 +103,7 @@ __fillCrossedComponent(const FieldOfScalarFunction& field,
 	const FEMFunctionBase& fem
 	  = static_cast<const FEMFunctionBase&>(function);
 
-	if ((fem.discretizationType() == DiscretizationType::lagrangianFEM1)
+	if ((fem.discretizationType() == ScalarDiscretizationType::lagrangianFEM1)
 	    and (fem.baseMesh() == __mesh)) {
 	  size_t position = 0;
 	  for (size_t k=0; k<mesh.shape().nz(); ++k)
@@ -139,7 +139,7 @@ __fillCrossedComponent(const FieldOfScalarFunction& field,
 	const FEMFunctionBase& fem
 	  = static_cast<const FEMFunctionBase&>(function);
 	if ((fem.baseMesh() == __mesh) and
-	    ((fem.discretizationType() == DiscretizationType::lagrangianFEM1))) {
+	    ((fem.discretizationType() == ScalarDiscretizationType::lagrangianFEM1))) {
 	  for (size_t j=0; j<fem.values().size(); ++j) {
 	    values[numberOfComponents*j+i] = fem[j];
 	  }
@@ -344,7 +344,7 @@ __proceed() const
 	const FEMFunctionBase& fem
 	  = static_cast<const FEMFunctionBase&>(function);
 
-	if ((fem.discretizationType() == DiscretizationType::lagrangianFEM1)
+	if ((fem.discretizationType() == ScalarDiscretizationType::lagrangianFEM1)
 	    and (fem.baseMesh() == __mesh)) {
 	  for (size_t i=0; i<mesh.numberOfVertices(); ++i) {
 	    xmlWriter.insert(fem[i]);
@@ -485,7 +485,7 @@ __proceed<Structured3DMesh>() const
 	const FEMFunctionBase& fem
 	  = static_cast<const FEMFunctionBase&>(function);
 
-	if ((fem.discretizationType() == DiscretizationType::lagrangianFEM1)
+	if ((fem.discretizationType() == ScalarDiscretizationType::lagrangianFEM1)
 	    and (fem.baseMesh() == __mesh)) {
 	  for (size_t k=0; k<mesh.shape().nz(); ++k)
 	    for (size_t j=0; j<mesh.shape().ny(); ++j)

@@ -40,7 +40,7 @@ __preExecute()
 
 UnknownExpressionDeclaration::
 UnknownExpressionDeclaration(const std::string& name,
-			     const DiscretizationType::Type& type)
+			     const ScalarDiscretizationType::Type& type)
   : UnknownExpression(UnknownExpression::declaration, name, type)
 {
   ;

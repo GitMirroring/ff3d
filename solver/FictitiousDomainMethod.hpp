@@ -34,6 +34,8 @@
 
 #include <Mesh.hpp>
 
+#include <DiscretizationType.hpp>
+
 class BoundaryConditionDiscretization;
 
 /**
@@ -76,14 +78,14 @@ private:
    * 
    */
   template <typename MeshType,
-	    DiscretizationType::Type TypeOfDiscretization>
+	    ScalarDiscretizationType::Type TypeOfDiscretization>
   void __discretizeOnMesh();
 
   /** 
    * Effectively discretizes the problem
    * 
    */
-  template <DiscretizationType::Type TypeOfDiscretization>
+  template <ScalarDiscretizationType::Type TypeOfDiscretization>
   void __discretize();
 
 protected:

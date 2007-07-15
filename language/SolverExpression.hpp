@@ -33,6 +33,7 @@
 #include <Variable.hpp>
 
 class DiscretizationType;
+class ScalarDiscretizationType;
 
 /*!
   \class SolverExpression

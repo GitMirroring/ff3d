@@ -141,6 +141,7 @@ noinst_HEADERS	=				       \
 	Quadrangle.hpp				       \
 	QuadratureFormula.hpp			       \
 	Reference.hpp				       \
+	ScalarDiscretizationType.hpp		       \
 	ScalarFunctionAnd.hpp			       \
 	ScalarFunctionBase.hpp			       \
 	ScalarFunctionBuilder.hpp		       \

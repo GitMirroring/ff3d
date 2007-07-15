@@ -23,7 +23,7 @@
 #include <ErrorHandler.hpp>
 #include <Mesh.hpp>
 
-#include <DiscretizationType.hpp>
+#include <ScalarDiscretizationType.hpp>
 #include <Vector.hpp>
 #include <FEMFunctionBase.hpp>
 
@@ -85,7 +85,7 @@ getFunction() const
   }
 
   FEMFunctionBuilder builder;
-  DiscretizationType d(DiscretizationType::lagrangianFEM1);
+  ScalarDiscretizationType d(ScalarDiscretizationType::lagrangianFEM1);
   builder.build(d, __mesh, v);
   return builder.getBuiltScalarFunction();
 }

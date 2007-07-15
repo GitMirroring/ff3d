@@ -20,90 +20,112 @@
 #ifndef DISCRETIZATION_TYPE_HPP
 #define DISCRETIZATION_TYPE_HPP
 
-#include <ErrorHandler.hpp>
-#include <string>
+#include <ScalarDiscretizationType.hpp>
+#include <vector>
 
 /**
  * @file   DiscretizationType.hpp
  * @author Stephane Del Pino
  * @date   Mon May 30 23:28:37 2005
  * 
- * @brief  This class describes type of Discretization
+ * @brief This class describes vectorial types of Discretization
  * 
  */
 class DiscretizationType
 {
 public:
-  enum Type {
-    undefined       =-1,	/**< not defined */
-    functionLike    = 0,	/**< keeps function type if possible */
-
-    // finite element-like discretizations
-    lagrangianFEM0  =10,	/**< Lagrangian finite element of degree 0 */
-    lagrangianFEM1  =11,	/**< Lagrangian finite element of degree 1 */
-    lagrangianFEM2  =12,	/**< Lagrangian finite element of degree 2 */
-
-    // Spectral-like discretizations
-    spectralLegendre=20		/**< Lagrange spectral method */
+  enum Family {
+    fem,
+    spectral,
+    unknown
   };
 
 private:
-  Type __type;		/**< Type of discretization */
+  std::vector<ScalarDiscretizationType>
+  __types;  /**< Types of discretization */
+
+  friend std::ostream& operator<<(std::ostream& os,
+				  const DiscretizationType& discretization)
+  {
+    os << ScalarDiscretizationType::name(discretization.__types[0].type());
+    for (size_t i=1; i<discretization.__types.size(); ++i) {
+      os << ',' << ScalarDiscretizationType::name(discretization.__types[i].type());
+    }
+    return os;
+  }
+
+  Family __componentFamily(const size_t& i) const
+  {
+    ASSERT(i<__types.size());
+
+    switch(__types[i].type()) {
+    case ScalarDiscretizationType::lagrangianFEM0:
+    case ScalarDiscretizationType::lagrangianFEM1:
+    case ScalarDiscretizationType::lagrangianFEM2: {
+      return fem;
+    }
+    case ScalarDiscretizationType::spectralLegendre: {
+      return spectral;
+    }
+    case ScalarDiscretizationType::undefined:
+    case ScalarDiscretizationType::functionLike:
+    default: {
+      return unknown;
+    }
+    }
+  }
 
 public:
-  static Type getDefault(const Type& type)
-  {
-    return (type==undefined)?lagrangianFEM1:type;
-  }
-
-  const DiscretizationType& operator=(const DiscretizationType::Type& type)
-  {
-    __type=type;
-    return *this;
-  }
 
   /** 
-   * convertes type in its name
+   * Returns the family of the discretization type
    * 
-   * @param type type of discretization
-   * 
-   * @return name of the type 
+   * @return the family
    */
-  static std::string name(const DiscretizationType::Type& type)
+  Family getFamily() const
   {
-    switch (type) {
-    case lagrangianFEM0:  return "P0";
-    case lagrangianFEM1:  return "P1";
-    case lagrangianFEM2:  return "P2";
-    case spectralLegendre:return "Legendre";
-    case undefined:       return "undefined";
-    case functionLike:    return "function-like";
+    Family family = this->__componentFamily(0);
+
+    for (size_t i=1; i<__types.size(); ++i) {
+      if (family != this->__componentFamily(i)) {
+	return unknown;
+      }
     }
-    throw ErrorHandler(__FILE__,__LINE__,
-		       "unknown Discretization type",
-		       ErrorHandler::unexpected);
+
+    return family;
   }
 
   /** 
-   * convertes type in its name
+   * Gets the number of discretizations in the list
    * 
-   * @param type type of discretization
-   * 
-   * @return name of the type 
+   * @return __types.size()
    */
-  static std::string name(const DiscretizationType& discretization)
+  size_t number() const
   {
-    return DiscretizationType::name(discretization.type());
+    return __types.size();
   }
 
   /** 
-   * Read-only access to the type
+   * Read-only access to the type of the @a i th type of discretization
    * 
-   * @return __type
+   * @param i number of the discretized variable
+   * 
+   * @return __types[i]
    */
-  const Type& type() const
+  const ScalarDiscretizationType& operator[](const size_t& i) const
   {
-    return __type;
+    ASSERT(i<__types.size());
+    return __types[i];
+  }
+
+  /** 
+   * Adds a type to the list of types
+   * 
+   * @param type type to add
+   */
+  void add(const ScalarDiscretizationType& type)
+  {
+    __types.push_back(type);
   }
 
   /** 
@@ -111,8 +133,7 @@ public:
    * 
    * @param type type of discretization
    */
-  DiscretizationType(const DiscretizationType::Type& type = undefined)
-    : __type(type)
+  DiscretizationType()
   {
     ;
   }
@@ -123,7 +144,7 @@ public:
    * @param d originale discretization type
    */
   DiscretizationType(const DiscretizationType& d)
-    : __type(d.__type)
+    : __types(d.__types)
   {
     ;
   }

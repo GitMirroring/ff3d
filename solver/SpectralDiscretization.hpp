@@ -66,7 +66,7 @@
 
 #include <ErrorHandler.hpp>
 
-template <DiscretizationType::Type discretization>
+template <ScalarDiscretizationType::Type discretization>
 class SpectralDiscretization
   : public Discretization
 {

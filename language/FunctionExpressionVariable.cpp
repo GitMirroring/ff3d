@@ -59,7 +59,7 @@ execute()
 
 FunctionExpressionVariable::
 FunctionExpressionVariable(const std::string& functionName,
-			   const DiscretizationType::Type& discretizationType)
+			   const ScalarDiscretizationType::Type& discretizationType)
   : FunctionExpression(FunctionExpression::variable),
     __functionName(functionName),
     __functionVariable(0),

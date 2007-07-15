@@ -36,7 +36,7 @@ private:
 public:
   const DegreeOfFreedomPositionsSet&
   getDOFPositionsSet(const Mesh& mesh,
-		     const DiscretizationType& discretizationType);
+		     const ScalarDiscretizationType& discretizationType);
 
   void unsubscribe(const DegreeOfFreedomPositionsSet& dofSet);
 

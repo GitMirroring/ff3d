@@ -30,7 +30,7 @@ put(std::ostream& os) const
       os << ',';
     }
     os << u.name() << ':'
-       << DiscretizationType::name(u.discretizationType());
+       << ScalarDiscretizationType::name(u.discretizationType());
   }
   os << ']';
   return os;

@@ -31,7 +31,7 @@ class DegreeOfFreedomSetManager::Internal
 {
 private:
   typedef
-  std::map<std::pair<const Mesh*, DiscretizationType::Type>,
+  std::map<std::pair<const Mesh*, ScalarDiscretizationType::Type>,
 	   std::pair<size_t, DegreeOfFreedomPositionsSet*> >
   MeshesDOFPositionsCorrespondance;
 
@@ -40,9 +40,9 @@ private:
 public:
   const DegreeOfFreedomPositionsSet&
   getDOFPositionsSet(const Mesh& mesh,
-		     const DiscretizationType& discretizationType)
+		     const ScalarDiscretizationType& discretizationType)
   {
-    const DiscretizationType::Type type = discretizationType.type();
+    const ScalarDiscretizationType::Type type = discretizationType.type();
 
     MeshesDOFPositionsCorrespondance::iterator
       i = __meshesDOFPositions.find(std::make_pair(&mesh,type));
@@ -98,7 +98,7 @@ public:
 const DegreeOfFreedomPositionsSet&
 DegreeOfFreedomSetManager::
 getDOFPositionsSet(const Mesh& mesh,
-		   const DiscretizationType& discretizationType)
+		   const ScalarDiscretizationType& discretizationType)
 {
   return __internal->getDOFPositionsSet(mesh, discretizationType);
 }

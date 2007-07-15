@@ -92,7 +92,7 @@ execute()
     }
 
     FEMFunctionBuilder builder;
-    DiscretizationType d(DiscretizationType::lagrangianFEM1);
+    ScalarDiscretizationType d(ScalarDiscretizationType::lagrangianFEM1);
     builder.build(d,m,values);
     __scalarFunction = builder.getBuiltScalarFunction();
     break;

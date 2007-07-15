@@ -28,7 +28,7 @@
 #include <FileDescriptor.hpp>
 
 #include <FEMFunctionBuilder.hpp>
-#include <DiscretizationType.hpp>
+#include <ScalarDiscretizationType.hpp>
 #include <Mesh.hpp>
 
 #include <fstream>

@@ -34,33 +34,33 @@
 template <typename MeshType>
 void
 FEMFunctionBuilder::
-__build(const DiscretizationType& d,
+__build(const ScalarDiscretizationType& d,
 	const MeshType* mesh)
 {
   typedef typename MeshType::CellType CellType;
 
   switch(d.type()) {
-  case DiscretizationType::lagrangianFEM0: {
+  case ScalarDiscretizationType::lagrangianFEM0: {
     typedef
-      FiniteElementTraits<CellType,DiscretizationType::lagrangianFEM0>
+      FiniteElementTraits<CellType,ScalarDiscretizationType::lagrangianFEM0>
       FETraits;
 
     __builtFunction
       = new FEMFunction<MeshType, FETraits>(mesh);
     break;
   }
-  case DiscretizationType::lagrangianFEM1: {
+  case ScalarDiscretizationType::lagrangianFEM1: {
     typedef
-      FiniteElementTraits<CellType,DiscretizationType::lagrangianFEM1>
+      FiniteElementTraits<CellType,ScalarDiscretizationType::lagrangianFEM1>
       FETraits;
 
     __builtFunction
       = new FEMFunction<MeshType, FETraits>(mesh);
     break;
   }
-  case DiscretizationType::lagrangianFEM2: {
+  case ScalarDiscretizationType::lagrangianFEM2: {
     typedef
-      FiniteElementTraits<CellType,DiscretizationType::lagrangianFEM2>
+      FiniteElementTraits<CellType,ScalarDiscretizationType::lagrangianFEM2>
       FETraits;
 
     __builtFunction
@@ -79,7 +79,7 @@ __build(const DiscretizationType& d,
 
 void
 FEMFunctionBuilder::
-build(const DiscretizationType& d,
+build(const ScalarDiscretizationType& d,
       const Mesh* mesh)
 {
   switch (mesh->type()) {
@@ -123,7 +123,7 @@ build(const DiscretizationType& d,
 
 void
 FEMFunctionBuilder::
-build(const DiscretizationType& d,
+build(const ScalarDiscretizationType& d,
       const Mesh* mesh,
       const ScalarFunctionBase& u)
 {
@@ -135,7 +135,7 @@ build(const DiscretizationType& d,
 
 void
 FEMFunctionBuilder::
-build(const DiscretizationType& d,
+build(const ScalarDiscretizationType& d,
       const Mesh* mesh,
       const Vector<real_t>& values,
       const real_t& outsideValue)

@@ -25,7 +25,7 @@
 #include <UnAssembledMatrix.hpp>
 
 template<typename MeshType,
-	 DiscretizationType::Type TypeOfDiscretization>
+	 ScalarDiscretizationType::Type TypeOfDiscretization>
 class BoundaryConditionDiscretizationElimination
   : public BoundaryConditionFDMDiscretization<MeshType,
 					      TypeOfDiscretization>

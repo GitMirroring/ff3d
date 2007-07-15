@@ -17,8 +17,8 @@
 
 //  $Id$
 
-#ifndef METHOD_H
-#define METHOD_H
+#ifndef METHOD_HPP
+#define METHOD_HPP
 
 #include <Problem.hpp>
 #include <Solution.hpp>
@@ -56,5 +56,4 @@ public:
   }
 };
 
-#endif
-
+#endif // METHOD_HPP

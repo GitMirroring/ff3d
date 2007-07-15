@@ -84,7 +84,7 @@ private:
    */
   template <typename MeshType>
   size_t __buildCorrespondance(const MeshType& mesh,
-			       const DiscretizationType& discretization,
+			       const ScalarDiscretizationType& discretization,
 			       DegreeOfFreedomSet::Correspondance& correspondance);
 
   /** 
@@ -112,7 +112,7 @@ private:
    */
   template <typename MeshType>
   void __buildFictitious(const size_t& numberOfVariables,
-			 const DiscretizationType& discretization,
+			 const ScalarDiscretizationType& discretization,
 			 const MeshType& mesh,
 			 const Domain& domain);
 public:

@@ -21,7 +21,7 @@
 #define UNKNOWN_EXPRESSION_HPP
 
 #include <Expression.hpp>
-#include <DiscretizationType.hpp>
+#include <ScalarDiscretizationType.hpp>
 
 #include <string>
 
@@ -39,7 +39,7 @@ private:
 
   std::ostream& put(std::ostream& os) const
   {
-    os << __name << ':' << DiscretizationType::name(__discretizationType);
+    os << __name << ':' << ScalarDiscretizationType::name(__discretizationType);
     return os;
   }
 
@@ -47,10 +47,10 @@ protected:
   const Type __type;
 
   const std::string __name;
-  DiscretizationType::Type __discretizationType;
+  ScalarDiscretizationType::Type __discretizationType;
 
 public:
-  void setDiscretizationType(const DiscretizationType::Type& type)
+  void setDiscretizationType(const ScalarDiscretizationType::Type& type)
   {
     __discretizationType = type;
   }
@@ -60,7 +60,7 @@ public:
     return __name;
   }
 
-  const DiscretizationType::Type& discretizationType() const
+  const ScalarDiscretizationType::Type& discretizationType() const
   {
     return __discretizationType;
   }
@@ -72,7 +72,7 @@ public:
 
   UnknownExpression(const Type& type,
 		    const std::string& name,
-		    const DiscretizationType::Type& discretization)
+		    const ScalarDiscretizationType::Type& discretization)
     : Expression(Expression::unknown),
       __type(type),
       __name(name),

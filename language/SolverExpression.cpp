@@ -30,6 +30,9 @@
 #include <PDESystemExpression.hpp>
 #include <VariationalProblemExpression.hpp>
 
+#include <ScalarDiscretizationType.hpp>
+#include <DiscretizationType.hpp>
+
 #include <ScalarFunctionBase.hpp>
 
 #include <FEMSolution.hpp>
@@ -178,58 +181,55 @@ execute()
     }
   }
 
+  DiscretizationType discretization;
 
   for (UnknownListExpression::iterator i= __unknownList->begin();
        i != __unknownList->end(); ++i) {
     UnknownExpression& unknown = **i;
     unknown.execute();
 
-    DiscretizationType discretization
-      = DiscretizationType::getDefault(unknown.discretizationType());
+    ScalarDiscretizationType unknownDiscretization
+      = ScalarDiscretizationType::getDefault(unknown.discretizationType());
 
-    if (discretization.type() == DiscretizationType::functionLike) {
-      UnknownExpression& unknown = **__unknownList->begin();
-      unknown.execute();
-
+    if (unknownDiscretization.type() == ScalarDiscretizationType::functionLike) {
       ReferenceCounting<FunctionVariable> unknownVariable
 	= VariableRepository::instance().findVariable<FunctionVariable>(unknown.name());
 
       ConstReferenceCounting<ScalarFunctionBase> f = unknownVariable->expression()->function();
       switch (f->type()) {
       case ScalarFunctionBase::femfunction: {
-	discretization = dynamic_cast<const FEMFunctionBase&>(*f).discretizationType();
+	unknownDiscretization = dynamic_cast<const FEMFunctionBase&>(*f).discretizationType();
 	break;
       }
       case ScalarFunctionBase::spectral: {
-	discretization = dynamic_cast<const SpectralFunction&>(*f).discretizationType();
+	unknownDiscretization = dynamic_cast<const SpectralFunction&>(*f).discretizationType();
 	break;
       }
       default: {
-	discretization = DiscretizationType::lagrangianFEM1;
+	unknownDiscretization = ScalarDiscretizationType::lagrangianFEM1;
       }
       }
-      unknown.setDiscretizationType(discretization.type());
+      unknown.setDiscretizationType(unknownDiscretization.type());
     }
+
+    discretization.add(unknownDiscretization);
   }
 
-  DiscretizationType discretization
-    = DiscretizationType::getDefault((*__unknownList->begin())->discretizationType());
+  ASSERT(discretization.number()>0);
 
-  switch (discretization.type()) {
-  case DiscretizationType::lagrangianFEM0:
-  case DiscretizationType::lagrangianFEM1:
-  case DiscretizationType::lagrangianFEM2: {
+  switch (discretization.getFamily()) {
+  case DiscretizationType::fem: {
     this->__solveFEM(discretization);
     break;
   }
-  case DiscretizationType::spectralLegendre: {
+  case DiscretizationType::spectral: {
     this->__solveLegendre(discretization);
     break;
   }
   default: {
     throw ErrorHandler(__FILE__,__LINE__,
-		       "'"+DiscretizationType::name(discretization)+"' discretization not implemented",
-		       ErrorHandler::unexpected);
+		       "Discretization '("+stringify(discretization)+")' is not possible",
+		       ErrorHandler::normal);
   }
   }
 
@@ -270,13 +270,15 @@ __solveFEM(const DiscretizationType& discretization)
        i != __unknownList->end(); ++i) {
     UnknownExpression& unknown = **i;
 
+    const size_t unknownNumber = __unknownList->number(unknown.name());
+
     ReferenceCounting<FunctionVariable> unknownVariable
       = VariableRepository::instance().findVariable<FunctionVariable>(unknown.name());
 
     ConstReferenceCounting<ScalarFunctionBase> f = unknownVariable->expression()->function();
 
     FEMFunctionBuilder femFunctionBuilder;
-    femFunctionBuilder.build(discretization, mesh, *f);
+    femFunctionBuilder.build(discretization[unknownNumber], mesh, *f);
     UL.push_back(femFunctionBuilder.getBuiltFEMFunction());
   }
 

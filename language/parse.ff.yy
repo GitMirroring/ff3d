@@ -250,7 +250,7 @@
 
   FileDescriptor::FileType fileType;
   FileDescriptor::FormatType formatType;
-  DiscretizationType::Type discretizationType;
+  ScalarDiscretizationType::Type discretizationType;
   ScalarFunctionNormal::ComponentType normalComponent;
 }
 
@@ -630,7 +630,7 @@ declaration:
 
   ReferenceCounting<FunctionExpression> f
     = new FunctionExpressionFEM($4, zero,
-				DiscretizationType::lagrangianFEM1);
+				ScalarDiscretizationType::lagrangianFEM1);
 
   $$ = new InstructionDeclaration<FunctionExpression, FunctionVariable>(*$2,f);
 }
@@ -668,7 +668,7 @@ declaration:
   VariableLexerRepository::instance().add(*$2,VARFNCTID);
   ReferenceCounting<FunctionExpression> f
     = new FunctionExpressionFEM($4, $7,				
-				DiscretizationType::lagrangianFEM1);
+				ScalarDiscretizationType::lagrangianFEM1);
   $$ = new InstructionDeclaration<FunctionExpression, FunctionVariable>(*$2,f);
 }
 | FEMFUNCTION NAME '(' meshexp ':' DISCRETIZATIONTYPE ')' '=' fdexp

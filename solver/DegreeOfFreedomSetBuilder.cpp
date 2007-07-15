@@ -166,7 +166,7 @@ __buildFEMCorrespondance(const MeshType& mesh,
 template <typename MeshType>
 size_t DegreeOfFreedomSetBuilder::
 __buildCorrespondance(const MeshType& mesh,
-		      const DiscretizationType& discretization,
+		      const ScalarDiscretizationType& discretization,
 		      DegreeOfFreedomSet::Correspondance& correspondance)
 {
   if (not mesh.isPeriodic()) {
@@ -179,18 +179,18 @@ __buildCorrespondance(const MeshType& mesh,
   typedef typename MeshType::CellType CellType;
 
   switch (discretization.type()) {
-  case DiscretizationType::lagrangianFEM1: {
+  case ScalarDiscretizationType::lagrangianFEM1: {
     typedef
       typename FiniteElementTraits<CellType,
-      DiscretizationType::lagrangianFEM1>::Type
+      ScalarDiscretizationType::lagrangianFEM1>::Type
       FiniteElementType;
 
     return this->__buildFEMCorrespondance<MeshType,FiniteElementType>(mesh,correspondance);
   }
-  case DiscretizationType::lagrangianFEM2: {
+  case ScalarDiscretizationType::lagrangianFEM2: {
     typedef
       typename FiniteElementTraits<CellType,
-      DiscretizationType::lagrangianFEM2>::Type
+      ScalarDiscretizationType::lagrangianFEM2>::Type
       FiniteElementType;
 
     return this->__buildFEMCorrespondance<MeshType,FiniteElementType>(mesh,correspondance);
@@ -286,17 +286,17 @@ __buildFEMFictitious(const size_t& numberOfVariables,
 template <typename MeshType>
 void DegreeOfFreedomSetBuilder::
 __buildFictitious(const size_t& numberOfVariables,
-		  const DiscretizationType& discretization,
+		  const ScalarDiscretizationType& discretization,
 		  const MeshType& mesh,
 		  const Domain& domain)
 {
   typedef typename MeshType::CellType CellType;
 
   switch (discretization.type()) {
-  case DiscretizationType::lagrangianFEM1: {
+  case ScalarDiscretizationType::lagrangianFEM1: {
     typedef
       typename FiniteElementTraits<CellType,
-      DiscretizationType::lagrangianFEM1>::Type
+      ScalarDiscretizationType::lagrangianFEM1>::Type
       FiniteElementType;
 
     this->__buildFEMFictitious<MeshType,FiniteElementType>(numberOfVariables,
@@ -304,10 +304,10 @@ __buildFictitious(const size_t& numberOfVariables,
 							   domain);
     break;
   }
-  case DiscretizationType::lagrangianFEM2: {
+  case ScalarDiscretizationType::lagrangianFEM2: {
     typedef
       typename FiniteElementTraits<CellType,
-      DiscretizationType::lagrangianFEM2>::Type
+      ScalarDiscretizationType::lagrangianFEM2>::Type
       FiniteElementType;
 
     this->__buildFEMFictitious<MeshType,FiniteElementType>(numberOfVariables,
@@ -328,7 +328,7 @@ DegreeOfFreedomSetBuilder(const size_t& numberOfVariables,
 			  const DiscretizationType& discretization,
 			  const Mesh& mesh)
   : __dofPositionSet(DegreeOfFreedomSetManager::instance().getDOFPositionsSet(mesh,
-									      discretization))
+									      discretization[0]))
 {
   typedef DegreeOfFreedomSet::Correspondance Correspondance;
 
@@ -342,28 +342,28 @@ DegreeOfFreedomSetBuilder(const size_t& numberOfVariables,
   case Mesh::cartesianHexahedraMesh: {
     numberOfUsedDegreeOfFreedom
       = this->__buildCorrespondance(static_cast<const Structured3DMesh&>(mesh),
-				    discretization,
+				    discretization[0],
 				    correspondance);
     break;
   }
   case Mesh::hexahedraMesh: {
     numberOfUsedDegreeOfFreedom
       = this->__buildCorrespondance(static_cast<const MeshOfHexahedra&>(mesh),
-				    discretization,
+				    discretization[0],
 				    correspondance);
     break;
   }
   case Mesh::tetrahedraMesh: {
     numberOfUsedDegreeOfFreedom
       = this->__buildCorrespondance(static_cast<const MeshOfTetrahedra&>(mesh),
-				    discretization,
+				    discretization[0],
 				    correspondance);
     break;
   }
   case Mesh::spectralMesh: {
     numberOfUsedDegreeOfFreedom
       = this->__buildCorrespondance(static_cast<const SpectralMesh&>(mesh),
-				    discretization,
+				    discretization[0],
 				    correspondance);
     break;
   }
@@ -388,26 +388,26 @@ DegreeOfFreedomSetBuilder(const size_t& numberOfVariables,
 			  const Mesh& mesh,
 			  const Domain& domain)
   : __dofPositionSet(DegreeOfFreedomSetManager::instance().getDOFPositionsSet(mesh,
-									      discretizationType))
+									      discretizationType[0]))
 {
   switch(mesh.type()) {
   case Mesh::cartesianHexahedraMesh: {
     this->__buildFictitious(numberOfVariables,
-			    discretizationType,
+			    discretizationType[0],
 			    static_cast<const Structured3DMesh&>(mesh),
 			    domain);
     break;
   }
   case Mesh::tetrahedraMesh: {
     this->__buildFictitious(numberOfVariables,
-			    discretizationType,
+			    discretizationType[0],
 			    static_cast<const Structured3DMesh&>(mesh),
 			    domain);
     break;
   }
   case Mesh::hexahedraMesh: {
     this->__buildFictitious(numberOfVariables,
-			    discretizationType,
+			    discretizationType[0],
 			    static_cast<const Structured3DMesh&>(mesh),
 			    domain);
     break;
