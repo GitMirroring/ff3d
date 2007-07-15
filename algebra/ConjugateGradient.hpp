@@ -132,6 +132,7 @@ public:
       h *= gamma;
       h += g;
     }
+
     if (gcg > relativeEpsilon) {
       ffout(2) << "  conjugate gradient: *NOT CONVERGED*\n";
       ffout(2) << "  - epsilon:          " << __epsilon << '\n';
@@ -139,6 +140,11 @@ public:
       ffout(2) << "  - absolute residu : " << gcg << '\n';
     }
 
+    if (StreamCenter::instance().getDebugLevel()>3) {
+      A.timesX(x,h);
+      h -= b;
+      ffout(4) << "- final *real* residu :   " << h*h << '\n';
+    }
     ffout(2) << "- conjugate gradient: done\n";
   }
 };
