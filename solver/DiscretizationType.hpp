@@ -22,6 +22,7 @@
 
 #include <ScalarDiscretizationType.hpp>
 #include <vector>
+#include <iostream>
 
 /**
  * @file   DiscretizationType.hpp
