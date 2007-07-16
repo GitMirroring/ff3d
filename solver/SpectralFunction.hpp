@@ -173,7 +173,7 @@ public:
    */
   real_t operator()(const TinyVector<3,real_t>& x) const
   {    
-    Vector<real_t> baseValuesX(__basisX.dimension());
+ Vector<real_t> baseValuesX(__basisX.dimension());
     Vector<real_t> baseValuesY(__basisY.dimension());
     Vector<real_t> baseValuesZ(__basisZ.dimension());
 
