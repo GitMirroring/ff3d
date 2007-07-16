@@ -38,9 +38,172 @@
 void BoundaryConditionDiscretizationSpectral::
 getDiagonal(BaseVector& X) const
 {
-  throw ErrorHandler(__FILE__,__LINE__,
-		     "not implemented",
-		     ErrorHandler::unexpected);
+  Vector<real_t>& v = dynamic_cast<Vector<real_t>&>(X);
+    v=0;
+  switch(this->problem().type()) {
+  case Problem::variationalProblem: {
+    const VariationalProblem& variationalProblem
+      =  dynamic_cast<const VariationalProblem&>(this->problem());
+    
+    for (VariationalProblem::bilinearBorderOperatorConst_iterator
+	   iBorderOperator = variationalProblem.beginBilinearBorderOperator();
+	 iBorderOperator != variationalProblem.endBilinearBorderOperator();
+	 ++iBorderOperator) {
+      
+      const VariationalBilinearBorderOperator& borderOperator = **iBorderOperator;
+      switch (borderOperator.type()) {
+      case VariationalBilinearBorderOperator::alphaUV: {
+	
+	const VariationalBorderOperatorAlphaUV& operatorAlphaUV
+	  = dynamic_cast<const VariationalBorderOperatorAlphaUV&>(borderOperator);
+	ConstReferenceCounting<Boundary> boundary = operatorAlphaUV.boundary();
+	
+	switch(boundary->type()) {
+	case Boundary::references: {
+	  const BoundaryReferences& boundaryReference = 
+	    dynamic_cast<const BoundaryReferences&>(*boundary);
+	  
+	  for (BoundaryReferences::ReferencesSet::const_iterator
+		 iBoundary = boundaryReference.references().begin();
+	       iBoundary != boundaryReference.references().end(); ++iBoundary) {
+	    
+	    const ScalarFunctionBase& alpha = operatorAlphaUV.alpha();
+	    const size_t boundaryNumber = *iBoundary;  
+	    
+	    TinyVector<3, size_t> direction;
+	    for (size_t i=0; i<3; ++i) {
+	      direction[i] = (boundaryNumber/2+i+1) % 3;
+	    }
+
+	    // constructs the quadrature vertices
+	    
+	    TinyVector<3,Vector<Vector<real_t> > > quadratureBaseValues;
+	    for (size_t i=0; i<2; ++i) {
+	      quadratureBaseValues[i].resize(__gaussLobatto[direction[i]]->numberOfPoints());
+	      for (size_t j=0; j < __gaussLobatto[direction[i]]->numberOfPoints(); ++j) {
+		real_t xj= (*__gaussLobatto[direction[i]])(j);
+		quadratureBaseValues[i][j].resize(__basis[direction[i]]->dimension());
+		(*__basis[direction[i]]).getValues(xj,quadratureBaseValues[i][j]);
+	      }
+	    }
+	    quadratureBaseValues[2].resize(2);
+	    for (size_t j=0; j<2 ; ++j) {
+	      real_t xj= -1.+2.*j;
+	      quadratureBaseValues[2][j].resize((*__basis[direction[2]]).dimension());
+	      (*__basis[direction[2]]).getValues(xj,quadratureBaseValues[2][j]);
+	    }
+	    
+	    //construction des nodes
+	    TinyVector<2, Vector<real_t> >nodes;
+	    for (size_t i=0; i<2; ++i) {
+	      nodes[i].resize((*__gaussLobatto[direction[i]]).numberOfPoints());
+	      for (size_t j=0; j<(*__gaussLobatto[direction[i]]).numberOfPoints(); ++j) {
+		nodes[i][j] =(*__transform[direction[i]])((*__gaussLobatto[direction[i]])(j));
+	      }
+	    }
+
+	    const real_t jacobianDet = 1. /(__transform[direction[0]]->inverseDeterminant()*
+					    __transform[direction[1]]->inverseDeterminant());
+	    
+
+	    Vector<Vector<real_t> > alpha_rs(__gaussLobatto[direction[0]]->numberOfPoints());
+	    for(size_t r=0; r < __gaussLobatto[direction[0]]->numberOfPoints(); ++r) {
+	      alpha_rs[r].resize(__gaussLobatto[direction[1]]->numberOfPoints());
+	      for(size_t s=0; s<__gaussLobatto[direction[1]]->numberOfPoints(); ++s){
+		alpha_rs[r][s]=0;
+	      }
+	    }
+	    for (size_t r=0; r < __gaussLobatto[direction[0]]->numberOfPoints(); ++r) {
+	      const real_t& x = nodes[0][r];
+	      for (size_t s=0; s <__gaussLobatto[direction[1]]->numberOfPoints(); ++s) {
+		const real_t& y = nodes[1][s];
+		
+		switch(boundaryNumber) {
+		case 0: {
+		  alpha_rs[r][s] = alpha(__mesh.shape().a(0), x, y);
+		  break;
+		}
+		case 1: {
+		  alpha_rs[r][s] = alpha(__mesh.shape().b(0), x, y);
+		  break;
+		}
+		case 2: {
+		  alpha_rs[r][s] = alpha(y, __mesh.shape().a(1), x);
+		  break;
+		}
+		case 3: {
+		  alpha_rs[r][s] = alpha(y, __mesh.shape().b(1), x);
+		  break;
+		}
+		case 4: {
+		  alpha_rs[r][s] = alpha(x, y, __mesh.shape().a(2));
+		  break;
+		}
+		case 5: {
+		  alpha_rs[r][s] = alpha(x, y, __mesh.shape().b(2));
+		  break;
+		}
+		}
+	      }
+	    }
+
+	    // TinyVector<3,size_t> I;	    
+	    for(size_t m=0; m<__basis[direction[2]]->dimension(); ++m){
+	      //  I[direction[2]]=m;
+	      for(size_t n=0; n<__basis[direction[0]]->dimension(); ++n){
+		//	I[direction[0]]=n;
+		for(size_t p=0; p<__basis[direction[1]]->dimension(); ++p){
+		  // I[direction[1]]=p;
+		  // const size_t dofNumberV =  __mesh.dofNumber(I[0],I[1],I[2]);
+	
+		  for(size_t r=0; r< __gaussLobatto[direction[0]]->numberOfPoints(); ++r) {
+		    for(size_t s=0; s < __gaussLobatto[direction[1]]->numberOfPoints(); ++s) {
+		 
+		      v[__degreeOfFreedomSet(operatorAlphaUV.unknownNumber(), __mesh.dofNumber(m,n,p))]
+
+	     	//    v[__degreeOfFreedomSet(operatorAlphaUV.unknownNumber(),dofNumberV)]
+			+= quadratureBaseValues[2][boundaryNumber%2][m]* 
+			   quadratureBaseValues[2][boundaryNumber%2][m] 
+			* quadratureBaseValues[0][n]*quadratureBaseValues[0][n]
+			*quadratureBaseValues[1][p]*quadratureBaseValues[1][p]
+		        *__gaussLobatto[direction[0]]->weight(r)
+			* __gaussLobatto[direction[1]]->weight(s)
+			*alpha_rs[r][s]*jacobianDet;
+		    }
+		  }
+		}
+	      }
+	    }
+	  }
+	  break;
+	}
+	default: {
+	  throw ErrorHandler(__FILE__,__LINE__,
+			     "not implemented",
+			     ErrorHandler::unexpected);	
+	}
+	}
+	break;
+      }
+      default: {
+	throw ErrorHandler(__FILE__,__LINE__,
+			   "not implemented",
+			   ErrorHandler::unexpected);	
+      }
+      }
+    }
+    break;
+  }
+  case Problem::pdeProblem: {
+    break; 
+ }
+  default: {
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "not implemented",
+		       ErrorHandler::unexpected);
+  }
+  }
+  ffout(0)<<"v="<<v<<"\n";
 }
 
 void BoundaryConditionDiscretizationSpectral::
@@ -99,7 +262,7 @@ setMatrix(ReferenceCounting<BaseMatrix> givenA,
 		real_t xj= -1.+2.*j;
 		quadratureBaseValues[2][j].resize((*__basis[direction[2]]).dimension());
 		(*__basis[direction[2]]).getValues(xj,quadratureBaseValues[2][j]);
-		std::cout << "quadratureBaseValues[2][j]=\n" <<quadratureBaseValues[2][j]<<'\n';
+		//	std::cout << "quadratureBaseValues[2][j]=\n" <<quadratureBaseValues[2][j]<<'\n';
 	      }
 
 	      //construction des nodes
@@ -108,7 +271,7 @@ setMatrix(ReferenceCounting<BaseMatrix> givenA,
 		nodes[i].resize((*__gaussLobatto[direction[i]]).numberOfPoints());
 		for (size_t j=0; j<(*__gaussLobatto[direction[i]]).numberOfPoints(); ++j) {
 		  nodes[i][j] =(*__transform[direction[i]])((*__gaussLobatto[direction[i]])(j));
-		  std::cout << "nodes["<<i<<"]["<<j<<"]=" << nodes[i][j] << '\n';
+		  //		  std::cout << "nodes["<<i<<"]["<<j<<"]=" << nodes[i][j] << '\n';
 		}
 	      }
 
@@ -544,6 +707,9 @@ timesX(const BaseVector& X, BaseVector& Z) const
 
 	    const real_t jacobianDet = 1. /(__transform[direction[0]]->inverseDeterminant()*
 					    __transform[direction[1]]->inverseDeterminant());
+
+
+
 	    
 	    Vector<Vector<real_t> > alpha_rs(__gaussLobatto[direction[0]]->numberOfPoints());
 	    for(size_t r=0; r < __gaussLobatto[direction[0]]->numberOfPoints(); ++r) {
