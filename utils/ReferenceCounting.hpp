@@ -64,7 +64,7 @@ private:
 
   //! The number of references for a given \a address
   template <typename ReferenceCounterType>
-  const size_t& nbRef(const ReferenceCounterType& rc)
+  const size_t& numberOfReferences(const ReferenceCounterType& rc)
   {
     return __counter[rc.__ref]; 
   }
@@ -203,9 +203,9 @@ public:
   }
 
   //! Access to the number of references
-  const size_t& number() const
+  const size_t& numberOfReferences() const
   {
-    return RCC.nbRef(*this);
+    return RCC.numberOfReferences(*this);
   }
 
   //! Implicit const cast to ReferencedClass*
@@ -244,7 +244,7 @@ public:
   {
 #ifndef NDEBUG
     fflog(4)
-      << __ref << ':' << number()
+      << __ref << ':' << this->numberOfReferences()
       << ": remove operator=(ConstReferenceCounting<T>&) ConstReferenceCounting on "
       << typeid(__ref).name() << '\n';
 #endif // NDEBUG
@@ -254,7 +254,7 @@ public:
 
 #ifndef NDEBUG
     fflog(4)
-      << __ref << ':' << number()
+      << __ref << ':' << numberOfReferences()
       << ": create operator=(ConstReferenceCounting<T>&) ConstReferenceCounting on "
       << typeid(__ref).name() << '\n';
 #endif // NDEBUG
@@ -269,7 +269,7 @@ public:
       __ref(O.__ref)
   {
 #ifndef NDEBUG
-    fflog(4) << __ref << ':' << number()
+    fflog(4) << __ref << ':' << numberOfReferences()
 	     << ": create ConstReferenceCounting on "
 	     << typeid(__ref).name() << '\n';
 #endif // NDEBUG
@@ -282,7 +282,7 @@ public:
       __ref(O.__ref)
   {
 #ifndef NDEBUG
-    fflog(4) << __ref << ':' << number()
+    fflog(4) << __ref << ':' << numberOfReferences()
 	     << ": create ~copy ConstReferenceCounting on "
 	     << typeid(__ref).name() << '\n';
 #endif // NDEBUG
@@ -295,7 +295,7 @@ public:
       __ref(ref)
   {
 #ifndef NDEBUG
-    fflog(4) << __ref << ':' << number()
+    fflog(4) << __ref << ':' << numberOfReferences()
 	     << ": create ConstReferenceCounting on "
 	     << typeid(__ref).name() << '\n';
 #endif // NDEBUG
@@ -308,7 +308,7 @@ public:
       __ref(0)
   {
 #ifndef NDEBUG
-    fflog(4) << __ref << ':' << number()
+    fflog(4) << __ref << ':' << numberOfReferences()
 	     << ": create ConstReferenceCounting on "
 	     << typeid(__ref).name() << '\n';
 #endif // NDEBUG
@@ -319,7 +319,7 @@ public:
   ~ConstReferenceCounting()
   {
 #ifndef NDEBUG
-    fflog(4) << __ref << ':' << number()
+    fflog(4) << __ref << ':' << numberOfReferences()
 	     << ": remove ConstReferenceCounting on "
 	     << typeid(__ref).name() << '\n';
 #endif // NDEBUG
@@ -359,9 +359,9 @@ private:
 public:
 
   //! Access to the number of references
-  const size_t& number() const
+  const size_t& numberOfReferences() const
   {
-    return RCC.nbRef(*this);
+    return RCC.numberOfReferences(*this);
   }
 
   /** 
@@ -465,7 +465,7 @@ public:
   const ReferenceCounting& operator = (ReferencedClass* ref)
   {
 #ifndef NDEBUG
-    fflog(4) << __ref << ':' << number()
+    fflog(4) << __ref << ':' << numberOfReferences()
 	     << ": remove operator=(ReferencedClass*) ReferenceCounting on "
 	     << typeid(__ref).name() << '\n';
 #endif // NDEBUG
@@ -474,7 +474,7 @@ public:
     __ref = ref;
 
 #ifndef NDEBUG
-    fflog(4) << __ref << ':' << number()
+    fflog(4) << __ref << ':' << numberOfReferences()
 	     << ": create operator=(ReferencedClass*) ReferenceCounting on "
 	     << typeid(__ref).name() << '\n';
 #endif // NDEBUG
@@ -489,7 +489,7 @@ public:
   {
 #ifndef NDEBUG
     fflog(4)
-      << __ref << ':' << number()
+      << __ref << ':' << numberOfReferences()
       << ": remove operator=(ReferenceCounting<T>&) ReferenceCounting on "
       << typeid(__ref).name() << '\n';
 #endif // NDEBUG
@@ -499,7 +499,7 @@ public:
 
 #ifndef NDEBUG
     fflog(4)
-      << __ref << ':' << number()
+      << __ref << ':' << numberOfReferences()
       << ": create operator=(ReferenceCounting<T>&) ReferenceCounting on "
       << typeid(__ref).name() << '\n';
 #endif // NDEBUG
@@ -514,7 +514,7 @@ public:
       __ref(O.__ref)
   {
 #ifndef NDEBUG
-    fflog(4) << __ref << ':' << number()
+    fflog(4) << __ref << ':' << numberOfReferences()
 	     << ": create copy ReferenceCounting on "
 	     << typeid(__ref).name() << '\n';
 #endif // NDEBUG
@@ -527,7 +527,7 @@ public:
       __ref(ref)
   {
 #ifndef NDEBUG
-    fflog(4) << __ref << ':' << number() << ": create ReferenceCounting on "
+    fflog(4) << __ref << ':' << numberOfReferences() << ": create ReferenceCounting on "
 	     << typeid(__ref).name() << '\n';
 #endif // NDEBUG
     RCC.addReference(*this);
@@ -539,7 +539,7 @@ public:
       __ref(0)
   {
 #ifndef NDEBUG
-    fflog(4) << __ref << ':' << number() << ": create ReferenceCounting on "
+    fflog(4) << __ref << ':' << numberOfReferences() << ": create ReferenceCounting on "
 	     << typeid(__ref).name() << '\n';
 #endif // NDEBUG
     RCC.addReference(*this);
@@ -550,7 +550,7 @@ public:
   {
 #ifndef NDEBUG
     fflog(4)
-      << __ref << ':' << number() << ": remove ReferenceCounting on "
+      << __ref << ':' << numberOfReferences() << ": remove ReferenceCounting on "
       << typeid(__ref).name() << '\n';
 #endif // NDEBUG
     RCC.removeReference(*this);
