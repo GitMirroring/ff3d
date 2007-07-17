@@ -405,9 +405,16 @@ build(const ScalarDiscretizationType& discretizationType,
     __build(discretizationType, static_cast<const MeshOfTriangles&>(mesh));
     break;
   }
+  case Mesh::surfaceMeshTriangles:
+  case Mesh::surfaceMeshQuadrangles: {
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "Cannot solve problems on surface meshes",
+		       ErrorHandler::normal);
+    break;
+  }
   default: {
     throw ErrorHandler(__FILE__,__LINE__,
-		       "not implemented",
+		       "type of mesh not supported",
 		       ErrorHandler::unexpected);
   }
   }
