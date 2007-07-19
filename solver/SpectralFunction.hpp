@@ -35,6 +35,7 @@
 /**
  * @file   SpectralFunction.hpp
  * @author Stephane Del Pino & Driss Yakoubi
+
  * @date   Sun Apr  1 18:25:10 2007
  * 
  * @brief This class manages spectral functions 
@@ -49,35 +50,40 @@ private:
   ConstReferenceCounting<SpectralMesh>
   __mesh;			/**< the mesh where the function
 				   leaves */
-
+  
   const ScalarDiscretizationType::Type
   __discretizationType;		/**< type of discretization*/
-
+  
   const Interval __intervalX;	/**< interval in the @f$ x @f$ direction */
   const Interval __intervalY;	/**< interval in the @f$ y @f$ direction */
   const Interval __intervalZ;	/**< interval in the @f$ z @f$ direction */
-
+  
   const SpectralConformTransformation
-  __transformX;			/**< geometric transformation of
-				   @f$ (-1,1) @f$ to @f$ (a_x,b_x) @f$*/
-  const SpectralConformTransformation
-  __transformY;			/**< geometric transformation of
-				   @f$ (-1,1) @f$ to @f$ (a_y,b_y) @f$*/
-  const SpectralConformTransformation
-  __transformZ;			/**< geometric transformation of
-				   @f$ (-1,1) @f$ to @f$ (a_z,b_z) @f$*/
-
+    __transformX;			/**< geometric transformation of
+  // 				   @f$ (-1,1) @f$ to @f$ (a_x,b_x) @f$*/
+    const SpectralConformTransformation
+     __transformY;			/**< geometric transformation of
+  // 				   @f$ (-1,1) @f$ to @f$ (a_y,b_y) @f$*/
+     const SpectralConformTransformation
+     __transformZ;			/**< geometric transformation of
+  // 				   @f$ (-1,1) @f$ to @f$ (a_z,b_z) @f$*/
   const GaussLobatto
   __gaussLobattoX;		/**< Quadrature points for @f$ (a_x,b_x) @f$ */
   const GaussLobatto
   __gaussLobattoY;		/**< Quadrature points for @f$ (a_y,b_y) @f$ */
   const GaussLobatto
   __gaussLobattoZ;		/**< Quadrature points for @f$ (a_z,b_z) @f$ */
-
+  
   const LegendreBasis __basisX;	/**< Basis in the @f$ x @f$ direction */
   const LegendreBasis __basisY;	/**< Basis in the @f$ y @f$ direction */
   const LegendreBasis __basisZ;	/**< Basis in the @f$ z @f$ direction */
 
+  TinyVector<3, ConstReferenceCounting<Interval> > __interval;
+  TinyVector<3, ConstReferenceCounting<SpectralConformTransformation> > __transform;
+  TinyVector<3, ConstReferenceCounting<GaussLobatto> > __gaussLobatto;
+  TinyVector<3, ConstReferenceCounting<LegendreBasis> > __basis;
+  
+  
   /** 
    * Copy constructor
    * 
@@ -173,31 +179,32 @@ public:
    */
   real_t operator()(const TinyVector<3,real_t>& x) const
   {    
- Vector<real_t> baseValuesX(__basisX.dimension());
-    Vector<real_t> baseValuesY(__basisY.dimension());
-    Vector<real_t> baseValuesZ(__basisZ.dimension());
 
-    __basisX.getValues(__transformX.inverse(x[0]),baseValuesX);
-    __basisY.getValues(__transformY.inverse(x[1]),baseValuesY);
-    __basisZ.getValues(__transformZ.inverse(x[2]),baseValuesZ);
-
-    size_t l = 0;
-    real_t sum = 0;
-    for (size_t i=0; i<__basisX.dimension(); ++i) {
-      const real_t vi = baseValuesX[i];
-      for (size_t j=0;j<__basisY.dimension(); ++j) { 
-	const real_t vj = baseValuesY[j];
-	const real_t vi_vj = vi*vj;
-    	for (size_t k=0; k<__basisZ.dimension(); ++k) {
-	  const real_t vk = baseValuesZ[k];
-	  const real_t vi_vj_vk = vi_vj * vk;
- 	  sum += vi_vj_vk*__values[l];
-	  l++;
-	}
-      }
-    }
+        Vector<real_t> baseValuesX(__basisX.dimension());
+        Vector<real_t> baseValuesY(__basisY.dimension());
+        Vector<real_t> baseValuesZ(__basisZ.dimension());
     
-    return sum;
+        __basisX.getValues(__transformX.inverse(x[0]),baseValuesX);
+        __basisY.getValues(__transformY.inverse(x[1]),baseValuesY);
+        __basisZ.getValues(__transformZ.inverse(x[2]),baseValuesZ);
+    	
+	size_t l = 0;
+	real_t sum = 0; 
+	for (size_t i=0; i<__basisX.dimension(); ++i) {
+	  const real_t vi = baseValuesX[i];
+	  for (size_t j=0;j<__basisY.dimension(); ++j) { 
+	    const real_t vj = baseValuesY[j];
+	    const real_t vi_vj = vi*vj;
+	    for (size_t k=0; k<__basisZ.dimension(); ++k) {
+	      const real_t vk = baseValuesZ[k];
+	      const real_t vi_vj_vk = vi_vj * vk;
+	      sum += vi_vj_vk*__values[l];
+	      l++;
+	    }
+	  }
+	}
+	
+	return sum;
   }
   
   /** 
@@ -208,7 +215,54 @@ public:
   void operator=(const ScalarFunctionBase& f)
   {
     __values = 0;
-
+    
+    /** Construction of the nodes
+     * 
+     */
+    
+    Vector<real_t> nodesX(__gaussLobattoX.numberOfPoints());
+    for (size_t i=0; i<__gaussLobattoX.numberOfPoints(); ++i) {
+      nodesX[i] = __transformX(__gaussLobattoX(i));
+	}
+    
+    Vector<real_t> nodesY(__gaussLobattoY.numberOfPoints());
+    for (size_t i=0; i<__gaussLobattoY.numberOfPoints(); ++i) {
+      nodesY[i] = __transformY(__gaussLobattoY(i));
+    }
+    
+    Vector<real_t> nodesZ(__gaussLobattoZ.numberOfPoints());
+    for (size_t i=0; i<__gaussLobattoZ.numberOfPoints(); ++i) {
+      nodesZ[i] = __transformZ(__gaussLobattoZ(i));
+    }
+    
+    /** calculation of the value of function f at the nodes
+     *
+     */
+    
+    Vector<Vector<Vector<real_t> > > f_rst(__gaussLobattoX.numberOfPoints());
+    for (size_t r=0; r<__gaussLobattoX.numberOfPoints(); ++r) {
+      f_rst[r].resize(__gaussLobattoY.numberOfPoints());
+      for (size_t s=0; s<__gaussLobattoY.numberOfPoints(); ++s) {
+	f_rst[r][s].resize(__gaussLobattoZ.numberOfPoints());
+	f_rst[r][s] = 0;
+      }
+    }
+    
+    for (size_t r=0; r < __gaussLobattoX.numberOfPoints(); ++r) {
+      const real_t& x = nodesX[r];
+      for (size_t s=0; s < __gaussLobattoY.numberOfPoints(); ++s) {
+	const real_t& y = nodesY[s];
+	for (size_t t=0; t < __gaussLobattoZ.numberOfPoints(); ++t) {
+	  const real_t& z = nodesZ[t];
+	  f_rst[r][s][t] = f(x,y,z);
+	}
+      }
+    }
+    
+    /** calculation of the value of Legendre polynomials at the nodes
+     * 
+    */
+    
     Vector<Vector<real_t> > quadratureBaseValuesX(__gaussLobattoX.numberOfPoints());
     for (size_t i=0; i < __gaussLobattoX.numberOfPoints(); ++i) {
       real_t xi= __gaussLobattoX(i);
@@ -229,50 +283,78 @@ public:
       quadratureBaseValuesZ[k].resize(__basisZ.dimension());
       __basisZ.getValues(zk,quadratureBaseValuesZ[k]);
     }
-
-
-    Vector<real_t> nodesX(__gaussLobattoX.numberOfPoints());
-    for (size_t i=0; i<__gaussLobattoX.numberOfPoints(); ++i) {
-      nodesX[i] = __transformX(__gaussLobattoX(i));
+    
+    /** calculation of the L^2-projection of the function F
+     *
+     */
+        
+    Vector<Vector<Vector<real_t> > > values_rsk(__gaussLobattoX.numberOfPoints());
+    for (size_t r=0; r<__gaussLobattoX.numberOfPoints(); ++r) {
+      values_rsk[r].resize( __gaussLobattoY.numberOfPoints());
+      for (size_t s=0; s<__gaussLobattoY.numberOfPoints(); ++s) {
+	values_rsk[r][s].resize( __basisZ.dimension());
+	values_rsk[r][s] = 0;
+      }
     }
-    Vector<real_t> nodesY(__gaussLobattoY.numberOfPoints());
-    for (size_t i=0; i<__gaussLobattoY.numberOfPoints(); ++i) {
-      nodesY[i] = __transformY(__gaussLobattoY(i));
+    
+    {
+      for (size_t r=0; r < __gaussLobattoX.numberOfPoints(); ++r) {
+	for (size_t s=0; s < __gaussLobattoY.numberOfPoints(); ++s) {
+	  for (size_t t=0; t < __gaussLobattoZ.numberOfPoints(); ++t) {
+	    const real_t& wt = __gaussLobattoZ.weight(t);
+	    const real_t value_rst = f_rst[r][s][t]* wt;
+	    for (size_t k=0; k<__basisZ.dimension(); ++k) {
+	      values_rsk[r][s][k] += value_rst * quadratureBaseValuesZ[t][k];
+	    }
+	  }
+	}
+      }
     }
-    Vector<real_t> nodesZ(__gaussLobattoZ.numberOfPoints());
-    for (size_t i=0; i<__gaussLobattoZ.numberOfPoints(); ++i) {
-      nodesZ[i] = __transformZ(__gaussLobattoZ(i));
+
+    Vector<Vector<Vector<real_t> > > values_rjk(__gaussLobattoX.numberOfPoints());
+    for (size_t r=0; r<__gaussLobattoX.numberOfPoints(); ++r) {
+      values_rjk[r].resize( __basisY.dimension());
+      for (size_t j=0; j<__basisY.dimension(); ++j) {
+	values_rjk[r][j].resize( __basisZ.dimension());
+	values_rjk[r][j] = 0;
+      }
     }
-
-    for (size_t i=0; i < __gaussLobattoX.numberOfPoints(); ++i) {
-      const real_t& x = nodesX[i];
-      const real_t& wi = __gaussLobattoX.weight(i);
-      
-      for (size_t j=0; j < __gaussLobattoY.numberOfPoints(); ++j) {
-	const real_t& y = nodesY[j];
-	const real_t& wj = __gaussLobattoY.weight(j);
-
-	for (size_t k=0; k < __gaussLobattoZ.numberOfPoints(); ++k) {	  
-	  const real_t& z = nodesZ[k];
-	  const real_t& wk = __gaussLobattoZ.weight(k);
-
-	  const real_t weightedF = f(x,y,z) *wi * wj * wk;
-	  size_t l=0;
-
-	  for (size_t m=0; m<__basisX.dimension(); ++m) {
-	    for (size_t n=0; n<__basisY.dimension(); ++n) {
-	      for (size_t r=0; r<__basisZ.dimension(); ++r) {
-		__values[l]
-		  +=   quadratureBaseValuesX[i][m] * quadratureBaseValuesY[j][n] * quadratureBaseValuesZ[k][r]
-		  * weightedF;
-		l++;		
-	      }
+    
+    {
+      for (size_t r=0; r < __gaussLobattoX.numberOfPoints(); ++r) {
+	for (size_t s=0; s < __gaussLobattoY.numberOfPoints(); ++s) {
+	  const real_t& ws = __gaussLobattoY.weight(s);
+	  for (size_t k=0; k < __basisZ.dimension(); ++k) {
+	    const real_t value_rsk = values_rsk[r][s][k]* ws;
+	    for (size_t j=0; j<__basisY.dimension(); ++j) {
+	      values_rjk[r][j][k] += value_rsk * quadratureBaseValuesY[s][j];
 	    }
 	  }
 	}
       }
     }
     
+    {
+      
+      for (size_t r=0; r < __gaussLobattoX.numberOfPoints(); ++r) {
+	const real_t& wr = __gaussLobattoX.weight(r);
+	size_t l=0;
+	for (size_t j=0; j < __basisY.dimension(); ++j) {
+	  for (size_t k=0; k < __basisZ.dimension(); ++k) {
+	    const real_t value_rjk = values_rjk[r][j][k]* wr;
+	    for (size_t i=0; i<__basisX.dimension(); ++i) {
+	      __values[l] +=
+		value_rjk * quadratureBaseValuesX[r][i];
+	      l++;
+	    }
+	  }
+	}
+      }
+    }
+    
+    /** Taking into account of the renormalization of the legendre polynomials
+     *
+     */    
     size_t l = 0;
     for (size_t i=0; i<__basisX.dimension(); ++i) {
       const real_t wi_8 = 1./8. * (2*i+1);
