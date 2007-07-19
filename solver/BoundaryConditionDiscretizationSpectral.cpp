@@ -39,7 +39,7 @@ void BoundaryConditionDiscretizationSpectral::
 getDiagonal(BaseVector& X) const
 {
   Vector<real_t>& v = dynamic_cast<Vector<real_t>&>(X);
-    v=0;
+  
   switch(this->problem().type()) {
   case Problem::variationalProblem: {
     const VariationalProblem& variationalProblem
@@ -94,6 +94,7 @@ getDiagonal(BaseVector& X) const
 	    }
 	    
 	    //construction des nodes
+
 	    TinyVector<2, Vector<real_t> >nodes;
 	    for (size_t i=0; i<2; ++i) {
 	      nodes[i].resize((*__gaussLobatto[direction[i]]).numberOfPoints());
@@ -147,23 +148,21 @@ getDiagonal(BaseVector& X) const
 	      }
 	    }
 
-	    // TinyVector<3,size_t> I;	    
+	    TinyVector<3,size_t> I;	    
 	    for(size_t m=0; m<__basis[direction[2]]->dimension(); ++m){
-	      //  I[direction[2]]=m;
+	      I[direction[2]]=m;
 	      for(size_t n=0; n<__basis[direction[0]]->dimension(); ++n){
-		//	I[direction[0]]=n;
+		I[direction[0]]=n;
 		for(size_t p=0; p<__basis[direction[1]]->dimension(); ++p){
-		  // I[direction[1]]=p;
-		  // const size_t dofNumberV =  __mesh.dofNumber(I[0],I[1],I[2]);
-	
+		  I[direction[1]]=p;
+		  const size_t dofNumberV =  __mesh.dofNumber(I[0],I[1],I[2]);
+		  
 		  for(size_t r=0; r< __gaussLobatto[direction[0]]->numberOfPoints(); ++r) {
 		    for(size_t s=0; s < __gaussLobatto[direction[1]]->numberOfPoints(); ++s) {
-		 
-		      v[__degreeOfFreedomSet(operatorAlphaUV.unknownNumber(), __mesh.dofNumber(m,n,p))]
-
-	     	//    v[__degreeOfFreedomSet(operatorAlphaUV.unknownNumber(),dofNumberV)]
+		      
+		      v[__degreeOfFreedomSet(operatorAlphaUV.unknownNumber(),dofNumberV)]
 			+= quadratureBaseValues[2][boundaryNumber%2][m]* 
-			   quadratureBaseValues[2][boundaryNumber%2][m] 
+			quadratureBaseValues[2][boundaryNumber%2][m] 
 			* quadratureBaseValues[0][n]*quadratureBaseValues[0][n]
 			*quadratureBaseValues[1][p]*quadratureBaseValues[1][p]
 		        *__gaussLobatto[direction[0]]->weight(r)
@@ -196,14 +195,13 @@ getDiagonal(BaseVector& X) const
   }
   case Problem::pdeProblem: {
     break; 
- }
+  }
   default: {
     throw ErrorHandler(__FILE__,__LINE__,
 		       "not implemented",
 		       ErrorHandler::unexpected);
   }
   }
-  ffout(0)<<"v="<<v<<"\n";
 }
 
 void BoundaryConditionDiscretizationSpectral::
@@ -262,10 +260,10 @@ setMatrix(ReferenceCounting<BaseMatrix> givenA,
 		real_t xj= -1.+2.*j;
 		quadratureBaseValues[2][j].resize((*__basis[direction[2]]).dimension());
 		(*__basis[direction[2]]).getValues(xj,quadratureBaseValues[2][j]);
-		//	std::cout << "quadratureBaseValues[2][j]=\n" <<quadratureBaseValues[2][j]<<'\n';
+       	//	std::cout << "quadratureBaseValues[2][j]=\n" <<quadratureBaseValues[2][j]<<'\n';
 	      }
 
-	      //construction des nodes
+             //construction des nodes
 	      TinyVector<2, Vector<real_t> >nodes;
 	      for (size_t i=0; i<2; ++i) {
 		nodes[i].resize((*__gaussLobatto[direction[i]]).numberOfPoints());
