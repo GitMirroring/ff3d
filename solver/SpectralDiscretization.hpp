@@ -81,9 +81,9 @@ private:
   TinyVector<3, ConstReferenceCounting<SpectralConformTransformation> > __transform;
   TinyVector<3, ConstReferenceCounting<GaussLobatto> > __gaussLobatto;
   TinyVector<3, ConstReferenceCounting<LegendreBasis> > __basis;
-
+  
   typedef Vector<Vector<Vector<real_t> > > TensorVector;
-
+  
   void _getAu(const TensorVector& coef,
 	      const real_t& detX, const real_t& detY, const real_t& detZ,
 	      const Vector<Vector<real_t> >& basisOrDerivativeValueU0,
@@ -614,12 +614,7 @@ public:
     const Vector<real_t>& x = dynamic_cast<const Vector<real_t>&>(X);
     Vector<real_t>& z = dynamic_cast<Vector<real_t>&>(Z);
     z=0;
-
-
-    //  Vector<real_t>& v = dynamic_cast<Vector<real_t>&>(V);
-    // v=0;
-
-
+    
     TinyVector<3,Vector<Vector<real_t> > > quadratureBaseValues;
     quadratureBaseValues[0].resize((*__gaussLobatto[0]).numberOfPoints());
     quadratureBaseValues[1].resize((*__gaussLobatto[1]).numberOfPoints());
@@ -655,7 +650,7 @@ public:
       (*__basis[2]).getDerivativeValues(zk,quadratureBaseDerivativeValues[2][k]);
     }
 	  
-    //construction des nodes
+    //construction the nodes
     Vector<real_t> nodesX((*__gaussLobatto[0]).numberOfPoints());
     for (size_t i=0; i<(*__gaussLobatto[0]).numberOfPoints(); ++i) {
       nodesX[i] =(*__transform[0])((*__gaussLobatto[0])(i));
@@ -867,9 +862,6 @@ public:
 	  }
 
 	  dets[nuUdxV.i()] *= __transform[nuUdxV.i()]->inverseDeterminant();
-	  // dets[nuUDxV.i()] *= __transform[nuUDxV.i()]->inverseDeterminant();
-
-	  //	  pQuadratureUValues[nuUDxV.j()] = &quadratureBaseDerivativeValues[nuUDxV.j()];
 	  pQuadratureVValues[nuUdxV.i()] = &quadratureBaseDerivativeValues[nuUdxV.i()];
 
 	  _getAu(nu_rst,
@@ -1263,9 +1255,6 @@ public:
 	  }
 	  
 	  dets[nuUdxV.i()] *= __transform[nuUdxV.i()]->inverseDeterminant();
-	  // dets[nuUDxV.i()] *= __transform[nuUDxV.i()]->inverseDeterminant();
-	  
-	  //	  pQuadratureUValues[nuUDxV.j()] = &quadratureBaseDerivativeValues[nuUDxV.j()];
 	  pQuadratureVValues[nuUdxV.i()] = &quadratureBaseDerivativeValues[nuUdxV.i()];
 	  
 	  _getD(nu_rst,
@@ -1334,9 +1323,9 @@ public:
 			     "unexpected operator type",
 			     ErrorHandler::unexpected);
 	}
+	}
       }
-    }
-    break;
+      break;
     }
     default: {
       throw ErrorHandler(__FILE__,__LINE__,
@@ -1344,9 +1333,8 @@ public:
 			 ErrorHandler::unexpected);
     }
     }
-    // ffout(0)<<"z="<<z<<"\n";
   }
- 
+  
   /** 
    * Second member assembling
    * 
@@ -1434,8 +1422,7 @@ public:
 	case VariationalLinearOperator::FV: {
 	  const VariationalOperatorFV& fv
 	    = dynamic_cast<const VariationalOperatorFV&>(*(*i));
-	  //  ffout(0) << "\tassemble int(f*v)\n";
-
+	  
 	  const ScalarFunctionBase& f = fv.f();
 	  const size_t testFunctionNumber = fv.testFunctionNumber();
 	  
@@ -1477,7 +1464,6 @@ public:
 	case VariationalLinearOperator::FdxV: {
 	  const VariationalOperatorFdxV& fdxV
 	    = dynamic_cast<const VariationalOperatorFdxV&>(*(*i));
-	  //  ffout(0) << "\tassemble int(f*v)\n";
 	  
 	  const ScalarFunctionBase& f = fdxV.f();
 	  const size_t testFunctionNumber = fdxV.testFunctionNumber();
@@ -1561,7 +1547,7 @@ public:
 	  dets[2] =1./__transform[2]->inverseDeterminant();
 	  
 	  dets[fdxGV.number()] *= __transform[fdxGV.number()]->inverseDeterminant();
-
+	  
 	  TinyVector<3,Vector<Vector<real_t> >*> pQuadratureGValues(0,0,0);
 	  for (size_t i=0; i<3; ++i) {
 	    pQuadratureGValues[i] = &quadratureBaseValues[i];
@@ -1703,4 +1689,4 @@ public:
 };
 
     
-#endif // FEM_DISCRETIZATION_HPP
+#endif // FEM_DISCRETIZATION_HPPyy
