@@ -338,14 +338,14 @@ public:
       
       for (size_t r=0; r < __gaussLobattoX.numberOfPoints(); ++r) {
 	const real_t& wr = __gaussLobattoX.weight(r);
-	size_t l=0;
+	//size_t l=0;
 	for (size_t j=0; j < __basisY.dimension(); ++j) {
 	  for (size_t k=0; k < __basisZ.dimension(); ++k) {
 	    const real_t value_rjk = values_rjk[r][j][k]* wr;
 	    for (size_t i=0; i<__basisX.dimension(); ++i) {
-	      __values[l] +=
+	      __values[__mesh->dofNumber(i,j,k)] +=
 		value_rjk * quadratureBaseValuesX[r][i];
-	      l++;
+	      // l++;
 	    }
 	  }
 	}
@@ -355,15 +355,15 @@ public:
     /** Taking into account of the renormalization of the legendre polynomials
      *
      */    
-    size_t l = 0;
+    // size_t l = 0;
     for (size_t i=0; i<__basisX.dimension(); ++i) {
       const real_t wi_8 = 1./8. * (2*i+1);
       for (size_t j=0;j<__basisY.dimension(); ++j) { 
 	const real_t wi_wj_8 = wi_8 * (2*j+1);
 	for (size_t k=0; k<__basisZ.dimension(); ++k) {
 	  const real_t wi_wj_wk_8 = wi_wj_8 * (2*k+1);
-	  __values[l] *= wi_wj_wk_8;
-	  l++;
+	  __values[__mesh->dofNumber(i,j,k)] *= wi_wj_wk_8;
+	  //  l++;
 	}
       }
     }
