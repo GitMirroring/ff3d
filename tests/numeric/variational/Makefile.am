@@ -22,6 +22,7 @@ SUFFIXES	= .cpp .hpp .idl .c .h .f .F .o .moc
 EXTRA_DIST	=					\
 	l2-projection-cartesian-q1.at			\
 	l2-projection-cartesian-q2.at			\
+	l2-projection-legendre.at			\
 	l2-projection-p1.at				\
 	l2-projection-p2.at				\
 							\

@@ -49,6 +49,7 @@ AT_FILES =								\
 									\
 	numeric/variational/l2-projection-cartesian-q1.at		\
 	numeric/variational/l2-projection-cartesian-q2.at		\
+	numeric/variational/l2-projection-legendre.at			\
 	numeric/variational/l2-projection-p1.at				\
 	numeric/variational/l2-projection-p2.at				\
 	numeric/variational/l2-derivative-projection-cartesian-q1.at	\
