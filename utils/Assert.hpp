@@ -30,6 +30,8 @@
 #include <unistd.h>
 #include <iostream>
 
+#include <RunningOptions.hpp>
+
 #define ASSERT(expression)						\
   if (not (expression)) {						\
     std::cerr << "##############################################\n";	\
@@ -39,7 +41,8 @@
     std::cerr << "\tgdb -pid " << getpid() << '\n';			\
     std::cerr << "else press control-c\n";				\
     std::cerr << "##############################################\n";	\
-    pause();								\
+    if (RunningOptions::instance().pauseOnError()) pause();		\
+    std::exit(1);							\
   }
 
 

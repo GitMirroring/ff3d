@@ -46,6 +46,7 @@ private:
     moreHelp,
     version,
     verbosity,
+    noPause,
     noWindow
   };
 

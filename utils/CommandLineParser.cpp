@@ -54,6 +54,10 @@ void CommandLineParser::__treatOption(const int& optionNumber,
     RunningOptions::instance().setGUI(false);
     break;
   }
+  case CommandLineParser::noPause: {
+    RunningOptions::instance().setNoPauseOnError();
+    break;
+  }
   case CommandLineParser::verbosity: {
     if (argumentNumber+1>=__numberOfArguments) {
       this->showHelp();
@@ -69,7 +73,7 @@ void CommandLineParser::__treatOption(const int& optionNumber,
     break;
   }
   default: {
-    std::cerr << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
+    std::cerr << __FILE__ << ':' << __LINE__ << ": Option treatment not implemented\n";
     std::exit(1);
   }
   }
@@ -272,6 +276,10 @@ CommandLineParser(int argc,
   __options.push_back(new CommandLineOption (CommandLineParser::noWindow,
 					     "--no-window", "-nw",
 					     "Specifies that no GUI is to be used"));
+
+  __options.push_back(new CommandLineOption (CommandLineParser::noPause,
+					     "--no-pause", "-np",
+					     "No pause on error for debugging"));
 
   CommandLineOption::ArgumentsType verbosityArguments[]
     = { CommandLineOption::integer,

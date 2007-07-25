@@ -38,6 +38,7 @@ class RunningOptions
 private:
   bool __haveDisplay;		/**< true if DISPLAY can be opened (unix only) */
   bool __useGUI;		/**< true if GUI is to be used */
+  bool __pauseOnError;		/**< ff3d's pause on error for debug */
 
   size_t __verbosity;		/**< Verbolity */
 
@@ -81,6 +82,16 @@ public:
   {
     return __useGUI;
   }
+  
+  /** 
+   * Pause on error
+   * 
+   * @return __pauseOnError
+   */
+  const bool& pauseOnError() const
+  {
+    return __pauseOnError;
+  }
 
   /** 
    * Sets Display presence. By default sets use of GUI the same value
@@ -107,6 +118,16 @@ public:
       __useGUI = false;
     }
   }
+
+  /** 
+   * Pause on error
+   * 
+   * @return __pauseOnError
+   */
+  void setNoPauseOnError()
+  {
+    __pauseOnError = false;
+  }
  
   /** 
    * Constructor
@@ -114,7 +135,8 @@ public:
    */
   RunningOptions()
     : __haveDisplay(false),
-      __useGUI(false)
+      __useGUI(false),
+      __pauseOnError(true)
   {
     ;
   }
