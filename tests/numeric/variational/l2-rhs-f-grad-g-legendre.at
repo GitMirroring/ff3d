@@ -1,0 +1,64 @@
+# This file is part of ff3d - http://www.freefem.org/ff3d
+# Copyright (C) 2007 Stephane Del Pino & driss Yakoubi
+
+# This program is free software; you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation; either version 2, or (at your option)
+# any later version.
+
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+
+# You should have received a copy of the GNU General Public License
+# along with this program; if not, write to the Free Software Foundation,
+# Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.  
+
+# $Id$
+
+AT_SETUP([L2 rhs: f*grad g          (legendre)])
+
+AT_DATA([test.ff],
+[[
+vertex a = (1,0,0);
+vertex b = (3,2,3);
+vertex n = (2,2,2);
+
+mesh M = spectral(n,a,b);
+
+function fx = x+2*y-6*z;
+function gx = 2*x-3*y+5*z;
+
+function fy = 2*x-3*y-6*z;
+function gy = x-2*y+6*z;
+
+function fz = 6*x+2*y-z;
+function gz = x+2*y-6*z;
+
+function uexact = 2*fx-2*fy-6*fz;
+
+sfunction u(M);
+
+solve(u) in M
+  cg(epsilon=1E-30),
+  krylov(precond=diagonal)
+{
+  test(v)
+   int(u*v)+ int[0,1,2,3,4,5](1E3*u*v) = 
+	int(fx*dx(gx)*v + fy*dy(gy)*v + fz*dz(gz)*v) 
+	+int[0,1,2,3,4,5](1E3*uexact*v);
+ }
+
+double l2error = sqrt(int[M]((u-uexact)^2));
+if (l2error < 1E-8)
+  cout << "ok\n";
+else
+  cout << "oops: l2 error is " << l2error << "\n";
+]])
+
+AT_CHECK([$abs_top_builddir/ff3d -V 0 -nw test.ff],0,
+[[ok
+]])
+
+AT_CLEANUP
