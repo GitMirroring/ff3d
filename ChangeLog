@@ -1,3 +1,7 @@
+2007-07-25  Dris Yakoubi  <yakoubi@opteron>
+
+	* tests/numeric/variational-system/laplacian-order1-1-legendre.at (Message): 
+
 2007-07-07 Saturday  delpinux
 
 	Changed:
