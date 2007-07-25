@@ -54,14 +54,17 @@ AT_FILES =								\
 	numeric/variational/l2-projection-p2.at				\
 	numeric/variational/l2-derivative-projection-cartesian-q1.at	\
 	numeric/variational/l2-derivative-projection-cartesian-q2.at	\
+	numeric/variational/l2-derivative-projection-legendre.at	\
 	numeric/variational/l2-derivative-projection-p1.at		\
 	numeric/variational/l2-derivative-projection-p2.at		\
 	numeric/variational/l2-rhs-f-grad-g-cartesian-q1.at		\
 	numeric/variational/l2-rhs-f-grad-g-cartesian-q2.at		\
+	numeric/variational/l2-rhs-f-grad-g-legendre.at			\
 	numeric/variational/l2-rhs-f-grad-g-p1.at			\
 	numeric/variational/l2-rhs-f-grad-g-p2.at			\
 	numeric/variational/laplace-dirichlet-cartesian-q1.at		\
 	numeric/variational/laplace-dirichlet-cartesian-q2.at		\
+	numeric/variational/laplace-dirichlet-legendre.at		\
 	numeric/variational/laplace-dirichlet-p1.at			\
 	numeric/variational/laplace-dirichlet-p2.at			\
 									\
@@ -72,6 +75,7 @@ AT_FILES =								\
 									\
 	numeric/variational-system/laplacian-order1-1-cartesian-q1.at	\
 	numeric/variational-system/laplacian-order1-1-cartesian-q2.at	\
+	numeric/variational-system/laplacian-order1-1-legendre.at	\
 	numeric/variational-system/laplacian-order1-1-p1.at		\
 	numeric/variational-system/laplacian-order1-1-p2.at		\
 	numeric/variational-system/laplacian-order1-2-cartesian-q1.at	\
