@@ -35,7 +35,7 @@ solve(u) in M
 }
 ]])
 
-AT_CHECK([$abs_top_builddir/ff3d]EXEEXT [-nw -V 0 pov-boundary-pde.ff],0,
+AT_CHECK([$abs_top_builddir/ff3d]EXEEXT [-nw -np -V 0 pov-boundary-pde.ff],0,
 [],
 [[error: cannot use POVRay references in standard FEM discretization.
 You probably forgot to specify the domain in the 'solve' bloc.
@@ -58,7 +58,7 @@ solve(u) in M
 }
 ]])
 
-AT_CHECK([$abs_top_builddir/ff3d]EXEEXT [-nw -V 0 pov-boundary-variational-dirichlet.ff],0,
+AT_CHECK([$abs_top_builddir/ff3d]EXEEXT [-nw -np -V 0 pov-boundary-variational-dirichlet.ff],0,
 [],
 [[error: cannot use POVRay references in standard FEM discretization.
 You probably forgot to specify the domain in the 'solve' bloc.
@@ -82,7 +82,7 @@ solve(u) in M
 }
 ]])
 
-AT_CHECK([$abs_top_builddir/ff3d]EXEEXT [-nw -V 0 pov-boundary-variational-natural.ff],0,
+AT_CHECK([$abs_top_builddir/ff3d]EXEEXT [-nw -np -V 0 pov-boundary-variational-natural.ff],0,
 [],
 [[error: cannot use POVRay references in standard FEM discretization.
 You probably forgot to specify the domain in the 'solve' bloc.
@@ -104,7 +104,7 @@ solve(u) in M
 }
 ]])
 
-AT_CHECK([$abs_top_builddir/ff3d]EXEEXT [-nw -V 0 pov-boundary-variational-rhs.ff],0,
+AT_CHECK([$abs_top_builddir/ff3d]EXEEXT [-nw -np -V 0 pov-boundary-variational-rhs.ff],0,
 [],
 [[error: cannot use POVRay references in standard FEM discretization.
 You probably forgot to specify the domain in the 'solve' bloc.

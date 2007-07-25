@@ -36,7 +36,7 @@ function integrate = int[x,x+0.5] (f) dx;
 cout << integrate(0.3,0.5,0.5) << "\n";
 ]])
 
-AT_CHECK([$abs_top_builddir/ff3d -V 0 -nw test.ff],0,
+AT_CHECK([$abs_top_builddir/ff3d]EXEEXT [-nw -np -V 0 test.ff],0,
 [[0.5
 ]])
 

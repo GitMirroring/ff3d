@@ -18,7 +18,7 @@
 # $Id$
 
 AT_SETUP([Help option])
-AT_CHECK([$abs_top_builddir/ff3d]EXEEXT -h,[],
+AT_CHECK([$abs_top_builddir/ff3d]EXEEXT -h -np,[],
 [[ff3d - a General PDE solver - Ver. ]]AT_PACKAGE_VERSION
 [[USAGE:  ff3d [ -<flag> [<val>] | --<name>[ <val>] ]... [filename]
  Flag,       Name Args Description
@@ -26,6 +26,7 @@ AT_CHECK([$abs_top_builddir/ff3d]EXEEXT -h,[],
    -h,     --help      Display usage information and exit
    -H,--more-help      Display more usage information and exit
   -nw,--no-window      Specifies that no GUI is to be used
+  -np, --no-pause      No pause on error for debugging
    -V,--verbosity  int Set level of verbosity
 Options are specified by doubled hyphens and their name
 or by a single hyphen and the flag character.

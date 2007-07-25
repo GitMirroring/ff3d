@@ -36,7 +36,7 @@ if (abs(d - 41.232078255587) < 1E-6) {
 }
 ]])
 
-AT_CHECK([$abs_top_builddir/ff3d]EXEEXT [-nw -V 0 algebra.ff],0,
+AT_CHECK([$abs_top_builddir/ff3d]EXEEXT [-nw -np -V 0 algebra.ff],0,
 [[ok
 ]],
 [])
@@ -128,7 +128,7 @@ if (abs(3^3 - 27) < eps)  {
 }
 ]])
 
-AT_CHECK([$abs_top_builddir/ff3d]EXEEXT [-nw -V 0 cfunctions.ff],0,
+AT_CHECK([$abs_top_builddir/ff3d]EXEEXT [-nw -np -V 0 cfunctions.ff],0,
 [[abs ok
 sin ok
 asin ok
@@ -156,7 +156,7 @@ if ((5%3) == 2) {
 }
 ]])
 
-AT_CHECK([$abs_top_builddir/ff3d]EXEEXT [-nw -V 0 special-real.ff],0,
+AT_CHECK([$abs_top_builddir/ff3d]EXEEXT [-nw -np -V 0 special-real.ff],0,
 [[modulo ok
 ]],
 [])

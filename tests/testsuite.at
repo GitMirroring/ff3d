@@ -18,6 +18,7 @@
 # $Id$
 
 AT_INIT([All])
+
 m4_include([environment.at])
 m4_include([language.at])
 m4_include([numeric.at])

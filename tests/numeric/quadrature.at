@@ -78,7 +78,7 @@ AT_DATA([scene.pov],
 }
 ]])
 
-AT_CHECK([$abs_top_builddir/ff3d]EXEEXT [-nw -V 0 test.ff],0,
+AT_CHECK([$abs_top_builddir/ff3d]EXEEXT [-nw -np -V 0 test.ff],0,
 [[=== Hexahedra ===
 ** P1 formula
 constant:     1

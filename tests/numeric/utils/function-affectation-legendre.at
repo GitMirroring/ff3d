@@ -43,7 +43,7 @@ else
   cout << "oops: l2 error is " << l2error << "\n";
 ]])
 
-AT_CHECK([$abs_top_builddir/ff3d -V 0 -nw test.ff],0,
+AT_CHECK([$abs_top_builddir/ff3d]EXEEXT [-nw -np -V 0 test.ff],0,
 [[ok
 ]])
 

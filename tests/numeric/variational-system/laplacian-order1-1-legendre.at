@@ -74,7 +74,7 @@ else
   cout << "oops: dx(u) u3-u3exact " << l2u3error << "\n";
 ]])
 
-AT_CHECK([$abs_top_builddir/ff3d -V 0 -nw test.ff],0,
+AT_CHECK([$abs_top_builddir/ff3d]EXEEXT [-nw -np -V 0 test.ff],0,
 [[u1: ok
 u2: ok
 u3: ok
