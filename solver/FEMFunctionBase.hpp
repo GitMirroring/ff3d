@@ -22,7 +22,7 @@
 
 #include <ScalarFunctionBase.hpp>
 
-#include <DegreeOfFreedomPositionsSet.hpp>
+#include <ScalarDegreeOfFreedomPositionsSet.hpp>
 #include <DegreeOfFreedomSetManager.hpp>
 
 #include <ScalarDiscretizationType.hpp>
@@ -46,7 +46,7 @@ protected:
   __baseMesh;			/**< reference to the mesh through the
 				   Mesh (basis) class */
 
-  const DegreeOfFreedomPositionsSet&
+  ConstReferenceCounting<ScalarDegreeOfFreedomPositionsSet>
   __dofPositionsSet;		/**< degree of freedom position set */
 
   Vector<real_t> __values;	/**< vector of values */
@@ -215,7 +215,7 @@ public:
     : ScalarFunctionBase(ScalarFunctionBase::femfunction),
       __baseMesh(mesh),
       __dofPositionsSet(DegreeOfFreedomSetManager::instance().getDOFPositionsSet(*mesh,discretizationType)),
-      __values(__dofPositionsSet.number()),
+      __values(__dofPositionsSet->number()),
       __discretizationType(discretizationType),
       __outsideValue(0)
   {

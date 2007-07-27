@@ -92,7 +92,7 @@ public:
    */
   void assembleMatrix()
   {
-    const DegreeOfFreedomPositionsSet& dofPositions = this->__degreeOfFreedomSet.positionsSet();
+    const ScalarDegreeOfFreedomPositionsSet& dofPositions = this->__degreeOfFreedomSet.positionsSet(0);
   
     switch ((this->__A).type()) {
     case BaseMatrix::doubleHashedMatrix: {
@@ -174,8 +174,8 @@ public:
     Vector<real_t>& z = dynamic_cast<Vector<real_t>&>(Z);
     z=0;
 
-    const DegreeOfFreedomPositionsSet& dofPositions
-      = this->__degreeOfFreedomSet.positionsSet();
+    const ScalarDegreeOfFreedomPositionsSet& dofPositions
+      = this->__degreeOfFreedomSet.positionsSet(0);
   
     for(typename MeshType::const_iterator icell(this->__mesh);
 	not(icell.end()); ++icell) {
@@ -231,8 +231,8 @@ public:
     Vector<real_t>& z = dynamic_cast<Vector<real_t>&>(Z);
     z=0;
 
-    const DegreeOfFreedomPositionsSet& dofPositions
-      = this->__degreeOfFreedomSet.positionsSet();
+    const ScalarDegreeOfFreedomPositionsSet& dofPositions
+      = this->__degreeOfFreedomSet.positionsSet(0);
   
     for(typename MeshType::const_iterator icell(this->__mesh);
 	not(icell.end()); ++icell) {
@@ -285,8 +285,8 @@ public:
   {
     Vector<real_t>& z = dynamic_cast<Vector<real_t>&>(Z);
 
-    const DegreeOfFreedomPositionsSet& dofPositions
-      = this->__degreeOfFreedomSet.positionsSet();
+    const ScalarDegreeOfFreedomPositionsSet& dofPositions
+      = this->__degreeOfFreedomSet.positionsSet(0);
   
     for(typename MeshType::const_iterator icell(this->__mesh);
 	not(icell.end()); ++icell) {
@@ -343,8 +343,8 @@ public:
 
     const QuadratureType& referenceQuadrature = QuadratureType::instance();
 
-    const DegreeOfFreedomPositionsSet& dofPositions
-      = this->__degreeOfFreedomSet.positionsSet();
+    const ScalarDegreeOfFreedomPositionsSet& dofPositions
+      = this->__degreeOfFreedomSet.positionsSet(0);
   
     switch(this->problem().type()) {
     case Problem::pdeProblem: {
@@ -684,9 +684,10 @@ public:
    */
   void assembleMatrix()
   {
-    const DegreeOfFreedomPositionsSet& dofPositions = this->__degreeOfFreedomSet.positionsSet();
+    const ScalarDegreeOfFreedomPositionsSet& dofPositions
+      = this->__degreeOfFreedomSet.positionsSet(0);
     
-    switch ((this->__A).type()) {
+    switch (this->__A.type()) {
     case BaseMatrix::doubleHashedMatrix: {
       Timer t;
       t.start();
@@ -769,8 +770,8 @@ public:
     Vector<real_t>& z = dynamic_cast<Vector<real_t>&>(Z);
     z=0;
 
-    const DegreeOfFreedomPositionsSet& dofPositions
-      = this->__degreeOfFreedomSet.positionsSet();
+    const ScalarDegreeOfFreedomPositionsSet& dofPositions
+      = this->__degreeOfFreedomSet.positionsSet(0);
   
     MeshType::const_iterator icell(this->__mesh);
     ConformTransformation T0(*icell);
@@ -830,8 +831,8 @@ public:
     Vector<real_t>& z = dynamic_cast<Vector<real_t>&>(Z);
     z=0;
 
-    const DegreeOfFreedomPositionsSet& dofPositions
-      = this->__degreeOfFreedomSet.positionsSet();
+    const ScalarDegreeOfFreedomPositionsSet& dofPositions
+      = this->__degreeOfFreedomSet.positionsSet(0);
   
     MeshType::const_iterator icell(this->__mesh);
     ConformTransformation T0(*icell);
@@ -887,8 +888,8 @@ public:
   {
     Vector<real_t>& z = dynamic_cast<Vector<real_t>&>(Z);
 
-    const DegreeOfFreedomPositionsSet& dofPositions
-      = this->__degreeOfFreedomSet.positionsSet();
+    const ScalarDegreeOfFreedomPositionsSet& dofPositions
+      = this->__degreeOfFreedomSet.positionsSet(0);
   
     MeshType::const_iterator icell0(this->__mesh);
     ConformTransformation T0(*icell0);
@@ -939,8 +940,8 @@ public:
 
     ffout(2) << "- assembling second member\n";
 
-    const DegreeOfFreedomPositionsSet& dofPositions
-      = this->__degreeOfFreedomSet.positionsSet();
+    const ScalarDegreeOfFreedomPositionsSet& dofPositions
+      = this->__degreeOfFreedomSet.positionsSet(0);
   
     //! The elementary vector
     ElementaryVectorType eVect;
@@ -970,7 +971,7 @@ public:
 
 	const size_t cellNumber = icell.number();
 	for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
-	  index[l] = this->__degreeOfFreedomSet.positionsSet()(cellNumber,l);
+	  index[l] = this->__degreeOfFreedomSet.positionsSet(0)(cellNumber,l);
 	}
 
 	for (size_t i=0; i<pdeSystem.numberOfUnknown(); ++i) {

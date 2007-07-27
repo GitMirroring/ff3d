@@ -25,12 +25,11 @@ LegendreSolution::
 setUserFunction (const std::vector<ReferenceCounting<SpectralFunction> >& U)
 {
   Vector<real_t>& v = *__values;
-  for(size_t j=0; j<__degreeOfFreedomSet.numberOfDOFPositions(); ++j) {
-    if (__degreeOfFreedomSet.isDOFVertex(j)) {
-      for (size_t i=0; i<__degreeOfFreedomSet.numberOfVariables(); ++i) {
-	const SpectralFunction& u = *U[i];
-	v[__degreeOfFreedomSet(i,j)]=u[j];
-      }
+  for (size_t i=0; i<__degreeOfFreedomSet.numberOfVariables(); ++i) {
+    const ScalarDegreeOfFreedomPositionsSet& dofPositionSet = __degreeOfFreedomSet.positionsSet(i);
+    const SpectralFunction& u = *U[i];
+    for(size_t j=0; j<dofPositionSet.number(); ++j) {
+      v[__degreeOfFreedomSet(i,j)]=u[j];
     }
   }
 }
@@ -40,9 +39,10 @@ LegendreSolution::
 getUserFunction(std::vector<ReferenceCounting<SpectralFunction> >& U) const
 {
   const Vector<real_t>& v = *__values;
-  for(size_t j=0; j<__degreeOfFreedomSet.numberOfDOFPositions(); ++j) {
-    for (size_t i=0; i<__degreeOfFreedomSet.numberOfVariables(); ++i) {
-      SpectralFunction& u = *U[i];
+  for (size_t i=0; i<__degreeOfFreedomSet.numberOfVariables(); ++i) {
+    const ScalarDegreeOfFreedomPositionsSet& dofPositionSet = __degreeOfFreedomSet.positionsSet(i);
+    SpectralFunction& u = *U[i];
+    for(size_t j=0; j<dofPositionSet.number(); ++j) {
       u[j] =  v[__degreeOfFreedomSet(i,j)];
     }
   }

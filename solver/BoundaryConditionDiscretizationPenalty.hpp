@@ -290,8 +290,8 @@ private:
       const BoundaryQuadratureType& referenceBoundaryQuadrature
 	= BoundaryQuadratureType::instance();
 
-      const DegreeOfFreedomPositionsSet& dofPositions
-	= __bc.__degreeOfFreedomSet.positionsSet();
+      const ScalarDegreeOfFreedomPositionsSet& dofPositions
+	= __bc.__degreeOfFreedomSet.positionsSet(0);
 
       AutoPointer<ConformTransformation> pT;
 
@@ -424,8 +424,8 @@ private:
       const BoundaryQuadratureType& referenceBoundaryQuadrature
 	= BoundaryQuadratureType::instance();
 
-      const DegreeOfFreedomPositionsSet& dofPositions
-	= __bc.__degreeOfFreedomSet.positionsSet();
+      const ScalarDegreeOfFreedomPositionsSet& dofPositions
+	= __bc.__degreeOfFreedomSet.positionsSet(0);
 
       AutoPointer<ConformTransformation> pT;
 
@@ -548,8 +548,8 @@ private:
       const BoundaryQuadratureType& referenceBoundaryQuadrature
 	= BoundaryQuadratureType::instance();
 
-      const DegreeOfFreedomPositionsSet& dofPositions
-	= __bc.__degreeOfFreedomSet.positionsSet();
+      const ScalarDegreeOfFreedomPositionsSet& dofPositions
+	= __bc.__degreeOfFreedomSet.positionsSet(0);
 
       AutoPointer<ConformTransformation> pT;
 
@@ -688,8 +688,8 @@ private:
       const BoundaryQuadratureType& referenceBoundaryQuadrature
 	= BoundaryQuadratureType::instance();
 
-      const DegreeOfFreedomPositionsSet& dofPositions
-	= __bc.__degreeOfFreedomSet.positionsSet();
+      const ScalarDegreeOfFreedomPositionsSet& dofPositions
+	= __bc.__degreeOfFreedomSet.positionsSet(0);
 
       AutoPointer<ConformTransformation> pT;
 
@@ -826,8 +826,8 @@ private:
       const BoundaryQuadratureType& referenceBoundaryQuadrature
 	= BoundaryQuadratureType::instance();
 
-      const DegreeOfFreedomPositionsSet& dofPositions
-	= __bc.__degreeOfFreedomSet.positionsSet();
+      const ScalarDegreeOfFreedomPositionsSet& dofPositions
+	= __bc.__degreeOfFreedomSet.positionsSet(0);
 
       AutoPointer<ConformTransformation> pT;
 

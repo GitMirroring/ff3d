@@ -20,70 +20,46 @@
 #ifndef DEGREE_OF_FREEDOM_POSITIONS_SET_HPP
 #define DEGREE_OF_FREEDOM_POSITIONS_SET_HPP
 
-#include <ScalarDiscretizationType.hpp>
-#include <Mesh.hpp>
-#include <Connectivity.hpp>
+#include <ScalarDegreeOfFreedomPositionsSet.hpp>
+#include <vector>
 
 /**
  * @file   DegreeOfFreedomPositionsSet.hpp
  * @author Stephane Del Pino
- * @date   Sat Nov 11 16:11:45 2006
+ * @date   Tue Jul 24 01:07:48 2007
  * 
- * @brief  Set of degrees of freedom positions
+ * @brief Encapsulates degrees of freedom facilities for vectorial
+ * problems
  * 
- * This class contains the information for degrees of freedom position
- * given a mesh and a discretization type. The mesh might contain
- * periodicity information.
  */
 class DegreeOfFreedomPositionsSet
 {
 private:
-  Vector<TinyVector<3,real_t> >
-  __positions;			/**< position list */
-
-  Vector<size_t> __dofNumber;	/**< degrees of freedom numbers
-				   (stored by cell) */
-
-  size_t __numberOfDOFPerCell;	/**< number of degrees of freedom
-				   carried by a cell */
-
-  class Builder;		/**< Degrees of freedom set builder */
-  friend class Builder;
-
-  /** 
-   * Constructs the degrees of freedom position set for a given mesh
-   * and a given discretization type
-   * 
-   * @param discretizationType given discretization type
-   * @param mesh given mesh
-   */
-  void __build(const ScalarDiscretizationType& discretizationType,
-	       const Mesh& mesh);
+  std::vector<ConstReferenceCounting<ScalarDegreeOfFreedomPositionsSet> >
+  __positionsSet;			/**< position list */
 
 public:
   /** 
-   * Access to a degree of freedom position
+   * Adds a position set to the list
    * 
-   * @param i degree of freedom number
-   * 
-   * @return ith degree of freedom position
+   * @param dofPositionSet the position set to add
    */
-  const TinyVector<3,real_t>&
-  vertex(const size_t& i) const
+  void add(ConstReferenceCounting<ScalarDegreeOfFreedomPositionsSet> dofPositionSet )
   {
-    return __positions[i];
+    __positionsSet.push_back(dofPositionSet);
   }
 
   /** 
-   * Read-only access to the global number of a local degree of
-   * freedom in a cell
+   * Read-only access to the @a i th variable's dof positions set
    * 
-   * @return the global number of a cell degree of freedom
+   * @param i variable number
+   * 
+   * @return @a i th variable's dof positions set
    */
-  const size_t& operator()(const size_t& cellNumber,
-			   const size_t& localDOFNumber) const
+  const ScalarDegreeOfFreedomPositionsSet& operator[](const size_t& i) const
   {
-    return __dofNumber[cellNumber*__numberOfDOFPerCell + localDOFNumber];
+    ASSERT(i<__positionsSet.size());
+    return *__positionsSet[i];
   }
 
   /** 
@@ -91,31 +67,25 @@ public:
    * 
    * @return the total number of degrees of freedom
    */
-  const size_t& number() const
+  size_t number() const
   {
-    return __positions.size();
+    return __positionsSet.size();
   }
 
   /** 
    * Constructor
    * 
-   * @param discretizationType given discretization type
-   * @param mesh given mesh
    */
-  DegreeOfFreedomPositionsSet(const ScalarDiscretizationType& discretizationType,
-			      const Mesh& mesh)
+  DegreeOfFreedomPositionsSet()
   {
-    this->__build(discretizationType, mesh);
+    ;
   }
 
   /** 
    * Destructor
    * 
    */
-  ~DegreeOfFreedomPositionsSet()
-  {
-    ;
-  }
+  ~DegreeOfFreedomPositionsSet();
 };
 
 #endif // DEGREE_OF_FREEDOM_POSITIONS_SET_HPP

@@ -86,7 +86,7 @@ public:
 
     real_t value = 0;
     for (size_t l=0; l<FiniteElementType::numberOfDegreesOfFreedom; ++l) {
-      value += __values[__dofPositionsSet(icell.number(),l)]*FiniteElementType::instance().W(l,xhat);
+      value += __values[(*__dofPositionsSet)(icell.number(),l)]*FiniteElementType::instance().W(l,xhat);
     }
 
     return value;
@@ -115,7 +115,7 @@ public:
       }
     }
     for (size_t i=0; i<__values.size(); i++) {
-      const TinyVector<3>& x = __dofPositionsSet.vertex(i);
+      const TinyVector<3>& x = __dofPositionsSet->vertex(i);
       __values[i] = f(x);
     }
   }
@@ -143,7 +143,7 @@ public:
 
     TinyVector<3, real_t> referenceGradient = 0;
     for (size_t l=0; l<FiniteElementType::numberOfDegreesOfFreedom; ++l) {
-      const real_t value = __values[__dofPositionsSet(icell.number(),l)];
+      const real_t value = __values[(*__dofPositionsSet)(icell.number(),l)];
       referenceGradient[0] += value*FiniteElementType::instance().dxW(l,xhat);
       referenceGradient[1] += value*FiniteElementType::instance().dyW(l,xhat);
       referenceGradient[2] += value*FiniteElementType::instance().dzW(l,xhat);

@@ -141,7 +141,7 @@ __computesDegreesOfFreedom(ConstReferenceCounting<Problem> givenProblem)
 
   ffout(2) << "Using "<< this->__degreeOfFreedomSet.numberOfUsedDOFPositions()
 	   << " DOF over "
-	   << this->__degreeOfFreedomSet.numberOfDOFPositions() << " available!\n";
+	   << this->__degreeOfFreedomSet.positionsSet(0).number() << " available!\n";
 }
 
 void FictitiousDomainMethod::

@@ -44,10 +44,10 @@ class DegreeOfFreedomSetBuilder
 {
 private:
   /// the degree of freedom set
-  ReferenceCounting<DegreeOfFreedomSet> __degreeOfFreedomSet;
+  ConstReferenceCounting<DegreeOfFreedomSet> __degreeOfFreedomSet;
 
-  /// the degree of freedom set
-  const DegreeOfFreedomPositionsSet& __dofPositionSet;
+  /// the list degree of freedom set
+  ReferenceCounting<DegreeOfFreedomPositionsSet> __dofPositionSet;
 
   template <size_t ItemDOFNumber>
   class ItemTraits;
@@ -84,7 +84,7 @@ private:
    */
   template <typename MeshType>
   size_t __buildCorrespondance(const MeshType& mesh,
-			       const ScalarDiscretizationType& discretization,
+			       const DiscretizationType& discretization,
 			       DegreeOfFreedomSet::Correspondance& correspondance);
 
   /** 
@@ -124,16 +124,6 @@ public:
   const DegreeOfFreedomSet& degreeOfFreedomSet() const
   {
     return *__degreeOfFreedomSet;
-  }
-
-  /** 
-   * Access to the dof position set
-   * 
-   * @return __dofPositionSet
-   */
-  const DegreeOfFreedomPositionsSet& positionsSet()
-  {
-    return __dofPositionSet;
   }
 
   /** 

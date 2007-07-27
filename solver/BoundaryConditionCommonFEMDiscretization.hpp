@@ -217,8 +217,8 @@ protected:
     const BoundaryQuadratureType& referenceBoundaryQuadrature
       = BoundaryQuadratureType::instance();
 
-    const DegreeOfFreedomPositionsSet& dofPositions
-      = __degreeOfFreedomSet.positionsSet();
+    const ScalarDegreeOfFreedomPositionsSet& dofPositions
+      = this->__degreeOfFreedomSet.positionsSet(0);
   
     AutoPointer<ConformTransformation> pT;
 
@@ -296,8 +296,8 @@ protected:
                                 TypeOfDiscretization>
       FEType;
 
-    const DegreeOfFreedomPositionsSet& dofPositions
-      = __degreeOfFreedomSet.positionsSet();
+    const ScalarDegreeOfFreedomPositionsSet& dofPositions
+      = this->__degreeOfFreedomSet.positionsSet(0);
 
     typedef typename FEType::Transformation ConformTransformation;
 
@@ -357,8 +357,8 @@ protected:
     const BoundaryQuadratureType& referenceBoundaryQuadrature
       = BoundaryQuadratureType::instance();
   
-    const DegreeOfFreedomPositionsSet& dofPositions
-      = __degreeOfFreedomSet.positionsSet();
+    const ScalarDegreeOfFreedomPositionsSet& dofPositions
+      = this->__degreeOfFreedomSet.positionsSet(0);
   
     AutoPointer<ConformTransformation> pT;
 
@@ -449,8 +449,8 @@ protected:
     const BoundaryQuadratureType& referenceBoundaryQuadrature
       = BoundaryQuadratureType::instance();
 
-    const DegreeOfFreedomPositionsSet& dofPositions
-      = __degreeOfFreedomSet.positionsSet();
+    const ScalarDegreeOfFreedomPositionsSet& dofPositions
+      = this->__degreeOfFreedomSet.positionsSet(0);
   
     AutoPointer<ConformTransformation> pT;
 
@@ -541,8 +541,8 @@ protected:
     const BoundaryQuadratureType& referenceBoundaryQuadrature
       = BoundaryQuadratureType::instance();
 
-    const DegreeOfFreedomPositionsSet& dofPositions
-      = __degreeOfFreedomSet.positionsSet();
+    const ScalarDegreeOfFreedomPositionsSet& dofPositions
+      = this->__degreeOfFreedomSet.positionsSet(0);
   
     AutoPointer<ConformTransformation> pT;
 
@@ -652,8 +652,8 @@ protected:
     const BoundaryQuadratureType& referenceBoundaryQuadrature
       = BoundaryQuadratureType::instance();
 
-    const DegreeOfFreedomPositionsSet& dofPositions
-      = __degreeOfFreedomSet.positionsSet();
+    const ScalarDegreeOfFreedomPositionsSet& dofPositions
+      = this->__degreeOfFreedomSet.positionsSet(0);
   
     AutoPointer<ConformTransformation> pT;
 

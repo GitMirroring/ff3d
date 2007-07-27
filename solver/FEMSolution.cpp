@@ -25,10 +25,11 @@ FEMSolution::
 setUserFunction (const std::vector<ReferenceCounting<FEMFunctionBase> >& U)
 {
   Vector<real_t>& v = *__values;
-  for(size_t j=0; j<__degreeOfFreedomSet.numberOfDOFPositions(); ++j) {
-    if (__degreeOfFreedomSet.isDOFVertex(j)) {
-      for (size_t i=0; i<__degreeOfFreedomSet.numberOfVariables(); ++i) {
-	const FEMFunctionBase& fem = *U[i];
+  for (size_t i=0; i<__degreeOfFreedomSet.numberOfVariables(); ++i) {
+    const ScalarDegreeOfFreedomPositionsSet& dofPositionSet = __degreeOfFreedomSet.positionsSet(i);
+    const FEMFunctionBase& fem = *U[i];
+    for(size_t j=0; j<dofPositionSet.number(); ++j) {
+      if (__degreeOfFreedomSet.isDOFVertex(j)) {
 	v[__degreeOfFreedomSet(i,j)]=fem[j];
       }
     }
@@ -40,15 +41,13 @@ FEMSolution::
 getUserFunction(std::vector<ReferenceCounting<FEMFunctionBase> >& U) const
 {
   const Vector<real_t>& v = *__values;
-  for(size_t j=0; j<__degreeOfFreedomSet.numberOfDOFPositions(); ++j) {
-    if (__degreeOfFreedomSet.isDOFVertex(j)) {
-      for (size_t i=0; i<__degreeOfFreedomSet.numberOfVariables(); ++i) {
-	FEMFunctionBase& fem = *U[i];
+  for (size_t i=0; i<__degreeOfFreedomSet.numberOfVariables(); ++i) {
+    const ScalarDegreeOfFreedomPositionsSet& dofPositionSet = __degreeOfFreedomSet.positionsSet(i);
+    FEMFunctionBase& fem = *U[i];
+    for(size_t j=0; j<dofPositionSet.number(); ++j) {
+      if (__degreeOfFreedomSet.isDOFVertex(j)) {
 	fem[j] =  v[__degreeOfFreedomSet(i,j)];
-      }
-    } else {
-      for (size_t i=0; i<__degreeOfFreedomSet.numberOfVariables(); ++i) {
-	FEMFunctionBase& fem = *U[i];
+      } else {
 	fem[j] =  0;
       }
     }

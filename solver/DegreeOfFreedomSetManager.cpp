@@ -18,7 +18,7 @@
 //  $Id$
 
 #include <DegreeOfFreedomSetManager.hpp>
-#include <DegreeOfFreedomPositionsSet.hpp>
+#include <ScalarDegreeOfFreedomPositionsSet.hpp>
 #include <StreamCenter.hpp>
 
 #include <Structured3DMesh.hpp>
@@ -32,13 +32,13 @@ class DegreeOfFreedomSetManager::Internal
 private:
   typedef
   std::map<std::pair<const Mesh*, ScalarDiscretizationType::Type>,
-	   std::pair<size_t, DegreeOfFreedomPositionsSet*> >
+	   std::pair<size_t, ScalarDegreeOfFreedomPositionsSet*> >
   MeshesDOFPositionsCorrespondance;
 
   MeshesDOFPositionsCorrespondance __meshesDOFPositions;
 
 public:
-  const DegreeOfFreedomPositionsSet&
+  ConstReferenceCounting <ScalarDegreeOfFreedomPositionsSet>
   getDOFPositionsSet(const Mesh& mesh,
 		     const ScalarDiscretizationType& discretizationType)
   {
@@ -49,26 +49,25 @@ public:
 
     if (i != __meshesDOFPositions.end()) {
       (*i).second.first++;
-      return (*(*i).second.second);
+      return (*i).second.second;
     } else {
-      DegreeOfFreedomPositionsSet* dof
-	= new DegreeOfFreedomPositionsSet(discretizationType,mesh);
+      ScalarDegreeOfFreedomPositionsSet* dof
+	= new ScalarDegreeOfFreedomPositionsSet(discretizationType,mesh);
 
       __meshesDOFPositions[std::make_pair(&mesh, discretizationType.type())]
 	= std::make_pair(1,dof);
-      return *dof;
+      return dof;
     }
   }
 
-  void unsubscribe(const DegreeOfFreedomPositionsSet& dofSet)
+  void unsubscribe(ConstReferenceCounting<ScalarDegreeOfFreedomPositionsSet> dofSet)
   {
     for (MeshesDOFPositionsCorrespondance::iterator i
 	   = __meshesDOFPositions.begin();
 	 i != __meshesDOFPositions.end(); ++i) {
-      if ((*i).second.second == &dofSet) {
+      if ((*i).second.second == dofSet) {
 	(*i).second.first--;
 	if ((*i).second.first == 0) {
-	  delete (*i).second.second;
 	  __meshesDOFPositions.erase(i);
 	}
 	return;
@@ -95,7 +94,7 @@ public:
 };
 
 
-const DegreeOfFreedomPositionsSet&
+ConstReferenceCounting<ScalarDegreeOfFreedomPositionsSet>
 DegreeOfFreedomSetManager::
 getDOFPositionsSet(const Mesh& mesh,
 		   const ScalarDiscretizationType& discretizationType)
@@ -104,7 +103,7 @@ getDOFPositionsSet(const Mesh& mesh,
 }
 
 void DegreeOfFreedomSetManager::
-unsubscribe(const DegreeOfFreedomPositionsSet& dofSet)
+unsubscribe(ConstReferenceCounting<ScalarDegreeOfFreedomPositionsSet> dofSet)
 {
   __internal->unsubscribe(dofSet);
 }

@@ -41,17 +41,16 @@ class DegreeOfFreedomSet
 {
 public:
   typedef Vector<int> Correspondance;
-
 private:
-  ReferenceCounting<Correspondance> __correspondance;
-  const DegreeOfFreedomPositionsSet& __dofPositionsSet;
+  ConstReferenceCounting<Correspondance> __correspondance;
+  ConstReferenceCounting<DegreeOfFreedomPositionsSet> __dofPositionsSet;
   const size_t __numberOfUsedDOFPositions;
   const size_t __numberOfVariables;
 
 public:
-  const DegreeOfFreedomPositionsSet& positionsSet() const
+  const ScalarDegreeOfFreedomPositionsSet& positionsSet(const size_t& i) const
   {
-    return __dofPositionsSet;
+    return (*__dofPositionsSet)[i];
   }
 
   const size_t& numberOfUsedDOFPositions() const
@@ -59,9 +58,9 @@ public:
     return __numberOfUsedDOFPositions;
   }
 
-  const size_t& numberOfDOFPositions() const
+  const size_t& numberOfDOFPositions(const size_t& i) const
   {
-    return __dofPositionsSet.number();
+    return (*__dofPositionsSet)[i].number();
   }
 
   const size_t& numberOfVariables() const
@@ -88,8 +87,8 @@ public:
 
   DegreeOfFreedomSet(const size_t& numberOfVariables,
 		     const size_t& numberOfUsedDOFPositions,
-		     const DegreeOfFreedomPositionsSet& dofPositions,
-		     ReferenceCounting<Correspondance> correspondance)
+		     ConstReferenceCounting<DegreeOfFreedomPositionsSet> dofPositions,
+		     ConstReferenceCounting<Correspondance> correspondance)
     : __correspondance(correspondance),
       __dofPositionsSet(dofPositions),
       __numberOfUsedDOFPositions(numberOfUsedDOFPositions),

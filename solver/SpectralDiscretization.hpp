@@ -1349,8 +1349,8 @@ public:
     //! The elementary vector
     Vector<real_t>& b = (static_cast<Vector<real_t>&>(this->__b));
     b = 0;
-    const DegreeOfFreedomPositionsSet& dofPositions
-      = this->__degreeOfFreedomSet.positionsSet();
+    const ScalarDegreeOfFreedomPositionsSet& dofPositions
+      = this->__degreeOfFreedomSet.positionsSet(0);
 
 	  TinyVector<3,Vector<Vector<real_t> > > quadratureBaseValues;
 	  quadratureBaseValues[0].resize((*__gaussLobatto[0]).numberOfPoints());

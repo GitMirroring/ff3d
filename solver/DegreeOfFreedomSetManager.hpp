@@ -23,8 +23,10 @@
 #include <ThreadStaticBase.hpp>
 #include <DiscretizationType.hpp>
 
+#include <ReferenceCounting.hpp>
+
 class Mesh;
-class DegreeOfFreedomPositionsSet;
+class ScalarDegreeOfFreedomPositionsSet;
 
 class DegreeOfFreedomSetManager
   : public ThreadStaticBase<DegreeOfFreedomSetManager>
@@ -34,11 +36,11 @@ private:
   Internal* __internal;
 
 public:
-  const DegreeOfFreedomPositionsSet&
+  ConstReferenceCounting<ScalarDegreeOfFreedomPositionsSet>
   getDOFPositionsSet(const Mesh& mesh,
 		     const ScalarDiscretizationType& discretizationType);
 
-  void unsubscribe(const DegreeOfFreedomPositionsSet& dofSet);
+  void unsubscribe(ConstReferenceCounting<ScalarDegreeOfFreedomPositionsSet> dofSet);
 
   explicit DegreeOfFreedomSetManager();
 
