@@ -18,7 +18,7 @@
 # $Id$
 
 AT_SETUP([Help option])
-AT_CHECK([$abs_top_builddir/ff3d]EXEEXT -h -np,[],
+AT_CHECK([$abs_top_builddir/ff3d]EXEEXT [-h -np],[],
 [[ff3d - a General PDE solver - Ver. ]]AT_PACKAGE_VERSION
 [[USAGE:  ff3d [ -<flag> [<val>] | --<name>[ <val>] ]... [filename]
  Flag,       Name Args Description
@@ -30,5 +30,82 @@ AT_CHECK([$abs_top_builddir/ff3d]EXEEXT -h -np,[],
    -V,--verbosity  int Set level of verbosity
 Options are specified by doubled hyphens and their name
 or by a single hyphen and the flag character.
+]])
+AT_CLEANUP
+
+AT_SETUP([More help option])
+AT_CHECK([$abs_top_builddir/ff3d]EXEEXT [-H -np],[],
+[[ff3d - a General PDE solver - Ver. ]]AT_PACKAGE_VERSION
+[[USAGE:  ff3d [ -<flag> [<val>] | --<name>[ <val>] ]... [filename]
+ Flag,       Name Args Description
+   -v,  --version      Display version information and exit
+   -h,     --help      Display usage information and exit
+   -H,--more-help      Display more usage information and exit
+  -nw,--no-window      Specifies that no GUI is to be used
+  -np, --no-pause      No pause on error for debugging
+   -V,--verbosity  int Set level of verbosity
+Options are specified by doubled hyphens and their name
+or by a single hyphen and the flag character.
+
+DESCRIPTION:
+FreeFEM3D (aka ff3d) is a 3D solver of partial differential
+equations (PDE).  It is a member of the familly of the freefem
+programs (see http://www.freefem.org).
+
+ff3d, as well as its cousins, is a PDE solver driven by a
+user-friendly language. It solves many kind of problems such as
+elasticity, fluids (Stokes and Navier-Stokes) and a lot more. The
+user has to enter the equation associated with the problem, giving
+either the PDE in strong formulation or weak (variational)
+formulation.
+
+ff3d can use either the Finite Elements method (the mesh of the
+geometry being provided by the user) or a Fictitious Domain like
+approach where the geometry is described using Constructive Solid
+Geometry (CSG). This description is done using the POV-Ray language
+but others such as VRML could be added.
+
+The processing of the results is left to the user.  One can use
+various graphic tools: output in the MEdit mesh format or VTK are
+supported. The implementation of a VTK base visualization module is
+underway.
+
+The goal of ff3d is to provide a good teaching tool and a research
+toolbox (the code is written in C++ and its design is such that new
+methods can be easily implemented).
+
+LICENCE:
+This program is free software; you can redistribute it and/or modify it
+under the terms of the GNU General Public License as published by the
+Free Software Foundation; either version 2, or (at your option) any later
+version.
+This program is distributed in the hope that it will be useful, but
+WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program; if not, write to the Free Software
+Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA
+02111-1307, USA.
+
+See the COPYING file in ff3d's root directory, the exact
+terms of this licence can also be consult online at GNU project
+official web site: http://www.gnu.org/copyleft/gpl.html
+
+CREDITS:
+Project leader
+  Olivier Pironneau     <Olivier.Pironneau@math.jussieu.fr>
+Developers
+  Stéphane Del Pino     <Stephane.DelPino@math.jussieu.fr>
+  Cécile Dobrzynski     <dobrzyns@ann.jussieu.fr>
+  Pascal Havé           <Pascal.Have@math.jussieu.fr>
+Debian Packager
+  Christophe Prud'homme <prudhomm@debian.org>
+
+BUG REPORT: Please send bug reports to:
+  ff3d-dev@nongnu.org or freefem@ann.jussieu.fr
+or better, use the Bug Tracking System:
+  http://savannah.nongnu.org/bugs/?group=ff3d
 ]])
 AT_CLEANUP
