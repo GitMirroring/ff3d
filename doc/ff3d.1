@@ -7,7 +7,7 @@ ff3d \- FreeFEM3D is a general PDE solver
 .RB [ -v | -h | -H ]
 .br
 .B ff3d
-.RB [-nw ][ -V " "\fIverbosity_level\fP ] [filename]
+.RB [ -nw ][ -np ][ -V " "\fIverbosity_level\fP ] filename
 .SH "DESCRIPTION"
 This manual page documents, briefly, the \fBff3d\fP command.
 
@@ -39,25 +39,26 @@ methods can be easily implemented).
 
 .SH OPTIONS
 .TP
-.BR \-v , " \--version"
-Output version of program and exit.  The default mode is `v', a simple
-version.  The `c' mode will print copyright information and `n' will
-print the full copyright notice.
-.TP
 .BR \-h , " \--help"
 Display usage information and exit.
 .TP
 .BR \-H , " \--more-help"
-Display extended usage information and Licence and exit.
+Display extended usage information and licence, and then exit.
+.TP
+.BR \-np , " \--no-pause"
+Force no pause on error when debug mode is activated. This option is
+useful for \fIinternal use\fP in the testsuite.
+.TP
+.BR \-nw , " \--no-window"
+Force text mode.
+.TP
+.BR \-v , " \--version"
+Output version of program and exit.
 .TP
 .BR -V " \fIverbosity_level\fP, " --verbosity " \fIverbosity_level\fP"
 Set level of verbosity.
-The default \fInumber\fP for this option is:
-.ti +4
- 3
-.sp
-Changes ff3d level of verbosity. Bigger values will make
-ff3d give more and more informations.
+The default \IfIverbosity_level\fP is: \fB3\fP.
+Bigger value will show more information.
 .SH AUTHORS
 Jean-Baptiste Apoung Kamga
 .br
