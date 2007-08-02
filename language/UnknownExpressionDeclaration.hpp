@@ -47,8 +47,8 @@ public:
    * @param type discretization type
    */
   UnknownExpressionDeclaration(const std::string& name,
-			       const ScalarDiscretizationType::Type& type
-			       = ScalarDiscretizationType::undefined);
+			       const ScalarDiscretizationTypeBase::Type& type
+			       = ScalarDiscretizationTypeBase::undefined);
 
   /** 
    * Destructor

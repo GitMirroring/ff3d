@@ -29,7 +29,7 @@
 
 #include <Variable.hpp>
 
-#include <ScalarDiscretizationType.hpp>
+#include <ScalarDiscretizationTypeBase.hpp>
 
 class RealExpression
   : public Expression
@@ -205,7 +205,7 @@ class RealExpressionIntegrate
 private:
   ReferenceCounting<FunctionExpression> __realFunction;
   ReferenceCounting<MeshExpression> __mesh;
-  const ScalarDiscretizationType::Type __discretizationType;
+  const ScalarDiscretizationTypeBase::Type __discretizationType;
 
   template <typename MeshType, typename QuadratureType>
   real_t __integrate(const MeshType& M, const QuadratureType& Q, FunctionExpression& f);
@@ -220,7 +220,7 @@ public:
 
   RealExpressionIntegrate(ReferenceCounting<FunctionExpression> f,
 			  ReferenceCounting<MeshExpression> m,
-			  const ScalarDiscretizationType::Type& discretizationType = ScalarDiscretizationType::lagrangianFEM1);
+			  const ScalarDiscretizationTypeBase::Type& discretizationType = ScalarDiscretizationTypeBase::lagrangianFEM1);
 
   RealExpressionIntegrate(const RealExpressionIntegrate& e);
 

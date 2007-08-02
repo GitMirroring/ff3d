@@ -24,7 +24,6 @@
 #include <ThreadStaticBase.hpp>
 
 #include <SurfElem.hpp>
-#include <ScalarDiscretizationType.hpp>
 #include <ReferenceCounting.hpp>
 
 /**

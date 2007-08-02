@@ -39,7 +39,7 @@
 #include <ErrorHandler.hpp>
 
 template <typename MeshType,
-	  ScalarDiscretizationType::Type TypeOfDiscretization>
+	  ScalarDiscretizationTypeBase::Type TypeOfDiscretization>
 void SpectralMethod::__discretizeOnMesh()
 {
   // overwritting memory matrix
@@ -104,7 +104,7 @@ void SpectralMethod::__discretizeOnMesh()
   }
 }
 
-template <ScalarDiscretizationType::Type TypeOfDiscretization>
+template <ScalarDiscretizationTypeBase::Type TypeOfDiscretization>
 void SpectralMethod::__discretize()
 {
   switch (mesh().type()) {
@@ -125,8 +125,8 @@ void SpectralMethod::Discretize (ConstReferenceCounting<Problem> Pb)
   __problem = Pb;
 
   switch(__discretizationType[0].type()) {
-  case ScalarDiscretizationType::spectralLegendre: {
-    this->__discretize<ScalarDiscretizationType::spectralLegendre>();
+  case ScalarDiscretizationTypeBase::spectralLegendre: {
+    this->__discretize<ScalarDiscretizationTypeBase::spectralLegendre>();
     return;
   }
   default: {

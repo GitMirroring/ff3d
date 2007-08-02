@@ -46,7 +46,7 @@
 #include <ErrorHandler.hpp>
 
 template <typename MeshType,
-	  ScalarDiscretizationType::Type TypeOfDiscretization>
+	  ScalarDiscretizationTypeBase::Type TypeOfDiscretization>
 void FiniteElementMethod::__discretizeOnMesh()
 {
   MemoryManager MM;
@@ -120,7 +120,7 @@ void FiniteElementMethod::__discretizeOnMesh()
   }
 }
 
-template <ScalarDiscretizationType::Type TypeOfDiscretization>
+template <ScalarDiscretizationTypeBase::Type TypeOfDiscretization>
 void FiniteElementMethod::__discretize()
 {
   switch (mesh().type()) {
@@ -149,16 +149,16 @@ void FiniteElementMethod::Discretize (ConstReferenceCounting<Problem> Pb)
   __problem = Pb;
 
   switch(__discretizationType[0].type()) {
-  case ScalarDiscretizationType::lagrangianFEM0: {
-    this->__discretize<ScalarDiscretizationType::lagrangianFEM0>();
+  case ScalarDiscretizationTypeBase::lagrangianFEM0: {
+    this->__discretize<ScalarDiscretizationTypeBase::lagrangianFEM0>();
     return;
   }
-  case ScalarDiscretizationType::lagrangianFEM1: {
-    this->__discretize<ScalarDiscretizationType::lagrangianFEM1>();
+  case ScalarDiscretizationTypeBase::lagrangianFEM1: {
+    this->__discretize<ScalarDiscretizationTypeBase::lagrangianFEM1>();
     return;
   }
-  case ScalarDiscretizationType::lagrangianFEM2: {
-    this->__discretize<ScalarDiscretizationType::lagrangianFEM2>();
+  case ScalarDiscretizationTypeBase::lagrangianFEM2: {
+    this->__discretize<ScalarDiscretizationTypeBase::lagrangianFEM2>();
     return;
   }
   default: {

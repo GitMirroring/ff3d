@@ -218,7 +218,7 @@ public:
    */
   FEMFunction(ConstReferenceCounting<MeshType> mesh)
     : FEMFunctionBase(mesh,
-		      ScalarDiscretizationType::Type(FiniteElementTraits::ScalarDiscretizationType)),
+		      ScalarDiscretizationTypeBase::Type(FiniteElementTraits::ScalarDiscretizationTypeBase)),
       __mesh(mesh)
   {
     ;
@@ -233,7 +233,7 @@ public:
   FEMFunction(ConstReferenceCounting<MeshType> mesh,
 	      const ScalarFunctionBase& f)
     : FEMFunctionBase(mesh,
-		      ScalarDiscretizationType::Type(FiniteElementTraits::ScalarDiscretizationType)),
+		      ScalarDiscretizationTypeBase::Type(FiniteElementTraits::ScalarDiscretizationTypeBase)),
       __mesh(mesh)
   {
     (*this) = f;
@@ -247,7 +247,7 @@ public:
    */
   FEMFunction(ConstReferenceCounting<MeshType> mesh,
 	      const real_t& d)
-    : FEMFunctionBase(mesh, ScalarDiscretizationType::Type(FiniteElementTraits::ScalarDiscretizationType)),
+    : FEMFunctionBase(mesh, ScalarDiscretizationTypeBase::Type(FiniteElementTraits::ScalarDiscretizationTypeBase)),
       __mesh(mesh)
   {
     __values = d;
@@ -261,7 +261,7 @@ public:
    */
   FEMFunction(ConstReferenceCounting<MeshType> mesh,
 	      const Vector<real_t>& values)
-    : FEMFunctionBase(mesh, ScalarDiscretizationType::Type(FiniteElementTraits::ScalarDiscretizationType)),
+    : FEMFunctionBase(mesh, ScalarDiscretizationTypeBase::Type(FiniteElementTraits::ScalarDiscretizationTypeBase)),
       __mesh(mesh)
   {
     ASSERT(__values.size() == values.size());

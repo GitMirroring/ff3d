@@ -27,7 +27,7 @@ __preExecute()
 
 UnknownExpressionFunction::
 UnknownExpressionFunction(const std::string& name,
-			  const ScalarDiscretizationType::Type& type)
+			  const ScalarDiscretizationTypeBase::Type& type)
   : UnknownExpression(UnknownExpression::declaration,
 		      name,
 		      type)

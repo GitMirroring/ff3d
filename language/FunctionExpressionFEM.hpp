@@ -22,7 +22,7 @@
 
 #include <FunctionExpression.hpp>
 
-#include <ScalarDiscretizationType.hpp>
+#include <ScalarDiscretizationTypeBase.hpp>
 
 class MeshExpression;
 
@@ -38,7 +38,7 @@ class FunctionExpressionFEM
   : public FunctionExpression
 {
 private:
-  const ScalarDiscretizationType::Type
+  const ScalarDiscretizationTypeBase::Type
   __discretizationType;		/**< type of discretization */
 
   ReferenceCounting<MeshExpression>
@@ -76,7 +76,7 @@ public:
    */
   FunctionExpressionFEM(ReferenceCounting<MeshExpression> mesh,
 			ReferenceCounting<FunctionExpression> e,
-			const ScalarDiscretizationType::Type& femType);
+			const ScalarDiscretizationTypeBase::Type& femType);
 
   /** 
    * Copy constructor

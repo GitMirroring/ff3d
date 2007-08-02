@@ -128,7 +128,7 @@ __computesDegreesOfFreedom(ConstReferenceCounting<Problem> givenProblem)
     }
   }
 
-  ScalarDiscretizationType discretizationType(ScalarDiscretizationType::lagrangianFEM0);
+  ScalarDiscretizationTypeBase discretizationType(ScalarDiscretizationTypeBase::lagrangianFEM0);
 
   FEMFunctionBuilder femBuilder;
   femBuilder.build(discretizationType,
@@ -139,9 +139,9 @@ __computesDegreesOfFreedom(ConstReferenceCounting<Problem> givenProblem)
   __problem = (*givenProblem) * u;
   ffout(2) << "Adding Characteristic function of the domain to PDEs: done\n";
 
-  ffout(2) << "Using "<< this->__degreeOfFreedomSet.numberOfUsedDOFPositions()
-	   << " DOF over "
-	   << this->__degreeOfFreedomSet.positionsSet(0).number() << " available!\n";
+//   ffout(2) << "Using "<< this->__degreeOfFreedomSet.numberOfUsedDOFPositions()
+// 	   << " DOF over "
+// 	   << this->__degreeOfFreedomSet.positionsSet(0).number() << " available!\n";
 }
 
 void FictitiousDomainMethod::
@@ -162,7 +162,7 @@ computesDegreesOfFreedom(ConstReferenceCounting<Problem> givenProblem)
 
 
 template <typename MeshType,
-	  ScalarDiscretizationType::Type TypeOfDiscretization>
+	  ScalarDiscretizationTypeBase::Type TypeOfDiscretization>
 void FictitiousDomainMethod::__discretizeOnMesh()
 {
   MemoryManager MM;
@@ -229,7 +229,7 @@ void FictitiousDomainMethod::__discretizeOnMesh()
   }
 }
 
-template <ScalarDiscretizationType::Type TypeOfDiscretization>
+template <ScalarDiscretizationTypeBase::Type TypeOfDiscretization>
 void FictitiousDomainMethod::__discretize()
 {
 
@@ -252,12 +252,12 @@ void FictitiousDomainMethod::Discretize(ConstReferenceCounting<Problem> givenPro
   this->computesDegreesOfFreedom(givenProblem);
 
   switch(__discretizationType[0].type()) {
-  case ScalarDiscretizationType::lagrangianFEM1: {
-    this->__discretize<ScalarDiscretizationType::lagrangianFEM1>();
+  case ScalarDiscretizationTypeBase::lagrangianFEM1: {
+    this->__discretize<ScalarDiscretizationTypeBase::lagrangianFEM1>();
     return;
   }
-  case ScalarDiscretizationType::lagrangianFEM2: {
-    this->__discretize<ScalarDiscretizationType::lagrangianFEM2>();
+  case ScalarDiscretizationTypeBase::lagrangianFEM2: {
+    this->__discretize<ScalarDiscretizationTypeBase::lagrangianFEM2>();
     return;
   }
   default: {

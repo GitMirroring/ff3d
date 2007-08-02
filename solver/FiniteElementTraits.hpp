@@ -26,7 +26,7 @@
 #include <Triangle.hpp>
 #include <Quadrangle.hpp>
 
-#include <ScalarDiscretizationType.hpp>
+#include <ScalarDiscretizationTypeBase.hpp>
 #include <ConformTransformation.hpp>
 
 #include <Q0HexahedronFiniteElement.hpp>
@@ -46,15 +46,15 @@
 #include <P2Triangle3DFiniteElement.hpp>
 
 template <typename CellType,
-	  ScalarDiscretizationType::Type>
+	  ScalarDiscretizationTypeBase::Type>
 struct FiniteElementTraits {};
 
 template <>
 struct FiniteElementTraits<Hexahedron,
-			   ScalarDiscretizationType::lagrangianFEM0>
+			   ScalarDiscretizationTypeBase::lagrangianFEM0>
 {
   enum {
-    ScalarDiscretizationType = ScalarDiscretizationType::lagrangianFEM0
+    ScalarDiscretizationTypeBase = ScalarDiscretizationTypeBase::lagrangianFEM0
   };
 
   typedef Q0HexahedronFiniteElement Type;
@@ -68,10 +68,10 @@ struct FiniteElementTraits<Hexahedron,
 
 template <>
 struct FiniteElementTraits<Hexahedron,
-			   ScalarDiscretizationType::lagrangianFEM1>
+			   ScalarDiscretizationTypeBase::lagrangianFEM1>
 {
   enum {
-    ScalarDiscretizationType = ScalarDiscretizationType::lagrangianFEM1
+    ScalarDiscretizationTypeBase = ScalarDiscretizationTypeBase::lagrangianFEM1
   };
 
   typedef Q1HexahedronFiniteElement Type;
@@ -85,10 +85,10 @@ struct FiniteElementTraits<Hexahedron,
 
 template <>
 struct FiniteElementTraits<Hexahedron,
-			  ScalarDiscretizationType::lagrangianFEM2>
+			  ScalarDiscretizationTypeBase::lagrangianFEM2>
 {
   enum {
-    ScalarDiscretizationType = ScalarDiscretizationType::lagrangianFEM2
+    ScalarDiscretizationTypeBase = ScalarDiscretizationTypeBase::lagrangianFEM2
   };
 
   typedef Q2HexahedronFiniteElement Type;
@@ -102,10 +102,10 @@ struct FiniteElementTraits<Hexahedron,
 
 template <>
 struct FiniteElementTraits<CartesianHexahedron,
-			  ScalarDiscretizationType::lagrangianFEM0>
+			  ScalarDiscretizationTypeBase::lagrangianFEM0>
 {
   enum {
-    ScalarDiscretizationType = ScalarDiscretizationType::lagrangianFEM0
+    ScalarDiscretizationTypeBase = ScalarDiscretizationTypeBase::lagrangianFEM0
   };
 
   typedef Q0HexahedronFiniteElement Type;
@@ -119,10 +119,10 @@ struct FiniteElementTraits<CartesianHexahedron,
 
 template <>
 struct FiniteElementTraits<CartesianHexahedron,
-			  ScalarDiscretizationType::lagrangianFEM1>
+			  ScalarDiscretizationTypeBase::lagrangianFEM1>
 {
   enum {
-    ScalarDiscretizationType = ScalarDiscretizationType::lagrangianFEM1
+    ScalarDiscretizationTypeBase = ScalarDiscretizationTypeBase::lagrangianFEM1
   };
 
   typedef Q1HexahedronFiniteElement Type;
@@ -136,10 +136,10 @@ struct FiniteElementTraits<CartesianHexahedron,
 
 template <>
 struct FiniteElementTraits<CartesianHexahedron,
-			  ScalarDiscretizationType::lagrangianFEM2>
+			  ScalarDiscretizationTypeBase::lagrangianFEM2>
 {
   enum {
-    ScalarDiscretizationType = ScalarDiscretizationType::lagrangianFEM2
+    ScalarDiscretizationTypeBase = ScalarDiscretizationTypeBase::lagrangianFEM2
   };
 
   typedef Q2HexahedronFiniteElement Type;
@@ -153,10 +153,10 @@ struct FiniteElementTraits<CartesianHexahedron,
 
 template <>
 struct FiniteElementTraits<Tetrahedron,
-			   ScalarDiscretizationType::lagrangianFEM0>
+			   ScalarDiscretizationTypeBase::lagrangianFEM0>
 {
   enum {
-    ScalarDiscretizationType = ScalarDiscretizationType::lagrangianFEM0
+    ScalarDiscretizationTypeBase = ScalarDiscretizationTypeBase::lagrangianFEM0
   };
 
   typedef P0TetrahedronFiniteElement Type;
@@ -170,10 +170,10 @@ struct FiniteElementTraits<Tetrahedron,
 
 template <>
 struct FiniteElementTraits<Tetrahedron,
-			   ScalarDiscretizationType::lagrangianFEM1>
+			   ScalarDiscretizationTypeBase::lagrangianFEM1>
 {
   enum {
-    ScalarDiscretizationType = ScalarDiscretizationType::lagrangianFEM1
+    ScalarDiscretizationTypeBase = ScalarDiscretizationTypeBase::lagrangianFEM1
   };
 
   typedef P1TetrahedronFiniteElement Type;
@@ -187,10 +187,10 @@ struct FiniteElementTraits<Tetrahedron,
 
 template <>
 struct FiniteElementTraits<Tetrahedron,
-			   ScalarDiscretizationType::lagrangianFEM2>
+			   ScalarDiscretizationTypeBase::lagrangianFEM2>
 {
   enum {
-    ScalarDiscretizationType = ScalarDiscretizationType::lagrangianFEM2
+    ScalarDiscretizationTypeBase = ScalarDiscretizationTypeBase::lagrangianFEM2
   };
 
   typedef P2TetrahedronFiniteElement Type;
@@ -204,10 +204,10 @@ struct FiniteElementTraits<Tetrahedron,
 
 template <>
 struct FiniteElementTraits<Triangle,
-			   ScalarDiscretizationType::lagrangianFEM0>
+			   ScalarDiscretizationTypeBase::lagrangianFEM0>
 {
   enum {
-    ScalarDiscretizationType = ScalarDiscretizationType::lagrangianFEM0
+    ScalarDiscretizationTypeBase = ScalarDiscretizationTypeBase::lagrangianFEM0
   };
 
 
@@ -222,10 +222,10 @@ struct FiniteElementTraits<Triangle,
 
 template <>
 struct FiniteElementTraits<Triangle,
-			   ScalarDiscretizationType::lagrangianFEM1>
+			   ScalarDiscretizationTypeBase::lagrangianFEM1>
 {
   enum {
-    ScalarDiscretizationType = ScalarDiscretizationType::lagrangianFEM1
+    ScalarDiscretizationTypeBase = ScalarDiscretizationTypeBase::lagrangianFEM1
   };
 
 
@@ -240,10 +240,10 @@ struct FiniteElementTraits<Triangle,
 
 template <>
 struct FiniteElementTraits<Triangle,
-			   ScalarDiscretizationType::lagrangianFEM2>
+			   ScalarDiscretizationTypeBase::lagrangianFEM2>
 {
   enum {
-    ScalarDiscretizationType = ScalarDiscretizationType::lagrangianFEM2
+    ScalarDiscretizationTypeBase = ScalarDiscretizationTypeBase::lagrangianFEM2
   };
 
   typedef P2Triangle3DFiniteElement Type;
@@ -257,10 +257,10 @@ struct FiniteElementTraits<Triangle,
 
 template <>
 struct FiniteElementTraits<Quadrangle,
-			   ScalarDiscretizationType::lagrangianFEM0>
+			   ScalarDiscretizationTypeBase::lagrangianFEM0>
 {
   enum {
-    ScalarDiscretizationType = ScalarDiscretizationType::lagrangianFEM0
+    ScalarDiscretizationTypeBase = ScalarDiscretizationTypeBase::lagrangianFEM0
   };
 
   typedef Q0Quadrangle3DFiniteElement Type;
@@ -274,10 +274,10 @@ struct FiniteElementTraits<Quadrangle,
 
 template <>
 struct FiniteElementTraits<Quadrangle,
-			   ScalarDiscretizationType::lagrangianFEM1>
+			   ScalarDiscretizationTypeBase::lagrangianFEM1>
 {
   enum {
-    ScalarDiscretizationType = ScalarDiscretizationType::lagrangianFEM1
+    ScalarDiscretizationTypeBase = ScalarDiscretizationTypeBase::lagrangianFEM1
   };
 
   typedef Q1Quadrangle3DFiniteElement Type;
@@ -292,10 +292,10 @@ struct FiniteElementTraits<Quadrangle,
 
 template <>
 struct FiniteElementTraits<Quadrangle,
-			   ScalarDiscretizationType::lagrangianFEM2>
+			   ScalarDiscretizationTypeBase::lagrangianFEM2>
 {
   enum {
-    ScalarDiscretizationType = ScalarDiscretizationType::lagrangianFEM2
+    ScalarDiscretizationTypeBase = ScalarDiscretizationTypeBase::lagrangianFEM2
   };
 
   typedef Q2Quadrangle3DFiniteElement Type;

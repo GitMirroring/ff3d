@@ -25,7 +25,7 @@
 
 #include <Structured3DMesh.hpp>
 
-#include <ScalarDiscretizationType.hpp>
+#include <ScalarDiscretizationTypeBase.hpp>
 #include <Vector.hpp>
 #include <FEMFunctionBase.hpp>
 
@@ -212,7 +212,7 @@ getFunction() const
 
 
   FEMFunctionBuilder builder;
-  ScalarDiscretizationType d(ScalarDiscretizationType::lagrangianFEM1);
+  ScalarDiscretizationTypeBase d(ScalarDiscretizationTypeBase::lagrangianFEM1);
   builder.build(d, __mesh, v);
   return builder.getBuiltScalarFunction();
 }

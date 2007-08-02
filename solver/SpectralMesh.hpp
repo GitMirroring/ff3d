@@ -89,6 +89,11 @@ public:
     return "spectral mesh";
   }
 
+  const TinyVector<3,size_t>& degrees() const
+  {
+    return __degrees;
+  }
+
   size_t degree(const size_t& i) const
   {
     return __degrees[i];

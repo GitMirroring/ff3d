@@ -56,10 +56,10 @@ private:
   const DegreeOfFreedomSet& __degreeOfFreedomSet;
 
   template <typename MeshType,
-	    ScalarDiscretizationType::Type TypeOfDiscretization>
+	    ScalarDiscretizationTypeBase::Type TypeOfDiscretization>
   void __discretizeOnMesh();
 
-  template <ScalarDiscretizationType::Type TypeOfDiscretization>
+  template <ScalarDiscretizationTypeBase::Type TypeOfDiscretization>
   void __discretize();
 
 public:

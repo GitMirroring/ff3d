@@ -38,7 +38,7 @@
  * 
  */
 template <typename MeshType,
-	  ScalarDiscretizationType::Type TypeOfDiscretization>
+	  ScalarDiscretizationTypeBase::Type TypeOfDiscretization>
 class BoundaryConditionDiscretizationFEM
   : public BoundaryConditionCommonFEMDiscretization<MeshType,
 						    TypeOfDiscretization>

@@ -111,7 +111,7 @@ class VariationalProblemExpression;
 class ProblemExpression;
 
 #include <FileDescriptor.hpp>
-#include <ScalarDiscretizationType.hpp>
+#include <ScalarDiscretizationTypeBase.hpp>
 
 #include <ScalarFunctionNormal.hpp>
 

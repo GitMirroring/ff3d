@@ -58,7 +58,7 @@
 
 
 template <typename GivenMeshType,
-	  ScalarDiscretizationType::Type TypeOfDiscretization>
+	  ScalarDiscretizationTypeBase::Type TypeOfDiscretization>
 class BaseFEMDiscretization
   : public Discretization
 {

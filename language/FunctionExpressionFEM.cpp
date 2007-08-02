@@ -40,11 +40,11 @@ void FunctionExpressionFEM::execute()
   if (__functionExpression != 0) {
     __functionExpression->execute();
 
-    builder.build(ScalarDiscretizationType(__discretizationType),
+    builder.build(ScalarDiscretizationTypeBase(__discretizationType),
 		  __mesh->mesh(),
 		  *(__functionExpression->function()));
   } else {
-    builder.build(ScalarDiscretizationType(__discretizationType),
+    builder.build(ScalarDiscretizationTypeBase(__discretizationType),
 		  __mesh->mesh());
   }
 
@@ -59,7 +59,7 @@ void FunctionExpressionFEM::execute()
 FunctionExpressionFEM::
 FunctionExpressionFEM(ReferenceCounting<MeshExpression> mesh,
 		      ReferenceCounting<FunctionExpression> function,
-		      const ScalarDiscretizationType::Type& discretizationType)
+		      const ScalarDiscretizationTypeBase::Type& discretizationType)
   : FunctionExpression(FunctionExpression::fem),
     __discretizationType(discretizationType),
     __mesh(mesh),

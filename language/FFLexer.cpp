@@ -302,19 +302,19 @@ int FFLexer::isKeyword(const std::string& word)
     case DISCRETIZATIONTYPE: {
       const char* c = word.c_str();
       if (std::strcmp(c,"P0") == 0) {
-	fflval.discretizationType = ScalarDiscretizationType::lagrangianFEM0;
+	fflval.discretizationType = ScalarDiscretizationTypeBase::lagrangianFEM0;
 	break;
       }
       if (std::strcmp(c,"P1") == 0) {
-	fflval.discretizationType = ScalarDiscretizationType::lagrangianFEM1;
+	fflval.discretizationType = ScalarDiscretizationTypeBase::lagrangianFEM1;
 	break;
       }
       if (std::strcmp(c,"P2") == 0) {
-	fflval.discretizationType = ScalarDiscretizationType::lagrangianFEM2;
+	fflval.discretizationType = ScalarDiscretizationTypeBase::lagrangianFEM2;
 	break;
       }
       if (std::strcmp(c,"Legendre") == 0) {
-	fflval.discretizationType = ScalarDiscretizationType::spectralLegendre;
+	fflval.discretizationType = ScalarDiscretizationTypeBase::spectralLegendre;
 	break;
       }
       // Should not reach this place

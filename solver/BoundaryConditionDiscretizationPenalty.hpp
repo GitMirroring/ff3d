@@ -32,7 +32,7 @@
 
 
 template<typename MeshType,
-	 ScalarDiscretizationType::Type TypeOfDiscretization>
+	 ScalarDiscretizationTypeBase::Type TypeOfDiscretization>
 class BoundaryConditionDiscretizationPenalty
   : public BoundaryConditionFDMDiscretization<MeshType,
 					      TypeOfDiscretization>

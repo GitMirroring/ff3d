@@ -51,7 +51,7 @@ __fillCrossedComponent(const FieldOfScalarFunction& field,
       const FEMFunctionBase& fem
 	= static_cast<const FEMFunctionBase&>(function);
       if ((fem.baseMesh() == __mesh) and
-	  ((fem.discretizationType() == ScalarDiscretizationType::lagrangianFEM1))) {
+	  ((fem.discretizationType() == ScalarDiscretizationTypeBase::lagrangianFEM1))) {
 	for (size_t j=0; j<fem.values().size(); ++j) {
 	  values[numberOfComponents*j+i] = fem[i];
 	}
@@ -97,7 +97,7 @@ __proceedData() const
     case ScalarFunctionBase::femfunction: {
       const FEMFunctionBase& fem = static_cast<const FEMFunctionBase&>(f);
       if ((fem.baseMesh() == __mesh) and
-	  (fem.discretizationType() == ScalarDiscretizationType::lagrangianFEM1)) {
+	  (fem.discretizationType() == ScalarDiscretizationTypeBase::lagrangianFEM1)) {
 	for (size_t i=0; i<fem.values().size(); ++i) {
 	  file << fem[i] << __CR;
 	}

@@ -28,11 +28,11 @@ class UnknownExpressionFunction
 {
 private:
   void __preExecute();
-  static ScalarDiscretizationType::Type __getFunctionType(const std::string& functionName);
+  static ScalarDiscretizationTypeBase::Type __getFunctionType(const std::string& functionName);
 public:
   UnknownExpressionFunction(const std::string& name,
-			    const ScalarDiscretizationType::Type& type
-			    = ScalarDiscretizationType::functionLike);
+			    const ScalarDiscretizationTypeBase::Type& type
+			    = ScalarDiscretizationTypeBase::functionLike);
 
   ~UnknownExpressionFunction();
 };

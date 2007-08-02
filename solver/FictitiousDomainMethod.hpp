@@ -78,14 +78,14 @@ private:
    * 
    */
   template <typename MeshType,
-	    ScalarDiscretizationType::Type TypeOfDiscretization>
+	    ScalarDiscretizationTypeBase::Type TypeOfDiscretization>
   void __discretizeOnMesh();
 
   /** 
    * Effectively discretizes the problem
    * 
    */
-  template <ScalarDiscretizationType::Type TypeOfDiscretization>
+  template <ScalarDiscretizationTypeBase::Type TypeOfDiscretization>
   void __discretize();
 
 protected:

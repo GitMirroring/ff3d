@@ -20,7 +20,7 @@
 #ifndef SCALAR_DEGREE_OF_FREEDOM_POSITIONS_SET_HPP
 #define SCALAR_DEGREE_OF_FREEDOM_POSITIONS_SET_HPP
 
-#include <ScalarDiscretizationType.hpp>
+#include <ScalarDiscretizationTypeBase.hpp>
 #include <Mesh.hpp>
 #include <Connectivity.hpp>
 
@@ -58,7 +58,7 @@ private:
    * @param discretizationType given discretization type
    * @param mesh given mesh
    */
-  void __build(const ScalarDiscretizationType& discretizationType,
+  void __build(const ScalarDiscretizationTypeBase& discretizationType,
 	       const Mesh& mesh);
 
 public:
@@ -103,7 +103,7 @@ public:
    * @param discretizationType given discretization type
    * @param mesh given mesh
    */
-  ScalarDegreeOfFreedomPositionsSet(const ScalarDiscretizationType& discretizationType,
+  ScalarDegreeOfFreedomPositionsSet(const ScalarDiscretizationTypeBase& discretizationType,
 				    const Mesh& mesh)
   {
     this->__build(discretizationType, mesh);

@@ -23,7 +23,7 @@
 #include <Variable.hpp>
 #include <FunctionExpression.hpp>
 
-#include <ScalarDiscretizationType.hpp>
+#include <ScalarDiscretizationTypeBase.hpp>
 
 /**
  * @file   FunctionExpressionVariable.hpp
@@ -51,7 +51,7 @@ private:
   ReferenceCounting<FunctionVariable>
   __functionVariable;		/**< the function variable */
 
-  ScalarDiscretizationType::Type
+  ScalarDiscretizationTypeBase::Type
   __discretizationType;		/**< Variables can be related to
 				   discretization types */
 
@@ -90,7 +90,7 @@ public:
    * 
    * @return __discretizationType
    */
-  const ScalarDiscretizationType::Type&
+  const ScalarDiscretizationTypeBase::Type&
   discretizationType() const
   {
     return __discretizationType;
@@ -125,8 +125,8 @@ public:
    * @param type a discretization type
    */
   FunctionExpressionVariable(const std::string& functionName,
-			     const ScalarDiscretizationType::Type& type
-			     = ScalarDiscretizationType::lagrangianFEM1);
+			     const ScalarDiscretizationTypeBase::Type& type
+			     = ScalarDiscretizationTypeBase::lagrangianFEM1);
 
   /** 
    * Copy constructor

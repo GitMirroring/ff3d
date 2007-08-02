@@ -48,7 +48,7 @@ private:
    * 
    * @return boundary conditions discretization
    */
-  template <ScalarDiscretizationType::Type TypeOfDiscretization,
+  template <ScalarDiscretizationTypeBase::Type TypeOfDiscretization,
 	    typename MeshType>
   ReferenceCounting<BoundaryConditionDiscretization> __discretizeBoundaryConditionsOnMesh();
 
@@ -57,7 +57,7 @@ private:
    * 
    * @return boundary conditions discretization
    */
-  template <ScalarDiscretizationType::Type TypeOfDiscretization>
+  template <ScalarDiscretizationTypeBase::Type TypeOfDiscretization>
   ReferenceCounting<BoundaryConditionDiscretization> __discretizeBoundaryConditions();
 
   /** 

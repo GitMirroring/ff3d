@@ -25,7 +25,7 @@
 #include <ScalarDegreeOfFreedomPositionsSet.hpp>
 #include <DegreeOfFreedomSetManager.hpp>
 
-#include <ScalarDiscretizationType.hpp>
+#include <ScalarDiscretizationTypeBase.hpp>
 
 #include <Vector.hpp>
 
@@ -51,7 +51,7 @@ protected:
 
   Vector<real_t> __values;	/**< vector of values */
 
-  const ScalarDiscretizationType::Type
+  const ScalarDiscretizationTypeBase::Type
   __discretizationType;		/**< type of discretization*/
 
   /** 
@@ -63,7 +63,7 @@ protected:
    */
   std::ostream& __put(std::ostream& os) const
   {
-    os << "{fem-" << ScalarDiscretizationType::name(__discretizationType) << '}';
+    os << "{fem-" << ScalarDiscretizationTypeBase::name(__discretizationType) << '}';
     return os;
   }
 
@@ -137,7 +137,7 @@ public:
    * 
    * @return __discretizationType
    */
-  const ScalarDiscretizationType::Type& discretizationType() const
+  const ScalarDiscretizationTypeBase::Type& discretizationType() const
   {
     return __discretizationType;
   }
@@ -211,7 +211,7 @@ public:
    * @param discretizationType the type of discretization
    */
   FEMFunctionBase(const Mesh* mesh,
-		  const ScalarDiscretizationType::Type& discretizationType)
+		  const ScalarDiscretizationTypeBase::Type& discretizationType)
     : ScalarFunctionBase(ScalarFunctionBase::femfunction),
       __baseMesh(mesh),
       __dofPositionsSet(DegreeOfFreedomSetManager::instance().getDOFPositionsSet(*mesh,discretizationType)),

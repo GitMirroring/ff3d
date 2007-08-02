@@ -34,33 +34,33 @@
 template <typename MeshType>
 void
 FEMFunctionBuilder::
-__build(const ScalarDiscretizationType& d,
+__build(const ScalarDiscretizationTypeBase& d,
 	const MeshType* mesh)
 {
   typedef typename MeshType::CellType CellType;
 
   switch(d.type()) {
-  case ScalarDiscretizationType::lagrangianFEM0: {
+  case ScalarDiscretizationTypeBase::lagrangianFEM0: {
     typedef
-      FiniteElementTraits<CellType,ScalarDiscretizationType::lagrangianFEM0>
+      FiniteElementTraits<CellType,ScalarDiscretizationTypeBase::lagrangianFEM0>
       FETraits;
 
     __builtFunction
       = new FEMFunction<MeshType, FETraits>(mesh);
     break;
   }
-  case ScalarDiscretizationType::lagrangianFEM1: {
+  case ScalarDiscretizationTypeBase::lagrangianFEM1: {
     typedef
-      FiniteElementTraits<CellType,ScalarDiscretizationType::lagrangianFEM1>
+      FiniteElementTraits<CellType,ScalarDiscretizationTypeBase::lagrangianFEM1>
       FETraits;
 
     __builtFunction
       = new FEMFunction<MeshType, FETraits>(mesh);
     break;
   }
-  case ScalarDiscretizationType::lagrangianFEM2: {
+  case ScalarDiscretizationTypeBase::lagrangianFEM2: {
     typedef
-      FiniteElementTraits<CellType,ScalarDiscretizationType::lagrangianFEM2>
+      FiniteElementTraits<CellType,ScalarDiscretizationTypeBase::lagrangianFEM2>
       FETraits;
 
     __builtFunction
@@ -79,7 +79,7 @@ __build(const ScalarDiscretizationType& d,
 
 void
 FEMFunctionBuilder::
-build(const ScalarDiscretizationType& d,
+build(const ScalarDiscretizationTypeBase& d,
       const Mesh* mesh)
 {
   switch (mesh->type()) {
@@ -123,7 +123,7 @@ build(const ScalarDiscretizationType& d,
 
 void
 FEMFunctionBuilder::
-build(const ScalarDiscretizationType& d,
+build(const ScalarDiscretizationTypeBase& d,
       const Mesh* mesh,
       const ScalarFunctionBase& u)
 {
@@ -135,7 +135,7 @@ build(const ScalarDiscretizationType& d,
 
 void
 FEMFunctionBuilder::
-build(const ScalarDiscretizationType& d,
+build(const ScalarDiscretizationTypeBase& d,
       const Mesh* mesh,
       const Vector<real_t>& values,
       const real_t& outsideValue)

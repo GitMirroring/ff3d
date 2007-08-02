@@ -50,7 +50,7 @@ private:
    * @param mesh specialized type mesh
    */
   template <typename MeshType>
-  void __build(const ScalarDiscretizationType& d,
+  void __build(const ScalarDiscretizationTypeBase& d,
 	       const MeshType* mesh);
 
 public:
@@ -61,7 +61,7 @@ public:
    * @param d discretization type
    * @param mesh a mesh
    */
-  void build(const ScalarDiscretizationType& d, const Mesh* mesh);
+  void build(const ScalarDiscretizationTypeBase& d, const Mesh* mesh);
 
   /** 
    * Build a function whose values are initialized to a given @f$ f @f$
@@ -70,7 +70,7 @@ public:
    * @param mesh a mesh
    * @param f given function
    */
-  void build(const ScalarDiscretizationType& d,
+  void build(const ScalarDiscretizationTypeBase& d,
 	     const Mesh* mesh,
 	     const ScalarFunctionBase& f);
 
@@ -83,7 +83,7 @@ public:
    * @param outsideValue returned value outside the mesh (necessary
    * for function simplification)
    */
-  void build(const ScalarDiscretizationType& d,
+  void build(const ScalarDiscretizationTypeBase& d,
 	     const Mesh* mesh,
 	     const Vector<real_t>& values,
 	     const real_t& outsideValue = 0);

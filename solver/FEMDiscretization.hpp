@@ -51,7 +51,7 @@
  * for left part.
  */
 template <typename GivenMeshType,
-	  ScalarDiscretizationType::Type TypeOfDiscretization>
+	  ScalarDiscretizationTypeBase::Type TypeOfDiscretization>
 class FEMDiscretization
   : public BaseFEMDiscretization<GivenMeshType,
 				 TypeOfDiscretization>
@@ -643,7 +643,7 @@ public:
  * computed \b once for all!
  */
 template <>
-template <ScalarDiscretizationType::Type TypeOfDiscretization>
+template <ScalarDiscretizationTypeBase::Type TypeOfDiscretization>
 class FEMDiscretization<Structured3DMesh,TypeOfDiscretization>
   : public BaseFEMDiscretization<Structured3DMesh,
 				 TypeOfDiscretization>

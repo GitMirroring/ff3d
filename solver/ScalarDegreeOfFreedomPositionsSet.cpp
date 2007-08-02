@@ -28,6 +28,8 @@
 #include <DegreeOfFreedomPositionsSet.hpp>
 #include <ScalarDegreeOfFreedomPositionsSet.hpp>
 
+#include <ScalarDiscretizationTypeSpectral.hpp>
+
 #include <ConnectivityBuilder.hpp>
 
 /**
@@ -269,7 +271,8 @@ private:
   }
 
   template<typename MeshType>
-  void __buildLegendre(const MeshType& mesh)
+  void __buildLegendre(const MeshType& mesh,
+		       const ScalarDiscretizationTypeSpectral& spectralDiscretizationType)
   {
     throw ErrorHandler(__FILE__,__LINE__,
 		       "Cannot build spectral degrees of freefom on '"
@@ -285,7 +288,7 @@ private:
    * @param mesh given mesh
    */
   template <typename MeshType>
-  void __build(const ScalarDiscretizationType& discretizationType,
+  void __build(const ScalarDiscretizationTypeBase& discretizationType,
 	       const MeshType& mesh);
 public:
   /** 
@@ -314,17 +317,19 @@ public:
    * @param discretizationType given discretizationType
    * @param mesh given mesh
    */
-  void build(const ScalarDiscretizationType& discretizationType,
+  void build(const ScalarDiscretizationTypeBase& discretizationType,
 	     const Mesh& mesh);
 };
 
 
 template<>
 void ScalarDegreeOfFreedomPositionsSet::Builder::
-__buildLegendre<SpectralMesh>(const SpectralMesh& mesh)
+__buildLegendre<SpectralMesh>(const SpectralMesh& mesh,
+			      const ScalarDiscretizationTypeSpectral& spectralDiscretizationType)
 {
   // All the degrees of freedom are contained in 1 spectral cell...
-  __dofPositionsSet.__numberOfDOFPerCell = (mesh.degree(0)+1)*(mesh.degree(1)+1)*(mesh.degree(2)+1);
+  const TinyVector<3,size_t>& degrees = spectralDiscretizationType.degrees();
+  __dofPositionsSet.__numberOfDOFPerCell = (degrees[0]+1)*(degrees[1]+1)*(degrees[2]+1);
   __dofPositionsSet.__dofNumber.resize(__dofPositionsSet.__numberOfDOFPerCell);
 
   for (size_t i=0; i<__dofPositionsSet.__dofNumber.size(); ++i) {
@@ -339,37 +344,50 @@ __buildLegendre<SpectralMesh>(const SpectralMesh& mesh)
 
 template <typename MeshType>
 void ScalarDegreeOfFreedomPositionsSet::Builder::
-__build(const ScalarDiscretizationType& discretizationType,
+__build(const ScalarDiscretizationTypeBase& discretizationType,
 	const MeshType& mesh)
 {
   typedef typename MeshType::CellType CellType;
   switch(discretizationType.type()) {
-  case ScalarDiscretizationType::lagrangianFEM0: {
+  case ScalarDiscretizationTypeBase::lagrangianFEM0: {
     typedef
       typename FiniteElementTraits<CellType,
-      ScalarDiscretizationType::lagrangianFEM0>::Type
+      ScalarDiscretizationTypeBase::lagrangianFEM0>::Type
       FiniteElementType;
     __buildFEM<MeshType, FiniteElementType>(mesh);
     break;
   }
-  case ScalarDiscretizationType::lagrangianFEM1: {
+  case ScalarDiscretizationTypeBase::lagrangianFEM1: {
     typedef
       typename FiniteElementTraits<CellType,
-      ScalarDiscretizationType::lagrangianFEM1>::Type
+      ScalarDiscretizationTypeBase::lagrangianFEM1>::Type
       FiniteElementType;
     __buildFEM<MeshType, FiniteElementType>(mesh);
     break;
   }
-  case ScalarDiscretizationType::lagrangianFEM2: {
+  case ScalarDiscretizationTypeBase::lagrangianFEM2: {
     typedef
       typename FiniteElementTraits<CellType,
-      ScalarDiscretizationType::lagrangianFEM2>::Type
+      ScalarDiscretizationTypeBase::lagrangianFEM2>::Type
       FiniteElementType;
     __buildFEM<MeshType, FiniteElementType>(mesh);
     break;
   }
-  case ScalarDiscretizationType::spectralLegendre: {
-    __buildLegendre<MeshType>(mesh);
+  case ScalarDiscretizationTypeBase::spectralLegendre: {
+    switch (discretizationType.type()) {
+    case ScalarDiscretizationTypeBase::spectralLegendre: {
+      const ScalarDiscretizationTypeSpectral& spectralDiscretizationType
+	= dynamic_cast<const ScalarDiscretizationTypeSpectral&>(discretizationType);
+      __buildLegendre<MeshType>(mesh, spectralDiscretizationType);
+      break;
+    }
+    default: {
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "Unknown spectral discretization type: '"+
+			 ScalarDiscretizationTypeBase::name(discretizationType)+"'",
+			 ErrorHandler::unexpected);
+    }
+    }
     break;
   }
   default: {
@@ -382,7 +400,7 @@ __build(const ScalarDiscretizationType& discretizationType,
 
 
 void ScalarDegreeOfFreedomPositionsSet::Builder::
-build(const ScalarDiscretizationType& discretizationType,
+build(const ScalarDiscretizationTypeBase& discretizationType,
       const Mesh& mesh)
 {
   ffout(2) << "Computing degrees of freedom positions...\n";
@@ -424,7 +442,7 @@ build(const ScalarDiscretizationType& discretizationType,
 }
 
 void ScalarDegreeOfFreedomPositionsSet::
-__build(const ScalarDiscretizationType& discretizationType,
+__build(const ScalarDiscretizationTypeBase& discretizationType,
 	const Mesh& mesh)
 {
   Builder builder(*this);
