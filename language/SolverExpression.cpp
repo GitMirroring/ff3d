@@ -30,7 +30,9 @@
 #include <PDESystemExpression.hpp>
 #include <VariationalProblemExpression.hpp>
 
-#include <ScalarDiscretizationType.hpp>
+#include <ScalarDiscretizationTypeBase.hpp>
+#include <ScalarDiscretizationTypeSpectral.hpp>
+
 #include <DiscretizationType.hpp>
 
 #include <ScalarFunctionBase.hpp>
@@ -188,28 +190,31 @@ execute()
     UnknownExpression& unknown = **i;
     unknown.execute();
 
-    ScalarDiscretizationType unknownDiscretization
-      = ScalarDiscretizationType::getDefault(unknown.discretizationType());
+    ReferenceCounting<ScalarDiscretizationTypeBase> unknownDiscretization
+      = new ScalarDiscretizationTypeBase(ScalarDiscretizationTypeBase::getDefault(unknown.discretizationType()));
 
-    if (unknownDiscretization.type() == ScalarDiscretizationType::functionLike) {
+    if (unknownDiscretization->type() == ScalarDiscretizationTypeBase::functionLike) {
       ReferenceCounting<FunctionVariable> unknownVariable
 	= VariableRepository::instance().findVariable<FunctionVariable>(unknown.name());
 
       ConstReferenceCounting<ScalarFunctionBase> f = unknownVariable->expression()->function();
       switch (f->type()) {
       case ScalarFunctionBase::femfunction: {
-	unknownDiscretization = dynamic_cast<const FEMFunctionBase&>(*f).discretizationType();
+	unknownDiscretization = new ScalarDiscretizationTypeBase(dynamic_cast<const FEMFunctionBase&>(*f).discretizationType());
 	break;
       }
       case ScalarFunctionBase::spectral: {
-	unknownDiscretization = dynamic_cast<const SpectralFunction&>(*f).discretizationType();
+	const SpectralFunction& spectralFunction = dynamic_cast<const SpectralFunction&>(*f);
+	unknownDiscretization = new ScalarDiscretizationTypeSpectral(spectralFunction.mesh()->degrees(),
+								     spectralFunction.mesh()->shape().a(),
+								     spectralFunction.mesh()->shape().b());
 	break;
       }
       default: {
-	unknownDiscretization = ScalarDiscretizationType::lagrangianFEM1;
+	unknownDiscretization = new ScalarDiscretizationTypeBase(ScalarDiscretizationTypeBase::lagrangianFEM1);
       }
       }
-      unknown.setDiscretizationType(unknownDiscretization.type());
+      unknown.setDiscretizationType(unknownDiscretization->type());
     }
 
     discretization.add(unknownDiscretization);
@@ -245,13 +250,11 @@ __solveFEM(const DiscretizationType& discretization)
 {
   ReferenceCounting<DegreeOfFreedomSetBuilder> dofBuilder;
   if (__domain != 0) {
-    dofBuilder = new DegreeOfFreedomSetBuilder(__unknownList->size(),
-					       discretization,
+    dofBuilder = new DegreeOfFreedomSetBuilder(discretization,
 					       *__mesh->mesh(),
 					       *__domain->domain());
   } else {
-    dofBuilder = new DegreeOfFreedomSetBuilder(__unknownList->size(),
-					       discretization,
+    dofBuilder = new DegreeOfFreedomSetBuilder(discretization,
 					       *__mesh->mesh());
   }
 
@@ -340,13 +343,11 @@ __solveLegendre(const DiscretizationType& discretization)
 {
   ReferenceCounting<DegreeOfFreedomSetBuilder> dofBuilder;
   if (__domain != 0) {
-    dofBuilder = new DegreeOfFreedomSetBuilder(__unknownList->size(),
-					       discretization,
+    dofBuilder = new DegreeOfFreedomSetBuilder(discretization,
 					       *__mesh->mesh(),
 					       *__domain->domain());
   } else {
-    dofBuilder = new DegreeOfFreedomSetBuilder(__unknownList->size(),
-					       discretization,
+    dofBuilder = new DegreeOfFreedomSetBuilder(discretization,
 					       *__mesh->mesh());
   }
 
