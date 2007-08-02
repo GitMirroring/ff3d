@@ -142,7 +142,8 @@ noinst_HEADERS	=					\
 	QuadratureFormula.hpp				\
 	Reference.hpp					\
 	ScalarDegreeOfFreedomPositionsSet.hpp		\
-	ScalarDiscretizationType.hpp			\
+	ScalarDiscretizationTypeBase.hpp		\
+	ScalarDiscretizationTypeSpectral.hpp		\
 	ScalarFunctionAnd.hpp				\
 	ScalarFunctionBase.hpp				\
 	ScalarFunctionBuilder.hpp			\
