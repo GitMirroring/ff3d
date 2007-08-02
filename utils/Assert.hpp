@@ -27,24 +27,32 @@
 #include <ErrorHandler.hpp>
 #include <Stringify.hpp>
 
-#include <unistd.h>
+#include <signal.h>
+
 #include <iostream>
 
 #include <RunningOptions.hpp>
 
 #define ASSERT(expression)						\
-  if (not (expression)) {						\
-    std::cerr << "##############################################\n";	\
-    std::cerr << __FILE__ << ':' << __LINE__  << '\n';			\
-    std::cerr << "assertion failed: '"+stringify(#expression)+"'\n";	\
+if (not (expression)) {							\
+  std::cerr << "##############################################\n";	\
+  std::cerr << __FILE__ << ':' << __LINE__  << ":\n";			\
+  std::cerr << "assertion failed: '"+stringify(#expression)+"'\n";	\
+  std::cerr << "in function '" << __PRETTY_FUNCTION__ << "'\n";	\
+  if (RunningOptions::instance().pauseOnError()) {			\
+    std::cerr << "----------------------------------------------\n";	\
     std::cerr << "to attach gdb to this process do\n";			\
     std::cerr << "\tgdb -pid " << getpid() << '\n';			\
     std::cerr << "else press control-c\n";				\
     std::cerr << "##############################################\n";	\
-    if (RunningOptions::instance().pauseOnError()) pause();		\
-    std::exit(1);							\
-  }
-
+    sigset_t s;								\
+    sigaddset(&s,SIGSTOP);						\
+    sigsuspend(&s);							\
+  } else {								\
+    std::cerr << "##############################################\n";	\
+  }									\
+  std::exit(1);								\
+ }
 
 #else // NDEBUG
 
