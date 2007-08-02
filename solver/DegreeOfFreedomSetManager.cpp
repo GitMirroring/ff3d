@@ -18,6 +18,10 @@
 //  $Id$
 
 #include <DegreeOfFreedomSetManager.hpp>
+
+#include <ScalarDiscretizationTypeBase.hpp>
+#include <ScalarDiscretizationTypeSpectral.hpp>
+
 #include <ScalarDegreeOfFreedomPositionsSet.hpp>
 #include <StreamCenter.hpp>
 
@@ -30,8 +34,10 @@
 class DegreeOfFreedomSetManager::Internal
 {
 private:
+  typedef std::string DiscretizationLabel;
+
   typedef
-  std::map<std::pair<const Mesh*, ScalarDiscretizationType::Type>,
+  std::map<std::pair<const Mesh*, DiscretizationLabel>,
 	   std::pair<size_t, ScalarDegreeOfFreedomPositionsSet*> >
   MeshesDOFPositionsCorrespondance;
 
@@ -40,12 +46,23 @@ private:
 public:
   ConstReferenceCounting <ScalarDegreeOfFreedomPositionsSet>
   getDOFPositionsSet(const Mesh& mesh,
-		     const ScalarDiscretizationType& discretizationType)
+		     const ScalarDiscretizationTypeBase& discretizationType)
   {
-    const ScalarDiscretizationType::Type type = discretizationType.type();
+    DiscretizationLabel label = ScalarDiscretizationTypeBase::name(discretizationType);
+
+    switch (discretizationType.type()) {
+    case ScalarDiscretizationTypeBase::spectralLegendre: {
+      const ScalarDiscretizationTypeSpectral& spectralDiscretizationType
+	= dynamic_cast<const ScalarDiscretizationTypeSpectral&>(discretizationType);
+      label += "-"+stringify(spectralDiscretizationType.degrees());
+      break;
+    }
+    default: {
+    }
+    }
 
     MeshesDOFPositionsCorrespondance::iterator
-      i = __meshesDOFPositions.find(std::make_pair(&mesh,type));
+      i = __meshesDOFPositions.find(std::make_pair(&mesh,label));
 
     if (i != __meshesDOFPositions.end()) {
       (*i).second.first++;
@@ -54,7 +71,7 @@ public:
       ScalarDegreeOfFreedomPositionsSet* dof
 	= new ScalarDegreeOfFreedomPositionsSet(discretizationType,mesh);
 
-      __meshesDOFPositions[std::make_pair(&mesh, discretizationType.type())]
+      __meshesDOFPositions[std::make_pair(&mesh, label)]
 	= std::make_pair(1,dof);
       return dof;
     }
@@ -97,7 +114,7 @@ public:
 ConstReferenceCounting<ScalarDegreeOfFreedomPositionsSet>
 DegreeOfFreedomSetManager::
 getDOFPositionsSet(const Mesh& mesh,
-		   const ScalarDiscretizationType& discretizationType)
+		   const ScalarDiscretizationTypeBase& discretizationType)
 {
   return __internal->getDOFPositionsSet(mesh, discretizationType);
 }

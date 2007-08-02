@@ -38,7 +38,7 @@ private:
 public:
   ConstReferenceCounting<ScalarDegreeOfFreedomPositionsSet>
   getDOFPositionsSet(const Mesh& mesh,
-		     const ScalarDiscretizationType& discretizationType);
+		     const ScalarDiscretizationTypeBase& discretizationType);
 
   void unsubscribe(ConstReferenceCounting<ScalarDegreeOfFreedomPositionsSet> dofSet);
 

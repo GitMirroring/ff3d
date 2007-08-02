@@ -20,7 +20,9 @@
 #ifndef DISCRETIZATION_TYPE_HPP
 #define DISCRETIZATION_TYPE_HPP
 
-#include <ScalarDiscretizationType.hpp>
+#include <ScalarDiscretizationTypeBase.hpp>
+
+#include <ReferenceCounting.hpp>
 #include <vector>
 #include <iostream>
 
@@ -41,16 +43,18 @@ public:
     unknown
   };
 
+  typedef std::vector<ConstReferenceCounting<ScalarDiscretizationTypeBase> >
+  ScalarDiscretizationTypeList;
+
 private:
-  std::vector<ScalarDiscretizationType>
-  __types;  /**< Types of discretization */
+  ScalarDiscretizationTypeList __types;  /**< Types of discretization */
 
   friend std::ostream& operator<<(std::ostream& os,
 				  const DiscretizationType& discretization)
   {
-    os << ScalarDiscretizationType::name(discretization.__types[0].type());
+    os << ScalarDiscretizationTypeBase::name(discretization.__types[0]->type());
     for (size_t i=1; i<discretization.__types.size(); ++i) {
-      os << ',' << ScalarDiscretizationType::name(discretization.__types[i].type());
+      os << ',' << ScalarDiscretizationTypeBase::name(discretization.__types[i]->type());
     }
     return os;
   }
@@ -59,17 +63,17 @@ private:
   {
     ASSERT(i<__types.size());
 
-    switch(__types[i].type()) {
-    case ScalarDiscretizationType::lagrangianFEM0:
-    case ScalarDiscretizationType::lagrangianFEM1:
-    case ScalarDiscretizationType::lagrangianFEM2: {
+    switch(__types[i]->type()) {
+    case ScalarDiscretizationTypeBase::lagrangianFEM0:
+    case ScalarDiscretizationTypeBase::lagrangianFEM1:
+    case ScalarDiscretizationTypeBase::lagrangianFEM2: {
       return fem;
     }
-    case ScalarDiscretizationType::spectralLegendre: {
+    case ScalarDiscretizationTypeBase::spectralLegendre: {
       return spectral;
     }
-    case ScalarDiscretizationType::undefined:
-    case ScalarDiscretizationType::functionLike:
+    case ScalarDiscretizationTypeBase::undefined:
+    case ScalarDiscretizationTypeBase::functionLike:
     default: {
       return unknown;
     }
@@ -113,10 +117,10 @@ public:
    * 
    * @return __types[i]
    */
-  const ScalarDiscretizationType& operator[](const size_t& i) const
+  const ScalarDiscretizationTypeBase& operator[](const size_t& i) const
   {
     ASSERT(i<__types.size());
-    return __types[i];
+    return *(__types[i]);
   }
 
   /** 
@@ -124,7 +128,7 @@ public:
    * 
    * @param type type to add
    */
-  void add(const ScalarDiscretizationType& type)
+  void add(ConstReferenceCounting<ScalarDiscretizationTypeBase> type)
   {
     __types.push_back(type);
   }

@@ -79,13 +79,11 @@ private:
    * @param mesh the non-abstract mesh
    * @param discretization the discretization type
    * @param correspondance correspondance table
-   * 
-   * @return the number of used degrees of freedom
    */
   template <typename MeshType>
-  size_t __buildCorrespondance(const MeshType& mesh,
-			       const DiscretizationType& discretization,
-			       DegreeOfFreedomSet::Correspondance& correspondance);
+  void __buildCorrespondance(const MeshType& mesh,
+			     const DiscretizationType& discretization,
+			     DegreeOfFreedomSet::Correspondance& correspondance);
 
   /** 
    * Builds the degrees of freedom set for non abstract mesh classes
@@ -112,7 +110,7 @@ private:
    */
   template <typename MeshType>
   void __buildFictitious(const size_t& numberOfVariables,
-			 const ScalarDiscretizationType& discretization,
+			 const ScalarDiscretizationTypeBase& discretization,
 			 const MeshType& mesh,
 			 const Domain& domain);
 public:
@@ -130,12 +128,10 @@ public:
    * Builds the DegreeOfFreedomSet according to the number of
    * variable, the periodicity and the mesh
    * 
-   * @param numberOfVariables the number of variables
    * @param discretizationType the type of discretization
    * @param mesh the mesh
    */
-  DegreeOfFreedomSetBuilder(const size_t& numberOfVariables,
-			    const DiscretizationType& discretizationType,
+  DegreeOfFreedomSetBuilder(const DiscretizationType& discretizationType,
 			    const Mesh& mesh);
 
   /** 
@@ -143,13 +139,11 @@ public:
    * variables, the periodicity, the mesh and the domain. This
    * constructor is called in the case of fictitious domain methods
    * 
-   * @param numberOfVariables the number of variables
    * @param discretizationType the type of discretization
    * @param mesh the mesh
    * @param domain the domain
    */
-  DegreeOfFreedomSetBuilder(const size_t& numberOfVariables,
-			    const DiscretizationType& discretizationType,
+  DegreeOfFreedomSetBuilder(const DiscretizationType& discretizationType,
 			    const Mesh& mesh,
 			    const Domain& domain);
 

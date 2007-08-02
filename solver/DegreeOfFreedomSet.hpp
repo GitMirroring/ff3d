@@ -44,8 +44,10 @@ public:
 private:
   ConstReferenceCounting<Correspondance> __correspondance;
   ConstReferenceCounting<DegreeOfFreedomPositionsSet> __dofPositionsSet;
-  const size_t __numberOfUsedDOFPositions;
+
   const size_t __numberOfVariables;
+
+  Vector<size_t> __offset;
 
 public:
   const ScalarDegreeOfFreedomPositionsSet& positionsSet(const size_t& i) const
@@ -53,10 +55,10 @@ public:
     return (*__dofPositionsSet)[i];
   }
 
-  const size_t& numberOfUsedDOFPositions() const
-  {
-    return __numberOfUsedDOFPositions;
-  }
+//   const size_t& numberOfUsedDOFPositions() const
+//   {
+//     return __numberOfUsedDOFPositions;
+//   }
 
   const size_t& numberOfDOFPositions(const size_t& i) const
   {
@@ -70,31 +72,38 @@ public:
 
   size_t size() const
   {
-    return __numberOfVariables * __numberOfUsedDOFPositions;
+    return __offset[__numberOfVariables];
   }
 
   size_t operator()(const size_t& variableNumber,
-		    const size_t& dofNumber) const
+		    const size_t& scalarDOFNumber) const
   {
+    const size_t dofNumber = __offset[variableNumber]+scalarDOFNumber;
+
     ASSERT((*__correspondance)[dofNumber] != -1);
-    return ((*__correspondance)[dofNumber]*__numberOfVariables+variableNumber);
+
+    return ((*__correspondance)[dofNumber]);
   }
 
-  bool isDOFVertex(const size_t& dofNumber) const
+  bool isDOFVertex(const size_t& variableNumber,
+		   const size_t& scalarDOFNumber) const
   {
+    const size_t dofNumber = __offset[variableNumber]+scalarDOFNumber;
     return ((*__correspondance)[dofNumber] != -1);
   }
 
-  DegreeOfFreedomSet(const size_t& numberOfVariables,
-		     const size_t& numberOfUsedDOFPositions,
-		     ConstReferenceCounting<DegreeOfFreedomPositionsSet> dofPositions,
+  DegreeOfFreedomSet(ConstReferenceCounting<DegreeOfFreedomPositionsSet> dofPositions,
 		     ConstReferenceCounting<Correspondance> correspondance)
     : __correspondance(correspondance),
       __dofPositionsSet(dofPositions),
-      __numberOfUsedDOFPositions(numberOfUsedDOFPositions),
-      __numberOfVariables(numberOfVariables)
+      __numberOfVariables(dofPositions->number()),
+      __offset(__numberOfVariables+1)
   {
-    ;
+    __offset[0] = 0;
+    const DegreeOfFreedomPositionsSet& dofPositionsSet = *dofPositions;
+    for(size_t i=0; i<dofPositionsSet.number(); ++i) {
+      __offset[i+1] = __offset[i]+(*dofPositions)[i].number();
+    }
   }
 
   ~DegreeOfFreedomSet()
