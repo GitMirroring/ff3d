@@ -17,21 +17,22 @@
 
 //  $Id$
 
-#ifndef SCALAR_DISCRETIZATION_TYPE_HPP
-#define SCALAR_DISCRETIZATION_TYPE_HPP
+#ifndef SCALAR_DISCRETIZATION_TYPE_BASE_HPP
+#define SCALAR_DISCRETIZATION_TYPE_BASE_HPP
 
 #include <ErrorHandler.hpp>
 #include <string>
 
 /**
- * @file   ScalarDiscretizationType.hpp
+ * @file   ScalarDiscretizationTypeBase.hpp
  * @author Stephane Del Pino
  * @date   Mon May 30 23:28:37 2005
  * 
- * @brief  This class describes types of Discretization
+ * @brief This class describes types of discretization for scalar
+ * quantities
  * 
  */
-class ScalarDiscretizationType
+class ScalarDiscretizationTypeBase
 {
 public:
   enum Type {
@@ -56,8 +57,8 @@ public:
     return (type==undefined)?lagrangianFEM1:type;
   }
 
-  const ScalarDiscretizationType&
-  operator=(const ScalarDiscretizationType::Type& type)
+  const ScalarDiscretizationTypeBase&
+  operator=(const ScalarDiscretizationTypeBase::Type& type)
   {
     __type=type;
     return *this;
@@ -70,7 +71,7 @@ public:
    * 
    * @return name of the type 
    */
-  static std::string name(const ScalarDiscretizationType::Type& type)
+  static std::string name(const ScalarDiscretizationTypeBase::Type& type)
   {
     switch (type) {
     case lagrangianFEM0:  return "P0";
@@ -92,9 +93,9 @@ public:
    * 
    * @return name of the type 
    */
-  static std::string name(const ScalarDiscretizationType& discretization)
+  static std::string name(const ScalarDiscretizationTypeBase& discretization)
   {
-    return ScalarDiscretizationType::name(discretization.type());
+    return ScalarDiscretizationTypeBase::name(discretization.type());
   }
 
   /** 
@@ -112,7 +113,7 @@ public:
    * 
    * @param type type of discretization
    */
-  ScalarDiscretizationType(const ScalarDiscretizationType::Type& type = undefined)
+  ScalarDiscretizationTypeBase(const ScalarDiscretizationTypeBase::Type& type = undefined)
     : __type(type)
   {
     ;
@@ -123,7 +124,7 @@ public:
    * 
    * @param d originale discretization type
    */
-  ScalarDiscretizationType(const ScalarDiscretizationType& d)
+  ScalarDiscretizationTypeBase(const ScalarDiscretizationTypeBase& d)
     : __type(d.__type)
   {
     ;
@@ -133,10 +134,10 @@ public:
    * Destructor
    * 
    */
-  ~ScalarDiscretizationType()
+  virtual ~ScalarDiscretizationTypeBase()
   {
     ;
   }
 };
 
-#endif // SCALAR_DISCRETIZATION_TYPE_HPP
+#endif // SCALAR_DISCRETIZATION_TYPE_BASE_HPP
