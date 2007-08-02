@@ -367,8 +367,6 @@ DegreeOfFreedomSetBuilder(const DiscretizationType& discretizationType,
 			  const Mesh& mesh)
   : __dofPositionSet(new DegreeOfFreedomPositionsSet)
 {
-  ASSERT(false);
-
   for (size_t i=0; i<discretizationType.number(); ++i) {
     __dofPositionSet->add(DegreeOfFreedomSetManager::instance().getDOFPositionsSet(mesh,
 										   discretizationType[i]));
