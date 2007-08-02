@@ -56,7 +56,6 @@ static StaticCenter staticCenter;
 
 int main (int argc, char *argv[])
 {
-
 #ifdef HAVE_GUI_LIBS
 #ifdef Q_WS_X11
   Display* display
@@ -71,11 +70,7 @@ int main (int argc, char *argv[])
 #endif // Q_WS_X11
 #endif // HAVE_GUI_LIBS
 
-//#warning FORCED DEACTIVATED GUI
-// RunningOptions::instance().setDisplay(false);
-
   CommandLineParser arguments(argc, argv);
-
   RunningOptions::instance().setVerbosity(arguments.verbosityLevel());
 
 #ifdef HAVE_GUI_LIBS
