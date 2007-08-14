@@ -270,7 +270,8 @@ execute()
     break;
   }
   default: {
-    (*functionVariable) = __expression;
+    __expression->execute();
+    (*functionVariable) = __expression->value();
   }
   }
 }
@@ -367,7 +368,7 @@ void InstructionPlot::execute()
 {
   __mesh->execute();
 
-  Mesh& M = *(__mesh->mesh());
+  const Mesh& M = *(__mesh->mesh());
   VTKDriver d;
 
   if (__f == 0) {
