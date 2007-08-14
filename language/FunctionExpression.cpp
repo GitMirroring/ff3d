@@ -57,6 +57,7 @@ ReferenceCounting<FunctionExpression>
 FunctionExpression::
 value()
 {
+  ASSERT(__scalarFunction != 0);
   return new FunctionExpressionValue(__scalarFunction,
 				     this->hasBoundaryExpression());
 }
