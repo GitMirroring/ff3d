@@ -75,6 +75,29 @@ min value = 0
 [])
 
 ################################
+# CHECKS FUNCTION AFFECTATIONS #
+################################
+
+AT_DATA([affectation.ff],
+[[
+function f = 0;
+cout << f(0,0,0) << "\n";
+
+f = 1;
+cout << f(0,0,0) << "\n";
+
+f = f + 1;
+cout << f(0,0,0) << "\n";
+]])
+
+AT_CHECK([$abs_top_builddir/ff3d]EXEEXT [-nw -np -V 0 affectation.ff],0,
+[[0
+1
+2
+]],
+[])
+
+################################
 # CHECKS C-FUNCTIONS EMBEDDING #
 ################################
 
