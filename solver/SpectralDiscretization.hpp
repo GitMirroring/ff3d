@@ -121,19 +121,19 @@ private:
 	u_ijt[i][j] = 0;
       }
     }
-    const TinyVector<3,size_t>& dofShapeU = __dofShape[unknownNumber];
+    // const TinyVector<3,size_t>& dofShapeU = __dofShape[unknownNumber];
  
     {
-      // size_t l=0;
+       size_t l=0;
       for (size_t i=0; i< unknownBasis[0]->dimension(); ++i) {
 	for (size_t j=0; j< unknownBasis[1]->dimension(); ++j) {
 	  for (size_t k=0; k< unknownBasis[2]->dimension(); ++k) {
-	    size_t l  = i*dofShapeU[1]*dofShapeU[2] + j*dofShapeU[2] + k;
+	    //size_t l  = i*dofShapeU[1]*dofShapeU[2] + j*dofShapeU[2] + k;
 	     const real_t& u_ijk = u[__degreeOfFreedomSet(unknownNumber,l)];
 	    for (size_t t=0; t<__gaussLobatto[2]->numberOfPoints(); ++t) {
 	      u_ijt[i][j][t] += u_ijk * basisOrDerivativeValueU2[t][k];
 	    }
-	    // l++;
+	    l++;
 	  }
 	}
       }
@@ -308,7 +308,7 @@ public:
     Vector<TinyVector<3,Vector<Vector<real_t> > > >  quadratureBaseValuesV(numberOfUnknown); 
     Vector<TinyVector<3,Vector<Vector<real_t> > > >  quadratureBaseDerivativeValuesV(numberOfUnknown); 
     
-    for (size_t testFunctionNumber =0; testFunctionNumber < numberOfUnknown; testFunctionNumber++){
+    for (size_t testFunctionNumber =0; testFunctionNumber < numberOfUnknown; ++testFunctionNumber){
       
       quadratureBaseValuesV[testFunctionNumber][0].resize((*__gaussLobatto[0]).numberOfPoints());
       quadratureBaseValuesV[testFunctionNumber][1].resize((*__gaussLobatto[1]).numberOfPoints());
@@ -456,10 +456,13 @@ public:
 		}
 	      }
 	    }
-	    
+
+	   //  Vector<real_t> u0(u);
+// 	    u0=0;
+// 	    u0[2]=1;
 	    _getAu(alpha_rst,
-		   1., 1.,1.,
-		   1., 1.,1.,
+		   1.,1.,1.,
+		   1.,1.,1.,
 		   quadratureBaseValuesU[alphaUV.unknownNumber()][0],
 		   quadratureBaseValuesU[alphaUV.unknownNumber()][1],
 		   quadratureBaseValuesU[alphaUV.unknownNumber()][2],
@@ -468,6 +471,7 @@ public:
 		   quadratureBaseValuesV[alphaUV.testFunctionNumber()][2],
 		   alphaUV.unknownNumber(), alphaUV.testFunctionNumber(),
 		   u,v);
+	    
 	    break;	 
 	  }
 	
@@ -1715,7 +1719,7 @@ const size_t& numberOfUnknown = this->problem().numberOfUnknown();
 		    for (size_t q=0; q< __basisV[testFunctionNumber][2]->dimension(); ++q) {
 		      const real_t p3= quadratureBaseValuesV[fv.testFunctionNumber()][2][t][q]*p2;
 		      b[__degreeOfFreedomSet(fv.testFunctionNumber(),l)] +=p3;
-		      //  l++;
+		      l++;
 		    }
 		  }
 		}
