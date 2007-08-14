@@ -23,6 +23,14 @@
 #include <vector>
 
 LegendreBasis::
+LegendreBasis(const LegendreBasis& legendreBasis)
+  : __degree(legendreBasis.__degree)
+{
+  ;
+}
+
+
+LegendreBasis::
 LegendreBasis(const size_t& degree)
   : __degree(degree)
 {

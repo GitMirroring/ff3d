@@ -83,15 +83,6 @@ private:
   TinyVector<3, ConstReferenceCounting<GaussLobatto> > __gaussLobatto;
   TinyVector<3, ConstReferenceCounting<LegendreBasis> > __basis;
   
-  
-  /** 
-   * Copy constructor
-   * 
-   * @param f given function
-   * @note forbidden to avoid wild copies
-   */
-  SpectralFunction(const SpectralFunction& f);
-
   /** 
    * Overloading of the __put function
    * 
@@ -527,12 +518,38 @@ public:
       __gaussLobattoZ(__mesh->degree(2)+1),   
       __basisX(__mesh->degree(0)),
       __basisY(__mesh->degree(1)),
-      __basisZ(__mesh->degree(2)) /*((__mesh->degree(2))*/
-    
+      __basisZ(__mesh->degree(2))
   {
     (*this) = f;
   }
-  
+
+  /** 
+   * Copy constructor
+   * 
+   * @param f given function
+   * @note must be explicitly called
+   */
+  explicit SpectralFunction(const SpectralFunction& f)
+    : ScalarFunctionBase(f),
+      __values(f.__values),
+      __mesh(f.__mesh),
+      __discretizationType(f.__discretizationType),
+      __intervalX(f.__intervalX),
+      __intervalY(f.__intervalY),
+      __intervalZ(f.__intervalZ),
+      __transformX(f.__transformX),
+      __transformY(f.__transformY),
+      __transformZ(f.__transformZ),
+      __gaussLobattoX(f.__gaussLobattoX),
+      __gaussLobattoY(f.__gaussLobattoY),
+      __gaussLobattoZ(f.__gaussLobattoZ),
+      __basisX(f.__basisX),
+      __basisY(f.__basisY),
+      __basisZ(f.__basisZ)
+  {
+    ;
+  }
+
   /** 
    * Constructor
    * 

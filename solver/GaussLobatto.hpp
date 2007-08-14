@@ -49,12 +49,6 @@ private:
    */
   void __bisection(const Interval& interval,
 		   real_t& root);
-
-  /** 
-   * Forbiddes the copy constructor
-   * 
-   */
-  GaussLobatto(const GaussLobatto&);
 public:
   /** 
    * Read-only access to the number of quadrature nodes
@@ -98,6 +92,13 @@ public:
    */
   GaussLobatto(const size_t& d,
 	       const bool computeWeight = true);
+
+  /** 
+   * Copy constructor
+   * 
+   * @param gaussLobatto given Gauss-Lobatto formula
+   */
+  GaussLobatto(const GaussLobatto& gaussLobatto);
 
   /** 
    * Destructor

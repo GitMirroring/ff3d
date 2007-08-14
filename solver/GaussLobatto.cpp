@@ -81,3 +81,12 @@ GaussLobatto(const size_t& degree,
     }
   }
 }
+
+GaussLobatto::
+GaussLobatto(const GaussLobatto& gaussLobatto)
+  : __degree(gaussLobatto.__degree),
+    __vertices(gaussLobatto.__vertices),
+    __weights(gaussLobatto.__weights)
+{
+  ;
+}

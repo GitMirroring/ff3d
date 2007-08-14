@@ -23,7 +23,7 @@ AT_DATA([test.ff],
 [[
 vertex a = (0,0,0);
 vertex b = (1,2,3);
-vertex n = (5,5,5);
+vertex n = (4,3,2);
 mesh M = spectral(n,a,b);
 
 function uexact = x^2+ y^2+z^2 -x*y*z;

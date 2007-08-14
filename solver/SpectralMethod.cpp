@@ -60,7 +60,8 @@ void SpectralMethod::__discretizeOnMesh()
   ReferenceCounting<SpectralDiscretization<TypeOfDiscretization> > spectralMethod
     = new SpectralDiscretization<TypeOfDiscretization>(problem(),
 						       dynamic_cast<MeshType&>(mesh()),
-						       *__A,*__b, __degreeOfFreedomSet);
+						       *__A,*__b, __degreeOfFreedomSet,
+						       __discretizationType);
 
 //   if (performAssembling) {
     spectralMethod->assembleMatrix();
@@ -75,7 +76,8 @@ void SpectralMethod::__discretizeOnMesh()
   BoundaryConditionDiscretizationSpectral* bcd
     = new BoundaryConditionDiscretizationSpectral(problem(),
 						  dynamic_cast<MeshType&>(mesh()),
-						  __degreeOfFreedomSet);
+						  __degreeOfFreedomSet,
+						  __discretizationType);
 //   bcd->associatesMeshesToBoundaryConditions();
   ReferenceCounting<BoundaryConditionDiscretization> bcDiscretization = bcd;
 

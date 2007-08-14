@@ -36,12 +36,6 @@ class SpectralConformTransformation
 private:
   const Interval __interval;	/**< interval @f$(a,b)@$ */
  
-  /** 
-   * Forbidden copy constructor
-   * 
-   */
-  SpectralConformTransformation (const SpectralConformTransformation&);
-
 public:
   /** 
    * Computes @f$ T(x) @f$
@@ -64,13 +58,27 @@ public:
    * @return @f$ \frac{2}{b-a} @f$
    */
   real_t inverseDeterminant() const;
-
+  
+  /** 
+   * Computes the determinent of the Jacobian 
+   * transformation
+   * 
+   * @return @f$ \frac{b-1}{2} @f$
+   */
+  real_t determinant() const;
   /** 
    * Constructor
    * 
    * @param interval @f$ (a,b) @f$
    */
   SpectralConformTransformation(const Interval& interval);
+
+  /** 
+   * copy constructor
+   * 
+   * @param s a given spectral conform transformation
+   */
+  SpectralConformTransformation (const SpectralConformTransformation& s);
 
   /** 
    * Destructor

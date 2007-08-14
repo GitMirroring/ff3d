@@ -204,10 +204,12 @@ execute()
 	break;
       }
       case ScalarFunctionBase::spectral: {
-	const SpectralFunction& spectralFunction = dynamic_cast<const SpectralFunction&>(*f);
-	unknownDiscretization = new ScalarDiscretizationTypeSpectral(spectralFunction.mesh()->degrees(),
-								     spectralFunction.mesh()->shape().a(),
-								     spectralFunction.mesh()->shape().b());
+	const SpectralFunction& spectralFunction
+	  = dynamic_cast<const SpectralFunction&>(*f);
+	unknownDiscretization
+	  = new ScalarDiscretizationTypeSpectral(spectralFunction.mesh()->degrees(),
+						 spectralFunction.mesh()->shape().a(),
+						 spectralFunction.mesh()->shape().b());
 	break;
       }
       default: {
@@ -379,7 +381,17 @@ __solveLegendre(const DiscretizationType& discretization)
 
     ConstReferenceCounting<ScalarFunctionBase> f = unknownVariable->expression()->function();
 
-    UL.push_back(new SpectralFunction(mesh,*f));
+    if (f->type() != ScalarFunctionBase::spectral) {
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "Cannot use non spectral functions as input for spectral method",
+			 ErrorHandler::unexpected);
+    }
+    const SpectralFunction* originalSFunction
+      = dynamic_cast<const SpectralFunction*>(static_cast<const ScalarFunctionBase*>(f));
+
+    ReferenceCounting<SpectralFunction> sFunction = new SpectralFunction(*originalSFunction);
+
+    UL.push_back(sFunction);
   }
 
   u.setUserFunction(UL);

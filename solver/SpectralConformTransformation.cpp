@@ -27,6 +27,13 @@ SpectralConformTransformation(const Interval& interval)
   ;
 }
 
+SpectralConformTransformation::
+SpectralConformTransformation(const SpectralConformTransformation& s)
+  : __interval(s.__interval)
+{
+  ;
+}
+
 SpectralConformTransformation::~
 SpectralConformTransformation()
 {
@@ -50,4 +57,10 @@ real_t SpectralConformTransformation::
 inverseDeterminant() const
 {
   return 2./(__interval.b() -__interval.a());
+}
+
+real_t SpectralConformTransformation::
+determinant() const
+{
+  return (__interval.b() -__interval.a())/2.;
 }

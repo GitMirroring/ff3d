@@ -36,11 +36,6 @@ class LegendreBasis
 private:
   const size_t __degree;	/**< degree @f$ d @f$ of the basis */
 
-  /** 
-   * Forbidden copy constructor
-   * 
-   */
-  LegendreBasis(const LegendreBasis&);
 public:
 
   /** 
@@ -110,6 +105,13 @@ public:
    * @param degree degree of the basis to built
    */
   LegendreBasis(const size_t& degree);
+
+  /** 
+   * Copy constructor
+   * 
+   * @param legendreBasis a given legendre basis
+   */
+  LegendreBasis(const LegendreBasis& legendreBasis);
 
   /** 
    * Destructor
