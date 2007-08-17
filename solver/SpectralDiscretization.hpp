@@ -77,16 +77,13 @@ private:
   const SpectralMesh& __mesh;
 
   Vector<TinyVector<3,size_t> >  __dofShape;
-
+  
   TinyVector<3, ConstReferenceCounting<Interval> > __interval;
   Vector<TinyVector<3, ConstReferenceCounting<Interval> > > __intervalU;
-  Vector<TinyVector<3, ConstReferenceCounting<Interval> > > __intervalV;
   TinyVector<3, ConstReferenceCounting<SpectralConformTransformation> > __transform;
   Vector<TinyVector<3, ConstReferenceCounting<SpectralConformTransformation> > > __transformU;
-  Vector<TinyVector<3, ConstReferenceCounting<SpectralConformTransformation> > >__transformV;
   TinyVector<3, ConstReferenceCounting<GaussLobatto> > __gaussLobatto;
   Vector<TinyVector<3, ConstReferenceCounting<LegendreBasis>  > > __basisU;
-  Vector<TinyVector<3, ConstReferenceCounting<LegendreBasis>  > > __basisV;
   
   typedef Vector<Vector<Vector<real_t> > > TensorVector;
   
@@ -308,7 +305,7 @@ public:
 	quadratureBaseDerivativeValuesV[unknownNumber][i].resize((*__gaussLobatto[i]).numberOfPoints());
 	for(size_t j=0; j<(*__gaussLobatto[i]).numberOfPoints();++j){
 	  real_t xiU=(*__transformU[unknownNumber][i]).inverse((*__transform[i])((*__gaussLobatto[i])(j)));
-	  real_t xiV=(*__transformV[unknownNumber][i]).inverse((*__transform[i])((*__gaussLobatto[i])(j)));
+	  real_t xiV=(*__transformU[unknownNumber][i]).inverse((*__transform[i])((*__gaussLobatto[i])(j)));
 	  
 	  quadratureBaseValuesU[unknownNumber][i][j].resize(unknownBasis[i]->dimension());
 	  quadratureBaseDerivativeValuesU[unknownNumber][i][j].resize(unknownBasis[i]->dimension());
@@ -424,7 +421,7 @@ public:
 	  
 	  _getAu(mu_rst,
 		 __transformU[muGradUgradV.unknownNumber()][0]->inverseDeterminant(),1., 1.,
-		 __transformV[muGradUgradV.testFunctionNumber()][0]->inverseDeterminant(),1., 1.,
+		 __transformU[muGradUgradV.testFunctionNumber()][0]->inverseDeterminant(),1., 1.,
 		 quadratureBaseDerivativeValuesU[muGradUgradV.unknownNumber()][0],
 		 quadratureBaseValuesU[muGradUgradV.unknownNumber()][1],
 		 quadratureBaseValuesU[muGradUgradV.unknownNumber()][2],
@@ -436,7 +433,7 @@ public:
 	  
 	  _getAu(mu_rst,
 		 1.,__transformU[muGradUgradV.unknownNumber()][1]->inverseDeterminant(),1.,
-		 1.,__transformV[muGradUgradV.testFunctionNumber()][1]->inverseDeterminant(),1.,
+		 1.,__transformU[muGradUgradV.testFunctionNumber()][1]->inverseDeterminant(),1.,
 		 quadratureBaseValuesU[muGradUgradV.unknownNumber()][0],
 		 quadratureBaseDerivativeValuesU[muGradUgradV.unknownNumber()][1],
 		 quadratureBaseValuesU[muGradUgradV.unknownNumber()][2],
@@ -448,7 +445,7 @@ public:
 	  
 	  _getAu(mu_rst,
 		 1., 1.,__transformU[muGradUgradV.unknownNumber()][2]->inverseDeterminant(),
-		 1., 1.,__transformV[muGradUgradV.testFunctionNumber()][2]->inverseDeterminant(),
+		 1., 1.,__transformU[muGradUgradV.testFunctionNumber()][2]->inverseDeterminant(),
 		 quadratureBaseValuesU[muGradUgradV.unknownNumber()][0],
 		 quadratureBaseValuesU[muGradUgradV.unknownNumber()][1],
 		 quadratureBaseDerivativeValuesU[muGradUgradV.unknownNumber()][2],
@@ -508,7 +505,7 @@ public:
 	  
 	  detsU[alphaDxUDxV.j()] *= __transformU[alphaDxUDxV.unknownNumber()][alphaDxUDxV.j()]->inverseDeterminant();
 	  
-	  detsV[alphaDxUDxV.i()] *= __transformV[alphaDxUDxV.testFunctionNumber()][alphaDxUDxV.i()]->inverseDeterminant();
+	  detsV[alphaDxUDxV.i()] *= __transformU[alphaDxUDxV.testFunctionNumber()][alphaDxUDxV.i()]->inverseDeterminant();
 	  
 	  pQuadratureUValues[alphaDxUDxV.j()] = &quadratureBaseDerivativeValuesU[alphaDxUDxV.unknownNumber()][alphaDxUDxV.j()];
 	  
@@ -564,7 +561,7 @@ public:
 	    pQuadratureVValues[i] = &quadratureBaseValuesV[nuUdxV.testFunctionNumber()][i];
 	  }
 	  
-	  detsV[nuUdxV.i()] *= __transformV[nuUdxV.testFunctionNumber()][nuUdxV.i()]->inverseDeterminant();
+	  detsV[nuUdxV.i()] *= __transformU[nuUdxV.testFunctionNumber()][nuUdxV.i()]->inverseDeterminant();
 	  
 	  pQuadratureVValues[nuUdxV.i()] = &quadratureBaseDerivativeValuesV[nuUdxV.testFunctionNumber()][nuUdxV.i()];
 	  
@@ -701,7 +698,7 @@ public:
 	  
 	  real_t xiU=(*__transformU[unknownNumber][i]).inverse((*__transform[i])((*__gaussLobatto[i])(j)));
 	  
-	  real_t xiV= (*__transformV[unknownNumber][i]).inverse((*__transform[i])((*__gaussLobatto[i])(j)));
+	  real_t xiV= (*__transformU[unknownNumber][i]).inverse((*__transform[i])((*__gaussLobatto[i])(j)));
 	  
 	  
 	  quadratureBaseValuesU[unknownNumber][i][j].resize(unknownBasis[i]->dimension());
@@ -818,7 +815,7 @@ public:
 	    }
 	  }
 	  _getAu(mu_rst,
-		 __transformV[muGradUgradV.testFunctionNumber()][0]->inverseDeterminant(),1.,1.,
+		 __transformU[muGradUgradV.testFunctionNumber()][0]->inverseDeterminant(),1.,1.,
 		 __transformU[muGradUgradV.unknownNumber()][1]->inverseDeterminant(),1.,1.,
 		 quadratureBaseDerivativeValuesV[muGradUgradV.testFunctionNumber()][0],
 		 quadratureBaseValuesV[muGradUgradV.testFunctionNumber()][1],
@@ -830,7 +827,7 @@ public:
 		 x,z);
 		
 	  _getAu(mu_rst,
-		 1.,__transformV[muGradUgradV.testFunctionNumber()][1]->inverseDeterminant(),1.,
+		 1.,__transformU[muGradUgradV.testFunctionNumber()][1]->inverseDeterminant(),1.,
 		 1.,__transformU[muGradUgradV.unknownNumber()][1]->inverseDeterminant(),1.,
 		 quadratureBaseValuesV[muGradUgradV.testFunctionNumber()][0],
 		 quadratureBaseDerivativeValuesV[muGradUgradV.testFunctionNumber()][1],
@@ -842,7 +839,7 @@ public:
 		 x,z);
 		
 	  _getAu(mu_rst,
-		 1., 1., __transformV[muGradUgradV.testFunctionNumber()][0]->inverseDeterminant(),
+		 1., 1., __transformU[muGradUgradV.testFunctionNumber()][0]->inverseDeterminant(),
 		 1., 1., __transformU[muGradUgradV.unknownNumber()][1]->inverseDeterminant(),
 		 quadratureBaseValuesV[muGradUgradV.testFunctionNumber()][0],
 		 quadratureBaseValuesV[muGradUgradV.testFunctionNumber()][1],
@@ -902,7 +899,7 @@ public:
 	  
 	  detsU[alphaDxUDxV.j()] *= __transformU[alphaDxUDxV.unknownNumber()][alphaDxUDxV.j()]->inverseDeterminant();
 	  
-	  detsV[alphaDxUDxV.i()] *= __transformV[alphaDxUDxV.testFunctionNumber()][alphaDxUDxV.i()]->inverseDeterminant();
+	  detsV[alphaDxUDxV.i()] *= __transformU[alphaDxUDxV.testFunctionNumber()][alphaDxUDxV.i()]->inverseDeterminant();
 	  
 	  pQuadratureUValues[alphaDxUDxV.j()] = &quadratureBaseDerivativeValuesU[alphaDxUDxV.unknownNumber()][alphaDxUDxV.j()];
 	  
@@ -956,7 +953,7 @@ public:
 	    pQuadratureVValues[i] = &quadratureBaseValuesV[nuUdxV.testFunctionNumber()][i];
 	  }
 	  
-	  detsV[nuUdxV.i()] *= __transformV[nuUdxV.testFunctionNumber()][nuUdxV.i()]->inverseDeterminant();
+	  detsV[nuUdxV.i()] *= __transformU[nuUdxV.testFunctionNumber()][nuUdxV.i()]->inverseDeterminant();
 	  pQuadratureVValues[nuUdxV.i()] = &quadratureBaseDerivativeValuesV[nuUdxV.testFunctionNumber()][nuUdxV.i()];
 	  
 	  _getAu(nu_rst,
@@ -1476,7 +1473,7 @@ public:
 	
 	for(size_t j=0; j<(*__gaussLobatto[i]).numberOfPoints();++j){
 	  
-	  real_t xiV= (*__transformV[testFunctionNumber][i]).inverse((*__transform[i])((*__gaussLobatto[i])(j)));
+	  real_t xiV= (*__transformU[testFunctionNumber][i]).inverse((*__transform[i])((*__gaussLobatto[i])(j)));
 	  
 	  quadratureBaseValuesV[testFunctionNumber][i][j].resize(testBasis[i]->dimension());
 	  quadratureBaseDerivativeValuesV[testFunctionNumber][i][j].resize(testBasis[i]->dimension());
@@ -1578,7 +1575,7 @@ public:
 	  //	  const size_t testFunctionNumber = fdxV.testFunctionNumber();
 	  
 	  const TinyVector<3, ConstReferenceCounting<LegendreBasis> >& testBasis
-	    = __basisV[fdxV.testFunctionNumber()];	  
+	    = __basisU[fdxV.testFunctionNumber()];	  
 	  
 	  TinyVector<3,real_t> detsV;
 	  detsV[0] =1.;
@@ -1590,7 +1587,7 @@ public:
 	    pQuadratureVValues[i] = &quadratureBaseValuesV[fdxV.testFunctionNumber()][i];
 	  }
 	  
-	  detsV[fdxV.number()] *= __transformV[fdxV.testFunctionNumber()][fdxV.number()]->inverseDeterminant();
+	  detsV[fdxV.number()] *= __transformU[fdxV.testFunctionNumber()][fdxV.number()]->inverseDeterminant();
 	  
 	  pQuadratureVValues[fdxV.number()] = &quadratureBaseDerivativeValuesV[fdxV.testFunctionNumber()][fdxV.number()];
 	  
@@ -1668,7 +1665,7 @@ public:
 	  detsV[1] =1.;
 	  detsV[2] =1.;
 	  
-	  detsV[fdxGV.number()] *= __transformV[fdxGV.testFunctionNumber()][fdxGV.number()]->inverseDeterminant();
+	  detsV[fdxGV.number()] *= __transformU[fdxGV.testFunctionNumber()][fdxGV.number()]->inverseDeterminant();
 	  
 	  TinyVector<3,Vector<Vector<real_t> >*> pQuadratureGValues(0,0,0);
 	  for (size_t i=0; i<3; ++i) {
@@ -1723,8 +1720,8 @@ public:
 	  SpectralFunction gProjection(&__mesh, g);
 	  
 	  _getAu(f_rst,
-		 __transformV[fgradGgradV.testFunctionNumber()][0]->inverseDeterminant(),1.,1.,
-		 __transformV[fgradGgradV.testFunctionNumber()][0]->inverseDeterminant(),1.,1.,
+		 __transformU[fgradGgradV.testFunctionNumber()][0]->inverseDeterminant(),1.,1.,
+		 __transformU[fgradGgradV.testFunctionNumber()][0]->inverseDeterminant(),1.,1.,
 		 quadratureBaseDerivativeValuesV[fgradGgradV.testFunctionNumber()][0],
 		 quadratureBaseValuesV[fgradGgradV.testFunctionNumber()][1],
 		 quadratureBaseValuesV[fgradGgradV.testFunctionNumber()][2],
@@ -1735,8 +1732,8 @@ public:
 		 gProjection.values(),b);
 	  
 	  _getAu(f_rst,
-		 1., __transformV[fgradGgradV.testFunctionNumber()][1]->inverseDeterminant(),1.,
-		 1., __transformV[fgradGgradV.testFunctionNumber()][1]->inverseDeterminant(),1.,
+		 1., __transformU[fgradGgradV.testFunctionNumber()][1]->inverseDeterminant(),1.,
+		 1., __transformU[fgradGgradV.testFunctionNumber()][1]->inverseDeterminant(),1.,
 		 quadratureBaseValuesV[fgradGgradV.testFunctionNumber()][0],
 		 quadratureBaseDerivativeValuesV[fgradGgradV.testFunctionNumber()][1],
 		 quadratureBaseValuesV[fgradGgradV.testFunctionNumber()][2],
@@ -1747,8 +1744,8 @@ public:
 		 gProjection.values(),b);
 	  
 	  _getAu(f_rst,
-		 1.,1.,__transformV[fgradGgradV.testFunctionNumber()][2]->inverseDeterminant(),
-		 1.,1.,__transformV[fgradGgradV.testFunctionNumber()][2]->inverseDeterminant(),
+		 1.,1.,__transformU[fgradGgradV.testFunctionNumber()][2]->inverseDeterminant(),
+		 1.,1.,__transformU[fgradGgradV.testFunctionNumber()][2]->inverseDeterminant(),
 		 quadratureBaseValuesV[fgradGgradV.testFunctionNumber()][0],
 		 quadratureBaseValuesV[fgradGgradV.testFunctionNumber()][1],
 		 quadratureBaseDerivativeValuesV[fgradGgradV.testFunctionNumber()][2],
@@ -1810,19 +1807,16 @@ public:
 		 new Interval(__mesh.shape().a()[2],__mesh.shape().b()[2])),
       
       __intervalU(problem().numberOfUnknown()),
-      __intervalV(problem().numberOfUnknown()),
       
       __transform(new SpectralConformTransformation(*__interval[0]),
 		  new SpectralConformTransformation(*__interval[1]),
 		  new SpectralConformTransformation(*__interval[2])),
       
       __transformU(problem().numberOfUnknown()),
-      __transformV(problem().numberOfUnknown()),
       __gaussLobatto(new GaussLobatto(__mesh.degree(0)+1),
 		     new GaussLobatto(__mesh.degree(1)+1),
 		     new GaussLobatto(__mesh.degree(2)+1)),
-      __basisU(problem().numberOfUnknown()),
-      __basisV(problem().numberOfUnknown())
+      __basisU(problem().numberOfUnknown())
   {
     for (size_t i=0; i < problem().numberOfUnknown(); i++) {
       if (discretizationType[i].type() != ScalarDiscretizationTypeBase::spectralLegendre) {
@@ -1840,22 +1834,13 @@ public:
       __intervalU[i][0]= new Interval(discretization.a()[0],discretization.b()[0]);
       __intervalU[i][1]= new Interval(discretization.a()[1],discretization.b()[1]);
       __intervalU[i][2]= new Interval(discretization.a()[2],discretization.b()[2]);
-      __intervalV[i][0]= new Interval(discretization.a()[0],discretization.b()[0]);
-      __intervalV[i][1]= new Interval(discretization.a()[1],discretization.b()[1]);
-      __intervalV[i][2]= new Interval(discretization.a()[2],discretization.b()[2]);
       __transformU[i][0] = new SpectralConformTransformation(*__intervalU[i][0]);
       __transformU[i][1] = new SpectralConformTransformation(*__intervalU[i][1]);
       __transformU[i][2] = new SpectralConformTransformation(*__intervalU[i][2]); 
-      __transformV[i][0] = new SpectralConformTransformation(*__intervalV[i][0]);
-      __transformV[i][1] = new SpectralConformTransformation(*__intervalV[i][1]);
-      __transformV[i][2] = new SpectralConformTransformation(*__intervalV[i][2]);
       __basisU[i][0]= new LegendreBasis(discretization.degrees()[0]);
       __basisU[i][1]= new LegendreBasis(discretization.degrees()[1]);
       __basisU[i][2]= new LegendreBasis(discretization.degrees()[2]);
-      __basisV[i][0]= new LegendreBasis(discretization.degrees()[0]);
-      __basisV[i][1]= new LegendreBasis(discretization.degrees()[1]);
-      __basisV[i][2]= new LegendreBasis(discretization.degrees()[2]);
-}
+    }
 
   }
 

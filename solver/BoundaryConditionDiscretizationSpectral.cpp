@@ -590,13 +590,13 @@ setSecondMember(ReferenceCounting<BaseMatrix> givenA,
 	    Vector<TinyVector<3,Vector<Vector<real_t> > > >  quadratureBaseValues(numberOfUnknown);
 	    for (size_t testFunctionNumber =0; testFunctionNumber < numberOfUnknown; ++ testFunctionNumber){
 	      const  TinyVector<3, ConstReferenceCounting<LegendreBasis> >& testBasis
-		= __basisV[testFunctionNumber];		
+		= __basisU[testFunctionNumber];		
 	      
 	      for (size_t i=0; i<2; ++i) {
 		quadratureBaseValues[testFunctionNumber][i].resize((*__gaussLobatto[direction[i]]).numberOfPoints());
 		
 		for (size_t j=0; j < (*__gaussLobatto[direction[i]]).numberOfPoints(); ++j) {
-		  real_t xj= (*__transformV[testFunctionNumber][direction[i]]).inverse((*__transform[direction[i]])((*__gaussLobatto[direction[i]])(j)));
+		  real_t xj= (*__transformU[testFunctionNumber][direction[i]]).inverse((*__transform[direction[i]])((*__gaussLobatto[direction[i]])(j)));
 		  
 		  quadratureBaseValues[testFunctionNumber][i][j].resize(testBasis[direction[i]]->dimension());
 		  testBasis[direction[i]]->getValues(xj,quadratureBaseValues[testFunctionNumber][i][j]);
@@ -668,7 +668,7 @@ setSecondMember(ReferenceCounting<BaseMatrix> givenA,
 		//const size_t testFunctionNumber= operatorFV.testFunctionNumber();
 		
 		const	TinyVector<3, ConstReferenceCounting<LegendreBasis> >& testBasis
-		  = __basisV[operatorFV.testFunctionNumber()];
+		  = __basisU[operatorFV.testFunctionNumber()];
 		
 		const TinyVector<3,size_t>& dofShape = 
 		  __dofShape[operatorFV.testFunctionNumber()];
@@ -788,7 +788,7 @@ timesX(const BaseVector& X, BaseVector& Z) const
 	      const	TinyVector<3, ConstReferenceCounting<LegendreBasis> >& unknownBasis
 		= __basisU[unknownNumber];
 	      const	TinyVector<3, ConstReferenceCounting<LegendreBasis> >& testBasis
-		= __basisV[ unknownNumber];
+		= __basisU[ unknownNumber];
 	      
 	      for (size_t i=0; i<2; ++i) {
 		quadratureBaseValuesU[unknownNumber][i].resize((*__gaussLobatto[direction[i]]).numberOfPoints());
@@ -799,7 +799,7 @@ timesX(const BaseVector& X, BaseVector& Z) const
 		  
 		  real_t xjU=(*__transformU[unknownNumber][direction[i]]).inverse((*__transform[direction[i]])((*__gaussLobatto[direction[i]])(j)));
 		  
-		  real_t xjV=(*__transformV[unknownNumber][direction[i]]).inverse((*__transform[direction[i]])((*__gaussLobatto[direction[i]])(j)));
+		  real_t xjV=(*__transformU[unknownNumber][direction[i]]).inverse((*__transform[direction[i]])((*__gaussLobatto[direction[i]])(j)));
 		  
 		  quadratureBaseValuesU[unknownNumber][i][j].resize(unknownBasis[direction[i]]->dimension());
 		  
@@ -955,7 +955,7 @@ timesX(const BaseVector& X, BaseVector& Z) const
 	    
 	    const size_t testFunctionNumber= operatorAlphaUV.testFunctionNumber();
 	    const TinyVector<3, ConstReferenceCounting<LegendreBasis> >&testBasis
-	      = __basisV[testFunctionNumber];
+	      = __basisU[testFunctionNumber];
 	      //Vector<Vector<real_t> >  v_rp(__gaussLobatto[direction[0]]->numberOfPoints());
 	      v_rp[testFunctionNumber].resize(__gaussLobatto[direction[0]]->numberOfPoints());
 	    for(size_t r=0; r<__gaussLobatto[direction[0]]->numberOfPoints(); ++r){
@@ -1103,7 +1103,7 @@ transposedTimesX(const BaseVector& X, BaseVector& Z) const
 	      const	TinyVector<3, ConstReferenceCounting<LegendreBasis> >&unknownBasis
 		= __basisU[unknownNumber];
 		const	TinyVector<3, ConstReferenceCounting<LegendreBasis> >&testBasis
-		= __basisV[unknownNumber];
+		= __basisU[unknownNumber];
 	      
 	      for (size_t i=0; i<2; ++i) {
 		quadratureBaseValuesU[unknownNumber][i].resize((*__gaussLobatto[direction[i]]).numberOfPoints());
@@ -1114,7 +1114,7 @@ transposedTimesX(const BaseVector& X, BaseVector& Z) const
 		  
 		  real_t xjU=(*__transformU[unknownNumber][direction[i]]).inverse((*__transform[direction[i]])((*__gaussLobatto[direction[i]])(j)));
 		  
-		  real_t xjV=(*__transformV[unknownNumber][direction[i]]).inverse((*__transform[direction[i]])((*__gaussLobatto[direction[i]])(j)));
+		  real_t xjV=(*__transformU[unknownNumber][direction[i]]).inverse((*__transform[direction[i]])((*__gaussLobatto[direction[i]])(j)));
 		  
 		  quadratureBaseValuesU[unknownNumber][i][j].resize(unknownBasis[direction[i]]->dimension());
 		  unknownBasis[direction[i]]->getValues(xjU,quadratureBaseValuesU[unknownNumber][i][j]);
@@ -1268,7 +1268,7 @@ transposedTimesX(const BaseVector& X, BaseVector& Z) const
 	    
 	    // const size_t testFunctionNumber= operatorAlphaUV.testFunctionNumber();
 	    const TinyVector<3, ConstReferenceCounting<LegendreBasis> >&testBasis
-	      = __basisV[operatorAlphaUV.testFunctionNumber()];
+	      = __basisU[operatorAlphaUV.testFunctionNumber()];
 	    
 	    v_rp[operatorAlphaUV.testFunctionNumber()].resize(__gaussLobatto[direction[0]]->numberOfPoints());
 	    

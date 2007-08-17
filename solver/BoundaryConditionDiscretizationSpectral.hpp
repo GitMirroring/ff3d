@@ -50,19 +50,12 @@ private:
 
   TinyVector<3, ConstReferenceCounting<Interval> > __interval;
   Vector<TinyVector<3, ConstReferenceCounting<Interval> > > __intervalU;
-  Vector<TinyVector<3, ConstReferenceCounting<Interval> > > __intervalV;
   TinyVector<3, ConstReferenceCounting<SpectralConformTransformation> > __transform;
   Vector<TinyVector<3, ConstReferenceCounting<SpectralConformTransformation> > > __transformU;
-  Vector<TinyVector<3, ConstReferenceCounting<SpectralConformTransformation> > >__transformV;
   TinyVector<3, ConstReferenceCounting<GaussLobatto> > __gaussLobatto;
   Vector<TinyVector<3, ConstReferenceCounting<LegendreBasis>  > > __basisU;
-  Vector<TinyVector<3, ConstReferenceCounting<LegendreBasis>  > > __basisV;
-
-
-  //  TinyVector<3,ConstReferenceCounting<Interval> > __interval;
-  //TinyVector<3,ConstReferenceCounting<SpectralConformTransformation> >__transform;
-  //TinyVector<3,ConstReferenceCounting<GaussLobatto> >__gaussLobatto;
   TinyVector<3,ConstReferenceCounting<LegendreBasis> >__basis;
+  
 public:
   void getDiagonal(BaseVector& X) const;
 
@@ -90,14 +83,11 @@ public:
 		 new Interval(__mesh.shape().a()[2],__mesh.shape().b()[2])),
       
       __intervalU(this->problem().numberOfUnknown()),
-      __intervalV(this->problem().numberOfUnknown()),      
-      
       __transform(new SpectralConformTransformation(*__interval[0]),
 		  new SpectralConformTransformation(*__interval[1]),
 		  new SpectralConformTransformation(*__interval[2])),
       
       __transformU(this->problem().numberOfUnknown()),
-      __transformV(this->problem().numberOfUnknown()),
       
       __gaussLobatto(new GaussLobatto(__mesh.degree(0)+1),
 		     new GaussLobatto(__mesh.degree(1)+1),
@@ -105,9 +95,8 @@ public:
       __basis(new LegendreBasis(__mesh.degree(0)),
 	      new LegendreBasis(__mesh.degree(1)),
 	      new LegendreBasis(__mesh.degree(2))),
-
-      __basisU(this->problem().numberOfUnknown()),
-      __basisV(this->problem().numberOfUnknown())
+      
+      __basisU(this->problem().numberOfUnknown())
   {
     for (size_t i=0; i < this->problem().numberOfUnknown(); i++) {
       if (discretizationType[i].type() != ScalarDiscretizationTypeBase::spectralLegendre) {
@@ -125,22 +114,13 @@ public:
       __intervalU[i][0]= new Interval(discretization.a()[0],discretization.b()[0]);
       __intervalU[i][1]= new Interval(discretization.a()[1],discretization.b()[1]);
       __intervalU[i][2]= new Interval(discretization.a()[2],discretization.b()[2]);
-      __intervalV[i][0]= new Interval(discretization.a()[0],discretization.b()[0]);
-      __intervalV[i][1]= new Interval(discretization.a()[1],discretization.b()[1]);
-      __intervalV[i][2]= new Interval(discretization.a()[2],discretization.b()[2]);
       __transformU[i][0] = new SpectralConformTransformation(*__intervalU[i][0]);
       __transformU[i][1] = new SpectralConformTransformation(*__intervalU[i][1]);
       __transformU[i][2] = new SpectralConformTransformation(*__intervalU[i][2]); 
-      __transformV[i][0] = new SpectralConformTransformation(*__intervalV[i][0]);
-      __transformV[i][1] = new SpectralConformTransformation(*__intervalV[i][1]);
-      __transformV[i][2] = new SpectralConformTransformation(*__intervalV[i][2]);
       __basisU[i][0]= new LegendreBasis(discretization.degrees()[0]);
       __basisU[i][1]= new LegendreBasis(discretization.degrees()[1]);
       __basisU[i][2]= new LegendreBasis(discretization.degrees()[2]);
-      __basisV[i][0]= new LegendreBasis(discretization.degrees()[0]);
-      __basisV[i][1]= new LegendreBasis(discretization.degrees()[1]);
-      __basisV[i][2]= new LegendreBasis(discretization.degrees()[2]);
-    }
+          }
   
   }
   
