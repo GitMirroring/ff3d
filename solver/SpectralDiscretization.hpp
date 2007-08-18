@@ -390,7 +390,7 @@ public:
 	  }
 	  
 	  for (size_t r=0; r < __gaussLobatto[0]->numberOfPoints(); ++r) {
-	    const real_t& x = nodes[1][r];
+	    const real_t& x = nodes[0][r];
 	    for (size_t s=0; s < __gaussLobatto[1]->numberOfPoints(); ++s) {
 	      const real_t& y = nodes[1][s];
 	      for (size_t t=0; t < __gaussLobatto[2]->numberOfPoints(); ++t) {
