@@ -1015,7 +1015,7 @@ void MeshSimplifier::__proceed(const MeshType& givenMesh)
 }
 
 
-MeshSimplifier::MeshSimplifier(ReferenceCounting<Mesh> originalMesh)
+MeshSimplifier::MeshSimplifier(ConstReferenceCounting<Mesh> originalMesh)
 {
   const Mesh& m = static_cast<const Mesh&>(*originalMesh);
 

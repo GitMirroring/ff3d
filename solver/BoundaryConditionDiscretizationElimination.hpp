@@ -268,7 +268,7 @@ public:
   }
 
   BoundaryConditionDiscretizationElimination(const Problem& problem,
-					     MeshType& mesh,
+					     const MeshType& mesh,
 					     const DegreeOfFreedomSet& dof)
     : BoundaryConditionFDMDiscretization<MeshType,
 					 TypeOfDiscretization>(problem, mesh, dof)

@@ -70,7 +70,7 @@ public:
   }
 
   BoundaryConditionFDMDiscretization(const Problem& problem,
-				     MeshType& givenMesh,
+				     const MeshType& givenMesh,
 				     const DegreeOfFreedomSet& dof)
     : BoundaryConditionCommonFEMDiscretization<MeshType,
 					       TypeOfDiscretization>(problem,

@@ -96,19 +96,19 @@ public:
     return this->inside(p[0], p[1], p[2]);
   }
 
-  inline bool hasSurfaceMesh() const
+  bool hasSurfaceMesh() const
   {
     return (__surfaceMesh != 0);
   }
 
-  inline ReferenceCounting<BorderMeshType> surfaceMesh()
+  ConstReferenceCounting<BorderMeshType> surfaceMesh() const
   {
     return __surfaceMesh;
   }
 
-  inline ConstReferenceCounting<BorderMeshType> surfaceMesh() const
+  ConstReferenceCounting<Mesh> surfaceBaseMesh() const
   {
-    return __surfaceMesh;
+    return static_cast<const BorderMeshType*>(__surfaceMesh);
   }
 
   //! Read-only access to the number of cells.

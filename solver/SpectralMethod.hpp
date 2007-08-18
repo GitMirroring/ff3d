@@ -46,7 +46,7 @@ private:
   ReferenceCounting<BaseMatrix> __A;
   ReferenceCounting<BaseVector> __b;
 
-  ReferenceCounting<Mesh> __mesh;
+  ConstReferenceCounting<Mesh> __mesh;
 
   ConstReferenceCounting<Problem> __problem;
 
@@ -70,13 +70,13 @@ public:
     return *__problem;
   }
 
-  Mesh& mesh()
+  const Mesh& mesh() const
   {
     return *__mesh;
   }
 
   SpectralMethod(const DiscretizationType& discretizationType,
-		 ReferenceCounting<Mesh> M,
+		 ConstReferenceCounting<Mesh> M,
 		 const DegreeOfFreedomSet& dOfFreedom)
     : Method(discretizationType),
       __mesh(M),

@@ -78,7 +78,7 @@ public:
    * 
    */
   PenalizedFictitousDomain(const DiscretizationType&  discretizationType,
-			   ReferenceCounting<Mesh> mesh,
+			   ConstReferenceCounting<Mesh> mesh,
 			   const DegreeOfFreedomSet& dof)
     : FictitiousDomainMethod(discretizationType, mesh, dof)
   {

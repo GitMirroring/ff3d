@@ -53,7 +53,7 @@ protected:
   ReferenceCounting<BaseMatrix> __A; /**< The matrix */
   ReferenceCounting<BaseVector> __b; /**< The second member */
 
-  ReferenceCounting<Mesh> __mesh; /**< The discretization mesh */
+  ConstReferenceCounting<Mesh> __mesh; /**< The discretization mesh */
 
   ConstReferenceCounting<Problem> __problem; /**< The problem to discretze */
 
@@ -133,7 +133,7 @@ public:
    * 
    * @return the mesh
    */
-  Mesh& mesh()
+  const Mesh& mesh() const
   {
     return *__mesh;
   }
@@ -148,7 +148,7 @@ public:
    * 
    */
   FictitiousDomainMethod(const DiscretizationType& discretization,
-			 ReferenceCounting<Mesh> mesh,
+			 ConstReferenceCounting<Mesh> mesh,
 			 const DegreeOfFreedomSet& dof)
     : Method(discretization),
       __mesh(mesh),

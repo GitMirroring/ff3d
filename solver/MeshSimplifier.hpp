@@ -50,7 +50,7 @@ public:
    * @param originalMesh the mesh to simplify
    * 
    */
-  MeshSimplifier(ReferenceCounting<Mesh> originalMesh);
+  MeshSimplifier(ConstReferenceCounting<Mesh> originalMesh);
 
   /**
    * Copy constructor

@@ -43,6 +43,7 @@ public:
   typedef enum {
     cartesianHexahedraMesh,
     hexahedraMesh,
+    octreeMesh,
     tetrahedraMesh,
     trianglesMesh,
     spectralMesh,

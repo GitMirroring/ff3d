@@ -231,7 +231,7 @@ public:
   }
 
   BoundaryConditionDiscretizationPenalty(const Problem& problem,
-					 MeshType& mesh,
+					 const MeshType& mesh,
 					 const DegreeOfFreedomSet& dof,
 					 const real_t epsilon)
     : BoundaryConditionFDMDiscretization<MeshType,

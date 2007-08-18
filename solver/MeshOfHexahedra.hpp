@@ -104,14 +104,14 @@ public:
     return (__surfaceMesh != 0);
   }
 
-  inline ReferenceCounting<BorderMeshType> surfaceMesh()
+  ConstReferenceCounting<BorderMeshType> surfaceMesh() const
   {
     return __surfaceMesh;
   }
 
-  inline ConstReferenceCounting<BorderMeshType> surfaceMesh() const
+  ConstReferenceCounting<Mesh> surfaceBaseMesh() const
   {
-    return __surfaceMesh;
+    return static_cast<const BorderMeshType*>(__surfaceMesh);
   }
 
   /** 

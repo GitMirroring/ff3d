@@ -50,7 +50,7 @@ private:
   ReferenceCounting<BaseMatrix> __A;
   ReferenceCounting<BaseVector> __b;
 
-  ReferenceCounting<Mesh> __mesh;
+  ConstReferenceCounting<Mesh> __mesh;
 
   ConstReferenceCounting<Problem> __problem;
 
@@ -62,13 +62,13 @@ public:
     return *__problem;
   }
 
-  Structured3DMesh& mesh()
+  const Structured3DMesh& mesh() const
   {
-    return dynamic_cast<Structured3DMesh&>(*__mesh);
+    return dynamic_cast<const Structured3DMesh&>(*__mesh);
   }
 
   FatBoundary(const DiscretizationType& discretizationType,
-	      ReferenceCounting<Mesh> mesh)
+	      ConstReferenceCounting<Mesh> mesh)
     : Method(discretizationType),
       __mesh(mesh)
   {

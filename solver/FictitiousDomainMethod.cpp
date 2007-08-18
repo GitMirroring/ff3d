@@ -50,7 +50,7 @@
 
 void FictitiousDomainMethod::Compute(Solution& U)
 {
-  Structured3DMesh& m = dynamic_cast<Structured3DMesh&>(mesh());
+  const Structured3DMesh& m = dynamic_cast<const Structured3DMesh&>(mesh());
 
   KrylovSolver K(*__A, *__b, __degreeOfFreedomSet,
 		 new Structured3DMeshShape(m.shape()));
@@ -59,7 +59,7 @@ void FictitiousDomainMethod::Compute(Solution& U)
 
   K.solve(problem(), u.values());
   for (size_t i=0; i<m.numberOfCells();++i) {
-    Cell& k = m.cell(i);
+    const Cell& k = m.cell(i);
     k.setFictitious(false); // reset fictitious state!
  }
 }
@@ -101,10 +101,10 @@ __computesDegreesOfFreedom(ConstReferenceCounting<Problem> givenProblem)
 
   Vector<real_t> kiValues(mesh().numberOfCells()); // "mean" value of the characteristic function
 
-  MeshType& m = static_cast<MeshType&>(*__mesh);
+  const MeshType& m = static_cast<const MeshType&>(*__mesh);
 
   for (size_t i=0; i<m.numberOfCells();++i) {
-    typename MeshType::CellType& k = m.cell(i);
+    const typename MeshType::CellType& k = m.cell(i);
     unsigned numberIn = 0;
 
     // Computation of the caracteristic function
@@ -180,7 +180,7 @@ void FictitiousDomainMethod::__discretizeOnMesh()
   ReferenceCounting<FEMDiscretization<MeshType, TypeOfDiscretization> > FEM
     = new FEMDiscretization<MeshType,
                             TypeOfDiscretization>(problem(),
-						  dynamic_cast<MeshType&>(*__mesh),
+						  dynamic_cast<const MeshType&>(*__mesh),
 						  *__A,*__b, __degreeOfFreedomSet);
 
   if (performAssembling) {

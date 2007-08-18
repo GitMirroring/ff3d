@@ -31,7 +31,7 @@ EliminatedFictitiousDomain::__discretizeBoundaryConditionsOnMesh()
   BoundaryConditionDiscretizationElimination<MeshType,TypeOfDiscretization>* bcDiscretization
     = new BoundaryConditionDiscretizationElimination<MeshType,
                                                      TypeOfDiscretization>(problem(),
-									   dynamic_cast<MeshType&>(mesh()),
+									   dynamic_cast<const MeshType&>(mesh()),
 									   __degreeOfFreedomSet);
   (*bcDiscretization).associatesMeshesToBoundaryConditions();
   return bcDiscretization;

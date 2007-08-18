@@ -41,7 +41,7 @@ execute()
 {
   __surfaceMeshExpression->execute();
 
-  Mesh* m = __surfaceMeshExpression->mesh();
+  const Mesh* m = __surfaceMeshExpression->mesh();
 
   switch (m->family()) {
   case Mesh::volume: {

@@ -1746,7 +1746,7 @@ public:
    * 
    */
   SpectralDiscretization(const Problem& p,
-			 SpectralMesh& m,
+			 const SpectralMesh& m,
 			 BaseMatrix& a,
 			 BaseVector& bb,
 			 const DegreeOfFreedomSet& dof,

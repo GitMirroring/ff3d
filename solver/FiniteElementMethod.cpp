@@ -65,7 +65,7 @@ void FiniteElementMethod::__discretizeOnMesh()
                                       TypeOfDiscretization> > FEM
     = new FEMDiscretization<MeshType,
                             TypeOfDiscretization>(problem(),
-						  dynamic_cast<MeshType&>(mesh()),
+						  dynamic_cast<const MeshType&>(mesh()),
 						  *__A,*__b, __degreeOfFreedomSet);
 
   if (performAssembling) {
@@ -83,7 +83,7 @@ void FiniteElementMethod::__discretizeOnMesh()
                                      TypeOfDiscretization>* bcd
     = new BoundaryConditionDiscretizationFEM<MeshType,
                                              TypeOfDiscretization>(problem(),
-								   dynamic_cast<MeshType&>(mesh()),
+								   dynamic_cast<const MeshType&>(mesh()),
 								   __degreeOfFreedomSet);
   bcd->associatesMeshesToBoundaryConditions();
   ReferenceCounting<BoundaryConditionDiscretization> bcDiscretization = bcd;

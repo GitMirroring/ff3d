@@ -616,7 +616,7 @@ public:
    * 
    */
   FEMDiscretization(const Problem& p,
-		    MeshType& m,
+		    const MeshType& m,
 		    BaseMatrix& a,
 		    BaseVector& bb,
 		    const DegreeOfFreedomSet& dof)
@@ -696,7 +696,7 @@ public:
 
       DoubleHashedMatrix& A = dynamic_cast<DoubleHashedMatrix&>(this->__A);
 
-      MeshType::iterator icell0(this->__mesh);
+      MeshType::const_iterator icell0(this->__mesh);
       ConformTransformation T0(*icell0);
       JacobianTransformation J(T0);
       generatesElementaryMatrix(this->__eSet,J);
@@ -1228,7 +1228,7 @@ public:
    * 
    */
   FEMDiscretization(const Problem& p,
-		    Structured3DMesh& m,
+		    const Structured3DMesh& m,
 		    BaseMatrix& a,
 		    BaseVector& bb,
 		    const DegreeOfFreedomSet& dof)

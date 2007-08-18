@@ -92,7 +92,7 @@ protected:
   JacobianTransformation;
 
   /// Mesh used to perform discretization
-  MeshType& __mesh;
+  const MeshType& __mesh;
 
   /// Set of elementary matrices
   mutable ElementaryMatrixSet <ElementaryMatrixType> __eSet;
@@ -223,7 +223,7 @@ protected:
    * 
    */
   BaseFEMDiscretization(const Problem& p,
-			MeshType& m,
+			const MeshType& m,
 			BaseMatrix& a,
 			BaseVector& bb,
 			const DegreeOfFreedomSet& dof)

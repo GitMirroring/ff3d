@@ -60,7 +60,7 @@ private:
 
   DiscretizationType __discretizationType;
 
-  ReferenceCounting<Mesh> __mesh;
+  ConstReferenceCounting<Mesh> __mesh;
 
   const DegreeOfFreedomSet& __degreeOfFreedomSet;
   const MethodClass __methodClass;
@@ -73,7 +73,7 @@ public:
   SolverDriver(ConstReferenceCounting<Problem> aProblem,
 	       Solution& anUnknown,
 	       const DiscretizationType& discretizationType,
-	       ReferenceCounting<Mesh> aMesh,
+	       ConstReferenceCounting<Mesh> aMesh,
 	       const DegreeOfFreedomSet& dof,
 	       const MethodClass methodClass)
     : __p(aProblem),
