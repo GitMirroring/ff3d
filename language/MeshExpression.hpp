@@ -45,11 +45,12 @@ class MeshExpression
   : public Expression
 {
 protected:
-  ReferenceCounting<Mesh> __mesh;
+  ConstReferenceCounting<Mesh> __mesh;
 
 public:
   enum TypeOfMesh {
     extract,
+    octree,
     periodic,
     read,
     simplify,
@@ -68,7 +69,7 @@ private:
   MeshExpression::TypeOfMesh __typeOfMesh;
 
 public:
-  ReferenceCounting<Mesh> mesh() const;
+  ConstReferenceCounting<Mesh> mesh() const;
 
   const MeshExpression::TypeOfMesh& typeOfMesh() const
   {
@@ -173,6 +174,28 @@ public:
   MeshExpressionSurface(const MeshExpressionSurface& m);
 
   ~MeshExpressionSurface();
+};
+
+class MeshExpressionOctree
+  : public MeshExpression
+{
+private:
+  ReferenceCounting<DomainExpression> __domainExpression;
+  ReferenceCounting<MeshExpression> __meshExpression;
+  ReferenceCounting<RealExpression> __levelExpression;
+
+  std::ostream& put(std::ostream& os) const;
+
+public:
+  void execute();
+
+  MeshExpressionOctree(ReferenceCounting<DomainExpression> domainExpression,
+		       ReferenceCounting<MeshExpression> meshExpression,
+		       ReferenceCounting<RealExpression> levelExpression);
+
+  MeshExpressionOctree(const MeshExpressionOctree& m);
+
+  ~MeshExpressionOctree();
 };
 
 class MeshExpressionVariable

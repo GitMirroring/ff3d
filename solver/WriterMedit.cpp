@@ -25,6 +25,8 @@
 #include <MeshOfHexahedra.hpp>
 #include <MeshOfTetrahedra.hpp>
 
+#include <OctreeMesh.hpp>
+
 #include <SurfaceMeshOfTriangles.hpp>
 #include <SurfaceMeshOfQuadrangles.hpp>
 #include <MeshOfTriangles.hpp>
@@ -174,6 +176,16 @@ __proceedMesh() const
   switch (__mesh->type()) {
   case Mesh::cartesianHexahedraMesh: {
     const Structured3DMesh& mesh = dynamic_cast<const Structured3DMesh&>(*__mesh);
+    file << "Hexahedra ";
+    this->__saveElements(file, mesh);
+    if (mesh.hasSurfaceMesh()) {
+      file << "Quadrilaterals ";
+      this->__saveElements(file, *mesh.surfaceMesh());
+    }
+    break;
+  }
+  case Mesh::octreeMesh: {
+    const OctreeMesh& mesh = dynamic_cast<const OctreeMesh&>(*__mesh);
     file << "Hexahedra ";
     this->__saveElements(file, mesh);
     if (mesh.hasSurfaceMesh()) {

@@ -114,6 +114,8 @@ noinst_HEADERS	=					\
 	Method.hpp					\
 	Neumann.hpp					\
 	NormalManager.hpp				\
+	OctreeMesh.hpp					\
+	OctreeMeshBuilder.hpp				\
 	P0TetrahedronFiniteElement.hpp			\
 	P0Triangle3DFiniteElement.hpp			\
 	P1TetrahedronFiniteElement.hpp			\
@@ -279,6 +281,8 @@ libffsolve_a_SOURCES =					\
 	MeshTetrahedrizor.cpp				\
 	MeshTransformer.cpp				\
 	Method.cpp					\
+	OctreeMesh.cpp					\
+	OctreeMeshBuilder.cpp				\
 	P0TetrahedronFiniteElement.cpp			\
 	P0Triangle3DFiniteElement.cpp			\
 	P1TetrahedronFiniteElement.cpp			\

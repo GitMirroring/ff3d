@@ -171,6 +171,7 @@
   MeshExpressionSpectral* spectralmesh;
   MeshExpressionSurface* surfacemesh;
   MeshExpressionStructured* structured3dmesh;
+  MeshExpressionOctree* octreemesh;
   MeshExpressionPeriodic::MappedReferencesList* mapreference;
   SceneExpression* scene;
   DomainExpression* domain;
@@ -285,6 +286,7 @@
 %type <vector3> vector3exp "vector"
 %type <boolean> boolexp "bool"
 %type <mesh> meshexp "mesh"
+%type <octreemesh> octreemeshexp "octree mesh"
 %type <surfacemesh> surfacemeshexp "surface mesh"
 %type <structured3dmesh> structured3dmeshexp "structured 3d mesh"
 %type <spectralmesh> spectralmeshexp "spectral mesh"
@@ -365,7 +367,7 @@
 %token<str> STRING
 
 /* Declaration keywords */
-%token SFUNCTION FEMFUNCTION STRUCTMESH SPECTRALMESH SURFMESH  SCENE
+%token SFUNCTION FEMFUNCTION OCTREEMESH STRUCTMESH SPECTRALMESH SURFMESH  SCENE
 
 /* This is use to specify global use
    (e.g.: if one has 2 scenes and wants one to be used has default).
@@ -983,6 +985,10 @@ meshexp:
 {
   $$ = $1;
 }
+| octreemeshexp
+{
+  $$ = $1;
+}
 | MESHID
 {
   $$ = new MeshExpressionVariable($1);
@@ -1031,6 +1037,12 @@ refmapexp:
 }
 ;
 
+octreemeshexp:
+  OCTREEMESH '(' domainexp ',' meshexp ',' realexp')'
+{
+  $$ = new MeshExpressionOctree($3,$5,$7);
+}
+;
 
 structured3dmeshexp:
   STRUCTMESH '(' vector3exp ',' vector3exp ',' vector3exp ')'

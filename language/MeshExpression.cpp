@@ -37,6 +37,8 @@
 
 #include <Union.hpp>
 
+#include <OctreeMeshBuilder.hpp>
+
 #include <MeshDomainTetrahedrizor.hpp>
 #include <MeshTetrahedrizor.hpp>
 #include <MeshPeriodizer.hpp>
@@ -61,7 +63,7 @@
 
 #include <VariableRepository.hpp>
 
-ReferenceCounting<Mesh>
+ConstReferenceCounting<Mesh>
 MeshExpression::
 mesh() const
 {
@@ -235,7 +237,7 @@ void MeshExpressionSurface::
 __getSurfaceMesh(MeshType& mesh)
 {
   if (mesh.hasSurfaceMesh()) {
-    __mesh = mesh.surfaceMesh();
+    __mesh = mesh.surfaceBaseMesh();
   } else {
     throw ErrorHandler(__FILE__,__LINE__,
 		       "mesh \""+stringify(*__volumeMesh)+"\" has no surface mesh",
@@ -261,19 +263,19 @@ execute()
     
     switch (__volumeMesh->mesh()->type()) {
     case Mesh::cartesianHexahedraMesh: {
-      this->__getSurfaceMesh(dynamic_cast<Structured3DMesh&>(*__volumeMesh->mesh()));
+      this->__getSurfaceMesh(dynamic_cast<const Structured3DMesh&>(*__volumeMesh->mesh()));
       break;
     }
     case Mesh::hexahedraMesh: {
-      this->__getSurfaceMesh(dynamic_cast<MeshOfHexahedra&>(*__volumeMesh->mesh()));
+      this->__getSurfaceMesh(dynamic_cast<const MeshOfHexahedra&>(*__volumeMesh->mesh()));
       break;
     }
     case Mesh::tetrahedraMesh: {
-      this->__getSurfaceMesh(dynamic_cast<MeshOfTetrahedra&>(*__volumeMesh->mesh()));
+      this->__getSurfaceMesh(dynamic_cast<const MeshOfTetrahedra&>(*__volumeMesh->mesh()));
       break;
     }
     case Mesh::spectralMesh: {
-      this->__getSurfaceMesh(dynamic_cast<SpectralMesh&>(*__volumeMesh->mesh()));
+      this->__getSurfaceMesh(dynamic_cast<const SpectralMesh&>(*__volumeMesh->mesh()));
       break;
     }
     default: {
@@ -296,10 +298,11 @@ execute()
     switch (__volumeMesh->mesh()->type()) {
     case Mesh::cartesianHexahedraMesh: {
       __mesh = new SurfaceMeshOfTriangles();
-      Structured3DMesh& volumeMesh
-	= dynamic_cast<Structured3DMesh&>(*__volumeMesh->mesh());
+      const Structured3DMesh& volumeMesh
+	= dynamic_cast<const Structured3DMesh&>(*__volumeMesh->mesh());
+#warning REMOVE THIS REINTERPRETE CAST 
       SurfaceMeshOfTriangles& surfaceMesh
-	= dynamic_cast<SurfaceMeshOfTriangles&>(*__mesh);
+	= const_cast<SurfaceMeshOfTriangles&>(static_cast<const SurfaceMeshOfTriangles&>(*__mesh));
 
       SurfaceMeshGenerator S;
       S.generateSurfacicMesh(omega,
@@ -309,7 +312,7 @@ execute()
     }
     default: {
       throw ErrorHandler(__FILE__,__LINE__,
-			 "mesh generation not yet implemented for \""+
+			 "octree mesh generation not yet implemented for \""+
 			 stringify(*__volumeMesh)+"\"'s type",
 			 ErrorHandler::normal);
     }
@@ -351,6 +354,62 @@ MeshExpressionSurface::
 {
   ;
 }
+
+
+std::ostream&
+MeshExpressionOctree::
+put(std::ostream& os) const
+{
+  throw ErrorHandler(__FILE__,__LINE__,
+		     "not implemented",
+		     ErrorHandler::unexpected);
+  return os;
+}
+
+void
+MeshExpressionOctree::
+execute()
+{
+  __domainExpression->execute();
+  __meshExpression->execute();
+  __levelExpression->execute();
+
+  OctreeMeshBuilder builder(__domainExpression->domain(),
+			    __meshExpression->mesh(),
+			    __levelExpression->realValue());
+  builder.buildMesh();
+  __mesh = builder.getBaseMesh();
+}
+
+MeshExpressionOctree::
+MeshExpressionOctree(ReferenceCounting<DomainExpression> domainExpression,
+		     ReferenceCounting<MeshExpression> meshExpression,
+		     ReferenceCounting<RealExpression> levelExpression)
+  : MeshExpression(0, MeshExpression::octree),
+    __domainExpression(domainExpression),
+    __meshExpression(meshExpression),
+    __levelExpression(levelExpression)
+{
+  ;
+}
+
+MeshExpressionOctree::
+MeshExpressionOctree(const MeshExpressionOctree& m)
+  : MeshExpression(m),
+    __domainExpression(m.__domainExpression),
+    __meshExpression(m.__meshExpression),
+    __levelExpression(m.__levelExpression)
+{
+  ;
+}
+
+MeshExpressionOctree::
+~MeshExpressionOctree()
+{
+  ;
+}
+
+
 
 void MeshExpressionVariable::
 execute()
@@ -500,19 +559,20 @@ put(std::ostream& os) const
 template <typename ExtractedMeshType>
 void MeshExpressionExtract::__extract()
 {
-  Mesh* mesh = __originalMesh->mesh();
-   MeshExtractor<ExtractedMeshType>
-     extractor(dynamic_cast<ExtractedMeshType*>(mesh));
+  const Mesh* mesh = __originalMesh->mesh();
 
-   const int ref = static_cast<int>(__referenceToExtract->realValue());
-   if (ref < 0) {
-     throw ErrorHandler(__FILE__,__LINE__,
-			"Element references have to be positives",
-			ErrorHandler::normal);
-   }
-   std::set<size_t> refSet;
-   refSet.insert(static_cast<size_t>(ref));
-   __mesh = extractor(refSet);
+  MeshExtractor<ExtractedMeshType>
+    extractor(dynamic_cast<const ExtractedMeshType*>(mesh));
+
+  const int ref = static_cast<int>(__referenceToExtract->realValue());
+  if (ref < 0) {
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "Element references have to be positives",
+		       ErrorHandler::normal);
+  }
+  std::set<size_t> refSet;
+  refSet.insert(static_cast<size_t>(ref));
+  __mesh = extractor(refSet);
 }
 
 void

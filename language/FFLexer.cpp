@@ -95,7 +95,9 @@ void FFLexer::define(Lexer::KeyWordList& kw)
   kw["extract"] = EXTRACT;
   kw["femfunction"] = FEMFUNCTION;
   kw["function"] = FUNCTION;
+
   kw["mesh"] = MESH;
+  kw["octree"] = OCTREEMESH;
   kw["periodic"] = PERIODIC;
   kw["sfunction"] = SFUNCTION;
   kw["simplify"] = SIMPLIFY;

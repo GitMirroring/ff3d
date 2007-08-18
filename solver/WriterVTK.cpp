@@ -35,6 +35,8 @@
 
 #include <SpectralMesh.hpp>
 
+#include <OctreeMesh.hpp>
+
 #include <SurfaceMeshOfTriangles.hpp>
 #include <SurfaceMeshOfQuadrangles.hpp>
 
@@ -557,6 +559,9 @@ proceed() const
   }
   case Mesh::hexahedraMesh: {
     return this->__proceed<MeshOfHexahedra>();
+  }
+  case Mesh::octreeMesh: {
+    return this->__proceed<OctreeMesh>();
   }
   case Mesh::tetrahedraMesh: {
     return this->__proceed<MeshOfTetrahedra>();
