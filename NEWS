@@ -1,6 +1,7 @@
 Bugs fixed in 1.0pre11:
 * Bug #20507: "using gmsh files". No bug here but a confusing error
   message
+* Big fix in function affectation [language]
 
 New in 1.0pre11:
 * Removed obsolete femfunction declarations
