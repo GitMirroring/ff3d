@@ -54,22 +54,22 @@ private:
   Vector<TinyVector<3, ConstReferenceCounting<SpectralConformTransformation> > > __transformU;
   TinyVector<3, ConstReferenceCounting<GaussLobatto> > __gaussLobatto;
   Vector<TinyVector<3, ConstReferenceCounting<LegendreBasis>  > > __basisU;
-  TinyVector<3,ConstReferenceCounting<LegendreBasis> >__basis;
+  
   
 public:
   void getDiagonal(BaseVector& X) const;
-
+  
   void setMatrix(ReferenceCounting<BaseMatrix> A,
 		 ReferenceCounting<BaseVector> b) const;
-
+  
   void setSecondMember(ReferenceCounting<BaseMatrix> A,
 		       ReferenceCounting<BaseVector> b) const;
-
+  
   void timesX(const BaseVector& X, BaseVector& Z) const;
-
+  
   void transposedTimesX(const BaseVector& X, BaseVector& Z) const;
-
-
+  
+  
   BoundaryConditionDiscretizationSpectral(const Problem& problem,
 					  const SpectralMesh& mesh,
 					  const DegreeOfFreedomSet& dof,
@@ -92,11 +92,8 @@ public:
       __gaussLobatto(new GaussLobatto(__mesh.degree(0)+1),
 		     new GaussLobatto(__mesh.degree(1)+1),
 		     new GaussLobatto(__mesh.degree(2)+1)),
-      __basis(new LegendreBasis(__mesh.degree(0)),
-	      new LegendreBasis(__mesh.degree(1)),
-	      new LegendreBasis(__mesh.degree(2))),
-      
       __basisU(this->problem().numberOfUnknown())
+    
   {
     for (size_t i=0; i < this->problem().numberOfUnknown(); i++) {
       if (discretizationType[i].type() != ScalarDiscretizationTypeBase::spectralLegendre) {
@@ -120,8 +117,8 @@ public:
       __basisU[i][0]= new LegendreBasis(discretization.degrees()[0]);
       __basisU[i][1]= new LegendreBasis(discretization.degrees()[1]);
       __basisU[i][2]= new LegendreBasis(discretization.degrees()[2]);
-          }
-  
+    }
+    
   }
   
   ~BoundaryConditionDiscretizationSpectral()
