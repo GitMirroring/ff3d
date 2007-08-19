@@ -193,14 +193,16 @@ execute()
     ReferenceCounting<ScalarDiscretizationTypeBase> unknownDiscretization
       = new ScalarDiscretizationTypeBase(ScalarDiscretizationTypeBase::getDefault(unknown.discretizationType()));
 
-    if (unknownDiscretization->type() == ScalarDiscretizationTypeBase::functionLike) {
+    switch(unknownDiscretization->type()) {
+    case ScalarDiscretizationTypeBase::functionLike: {
       ReferenceCounting<FunctionVariable> unknownVariable
 	= VariableRepository::instance().findVariable<FunctionVariable>(unknown.name());
 
       ConstReferenceCounting<ScalarFunctionBase> f = unknownVariable->expression()->function();
       switch (f->type()) {
       case ScalarFunctionBase::femfunction: {
-	unknownDiscretization = new ScalarDiscretizationTypeBase(dynamic_cast<const FEMFunctionBase&>(*f).discretizationType());
+	unknownDiscretization
+	  = new ScalarDiscretizationTypeBase(dynamic_cast<const FEMFunctionBase&>(*f).discretizationType());
 	break;
       }
       case ScalarFunctionBase::spectral: {
@@ -217,6 +219,35 @@ execute()
       }
       }
       unknown.setDiscretizationType(unknownDiscretization->type());
+      break;
+    }
+    case ScalarDiscretizationTypeBase::spectralLegendre: {
+      ReferenceCounting<FunctionVariable> unknownVariable
+	= VariableRepository::instance().findVariable<FunctionVariable>(unknown.name());
+
+      ConstReferenceCounting<ScalarFunctionBase> f = unknownVariable->expression()->function();
+      switch (f->type()) {
+      case ScalarFunctionBase::spectral: {
+	const SpectralFunction& spectralFunction
+	  = dynamic_cast<const SpectralFunction&>(*f);
+	unknownDiscretization
+	  = new ScalarDiscretizationTypeSpectral(spectralFunction.mesh()->degrees(),
+						 spectralFunction.mesh()->shape().a(),
+						 spectralFunction.mesh()->shape().b());
+	break;
+      }
+      default: {
+	throw ErrorHandler(__FILE__,__LINE__,
+			   "unknown is not a spectral function",
+			   ErrorHandler::unexpected);
+      }
+      }
+      unknown.setDiscretizationType(unknownDiscretization->type());
+      break;      
+    }
+    default: {
+      ; // do nothing. Bad design!!
+    }
     }
 
     discretization.add(unknownDiscretization);
