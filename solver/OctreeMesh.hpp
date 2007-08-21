@@ -28,6 +28,8 @@
 #include <VerticesSet.hpp>
 #include <VerticesCorrespondance.hpp>
 
+#include <Connectivity.hpp>
+
 /**
  * @file   OctreeMesh.hpp
  * @author Stephane Del Pino
@@ -53,6 +55,8 @@ private:
   ReferenceCounting<Vector<CartesianHexahedron> >
   __cells;			/**< set of cells */
 
+  Connectivity<OctreeMesh> __connectivity; /**< Connectivity */
+
   /** 
    * Copy constructor is forbidden
    * 
@@ -60,6 +64,19 @@ private:
   OctreeMesh(const OctreeMesh&);
 
 public:
+  typedef Mesh::T_iterator<OctreeMesh, CartesianHexahedron> iterator;
+  typedef Mesh::T_iterator<const OctreeMesh, const CartesianHexahedron> const_iterator;
+
+  /** 
+   * Checks if a mesh has a periodic topology
+   * 
+   * @return true if the mesh is periodic
+   */
+  bool isPeriodic() const
+  {
+    return false;
+  }
+
   /** 
    * Checks if the mesh has a surface mesh
    * 
@@ -185,6 +202,49 @@ public:
    */
   const size_t& numberOfCells() const;
 
+  size_t cellNumber(const CartesianHexahedron& h) const
+  {
+    return __cells->number(h);
+  }
+
+  const FaceType& face(const size_t& i) const
+  {
+    static FaceType badFace;
+    return badFace;
+  }
+
+  size_t faceNumber(const FaceType& f) const
+  {
+    return std::numeric_limits<size_t>::max();
+  }
+
+  //! Read-only access to the number of cells.
+  const size_t& numberOfFaces() const
+  {
+    static size_t badValue;
+    return badValue;
+  }
+
+  /** 
+   * Read only access to the mesh connectivity
+   * 
+   * @return the connectivity
+   */
+  const Connectivity<OctreeMesh>& connectivity() const
+  {
+    return __connectivity;
+  }
+
+  /** 
+   * Access to the mesh connectivity
+   * 
+   * @return the connectivity
+   */
+  Connectivity<OctreeMesh>& connectivity()
+  {
+    return __connectivity;
+  }
+
   /** 
    * Constructor
    * 
@@ -199,7 +259,8 @@ public:
 	    Mesh::volume,
 	    vertices,
 	    correspondance),
-       __cells(hexahedra)
+       __cells(hexahedra),
+       __connectivity(*this)
   {
     ;
   }
