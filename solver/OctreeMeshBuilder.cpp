@@ -38,7 +38,6 @@ buildMesh()
   const Domain& domain = *__domain;
 
   ffout(2) << "Starting Octree mesh builder\n";
-  ffout(0) << "Level = " <<__level << '\n';
   Vector<bool> domainVertex(mesh.numberOfVertices());
 
   for (size_t i=0; i<mesh.numberOfVertices(); ++i) {
@@ -70,34 +69,176 @@ buildMesh()
     }
   }
 
-  ffout(3) << "- cells inside : " << inCells.size() << '\n';
-  ffout(3) << "- cells outside: " << outCells.size() << '\n';
-  ffout(3) << "- cells to cut : " << boundaryCells.size() << '\n';
-
   typedef std::map<size_t, TinyVector<3,real_t> > VerticesList;
   VerticesList verticesList;
 
-  for (size_t i=0; i<mesh.numberOfVertices(); ++i) {
-    if (domainVertex[i]) {
-      verticesList[i] = mesh.vertex(i);
+  typedef TinyVector<3, size_t> NodeIndex;
+  typedef TinyVector<3, real_t> NodeCoord;
+  typedef TinyVector<8, NodeIndex> CellDescriptor;
+  typedef std::map<NodeIndex, NodeCoord> NodeList;
+  typedef std::map<NodeIndex, size_t> NodeNumber;
+  typedef std::vector<CellDescriptor> CellList;
+
+  std::vector<NodeList> nodeListSet(__maximumLevel+1);
+  std::vector<CellList> cellListSet(__maximumLevel+1); 
+
+  { // Building level 0
+    NodeList& nodeList = nodeListSet[0];
+    CellList& cellList = cellListSet[0];
+
+    for(size_t i=0; i<inCells.size(); ++i) {
+      CellDescriptor cell;
+      const CartesianHexahedron& H = mesh.cell(inCells[i]);
+      for(size_t j=0; j<CartesianHexahedron::NumberOfVertices; ++j) {
+	NodeIndex nodeIndex = mesh.vertexIndex(H(j))*(1<<__maximumLevel);
+
+	cell[j] = nodeIndex;
+
+	NodeCoord nodeCoord;
+	nodeCoord[0] = nodeIndex[0]*mesh.shape().hx()/(1<<__maximumLevel)+mesh.shape().a()[0];
+	nodeCoord[1] = nodeIndex[1]*mesh.shape().hy()/(1<<__maximumLevel)+mesh.shape().a()[1];
+	nodeCoord[2] = nodeIndex[2]*mesh.shape().hz()/(1<<__maximumLevel)+mesh.shape().a()[2];
+
+	nodeList[nodeIndex] = nodeCoord;
+      }
+      cellList.push_back(cell);
+    }
+  }
+
+  // list of the cells to examine at the current level
+  CellList cellToCut;
+  cellToCut.reserve(boundaryCells.size());
+  // and their vertices
+  NodeList cellToCutNode;
+
+  { // Convert data structures to more flexible one
+    for(size_t i=0; i<boundaryCells.size(); ++i) {
+      const CartesianHexahedron& H = mesh.cell(boundaryCells[i]);
+      CellDescriptor cell;
+      Index index0 = mesh.vertexIndex(H(0));
+      for(size_t j=0; j<CartesianHexahedron::NumberOfVertices; ++j) {
+	Index index = mesh.vertexIndex(H(j));
+	NodeIndex nodeIndex = mesh.vertexIndex(H(j))*(1<<__maximumLevel);
+
+	NodeCoord nodeCoord;
+	nodeCoord[0] = nodeIndex[0]*mesh.shape().hx()/(1<<__maximumLevel)+mesh.shape().a()[0];
+	nodeCoord[1] = nodeIndex[1]*mesh.shape().hy()/(1<<__maximumLevel)+mesh.shape().a()[1];
+	nodeCoord[2] = nodeIndex[2]*mesh.shape().hz()/(1<<__maximumLevel)+mesh.shape().a()[2];
+
+	cell[j] = nodeIndex;
+
+	cellToCutNode[nodeIndex] = nodeCoord;
+	cellToCut.push_back(nodeIndex);
+      }
+    }
+  }
+
+  TinyVector<8,TinyVector<3,size_t> > shift;
+  shift[0] = TinyVector<3,size_t>(0,0,0);
+  shift[1] = TinyVector<3,size_t>(1,0,0);
+  shift[2] = TinyVector<3,size_t>(1,1,0);
+  shift[3] = TinyVector<3,size_t>(0,1,0);
+  shift[4] = TinyVector<3,size_t>(0,0,1);
+  shift[5] = TinyVector<3,size_t>(1,0,1);
+  shift[6] = TinyVector<3,size_t>(1,1,1);
+  shift[7] = TinyVector<3,size_t>(0,1,1);
+
+
+  const TinyVector<3,real_t> meshStep(mesh.shape().hx()/(1<<(__maximumLevel)),
+				      mesh.shape().hy()/(1<<(__maximumLevel)),
+				      mesh.shape().hz()/(1<<(__maximumLevel)));
+
+  for (size_t level=0; level<__maximumLevel; ++level) {
+    NodeList& nodeList = nodeListSet[level+1];
+    CellList& cellList = cellListSet[level+1];
+
+    ffout(3) << "- Creating level " << level+1 << '\n';
+    CellList cuttedCell;
+    NodeList cuttedCellNode;
+    for (CellList::const_iterator icell = cellToCut.begin();
+	 icell != cellToCut.end(); ++icell) {
+      const CellDescriptor& oldCell = *icell;
+      const NodeIndex& baseNode = oldCell[0];
+      for (size_t i=0; i<8; ++i) {
+	CellDescriptor cell;
+	for (size_t j=0; j<8; ++j) {
+	  const NodeIndex newNode = baseNode+(shift[i]+shift[j])*(1<<(__maximumLevel-level));
+	  cell[j] = newNode;
+	  NodeCoord nodeCoord;
+	  nodeCoord[0] = newNode[0]*meshStep[0] + mesh.shape().a()[0];
+	  nodeCoord[1] = newNode[1]*meshStep[1] + mesh.shape().a()[1];
+	  nodeCoord[2] = newNode[2]*meshStep[2] + mesh.shape().a()[2];
+
+	  cuttedCellNode[newNode] = nodeCoord;
+	}
+	cuttedCell.push_back(cell);
+      }
+    }
+
+    // We don't need this list anymore
+    cellToCut.clear();
+
+    // we now check which vertices are inside the domain
+    typedef std::map<NodeIndex, bool> NodeInside;
+    NodeInside nodeInside;
+    for (NodeList::const_iterator inode = cuttedCellNode.begin();
+	 inode != cuttedCellNode.end(); ++inode) {
+      nodeInside[inode->first] = domain.inside(inode->second);
+    }
+
+    for(CellList::const_iterator icell = cuttedCell.begin();
+	icell != cuttedCell.end(); ++icell) {
+      bool allIn  = true;
+      bool allOut = true;
+      const CellDescriptor& cell = *icell;
+
+      for (size_t i=0; i<CartesianHexahedron::NumberOfVertices; ++i) {
+	if (nodeInside[cell[i]]) {
+	  allOut = false;
+	} else {
+	  allIn = false;
+	}
+      }
+      if (allIn) {
+	cellList.push_back(cell);
+	for (size_t i=0; i<CartesianHexahedron::NumberOfVertices; ++i) {
+	  nodeList[cell[i]] = cuttedCellNode[cell[i]];
+	}
+      } else if ((not allOut) and (level+1<__maximumLevel)) {
+	cellToCut.push_back(cell);
+      }
+    }
+  }
+
+  std::vector<NodeNumber> nodeNumberSet(__maximumLevel+1);
+
+  size_t numberOfNodes=0;
+  { // computes new node numbers
+    for(size_t level = 0; level<__maximumLevel+1; ++level) {
+      NodeNumber& nodeNumber = nodeNumberSet[level];
+      NodeList& nodeList = nodeListSet[level];
+      for (NodeList::const_iterator i=nodeList.begin();
+	   i != nodeList.end(); ++i) {
+	nodeNumber[i->first] = numberOfNodes;
+	numberOfNodes++;
+      }
     }
   }
 
   ReferenceCounting<VerticesSet> pVerticesSet;
   ReferenceCounting<VerticesCorrespondance> pVerticesCorrespondance;
 
-  // Inverse correspondance for kept vertices
-  Vector<size_t> verticesTranslations(mesh.numberOfVertices());
-  verticesTranslations = std::numeric_limits<size_t>::max();
-
   {// Keeping required vertices
-    pVerticesSet = new VerticesSet(verticesList.size());
+    pVerticesSet = new VerticesSet(numberOfNodes);
     VerticesSet& verticesSet = *pVerticesSet;
     size_t k=0;
-    for (VerticesList::const_iterator ivertex=verticesList.begin();
-	 ivertex != verticesList.end(); ++ivertex, ++k) {
-      verticesSet[k] = ivertex->second;
-      verticesTranslations[ivertex->first] = k;
+    for(size_t level = 0; level<__maximumLevel+1; ++level) {
+      NodeList& nodeList = nodeListSet[level];
+      for (NodeList::const_iterator i=nodeList.begin();
+	   i != nodeList.end(); ++i) {
+	verticesSet[k] = i->second;
+	k++;
+      }
     }
 
     pVerticesCorrespondance
@@ -106,28 +247,44 @@ buildMesh()
 
   VerticesSet& verticesSet = *pVerticesSet;
 
+  size_t numberOfCells = 0;
+  for(size_t level = 0; level<__maximumLevel+1; ++level) {
+    const CellList& cellList = cellListSet[level];
+    numberOfCells += cellList.size();
+  }
+
   ReferenceCounting<Vector<CartesianHexahedron> > pCellsSet
-    = new Vector<CartesianHexahedron>(inCells.size());
+    = new Vector<CartesianHexahedron>(numberOfCells);
   Vector<CartesianHexahedron>& cellsSet = *pCellsSet;
   {// Adding cells to the list
-    for (size_t i=0; i<inCells.size(); ++i) {
-      const CartesianHexahedron& oldCell = mesh.cell(inCells[i]);
-      TinyVector<CartesianHexahedron::NumberOfVertices,size_t> newVerticesNumbers;
-      for (size_t j=0; j<CartesianHexahedron::NumberOfVertices; ++j) {
-	const Vertex& oldVertex = oldCell(j);
-	newVerticesNumbers[j] = verticesTranslations[mesh.vertexNumber(oldVertex)];
+    size_t k=0;
+    for(size_t level = 0; level<__maximumLevel+1; ++level) {
+      CellList& cellList = cellListSet[level];
+      NodeNumber& nodeNumber = nodeNumberSet[level];
+      for (size_t i=0; i<cellList.size();++i) {
+	const CellDescriptor& cell = cellList[i];
+
+	cellsSet[k] = CartesianHexahedron(verticesSet[nodeNumber[cell[0]]],
+					  verticesSet[nodeNumber[cell[1]]],
+					  verticesSet[nodeNumber[cell[2]]],
+					  verticesSet[nodeNumber[cell[3]]],
+					  verticesSet[nodeNumber[cell[4]]],
+					  verticesSet[nodeNumber[cell[5]]],
+					  verticesSet[nodeNumber[cell[6]]],
+					  verticesSet[nodeNumber[cell[7]]]);
+	++k;
       }
-      cellsSet[i] = CartesianHexahedron(verticesSet[newVerticesNumbers[0]],
-					verticesSet[newVerticesNumbers[1]],
-					verticesSet[newVerticesNumbers[2]],
-					verticesSet[newVerticesNumbers[3]],
-					verticesSet[newVerticesNumbers[4]],
-					verticesSet[newVerticesNumbers[5]],
-					verticesSet[newVerticesNumbers[6]],
-					verticesSet[newVerticesNumbers[7]]);
     }
   }
 
+  for (size_t level=0; level<__maximumLevel+1; ++level) {
+    ffout(4) << "  - Level " << level << '\n';
+    ffout(4) << "    - Number of cells: " << cellListSet[level].size() << '\n';
+    ffout(4) << "    - Number of nodes: " << nodeNumberSet[level].size() << '\n';
+  }
+
+  ffout(3) << "- Number of cells: " << cellsSet.size() << '\n';
+  ffout(3) << "- Number of nodes: " << verticesSet.numberOfVertices() << '\n';
 
   __octreeMesh = new OctreeMesh(pVerticesSet,
 				pVerticesCorrespondance,

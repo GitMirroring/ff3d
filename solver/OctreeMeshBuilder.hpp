@@ -42,7 +42,7 @@ private:
   ConstReferenceCounting<Mesh>
   __mesh;			/**< the background mesh */
 
-  const size_t __level;		/**< the level of each octree */
+  const size_t __maximumLevel;	/**< the level of each octree */
 
   ConstReferenceCounting<OctreeMesh>
   __octreeMesh;			/**< the result octree mesh */
@@ -92,9 +92,13 @@ public:
 		    const real_t& realLevel)
     : __domain(domain),
       __mesh(mesh),
-      __level(static_cast<size_t>(realLevel))
+      __maximumLevel(static_cast<size_t>(realLevel))
   {
-    ;
+    if (realLevel<0) {
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "cannot use a negative level to build an octree mesh",
+			 ErrorHandler::normal);
+    }
   }
 
   /** 
