@@ -384,14 +384,17 @@ __solveLegendre(const DiscretizationType& discretization)
 					       *__mesh->mesh());
   }
 
-  if (__mesh->mesh()->type() != Mesh::spectralMesh) {
+  switch (__mesh->mesh()->type()) {
+  case Mesh::spectralMesh:
+  case Mesh::octreeMesh: {
+    break;
+  }
+  default: {
     throw ErrorHandler(__FILE__,__LINE__,
 		       "cannot use spectral method on '"+__mesh->mesh()->typeName()+"'",
 		       ErrorHandler::normal);
   }
-
-  ConstReferenceCounting<SpectralMesh> mesh
-    = dynamic_cast<const SpectralMesh*>(static_cast<const Mesh*>(__mesh->mesh()));
+  }
 
   const DegreeOfFreedomSet& degreeOfFreedomSet
     = dofBuilder->degreeOfFreedomSet();
