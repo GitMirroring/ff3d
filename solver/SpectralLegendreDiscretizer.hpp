@@ -17,8 +17,8 @@
 
 //  $Id$
 
-#ifndef SPECTRAL_DISCRETIZATION_HPP
-#define SPECTRAL_DISCRETIZATION_HPP
+#ifndef SPECTRAL_LEGENDRE_DISCRETIZER_HPP
+#define SPECTRAL_LEGENDRE_DISCRETIZER_HPP
 
 #include <Problem.hpp>
 #include <DegreeOfFreedomSet.hpp>
@@ -33,8 +33,6 @@
 #include <GaussLobatto.hpp>
 
 #include <SpectralConformTransformation.hpp>
-
-#include <Timer.hpp>
 
 #include <DoubleHashedMatrix.hpp>
 #include <UnAssembledMatrix.hpp>
@@ -66,11 +64,11 @@
 
 #include <ErrorHandler.hpp>
 
-template <ScalarDiscretizationTypeBase::Type typeOfDiscretization>
-class SpectralDiscretization
-  : public Discretization
+class SpectralLegendreDiscretizer
 {
 private:
+  const Problem& __problem;
+  BaseVector& __b;
   // Set of degrees of freedom
   const DegreeOfFreedomSet& __degreeOfFreedomSet;
 
@@ -88,7 +86,7 @@ private:
   typedef Vector<Vector<Vector<real_t> > > TensorVector;
   
   void _interpolateLagrange(const ScalarFunctionBase& alpha,
-			   TensorVector& alpha_rst) const
+			    TensorVector& alpha_rst) const
   {
     for (size_t r=0; r<__gaussLobatto[0]->numberOfPoints(); ++r) {
       alpha_rst[r].resize(__gaussLobatto[1]->numberOfPoints());
@@ -272,32 +270,6 @@ private:
 
 public:  
   /** 
-   * Assembles the matrix associated to the PDE operators of the PDE
-   * problem.
-   * 
-   */
-  void assembleMatrix()
-  {
-    switch ((this->__A).type()) {
-    case BaseMatrix::doubleHashedMatrix: {
-      throw ErrorHandler(__FILE__,__LINE__,
-			 "Spectral Method cannot be used with assembled matrices",
-			 ErrorHandler::unexpected);
-    }
-    case BaseMatrix::unAssembled: {
-      UnAssembledMatrix& A = dynamic_cast<UnAssembledMatrix&>(this->__A);
-      A.setDiscretization(this);
-      break;
-    }
-    default: {
-      throw ErrorHandler(__FILE__,__LINE__,
-			 "unexpected matrix type",
-			 ErrorHandler::unexpected);
-    }
-    }
-  }
-  
-  /** 
    *  Applies directly the operator discretization to the vector X.
    * 
    * @param U input vector
@@ -306,11 +278,9 @@ public:
   void timesX(const BaseVector& U, BaseVector& V) const
   {
     const Vector<real_t>& u = dynamic_cast<const Vector<real_t>&>(U);
-    
     Vector<real_t>& v = dynamic_cast<Vector<real_t>&>(V);
-    v=0;
-    
-    const size_t& numberOfUnknown = this->problem().numberOfUnknown();
+
+    const size_t& numberOfUnknown = __problem.numberOfUnknown();
     
     Vector<TinyVector<3,Vector<Vector<real_t> > > >  quadratureBaseValuesU(numberOfUnknown);
     Vector<TinyVector<3,Vector<Vector<real_t> > > >  quadratureBaseDerivativeValuesU(numberOfUnknown);
@@ -332,9 +302,9 @@ public:
       }
     }  
     
-    switch (this->problem().type()) {
+    switch (__problem.type()) {
     case Problem::pdeProblem: {
-      const PDESystem& pdeSystem = dynamic_cast<const PDESystem&>(this->problem());
+      const PDESystem& pdeSystem = dynamic_cast<const PDESystem&>(__problem);
       
       throw ErrorHandler(__FILE__,__LINE__,
 			 "not implemented yet!",
@@ -343,7 +313,7 @@ public:
     }
     case Problem::variationalProblem: {
       const VariationalProblem& P
-	= dynamic_cast<const VariationalProblem&>(this->problem());
+	= dynamic_cast<const VariationalProblem&>(__problem);
       
       for (VariationalProblem::bilinearOperatorConst_iterator
 	     iOperator = P.beginBilinearOperator();
@@ -592,10 +562,8 @@ public:
   {
     const Vector<real_t>& x = dynamic_cast<const Vector<real_t>&>(X);
     Vector<real_t>& z = dynamic_cast<Vector<real_t>&>(Z);
-    z=0;
     
-    const size_t& numberOfUnknown = this->problem().numberOfUnknown();
-    
+    const size_t& numberOfUnknown = __problem.numberOfUnknown();
 
     Vector<TinyVector<3,Vector<Vector<real_t> > > >  quadratureBaseValuesU(numberOfUnknown);
     Vector<TinyVector<3,Vector<Vector<real_t> > > >  quadratureBaseDerivativeValuesU(numberOfUnknown);
@@ -618,9 +586,9 @@ public:
       }
     }
     
-    switch (this->problem().type()) {
+    switch (__problem.type()) {
     case Problem::pdeProblem: {
-      const PDESystem& pdeSystem = dynamic_cast<const PDESystem&>(this->problem());
+      const PDESystem& pdeSystem = dynamic_cast<const PDESystem&>(__problem);
       
       throw ErrorHandler(__FILE__,__LINE__,
 			 "not implemented yet!",
@@ -629,7 +597,7 @@ public:
     }
     case Problem::variationalProblem: {
       const VariationalProblem& P
-	= dynamic_cast<const VariationalProblem&>(this->problem());
+	= dynamic_cast<const VariationalProblem&>(__problem);
       
       for (VariationalProblem::bilinearOperatorConst_iterator
 	     iOperator = P.beginBilinearOperator();
@@ -912,9 +880,8 @@ public:
   void getDiagonal(BaseVector& Z) const
   {
     Vector<real_t>& z = dynamic_cast<Vector<real_t>&>(Z);
-    z=0;
  
-    const size_t& numberOfUnknown = this->problem().numberOfUnknown();
+    const size_t& numberOfUnknown = __problem.numberOfUnknown();
     
     Vector<TinyVector<3,Vector<Vector<real_t> > > >  quadratureBaseValuesU(numberOfUnknown);
     Vector<TinyVector<3,Vector<Vector<real_t> > > >  quadratureBaseDerivativeValuesU(numberOfUnknown);
@@ -935,9 +902,9 @@ public:
 	}
       }
     }  
-    switch (this->problem().type()) {
+    switch (__problem.type()) {
     case Problem::pdeProblem: {
-      const PDESystem& pdeSystem = dynamic_cast<const PDESystem&>(this->problem());
+      const PDESystem& pdeSystem = dynamic_cast<const PDESystem&>(__problem);
   
       throw ErrorHandler(__FILE__,__LINE__,
 			 "not implemented yet!",
@@ -946,7 +913,7 @@ public:
     }
     case Problem::variationalProblem: {
       const VariationalProblem& P
-	= dynamic_cast<const VariationalProblem&>(this->problem());
+	= dynamic_cast<const VariationalProblem&>(__problem);
       
       for (VariationalProblem::bilinearOperatorConst_iterator
 	     iOperator = P.beginBilinearOperator();
@@ -1164,24 +1131,20 @@ public:
     }
     }
   }
-  //   /** 
-  //    * Second member assembling
-  //    * 
-  //    */
+
+  /** 
+   * Second member assembling
+   * 
+   */
   void assembleSecondMember()
   {
-    Timer t;
-    t.start();
-    
-    ffout(2) << "- assembling second member\n";
-    
     //! The elementary vector
     Vector<real_t>& b = (static_cast<Vector<real_t>&>(this->__b));
-    b = 0;
+
     const ScalarDegreeOfFreedomPositionsSet& dofPositions
       = this->__degreeOfFreedomSet.positionsSet(0);
     
-    const size_t& numberOfUnknown = this->problem().numberOfUnknown();
+    const size_t& numberOfUnknown = __problem.numberOfUnknown();
     
     Vector<TinyVector<3,Vector<Vector<real_t> > > >  quadratureBaseValuesU(numberOfUnknown); 
     Vector<TinyVector<3,Vector<Vector<real_t> > > >  quadratureBaseDerivativeValuesU(numberOfUnknown); 
@@ -1212,10 +1175,10 @@ public:
       }
     }
     
-    switch(this->problem().type()) {
+    switch(__problem.type()) {
     case Problem::pdeProblem: {
       const PDESystem& pdeSystem
-	= static_cast<const PDESystem&>(this->problem());
+	= static_cast<const PDESystem&>(__problem);
       
       throw ErrorHandler(__FILE__,__LINE__,
 			 "not implemented yet!",
@@ -1224,7 +1187,7 @@ public:
     }
     case Problem::variationalProblem: {
       const VariationalProblem& variationalProblem
-	=  dynamic_cast<const VariationalProblem&>(this->problem());
+	=  dynamic_cast<const VariationalProblem&>(__problem);
       
       for (VariationalProblem::linearOperatorConst_iterator i
 	     = variationalProblem.beginLinearOperator();
@@ -1445,10 +1408,6 @@ public:
 			 ErrorHandler::unexpected);
     }
     }
-    ffout(2) << "- assembling second member: done";
-    t.stop();
-    ffout(3) << " [cost: " << t << ']';
-    ffout(2) << '\n';
   }
   
 public:
@@ -1463,34 +1422,34 @@ public:
    * @param dof degrees of freedom set
    * 
    */
-  SpectralDiscretization(const Problem& p,
-			 const SpectralMesh& m,
-			 BaseMatrix& a,
-			 BaseVector& bb,
-			 const DegreeOfFreedomSet& dof,
-			 const DiscretizationType& discretizationType)
-    : Discretization(Discretization::spectral,
-		     p, a, bb),
+  SpectralLegendreDiscretizer(const Problem& p,
+			      const SpectralMesh& m,
+			      BaseMatrix& a,
+			      BaseVector& bb,
+			      const DegreeOfFreedomSet& dof,
+			      const DiscretizationType& discretizationType)
+    : __problem(p),
+      __b(bb),
       __degreeOfFreedomSet(dof),
       __mesh(m),
-      __dofShape(problem().numberOfUnknown()),
+      __dofShape(__problem.numberOfUnknown()),
       __interval(new Interval(__mesh.shape().a()[0],__mesh.shape().b()[0]),
 		 new Interval(__mesh.shape().a()[1],__mesh.shape().b()[1]),
 		 new Interval(__mesh.shape().a()[2],__mesh.shape().b()[2])),
       
-      __intervalU(problem().numberOfUnknown()),
+      __intervalU(__problem.numberOfUnknown()),
       
       __transform(new SpectralConformTransformation(*__interval[0]),
 		  new SpectralConformTransformation(*__interval[1]),
 		  new SpectralConformTransformation(*__interval[2])),
       
-      __transformU(problem().numberOfUnknown()),
+      __transformU(__problem.numberOfUnknown()),
       __gaussLobatto(new GaussLobatto(__mesh.degree(0)+1),
 		     new GaussLobatto(__mesh.degree(1)+1),
 		     new GaussLobatto(__mesh.degree(2)+1)),
-      __basisU(problem().numberOfUnknown())
+      __basisU(__problem.numberOfUnknown())
   {
-    for (size_t i=0; i < problem().numberOfUnknown(); i++) {
+    for (size_t i=0; i < __problem.numberOfUnknown(); i++) {
       if (discretizationType[i].type() != ScalarDiscretizationTypeBase::spectralLegendre) {
 	throw ErrorHandler(__FILE__,__LINE__,
 			   "discretization '"
@@ -1520,11 +1479,11 @@ public:
    * Virtual destructor
    * 
    */
-  ~SpectralDiscretization()
+  virtual ~SpectralLegendreDiscretizer()
   {
     ;
   }
 };
 
     
-#endif // FEM_DISCRETIZATION_HPPyy
+#endif // SPECTRAL_LEGENDRE_DISCRETIZER_HPP
