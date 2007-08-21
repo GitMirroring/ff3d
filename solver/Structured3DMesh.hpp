@@ -397,7 +397,6 @@ inline Index Structured3DMesh::cellIndex(const TinyVector<3>& V) const
   k = (k>nz_1) ? nz_1 : k;
 
   Index I(i,j,k);
-  I.isGood() = foundCell;
 
   return I;
 }
@@ -419,15 +418,7 @@ inline Index Structured3DMesh::vertexIndex(const Vertex& V) const
   int j = int((y - y0)/__verticesShape.hy()+0.5);
   int k = int((z - z0)/__verticesShape.hz()+0.5);
 
-  bool foundCell = true;
-  if (((i<0)||(i>static_cast<int>(__verticesShape.nx()-1)))
-      &&((j<0)||(j>static_cast<int>(__verticesShape.ny()-1)))
-      &&((k<0)||(k>static_cast<int>(__verticesShape.nz()-1)))) {
-	foundCell = false;
-  }
-
   Index I(i,j,k);
-  I.isGood() = foundCell;
 
   return I;
 }

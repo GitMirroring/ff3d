@@ -391,13 +391,9 @@ inline Index SpectralMesh::cellIndex(const TinyVector<3>& V) const
   int j = int(std::floor((y - y0)/__verticesShape.hy()));
   int k = int(std::floor((z - z0)/__verticesShape.hz()));
 
-  bool foundCell = inside(x,y,z);
-
-  if (!foundCell) {
-    i = (i<0) ? 0 : i;
-    j = (j<0) ? 0 : j;
-    k = (k<0) ? 0 : k;
-  }
+  i = (i<0) ? 0 : i;
+  j = (j<0) ? 0 : j;
+  k = (k<0) ? 0 : k;
 
   int nx_1 = __cellShape.nx() - 1;
   int ny_1 = __cellShape.ny() - 1;
@@ -408,7 +404,6 @@ inline Index SpectralMesh::cellIndex(const TinyVector<3>& V) const
   k = (k>nz_1) ? nz_1 : k;
 
   Index I(i,j,k);
-  I.isGood() = foundCell;
 
   return I;
 }
@@ -438,7 +433,6 @@ inline Index SpectralMesh::vertexIndex(const Vertex& V) const
   }
 
   Index I(i,j,k);
-  I.isGood() = foundCell;
 
   return I;
 }
