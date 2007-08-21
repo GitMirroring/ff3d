@@ -148,11 +148,11 @@ buildMesh()
 				      mesh.shape().hy()/(1<<(__maximumLevel)),
 				      mesh.shape().hz()/(1<<(__maximumLevel)));
 
-  for (size_t level=0; level<__maximumLevel; ++level) {
-    NodeList& nodeList = nodeListSet[level+1];
-    CellList& cellList = cellListSet[level+1];
+  for (size_t level=1; level<=__maximumLevel; ++level) {
+    NodeList& nodeList = nodeListSet[level];
+    CellList& cellList = cellListSet[level];
 
-    ffout(3) << "- Creating level " << level+1 << '\n';
+    ffout(3) << "- Creating level " << level << '\n';
     CellList cuttedCell;
     NodeList cuttedCellNode;
     for (CellList::const_iterator icell = cellToCut.begin();
@@ -204,7 +204,7 @@ buildMesh()
 	for (size_t i=0; i<CartesianHexahedron::NumberOfVertices; ++i) {
 	  nodeList[cell[i]] = cuttedCellNode[cell[i]];
 	}
-      } else if ((not allOut) and (level+1<__maximumLevel)) {
+      } else if ((not allOut) and (level<__maximumLevel)) {
 	cellToCut.push_back(cell);
       }
     }
