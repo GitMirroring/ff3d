@@ -23,6 +23,8 @@
 #include <MeshOfHexahedra.hpp>
 #include <MeshOfTriangles.hpp>
 
+#include <OctreeMesh.hpp>
+
 #include <FiniteElementTraits.hpp>
 
 #include <DegreeOfFreedomPositionsSet.hpp>
@@ -341,6 +343,25 @@ __buildLegendre<SpectralMesh>(const SpectralMesh& mesh,
   __dofPositionsSet.__positions = TinyVector<3,real_t>(0,0,0);
 }
 
+template<>
+void ScalarDegreeOfFreedomPositionsSet::Builder::
+__buildLegendre<OctreeMesh>(const OctreeMesh& mesh,
+			    const ScalarDiscretizationTypeSpectral& spectralDiscretizationType)
+{
+  // All the degrees of freedom are contained in 1 spectral cell...
+  const TinyVector<3,size_t>& degrees = spectralDiscretizationType.degrees();
+  __dofPositionsSet.__numberOfDOFPerCell = (degrees[0]+1)*(degrees[1]+1)*(degrees[2]+1);
+  __dofPositionsSet.__dofNumber.resize(__dofPositionsSet.__numberOfDOFPerCell);
+
+  for (size_t i=0; i<__dofPositionsSet.__dofNumber.size(); ++i) {
+    __dofPositionsSet.__dofNumber[i]=i;
+  }
+
+  // legendre degrees of freedom do not really have a position...
+  __dofPositionsSet.__positions.resize(__dofPositionsSet.__numberOfDOFPerCell);
+  __dofPositionsSet.__positions = TinyVector<3,real_t>(0,0,0);
+}
+
 
 template <typename MeshType>
 void ScalarDegreeOfFreedomPositionsSet::Builder::
@@ -407,6 +428,10 @@ build(const ScalarDiscretizationTypeBase& discretizationType,
   switch(mesh.type()) {
   case Mesh::cartesianHexahedraMesh: {
     __build(discretizationType, static_cast<const Structured3DMesh&>(mesh));
+    break;
+  }
+  case Mesh::octreeMesh: {
+    __build(discretizationType, static_cast<const OctreeMesh&>(mesh));
     break;
   }
   case Mesh::hexahedraMesh: {
