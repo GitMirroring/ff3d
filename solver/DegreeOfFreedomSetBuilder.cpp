@@ -27,6 +27,8 @@
 #include <MeshOfTetrahedra.hpp>
 #include <MeshOfHexahedra.hpp>
 
+#include <OctreeMesh.hpp>
+
 #include <FiniteElementTraits.hpp>
 
 #include <ErrorHandler.hpp>
@@ -404,6 +406,12 @@ DegreeOfFreedomSetBuilder(const DiscretizationType& discretizationType,
   }
   case Mesh::spectralMesh: {
     this->__buildCorrespondance(static_cast<const SpectralMesh&>(mesh),
+				discretizationType,
+				correspondance);
+    break;
+  }
+  case Mesh::octreeMesh: {
+    this->__buildCorrespondance(static_cast<const OctreeMesh&>(mesh),
 				discretizationType,
 				correspondance);
     break;
