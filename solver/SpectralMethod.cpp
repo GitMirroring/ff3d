@@ -19,7 +19,7 @@
 
 #include <SpectralMethod.hpp>
 
-#include <SpectralDiscretization.hpp>
+#include <SpectralLegendreDiscretizationConform.hpp>
 #include <BoundaryConditionDiscretizationSpectral.hpp>
 
 #include <PDESolution.hpp>
@@ -38,18 +38,16 @@
 
 #include <ErrorHandler.hpp>
 
-template <typename MeshType,
-	  ScalarDiscretizationTypeBase::Type TypeOfDiscretization>
-void SpectralMethod::__discretizeOnMesh()
+void SpectralMethod::__discretizeOnConformingMesh()
 {
   // overwritting memory matrix
   ParameterCenter::instance().set("memory::matrix","none");
 
   MemoryManager MM;
 
-  bool performAssembling =MM.ReserveMatrix(__A,
-					   problem().numberOfUnknown(),
-					   __degreeOfFreedomSet.size());
+  MM.ReserveMatrix(__A,
+		   problem().numberOfUnknown(),
+		   __degreeOfFreedomSet.size());
 
   MM.ReserveVector(__b,
 		   problem().numberOfUnknown(),
@@ -57,32 +55,23 @@ void SpectralMethod::__discretizeOnMesh()
 
   ffout(2) << "Spectral method: disretization...\n";
 
-  ReferenceCounting<SpectralDiscretization<TypeOfDiscretization> > spectralMethod
-    = new SpectralDiscretization<TypeOfDiscretization>(problem(),
-						       dynamic_cast<const MeshType&>(mesh()),
-						       *__A,*__b, __degreeOfFreedomSet,
-						       __discretizationType);
+  ReferenceCounting<SpectralLegendreDiscretizationConform> spectralMethod
+    = new SpectralLegendreDiscretizationConform(problem(),
+						dynamic_cast<const SpectralMesh&>(mesh()),
+						*__A,*__b, __degreeOfFreedomSet,
+						__discretizationType);
 
-//   if (performAssembling) {
-    spectralMethod->assembleMatrix();
-//   } else {
-//     ffout(2) << "- keeping previous operator discretization\n";
-//   }
-
-   spectralMethod->assembleSecondMember();
+  spectralMethod->assembleMatrix();
+  spectralMethod->assembleSecondMember();
 
   ffout(2) << "- discretizing boundary conditions\n";
 
   BoundaryConditionDiscretizationSpectral* bcd
     = new BoundaryConditionDiscretizationSpectral(problem(),
-						  dynamic_cast<const MeshType&>(mesh()),
+						  dynamic_cast<const SpectralMesh&>(mesh()),
 						  __degreeOfFreedomSet,
 						  __discretizationType);
-//   bcd->associatesMeshesToBoundaryConditions();
   ReferenceCounting<BoundaryConditionDiscretization> bcDiscretization = bcd;
-
-//   // Set Dirichlet information to the matrix
-//   FEM->setDirichletList(bcDiscretization->getDirichletList());
 
   ffout(2) << "- second member modification\n";
   bcDiscretization->setSecondMember(__A,__b);
@@ -91,27 +80,67 @@ void SpectralMethod::__discretizeOnMesh()
   bcDiscretization->setMatrix(__A,__b);
 
   ffout(2) << "Spectral method: disretization done\n";
-
-  if (__A->type() == BaseMatrix::doubleHashedMatrix) {
-    Timer t;
-    t.start();
-
-    SparseMatrix* aa
-      = new SparseMatrix(static_cast<DoubleHashedMatrix&>(*__A));
-    
-    __A = aa; // now use sparse matrix
-
-    t.stop();
-    ffout(2) << "Matrix copy: " << t << '\n';
-  }
 }
 
-template <ScalarDiscretizationTypeBase::Type TypeOfDiscretization>
+
+
+void SpectralMethod::__discretizeOnOctreeMesh()
+{
+  // overwritting memory matrix
+  ParameterCenter::instance().set("memory::matrix","none");
+
+  MemoryManager MM;
+
+  MM.ReserveMatrix(__A,
+		   problem().numberOfUnknown(),
+		   __degreeOfFreedomSet.size());
+
+  MM.ReserveVector(__b,
+		   problem().numberOfUnknown(),
+		   __degreeOfFreedomSet.size());
+
+  ffout(2) << "Spectral method: disretization...\n";
+
+//   ReferenceCounting<SpectralDiscretization> spectralMethod
+//     = new SpectralDiscretization(problem(),
+// 				 dynamic_cast<const SpectralMesh&>(mesh()),
+// 				 *__A,*__b, __degreeOfFreedomSet,
+// 				 __discretizationType);
+
+//   spectralMethod->assembleMatrix();
+//   spectralMethod->assembleSecondMember();
+
+  ffout(2) << "- discretizing boundary conditions\n";
+
+//   BoundaryConditionDiscretizationSpectral* bcd
+//     = new BoundaryConditionDiscretizationSpectral(problem(),
+// 						  dynamic_cast<const SpectralMesh&>(mesh()),
+// 						  __degreeOfFreedomSet,
+// 						  __discretizationType);
+// //   bcd->associatesMeshesToBoundaryConditions();
+//   ReferenceCounting<BoundaryConditionDiscretization> bcDiscretization = bcd;
+
+//   // Set Dirichlet information to the matrix
+//   FEM->setDirichletList(bcDiscretization->getDirichletList());
+
+  ffout(2) << "- second member modification\n";
+//   bcDiscretization->setSecondMember(__A,__b);
+
+  ffout(2) << "- matrix modification\n";
+//   bcDiscretization->setMatrix(__A,__b);
+
+  ffout(2) << "Spectral method: disretization done\n";
+}
+
 void SpectralMethod::__discretize()
 {
   switch (mesh().type()) {
   case Mesh::spectralMesh: {
-    this->__discretizeOnMesh<SpectralMesh, TypeOfDiscretization>();
+    this->__discretizeOnConformingMesh();
+    break;
+  }
+  case Mesh::octreeMesh: {
+    this->__discretizeOnOctreeMesh();
     break;
   }
   default: {
@@ -128,7 +157,7 @@ void SpectralMethod::Discretize (ConstReferenceCounting<Problem> Pb)
 
   switch(__discretizationType[0].type()) {
   case ScalarDiscretizationTypeBase::spectralLegendre: {
-    this->__discretize<ScalarDiscretizationTypeBase::spectralLegendre>();
+    this->__discretize();
     return;
   }
   default: {
