@@ -229,7 +229,7 @@ public:
    * 
    * @return true if the mesh is periodic
    */
-  bool isPeriodic() const
+  virtual bool isPeriodic() const
   {
     return __verticesSet->numberOfVertices() != __verticesCorrespondance->numberOfCorrespondances();
   }
