@@ -191,8 +191,9 @@ noinst_HEADERS	=					\
 	SolverDriver.hpp				\
 	SolverDriverOptions.hpp				\
 	SpectralConformTransformation.hpp		\
-	SpectralDiscretization.hpp			\
 	SpectralFunction.hpp				\
+	SpectralLegendreDiscretizationConform.hpp	\
+	SpectralLegendreDiscretizer.hpp			\
 	SpectralMesh.hpp				\
 	SpectralMethod.hpp				\
 	Structured3DMesh.hpp				\
