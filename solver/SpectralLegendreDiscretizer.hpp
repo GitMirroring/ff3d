@@ -1245,7 +1245,7 @@ public:
 	  const ScalarFunctionBase& f = fdxV.f();
 	  
 	  const TinyVector<3, ConstReferenceCounting<LegendreBasis> >& testBasis
-	    = __basisU[fdxV.testFunctionNumber()];	  
+	    = __basisU[fdxV.testFunctionNumber()];
 	  
 	  TinyVector<3,real_t> detsV;
 	  detsV[0] =1.;
@@ -1305,8 +1305,25 @@ public:
 	  
 	  const ScalarFunctionBase& f = fdxGV.f();
 	  const ScalarFunctionBase& g = fdxGV.g();
-	   
-	  SpectralFunction gProjection(&__mesh, g);
+
+	  TinyVector<3, real_t> A;
+	  TinyVector<3, real_t> B;
+	  for (size_t direction=0; direction<3; ++direction) {
+	    A[direction] = __intervalU[fdxGV.testFunctionNumber()][direction]->a();
+	    B[direction] = __intervalU[fdxGV.testFunctionNumber()][direction]->b();
+	  }
+
+	  Structured3DMeshShape s3dM(__basisU[fdxGV.testFunctionNumber()][0]->dimension()-1,
+				     __basisU[fdxGV.testFunctionNumber()][1]->dimension()-1,
+				     __basisU[fdxGV.testFunctionNumber()][2]->dimension()-1,
+				     A, B);
+	  ReferenceCounting<VerticesCorrespondance> correspondance
+	    = new VerticesCorrespondance((__basisU[fdxGV.testFunctionNumber()][0]->dimension()+1)*
+					 (__basisU[fdxGV.testFunctionNumber()][1]->dimension()+1)*
+					 (__basisU[fdxGV.testFunctionNumber()][2]->dimension()+1));
+
+	  ReferenceCounting<SpectralMesh> uMesh = new SpectralMesh(s3dM, correspondance);
+	  SpectralFunction gProjection(uMesh, g);
 	  
 	  TinyVector<3,real_t> detsV;
 	  detsV[0] =1.;
@@ -1352,7 +1369,24 @@ public:
 	  TensorVector f_rst(__gaussLobatto[0]->numberOfPoints());
 	  _interpolateLagrange(f,f_rst);
 	  
-	  SpectralFunction gProjection(&__mesh, g);
+	  TinyVector<3, real_t> A;
+	  TinyVector<3, real_t> B;
+	  for (size_t direction=0; direction<3; ++direction) {
+	    A[direction] = __intervalU[fgradGgradV.testFunctionNumber()][direction]->a();
+	    B[direction] = __intervalU[fgradGgradV.testFunctionNumber()][direction]->b();
+	  }
+
+	  Structured3DMeshShape s3dM(__basisU[fgradGgradV.testFunctionNumber()][0]->dimension()-1,
+				     __basisU[fgradGgradV.testFunctionNumber()][1]->dimension()-1,
+				     __basisU[fgradGgradV.testFunctionNumber()][2]->dimension()-1,
+				     A, B);
+	  ReferenceCounting<VerticesCorrespondance> correspondance
+	    = new VerticesCorrespondance((__basisU[fgradGgradV.testFunctionNumber()][0]->dimension()+1)*
+					 (__basisU[fgradGgradV.testFunctionNumber()][1]->dimension()+1)*
+					 (__basisU[fgradGgradV.testFunctionNumber()][2]->dimension()+1));
+
+	  ReferenceCounting<SpectralMesh> uMesh = new SpectralMesh(s3dM, correspondance);
+	  SpectralFunction gProjection(uMesh, g);
 	  
 	  _getAu(f_rst,
 		 __transformU[fgradGgradV.testFunctionNumber()][0]->inverseDeterminant(),1.,1.,
