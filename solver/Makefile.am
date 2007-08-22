@@ -193,6 +193,7 @@ noinst_HEADERS	=					\
 	SpectralConformTransformation.hpp		\
 	SpectralFunction.hpp				\
 	SpectralLegendreDiscretizationConform.hpp	\
+	SpectralLegendreDiscretizationNonConform.hpp	\
 	SpectralLegendreDiscretizer.hpp			\
 	SpectralMesh.hpp				\
 	SpectralMethod.hpp				\
