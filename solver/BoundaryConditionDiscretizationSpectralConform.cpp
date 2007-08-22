@@ -17,13 +17,13 @@
 
 //  $Id$
 
-#include <BoundaryConditionDiscretizationSpectral.hpp>
+#include <BoundaryConditionDiscretizationSpectralConform.hpp>
 #include <ErrorHandler.hpp>
 
 #include <VariationalProblem.hpp>
 #include <DegreeOfFreedomSet.hpp>
 #include <VariationalBorderOperatorAlphaUV.hpp>
-#include<VariationalBorderOperatorFV.hpp>
+#include <VariationalBorderOperatorFV.hpp>
 #include <VariationalLinearOperator.hpp>
 
 #include <BaseMatrix.hpp>
@@ -39,7 +39,7 @@
 #include <DoubleHashedMatrix.hpp>
 
 
-void BoundaryConditionDiscretizationSpectral::
+void BoundaryConditionDiscretizationSpectralConform::
 getDiagonal(BaseVector& X) const
 {
   Vector<real_t>& v = dynamic_cast<Vector<real_t>&>(X);
@@ -195,38 +195,6 @@ getDiagonal(BaseVector& X) const
 		}
 	      }
 	    }
-
-
-
-
-
-// 	   //  TinyVector<3,size_t> I;	    
-// // 	    for(size_t m=0; m<__basis[direction[2]]->dimension(); ++m){
-// // 	      I[direction[2]]=m;
-// // 	      for(size_t n=0; n<__basis[direction[0]]->dimension(); ++n){
-// // 		I[direction[0]]=n;
-// // 		for(size_t p=0; p<__basis[direction[1]]->dimension(); ++p){
-// // 		  I[direction[1]]=p;
-// // 		  const size_t dofNumberV =  __mesh.dofNumber(I[0],I[1],I[2]);
-
-// // 		  for(size_t r=0; r< __gaussLobatto[direction[0]]->numberOfPoints(); ++r) {
-// // 		    for(size_t s=0; s < __gaussLobatto[direction[1]]->numberOfPoints(); ++s) {
-		      
-// // 		      v[__degreeOfFreedomSet(operatorAlphaUV.unknownNumber(),dofNumberV)]
-// // 			+= quadratureBaseValues[2][boundaryNumber%2][m]* 
-// // 			quadratureBaseValues[2][boundaryNumber%2][m] 
-// // 			* quadratureBaseValues[0][n]*quadratureBaseValues[0][n]
-// // 			*quadratureBaseValues[1][p]*quadratureBaseValues[1][p]
-// // 		        *__gaussLobatto[direction[0]]->weight(r)
-// // 			* __gaussLobatto[direction[1]]->weight(s)
-// // 			*alpha_rs[r][s]*jacobianDet;
-// // 		    }
-// // 		  }
-// // 		}
-// // 	      }
-// // 	    }
-// 	    }
-// 	 
 	  }
 
 	  break;
@@ -260,7 +228,7 @@ getDiagonal(BaseVector& X) const
 }
 
 
-void BoundaryConditionDiscretizationSpectral::
+void BoundaryConditionDiscretizationSpectralConform::
 setMatrix(ReferenceCounting<BaseMatrix> givenA,
 	  ReferenceCounting<BaseVector> b) const
 {
@@ -286,21 +254,12 @@ setMatrix(ReferenceCounting<BaseMatrix> givenA,
 }
 
 
-void BoundaryConditionDiscretizationSpectral::
+void BoundaryConditionDiscretizationSpectralConform::
 setSecondMember(ReferenceCounting<BaseMatrix> givenA,
 		ReferenceCounting<BaseVector> givenb) const
 {
-  
-  //return;
-  //  Tim1er t;
-  //t.star();
   ffout(2)<<"- assembling second membre-boundary\n";
   Vector<real_t>& b= (static_cast<Vector<real_t>&>(*givenb));
-  
-  //  switch((*givenA).type()) {
-  // case BaseMatrix::doubleHashedMatrix: {
-  
-  //   DoubleHashedMatrix& A = dynamic_cast<DoubleHashedMatrix&>(*givenA);
   
   switch(this->problem().type()) {
   case Problem::variationalProblem: {
@@ -361,8 +320,8 @@ setSecondMember(ReferenceCounting<BaseMatrix> givenA,
 		testBasis[direction[2]]->getValues(xj,quadratureBaseValues[testFunctionNumber][2][j]);
 	      }
 	    }
-	    //construction des nodes
-	    
+
+	    // nodes construction	    
 	    TinyVector<2, Vector<real_t> >nodes;
 	    for (size_t i=0; i<2; ++i) {
 	      nodes[i].resize((*__gaussLobatto[direction[i]]).numberOfPoints());
@@ -417,15 +376,12 @@ setSecondMember(ReferenceCounting<BaseMatrix> givenA,
 		}
 		}
 		
-		//const size_t testFunctionNumber= operatorFV.testFunctionNumber();
-		
 		const	TinyVector<3, ConstReferenceCounting<LegendreBasis> >& testBasis
 		  = __basisU[operatorFV.testFunctionNumber()];
 		
 		const TinyVector<3,size_t>& dofShape = 
 		  __dofShape[operatorFV.testFunctionNumber()];
 		
-		//Vector<TinyVector<3,size_t> > J(numberOfUnknown);	
 		TinyVector<3,size_t> J;
 		for (size_t ml=0; ml < testBasis[direction[0]]->dimension(); ++ml){
 		  J[direction[0]] = ml;
@@ -433,7 +389,6 @@ setSecondMember(ReferenceCounting<BaseMatrix> givenA,
 		    J[direction[1]] = pl;
 		    for (size_t ql=0; ql < testBasis[direction[2]]->dimension(); ++ql){
 		      J[direction[2]] = ql;
-		      // size_t l=__mesh.dofNumber(J[0],J[1],J[2]);
 		      const  size_t l =
 			J[0]*dofShape[1]*dofShape[2] + J[1]*dofShape[2] + J[2];
 		      b[__degreeOfFreedomSet(operatorFV.testFunctionNumber(),l)] 
@@ -481,14 +436,11 @@ setSecondMember(ReferenceCounting<BaseMatrix> givenA,
 }
 
 
-void BoundaryConditionDiscretizationSpectral::
+void BoundaryConditionDiscretizationSpectralConform::
 timesX(const BaseVector& X, BaseVector& Z) const
 {
-  
   const Vector<real_t>& u = dynamic_cast<const Vector<real_t>&>(X);
-  
   Vector<real_t>& v = dynamic_cast<Vector<real_t>&>(Z);
-  
   
   switch(this->problem().type()) {
   case Problem::variationalProblem: {
@@ -526,18 +478,6 @@ timesX(const BaseVector& X, BaseVector& Z) const
 	      direction[i] = (boundaryNumber/2+i+1) % 3;
 	    }
 	    
-	  //   Vector<Vector<Vector<real_t> > > u_jk(numberOfUnknown);
-	    // 	    Vector<Vector<Vector<real_t> > > u_js(numberOfUnknown);
-	    // 	    Vector<Vector<Vector<real_t> > > u_rs(numberOfUnknown);
-	    // 	    Vector<Vector<Vector<real_t> > > v_rp(numberOfUnknown);
-	    // 	    Vector<Vector<Vector<real_t> > > v_np(numberOfUnknown);
-
-	    //Vector<Vector<real_t> > > u_jk;
-	    //Vector<Vector<real_t> > > u_js;
-	    // Vector<Vector<real_t> > > u_rs;
-	    // Vector<Vector<real_t> > > v_rp;
-	    // Vector<Vector<real_t> > > v_np;
-	    
 	    for (size_t unknownNumber =0; unknownNumber < numberOfUnknown;++ unknownNumber){
 	      
 	      const	TinyVector<3, ConstReferenceCounting<LegendreBasis> >& unknownBasis
@@ -558,13 +498,12 @@ timesX(const BaseVector& X, BaseVector& Z) const
 	      quadratureBaseValuesU[unknownNumber][2].resize(2);
 	      for (size_t j=0; j<2 ; ++j) {
 		real_t xj= -1. + 2.*j;
-		//real_t xj=  (*__transformU[unknownNumber][2])(xjU);
 		quadratureBaseValuesU[unknownNumber][2][j].resize(unknownBasis[direction[2]]->dimension());
 		unknownBasis[direction[2]]->getValues(xj,quadratureBaseValuesU[unknownNumber][2][j]);
 	      }
 	    }
 	    
-	    //construction des nodes
+	    // nodes construction
 	    
 	    TinyVector<2, Vector<real_t> >nodes;
 	    for (size_t i=0; i<2; ++i) {
@@ -581,7 +520,6 @@ timesX(const BaseVector& X, BaseVector& Z) const
 	      = __basisU[unknownNumber];
 	    
 	    Vector<Vector<real_t> >  u_jk(unknownBasis[direction[0]]->dimension());
-	    //	    u_jk[unknownNumber].resize(unknownBasis[direction[0]]->dimension());
 	    for(size_t j=0; j< unknownBasis[direction[0]]->dimension(); ++j){
 	      u_jk[j].resize(unknownBasis[direction[1]]->dimension());
 	      for(size_t k=0; k< unknownBasis[direction[1]]->dimension(); ++k){
@@ -590,7 +528,6 @@ timesX(const BaseVector& X, BaseVector& Z) const
 	    }
 	    
 	    {
-	      
 	      const TinyVector<3,size_t>& dofShapeU = __dofShape[unknownNumber];	      
 	      TinyVector<3,size_t> J;
 	      for(size_t j=0; j< unknownBasis[direction[0]]->dimension(); ++j){
@@ -600,7 +537,6 @@ timesX(const BaseVector& X, BaseVector& Z) const
 		  real_t& u_jk_value = u_jk[j][k];
 		  for(size_t i=0; i< unknownBasis[direction[2]]->dimension(); ++i){
 		    J[direction[2]]=i;
-		    //const size_t dofNumberU = __mesh.dofNumber(J[0],J[1],J[2]);
 		    const size_t dofNumberU  =
 		      J[0]*dofShapeU[1]*dofShapeU[2] + J[1] *dofShapeU[2] +J[2];
 		    u_jk_value
@@ -784,10 +720,9 @@ timesX(const BaseVector& X, BaseVector& Z) const
   }
 }
 
-void BoundaryConditionDiscretizationSpectral::
+void BoundaryConditionDiscretizationSpectralConform::
 transposedTimesX(const BaseVector& X, BaseVector& Z) const
 {
- 
   const Vector<real_t>& u = dynamic_cast<const Vector<real_t>&>(X);
   Vector<real_t>& v = dynamic_cast<Vector<real_t>&>(Z);
   
@@ -896,7 +831,6 @@ transposedTimesX(const BaseVector& X, BaseVector& Z) const
 		  real_t& u_jk_value = u_jk[operatorAlphaUV.unknownNumber()][j][k];
 		  for(size_t i=0; i < unknownBasis[direction[2]]->dimension(); ++i){
 		    J[direction[2]]=i;
-		    // const size_t dofNumberU = __mesh.dofNumber(J[0],J[1],J[2]);
 		    const size_t dofNumberU = 
 		      J[0] *dofShape[1]*dofShape[2] + J[1] *dofShape[2] +J[2] ;
 		    u_jk_value
@@ -907,7 +841,6 @@ transposedTimesX(const BaseVector& X, BaseVector& Z) const
 	      }
 	    }
 	    
-	    //Vector<Vector<real_t> >  u_js(__basis[direction[0]]->dimension());
 	    u_js[operatorAlphaUV.unknownNumber()].resize(unknownBasis[direction[0]]->dimension());
 	    for(size_t j=0; j< unknownBasis[direction[0]]->dimension(); ++j){
 	      u_js[operatorAlphaUV.unknownNumber()][j].resize(__gaussLobatto[direction[1]]->numberOfPoints());
@@ -927,7 +860,6 @@ transposedTimesX(const BaseVector& X, BaseVector& Z) const
 	      }
 	    }
 	    
-	    //Vector<Vector<real_t> >  u_rs(__gaussLobatto[direction[0]]->numberOfPoints());
 	    u_rs[operatorAlphaUV.unknownNumber()].resize(__gaussLobatto[direction[0]]->numberOfPoints());
 	    for(size_t r=0; r < __gaussLobatto[direction[0]]->numberOfPoints(); ++r){
 	      u_rs[operatorAlphaUV.unknownNumber()][r].resize(__gaussLobatto[direction[1]]->numberOfPoints());
@@ -989,7 +921,6 @@ transposedTimesX(const BaseVector& X, BaseVector& Z) const
 	      }
 	    }
 	    
-	    // const size_t testFunctionNumber= operatorAlphaUV.testFunctionNumber();
 	    const TinyVector<3, ConstReferenceCounting<LegendreBasis> >&testBasis
 	      = __basisU[operatorAlphaUV.testFunctionNumber()];
 	    

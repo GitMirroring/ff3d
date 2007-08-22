@@ -17,8 +17,8 @@
 
 //  $Id$
 
-#ifndef BOUNDARY_CONDITION_DISCRETIZATION_SPECTRAL_HPP
-#define BOUNDARY_CONDITION_DISCRETIZATION_SPECTRAL_HPP
+#ifndef BOUNDARY_CONDITION_DISCRETIZATION_SPECTRAL_CONFORM_HPP
+#define BOUNDARY_CONDITION_DISCRETIZATION_SPECTRAL_CONFORM_HPP
 
 #include <Problem.hpp>
 #include <DegreeOfFreedomSet.hpp>
@@ -39,7 +39,7 @@
 #include <BaseMatrix.hpp>
 #include <BaseVector.hpp>
 
-class BoundaryConditionDiscretizationSpectral
+class BoundaryConditionDiscretizationSpectralConform
   : public BoundaryConditionDiscretization
 {
 private:
@@ -70,10 +70,10 @@ public:
   void transposedTimesX(const BaseVector& X, BaseVector& Z) const;
   
   
-  BoundaryConditionDiscretizationSpectral(const Problem& problem,
-					  const SpectralMesh& mesh,
-					  const DegreeOfFreedomSet& dof,
-					  const DiscretizationType& discretizationType)
+  BoundaryConditionDiscretizationSpectralConform(const Problem& problem,
+						 const SpectralMesh& mesh,
+						 const DegreeOfFreedomSet& dof,
+						 const DiscretizationType& discretizationType)
     : BoundaryConditionDiscretization(problem,dof),
       __degreeOfFreedomSet(dof),
       __mesh(mesh),
@@ -93,7 +93,6 @@ public:
 		     new GaussLobatto(__mesh.degree(1)+1),
 		     new GaussLobatto(__mesh.degree(2)+1)),
       __basisU(this->problem().numberOfUnknown())
-    
   {
     for (size_t i=0; i < this->problem().numberOfUnknown(); i++) {
       if (discretizationType[i].type() != ScalarDiscretizationTypeBase::spectralLegendre) {
@@ -121,10 +120,10 @@ public:
     
   }
   
-  ~BoundaryConditionDiscretizationSpectral()
+  ~BoundaryConditionDiscretizationSpectralConform()
   {
     ;
   }
 };
 
-#endif // BOUNDARY_CONDITION_DISCRETIZATION_SPECTRAL_HPP
+#endif // BOUNDARY_CONDITION_DISCRETIZATION_SPECTRAL_CONFORM_HPP
