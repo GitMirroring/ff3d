@@ -20,6 +20,8 @@
 #include <SpectralMethod.hpp>
 
 #include <SpectralLegendreDiscretizationConform.hpp>
+#include <SpectralLegendreDiscretizationNonConform.hpp>
+
 #include <BoundaryConditionDiscretizationSpectral.hpp>
 
 #include <PDESolution.hpp>
@@ -101,14 +103,14 @@ void SpectralMethod::__discretizeOnOctreeMesh()
 
   ffout(2) << "Spectral method: disretization...\n";
 
-//   ReferenceCounting<SpectralDiscretization> spectralMethod
-//     = new SpectralDiscretization(problem(),
-// 				 dynamic_cast<const SpectralMesh&>(mesh()),
-// 				 *__A,*__b, __degreeOfFreedomSet,
-// 				 __discretizationType);
+  ReferenceCounting<SpectralLegendreDiscretizationNonConform> spectralMethod
+    = new SpectralLegendreDiscretizationNonConform(problem(),
+						   dynamic_cast<const OctreeMesh&>(mesh()),
+						   *__A,*__b, __degreeOfFreedomSet,
+						   __discretizationType);
 
-//   spectralMethod->assembleMatrix();
-//   spectralMethod->assembleSecondMember();
+  spectralMethod->assembleMatrix();
+  spectralMethod->assembleSecondMember();
 
   ffout(2) << "- discretizing boundary conditions\n";
 
