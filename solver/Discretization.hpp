@@ -17,7 +17,6 @@
 
 //  $Id$
 
-
 #ifndef DISCRETIZATION_HPP
 #define DISCRETIZATION_HPP
 

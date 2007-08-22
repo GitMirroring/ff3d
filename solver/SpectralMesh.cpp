@@ -57,7 +57,7 @@ buildFaces()
   axis.
 */
 SpectralMesh::
-SpectralMesh(const Structured3DMeshShape& degrees, 
+SpectralMesh(const Structured3DMeshShape& degrees,
 	     ReferenceCounting<VerticesCorrespondance> correspondances)
   : Mesh(Mesh::spectralMesh,
 	 Mesh::volume,
