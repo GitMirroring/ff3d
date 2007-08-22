@@ -20,9 +20,10 @@
 #include <SpectralMethod.hpp>
 
 #include <SpectralLegendreDiscretizationConform.hpp>
-#include <SpectralLegendreDiscretizationNonConform.hpp>
+#include <BoundaryConditionDiscretizationSpectralConform.hpp>
 
-#include <BoundaryConditionDiscretizationSpectral.hpp>
+#include <SpectralLegendreDiscretizationNonConform.hpp>
+#include <BoundaryConditionDiscretizationSpectralNonConform.hpp>
 
 #include <PDESolution.hpp>
 
@@ -68,12 +69,11 @@ void SpectralMethod::__discretizeOnConformingMesh()
 
   ffout(2) << "- discretizing boundary conditions\n";
 
-  BoundaryConditionDiscretizationSpectral* bcd
-    = new BoundaryConditionDiscretizationSpectral(problem(),
-						  dynamic_cast<const SpectralMesh&>(mesh()),
-						  __degreeOfFreedomSet,
-						  __discretizationType);
-  ReferenceCounting<BoundaryConditionDiscretization> bcDiscretization = bcd;
+  ReferenceCounting<BoundaryConditionDiscretization> bcDiscretization
+    = new BoundaryConditionDiscretizationSpectralConform(problem(),
+							 dynamic_cast<const SpectralMesh&>(mesh()),
+							 __degreeOfFreedomSet,
+							 __discretizationType);
 
   ffout(2) << "- second member modification\n";
   bcDiscretization->setSecondMember(__A,__b);
@@ -114,22 +114,19 @@ void SpectralMethod::__discretizeOnOctreeMesh()
 
   ffout(2) << "- discretizing boundary conditions\n";
 
-//   BoundaryConditionDiscretizationSpectral* bcd
-//     = new BoundaryConditionDiscretizationSpectral(problem(),
-// 						  dynamic_cast<const SpectralMesh&>(mesh()),
-// 						  __degreeOfFreedomSet,
-// 						  __discretizationType);
-// //   bcd->associatesMeshesToBoundaryConditions();
-//   ReferenceCounting<BoundaryConditionDiscretization> bcDiscretization = bcd;
-
-//   // Set Dirichlet information to the matrix
-//   FEM->setDirichletList(bcDiscretization->getDirichletList());
+  BoundaryConditionDiscretizationSpectralNonConform* bcd
+    = new BoundaryConditionDiscretizationSpectralNonConform(problem(),
+							    dynamic_cast<const OctreeMesh&>(mesh()),
+							    __degreeOfFreedomSet,
+							    __discretizationType);
+  bcd->associatesMeshesToBoundaryConditions();
+  ReferenceCounting<BoundaryConditionDiscretization> bcDiscretization = bcd;
 
   ffout(2) << "- second member modification\n";
-//   bcDiscretization->setSecondMember(__A,__b);
+  bcDiscretization->setSecondMember(__A,__b);
 
   ffout(2) << "- matrix modification\n";
-//   bcDiscretization->setMatrix(__A,__b);
+  bcDiscretization->setMatrix(__A,__b);
 
   ffout(2) << "Spectral method: disretization done\n";
 }
