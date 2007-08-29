@@ -144,6 +144,11 @@ class BiConjugateGradient
       ffout(2) << "  - absolute residu : " << residu << '\n';
     }
 
+    if (StreamCenter::instance().getDebugLevel()>3) {
+      A.timesX(u,r);
+      r -= b;
+      ffout(4) << "- final *real* residu :   " << Norm(r) << '\n';
+    }
     ffout(2) << "- bi-conjugate gradient: finished\n";
   }
 

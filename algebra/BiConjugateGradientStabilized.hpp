@@ -126,7 +126,12 @@ class BiConjugateGradientStabilized
       }
     }
 
-    ffout(2) << "- bi-conjugate gradient stabilized: finished\n";
+    if (StreamCenter::instance().getDebugLevel()>3) {
+      A.timesX(x,r_k_1);
+      r_k_1 -= b;
+      ffout(4) << "- final *real* residu :   " << Norm(r_k_1) << '\n';
+    }
+    ffout(2) << "- bi-conjugate gradient stabilized: done\n";
   }
 };
   
