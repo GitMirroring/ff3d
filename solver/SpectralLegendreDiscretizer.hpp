@@ -1510,10 +1510,10 @@ public:
   }
 
   /** 
-   * Virtual destructor
+   * Destructor
    * 
    */
-  virtual ~SpectralLegendreDiscretizer()
+  ~SpectralLegendreDiscretizer()
   {
     ;
   }
