@@ -203,10 +203,10 @@ private:
   {
     //     __result = __T.__h[2]*z;
   }
-
-
+  
+  
 public:
-
+  
   /*! return the invert of the transposed of the jacobian of the
     transformation.
   */

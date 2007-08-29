@@ -301,10 +301,10 @@ private:
 	   not(iface.end()); ++iface) {
 	const typename SurfaceMeshType::CellType& face = *iface;
 	const BoundaryConformTransformation boundaryT(face);
-
+	
 	const CellType& cell
 	  = static_cast<const CellType&>(face.mother());
-
+	
 	if(lastCell != &cell) {
 	  pT = new ConformTransformation(cell);
 	  lastCell = &cell;

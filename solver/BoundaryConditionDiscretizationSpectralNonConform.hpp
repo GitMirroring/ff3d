@@ -26,7 +26,11 @@
 #include <BoundaryConditionDiscretization.hpp>
 #include <BoundaryConditionSurfaceMeshAssociation.hpp>
 
+#include <ConformTransformation.hpp>
+#include <LegendreBasis.hpp>
+
 #include <DiscretizationType.hpp>
+#include <ScalarDiscretizationTypeSpectral.hpp>
 
 #include <BaseMatrix.hpp>
 #include <BaseVector.hpp>
@@ -39,10 +43,14 @@ class BoundaryConditionDiscretizationSpectralNonConform
 private:
   const DegreeOfFreedomSet& __degreeOfFreedomSet;
   const OctreeMesh& __mesh;
-
+  
   ReferenceCounting<BoundaryConditionSurfaceMeshAssociation>
   __bcMeshAssociation;		/**< The boundary mesh association */
 
+  const DiscretizationType& __discretizationType;
+  
+  Vector<TinyVector<3,size_t> >  __dofShape;
+  
 public:
   /** 
    * Associates meshes to boundary conditions
@@ -53,7 +61,7 @@ public:
     BoundaryMeshAssociation bma(__problem, __mesh);
     __bcMeshAssociation = new BoundaryConditionSurfaceMeshAssociation(__problem,bma);
   }
-
+  
   void getDiagonal(BaseVector& X) const;
   
   void setMatrix(ReferenceCounting<BaseMatrix> A,
@@ -61,6 +69,7 @@ public:
   
   void setSecondMember(ReferenceCounting<BaseMatrix> A,
 		       ReferenceCounting<BaseVector> b) const;
+
   
   void timesX(const BaseVector& X, BaseVector& Z) const;
   
@@ -73,9 +82,16 @@ public:
 						    const DiscretizationType& discretizationType)
     : BoundaryConditionDiscretization(problem,dof),
       __degreeOfFreedomSet(dof),
-      __mesh(mesh)
+      __mesh(mesh),
+      __discretizationType(discretizationType),
+      __dofShape(this->problem().numberOfUnknown())
   {
-    ;
+    for (size_t i=0; i < this->problem().numberOfUnknown(); i++) {
+      const ScalarDiscretizationTypeSpectral& discretization
+	= dynamic_cast<const ScalarDiscretizationTypeSpectral&>(discretizationType[i]);
+      
+      __dofShape[i] = discretization.degrees()+TinyVector<3,size_t>(1,1,1);
+    }
   }
   
   ~BoundaryConditionDiscretizationSpectralNonConform()

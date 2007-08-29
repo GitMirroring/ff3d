@@ -44,10 +44,10 @@ protected:
   const Problem& __problem;
 
   const DegreeOfFreedomSet& __degreeOfFreedomSet;
-
+  
   //! true for vertices supporting Dirichlet.
   mutable Vector<bool> __dirichletList;
-
+  
   mutable Vector<real_t> __dirichletValues;
 
 public:

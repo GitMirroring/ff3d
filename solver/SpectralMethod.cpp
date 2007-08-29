@@ -92,7 +92,7 @@ void SpectralMethod::__discretizeOnOctreeMesh()
   ParameterCenter::instance().set("memory::matrix","none");
 
   MemoryManager MM;
-
+  
   MM.ReserveMatrix(__A,
 		   problem().numberOfUnknown(),
 		   __degreeOfFreedomSet.size());
@@ -102,7 +102,7 @@ void SpectralMethod::__discretizeOnOctreeMesh()
 		   __degreeOfFreedomSet.size());
 
   ffout(2) << "Spectral method: disretization...\n";
-
+  
   ReferenceCounting<SpectralLegendreDiscretizationNonConform> spectralMethod
     = new SpectralLegendreDiscretizationNonConform(problem(),
 						   dynamic_cast<const OctreeMesh&>(mesh()),

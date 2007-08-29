@@ -57,7 +57,6 @@ getDiagonal(BaseVector& X) const
       const VariationalBilinearBorderOperator& borderOperator = **iBorderOperator;
       switch (borderOperator.type()) {
       case VariationalBilinearBorderOperator::alphaUV: {
-	
 	const VariationalBorderOperatorAlphaUV& operatorAlphaUV
 	  = dynamic_cast<const VariationalBorderOperatorAlphaUV&>(borderOperator);
 	ConstReferenceCounting<Boundary> boundary = operatorAlphaUV.boundary();
@@ -488,7 +487,7 @@ timesX(const BaseVector& X, BaseVector& Z) const
 		for (size_t j=0; j < (*__gaussLobatto[direction[i]]).numberOfPoints(); ++j) {
 		  
 		  real_t xj=(*__transformU[unknownNumber][direction[i]]).inverse((*__transform[direction[i]])((*__gaussLobatto[direction[i]])(j)));
-		  		  
+		  
 		  quadratureBaseValuesU[unknownNumber][i][j].resize(unknownBasis[direction[i]]->dimension());
 		  
 		  unknownBasis[direction[i]]->getValues(xj,quadratureBaseValuesU[unknownNumber][i][j]);
@@ -630,9 +629,9 @@ timesX(const BaseVector& X, BaseVector& Z) const
 	    const size_t testFunctionNumber= operatorAlphaUV.testFunctionNumber();
 	    const TinyVector<3, ConstReferenceCounting<LegendreBasis> >&testBasis
 	      = __basisU[testFunctionNumber];
-	     Vector<Vector<real_t> >  v_rp(__gaussLobatto[direction[0]]->numberOfPoints());
-	     for(size_t r=0; r<__gaussLobatto[direction[0]]->numberOfPoints(); ++r){
-	       v_rp[r].resize(testBasis[direction[1]]->dimension());
+	    Vector<Vector<real_t> >  v_rp(__gaussLobatto[direction[0]]->numberOfPoints());
+	    for(size_t r=0; r<__gaussLobatto[direction[0]]->numberOfPoints(); ++r){
+	      v_rp[r].resize(testBasis[direction[1]]->dimension());
 	      for(size_t p=0; p<testBasis[direction[1]]->dimension(); ++p){
 		v_rp[r][p]=0;
 	      }
@@ -754,8 +753,6 @@ transposedTimesX(const BaseVector& X, BaseVector& Z) const
 	    const ScalarFunctionBase& alpha = operatorAlphaUV.alpha();
 	    const size_t boundaryNumber = *iBoundary;  
 	    
-
-	    
 	    const size_t& numberOfUnknown = this->problem().numberOfUnknown();
 	   
 	    Vector<Vector<Vector<real_t> > > u_jk(numberOfUnknown);
@@ -790,7 +787,6 @@ transposedTimesX(const BaseVector& X, BaseVector& Z) const
 	      quadratureBaseValuesU[unknownNumber][2].resize(2);
 	      for (size_t j=0; j<2 ; ++j) {
 		real_t xj= -1. + 2.*j;
-		//		real_t xjU= (*__transformU[unknownNumber][2])(xj);
 		quadratureBaseValuesU[unknownNumber][2][j].resize(unknownBasis[direction[2]]->dimension());
 		unknownBasis[direction[2]]->getValues(xj,quadratureBaseValuesU[unknownNumber][2][j]);
 	      }
@@ -807,13 +803,12 @@ transposedTimesX(const BaseVector& X, BaseVector& Z) const
 	    }
 	    const real_t jacobianDet = __transform[direction[0]]->determinant()*
 	      __transform[direction[1]]->determinant();
-	     
+	    
 	    //const size_t unknownNumber= operatorAlphaUV.unknownNumber();
 	    const TinyVector<3, ConstReferenceCounting<LegendreBasis> >&unknownBasis
 	      = __basisU[operatorAlphaUV.unknownNumber()];
 	    
 	    u_jk[operatorAlphaUV.unknownNumber()].resize(unknownBasis[direction[0]]->dimension());
-	    
 	    for(size_t j=0; j< unknownBasis[direction[0]]->dimension(); ++j){
 	      u_jk[operatorAlphaUV.unknownNumber()][j].resize( unknownBasis[direction[1]]->dimension());
 	      for(size_t k=0; k < unknownBasis[direction[1]]->dimension(); ++k){
@@ -835,7 +830,7 @@ transposedTimesX(const BaseVector& X, BaseVector& Z) const
 		      J[0] *dofShape[1]*dofShape[2] + J[1] *dofShape[2] +J[2] ;
 		    u_jk_value
 		      += quadratureBaseValuesU[operatorAlphaUV.unknownNumber()][2][boundaryNumber%2][i]
-		      * u[__degreeOfFreedomSet(operatorAlphaUV.testFunctionNumber(),dofNumberU)];
+		      *u[__degreeOfFreedomSet(operatorAlphaUV.testFunctionNumber(),dofNumberU)];
 		  }
 		}
 	      }
@@ -859,7 +854,6 @@ transposedTimesX(const BaseVector& X, BaseVector& Z) const
 		}
 	      }
 	    }
-	    
 	    u_rs[operatorAlphaUV.unknownNumber()].resize(__gaussLobatto[direction[0]]->numberOfPoints());
 	    for(size_t r=0; r < __gaussLobatto[direction[0]]->numberOfPoints(); ++r){
 	      u_rs[operatorAlphaUV.unknownNumber()][r].resize(__gaussLobatto[direction[1]]->numberOfPoints());

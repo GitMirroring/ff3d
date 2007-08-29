@@ -51,32 +51,32 @@ public:
   typedef SurfaceMeshOfTriangles Transformed;
 
   typedef struct {} BorderMeshType; /**< BorderMeshType is not defined  */
-
+  
   class iterator
     : public Mesh::T_iterator<SurfaceMeshOfTriangles, Triangle>
   {
   private:
     typedef Mesh::T_iterator<SurfaceMeshOfTriangles, Triangle> iterator_base;
-
+    
   public:
     iterator&
-    operator=(const iterator& i)
+      operator=(const iterator& i)
     {
       iterator_base::operator=(i);
       NormalManager::instance().update(__iterator);
-
+      
       return *this;
     }
-
+    
     iterator&
-    operator=(CellType* cell)
-    {
-      iterator_base::operator=(cell);
-      NormalManager::instance().update(__iterator);
-
+      operator=(CellType* cell)
+      {
+	iterator_base::operator=(cell);
+	NormalManager::instance().update(__iterator);
+	
       return *this;
-    }
-
+      }
+    
     inline iterator_base operator++(int)
     {
       iterator_base i = *this;

@@ -154,12 +154,12 @@ public:
     : Discretization(Discretization::spectral,
 		     p, a, bb),
       __spectralLegendreDiscretizer(p,m,a,bb,dof,discretizationType),
-      __degreeOfFreedomSet(dof),
+    __degreeOfFreedomSet(dof),
       __mesh(m)
   {
     ;
   }
-
+  
   /** 
    * Destructor
    * 

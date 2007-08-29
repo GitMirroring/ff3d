@@ -79,7 +79,7 @@ private:
   LinearBorderOperatorMeshAssociation
   __lboMeshAssociation; /**< Association of Linear Border Operator and
 			   Mesh */
-
+  
   BilinearBorderOperatorMeshAssociation
   __bboMeshAssociation; /**< Association of Bilinear Border Operator
 			   and Mesh */
