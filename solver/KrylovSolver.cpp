@@ -36,6 +36,8 @@
 #include <ConjugateGradient.hpp>
 #include <BiConjugateGradient.hpp>
 #include <BiConjugateGradientStabilized.hpp>
+#include <GMRES.hpp>
+
 #include <PETScKrylovSolver.hpp>
 
 #include <MultiGrid.hpp>
@@ -112,6 +114,11 @@ void KrylovSolverDim(ReferenceCounting<Vector<real_t> > u,
 					   A, *P, *u);
     break;
   }
+  case (KrylovSolverOptions::gmres): {
+    GMRES gmres(static_cast<const Vector<real_t>&>(b),
+		A, *P, *u);
+    break;
+  }
 //   case (KrylovSolverOptions::multiGrid): {
 //     MultiGrid<1, real, real_t> mg(static_cast<const Vector<real_t>&>(b),
 // 				    static_cast<SparseMatrix<real_t>&>(A),
@@ -130,7 +137,7 @@ void KrylovSolverDim(ReferenceCounting<Vector<real_t> > u,
   }
   default: {
     throw ErrorHandler(__FILE__,__LINE__,
-		       "unexpected preconditioner type",
+		       "unexpected linear solver type",
 		       ErrorHandler::unexpected);
   }
   }

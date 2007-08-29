@@ -37,6 +37,7 @@ public:
     conjugateGradient,
     biConjugateGradient,
     biConjugateGradientStabilized,
+    gmres,
     iterativeLUFactorization
   };
 
@@ -83,6 +84,9 @@ public:
     // autodoc: "selects the bi-conjugate gradient stabilized (for non symetric problems)"
     (*E1).addSwitch("bicgstab",
 		   KrylovSolverOptions::biConjugateGradientStabilized);
+    // autodoc: "selects the general minimum residual method (for non symetric problems)"
+    (*E1).addSwitch("gmres",
+		   KrylovSolverOptions::gmres);
     // autodoc: "selects the iterative LU factorization"
     (*E1).addSwitch("ilufact",
 		   KrylovSolverOptions::iterativeLUFactorization);

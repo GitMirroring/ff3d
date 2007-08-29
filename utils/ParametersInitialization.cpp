@@ -31,6 +31,7 @@
 #include <ConjugateGradientOptions.hpp>
 #include <BiConjugateGradientOptions.hpp>
 #include <BiConjugateGradientStabilizedOptions.hpp>
+#include <GMRESOptions.hpp>
 
 #include <MultiGridOptions.hpp>
 
@@ -52,6 +53,7 @@ ParametersInitialization::ParametersInitialization()
   ParameterCenter::instance().subscribe(new ConjugateGradientOptions);
   ParameterCenter::instance().subscribe(new BiConjugateGradientOptions);
   ParameterCenter::instance().subscribe(new BiConjugateGradientStabilizedOptions);
+  ParameterCenter::instance().subscribe(new GMRESOptions);
 
   ParameterCenter::instance().subscribe(new MultiGridOptions);
 

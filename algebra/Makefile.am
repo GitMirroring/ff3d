@@ -42,6 +42,7 @@ noinst_HEADERS	=					\
 	ConjugateGradientOptions.hpp			\
 	DiagPrecond.hpp					\
 	DoubleHashedMatrix.hpp				\
+	GMRES.hpp					\
 	IdentityPrecond.hpp				\
 	IncompleteCholeskiFactorization.hpp		\
 	MultiGrid.hpp					\
