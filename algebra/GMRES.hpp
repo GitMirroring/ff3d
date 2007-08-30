@@ -150,56 +150,57 @@ public:
 
     ffout(2) << "  initial residu: "
 	     << std::setiosflags(std::ios_base::scientific)
-	     << normb
+	     << normPr
 	     << std::resetiosflags(std::ios_base::scientific)
 	     << '\n';
 
-    bool converged = false;
+    bool converged = (normPr<=__epsilon*normb);
+    if (not converged) {
+      for (int iteration=1; iteration<=__maxiter; ++iteration) {
+	V[0] = (1./beta) * r;
 
-    for (int iteration=1; iteration<=__maxiter; ++iteration) {
-      V[0] = (1./beta) * r;
+	for (size_t j=0; j<__m; ++j) {
+	  A.timesX(V[j],z);
+	  P.computes(z, w);
 
-      for (size_t j=0; j<__m; ++j) {
-	A.timesX(V[j],z);
-	P.computes(z, w);
-
-	for (size_t i=0; i<=j; ++i) {
-	  H[i][j] = w * V[i];
-	  w -= H[i][j] * V[i];
+	  for (size_t i=0; i<=j; ++i) {
+	    H[i][j] = w * V[i];
+	    w -= H[i][j] * V[i];
+	  }
+	  H[j+1][j] = Norm(w);
+	  V[j+1] = (1./H[j+1][j]) * w;
 	}
-	H[j+1][j] = Norm(w);
-	V[j+1] = (1./H[j+1][j]) * w;
+
+	Vector<real_t> y(__m);
+	this->__givens(beta, H, y);
+
+	for (size_t j=0; j<__m; ++j) {
+	  x += y[j]*V[j];
+	}
+
+	A.timesX(x,Ax);
+	Pr = b;
+	Pr -= Ax;
+
+	normPr = Norm(Pr);
+
+	ffout(3) << "  - iteration "
+		 << std::setw(6)
+		 << iteration
+		 << "\tresidu: "
+		 << std::setiosflags(std::ios_base::scientific)
+		 << normPr/normb;
+	ffout(4) << "\tabsolute: " << normPr;
+	ffout(3) << std::resetiosflags(std::ios_base::scientific)
+		 << '\n';
+
+	if (normPr < normb * __epsilon) {
+	  converged = true;
+	  break;
+	}
+
+	P.computes(Pr,r);
       }
-
-      Vector<real_t> y(__m);
-      this->__givens(beta, H, y);
-
-      for (size_t j=0; j<__m; ++j) {
-	x += y[j]*V[j];
-      }
-
-      A.timesX(x,Ax);
-      Pr = b;
-      Pr -= Ax;
-
-      normPr = Norm(Pr);
-
-      ffout(3) << "  - iteration "
-	       << std::setw(6)
-	       << iteration
-	       << "\tresidu: "
-	       << std::setiosflags(std::ios_base::scientific)
-	       << normPr/normb;
-      ffout(4) << "\tabsolute: " << normPr;
-      ffout(3) << std::resetiosflags(std::ios_base::scientific)
-	       << '\n';
-
-      if (normPr < normb * __epsilon) {
-	converged = true;
-	break;
-      }
-
-      P.computes(Pr,r);
     }
 
     if (not converged) {
