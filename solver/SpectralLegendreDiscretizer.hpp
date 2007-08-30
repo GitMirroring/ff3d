@@ -1141,12 +1141,12 @@ public:
     //! The elementary vector
     Vector<real_t>& b = (static_cast<Vector<real_t>&>(this->__b));
 
-    const ScalarDegreeOfFreedomPositionsSet& dofPositions
-      = this->__degreeOfFreedomSet.positionsSet(0);
+    //    const ScalarDegreeOfFreedomPositionsSet& dofPositions
+    //= this->__degreeOfFreedomSet.positionsSet(0);
     
     const size_t& numberOfUnknown = __problem.numberOfUnknown();
     
-    Vector<TinyVector<3,Vector<Vector<real_t> > > >  quadratureBaseValuesU(numberOfUnknown); 
+    Vector<TinyVector<3,Vector<Vector<real_t> > > > quadratureBaseValuesU(numberOfUnknown); 
     Vector<TinyVector<3,Vector<Vector<real_t> > > >  quadratureBaseDerivativeValuesU(numberOfUnknown); 
     
     for (size_t testFunctionNumber =0; testFunctionNumber < numberOfUnknown; ++ testFunctionNumber){

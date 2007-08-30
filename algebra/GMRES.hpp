@@ -47,7 +47,7 @@ private:
 		Vector<real_t>& y)
   {
     ffout(3) << std::setiosflags(std::ios_base::scientific);
-
+    
     y = 0;
     Vector<real_t> b(H.size());
     b = 0;
