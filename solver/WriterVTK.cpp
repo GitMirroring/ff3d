@@ -173,6 +173,7 @@ __proceed() const
     = static_cast<const MeshType&>(*__mesh);
 
   std::ofstream file(filename.c_str());
+  file.precision(15);
 
   XMLWriter xmlWriter(file);
 
@@ -415,6 +416,7 @@ __proceed<Structured3DMesh>() const
     = static_cast<const Structured3DMesh&>(*__mesh);
 
   std::ofstream file(filename.c_str());
+  file.precision(15);
 
   XMLWriter xmlWriter(file);
 
