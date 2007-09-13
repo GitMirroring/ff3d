@@ -88,43 +88,64 @@ public:
   {
     typedef typename MeshType::CellType CellType;
 
-    std::set<size_t> keptCells;
+    typedef std::map<const Vertex*, size_t> KeptVertices;
+    KeptVertices keptVertices;
+
+    typedef std::set<size_t> KeptCells;
+    KeptCells keptCells;
+
+    size_t vertexNumber = 0;
 
     for (typename MeshType::const_iterator icell(*__originalMesh);
 	 not(icell.end()); ++icell) {
       const CellType& cell = *icell;
       if (referencesSet.find(cell.reference()) != referencesSet.end()) {
 	keptCells.insert(__originalMesh->cellNumber(cell));
+	for (size_t i=0; i<MeshType::CellType::NumberOfVertices; ++i) {
+	  if (keptVertices.find(&cell(i)) == keptVertices.end()) {
+	    keptVertices[&cell(i)] = vertexNumber;
+	    ++vertexNumber;
+	  }
+	}
       }
     }
 
     if (keptCells.size() == 0) {
       std::stringstream errorMsg;
       errorMsg << "no cell has reference that matches (";
-      for (std::set<size_t>::const_iterator i = referencesSet.begin();
-	   i != referencesSet.end(); ++i) {
-	errorMsg << *i << ',';
+      KeptCells::const_iterator i = referencesSet.begin();
+      errorMsg << *i;
+      for (;i != referencesSet.end(); ++i) {
+	errorMsg << ',' << *i;
       }
-      errorMsg << "\b)!" << std::ends;
+      errorMsg << ")!" << std::ends;
       throw ErrorHandler(__FILE__,__LINE__,
 			 errorMsg.str(),
 			 ErrorHandler::normal);
     }
 
+
+    ReferenceCounting<VerticesSet> pVerticesSet
+      = new VerticesSet(keptVertices.size());
+    VerticesSet& verticesSet = *pVerticesSet;
+    for (KeptVertices::const_iterator ivertex = keptVertices.begin();
+	 ivertex != keptVertices.end(); ++ivertex) {
+      verticesSet[ivertex->second] = *ivertex->first;
+    }
+
     ReferenceCounting<Vector<CellType> > pCellList
       = new Vector<CellType>(keptCells.size());
-
     Vector<CellType>& cellList = *pCellList;
 
     size_t n=0;
-    for (std::set<size_t>::const_iterator i = keptCells.begin();
+    for (KeptCells::const_iterator i = keptCells.begin();
 	 i != keptCells.end(); ++i, ++n) {
       const CellType& cell = __originalMesh->cell(*i);
-      cellList[n] = cell;
+      cellList[n] = CellDuplicator<CellType>(cell, keptVertices, verticesSet);
     }
 
-    MeshType* m = new MeshType(__originalMesh->__verticesSet,
-			       __originalMesh->__verticesCorrespondance,
+    MeshType* m = new MeshType(pVerticesSet,
+			       new VerticesCorrespondance(pVerticesSet->numberOfVertices()),
 			       pCellList);
 
     CopyBackgroundMesh<MeshType>::copy(*__originalMesh, m);
