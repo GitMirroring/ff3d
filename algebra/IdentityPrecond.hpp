@@ -29,22 +29,18 @@
 #include <Preconditioner.hpp>
 
 /*!
-  \class IdentityPredond
+  \class IdentityPrecond
   This class implements a diagonal Preconditionner
 
   \author Stéphane Del Pino
 */
-class IdentityPredond
+class IdentityPrecond
   : public Preconditioner
 {
 private:
 
   //! Forbids the copy constructor.
-  IdentityPredond(const IdentityPredond& D)
-    : Preconditioner(D)
-  {
-    ;
-  }
+  IdentityPrecond(const IdentityPrecond& D);
 
 public:
 
@@ -67,14 +63,14 @@ public:
   }
 
   //! Constructs a IdentityPredond using the PDEProblem \a Pb.
-  IdentityPredond(const Problem& Pb)
+  IdentityPrecond(const Problem& Pb)
     : Preconditioner(Pb, none)
   {
     ;
   }
 
   //! Destructor.
-  ~IdentityPredond()
+  ~IdentityPrecond()
   {
     ;
   }
