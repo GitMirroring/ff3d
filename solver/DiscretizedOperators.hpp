@@ -223,7 +223,7 @@ public:
     : __elementaryMatrixSet(e)
   {
     switch (problem.type()) {
-    case Problem::pdeProblem: {
+    case Problem::pde: {
       const PDESystem& pdeSystem
 	= dynamic_cast<const PDESystem&>(problem);
 
@@ -282,7 +282,7 @@ public:
       }
       break;
     }
-    case Problem::variationalProblem: {
+    case Problem::variational: {
       const VariationalProblem& P
 	= dynamic_cast<const VariationalProblem&>(problem);
       for (VariationalProblem::bilinearOperatorConst_iterator

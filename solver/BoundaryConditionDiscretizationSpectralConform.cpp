@@ -45,7 +45,7 @@ getDiagonal(BaseVector& X) const
   Vector<real_t>& v = dynamic_cast<Vector<real_t>&>(X);
   
   switch(this->problem().type()) {
-  case Problem::variationalProblem: {
+  case Problem::variational: {
     const VariationalProblem& variationalProblem
       =  dynamic_cast<const VariationalProblem&>(this->problem());
     
@@ -215,7 +215,7 @@ getDiagonal(BaseVector& X) const
     }
     break;
   }
-  case Problem::pdeProblem: {
+  case Problem::pde: {
     break; 
   }
   default: {
@@ -261,7 +261,7 @@ setSecondMember(ReferenceCounting<BaseMatrix> givenA,
   Vector<real_t>& b= (static_cast<Vector<real_t>&>(*givenb));
   
   switch(this->problem().type()) {
-  case Problem::variationalProblem: {
+  case Problem::variational: {
     const VariationalProblem& variationalProblem
       =  dynamic_cast<const VariationalProblem&>(this->problem());
     
@@ -442,7 +442,7 @@ timesX(const BaseVector& X, BaseVector& Z) const
   Vector<real_t>& v = dynamic_cast<Vector<real_t>&>(Z);
   
   switch(this->problem().type()) {
-  case Problem::variationalProblem: {
+  case Problem::variational: {
     const VariationalProblem& variationalProblem
       =  dynamic_cast<const VariationalProblem&>(this->problem());
     
@@ -708,7 +708,7 @@ timesX(const BaseVector& X, BaseVector& Z) const
     }
     break;
   }
-  case Problem::pdeProblem: {
+  case Problem::pde: {
     break; 
   }
   default: {
@@ -726,7 +726,7 @@ transposedTimesX(const BaseVector& X, BaseVector& Z) const
   Vector<real_t>& v = dynamic_cast<Vector<real_t>&>(Z);
   
   switch(this->problem().type()) {
-  case Problem::variationalProblem: {
+  case Problem::variational: {
     const VariationalProblem& variationalProblem
       =  dynamic_cast<const VariationalProblem&>(this->problem());
     
@@ -998,7 +998,7 @@ transposedTimesX(const BaseVector& X, BaseVector& Z) const
     }
     break;
   }
-  case Problem::pdeProblem: {
+  case Problem::pde: {
     break; 
   }
   default: {

@@ -38,8 +38,8 @@ class Problem
 {
 public:
   enum Type {
-    pdeProblem,
-    variationalProblem
+    pde,
+    variational
   };
   
 private:
@@ -69,6 +69,24 @@ public:
   type() const
   {
     return __type;
+  }
+
+  std::string typeName() const
+  {
+    switch(__type) {
+    case pde: {
+      return "PDE";
+    }
+    case variational: {
+      return "Variational";
+    }
+    default: {
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "Unknown problem type name",
+			 ErrorHandler::unexpected);
+    }
+    }
+    return "";
   }
 
   /** 

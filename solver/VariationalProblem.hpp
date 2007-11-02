@@ -330,7 +330,7 @@ public:
    * @param bc Boundary condition sets
    */
   VariationalProblem(std::vector<ConstReferenceCounting<BoundaryConditionSet> > bc)
-    : Problem(Problem::variationalProblem, 0),
+    : Problem(Problem::variational, 0),
       __bc(bc)
   {
     ;
@@ -340,8 +340,11 @@ public:
    * Copy constructor
    * 
    * @param V original variational problem
+   * @param getOnlyBilinearForms only gets the bilinear part of the
+   * problem. This can be useful for preconditioners only.
    */
-  VariationalProblem(const VariationalProblem& V)
+  VariationalProblem(const VariationalProblem& V,
+		     const bool& getOnlyBilinearForms = false)
     : Problem(V),
       __bilinearOperatorList(V.__bilinearOperatorList),
       __linearOperatorList(V.__linearOperatorList),
@@ -349,8 +352,12 @@ public:
       __linearBorderOperatorList(V.__linearBorderOperatorList),
       __bc(V.__bc)
   {
-    ;
+    if (getOnlyBilinearForms) {
+      __linearOperatorList.clear();
+      __linearBorderOperatorList.clear();
+    }
   }
+
 
   /** 
    * Destructor

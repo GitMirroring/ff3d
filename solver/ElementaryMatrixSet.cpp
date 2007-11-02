@@ -49,7 +49,7 @@ ElementaryMatrixSet(const Problem& problem)				  \
 {									  \
 									  \
   switch (problem.type()) {						  \
-  case Problem::pdeProblem: {						  \
+  case Problem::pde: {						  \
     const PDESystem& pdeSystem = dynamic_cast<const PDESystem&>(problem); \
 									  \
     for (size_t i=0; i<pdeSystem.numberOfEquations(); ++i) {		  \
@@ -96,7 +96,7 @@ ElementaryMatrixSet(const Problem& problem)				  \
     }									  \
     break;								  \
   }									  \
-  case Problem::variationalProblem: {					  \
+  case Problem::variational: {					  \
     const VariationalProblem& P						  \
       = dynamic_cast<const VariationalProblem&>(problem);		  \
     for (VariationalProblem::bilinearOperatorConst_iterator		  \

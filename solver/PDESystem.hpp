@@ -155,7 +155,7 @@ public:
    * 
    */
   PDESystem ()
-    : Problem(Problem::pdeProblem, 0)
+    : Problem(Problem::pde, 0)
   {
     ;
   }
@@ -166,7 +166,7 @@ public:
    * @param dimension dimension of the system
    */
   PDESystem (const size_t& dimension)
-    : Problem(Problem::pdeProblem, 0)
+    : Problem(Problem::pde, 0)
   {
     __pdeProblems.reserve(dimension);
   }

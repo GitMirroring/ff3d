@@ -251,14 +251,14 @@ public:
     : __hasPOVReference(false)
   {
     switch (P.type()) {
-    case Problem::pdeProblem: {
+    case Problem::pde: {
       const PDESystem& system = static_cast<const PDESystem&>(P);
       for (size_t i=0; i<system.numberOfUnknown(); ++i) {
 	this->__storesBoundariesAndMeshes(P.boundaryConditionSet(i), M);
       }
       break;
     }
-    case Problem::variationalProblem: {
+    case Problem::variational: {
       const VariationalProblem& V = static_cast<const VariationalProblem&>(P);
       for (size_t i=0; i<V.numberOfUnknown(); ++i) {
 	this->__storesBoundariesAndMeshes(P.boundaryConditionSet(i), M);

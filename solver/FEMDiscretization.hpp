@@ -347,7 +347,7 @@ public:
       = this->__degreeOfFreedomSet.positionsSet(0);
   
     switch(this->problem().type()) {
-    case Problem::pdeProblem: {
+    case Problem::pde: {
       const PDESystem& pdeSystem
 	= static_cast<const PDESystem&>(this->problem());
 
@@ -388,7 +388,7 @@ public:
       }
       break;
     }
-    case Problem::variationalProblem: {
+    case Problem::variational: {
       const VariationalProblem& variationalProblem
 	=  dynamic_cast<const VariationalProblem&>(this->problem());
 
@@ -951,7 +951,7 @@ public:
     const QuadratureType& referenceQuadrature = QuadratureType::instance();
 
     switch (this->problem().type()) {
-    case Problem::pdeProblem: {
+    case Problem::pde: {
       const PDESystem& pdeSystem
 	= static_cast<const PDESystem&>(this->problem());
 
@@ -993,7 +993,7 @@ public:
       }
       break;
     }
-    case Problem::variationalProblem: {
+    case Problem::variational: {
       const VariationalProblem& variationalProblem
 	=  dynamic_cast<const VariationalProblem&>(this->problem());
 

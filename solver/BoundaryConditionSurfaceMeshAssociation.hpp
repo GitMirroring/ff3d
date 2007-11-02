@@ -288,7 +288,7 @@ public:
     }
 
     // Now sets the natural boundary conditions coming from a variational problem
-    if(P.type() == Problem::variationalProblem) {
+    if(P.type() == Problem::variational) {
       const VariationalProblem& VP = dynamic_cast<const VariationalProblem&>(P);
       for (VariationalProblem::bilinearBorderOperatorConst_iterator i = VP.beginBilinearBorderOperator();
 	   i != VP.endBilinearBorderOperator(); ++i) {

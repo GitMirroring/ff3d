@@ -37,6 +37,8 @@
 #include <DoubleHashedMatrix.hpp>
 #include <UnAssembledMatrix.hpp>
 
+#include <DiscretizationType.hpp>
+
 #include <Discretization.hpp>
 #include <ScalarDiscretizationTypeSpectral.hpp>
 
@@ -303,7 +305,7 @@ public:
     }  
     
     switch (__problem.type()) {
-    case Problem::pdeProblem: {
+    case Problem::pde: {
       const PDESystem& pdeSystem = dynamic_cast<const PDESystem&>(__problem);
       
       throw ErrorHandler(__FILE__,__LINE__,
@@ -311,7 +313,7 @@ public:
 			 ErrorHandler::unexpected);
       break;
     }
-    case Problem::variationalProblem: {
+    case Problem::variational: {
       const VariationalProblem& P
 	= dynamic_cast<const VariationalProblem&>(__problem);
       
@@ -587,7 +589,7 @@ public:
     }
     
     switch (__problem.type()) {
-    case Problem::pdeProblem: {
+    case Problem::pde: {
       const PDESystem& pdeSystem = dynamic_cast<const PDESystem&>(__problem);
       
       throw ErrorHandler(__FILE__,__LINE__,
@@ -595,7 +597,7 @@ public:
 			 ErrorHandler::unexpected);
       break;
     }
-    case Problem::variationalProblem: {
+    case Problem::variational: {
       const VariationalProblem& P
 	= dynamic_cast<const VariationalProblem&>(__problem);
       
@@ -903,7 +905,7 @@ public:
       }
     }  
     switch (__problem.type()) {
-    case Problem::pdeProblem: {
+    case Problem::pde: {
       const PDESystem& pdeSystem = dynamic_cast<const PDESystem&>(__problem);
   
       throw ErrorHandler(__FILE__,__LINE__,
@@ -911,7 +913,7 @@ public:
 			 ErrorHandler::unexpected);
       break;
     }
-    case Problem::variationalProblem: {
+    case Problem::variational: {
       const VariationalProblem& P
 	= dynamic_cast<const VariationalProblem&>(__problem);
       
@@ -1176,7 +1178,7 @@ public:
     }
     
     switch(__problem.type()) {
-    case Problem::pdeProblem: {
+    case Problem::pde: {
       const PDESystem& pdeSystem
 	= static_cast<const PDESystem&>(__problem);
       
@@ -1185,7 +1187,7 @@ public:
 			 ErrorHandler::unexpected);
       break;
     }
-    case Problem::variationalProblem: {
+    case Problem::variational: {
       const VariationalProblem& variationalProblem
 	=  dynamic_cast<const VariationalProblem&>(__problem);
       
@@ -1519,5 +1521,4 @@ public:
   }
 };
 
-    
 #endif // SPECTRAL_LEGENDRE_DISCRETIZER_HPP
