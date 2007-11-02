@@ -460,10 +460,9 @@ public:
    */
   inline TinyMatrix<N,N,T>& operator = (const TinyMatrix<N,N,T>& B)
   {
-    T* y = __x[0];
-    const T* B_y = B.__x[0];
-    for (size_t i=0; i<N*N; i++)
-      y[i] = B_y[i];
+    for (size_t i=0; i<N; i++)
+      for (size_t j=0; j<N; j++)
+	__x[i][j] = B.__x[i][j];
     return (*this);
   }
 
@@ -476,10 +475,9 @@ public:
    */
   inline const TinyMatrix<N,N,T>& operator += (const TinyMatrix<N,N,T>& B)
   {
-    T* y = __x[0];
-    const T* B_y = B.__x[0];
-    for (size_t i=0; i<N*N; i++)
-      y[i] += B_y[i];
+    for (size_t i=0; i<N; i++)
+      for (size_t j=0; j<N; j++)
+	__x[i][j] += B.__x[i][j];
     return (*this);
   }
 
@@ -492,10 +490,9 @@ public:
    */
   inline const TinyMatrix<N,N,T>& operator -= (const TinyMatrix<N,N,T>& B)
   {
-    T* y = __x[0];
-    const T* B_y = B.__x[0];
-    for (size_t i=0; i<N*N; i++)
-      y[i] -= B_y[i];
+    for (size_t i=0; i<N; i++)
+      for (size_t j=0; j<N; j++)
+	__x[i][j] -= B.__x[i][j];
     return (*this);
   }
 
@@ -886,9 +883,9 @@ public:
    */
   TinyMatrix()
   {
-    T* y = __x[0];
-    for (size_t i=0; i<N*N; i++)
-      y[i] = 0;
+    for (size_t i=0; i<N; i++)
+      for (size_t j=0; j<N; j++)
+	__x[i][j] = 0;
   }
 
   /** 
@@ -898,10 +895,9 @@ public:
    */
   TinyMatrix(const TinyMatrix<N,N,T>& B)
   {
-    T* y = __x[0];
-    const T* B_y = B.__x[0];
-    for (size_t i=0; i<N*N; i++)
-      y[i] = B_y[i];
+    for (size_t i=0; i<N; i++)
+      for (size_t j=0; j<N; j++)
+	__x[i][j] = B.__x[i][j];
   }
 
   /** 
