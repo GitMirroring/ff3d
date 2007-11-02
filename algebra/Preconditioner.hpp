@@ -49,7 +49,8 @@ public:
     none,
     diagonale,
     incompleteCholeskiFactorization,
-    multigrid
+    multigrid,
+    spectralFEM
   };
 
 protected:
