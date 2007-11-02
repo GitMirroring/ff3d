@@ -119,6 +119,17 @@ public:
    * 
    * @return the degree of freedom set
    */
+  ConstReferenceCounting<DegreeOfFreedomSet>
+  getDegreeOfFreedomSet() const
+  {
+    return __degreeOfFreedomSet;
+  }
+
+  /** 
+   * Read only access to the degree of freedom set
+   * 
+   * @return the degree of freedom set
+   */
   const DegreeOfFreedomSet& degreeOfFreedomSet() const
   {
     return *__degreeOfFreedomSet;
