@@ -90,7 +90,7 @@
 \newcommand{\cpp}{{\sl\sffamily C++}}
 \newcommand{\cc}{{\sl\sffamily C}}
 
-\title{\color{blue} {\ff} Documentation.}
+\title{\color{blue} \ff Documentation.}
 
 \author{\color{blue} St\'ephane \textsc{Del~Pino}, {Olivier
 \textsc{Pironneau}} \\
@@ -122,7 +122,7 @@
 
  \chapter{Generalities}
 
-\index{method} {\ff} (aka \texttt{ff3d}) stands for ``\emph{FREE
+\index{method} \ff (aka \texttt{ff3d}) stands for ``\emph{FREE
 Finite Element
   Method in 3~Dimensions''}.
 
@@ -131,7 +131,7 @@ partial differential equations.  As the name indicates it is free
 (subject to the GPL guidelines), it uses FEM (the finite element
 method) and it is for three dimensional problems.
 
-Some mathematical knowledge is needed to use {\ff}, since you are
+Some mathematical knowledge is needed to use \ff, since you are
 required to input the partial differential equations which describe
 your problem.
 
@@ -141,9 +141,9 @@ your problem.
 Based on our experience with \texttt{FreeFEM 3.4, FreeFEM+, FreeFEM++}
 we believe that the best way to describe a problem is through a
 language adapted to partial differential equations (PDE).  Thus for
-each problem one needs to write a program and submit it to {\ff} which
+each problem one needs to write a program and submit it to \ff which
 will compile it and run it, and/or report bugs.  Therefore it is
-impossible to use {\ff} without reading some part of this manual or
+impossible to use \ff without reading some part of this manual or
 going through some of the examples.
 
 There are 3 steps to solve a PDE
@@ -159,7 +159,7 @@ There are 3 steps to solve a PDE
 
 The input of the geometry for a tri-dimensional problem is a
 formidable task; the entire CAD industry is busy with it. Realizing
-this, {\ff} offers two possibilities:
+this, \ff offers two possibilities:
 \begin{enumerate}
 \item use an unstructured mesh that describes the geometry, or
 \item use Constructive Solid Geometry (CSG) and then a fictitious
@@ -173,20 +173,20 @@ be given in this manual.
 \subsubsection{Using standard finite elements}
 \label{sec:using-standard-fem}
 
-{\ff} does not contain 3D unstructured mesh generator. However it can
+\ff does not contain 3D unstructured mesh generator. However it can
 manage unstructured meshes. One can use an external mesh
 generator. Typically, one can generate a tetrahedral mesh (conforming
-to the geometry) that {\ff} will read. Some free 3D mesh generator
+to the geometry) that \ff will read. Some free 3D mesh generator
 packages are now available, for instance one can use
 \begin{itemize}
 \item \texttt{tetgen} hosted at \URL{http://tetgen.berlios.de},
 \item \texttt{gmsh} that can be downloaded at \URL{http://www.geuz.org/gmsh}.
 \end{itemize}
 See section~\ref{sec:input-ouput} for more information about the
-formats that {\ff} can read.
+formats that \ff can read.
 
 \begin{remark}
-Using this strategy, {\ff} behaves as a standard finite element solver.
+Using this strategy, \ff behaves as a standard finite element solver.
 \end{remark}
 
 \subsubsection{Using fictitious domain approaches}
@@ -197,7 +197,7 @@ conforming mesh of the geometry. To do so, we use a fictitious domain
 method. Shortly, it consists in solving the problem in a box and
 impose in some way the boundary conditions to get a good approximation
 of the initial problem. The paragraph~\ref{sec:efdm} gives more
-details on the penalty method implemented in {\ff}.
+details on the penalty method implemented in \ff.
 
 In fact, this method only requires the knowledge of the characteristic
 function $\mathbf{1}_{\Omega}$ of the computational domain $\Omega$:
@@ -211,25 +211,25 @@ function $\mathbf{1}_{\Omega}$ of the computational domain $\Omega$:
   \right.
 \end{bequation*}
 
-{\ff} allows different ways to define this characteristic function. It
+\ff allows different ways to define this characteristic function. It
 can be analytic, for instance the domain can be defined being the set
 or $\setR^3$ such that $x^2+y^2+z^2<1$.
 
 The domain can also be defined using Constructive Solid
 Geometry\footnote{\URL{http://en.wikipedia.org/wiki/Constructive\_solid\_geometry}}. However,
-to describe the geometric constructions {\ff} uses another language:
-{\pov}'s language.
+to describe the geometric constructions \ff uses another language:
+\pov's language.
 
-{\pov} is an image synthesis software which is also free and also runs
-on a number of operating systems. You will need to learn to use {\pov}
-to use {\ff}.
+\pov is an image synthesis software which is also free and also runs
+on a number of operating systems. You will need to learn to use \pov
+to use \ff.
 
 \subsection{Post-processing}
 \label{sec:intro-post-processing}
 
 Finally 3D graphics to display the solution of PDEs is also a
 formidable problem and so \ff produces output files which can be
-visualized with {\medit} (a simple package written by Pascal
+visualized with \medit (a simple package written by Pascal
 \textsc{Frey}), \pw (from KitWare), \mv or \dx (data explorer),
 IBM's display software.  While \medit or \pw run in MS-Windows,
 MacOS and Unix (so long as \texttt{OpenGL} is installed), \dx is
@@ -247,21 +247,21 @@ following machines:
 \item and GNU/Linux (and others Unix systems)
 \end{itemize}
 
-Note that \emph{compilation} of {\ff} may require nearly 500
+Note that \emph{compilation} of \ff may require nearly 500
 Megabytes of memory when using the full optimization mode (see
 below). The standard optimized mode (\texttt{-O2}) needs nearly
 150~Mb.
 
 \section{Contacts}
 
-Their are several ways for contacting {\ff}'s team. The first is to
+Their are several ways for contacting \ff's team. The first is to
 join directly one of its member, but it should be preferred to use
 the appropriated mailing lists and report bugs using the BTS --- all
 of those features being hosted by the Savannah project.
 
-\subsection{{\ff}'s team}
+\subsection{\ff's team}
 
-{\ff}'s team is composed of the following members:
+\ff's team is composed of the following members:
 
 \begin{itemize}
 \item Project Director:
@@ -278,14 +278,14 @@ of those features being hosted by the Savannah project.
 
 \subsection{Project pages}
 
-Being a member of the \texttt{FreeFEM} softwares family, {\ff} was
+Being a member of the \texttt{FreeFEM} softwares family, \ff was
 developed at the \emph{Laboratoire Jacques-Louis Lions} of the
 University of Paris~VI. \texttt{FreeFEM3D} is hosted at the
 \texttt{FreeFEM} head quarter: \URL{http://www.freefem.org}. The
 link that can be used to access directly to the project page is
 \URL{http://www.freefem.org/ff3d}.
 
-Since {\ff} is a \emph{free} software, it is developed
+Since \ff is a \emph{free} software, it is developed
 transparently: every one can access its source code using
 \texttt{cvs}. We have chosen to use Savannah as a project
 development tool. Savannah provides to hosted free softwares:
@@ -295,22 +295,22 @@ development tool. Savannah provides to hosted free softwares:
 \item Bug Tracking System (BTS),
 \item and a lot more\ldots
 \end{itemize}
-{\ff}'s Savannah page is
+\ff's Savannah page is
 \URL{http://savannah.nongnu.org/projects/ff3d}, any relevant
-information to use Savannah and {\ff}  conjointly will be found
+information to use Savannah and \ff  conjointly will be found
 there.
 
 \subsubsection{Mailing-lists}
 Four mailing-lists are hosted by Savannah:
 \begin{itemize}
-\item \texttt{ff3d-users}: for {\ff}'s usage related questions or
+\item \texttt{ff3d-users}: for \ff's usage related questions or
   suggestions;
 \item \texttt{ff3d-dev}: for developers discussions. BTS messages are
   copied there;
 \item \texttt{ff3d-cvs}: a read-only list that logs \texttt{cvs}
   messages to inform developers of what changes in the sources, and
 \item \texttt{ff3d-announce}: a read-only low traffic list, used to
-  announce {\ff}'s related ev\-ents...
+  announce \ff's related ev\-ents...
 \end{itemize}
 It is recommended to subscribe at least to \texttt{ff3d-users} and
 \texttt{ff3d-announce}.
@@ -329,7 +329,7 @@ has been assigned to it\ldots
 \subsection{Requirements}
 \label{sec:requirements}
 
-If you want to use a pre-compiled version of {\ff}, you will only
+If you want to use a pre-compiled version of \ff, you will only
 have to install, the pre-processing and and post-processing tools:
 \begin{itemize}
 \item the \texttt{POV-Ray} package (\URL{http://www.povray.org}) which
@@ -345,11 +345,11 @@ have to install, the pre-processing and and post-processing tools:
   \begin{quotation}
     \URL{http://www.paraview.org}.
   \end{quotation}
-\item Another interesting tool based on VTK is {\mv}
+\item Another interesting tool based on VTK is \mv
   \begin{quotation}
     \URL{http://mayavi.sourceforge.net}.
   \end{quotation}
-\item {\dx}, another free visualization software, very powerful and
+\item \dx, another free visualization software, very powerful and
   open source but somewhat complex; it uses the same pipeline approach
   as AVS (check full information at \URL{http://www.opendx.org}).
 \end{itemize}
@@ -377,7 +377,7 @@ For more details with the Windows OS see Appendix \ref{appendixA}.
 \subsection{Getting the sources (optional)}
 \label{sec:getting-the-sources}
 
-Since {\ff} is developed under the terms of the General Public
+Since \ff is developed under the terms of the General Public
 Licence, it is possible to download, modify and even redistribute
 its sources\footnote{Note that \textbf{binary-only} distributions
 are
@@ -394,7 +394,7 @@ at
 \end{quote}
 
 After you unpacked the downloaded archive, a new directory called
-{\ff}, containing the sources will be created.
+\ff, containing the sources will be created.
 
 \subsubsection{Using the \texttt{cvs} repository}
 
@@ -441,7 +441,7 @@ cvs -d :ext:anoncvs@savannah.gnu.org:/cvsroot/ff3d co ff3d
 will create a \texttt{ff3d} directory containing the current
 development version of the package.
 
-Keeping {\ff} up to date will only require the command:
+Keeping \ff up to date will only require the command:
 \begin{verbatim}
 cvs -z3 update
 \end{verbatim}
@@ -451,7 +451,7 @@ details.
 \subsection{Building the code}
 \label{sec:building-code}
 
-{\ff} needs several tools to be built. Some of them are optional,
+\ff needs several tools to be built. Some of them are optional,
 others are just essential. Note that the code compilation requires
 lots of memory when building an optimized version.
 
@@ -472,27 +472,27 @@ only a few procedures really take advantage of multi-thread
 programming. Priority is given to linear algebra which is the bottle
 neck in this kind of number crunching application.
 
-\paragraph{Qt} This package is a {\cpp} class library optimized for
+\paragraph{Qt} This package is a \cpp class library optimized for
 graphical user interface development. It is developped by
 \texttt{Trolltech}. This is used to built the \textbf{experimental}
 GUI of ff3d. To get more information about it, check
 \URL{http://www.trolltech.com}.
 
 \paragraph{VTK} \texttt{VTK} stands for ``the Visualization Toolkit'', it
-is an opensource {\cpp} library developed by \texttt{KitWare} that
+is an opensource \cpp library developed by \texttt{KitWare} that
 provides high level facilities to perform scientific graphics in 2D
-or 3D. Its presence in {\ff} is still \textbf{experimental} and
+or 3D. Its presence in \ff is still \textbf{experimental} and
 \textbf{undocumented}. To get this library, connect to
 \URL{http://www.vtk.org}.
 
 \subsubsection{Required packages}
 
-Only one package is really required to compile {\ff}:
+Only one package is really required to compile \ff:
 
 \paragraph{Bison} This is the GNU implementation of \texttt{yacc}
 (which stands for \emph{yet another compiler compiler}). This
 software is a great help for the construction of languages parsers.
-Since {\ff} uses two languages (one for the problem description, the
+Since \ff uses two languages (one for the problem description, the
 other for the geometry) it uses such a tool to generate their
 compilers.  Being a part of the GNU project, \texttt{bison} can be
 downloaded from \URL{http://www.gnu.org}.
@@ -502,22 +502,22 @@ downloaded from \URL{http://www.gnu.org}.
 and build dependencies. Each of the packages of this family have to
 be installed and particularly \texttt{libtool}.
 
-\paragraph{{\cpp}} An ANSI {\cpp} compiler is also required. {\ff} use
-some bleeding edge {\cpp} constructions that need good compiler.
-Recent GNU GCC compilers offer very good ANSI {\cpp} implementation.
-{\ff} has been developed using those tools. We recommend the use of
+\paragraph{\cpp} An ANSI \cpp compiler is also required. \ff use
+some bleeding edge \cpp constructions that need good compiler.
+Recent GNU GCC compilers offer very good ANSI \cpp implementation.
+\ff has been developed using those tools. We recommend the use of
 the most recent \texttt{g++} version to build the binary. \emph{Any
 feedback
   concerning the use of any other compiler is appreciated.}
 
 \paragraph{Make} A version of \texttt{make} is obviously needed to
-build {\ff}. The GNU version, sometimes called \texttt{gmake} is
+build \ff. The GNU version, sometimes called \texttt{gmake} is
 recommended as well.
 
 
 \subsubsection{Building instructions}
 
-{\ff} uses a \texttt{configure} script to detect your configuration
+\ff uses a \texttt{configure} script to detect your configuration
 and generate \texttt{Makefile}s. First download an archive, then
 this script should be found in the \texttt{ff3d} directory. If it is
 not there or if you used \texttt{cvs} to get the code, you have to
@@ -537,7 +537,7 @@ options. To get the complete list of them, type
 \begin{verbatim}
 ./configure --help
 \end{verbatim}
-at the shell prompt. We will now discuss the {\ff} special options.
+at the shell prompt. We will now discuss the \ff special options.
 Note that most of ``\texttt{--enable-}'' option have an opposite
 ``\texttt{--disable-}'' option.
 \begin{description}
@@ -547,8 +547,8 @@ Note that most of ``\texttt{--enable-}'' option have an opposite
   \texttt{--enable-real\_t=float}. Others types should be added in the
   future.
 \item[\texttt{--enable-exec}] permits the use of the \texttt{exec}
-  instruction in {\ff} files. It is enabled by default. Since it
-  allows execution of external programs within {\ff}, it is a
+  instruction in \ff files. It is enabled by default. Since it
+  allows execution of external programs within \ff, it is a
   potentially dangerous for security. This is why it can be
   deactivated.
 \item[\texttt{--enable-debug}] is used to build a debugging version.
@@ -561,7 +561,7 @@ Note that most of ``\texttt{--enable-}'' option have an opposite
   \texttt{GUI} support. This option is automatically enabled if
   \texttt{VTK} and \texttt{Qt} are detected --- but can still be
   deactivated using the \texttt{--disable-gui} option
-\item[\texttt{--enable-pthread}] compiles {\ff} using POSIX Thread
+\item[\texttt{--enable-pthread}] compiles \ff using POSIX Thread
   this allows to proceed some tasks in parallel. It is enabled by
   default if the pthread library is found.
 \end{description}
@@ -578,7 +578,7 @@ few\footnote{or
 
 \section{Legal conditions}
 \subsection{Warning}
-{\ff} is a scientific product to help you solve Partial Differential
+\ff is a scientific product to help you solve Partial Differential
 Equations in 3 dimensions; it assumes a basic knowledge and
 understanding of the Finite Element Method and of the Operating
 System used. It is also necessary to read carefully this
@@ -611,11 +611,11 @@ See the \texttt{COPYING} file in ff3d's root directory, the exact
 terms of this licence can also be consult online at GNU project
 official web site: \URL{http://www.gnu.org/copyleft/gpl.html}.
 
-\chapter{An overview of {\ff}}
+\chapter{An overview of \ff}
 
 In this chapter we will focus on a fairly complex example so that
 the user will learn the existence of the main possibilities of
-{\ff}. In the next chapters we will use simpler examples while
+\ff. In the next chapters we will use simpler examples while
 focusing on different features. Finally in the last chapter more
 complex examples will be proposed.
 
@@ -657,7 +657,7 @@ program (\texttt{example1.ff}).
 %
 \CodeFichier{example1.ff}
 %
-The geometry is given in a {\pov} file (example1.pov)
+The geometry is given in a \pov file (example1.pov)
 \CodeFichier{example1.pov}
 
 \section{Describing the program step by step}
@@ -669,7 +669,7 @@ The geometry is given in a {\pov} file (example1.pov)
    \texttt{vector, vertex, scene, mesh, domain, double, function}
 \end{quote}
 and that each instruction is ended using a \emph{semicolon}. The
-syntax is borrowed from the {\cc}/{\cpp} language, whenever
+syntax is borrowed from the \cc/\cpp language, whenever
 possible.
 
 
@@ -681,10 +681,10 @@ $\setR^3$ elements and the \emph{double precision number}
 \texttt{pi} as $\pi$. These will be used later to define a box from
 the two points a and b meshed by an $(n_x,n_y,n_z)$ uniform
 Cartesian grid. \CodeFichierLignes{example1.ff}{5}{6} The
-\emph{scene} \texttt{S} is defined using the {\pov} description
+\emph{scene} \texttt{S} is defined using the \pov description
 contained in the file \texttt{ex\-am\-ple1.pov}. Since no path was
 given here, the file must be in the current directory, the same that
-contains \texttt{example1.ff}. Note also that {\cpp}-like
+contains \texttt{example1.ff}. Note also that \cpp-like
 commentaries can be used.
 
 \CodeFichierLignes{example1.ff}{7}{8}
@@ -715,7 +715,7 @@ interior of the object.
      v_\mathrm{exact} = \sin(\pi x) \sin(\pi y) \sin(\pi z)
    \end{array}\right.
 \end{bequation*}
-One can see that {\ff} supports the algebra of functions.
+One can see that \ff supports the algebra of functions.
 \texttt{x}, \texttt{y} and \texttt{z} have to be seen as functions
 by abuse of notation.
 
@@ -786,7 +786,7 @@ Which is
 \CodeFichierLignes{example1.ff}{27}{28}
 defines the \emph{function} \texttt{KiO}  as the \emph{indicator}
 function of \emph{objects} whose color is \texttt{<1,0,0>} in the
-{\pov} file:
+\pov file:
 \begin{bequation*}
    \mbox{\texttt{KiO}}(x,y,z) = \left|
    \begin{array}[l]{l}
@@ -847,7 +847,7 @@ saved separatly.
 These final lines give an other example of saving the data. This time
 the \texttt{raw} format is used: the only stored information is the
 values of the functions. The saving mesh is \texttt{M}. These files
-can be post-processed using {\dx}, for instance, using the cartesian
+can be post-processed using \dx, for instance, using the cartesian
 grid structure of \texttt{M}.
 
 \section{Running the program}
@@ -860,7 +860,7 @@ ff3d.exe example1.ff
 ./ff3d example1.ff
 \end{verbatim}
 under any Unix (if \texttt{ff3d} and \texttt{example1.ff} are in the
-same directory). Since {\ff} is quite verbose, the output is not
+same directory). Since \ff is quite verbose, the output is not
 reproduced here.
 
 The PDE system is discretized by the embedded fictitious domain method (EFDM)
@@ -870,24 +870,24 @@ Gradient Method not preconditioned.
 
 \section{Post-processing}
 This is the weakest point of \ff! \\
-Up to now, there is no graphical user interface in {\ff}. Thus one
+Up to now, there is no graphical user interface in \ff. Thus one
 needs to learn to use a visualization package also. In this part, we
 give a few hints for a typical visualization of the results. The
-visualization softwares we typically use are {\medit} and {\dx}. We
+visualization softwares we typically use are \medit and \dx. We
 recommend to the user to read the manuals of these packages.  Furthermore
 to obtained good looking picture one may have to add instructions
 specifically for graphics such as surface meshes.
 
-\subsection{Using {\medit}}
+\subsection{Using \medit}
 \label{sec:using-medit}
 
-{\medit} is a free of charge software. Binaries of this package can be
+\medit is a free of charge software. Binaries of this package can be
 downloaded at
 \begin{center}
   \URL{http://www-rocq1.inria.fr/gamma/medit/medit.html}.
 \end{center}
 The online documentation is in \emph{french}, but the software is very
-simple to use. Running {\ff} on \texttt{example1.ff} produces 4~files
+simple to use. Running \ff on \texttt{example1.ff} produces 4~files
 for visualization, 2 meshes files (\texttt{u.mesh} and
 \texttt{v.mesh}) and 2 data files (\texttt{u.bb} and \texttt{v.bb}).
 To post-process $u$, use the command
@@ -896,7 +896,7 @@ medit u
 \end{verbatim}
 in the directory that contains the \texttt{u.*} files. The
 figures~\ref{fig:ex1-u-medit} and~\ref{fig:ex1-v-medit} are obtained
-the following way: once {\medit} is launched
+the following way: once \medit is launched
 \begin{itemize}
 \item press \texttt{F1} to cut the mesh,
 \item press \texttt{m} to color the mesh with the data.
@@ -909,12 +909,12 @@ the following way: once {\medit} is launched
     \hfill
     \subfigure[$v$ on a cutting plane]
     {\label{fig:ex1-v-medit}\includegraphics[width=0.4\hsize]{example1-v-medit}}
-    \caption{\label{fig:example1-medit}{\medit} post-processing using
+    \caption{\label{fig:example1-medit}\medit post-processing using
       the visualization mesh \texttt{T}}
 
 \end{figure}
 %
-One can access the online help of {\medit} pressing the \texttt{h} key
+One can access the online help of \medit pressing the \texttt{h} key
 in the graphic window. As it was previously mentioned the
 visualization mesh \texttt{T} does not fit the exact geometry. It
 contains all the tetrahedra that intersect the computational domain.
@@ -933,20 +933,20 @@ The use of this software is quite intuitive for people used to
 \emph{dataflow} visualization packages. Information concerning the
 documentation of this software can be found on {\pw}'s web page.
 
-\subsection{Using {\dx}}
+\subsection{Using \dx}
 \label{sec:using-dx}
 
-Being a professional tool, {\dx} is very powerful but its use complex,
+Being a professional tool, \dx is very powerful but its use complex,
 reading the manual is necessary to get advantage of it and to produce
-good graphics. Lots of material about {\dx} can be found at
+good graphics. Lots of material about \dx can be found at
 \URL{http://www.opendx.org}.
 
-We will just give here the basic tips to start with {\dx}. First,
+We will just give here the basic tips to start with \dx. First,
 remember that no specific format is implemented by now. We just use
 the \texttt{raw} output, so, only computations on cartesian structured
 grids can be post-process. The process is the following:
 \begin{itemize}
-\item launch {\dx},
+\item launch \dx,
 \item click on \texttt{Import Data\ldots},
 \item choose \texttt{Grid or Scattered file}, and then
 \item on \texttt{Describe Data\ldots}
@@ -975,7 +975,7 @@ figures~\ref{fig:ex1-u-dx} and~\ref{fig:ex1-v-dx}.
      \hfill
      \subfigure[$v$ on a cutting plane, and the iso-surface 0.75]
      {\label{fig:ex1-v-dx}\includegraphics[angle=0,width=0.45\hsize]{example1-v-dx}}
-     \caption{\label{fig:example1-dx}{\dx} post-processing using the
+     \caption{\label{fig:example1-dx}\dx post-processing using the
        background mesh \texttt{M}}
    \end{center}
 \end{figure}
@@ -1158,7 +1158,7 @@ extend $u_\Gamma$ into $\tilde u_\Gamma$ in $C-\Omega$ and to solve
 However in theory the precision is less than with the first method.
 
 \subsection{Implementation by hand}
-In {\ff} you may either do the EFDM by yourself or let it be done
+In \ff you may either do the EFDM by yourself or let it be done
 automatically by specifying the domain (see section~\ref{??}). There
 are others approaches to EFDM
 \cite{kuznetsov}\cite{glowinski}\cite{bruneau}.
@@ -1278,7 +1278,7 @@ but is can also be done manually as in
     in each picture.}
 \end{figure}
 
-\chapter{Solving problems with {\ff}}
+\chapter{Solving problems with \ff}
 \label{sec:solvpb-w-ff3d}
 
 \section{Geometry definition}
@@ -1307,23 +1307,23 @@ outside objects and also to compute boundary integrals on the
 objects.
 
 
-In {\ff}, the geometry of the domain is given using \emph{Virtual
+In \ff, the geometry of the domain is given using \emph{Virtual
 Reality} (VR) data. It means that the domain is defined as \emph{set
    operations}\footnote{set operations are union, extrusion and intersection.}
 on simple \emph{primitive} shapes\footnote{box, sphere, cylinder,
 cone,\ldots}. For various reasons\footnote{Mostly because it is a
-freeware}, the language chosen to describe VR is {\pov}'s.
+freeware}, the language chosen to describe VR is \pov's.
 
 
-Image synthesis softwares such as {\pov} define \emph{scenes} as a
+Image synthesis softwares such as \pov define \emph{scenes} as a
 collection of simple objects with set operations on them. But they
 also worry about realistic rendering and so a number of features are
 irrelevant for us, such as the camera, the type of light, the
 textures\footnote{One should note that those keywords are or will be
-  \textbf{ignored} by {\ff} compiler, so you don't have to modify the
-  scene you rendered with {\pov}. However during the development phase
-  we suggest that POV lines not used by {\ff} be started by a /**/ which
-  will tell {\ff} to ignore the whole line}.  What we need is simply
+  \textbf{ignored} by \ff compiler, so you don't have to modify the
+  scene you rendered with \pov. However during the development phase
+  we suggest that POV lines not used by \ff be started by a /**/ which
+  will tell \ff to ignore the whole line}.  What we need is simply
 to define a scene as a collection of objects, know what are the set
 operations that have been applied to them and name each object.
 Therefore, for a scene made of a sphere and a brick, the following is
@@ -1354,12 +1354,12 @@ box {
 }
 \end{code}
 \emph{The color which is assigned to each object will be used by
-{\ff} to identify the object and its boundary condition}, so it is
+\ff to identify the object and its boundary condition}, so it is
 important to distinguish colors if boundary conditions are
 different.
 
 Colors like \texttt{rgbf <a,b,c,d>} define objects which will not be
-identified by {\ff}, and so are used only for graphics.
+identified by \ff, and so are used only for graphics.
 
 \begin{figure}[ht]
    \begin{center}
@@ -1367,16 +1367,16 @@ identified by {\ff}, and so are used only for graphics.
      \caption{A green sphere and a blue cube. The
      transparent box is for graphic use only (to see the computational
 domain used)
-     but {\ff} will check that all objects are contained in it.}
+     but \ff will check that all objects are contained in it.}
      \label{fig:scene1}
    \end{center}
 \end{figure}
 
-The user is sent to the {\pov} language manual for a complete
-reference, but here are some \emph{conventions} used in {\ff} and
-some basis to the {\pov} language.
+The user is sent to the \pov language manual for a complete
+reference, but here are some \emph{conventions} used in \ff and
+some basis to the \pov language.
 
-\subsection{{\pov} Language Conventions for {\ff}}
+\subsection{\pov Language Conventions for \ff}
 \label{sec:pov-lang-conv}
 
 \paragraph{References:}
@@ -1386,20 +1386,20 @@ constants and boundary conditions using \emph{references} (indices
 that characterize \emph{degrees of freedom}).
 
 Since the geometry description is not contained in the mesh, but
-comes from a {\pov} file, {\ff} uses \emph{objects colors} as
+comes from a \pov file, \ff uses \emph{objects colors} as
 references. So the reference is not given by an \emph{integer} but
 by an $\setR^3$ vector such as:
 \begin{code}
 <a,b,c>
 \end{code}
 where \texttt{a}, \texttt{b} and \texttt{c} are three \emph{double}.
-The colors in {\pov} being given by values of red, green and blue.
+The colors in \pov being given by values of red, green and blue.
 So to visualize the scene before computation one should choose
 pleasing values \texttt{a}, \texttt{b} and \texttt{c} in $[0,1]$ but
-as far as {\ff} goes these values are unimportant since they are used
+as far as \ff goes these values are unimportant since they are used
 only in comparison tests.
 
-\subsection{{\pov} language basics}
+\subsection{\pov language basics}
 \label{sec:pov-language-basics}
 
 The following subset of the \pov language is imlemented:
@@ -1443,7 +1443,7 @@ whose radius is $0.2$. Its reference is \texttt{<1,0,1>}.
 \label{sec:boolops}
 
 The main interest of CSG is the ability of combining all primitives
-and built objects. {\pov}'s way of doing it is given bellow.
+and built objects. \pov's way of doing it is given bellow.
 
 \paragraph{object:}
 
@@ -1477,8 +1477,8 @@ $(1,-1,1)$. The obtained object has the reference $(1,0,1)$. The
 union can be operated on $n$ objects.
 \begin{remark}
   One can substitute the keyword \texttt{merge} to \texttt{union}.
-  There is strictly \emph{no difference} in {\ff} as opposed to
-  {\pov}.
+  There is strictly \emph{no difference} in \ff as opposed to
+  \pov.
 \end{remark}
 
 \paragraph{intersection:}
@@ -1518,8 +1518,8 @@ then, the $n-1$ objects are extruded from the first one.
 \section{Language Basics}
 \label{sec:blueb-instr}
 
-{\ff} derives its syntax from {\cpp} in a reasonable way! So, people
-familiar to {\cc} or {\cpp} should  learn the language easily (the
+\ff derives its syntax from \cpp in a reasonable way! So, people
+familiar to \cc or \cpp should  learn the language easily (the
 biggest difficulty being that one does not know which subset of \cpp
 is implemented). At the same time, someone unfamiliar with those
 languages should not be afraid since it is a
@@ -1538,13 +1538,13 @@ languages should not be afraid since it is a
    \end{itemize}
 }
 \begin{remark}
-To describe the language of \ff3d we use the BNF conventions:  $<~>$ for non terminals, $[~]$ for optionals.
+To describe the language of \ff we use the BNF conventions:  $<~>$ for non terminals, $[~]$ for optionals.
 \end{remark}
 
 \subsection{Simple types}
 
 In the following we describe the two basic types of variables that
-can be declared in {\ff}: \texttt{double} and
+can be declared in \ff: \texttt{double} and
 \texttt{vector/vertex}($\in\setR^3$). The language supports other
 types such as \emph{boolean} or \emph{string} but they are only used
 internally {(up to now)}.
@@ -1578,7 +1578,7 @@ determined.
    \begin{center}
      \begin{tabular}{|c|c|}
        \hline
-       {\ff} syntax &mathematical meaning\\
+       \ff syntax &mathematical meaning\\
        \hline
        \hline
        \texttt{abs(a)}&$|a|$\\
@@ -1599,7 +1599,7 @@ determined.
    \end{center}
 \end{table}
 
-The table~\ref{tab:double-functions} shows {\ff} functions that can
+The table~\ref{tab:double-functions} shows \ff functions that can
 be used on \texttt{double}.
 
 
@@ -1613,10 +1613,10 @@ By now, there is no difference between \texttt{vertex} and
 \texttt{vector} but the \texttt{vertex} object could be enriched for
 future use.
 
-Also, for {\pov} compatibility, one can use indifferently
+Also, for \pov compatibility, one can use indifferently
 the notations \texttt{(a,b,c)} or \texttt{<a,b,c>}. We suggest the
 use of \texttt{<a,b,c>} only when the \texttt{vector} refers to the
-color of a {\pov} object.
+color of a \pov object.
 
 
 Since $\setR^3$ algebra is implemented, one can write the following
@@ -1626,18 +1626,20 @@ vector w = 2*(1,1,1)+(-2*2.5,1,2);
 \end{code}
 then \texttt{w} will contain $(-3,3,4)$.
 
-begin{remark}
-\ff3d does not differentiate between integers and reals at the syntax level of the language.  For instance for-loops indices are declared as double.
+\begin{remark}
+  \ff does not differentiate between integers and reals at the syntax
+  level of the language.  For instance for-loops indices are declared
+  as double.
+\end{remark}
 
-\subsection{Complex types.}
+\subsection{Complex types}
 By complex types we do not mean imaginary types nor ``composed''
 types such as structures or classes but types whose behavior needs
 some enlightenment.
 
-
 \paragraph{function:}
 
-Scalar functions algebra is implemented in {\ff}. It means that the
+Scalar functions algebra is implemented in \ff. It means that the
 user can manipulate scalar functions in an analytic way, \emph{i.e.}
 manipulating the functions and not their approximations.
 
@@ -1657,7 +1659,7 @@ function p = 2*x + y + x*z + z^3;
 with the obvious meaning $p(x,y,z) = 2x+y+xy+z^3$.
 
 
-The built-in \texttt{function}s in {\ff} are listed in
+The built-in \texttt{function}s in \ff are listed in
 table~\ref{tab:built-in-functions}. For example, one could redefine
 the $(x,y,z)\longmapsto tan(x)$ function using the name tag
 \texttt{tan\_x} by:
@@ -1679,7 +1681,7 @@ double cos1 = cos(1);
    \begin{center}
      \begin{tabular}{|c|c|}
        \hline
-       {\ff} syntax &mathematical meaning\\
+       \ff syntax &mathematical meaning\\
        \hline
        \hline
        \texttt{abs(f)}&$|f|$\\
@@ -1736,17 +1738,17 @@ interpolation to calculate $f(1,1,1)$.
 \section{Instructions for the Geometry}
 
 \subsection{scene:}
-VR data comes from a {\pov} file. The geometry informations
+VR data comes from a \pov file. The geometry informations
 contained in this file are stored in a \texttt{scene} variable.
 
 The syntax is very simple:
 \begin{code}
 scene S = pov("scene.pov");
 \end{code}
-Then \texttt{S} contains the {\pov} \emph{scene} described in the
+Then \texttt{S} contains the \pov \emph{scene} described in the
 file \texttt{scene.pov}.
 
-One can define many \emph{scene}s in one {\ff} file. In that latter
+One can define many \emph{scene}s in one \ff file. In that latter
 case, to avoid ambiguities, the last \emph{used} scene is the
 current one. Lets look at the following example:
 \begin{code}[numbers=left]
@@ -1769,12 +1771,12 @@ The \texttt{domain} keyword defines the
 (fictitious) computational domain
 \begin{quote}
   \textbf{\Red{Defining the \emph{computational domain} is one of the
-      most critical part of a {\ff} simulation. A clever definition of
-      the domain may simplify the syntax and make {\ff} run faster.\\
+      most critical part of a \ff simulation. A clever definition of
+      the domain may simplify the syntax and make \ff run faster.\\
       This part is very important and needs a very good understanding
       in order to create your own simulations.}}
 \end{quote}
-Several \texttt{domain}s can be defined in a single {\ff} file.
+Several \texttt{domain}s can be defined in a single \ff file.
 \texttt{Domain}s can be used for different purpose:
 \begin{itemize}
 \item they simplify the writing of the PDE. Only one domain $\Omega$ can be
@@ -1793,8 +1795,8 @@ Alternatively the problem could also be set as
     +\frac 1\epsilon\int_M(1-\mathbf{1}_{\Omega})uv
     = \int_{M} \mathbf{1}_{\Omega}fv\qquad \forall v\in H^1(M).
   \end{equation*}
-\item The domain is also necessary to define {\pov} boundary conditions:
-  the only {\pov} borders that can be used are those explicitly used
+\item The domain is also necessary to define \pov boundary conditions:
+  the only \pov borders that can be used are those explicitly used
   in the keyword  \texttt{domain}.
 \item Finally a domain can be used to define characteristic functions
   \begin{equation*}
@@ -1807,7 +1809,7 @@ Alternatively the problem could also be set as
     \right.
   \end{equation*}
   using the simple syntax \texttt{one(Omega)}. This can be useful for
-  instance to define different materials using a {\pov} geometry
+  instance to define different materials using a \pov geometry
   description.
 \end{itemize}
 
@@ -1816,7 +1818,7 @@ background mesh \textbf{as much as possible} to describe your
 geometry.
 \begin{enumerate}
 \item This means for instance that to solve external problems you do
-  not need to specify an outer box in the {\pov} file.
+  not need to specify an outer box in the \pov file.
 \item This has also the advantage of improving the approximation at
   those borders since the standard finite element method is used
   there.
@@ -1860,7 +1862,7 @@ mesh M = structured(n,a,b);
 puts 20 intervals on the $x$-edge of the box $(0,1)\times(0,2)\times(0,3)$
 and 30 intervals on the $y$-edge and 40 on the $z$-edge.
 
-There are two kinds of meshes in {\ff}: volume and surface. The
+There are two kinds of meshes in \ff: volume and surface. The
 volume meshes are only \emph{cartesian
    structured} meshes, \emph{i.e.}  a box regularly meshed by
  hexahedra. Surface meshes are composed of triangles or
@@ -1872,7 +1874,7 @@ mesh as in
 \begin{code}
    mesh m = surface(<1,0,0>, S, M);
 \end{code}
-where \texttt{<1,0,0>} is the \emph{reference} of a {\pov} object,
+where \texttt{<1,0,0>} is the \emph{reference} of a \pov object,
 given by the scene \texttt{S} and \texttt{M} a \emph{structured}
 mesh, all of them having  been declared earlier.
 \begin{remark}
@@ -1889,7 +1891,7 @@ mesh, all of them having  been declared earlier.
 
 \paragraph{solve:}
 
-The \emph{\texttt{solve} block} is of course special to {\ff} and
+The \emph{\texttt{solve} block} is of course special to \ff and
 should be studied with attention:
 \begin{code}
 solve (<unknown list>) in <domain> by <mesh> [<solver options>] {
@@ -1975,7 +1977,7 @@ Here comes the complete list of options.
    \end{description}
  \endbreakbox
 
-{\ff} treats the options the following way: the parser reads the
+\ff treats the options the following way: the parser reads the
 option set and builds a tree associated to it. Then when
 \texttt{solve} starts, each \emph{parametrizable} object reads its
 options when it is built. It looks first in the tree and if an
@@ -2048,7 +2050,7 @@ using the \texttt{pde(<unknownid>)} structure.
 
 \begin{remark}
    \label{rem:pde-dec-difficulties}
-   It helps to rememeber that {\ff} uses this information to construct
+   It helps to rememeber that \ff uses this information to construct
    a variational formulation \footnote{This variational formulation is
 needed by
      the \emph{finite element} discretization process.}. If the
@@ -2079,9 +2081,9 @@ it stands for solving:
    \right.
 \end{bequation*}
 
-{\ff} and the mathematical syntax are quite close, but that the
+\ff and the mathematical syntax are quite close, but that the
 condition $\frac{\partial u}{\partial n} = 0 \mbox{ on
-}\partial\Omega\setminus\partial M$ is \emph{implicit} in {\ff}
+}\partial\Omega\setminus\partial M$ is \emph{implicit} in \ff
 because the user has forgotten to specify what boundary condition to
 apply on that boundary. For more details on boundary conditions see
 section~\ref{sec:pde-system-syntax}, and ~\ref{sec:bound-cond-synt}.
@@ -2116,7 +2118,7 @@ problem~(\ref{eq:vect-pb}) is well posed.
 Here comes the associated code in {\ff } script:
 \CodeFichierLignes{example3.ff}{23}{44}.
 Lines 28 and 37 are important! Even if they are redundant they must be provided by
-the user since the Green formula is not computed by {\ff}, but only
+the user since the Green formula is not computed by \ff, but only
 a correspondence is made between PDE operators and variational
 operators.  Recall that \texttt{dnu} is not the normal derivative but the co-normal derivative (see remark \ref{dnu}).
 
@@ -2169,7 +2171,7 @@ This leads to the final variational formula: \Blue{
    \end{multline}
 }
 
-It would not be an easy task to make {\ff} automatically
+It would not be an easy task to make \ff automatically
 compute~(\ref{eq:associated-var-form}), i.e. with the boxed terms. So those terms have to be provided explicitly by
 the user following the example. Some of the translations are given
 bellow.
@@ -2177,7 +2179,7 @@ bellow.
 \begin{center}
    \begin{tabular}{|l|l|l|}
      \hline
-     {\ff} & leading to & comment \\
+     \ff & leading to & comment \\
      \hline
      \hline
      \texttt{-div(grad(u))} & $\int_\Omega\nabla u\cdot\nabla w_1$ & it is
@@ -2235,7 +2237,7 @@ that $u=u_0$ on $\Gamma_2$ and
 \end{bequation}
 
 It is this formula~(\ref{eq:doc-vari-formula}) that must be entered
-in the {\ff} code \CodeFichierLignes{example4.ff}{13}{22} Note the
+in the \ff code \CodeFichierLignes{example4.ff}{13}{22} Note the
 presence of the \texttt{test(w)} statement. It is here to define a
 (list of) test functions used in the \emph{bilinear} forms. The
 \emph{test function variables} only live within the solve
@@ -2258,7 +2260,7 @@ The last lines define the Dirichlet boundary conditions. Note that
 as in section~\ref{sec:bound-cond-synt}, only Dirichlet conditions
 are allowed at this level of the problem description.
 
-This example shows what is a ``{\ff} variational formula''.
+This example shows what is a ``\ff variational formula''.
 Basically, it is an equation made of linear and bilinear terms. A
 linear form is
 \begin{bequation*}
@@ -2272,7 +2274,7 @@ where $w$ \emph{must} be a \emph{test function} too and $u$
 \emph{must} be an \emph{unknown}. \emph{All others combination are
    forbidden!}
 
-So the general form of a ``{\ff} variational formula'' is
+So the general form of a ``\ff variational formula'' is
 \begin{bequation*}
    \sum_j\sum_i a_{ij}(u_i,w_j)=\sum_j l_j(w_j).
 \end{bequation*}
@@ -2288,7 +2290,7 @@ Lets now reconsider the problem~(\ref{eq:vect-pb}) and solve it
 using a variational formula.
 
 The associated variational formula is still given
-by~(\ref{eq:associated-var-form}). So, the {\ff} code is written
+by~(\ref{eq:associated-var-form}). So, the \ff code is written
 immediately by
 
 \CodeFichierLignes{example5.ff}{23}{42}
@@ -2307,7 +2309,7 @@ table~\ref{tab:built-in-operators}.
    \begin{center}
      \begin{tabular}{|c|c|c|}
         \hline
-        {\ff} operator & mathematical & bilinear form ($\forall v$)\\
+        \ff operator & mathematical & bilinear form ($\forall v$)\\
         \hline
         \hline
        \texttt{mu*u} & $\mu u$ & $\int\mu uv$\\
@@ -2386,7 +2388,7 @@ $$
 To refer to borders one uses the following syntax:
 \begin{itemize}
 \item \texttt{on <a,b,c>} when the condition is applied on the border of
-   the object having a {\pov} reference \texttt{<a,b,c>}.
+   the object having a \pov reference \texttt{<a,b,c>}.
 \item \texttt{on M} (where \texttt{M} is a \emph{structured mesh})
    when the condition is to be applied on the border of \texttt{M}.
 \item \texttt{on M <modifier>} where \texttt{<modifier>} is one of
@@ -2418,7 +2420,7 @@ a Robin condition on the surface meshed by \texttt{S}.
 \subsection{Bilinear forms.}
 \label{sec:bilinear-forms}
 
-Bilinear forms implemented in {\ff} are of the type
+Bilinear forms implemented in \ff are of the type
 \begin{bequation*}
    a(u,w)=\int_{\mathcal{O}}{\mathcal{A}}(u,w),
 \end{bequation*}
@@ -2429,7 +2431,7 @@ and $\mathcal{A}$ is such that
 \end{bequation*}
 with $\mathcal{D}^i_u$ and $\mathcal{D}^i_w$ being two partial
 differential operators of order $0$ or $1$; and $u$, $w$ two
-functions.  To be a ``{\ff} bilinear form'', it is required for $u$
+functions.  To be a ``\ff bilinear form'', it is required for $u$
 to be an \emph{unknown} and for $w$ to be a \emph{test function}.
 
 The possible choices for operators $\mathcal{D}_u$ and
@@ -2439,7 +2441,7 @@ $\mathcal{D}_w$ are given at table~\ref{tab:built-in-var-operator}.
    \begin{center}
      \begin{tabular}{|c|c|}
         \hline
-        {\ff} operator &mathematical meaning\\
+        \ff operator &mathematical meaning\\
         \hline
         \hline
        \texttt{v} & $v$ (order $0$ operator)\\
@@ -2464,7 +2466,7 @@ table~\ref{tab:built-in-operators}).
 
 \subsection{Linear forms.}
 \label{sec:linear-forms} In the same way, linear forms implemented
-in {\ff} are defined as
+in \ff are defined as
 \begin{bequation*}
    l(w)=\int_{\mathcal{O}}\sum_i\mathcal{L}^i(w).
 \end{bequation*}
@@ -2562,7 +2564,7 @@ With the following options:
        \hline
        MEdit (mesh) & \texttt{medit}\\
        \hline
-       {\pw} / {\mv} & \texttt{vtk}\\
+       {\pw} / \mv & \texttt{vtk}\\
        \hline
      \end{tabular}
      \caption{Supported file formats}
@@ -2604,7 +2606,7 @@ With the following options:
  \begin{remark}[\texttt{raw} format]
    The \texttt{raw} format does not store any information concerning
    the mesh. The generated file only contain the function values. It is
-   mainly used to post-process data using {\dx} on cartesian meshes.
+   mainly used to post-process data using \dx on cartesian meshes.
  \end{remark}
 
  \begin{remark}[\texttt{vtk} format]
@@ -2700,7 +2702,7 @@ from the same file.
 
 \paragraph{User defined format}
 This provides more basic stuffs to allow the user to read/write to
-console or files. The way to use them is similar to {\cpp} streams
+console or files. The way to use them is similar to \cpp streams
 so one manipulates low level objects and builds his own format.
 
 The syntax is the following
@@ -2712,7 +2714,7 @@ By now, only \emph{output} \texttt{stream}s are implemented,
 \emph{input} \texttt{stream}s will be introduced in the future.
 
 Let us now introduce the \texttt{cout} stream. It is a predefined
-\emph{output} \texttt{stream} that behaves like in {\cpp}. For
+\emph{output} \texttt{stream} that behaves like in \cpp. For
 instance, the following code
 \begin{code}
    double i = 10;
@@ -2748,18 +2750,18 @@ will create a set of 10 files named \texttt{file0}, \texttt{file1},...
 to \texttt{file9} that contain their number.
 
 \begin{remark}[\texttt{ofstream} synchronization]
-  {\ff}'s \texttt{ofstream} is not buffered: this means that it should
+  \ff's \texttt{ofstream} is not buffered: this means that it should
   be used 
 \end{remark}
 
 \subsection{Statements}
 
-Syntax for statements in {\ff} follows the rules of {\cc} or {\cpp}.
+Syntax for statements in \ff follows the rules of \cc or \cpp.
 
 
 \subsection{Conditional statements.}
 
-In {\ff}, only the \texttt{if} statement is implemented. Its syntax
+In \ff, only the \texttt{if} statement is implemented. Its syntax
 is
 \begin{code}
    if (<boolexp>) { <instruction>; | <bloc> }
@@ -2816,7 +2818,7 @@ For more clarity one may prefer the following notations:
 \CodeFichierLignes{example2.ff}{1}{4}
 
 Since the geometry is very simple here one has to create an empty
-\emph{scene}. This {\pov} scene will be describe by an empty file:
+\emph{scene}. This \pov scene will be describe by an empty file:
 \texttt{"empty.pov"}. The \emph{domain} $\mathtt{O}$ will be
 declared by
 
@@ -2828,19 +2830,19 @@ last line is used to save the data in the file \texttt{"u.dat"}.
 \chapter{Appendix A}
 \label{appendixA}
 
-\section{Using ff3d within Windows and Cygwin}
+\section{Using \ff within Windows and Cygwin}
 
 \begin{description}
 \item[Step 1] Download and install the unix-in-windows software
 \texttt{cygwin}.  (Note that this step is not essential and that
 if you do not want to do it, you can download cygwin1.dll which is
 the dynamic lib for cygwin compatibility and place it next to
-ff3d.exe.)
+\texttt{ff3d.exe}.)
 
 \item[Step 2] Download and install a graphic package
-compatible with ff3d such as \texttt{medit, openDX, T3D}.
+compatible with \ff such as \texttt{medit, openDX, T3D}.
 
-\item[Step 3] Download ff3d and the examples.
+\item[Step 3] Download \ff and the examples.
 
 \item[Step 4] Optional: download and install \texttt{POV-Ray}
 \end{description}
@@ -2874,7 +2876,7 @@ and do a change directory command\\
 \texttt{./ff3d example1.txt} \\
 The following should appear
 %
-\item Do a graphic command on the new files generated by ff3d in
+\item Do a graphic command on the new files generated by \ff in
 this case \texttt{u.dat,v.dat}
 \end{enumerate}
 
