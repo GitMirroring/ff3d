@@ -70,13 +70,13 @@ dnl Check debugging mode for compilation.
 
   if test $ac_use_debug_code = "yes"
   then
-    CXXFLAGS="-g -Wall"
-    CFLAGS="-g -Wall"
+    CXXFLAGS="$CXXFLAGS -g -Wall"
+    CFLAGS="$CFLAGS -g -Wall"
   else
     if test $ac_use_opt_code = "yes"
     then
-      CXXFLAGS="-Wall -DNDEBUG -O2 -funroll-all-loops -fargument-noalias-global -fno-gcse"
-      CFLAGS="-Wall -DNDEBUG -O2 -funroll-all-loops -fargument-noalias-global -fno-gcse"
+      CXXFLAGS="$CXXFLAGS -Wall -DNDEBUG -O2 -funroll-all-loops -fargument-noalias-global -fno-gcse"
+      CFLAGS="$CFLAGS -Wall -DNDEBUG -O2 -funroll-all-loops -fargument-noalias-global -fno-gcse"
     else
       CXXFLAGS="$CXXFLAGS -Wall -DNDEBUG"
       CFLAGS="$CFLAGS -Wall -DNDEBUG"
