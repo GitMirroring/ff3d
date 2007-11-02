@@ -48,10 +48,21 @@ public:
   ConjugateGradient(const VectorType& f,
 		    const MatrixType& A, 
 		    const PreconditionerType& C,
-		    VectorType& x)
+		    VectorType& x,
+		    const int maxiter = -1,
+		    const real_t epsilon = -1.)
   {
-    __epsilon  = __options.value().epsilon();
-    __maxiter = __options.value().maxiter();
+    if (epsilon == -1) {
+      __epsilon  = __options.value().epsilon();
+    } else {
+      __epsilon = epsilon;
+    }
+
+    if (maxiter == -1) {
+      __maxiter = __options.value().maxiter();
+    } else {
+      __maxiter = maxiter;
+    }
 
     ffout(2) << "- conjugate gradient\n";
     ffout(3) << "  epsilon = "
