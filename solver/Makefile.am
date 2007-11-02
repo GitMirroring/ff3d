@@ -191,11 +191,13 @@ noinst_HEADERS	=						\
 	Solver.hpp						\
 	SolverDriver.hpp					\
 	SolverDriverOptions.hpp					\
+	SolverInformationCenter.hpp				\
 	SpectralConformTransformation.hpp			\
 	SpectralFunction.hpp					\
 	SpectralLegendreDiscretizationConform.hpp		\
 	SpectralLegendreDiscretizationNonConform.hpp		\
 	SpectralLegendreDiscretizer.hpp				\
+	SpectralFEMPreconditioner.hpp				\
 	SpectralMesh.hpp					\
 	SpectralMethod.hpp					\
 	Structured3DMesh.hpp					\
@@ -323,6 +325,8 @@ libffsolve_a_SOURCES =						\
 	ScalarFunctionReaderVTK.cpp				\
 	SolverDriver.cpp					\
 	SpectralConformTransformation.cpp			\
+	SpectralFEMPreconditioner.cpp				\
+	SpectralLegendreDiscretizationConform.cpp		\
 	SpectralMesh.cpp					\
 	SpectralMethod.cpp					\
 	Structured3DMesh.cpp					\
