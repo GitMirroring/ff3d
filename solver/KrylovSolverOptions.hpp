@@ -45,6 +45,7 @@ public:
     diagonal,
     incompleteCholeski,
     multiGrid,
+    spectralFEM,
     none
   };
 
@@ -107,6 +108,9 @@ public:
     // autodoc: "multigrid finite difference solver. By now, the grid must be $(2^{n_x}+1)\times(2^{n_y}+1)\times(2^{n_z}+1)$."
     (*E2).addSwitch("multigrid",
 		   KrylovSolverOptions::multiGrid);
+    // autodoc: "preconditions a spectral method by a finite element method"
+    (*E2).addSwitch("sfem",
+		   KrylovSolverOptions::spectralFEM);
     // autodoc: "no preconditioning"
     (*E2).addSwitch("none",
 		   KrylovSolverOptions::none);

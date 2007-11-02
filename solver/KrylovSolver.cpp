@@ -27,9 +27,11 @@
 #include <KrylovSolver.hpp>
 
 #include <Preconditioner.hpp>
+
 #include <DiagPrecond.hpp>
 #include <IncompleteCholeskiFactorization.hpp>
 #include <IdentityPrecond.hpp>
+#include <SpectralFEMPreconditioner.hpp>
 
 #include <PDESystem.hpp>
 
@@ -64,7 +66,7 @@ void KrylovSolverDim(ReferenceCounting<Vector<real_t> > u,
 
   switch (pType) {
   case KrylovSolverOptions::none: {
-    P = new IdentityPredond(problem);
+    P = new IdentityPrecond(problem);
     break;
   }
   case KrylovSolverOptions::diagonal: {
@@ -85,6 +87,10 @@ void KrylovSolverDim(ReferenceCounting<Vector<real_t> > u,
 		      static_cast<const SparseMatrix&>(A),
 		      degreeOfFreedomSet,
 		      *meshShape);
+    break;
+  }
+  case KrylovSolverOptions::spectralFEM: {
+    P = new SpectralFEMPreconditioner(problem);
     break;
   }
   default: {
