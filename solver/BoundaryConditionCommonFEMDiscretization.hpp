@@ -59,7 +59,7 @@ public:
   typedef
   typename MeshType::CellType
   CellType;			/**< Geometry of the finite
-				     element */
+				   element */
 
   typedef
   typename FiniteElementTraits<CellType, TypeOfDiscretization>::Type
@@ -523,7 +523,7 @@ protected:
 
     typedef
       typename FiniteElementTraits<BoundaryCellType,
-                                   TypeOfDiscretization>::JacobianTransformation
+                                  TypeOfDiscretization>::JacobianTransformation
       BoundaryConformTransformationJacobian;
 
     typedef
@@ -769,28 +769,25 @@ protected:
       case VariationalBilinearBorderOperator::alphaUV: {
 	const VariationalBorderOperatorAlphaUV& V
 	  = dynamic_cast<const VariationalBorderOperatorAlphaUV&>(*i->first);
-	if (V.unknownNumber() == V.testFunctionNumber()) {
-
-	  const Mesh& boundaryMesh = (*i->second);
-	  switch(boundaryMesh.type()) {
-	  case Mesh::surfaceMeshTriangles: {
-	    __bc.__getDiagonalNaturalBoundaryConditions(V.alpha(),
-							V.testFunctionNumber(), z,
-							dynamic_cast<const SurfaceMeshOfTriangles&>(boundaryMesh));
-	    break;
-	  }
-	  case Mesh::surfaceMeshQuadrangles: {
-	    __bc.__getDiagonalNaturalBoundaryConditions(V.alpha(),
-							V.testFunctionNumber(), z,
-							dynamic_cast<const SurfaceMeshOfQuadrangles&>(boundaryMesh));
-	    break;
-	  }
-	  default: {
-	    throw ErrorHandler(__FILE__,__LINE__,
-			       "not implemented",
-			       ErrorHandler::unexpected);
-	  }
-	  }
+	const Mesh& boundaryMesh = (*i->second);
+	switch(boundaryMesh.type()) {
+	case Mesh::surfaceMeshTriangles: {
+	  __bc.__getDiagonalNaturalBoundaryConditions(V.alpha(),
+						      V.testFunctionNumber(), z,
+						      dynamic_cast<const SurfaceMeshOfTriangles&>(boundaryMesh));
+	  break;
+	}
+	case Mesh::surfaceMeshQuadrangles: {
+	  __bc.__getDiagonalNaturalBoundaryConditions(V.alpha(),
+						      V.testFunctionNumber(), z,
+						      dynamic_cast<const SurfaceMeshOfQuadrangles&>(boundaryMesh));
+	  break;
+	}
+	default: {
+	  throw ErrorHandler(__FILE__,__LINE__,
+			     "not implemented",
+			     ErrorHandler::unexpected);
+	}
 	}
 	break;
       }
@@ -1125,7 +1122,7 @@ protected:
   template <typename VectorType>
   static void
   __StandardDirichletBorderBilinearOperatorTransposedTimesX(const BoundaryConditionCommonFEMDiscretization<MeshType,
-						                                                           TypeOfDiscretization>& bc,
+							                                                   TypeOfDiscretization>& bc,
 							    const VectorType& x,
 							    VectorType& z)
   {
