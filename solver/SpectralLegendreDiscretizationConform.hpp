@@ -132,7 +132,6 @@ public:
     ffout(3) << " [cost: " << t << ']';
     ffout(2) << '\n';
   }
-  
 public:
   
   /** 
@@ -150,24 +149,12 @@ public:
 					BaseMatrix& a,
 					BaseVector& bb,
 					const DegreeOfFreedomSet& dof,
-					const DiscretizationType& discretizationType)
-    : Discretization(Discretization::spectral,
-		     p, a, bb),
-      __spectralLegendreDiscretizer(p,m,a,bb,dof,discretizationType),
-    __degreeOfFreedomSet(dof),
-      __mesh(m)
-  {
-    ;
-  }
-  
+					const DiscretizationType& discretizationType);  
   /** 
    * Destructor
    * 
    */
-  ~SpectralLegendreDiscretizationConform()
-  {
-    ;
-  }
+  ~SpectralLegendreDiscretizationConform();
 };
 
     
