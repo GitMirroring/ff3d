@@ -50,6 +50,8 @@
 #include <P1Triangle3DFiniteElement.hpp>
 #include <P2Triangle3DFiniteElement.hpp>
 
+#include <SolverInformationCenter.hpp>
+
 #include <config.h>
 
 #ifdef HAVE_PTHREAD
@@ -113,11 +115,17 @@ ThreadStaticCenter()
   /// Language statics
   VariableLexerRepository::create();
   VariableRepository::create();
+
+  // Solver information manager
+  SolverInformationCenter::create();
 }
 
 ThreadStaticCenter::
 ~ThreadStaticCenter()
 {
+  // Solver information manager
+  SolverInformationCenter::destroy();
+
   /// Language statics
   VariableRepository::destroy();
   VariableLexerRepository::destroy();
