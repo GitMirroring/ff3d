@@ -30,6 +30,7 @@
 \usepackage{makeidx}
 \usepackage{subfigure}
 \usepackage{sectsty}
+\usepackage{xspace}
 
 %\usepackage[osfeqnnum]{mathpazo}
 %\usepackage[mathcal]{euler}
@@ -54,12 +55,12 @@
 \def\hin{\hbox{ in }}
 \def\hon{\hbox{ on }}
 %% \def\uu#1{\underline{\underline{#1}}}
-\def\ff{\texttt{Free\-FEM\-3D}}
-\def\pov{\texttt{POV-Ray}}
-\def\medit{\texttt{Medit}}
-\def\pw{\texttt{ParaView}}
-\def\mv{\texttt{MayaVi}}
-\def\dx{\texttt{OpenDx}}
+\def\ff{\texttt{Free\-FEM\-3D}\xspace}
+\def\pov{\texttt{POV-Ray}\xspace}
+\def\medit{\texttt{Medit}\xspace}
+\def\pw{\texttt{ParaView}\xspace}
+\def\mv{\texttt{MayaVi}\xspace}
+\def\dx{\texttt{OpenDx}\xspace}
 
 \def\eq#1{\Blue{\begin{equation}#1\end{equation}}}
 \def\eqa#1{\Blue{\begin{eqnarray}#1\end{eqnarray}}}
@@ -227,11 +228,11 @@ to use {\ff}.
 \label{sec:intro-post-processing}
 
 Finally 3D graphics to display the solution of PDEs is also a
-formidable problem and so {\ff} produces output files which can be
+formidable problem and so \ff produces output files which can be
 visualized with {\medit} (a simple package written by Pascal
-\textsc{Frey}), {\pw} (from KitWare), {\mv} or {\dx} (data explorer),
-IBM's display software.  While {\medit} or {\pw} run in MS-Windows,
-MacOS and Unix (so long as \texttt{OpenGL} is installed), {\dx} is
+\textsc{Frey}), \pw (from KitWare), \mv or \dx (data explorer),
+IBM's display software.  While \medit or \pw run in MS-Windows,
+MacOS and Unix (so long as \texttt{OpenGL} is installed), \dx is
 really a unix package and so to run it in windows one needs to install
 an X11 package (such as Xfree86) and \texttt{cygwin}.
 
@@ -998,7 +999,7 @@ Let us look at a simple problem:
    \label{eq:laplace1}
    \left|
      \begin{array}[l]{l}
-       \nabla\cdot\nu\nabla u = f\mbox{ in }\Omega\\
+      -\nabla\cdot\nu\nabla u = f\mbox{ in }\Omega\\
        u|_\Gamma=u_\Gamma,
      \end{array}
    \right.
@@ -1038,7 +1039,7 @@ the FEM of order 1 on a tetrahedral mesh of $\Omega$:
    the mesh of }\Omega\}.
 \end{bequation}
 Alternatively continuous piecewise linear functions in each variable
-$x_i$ can be used in conjunction with a covering of $\Omega$ by box
+$x_i$ can be used in conjunction with a covering of $\Omega$ by box-
 like quadrangular elements.
 
  Then, the discretized problem can be: find $u_h\in H_h$
@@ -1055,7 +1056,7 @@ discrete problem is: find $u_h\in H_h$ such that
 \begin{bspliteqn}
    \label{eq:4}
 \int_\Omega\left(\nabla u_h\cdot\nabla w_h -f w_h\right) +
-\frac{1}{\epsilon}\sum_{\{i:q^i\hbox{ vertex of }\Gamma\}}
+\frac{1}{\epsilon}\sum_{\{i~:~q^i\hbox{ vertex of }\Gamma\}}
 (u_h(q^i)-u_{\Gamma }(q^i))w_h(q^i) =0 ~~\forall w_h \in H_h,
 \end{bspliteqn}
 %
@@ -1079,14 +1080,14 @@ To simplify notations let us now call $\tilde{u}$: $u$ and
 $\tilde{\nu}$: $\nu$.
 
 The Embedding of a Fictitious Domain Method (EFDM) tries to avoid
-the difficulty of dividing $\Omega$ into non-overlapping tetraedra
+the difficulty of dividing $\Omega$ into non-overlapping elements
 and so extends all functions in a simpler domain $C$ containing
 $\Omega$.
 
 Let us denote by
 \begin{bequation}
    \label{eq:Vh}
-   V_h = \{w_h\hbox{ continuous, piecewise linear on the tetrahedral mesh of
+   V_h = \{w_h\hbox{ continuous, piecewise polynomial on the  mesh of
 }C\}
 \end{bequation}
 %
@@ -1522,10 +1523,10 @@ familiar to {\cc} or {\cpp} should  learn the language easily (the
 biggest difficulty being that one does not know which subset of \cpp
 is implemented). At the same time, someone unfamiliar with those
 languages should not be afraid since it is a
-\emph{hi-level}\footnote{\emph{high-level} in the sense that
+\emph{high-level}\footnote{\emph{high-level} in the sense that
    it manipulates ``real-life'' objects.} language.
 
- Knowing that we will explain step-by-step this language, let us first
+ Let us first
  recall some important rules:
 \Red{
    \begin{itemize}
@@ -1536,6 +1537,9 @@ languages should not be afraid since it is a
      \emph{in a block}. This behaviour should change in the future.
    \end{itemize}
 }
+\begin{remark}
+To describe the language of \ff3d we use the BNF conventions:  $<~>$ for non terminals, $[~]$ for optionals.
+\end{remark}
 
 \subsection{Simple types}
 
@@ -1567,7 +1571,7 @@ function are built in the language, so one can write
 double pi = 4*atan(1); double b; b = sqrt(1+pi^2*(2+sqrt(2)));
 \end{codenumber}
 In this case, \texttt{b} will contain, as expected, the value
-$1+\pi^2(2+\sqrt{2})$ at line 3, before (line 2) its content is not
+$\sqrt{1+\pi^2(2+\sqrt{2})}$ at instruction 3, before (instruction 2) its content is not
 determined.
 
 \begin{table}[ht]
@@ -1609,7 +1613,7 @@ By now, there is no difference between \texttt{vertex} and
 \texttt{vector} but the \texttt{vertex} object could be enriched for
 future use.
 
-Also, in a sense of {\pov} compatibility, one can use indifferently
+Also, for {\pov} compatibility, one can use indifferently
 the notations \texttt{(a,b,c)} or \texttt{<a,b,c>}. We suggest the
 use of \texttt{<a,b,c>} only when the \texttt{vector} refers to the
 color of a {\pov} object.
@@ -1622,6 +1626,8 @@ vector w = 2*(1,1,1)+(-2*2.5,1,2);
 \end{code}
 then \texttt{w} will contain $(-3,3,4)$.
 
+begin{remark}
+\ff3d does not differentiate between integers and reals at the syntax level of the language.  For instance for-loops indices are declared as double.
 
 \subsection{Complex types.}
 By complex types we do not mean imaginary types nor ``composed''
@@ -1659,7 +1665,7 @@ the $(x,y,z)\longmapsto tan(x)$ function using the name tag
 function tan_x = sin(x)/cos(x);
 \end{code}
 
-It is possible define functions with \emph{constant} values by
+It is possible to define functions with \emph{constant} values by
 assigning a \texttt{double} to the function, such as in
 \begin{code}
 function cos1 = cos(1);
@@ -1700,7 +1706,7 @@ This is a special type related to finite element functions. Up to
 now, only $Q^1$ functions are allowed: piecewise
 \emph{tri-linear}\footnote{tri-affine for purists!} and continuous
 functions defined on an hexahedral mesh. Since finite element
-functions spaces needs a \emph{mesh} to be defined, one has to write
+function spaces need a \emph{mesh}, one has to write
 \begin{code}
 femfunction f(M) = sin(x);
 \end{code}
@@ -1747,20 +1753,20 @@ current one. Lets look at the following example:
 scene S1 = pov("scene1.pov"); scene S2 = pov("scene2.pov"); function
 f = one(<1,0,0>); using S1; f = one(<1,0,0>);
 \end{code}
-After line 2, two scenes \texttt{S1} and \texttt{S2} are defined and
-\emph{current} scene \emph{is} \texttt{S2}. So at line 3, the
+After instruction 2, two scenes \texttt{S1} and \texttt{S2} are defined and
+\emph{current} scene \emph{is} \texttt{S2}. So at instruction 3, the
 function \texttt{f}, is the \emph{indicator} function of the object
 \texttt{<1,0,0>} \emph{of scene \texttt{S2}}.
 
-Line 4, the \emph{current} scene is set to \texttt{S1}! Line 5 makes
+Instruction 4, the \emph{current} scene is set to \texttt{S1}! instruction 5 makes
 the function \texttt{f} be the \emph{indicator} function of the
 object \texttt{<1,0,0>} \emph{of scene \texttt{S1}}.
 
 \subsection{domain:}\index{domain!definition|(} How to define a
 computational domain?
 
-The use of the \texttt{domain} keyword is always associated to
-Fictitious Domain-like resolutions!
+The \texttt{domain} keyword defines the
+(fictitious) computational domain
 \begin{quote}
   \textbf{\Red{Defining the \emph{computational domain} is one of the
       most critical part of a {\ff} simulation. A clever definition of
@@ -1769,7 +1775,7 @@ Fictitious Domain-like resolutions!
       in order to create your own simulations.}}
 \end{quote}
 Several \texttt{domain}s can be defined in a single {\ff} file.
-\texttt{Domain}s can be used to different purpose:
+\texttt{Domain}s can be used for different purpose:
 \begin{itemize}
 \item they simplify the writing of the PDE. Only one domain $\Omega$ can be
   associated to a \texttt{solve} statement. For instance solving
@@ -1856,23 +1862,23 @@ and 30 intervals on the $y$-edge and 40 on the $z$-edge.
 
 There are two kinds of meshes in {\ff}: volume and surface. The
 volume meshes are only \emph{cartesian
-   structured} meshes, \emph{i.e.}  a squared box regularly meshed by
-squared hexahedra. Surface meshes are composed of triangles or
+   structured} meshes, \emph{i.e.}  a box regularly meshed by
+ hexahedra. Surface meshes are composed of triangles or
 quadrangles living in $\setR^3$, they are only used to compute
 integrals in the fictitious domain method.
 \\\\
 To construct a \emph{surface} mesh, one needs a \emph{structured}
-mesh and can write
+mesh as in
 \begin{code}
    mesh m = surface(<1,0,0>, S, M);
 \end{code}
 where \texttt{<1,0,0>} is the \emph{reference} of a {\pov} object,
 given by the scene \texttt{S} and \texttt{M} a \emph{structured}
-mesh; all of them having previously been declared.
+mesh, all of them having  been declared earlier.
 \begin{remark}
    The surface mesh is built using a \emph{marching cubes}-like method,
-   this is why a structured mesh is needed. In future, reading meshes
-   in files should be allowed, also.
+   this is why a structured mesh is needed. In the future, reading meshes
+   from files will be implemented.
 \end{remark}
 
 \section{Problem definition}
@@ -1903,24 +1909,24 @@ solve (<unknown list>) in <domain> by <mesh> [<solver options>] {
 
 \begin{remark}
   Note that the \emph{\texttt{solve} bloc} can be used with two
-  different kinds of body.  The first one is \emph{systems of PDEs},
-  the second is \emph{variational formulae}.
+  different kinds of body.  The first one is a \emph{system of PDEs} in strong form,
+  the second is a \emph{variational formula}.
 \end{remark}
 
-Lets focus on the common part and then on the \texttt{<unknown
-list>}, it is a set of \texttt{unknown} of the form:
+The common part odf the above is the \texttt{<unknown
+list>}, it is a set of \texttt{unknown} such as $u,v,w$ in the following
 \begin{code}
-u,v,w
+solve (u,v,w) in Omega by M
 \end{code}
-Those \texttt{unknown}s can already have been defined as
-\texttt{function}s!  If it is the case, this \texttt{function} will
-be the first guess for iterative methods, otherwise it will be 0. An
+Those \texttt{unknown}s could already have been defined earlier as
+\texttt{femfunction}s!  If it is the case, these will
+be used as starting values for iterative methods in the solvers, otherwise the initial values are 0. An
 instruction like
 
 \begin{code}
 in <domain> by <mesh>
 \end{code}
-gives informations to the solver has to know which \texttt{<domain>}
+gives informations to the solver has to know which is the computational fictitious \texttt{<domain>}
 and which \texttt{<mesh>} use.
 
 \begin{remark}
@@ -1950,10 +1956,9 @@ by
   condition is often of the form $|Au_n-b|<\epsilon|Au_0-b|$.}),
 discretization method,\ldots
 
-Below is a list of solver options\footnote{the list is extracted
+Below is a list of solver options.  On a first reading of this section can be skipped\footnote{the list is extracted
 from the code
-   automatically to make it up-to-date. The draw back of this is that
-   reading it may be boring, it is to be considered as a reference.}
+   automatically to make it up-to-date.}.
 
 The syntax of options is
 \begin{code}
@@ -2001,7 +2006,7 @@ Parsing will modify \emph{bi-conjugate gradient}'s options,
 
 There is no mistake here, but this option will have \emph{no effect}
 during execution! The reason is simple. The \emph{Krylov solver}'s
-options are not modified and that default linear system solver is
+options are not modified and the default linear system solver is
 \emph{conjugate gradient} (\texttt{cg}). So, \emph{bi-conjugate
    gradient} will never start and will have no opportunity to read its
 options.
@@ -2083,7 +2088,7 @@ section~\ref{sec:pde-system-syntax}, and ~\ref{sec:bound-cond-synt}.
 Uniqueness of the solution assumes that the measure of
 $\partial\Omega\cap\partial M$ is positive.
 \\\\
-Now look a second example which focuses on the a system description
+Now consider a second example which focuses on the a system description
 and the \emph{underlying variational problem} as suggested in
 remark~\ref{rem:pde-dec-difficulties}.
 
@@ -2102,18 +2107,18 @@ Lets solve the following problem
    \right.
 \end{bequation}
 
-where $\Omega$ is the cube $]0,1[^3$ (for seek of simplicity),
+where $\Omega$ is the cube $]0,1[^3$ (for clarity),
 $\overline{\Gamma_1\cup\Gamma_2}=\partial\Omega$,
 $\Gamma_1\cap\Gamma_2=\emptyset$, $\Gamma_2$ being the face $x=0$,
-and $f_1,f_2,u_0,v_0,u_1,v_1$ given functions such that the
+and $f_1,f_2,u_0,v_0,u_1,v_1$ given functions such that
 problem~(\ref{eq:vect-pb}) is well posed.
 
-Here comes the associated code in {\ff}:
-\CodeFichierLignes{example3.ff}{23}{44} The lines 28 and 37 are
-very important! Even if they are redundant they must be provided by
+Here comes the associated code in {\ff } script:
+\CodeFichierLignes{example3.ff}{23}{44}.
+Lines 28 and 37 are important! Even if they are redundant they must be provided by
 the user since the Green formula is not computed by {\ff}, but only
 a correspondence is made between PDE operators and variational
-operators.
+operators.  Recall that \texttt{dnu} is not the normal derivative but the co-normal derivative (see remark \ref{dnu}).
 
 This comes from the fact that the variational formula associated
 to~(\ref{eq:vect-pb}) is
@@ -2165,8 +2170,7 @@ This leads to the final variational formula: \Blue{
 }
 
 It would not be an easy task to make {\ff} automatically
-compute~(\ref{eq:associated-var-form}), which means not forgetting
-the boxed terms. So those terms have to be provided explicitly by
+compute~(\ref{eq:associated-var-form}), i.e. with the boxed terms. So those terms have to be provided explicitly by
 the user following the example. Some of the translations are given
 bellow.
 
@@ -2366,7 +2370,7 @@ The \texttt{<condition>} is defined using the followings:
 %  \end{remark}
 %}
 
-\begin{remark}
+\begin{remark}\label{dnu}
    \texttt{dnu(u)} denotes the co-normal derivative, the term which arises in
    the variational form when applying the Green formula to the second
    order operator. In the case of $-\nabla\cdot\mu\nabla u$ the term is
@@ -2521,7 +2525,7 @@ the convect operator adapts to the context:
 The \texttt{g} function will be a $Q_1$ function with values at
 vertices of the mesh \texttt{M} which are the same as those of
 \texttt{f}, but to compute \texttt{h}, the values of \texttt{f} will
-be evaluated at the quadrature vertices.
+be evaluated at the quadrature points of the integral.
 
 \section{Other Instructions}
 
@@ -2609,27 +2613,26 @@ With the following options:
    or \texttt{.vtu} (unstructured grid). \textbf{The mesh is saved
      with the function in one file.} Up to now, the \texttt{vtk}
    format is the only one that supports lists of functions and
-   fields. The instruction
-   \begin{code}
-     save(vtk,"foo",{[u,v,w],p,rho},M);
-   \end{code}
+   fields. The following instruction
    saves the field $(u,v,w)$ and the scalar functions $p$ and $\rho$
    into one file: \texttt{foo.vtu} (if \texttt{M} is unstructured) or
    \texttt{foo.vti} (if \texttt{M} is a cartesian mesh).
  \end{remark}
+   \begin{code}
+     save(vtk,"foo",{[u,v,w],p,rho},M);
+   \end{code}
 
  \begin{remark}[\texttt{medit} format]
    Again, the extension (\texttt{.bb}) is added automatically.
    However, the mesh requires to be stored in another file with the
    same affix. This is let to the user that use the same syntax
    omitting the function or field. For instance, to save the field of
-   functions \texttt{u}, \texttt{v} and \texttt{w} one might write
+   functions \texttt{u}, \texttt{v} and \texttt{w} one might write the following, which creates two files \texttt{foo.bb} and \texttt{foo.mesh}.
+ \end{remark}
    \begin{code}
      save(medit,"foo",[u,v,w],M); // save the field
      save(medit,"foo",M);         // save the mesh
    \end{code}
-   This code creates the two files \texttt{foo.bb} and \texttt{foo.mesh}.
- \end{remark}
 
 \subparagraph{The \texttt{read} instruction.}
 
@@ -2695,7 +2698,7 @@ places the three components of a field stored in the file
 reads the field labeled \texttt{[u,v,w]} and the function \texttt{p}
 from the same file.
 
-\paragraph{User ``defined''}
+\paragraph{User defined format}
 This provides more basic stuffs to allow the user to read/write to
 console or files. The way to use them is similar to {\cpp} streams
 so one manipulates low level objects and builds his own format.
