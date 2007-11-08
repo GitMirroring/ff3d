@@ -34,6 +34,8 @@
 
 #include <ErrorHandler.hpp>
 
+#include <FEMFunctionBase.hpp>
+
 /**
  * @file   FEMDiscretization.hpp
  * @author Stephane Del Pino
@@ -1151,7 +1153,67 @@ public:
 
 	  const ScalarFunctionBase& F = fv.f();
 	  const ScalarFunctionBase& G = fv.g();
+
 	  const size_t testFunctionNumber = fv.testFunctionNumber();
+
+	  if (G.type() == ScalarFunctionBase::femfunction) {
+	    const FEMFunctionBase& gFEM = dynamic_cast<const FEMFunctionBase&>(G);
+	    if (gFEM.baseMesh() != & this->__mesh) {
+	      if (gFEM.baseMesh()->type() == Mesh::cartesianHexahedraMesh) {
+		const MeshType& quadratureMesh
+		  = dynamic_cast<const MeshType&>(*gFEM.baseMesh());
+		for (MeshType::const_iterator iQuadratureCell(quadratureMesh);
+		     not(iQuadratureCell.end()); ++iQuadratureCell) {
+		  const CellType& KQuadrature = *iQuadratureCell;
+		  ConformTransformation TQuadrature(KQuadrature);
+		  
+		  for (size_t l=0; l<QuadratureType::numberOfQuadraturePoints; ++l) {
+		    TinyVector<3, real_t> quadrature;
+		    TQuadrature.value(referenceQuadrature[l], quadrature);
+
+		    MeshType::const_iterator icell = this->__mesh.find(quadrature);
+		    if (icell.end()) continue;
+
+		    const CellType& K = *icell;
+		    if (not K.isFictitious()) {
+		      const TinyVector<3,real_t> gradGValue = gFEM.gradient(quadrature);
+		      const real_t fValue = F(quadrature);
+
+		      ConformTransformation T(K);
+		      JacobianTransformation J(T);
+
+		      TinyVector<3,real_t> Xhat;
+		      T.invertT(quadrature,Xhat);
+
+		      const size_t cellNumber = icell.number();
+
+		      TinyVector<FiniteElement::numberOfDegreesOfFreedom,int> index;
+		      for (size_t m=0; m<FiniteElement::numberOfDegreesOfFreedom; ++m) {
+			index[m] = dofPositions(cellNumber,m);
+		      }
+
+		      for (size_t m=0; m<FiniteElement::numberOfDegreesOfFreedom; ++m) {
+			TinyVector<3,real_t> gradV;
+
+			gradV[0] = FiniteElement::instance().dxW(m,Xhat)
+			  * J.invJacobian(0,0);
+			gradV[1] = FiniteElement::instance().dyW(m,Xhat)
+			  * J.invJacobian(1,1);
+			gradV[2] = FiniteElement::instance().dzW(m,Xhat)
+			  * J.invJacobian(2,2);
+
+			const size_t dof
+			  = this->__degreeOfFreedomSet(testFunctionNumber,index[m]);
+
+			b[dof] += KQuadrature.volume()*QuadratureType::instance().weight(l)*fValue*(gradGValue*gradV);
+		      }
+		    }
+		  }
+		}
+		break;
+	      }
+	    }
+	  }
 
 	  Vector<real_t> gValues (dofPositions.number());
 
