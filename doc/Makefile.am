@@ -131,7 +131,7 @@ freefem3dDoc.ps: freefem3dDoc.dvi
 .tex.ps:
 	(export TEXINPUTS=$(srcdir)/: && dvips `basename $< .tex`.dvi -o `basename $< .tex`.ps)
 
-parameters.tex:
+parameters.tex: $(top_srcdir)/*/*Options*pp
 	(cd $(top_srcdir) && scripts/listOptions) > $(top_builddir)/doc/parameters.tex
 
 BUILT_SOURCES=					\
