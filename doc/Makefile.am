@@ -88,7 +88,7 @@ dist_doc_DATA =					\
 	freefem3dDoc.dvi			\
 	freefem3dDoc.ps
 
-all: freefem3dDoc.pdf freefem3dDoc.dvi freefem3dDoc.ps
+all: freefem3dDoc.pdf freefem3dDoc.dvi freefem3dDoc.ps keywords
 	make mostlyclean
 
 freefem3dDoc.pdf:				\
@@ -97,6 +97,7 @@ freefem3dDoc.pdf:				\
 	example1-v-medit.pdf			\
 	example1-v-dx.pdf			\
 	freefem3dDoc.tex			\
+	keywords.tex				\
 	parameters.tex				\
 	scene1.pdf				\
 	$(DOCTESTS)
@@ -107,6 +108,7 @@ freefem3dDoc.dvi:				\
 	example1-v-medit.ps			\
 	example1-v-dx.ps			\
 	freefem3dDoc.tex			\
+	keywords.tex				\
 	parameters.tex				\
 	scene1.eps				\
 	$(DOCTESTS)
@@ -131,10 +133,19 @@ freefem3dDoc.ps: freefem3dDoc.dvi
 .tex.ps:
 	(export TEXINPUTS=$(srcdir)/: && dvips `basename $< .tex`.dvi -o `basename $< .tex`.ps)
 
-parameters.tex: $(top_srcdir)/*/*Options*pp
+parameters.tex: $(top_srcdir)/*/*Options*pp $(top_srcdir)/scripts/getOptions.pl $(top_srcdir)/scripts/listOptions
 	(cd $(top_srcdir) && scripts/listOptions) > $(top_builddir)/doc/parameters.tex
 
+keywords.tex: $(top_srcdir)/language/FFLexer.cpp $(top_srcdir)/scripts/listKeywordsFormatted
+	(echo "% automatically generated: *do not edit*" > $(top_builddir)/doc/keywords.tex)
+	(cd $(top_srcdir) && scripts/listKeywordsFormatted $(top_srcdir)/language/FFLexer.cpp) >> $(top_builddir)/doc/keywords.tex
+
+keywords: $(top_srcdir)/language/FFLexer.cpp $(top_srcdir)/scripts/listKeywords
+	(cd $(top_srcdir) && scripts/listKeywords $(top_srcdir)/language/FFLexer.cpp) > $(top_builddir)/doc/keywords
+
 BUILT_SOURCES=					\
+	keywords				\
+	keywords.tex				\
 	parameters.tex
 
 else ! GENERATE_DOCUMENTATION
@@ -163,7 +174,8 @@ CLEANFILES=					\
 	freefem3dDoc.pdf			\
 	freefem3dDoc.ps				\
 	freefem3dDoc.dvi			\
-	parameters.tex
+	parameters.tex				\
+	keywords.tex
 
 SUBDIRS	=					\
 	 doc-tests

@@ -22,4 +22,4 @@
 
 SUFFIXES	= .cpp .hpp .idl .c .h .f .F .o .moc 
 
-EXTRA_DIST	= addLicence  getOptions.pl listOptions
+EXTRA_DIST	= addLicence  getOptions.pl listOptions listKeywords listKeywordsFormatted
