@@ -72,6 +72,8 @@ AC_CHECK_FUNCS([sqrt])
 
 AC_CONFIG_TESTDIR([tests])
 
+AC_C_BIGENDIAN
+
 AC_CONFIG_FILES([Makefile
 		 scripts/Makefile
                  algebra/Makefile
