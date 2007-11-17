@@ -21,7 +21,7 @@
 #define WRITER_BASE_HPP
 
 #include <ReferenceCounting.hpp>
-#include <Vector.hpp>
+#include <FileDescriptor.hpp>
 
 #include <string>
 #include <vector>
@@ -47,8 +47,11 @@ public:
 protected:
   ConstReferenceCounting<Mesh>
   __mesh;			/**< the saving mesh */
-  const std::string __fileName;	/**< name of the saving mesh */
-  const std::string __CR;	/**< type of cardriage return */
+  const std::string __filename;	/**< name of the file */
+
+  const FileDescriptor&
+  __fileDescriptor;		/**< describes file type */
+  const std::string __CR;	/**< type of carriage return for text files */
 
   FieldList __fieldList;	/**< the field list */
 
@@ -86,13 +89,13 @@ public:
   /** 
    * Constructor
    * 
-   * @param mesh the mesh used for saving
-   * @param fileName the name of the file
-   * @param CR the type of carriage-return sequence
+   * @param mesh the mesh used for storage 
+   * @param filename the filename of the storage file
+   * @param fileDescriptor describes file type
    */
   WriterBase(ConstReferenceCounting<Mesh> mesh,
-	     const std::string& fileName,
-	     const std::string& CR);
+	     const std::string& filename,
+	     const FileDescriptor& fileDescriptor);
 
   /** 
    * Destructor

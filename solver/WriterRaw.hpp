@@ -61,12 +61,12 @@ public:
    * Constructor
    * 
    * @param mesh given mesh
-   * @param fileName name of the file to create
-   * @param CR type of cardriage return (OS specific)
+   * @param filename name of the file to create
+   * @param fileDescriptor describes file type
    */
   WriterRaw(ConstReferenceCounting<Mesh> mesh,
-	    const std::string& fileName,
-	    const std::string& CR);
+	    const std::string& filename,
+	    const FileDescriptor& fileDescriptor);
 
   /** 
    * Destructor

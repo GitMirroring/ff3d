@@ -353,9 +353,10 @@ private:
 						    unknownBasis[2]->dimension()));
 
       r_ijk=0;
-//       ConjugateGradient cg(dynamic_cast<Vector<real_t>&>(*b),
-// 			   *A, *P,
-// 			   static_cast<Vector<real_t>&>(r_ijk));
+      ConjugateGradient cg(dynamic_cast<Vector<real_t>&>(*b),
+			   *A, *P,
+			   static_cast<Vector<real_t>&>(r_ijk),
+			   2000,1E-100);
 
       z = dynamic_cast<Vector<real_t>&>(*b);
     }
@@ -395,7 +396,6 @@ public:
 
     femProblem->add(new VariationalOperatorFV(0, VariationalOperator::normal,
 					      static_cast<FEMFunctionBase*>(pF)));
-
 
     ReferenceCounting<Preconditioner> P = new IdentityPrecond(*femProblem);
 
@@ -455,7 +455,7 @@ public:
     }
 
     z_fem=0;
-    ConjugateGradient cg(static_cast<Vector<real_t>&>(*__b),*__A, *P, z_fem,1000,1E-20);
+    ConjugateGradient cg(static_cast<Vector<real_t>&>(*__b),*__A, *P, z_fem,200,1E-10);
     this->__projectOnSpectralLegendre(z_fem,z);
   }
 
@@ -501,9 +501,9 @@ public:
 	= dynamic_cast<const SpectralMesh&>(SolverInformationCenter::instance().mesh());
 
       // FEM Initialization
-      Structured3DMeshShape s3dM(spectralMesh.shape().nx(),
-				 spectralMesh.shape().ny(),
-				 spectralMesh.shape().nz(),
+      Structured3DMeshShape s3dM(spectralMesh.shape().nx()*2,
+				 spectralMesh.shape().ny()*2,
+				 spectralMesh.shape().nz()*2,
 				 spectralMesh.shape().a(),
 				 spectralMesh.shape().b());
       ReferenceCounting<VerticesCorrespondance> correspondance

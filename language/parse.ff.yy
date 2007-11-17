@@ -813,7 +813,7 @@ otherinst:
 }
 | SAVE '(' FILEFORMAT ',' stringexp ',' meshexp ')' ';'
 {
-  FileDescriptor* f = new FileDescriptor($3, FileDescriptor::Unix);
+  FileDescriptor* f = new FileDescriptor($3, FileDescriptor::formatDefault);
   $$ = new InstructionSaveMesh(f, $5, $7);
 }
 | SAVE '(' FILEFORMAT ',' stringexp ',' meshexp ',' FILETYPE ')' ';'
@@ -823,7 +823,7 @@ otherinst:
 }
 | SAVE '(' FILEFORMAT ',' stringexp ',' fieldorfieldlistexp ',' meshexp ')' ';'
 {
-  FileDescriptor* f = new FileDescriptor($3, FileDescriptor::Unix);
+  FileDescriptor* f = new FileDescriptor($3, FileDescriptor::formatDefault);
   $$ = new InstructionSaveFieldList(f, $5, $7, $9);
 }
 | SAVE '(' FILEFORMAT ',' stringexp ',' fieldorfieldlistexp ',' meshexp ',' FILETYPE ')' ';'
@@ -995,7 +995,7 @@ meshexp:
 }
 | READ '(' FILEFORMAT ',' stringexp ')'
 {
-  FileDescriptor* f = new FileDescriptor($3, FileDescriptor::Unix);
+  FileDescriptor* f = new FileDescriptor($3, FileDescriptor::formatDefault);
   $$ = new MeshExpressionRead(f, $5);
 }
 | TETRAHEDRIZE '(' meshexp ')'
@@ -1855,22 +1855,22 @@ functionexp:
 }
 | READ '(' FILEFORMAT ',' stringexp ',' meshexp ')'
 {
-  FileDescriptor* f = new FileDescriptor($3, FileDescriptor::Unix);
+  FileDescriptor* f = new FileDescriptor($3, FileDescriptor::formatDefault);
   $$ = new FunctionExpressionRead(f, $5, $7);
 }
 | READ '(' FILEFORMAT ',' stringexp ':' stringexp ',' meshexp ')'
 {
-  FileDescriptor* f = new FileDescriptor($3, FileDescriptor::Unix);
+  FileDescriptor* f = new FileDescriptor($3, FileDescriptor::formatDefault);
   $$ = new FunctionExpressionRead(f, $5, $7, $9);
 }
 | READ '(' FILEFORMAT ',' stringexp ':' stringexp ':' realexp ',' meshexp ')'
 {
-  FileDescriptor* f = new FileDescriptor($3, FileDescriptor::Unix);
+  FileDescriptor* f = new FileDescriptor($3, FileDescriptor::formatDefault);
   $$ = new FunctionExpressionRead(f, $5, $7, $9, $11);
 }
 | READ '(' FILEFORMAT ',' stringexp ':' realexp ',' meshexp ')'
 {
-  FileDescriptor* f = new FileDescriptor($3, FileDescriptor::Unix);
+  FileDescriptor* f = new FileDescriptor($3, FileDescriptor::formatDefault);
   $$ = new FunctionExpressionRead(f, $5, $7, $9);
 }
 | ONE '(' vector3exp ')'

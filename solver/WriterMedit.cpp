@@ -74,18 +74,18 @@ __fillCrossedComponent(const FieldOfScalarFunction& field,
 void WriterMedit::
 __proceedData() const
 {
-  std::string fileName = __fileName;
-  fileName += ".bb";
-  std::ofstream file(fileName.c_str());
+  std::string filename = __filename;
+  filename += ".bb";
+  std::ofstream file(filename.c_str());
   if (not(file)) {
     throw ErrorHandler(__FILE__,__LINE__,
-		       "cannot open file '"+stringify(fileName)+"'",
+		       "cannot open file '"+stringify(filename)+"'",
 		       ErrorHandler::normal);
   }
 
   if (__fieldList.size() + __scalarFunctionList.size() > 1) {
     throw ErrorHandler(__FILE__,__LINE__,
-		       "writing file '"+stringify(__fileName.c_str())+
+		       "writing file '"+stringify(__filename.c_str())+
 		       "': cannot save more than one field or function in Medit format!",
 		       ErrorHandler::normal);
   }
@@ -152,12 +152,12 @@ __saveElements(std::ostream& os,
 void WriterMedit::
 __proceedMesh() const
 {
-  std::string fileName = __fileName;
-  fileName += ".mesh";
-  std::ofstream file(fileName.c_str());
+  std::string filename = __filename;
+  filename += ".mesh";
+  std::ofstream file(filename.c_str());
   if (not(file)) {
     throw ErrorHandler(__FILE__,__LINE__,
-		       "cannot open file '"+stringify(fileName)+"'",
+		       "cannot open file '"+stringify(filename)+"'",
 		       ErrorHandler::normal);
   }
 
@@ -265,9 +265,11 @@ proceed() const
 
 WriterMedit::
 WriterMedit(ConstReferenceCounting<Mesh> mesh,
-	    const std::string& fileName,
-	    const std::string& CR)
-  : WriterBase(mesh,fileName,CR)
+	    const std::string& filename,
+	    const FileDescriptor& fileDescriptor)
+  : WriterBase(mesh,
+	       filename,
+	       fileDescriptor)
 {
   ;
 }

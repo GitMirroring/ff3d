@@ -188,27 +188,25 @@ void InstructionSaveMesh::execute()
 
   Information::instance().setMesh(__mesh->mesh());
 
-  const std::string CR = __fileDescriptor->cr();
-
   ReferenceCounting<WriterBase> writer;
 
   switch(__fileDescriptor->format()) {
   case FileDescriptor::medit: {
     writer = new WriterMedit(__mesh->mesh(),
 			     __fileName->value(),
-			     __fileDescriptor->cr());
+			     *__fileDescriptor);
     break;
   }
   case FileDescriptor::raw: {
     writer = new WriterRaw(__mesh->mesh(),
 			   __fileName->value(),
-			   __fileDescriptor->cr());
+			   *__fileDescriptor);
     break;
   }
   case FileDescriptor::vtk: {
     writer = new WriterVTK(__mesh->mesh(),
 			   __fileName->value(),
-			   __fileDescriptor->cr());
+			   *__fileDescriptor);
     break;
   }
   default: {
@@ -319,19 +317,19 @@ execute()
   case FileDescriptor::medit: {
     writer = new WriterMedit(__mesh->mesh(),
 			     __fileName->value(),
-			     __fileDescriptor->cr());
+			     *__fileDescriptor);
     break;
   }
   case FileDescriptor::raw: {
     writer = new WriterRaw(__mesh->mesh(),
 			   __fileName->value(),
-			   __fileDescriptor->cr());
+			   *__fileDescriptor);
     break;
   }
   case FileDescriptor::vtk: {
     writer = new WriterVTK(__mesh->mesh(),
 			   __fileName->value(),
-			   __fileDescriptor->cr());
+			   *__fileDescriptor);
     break;
   }
   default: {

@@ -21,6 +21,7 @@
 #define WRITER_MEDIT_HPP
 
 #include <WriterBase.hpp>
+#include <Vector.hpp>
 
 /**
  * @file   WriterMedit.hpp
@@ -80,12 +81,12 @@ public:
    * Constructor
    * 
    * @param mesh given mesh
-   * @param fileName basename of the file to create
-   * @param CR type of cardriage return (OS specific)
+   * @param filename basename of the file to create
+   * @param fileDescriptor describes file type
    */
   WriterMedit(ConstReferenceCounting<Mesh> mesh,
-	      const std::string& fileName,
-	      const std::string& CR);
+	      const std::string& filename,
+	      const FileDescriptor& fileDescriptor);
 
   /** 
    * Destructor

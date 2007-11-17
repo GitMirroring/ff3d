@@ -166,7 +166,7 @@ __proceed() const
 {
   typedef typename MeshType::CellType CellType;
 
-  std::string filename = __fileName;
+  std::string filename = __filename;
   filename += ".vtu";
 
   const MeshType& mesh
@@ -409,7 +409,7 @@ template <>
 void WriterVTK::
 __proceed<Structured3DMesh>() const
 {
-  std::string filename = __fileName;
+  std::string filename = __filename;
   filename += ".vti";
 
   const Structured3DMesh& mesh
@@ -465,7 +465,7 @@ __proceed<Structured3DMesh>() const
 
   {
     XMLTag pointData("PointData");
-    XMLAttribute scalars("Scalars",__fileName);
+    XMLAttribute scalars("Scalars",__filename);
     xmlWriter.add(pointData);
 
     for (size_t i=0; i<__scalarFunctionList.size(); ++i) {
@@ -587,9 +587,11 @@ proceed() const
 
 WriterVTK::
 WriterVTK(ConstReferenceCounting<Mesh> mesh,
-	  const std::string& fileName,
-	  const std::string& CR)
-  : WriterBase(mesh,fileName,CR)
+	  const std::string& filename,
+	  const FileDescriptor& fileDescriptor)
+  : WriterBase(mesh,
+	       filename,
+	       fileDescriptor)
 {
   ;
 }

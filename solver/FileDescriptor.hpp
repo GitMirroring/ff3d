@@ -45,10 +45,15 @@ public:
   };
 
   enum FileType {
-    Unix,
-    Dos,
-    Mac,
-    Binary
+    binary,			/**< binary format */
+    dos,			/**< text format with MS-DOS end of
+				   line characters */
+    formatDefault,		/**< default file type according to
+				   format*/
+    mac,			/**< text format with MAC-OS end of
+				   line characters */
+    unices			/**< text format with UN*X-like end of
+				   line characters */
   };
 
   /** 
@@ -101,21 +106,21 @@ public:
   fileType(const char* c)
   {
     if (std::strcmp(c,"unix") == 0) {
-      return FileDescriptor::Unix;
+      return FileDescriptor::unices;
     }
     if (std::strcmp(c,"dos") == 0) {
-      return FileDescriptor::Dos;
+      return FileDescriptor::dos;
     }
     if (std::strcmp(c,"mac") == 0) {
-      return FileDescriptor::Mac;
+      return FileDescriptor::mac;
     }
     if (std::strcmp(c,"binary") == 0) {
-      return FileDescriptor::Binary;
+      return FileDescriptor::binary;
     }
     throw ErrorHandler(__FILE__,__LINE__,
 		       "unknown file type",
 		       ErrorHandler::unexpected);
-    return FileDescriptor::Unix;
+    return FileDescriptor::unices;
   }
 
 private:
@@ -158,11 +163,13 @@ public:
     std::string CR;
 
     switch (__fileType) {
-    case (FileDescriptor::Unix): {
+    case FileDescriptor::binary:
+    case FileDescriptor::formatDefault:
+    case FileDescriptor::unices: {
       CR = '\n';
       break;
     }
-    case (FileDescriptor::Dos): {
+    case FileDescriptor::dos: {
 #ifndef __MINGW32__
       CR = "\r\n";
 #else // __MINGW32__
@@ -170,11 +177,7 @@ public:
 #endif // __MINGW32__
       break;
     }
-    case (FileDescriptor::Mac): {
-      CR = '\r';
-      break;
-    }
-    case (FileDescriptor::Binary): {
+    case FileDescriptor::mac: {
       CR = '\r';
       break;
     }

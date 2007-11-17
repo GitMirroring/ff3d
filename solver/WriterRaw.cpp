@@ -55,25 +55,25 @@ __saveScalarFunction(std::ostream& file,
 void WriterRaw::
 proceed() const
 {
-  std::ofstream file(__fileName.c_str());
+  std::ofstream file(__filename.c_str());
   if (file.bad()) {
     throw ErrorHandler(__FILE__,__LINE__,
 		       "cannot open file '"
-		       +stringify(__fileName)+"'",
+		       +stringify(__filename)+"'",
 		       ErrorHandler::normal);
   }
 
   if (__fieldList.size() + __scalarFunctionList.size() == 0) {
     throw ErrorHandler(__FILE__,__LINE__,
 		       "cannot save mesh in raw format: '"
-		       +stringify(__fileName)+"'",
+		       +stringify(__filename)+"'",
 		       ErrorHandler::normal);
   }
 
   if (__fieldList.size() + __scalarFunctionList.size() > 1) {
     throw ErrorHandler(__FILE__,__LINE__,
 		       "cannot save more than one field or function in raw format: '"
-		       +stringify(__fileName)+"'",
+		       +stringify(__filename)+"'",
 		       ErrorHandler::normal);
   }
 
@@ -94,11 +94,11 @@ proceed() const
 
 WriterRaw::
 WriterRaw(ConstReferenceCounting<Mesh> mesh,
-	  const std::string& fileName,
-	  const std::string& CR)
+	  const std::string& filename,
+	  const FileDescriptor& fileDescriptor)
   : WriterBase(mesh,
-	       fileName,
-	       CR)
+	       filename,
+	       fileDescriptor)
 {
   ;
 }

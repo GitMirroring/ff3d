@@ -43,11 +43,12 @@ add(ConstReferenceCounting<FieldOfScalarFunction> field)
 
 WriterBase::
 WriterBase(ConstReferenceCounting<Mesh> mesh,
-	   const std::string& fileName,
-	   const std::string& CR)
+	   const std::string& filename,
+	   const FileDescriptor& fileDescriptor)
   : __mesh(mesh),
-    __fileName(fileName),
-    __CR(CR)
+    __filename(filename),
+    __fileDescriptor(fileDescriptor),
+    __CR(fileDescriptor.cr())
 {
   ;
 }

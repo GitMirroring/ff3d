@@ -21,6 +21,7 @@
 #define WRITER_VTK_HPP
 
 #include <WriterBase.hpp>
+#include <Vector.hpp>
 
 /**
  * @file   WriterVTK.hpp
@@ -73,12 +74,12 @@ public:
    * Constructor
    * 
    * @param mesh given mesh
-   * @param fileName basename of the VTK file
-   * @param CR cardriage return type (OS Specific)
+   * @param filename basename of the VTK file
+   * @param fileDescriptor describes file type
    */
   WriterVTK(ConstReferenceCounting<Mesh> mesh,
-	    const std::string& fileName,
-	    const std::string& CR);
+	    const std::string& filename,
+	    const FileDescriptor& fileDescriptor);
 
   /** 
    * Destructor
