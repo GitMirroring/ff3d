@@ -591,6 +591,10 @@ execute()
 //     this->__extract<MeshOfHexahedra>();
 //     break;
 //   }
+  case Mesh::spectralMesh: {
+    this->__extract<SpectralMesh>();
+    break;
+  }
   case Mesh::tetrahedraMesh: {
     this->__extract<MeshOfTetrahedra>();
     break;

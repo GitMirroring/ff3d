@@ -23,6 +23,7 @@
 
 #include <ScalarFunctionBase.hpp>
 
+
 #include <SpectralMesh.hpp>
 #include <Vector.hpp>
 #include <Interval.hpp>
@@ -35,7 +36,7 @@
 /**
  * @file   SpectralFunction.hpp
  * @author Stephane Del Pino & Driss Yakoubi
-
+ 
  * @date   Sun Apr  1 18:25:10 2007
  * 
  * @brief This class manages spectral functions 

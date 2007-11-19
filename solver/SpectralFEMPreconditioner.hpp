@@ -38,11 +38,11 @@ private:
 
   ReferenceCounting<Internal>
   __internal;			/**< Internal structure  */
-
+  
 public:
   //! Initialization of the Preconditioner.
   void initializes();
-
+  
   //! Computes \f$ z = P^{-1} r \f$.
   void computes(const Vector<real_t>& r ,
 		Vector<real_t>& z) const;
