@@ -69,7 +69,7 @@ operator()(const TinyVector<3, real_t>& X) const
 }
 
 ScalarFunctionMeshElementsReferences::
-ScalarFunctionMeshElementsReferences(const ScalarFunctionMeshElementsReferences::FunctionMap& functionMap,
+ScalarFunctionMeshElementsReferences(const FunctionMap& functionMap,
 				     ConstReferenceCounting<Mesh> mesh)
   : ScalarFunctionBase(ScalarFunctionBase::references),
     __functionMap(functionMap),

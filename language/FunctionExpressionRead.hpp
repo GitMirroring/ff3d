@@ -100,7 +100,6 @@ public:
    * 
    * @param descriptor file descriptor
    * @param fileName file name
-   * @param functionName function name
    * @param componentNumber component number
    * @param mesh the mesh
    */

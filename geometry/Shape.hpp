@@ -190,7 +190,7 @@ public:
    * Prints a shape to a stream
    * 
    * @param os stream
-   * @param s shape
+   * @param shape shape
    * 
    * @return os
    */

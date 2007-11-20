@@ -42,7 +42,8 @@ class SecondOrderOperator
 public:
   typedef
   TinyMatrix<3,3, ConstReferenceCounting<ScalarFunctionBase> >
-  Matrix;			/**< @typedef matrix of functions */
+  Matrix;			/**< @typedef TinyMatrix<3,3, ConstReferenceCounting<ScalarFunctionBase> > Matrix
+				   matrix of functions */
 
 private:
   ConstReferenceCounting<SecondOrderOperator::Matrix>

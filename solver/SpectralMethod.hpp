@@ -33,7 +33,7 @@
 #include <Mesh.hpp>
 
 /**
- * @file   SpectralFictitious.hpp
+ * @file   SpectralMethod.hpp
  * @author Stéphane Del Pino
  * @date   Sun May 20 23:34:02 2007
  * 

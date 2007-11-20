@@ -121,7 +121,7 @@ public:
    * Constructor
    * 
    * @param type the type of the operator
-   * @param theNumberOfSubOperators the number of sub-operators
+   * @param numberOfSubOperators the number of sub-operators
    */
   PDEOperator(const PDEOperator::Type& type,
 	      const size_t& numberOfSubOperators)

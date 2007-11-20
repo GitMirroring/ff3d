@@ -91,7 +91,7 @@ public:
    * sort it according to its type.
    * 
    * @param i the number of the equation it comes from
-   * @param BC the boundary condition itself
+   * @param bc the boundary condition itself
    * @param S the mesh
    */
   void addPDEBoundaryConditionAndMesh(const size_t& i,

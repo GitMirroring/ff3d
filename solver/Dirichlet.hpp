@@ -48,9 +48,9 @@ public:
    * 
    * @return \f$ g(x) \f$
    */
-  real_t g(const TinyVector<3>& X) const
+  real_t g(const TinyVector<3,real_t>& x) const
   {
-    return (*__g)(X);
+    return (*__g)(x);
   }
 
   /** 

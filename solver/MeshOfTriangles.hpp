@@ -252,7 +252,7 @@ public:
    * 
    * @param f the face
    * 
-   * @return @f number
+   * @return face number
    */
   size_t faceNumber(const FaceType& f) const
   {

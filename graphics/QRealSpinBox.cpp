@@ -23,11 +23,6 @@
 
 #include <cmath>
 
-/*!
-  \class Real_TSpinBox real_tspinbox.h
-  \brief reimplements QSpinBox for real_t values
-*/
-
 QRealSpinBox::QRealSpinBox(QWidget* parent)
   : QSpinBox(parent),
   __validator(new QDoubleValidator( -2e10, 2e10, 2, this))

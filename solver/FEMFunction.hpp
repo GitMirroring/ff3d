@@ -39,18 +39,17 @@ class FEMFunction
 {
 private:
   typedef typename MeshType::CellType 
-  CellType;			/**< @typedef type of cells of the
-				   mesh */
+  CellType;			/**< @typedef typename MeshType::CellType
+				   CellType type of cells of the mesh */
   typedef
-
   typename FiniteElementTraits::Transformation
-  Transformation;		/**< @typedef type of the conform
-				   transformation */
+  Transformation;		/**< @typedef typename FiniteElementTraits::Transformation Transformation
+				   type of the conform transformation */
 
   typedef
   typename FiniteElementTraits::Type
-  FiniteElementType;		/**< @typedef type of the finite
-				   element */
+  FiniteElementType;		/**< @typedef typename FiniteElementTraits::Type FiniteElementType
+				   type of the finite element */
 
   ConstReferenceCounting<MeshType>
   __mesh;			/**< the mesh where the function

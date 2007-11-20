@@ -89,7 +89,7 @@ public:
   /** 
    * convertes type in its name
    * 
-   * @param type type of discretization
+   * @param discretization type of discretization
    * 
    * @return name of the type 
    */

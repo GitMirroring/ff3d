@@ -42,10 +42,8 @@ class Rotation
 private:
   const TinyVector<3,real_t>
   __angles;			/**< Rotation angles as given in
-				     POVRay */
+				   POVRay */
 
-  /*! 
-  */
   TinyMatrix<3,3> __matrix;	/**< The inverse of the rotation is
 				   stored in the matrix. This way one
 				   can know if a vertex is the image
@@ -61,7 +59,7 @@ public:
    * 
    * @return @f$ R(x) @f$
    */
-  TinyVector<3,real_t> operator()(const TinyVector<3>& x) const;
+  TinyVector<3,real_t> operator() (const TinyVector<3,real_t>& x) const;
 
   /** 
    * Applies the inverse Rotation to a vector
@@ -70,7 +68,7 @@ public:
    * 
    * @return @f$ R^{-1}(x) @f$
    */
-  TinyVector<3,real_t> inverse(const TinyVector<3>& v) const;
+  TinyVector<3,real_t> inverse(const TinyVector<3,real_t>& x) const;
 
   /** 
    *  Prints Rotation informations to a string.
@@ -91,7 +89,7 @@ public:
    * 
    * @param r given POVRay angles
    */
-  Rotation(const TinyVector<3>& r);
+  Rotation(const TinyVector<3,real_t>& r);
 
   /** 
    * Copy Constructor

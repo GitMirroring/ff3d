@@ -34,7 +34,7 @@
 class SpectralConformTransformation
 {
 private:
-  const Interval __interval;	/**< interval @f$(a,b)@$ */
+  const Interval __interval;	/**< interval @f$(a,b)@f$ */
  
 public:
   /** 

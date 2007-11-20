@@ -42,8 +42,8 @@ class ScalarFunctionMeshElementsReferences
 public:
   typedef
   std::map<size_t, ConstReferenceCounting<ScalarFunctionBase> >
-  FunctionMap;			/**< @typedef association of reference
-				   and function */
+  FunctionMap;			/**< @typedef std::map<size_t, ConstReferenceCounting<ScalarFunctionBase> > FunctionMap
+				   association of reference and function */
 
 private:
   FunctionMap

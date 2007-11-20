@@ -31,7 +31,7 @@ operator()(const TinyVector<3,real_t>& v) const
 }
 
 TinyVector<3,real_t> TransformMatrix::
-inverse(const TinyVector<3>& v) const
+inverse(const TinyVector<3,real_t>& v) const
 {
   // As 'matrix' is composed of transformMatrixs, and
   // as transformMatrixs are othogonal matrices

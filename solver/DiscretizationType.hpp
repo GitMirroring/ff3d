@@ -136,7 +136,6 @@ public:
   /** 
    * Constructor
    * 
-   * @param type type of discretization
    */
   DiscretizationType()
   {

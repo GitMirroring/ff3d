@@ -105,7 +105,7 @@ public:
    * 
    * @param i cell number
    * 
-   * @return @i th cell
+   * @return @a i th cell
    */
   CartesianHexahedron& cell(const size_t& i)
   {
@@ -117,7 +117,7 @@ public:
    * 
    * @param i cell number
    * 
-   * @return @i th cell
+   * @return @a i th cell
    */
   const CartesianHexahedron& cell(const size_t& i) const
   {

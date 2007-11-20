@@ -61,20 +61,20 @@ public:
   }
 
   /** 
-   * "multiplies" the operator by a coeficient
+   * "multiplies" the operator by a coefficient @f$ c @f$
    * 
    * @param c the given coefficient
    * 
-   * @return @f$ \int cf\partial_{x_i}v @f$
+   * @return @f$ \int c\,f\partial_{x_i}v @f$
    */
   ReferenceCounting<VariationalLinearOperator>
-  operator*(const ConstReferenceCounting<ScalarFunctionBase>& u) const
+  operator*(const ConstReferenceCounting<ScalarFunctionBase>& c) const
   {
     VariationalOperatorFdxV* newOperator
       = new VariationalOperatorFdxV(*this);
     ScalarFunctionBuilder functionBuilder;
     functionBuilder.setFunction(__f);
-    functionBuilder.setBinaryOperation(BinaryOperation::product,u);
+    functionBuilder.setBinaryOperation(BinaryOperation::product,c);
 
     (*newOperator).__f = functionBuilder.getBuiltFunction();
     return newOperator;

@@ -54,9 +54,9 @@ public:
   }
 
   /** 
-   * Sets the level of verbosity of the code
+   * Gets the level of verbosity of the code
    * 
-   * @param verbosity level of verbosity
+   * @return verbosity level
    */
   const size_t& getVerbosity()
   {

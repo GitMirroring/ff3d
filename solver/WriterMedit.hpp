@@ -53,7 +53,7 @@ private:
    * Write mesh elements to a stream
    * 
    * @param os given stream
-   * @param m mesh
+   * @param mesh the mesh to write
    */
   template <typename MeshType>
   void __saveElements(std::ostream& os,

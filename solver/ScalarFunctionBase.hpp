@@ -181,7 +181,7 @@ public:
    * 
    * @return @f$ \partial_x f @f$ at position @f$ x @f$
    */
-  virtual real_t dx(const TinyVector<3, real_t>& V) const
+  virtual real_t dx(const TinyVector<3, real_t>& x) const
   {
     std::stringstream errorMsg;
 
@@ -202,7 +202,7 @@ public:
    * 
    * @return @f$ \partial_y f @f$ at position @f$ x @f$
    */
-  virtual real_t dy(const TinyVector<3, real_t>& V) const
+  virtual real_t dy(const TinyVector<3, real_t>& x) const
   {
     std::stringstream errorMsg;
 
@@ -223,7 +223,7 @@ public:
    * 
    * @return @f$ \partial_z f @f$ at position @f$ x @f$
    */
-  virtual real_t dz(const TinyVector<3, real_t>& V) const
+  virtual real_t dz(const TinyVector<3, real_t>& x) const
   {
     std::stringstream errorMsg;
 

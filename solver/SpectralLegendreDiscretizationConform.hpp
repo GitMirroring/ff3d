@@ -142,7 +142,7 @@ public:
    * @param a matrix storing discretization
    * @param bb vector that stores second member discretization
    * @param dof degrees of freedom set
-   * 
+   * @param discretizationType type of discretization
    */
   SpectralLegendreDiscretizationConform(const Problem& p,
 					const SpectralMesh& m,

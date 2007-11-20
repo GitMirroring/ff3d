@@ -63,20 +63,20 @@ public:
   }
 
   /** 
-   * "multiplies" the operator by a coefficient
+   * "multiplies" the operator by a coefficient @f$ c @f$
    * 
    * @param c the given coefficient
    * 
-   * @return @f$ \int cf\nabla g \cdot\nabla v @f$
+   * @return @f$ \int c\,f\nabla g \cdot\nabla v @f$
    */
   ReferenceCounting<VariationalLinearOperator>
-  operator*(const ConstReferenceCounting<ScalarFunctionBase>& u) const
+  operator*(const ConstReferenceCounting<ScalarFunctionBase>& c) const
   {
     VariationalOperatorFgradGgradV* newOperator
       = new VariationalOperatorFgradGgradV(*this);
     ScalarFunctionBuilder functionBuilder;
     functionBuilder.setFunction(__f);
-    functionBuilder.setBinaryOperation(BinaryOperation::product,u);
+    functionBuilder.setBinaryOperation(BinaryOperation::product,c);
 
     (*newOperator).__f = functionBuilder.getBuiltFunction();
     return newOperator;

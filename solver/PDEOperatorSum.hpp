@@ -42,7 +42,8 @@ class PDEOperatorSum
 private:
   typedef
   std::vector<ConstReferenceCounting<PDEOperator> >
-  OperatorList;			/**< @typedef list of PDEOperator sum. */
+  OperatorList;			/**< @typedef std::vector<ConstReferenceCounting<PDEOperator> > OperatorList
+				   list of PDEOperator sum. */
 
   OperatorList __operators;	/**< list of operators in the sum */
 

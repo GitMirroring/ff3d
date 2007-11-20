@@ -85,8 +85,8 @@ public:
    * 
    * @param function @f$ f @f$
    * @param functionX @f$ g_x @f$
-   * @param functionY @f$ g_y @g$
-   * @param functionZ @f$ g_z @g$
+   * @param functionY @f$ g_y @f$
+   * @param functionZ @f$ g_z @f$
    */
   ScalarFunctionComposed(ConstReferenceCounting<ScalarFunctionBase> function,
 			 ConstReferenceCounting<ScalarFunctionBase> functionX,

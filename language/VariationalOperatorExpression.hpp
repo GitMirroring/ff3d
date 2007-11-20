@@ -262,8 +262,10 @@ public:
    * 
    * @param type type of operator 
    * @param border the border where to compute this term
-   * @param u unknown function
-   * @param t test function
+   * @param unknownName unknown function name
+   * @param unknownProperty properties of the unknown function
+   * @param testFunctionName test function name
+   * @param testFunctionProperty properties of the test function
    */
   VariationalBilinearOperatorExpression(VariationalBilinearOperatorExpression::OperatorType type,
 					ReferenceCounting<BoundaryExpression> border,
@@ -564,11 +566,12 @@ public:
   /** 
    * Constructor
    * 
-   * @param mu \f$\mu\f$, the viscosity
-   * @param u  unknown function
-   * @param t  test function
-   * @param border the border where to compute the integral
-   * 
+   * @param mu viscosity @f$ \mu @f$
+   * @param unknownName unknown function name
+   * @param unknownProperty unknown function properties
+   * @param testFunctionName test function name
+   * @param testFunctionProperty test function properties
+   * @param border boundary
    */
   VariationalMuGradUGradVExpression(ReferenceCounting<FunctionExpression> mu,
 				    const std::string& unknownName,
@@ -706,10 +709,11 @@ public:
    * @param alpha \f$ \alpha \f$
    * @param i \f$ \partial_{x_i} \f$
    * @param j \f$ \partial_{x_j} \f$
-   * @param u unknown function
-   * @param v test function
+   * @param unknownName unknown function name
+   * @param unknownProperty properties of unknown function
+   * @param testFunctionName test function name
+   * @param testFunctionProperty properties of the test function
    * @param border the border where to compute this term if required.
-   * 
    */
   VariationalAlphaDxUDxVExpression(ReferenceCounting<FunctionExpression> alpha,
 				   const size_t i,
@@ -839,12 +843,13 @@ public:
   /** 
    * Constructor
    * 
-   * @param nu \f$\nu\f$
+   * @param nu @f \nu $@f
    * @param number the number of the derivative variable (\f$ i\f$)
-   * @param u unknown function
-   * @param t test function
-   * @param border the border where to compute the integral
-   * 
+   * @param unknownName unknown name
+   * @param unknownProperty unknown properties
+   * @param testFunctionName test function name
+   * @param testFunctionProperty test function properties
+   * @param border boundary
    */
   VariationalNuUdxVExpression(ReferenceCounting<FunctionExpression> nu,
 			      const size_t& number,
@@ -869,7 +874,7 @@ public:
   /** 
    * Copy Constructor
    * 
-   * @param V 
+   * @param V given VariationalNuUdxVExpression
    *
    */
   VariationalNuUdxVExpression(const VariationalNuUdxVExpression& V)
@@ -974,6 +979,17 @@ public:
    * @param t  test function
    * @param border the border where to compute the integral
    * 
+   */
+  /** 
+   * 
+   * 
+   * @param nu @f$ \nu @f$
+   * @param number the derivative variable number (\f$ i\f$)
+   * @param unknownName unknown name
+   * @param unknownProperty unknown properties
+   * @param testFunctionName test function name
+   * @param testFunctionProperty test function properties
+   * @param border boundary
    */
   VariationalNuDxUVExpression(ReferenceCounting<FunctionExpression> nu,
 			      const size_t& number,
@@ -1080,11 +1096,12 @@ public:
   /** 
    * Constructor
    * 
-   * @param alpha \f$\alpha\f$, the mass coeffiecient
-   * @param unknownName unknown function
-   * @param testFunctionName test function
+   * @param alpha \f$\alpha\f$, the mass coefficient
+   * @param unknownName unknown function name
+   * @param unknownProperty properties of the unknown function
+   * @param testFunctionName test function name
+   * @param testFunctionProperty properties of the test function
    * @param border the border where to compute the integral if required.
-   *
    */
   VariationalAlphaUVExpression(ReferenceCounting<FunctionExpression> alpha,
 			       const std::string& unknownName,

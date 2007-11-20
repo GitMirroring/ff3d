@@ -21,7 +21,7 @@
 #include <sstream>
 
 TinyVector<3,real_t> Scale::
-operator()(const TinyVector<3>& v) const
+operator()(const TinyVector<3,real_t>& v) const
 {
   TinyVector<3,real_t> temp = v;
 
@@ -33,7 +33,7 @@ operator()(const TinyVector<3>& v) const
 }
 
 TinyVector<3> Scale::
-inverse(const TinyVector<3>& v) const
+inverse(const TinyVector<3,real_t>& v) const
 {
   TinyVector<3,real_t> temp = v;
 

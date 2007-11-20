@@ -57,11 +57,11 @@ public:
   /** 
    * checks if some point is inside the mesh
    * 
-   * @param X evaluation point
+   * @param x evaluation point
    * 
    * @return 1 if the point is inside the mesh, 0 else
    */
-  real_t operator()(const TinyVector<3>& V) const;
+  real_t operator()(const TinyVector<3,real_t>& x) const;
 
   /** 
    * Checks if the function can be simplified
