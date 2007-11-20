@@ -68,7 +68,7 @@ public:
    * Copy constructor
    * 
    * @param number the number of the test function
-   * @param the properties of the test function
+   * @param property the properties of the test function
    */
   VariationalOperator(const size_t& number,
 		      const VariationalOperator::Property& property)

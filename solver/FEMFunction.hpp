@@ -39,8 +39,8 @@ class FEMFunction
 {
 private:
   typedef typename MeshType::CellType 
-  CellType;			/**< @typedef typename MeshType::CellType
-				   CellType type of cells of the mesh */
+  CellType;			/**< @typedef typename MeshType::CellType CellType
+				   type of cells of the mesh */
   typedef
   typename FiniteElementTraits::Transformation
   Transformation;		/**< @typedef typename FiniteElementTraits::Transformation Transformation

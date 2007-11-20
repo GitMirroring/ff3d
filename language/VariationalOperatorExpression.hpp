@@ -843,8 +843,8 @@ public:
   /** 
    * Constructor
    * 
-   * @param nu @f \nu $@f
-   * @param number the number of the derivative variable (\f$ i\f$)
+   * @param nu @f$ \nu @f$
+   * @param number the number of the derivative variable (@f$ i @f$)
    * @param unknownName unknown name
    * @param unknownProperty unknown properties
    * @param testFunctionName test function name
@@ -970,16 +970,6 @@ public:
     (*__nu).execute();
   }
 
-  /** 
-   * Constructor
-   * 
-   * @param nu \f$\nu\f$
-   * @param number the derivative variable number (\f$ i\f$)
-   * @param u  unknown function
-   * @param t  test function
-   * @param border the border where to compute the integral
-   * 
-   */
   /** 
    * 
    * 

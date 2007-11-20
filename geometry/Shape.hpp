@@ -195,7 +195,7 @@ public:
    * @return os
    */
   friend std::ostream& operator << (std::ostream& os,
-				    const Shape& s);
+				    const Shape& shape);
 
   /** 
    * Builds the transformations vector using informations stored in @a trans.

@@ -53,7 +53,8 @@ public:
   public:
     typedef std::vector<std::pair<ReferenceCounting<RealExpression>,
 				  ReferenceCounting<FunctionExpression> > >
-    FunctionReferences;		/**< @typedef Container of references and functions association */
+    FunctionReferences;		/**< @typedef std::vector<std::pair<ReferenceCounting<RealExpression>,ReferenceCounting<FunctionExpression> > > FunctionReferences
+				   Container of references and functions association */
 
   private:
     FunctionReferences __functionReferences; /**< the container */
