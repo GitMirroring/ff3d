@@ -32,6 +32,7 @@ noinst_HEADERS =				\
 	CommandLineParser.hpp			\
 	DoubleParameter.hpp			\
 	EnumParameter.hpp			\
+	EndianConverter.hpp			\
 	ErrorHandler.hpp			\
 	GetParameter.hpp			\
 	IdentifierSet.hpp			\
