@@ -446,7 +446,7 @@ std::ostream&
 MeshExpressionRead::
 put(std::ostream& os) const
 {
-  os << "read(" << __fileDescriptor->toString() << ",\"" << __filename->value() << "\")";
+  os << "read(" << __fileDescriptor->formatName() << ",\"" << __filename->value() << "\")";
   return os;
 }
 
@@ -471,7 +471,7 @@ execute()
       M = new GmshFormatReader(filename);
       break;
     default:
-      throw MeshReader::Error("no support for reading '"+(*__fileDescriptor).toString()+"' format");
+      throw MeshReader::Error("no support for reading '"+__fileDescriptor->formatName()+"' format");
       break;
     }
     __mesh = (*M).mesh();

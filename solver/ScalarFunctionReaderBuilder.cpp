@@ -64,7 +64,7 @@ getReader() const
   }
   default: {
     throw ErrorHandler(__FILE__,__LINE__,
-		       "Cannot read function in format "+__fileDescriptor.toString(),
+		       "Cannot read function in format "+__fileDescriptor.formatName(),
 		       ErrorHandler::normal);
     return 0;
   }

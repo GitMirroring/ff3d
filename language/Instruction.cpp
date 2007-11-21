@@ -211,7 +211,7 @@ void InstructionSaveMesh::execute()
   }
   default: {
     throw ErrorHandler(__FILE__,__LINE__,
-		       "file type \""+__fileDescriptor->toString()+'\"',
+		       "file type \""+__fileDescriptor->formatName()+'\"',
 		       ErrorHandler::unexpected);
   }
   }
@@ -334,7 +334,7 @@ execute()
   }
   default: {
     throw ErrorHandler(__FILE__,__LINE__,
-		       "file type \""+__fileDescriptor->toString()+'\"',
+		       "file type \""+__fileDescriptor->formatName()+'\"',
 		       ErrorHandler::unexpected);
   }
   }
