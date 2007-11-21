@@ -189,12 +189,13 @@ public:
     }
     return CR;
   }
+
   /** 
    * Converts format type to a string
    * 
    * @return the format name
    */
-  std::string toString() const 
+  std::string formatName() const 
   {
     switch (__formatType) {
     case am_fmt:
@@ -210,8 +211,42 @@ public:
     case vtk:
       return "vtk";
     default:
-      ASSERT(false); // never occurs except if a keyword has been forgot
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "unknown file format",
+			 ErrorHandler::unexpected);
       return "error";
+    }
+  }
+
+  /** 
+   * Converts format type to a string
+   * 
+   * @return the format name
+   */
+  std::string fileTypeName() const 
+  {
+    switch (__fileType) {
+    case binary: {
+      return "binary";
+    }
+    case dos: {
+      return "dos";
+    }
+    case formatDefault: {
+      return "unspecified";
+    }
+    case mac: {
+      return "mac";
+    }
+    case unices: {
+      return "unix";
+    }
+    default: {
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "unknown file type",
+			 ErrorHandler::unexpected);
+      return "error";
+    }
     }
   }
 
