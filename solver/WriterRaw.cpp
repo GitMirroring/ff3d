@@ -27,26 +27,58 @@
 
 #include <FEMFunction.hpp>
 
+#include <config.h>
+#include <EndianConverter.hpp>
+
 void WriterRaw::
 __saveScalarFunction(std::ostream& file,
 		     const ScalarFunctionBase& f) const
 {
+  Vector<double> values(__mesh->numberOfVertices());
+
   switch (f.type()) {
   case ScalarFunctionBase::femfunction: {
     const FEMFunctionBase& fem
       = static_cast<const FEMFunctionBase&>(f);
     if (fem.baseMesh() == __mesh) {
-      for (size_t i=0; i<fem.values().size(); ++i) {
-	file << fem[i] << __CR;
+      for (size_t i=0; i<values.size(); ++i) {
+	values[i] = static_cast<double>(fem[i]);
       }
       break;
     } // if not continues the standard method
   }
   default: {
-    for (size_t i=0; i<__mesh->numberOfVertices(); ++i) {
+    for (size_t i=0; i<values.size(); ++i) {
       const TinyVector<3,real_t>& X = __mesh->vertex(i);
-      file << f(X) << __CR;
+      values[i] = f(X);
     }
+  }
+  }
+
+  switch (__fileDescriptor.type()) {
+  case FileDescriptor::binary: {
+
+#ifdef WORDS_BIGENDIAN
+    littleEndianize(values);
+#endif // WORDS_BIGENDIAN
+
+    file.write(reinterpret_cast<char*>(&values[0]),
+	       values.size()*sizeof(double)/sizeof(char));
+    break;
+  }
+  case FileDescriptor::formatDefault:
+  case FileDescriptor::dos:
+  case FileDescriptor::mac:
+  case FileDescriptor::unices: {
+    for (size_t i=0; i<values.size(); ++i) {
+      file << values[i] << __CR;
+    }
+    break;
+  }
+  default: {
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "unexpected file type",
+		       ErrorHandler::unexpected);
   }
   }
 }
