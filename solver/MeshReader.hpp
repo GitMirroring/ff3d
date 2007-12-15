@@ -98,7 +98,9 @@ protected:
    */
   inline real_t __getReal()
   {
-    real_t r;
+    // a double is used here instead of a real_t to allow scanf to
+    // behave correctly
+    register double r;
     int retval = fscanf(__ifh,"%le",&r);
     if (retval <= 0) {
       throw ErrorHandler(__FILE__,__LINE__,
