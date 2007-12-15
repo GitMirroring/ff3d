@@ -25,6 +25,8 @@
 #include <SurfaceMeshOfTriangles.hpp>
 #include <MeshOfTetrahedra.hpp>
 
+#include <EndianConverter.hpp>
+
 void
 GmshFormatReader::__readVertices()
 {
@@ -41,12 +43,26 @@ GmshFormatReader::__readVertices()
   __vertices = new VerticesSet(numberOfVerices);
   VerticesSet& vertices = *__vertices;
 
-  for (int i=0; i<numberOfVerices; ++i) {
-    __verticesNumbers[i] = this->__getInteger();
-    const real_t x = this->__getReal();
-    const real_t y = this->__getReal();
-    const real_t z = this->__getReal();
-    vertices[i] = TinyVector<3, real_t>(x,y,z);
+  if (not __binary) {
+    for (int i=0; i<numberOfVerices; ++i) {
+      __verticesNumbers[i] = this->__getInteger();
+      const real_t x = this->__getReal();
+      const real_t y = this->__getReal();
+      const real_t z = this->__getReal();
+      vertices[i] = TinyVector<3, real_t>(x,y,z);
+    } 
+  } else {
+    fseek(__ifh,1L,SEEK_CUR);
+    for (int i=0; i<numberOfVerices; ++i) {
+      int number = 0;
+      fread(reinterpret_cast<char*>(&number),sizeof(int),1,__ifh);
+      __verticesNumbers[i] = number;
+      TinyVector<3,double> x;
+      fread(reinterpret_cast<char*>(&(x[0])),sizeof(double),3,__ifh);
+      for (size_t j=0; j<3; ++j) {
+	vertices[i][j] = x[j];
+      }
+    }
   }
 }
 
@@ -96,7 +112,7 @@ GmshFormatReader::__readElements1()
     for (int j=0; j<numberOfVertices; ++j) {
       __elementVertices[i][j] = this->__getInteger();
     }
-  }  
+  }
 }
 
 void
@@ -115,29 +131,74 @@ GmshFormatReader::__readElements2()
   __references.resize(numberOfElements);
   __elementVertices.resize(numberOfElements);
 
-  for (int i=0; i<numberOfElements; ++i) {
-    this->__getInteger(); // drops element number
-    const int elementType = this->__getInteger()-1;
+  if (not __binary) {
+    for (int i=0; i<numberOfElements; ++i) {
+      this->__getInteger(); // drops element number
+      const int elementType = this->__getInteger()-1;
 
-    if ((elementType < 0) or (elementType > 14)) {
-      throw ErrorHandler(__FILE__,__LINE__,
-			 "reading file '"+__fileName
-			 +"': unknown element type '"+stringify(elementType)+"'",
-			 ErrorHandler::normal);
-    }
-    __elementType[i] = elementType;
-    const int numberOfTags =  this->__getInteger();
-    __references[i] = this->__getInteger(); // physical reference
-    for (int tag=1; tag<numberOfTags; ++tag) {
-      this->__getInteger(); // drops remaining tags
-    }
+      if ((elementType < 0) or (elementType > 14)) {
+	throw ErrorHandler(__FILE__,__LINE__,
+			   "reading file '"+__fileName
+			   +"': unknown element type '"+stringify(elementType)+"'",
+			   ErrorHandler::normal);
+      }
+      __elementType[i] = elementType;
+      const int numberOfTags =  this->__getInteger();
+      __references[i] = this->__getInteger(); // physical reference
+      for (int tag=1; tag<numberOfTags; ++tag) {
+	this->__getInteger(); // drops remaining tags
+      }
 
-    const int numberOfVertices = __numberOfPrimitiveNodes[elementType];
-    __elementVertices[i].resize(numberOfVertices);
-    for (int j=0; j<numberOfVertices; ++j) {
-      __elementVertices[i][j] = this->__getInteger();
+      const int numberOfVertices = __numberOfPrimitiveNodes[elementType];
+      __elementVertices[i].resize(numberOfVertices);
+      for (int j=0; j<numberOfVertices; ++j) {
+	__elementVertices[i][j] = this->__getInteger();
+      }
     }
-  }  
+  } else {
+    fseek(__ifh,1L,SEEK_CUR);
+    int i=0;
+    for (;i<numberOfElements;) {
+      int elementType = 0;
+      fread(reinterpret_cast<char*>(&elementType),sizeof(int),1,__ifh);
+      --elementType;
+
+      if ((elementType < 0) or (elementType > 14)) {
+	throw ErrorHandler(__FILE__,__LINE__,
+			   "reading file '"+__fileName
+			   +"': unknown element type '"+stringify(elementType)+"'",
+			   ErrorHandler::normal);
+      }
+
+      int elementTypeNumber = 0;
+      fread(reinterpret_cast<char*>(&elementTypeNumber),sizeof(int),1,__ifh);
+
+
+      int numberOfTags = 0;
+      fread(reinterpret_cast<char*>(&numberOfTags),sizeof(int),1,__ifh);
+
+      for (int k=0; k<elementTypeNumber; ++k) {
+	__elementType[i] = elementType;
+
+	int elementNumber = 0;
+	fread(reinterpret_cast<char*>(&elementNumber),sizeof(int),1,__ifh);
+
+	int reference = 0;
+	fread(reinterpret_cast<char*>(&reference),sizeof(int),1,__ifh);
+
+	__references[i] = reference; // physical reference
+	for (int tag=1; tag<numberOfTags; ++tag) {
+	  int t;
+	  fread(reinterpret_cast<char*>(&t),sizeof(int),1,__ifh);
+	}
+
+	const int numberOfVertices = __numberOfPrimitiveNodes[elementType];
+	__elementVertices[i].resize(numberOfVertices);
+	fread(reinterpret_cast<char*>(&(__elementVertices[i][0])),sizeof(int),numberOfVertices,__ifh);
+	++i;
+      }
+    }
+  }
 }
 
 void
@@ -232,6 +293,7 @@ GmshFormatReader::__proceedData()
   __verticesCorrepondance.resize(maxNumber+1,-1);
 
   for (size_t i=0; i<__verticesNumbers.size(); ++i) {
+    
     __verticesCorrepondance[__verticesNumbers[i]] = i;
   }
 
@@ -380,7 +442,7 @@ GmshFormatReader::__nextKeyword()
 
   throw ErrorHandler(__FILE__,__LINE__,
 		     "reading file '"+__fileName
-		     +"': unknown keyword "+aKeyword,
+		     +"': unknown keyword '"+aKeyword+"'",
 		     ErrorHandler::normal);
 
   kw.first = aKeyword;
@@ -471,16 +533,54 @@ GmshFormatReader::GmshFormatReader(const std::string & s)
 			 ErrorHandler::normal);
     }
     int fileType = this->__getInteger();
-    if (fileType != 0) {
+    __binary = (fileType == 1);
+    if ((fileType < 0) or (fileType > 1)) {
       throw ErrorHandler(__FILE__,__LINE__,
 			 "Cannot read Gmsh file type '"+stringify(fileType)+"'",
 			 ErrorHandler::normal);
     }
+
     int dataSize = this->__getInteger();
     if (dataSize != sizeof(double)) {
       throw ErrorHandler(__FILE__,__LINE__,
 			 "Data size not supported '"+stringify(dataSize)+"'",
 			 ErrorHandler::normal);
+    }
+
+    if (__binary) {
+      int one=0;
+
+      fseek(__ifh,1L,SEEK_CUR);
+      fread(reinterpret_cast<char*>(&one),sizeof(int),1,__ifh);
+
+      if (one == 1) {
+	__convertEndian = false;
+      } else {
+	invertEndianess(one);
+
+	if (one == 1) {
+	  __convertEndian = true;
+	} else {
+	  throw ErrorHandler(__FILE__,__LINE__,
+			     "Cannot determine endianess",
+			     ErrorHandler::normal);
+	}
+      }
+
+      ffout(3) << "- Binary format: ";
+#ifdef    WORDS_BIGENDIAN
+      if (not __convertEndian) {
+	ffout(3) << "big endian\n";
+      } else {
+	ffout(3) << "little endian\n";
+      }
+#else  // WORDS_BIGENDIAN
+      if (not __convertEndian) {
+	ffout(3) << "little endian\n";
+      } else {
+	ffout(3) << "big endian\n";
+      }
+#endif // WORDS_BIGENDIAN
     }
 
     kw = this->__nextKeyword();

@@ -99,6 +99,9 @@ private:
    */
   std::map<int, std::string> __primitivesNames;
 
+  bool __binary;		/**< true if binary format */
+  bool __convertEndian;		/**< true if needs to adapt endianess */
+
   /** 
    * Adapts gmsh data to ff3d's structures 
    * 
