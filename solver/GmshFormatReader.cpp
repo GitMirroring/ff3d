@@ -63,6 +63,15 @@ GmshFormatReader::__readVertices()
 	vertices[i][j] = x[j];
       }
     }
+
+    if (__convertEndian) {
+      for (int i=0; i<numberOfVerices; ++i) {
+	invertEndianess(__verticesNumbers[i]);
+	for (size_t j=0; j<3; ++j) {
+	  invertEndianess(vertices[i][j]);
+	}
+      }
+    }
   }
 }
 
@@ -161,6 +170,9 @@ GmshFormatReader::__readElements2()
     for (;i<numberOfElements;) {
       int elementType = 0;
       fread(reinterpret_cast<char*>(&elementType),sizeof(int),1,__ifh);
+      if (__convertEndian) {
+	invertEndianess(elementType);
+      }
       --elementType;
 
       if ((elementType < 0) or (elementType > 14)) {
@@ -172,10 +184,15 @@ GmshFormatReader::__readElements2()
 
       int elementTypeNumber = 0;
       fread(reinterpret_cast<char*>(&elementTypeNumber),sizeof(int),1,__ifh);
-
+      if (__convertEndian) {
+	invertEndianess(elementTypeNumber);
+      }
 
       int numberOfTags = 0;
       fread(reinterpret_cast<char*>(&numberOfTags),sizeof(int),1,__ifh);
+      if (__convertEndian) {
+	invertEndianess(numberOfTags);
+      }
 
       for (int k=0; k<elementTypeNumber; ++k) {
 	__elementType[i] = elementType;
@@ -196,6 +213,17 @@ GmshFormatReader::__readElements2()
 	__elementVertices[i].resize(numberOfVertices);
 	fread(reinterpret_cast<char*>(&(__elementVertices[i][0])),sizeof(int),numberOfVertices,__ifh);
 	++i;
+      }
+    }
+
+    if (__convertEndian) {
+      for (size_t i=0; i<__references.size(); ++i) {
+	invertEndianess(__references[i]);
+      }
+      for (size_t i=0; i<__elementVertices.size(); ++i) {
+	for (size_t j=0; j<__elementVertices[i].size(); ++i) {
+	  invertEndianess(__elementVertices[i][j]);
+	}
       }
     }
   }
