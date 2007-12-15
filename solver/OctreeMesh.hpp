@@ -158,7 +158,7 @@ public:
    * 
    * @return true if the point is inside the mesh
    */
-  bool inside(const TinyVector<3u, double>& p) const
+  bool inside(const TinyVector<3u, real_t>& p) const
   {
     return this->inside(p[0],p[1],p[2]);
   }
