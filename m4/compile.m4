@@ -4,22 +4,25 @@ AC_DEFUN([AC_CHECK_COMPILE_OPTS],
 dnl Checking which definition to use for real_t.
   AC_ARG_ENABLE(
   real_t,
-  AC_HELP_STRING([--enable-real_t],[sets real_t to float or double (default=double)]),
+  AC_HELP_STRING([--enable-real_t],[sets real_t to float, double or long-double (default=double)]),
   [ ac_real_t=$enableval ],
   [ ac_real_t="double"])
 
   AH_TEMPLATE(HAVE_REAL_TYPE,
-   [Defined real_t (1:double, 2:float)])
+   [Defined real_t (1:float, 2:double, 3:long double)])
 
   case $ac_real_t in
-  "double")
+  "float")
     AC_DEFINE(HAVE_REAL_TYPE,1)
     ;;
-  "float")
+  "double")
     AC_DEFINE(HAVE_REAL_TYPE,2)
     ;;
+  "long-double")
+    AC_DEFINE(HAVE_REAL_TYPE,3)
+    ;;
   *)
-    AC_MSG_ERROR(real_t can only be defined as "double" or "float")
+    AC_MSG_ERROR(real_t can only be defined as "float", "double" or "long-double")
     ;;
   esac
 

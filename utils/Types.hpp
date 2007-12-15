@@ -32,14 +32,17 @@
  * 
  */
 
-#if HAVE_REAL_TYPE==1 // double
-typedef double real_t;
-#endif // HAVE_REAL_TYPE==1
-
-#if HAVE_REAL_TYPE==2 // float
+#if HAVE_REAL_TYPE==1 // float
 typedef float real_t;
-#endif // HAVE_REAL_TYPE=2
+#endif // HAVE_REAL_TYPE=1
 
+#if HAVE_REAL_TYPE==2 // double
+typedef double real_t;
+#endif // HAVE_REAL_TYPE==2
+
+#if HAVE_REAL_TYPE==3 // long double
+typedef long double real_t;
+#endif // HAVE_REAL_TYPE==2
 
 #endif // TYPES_HPP
 
