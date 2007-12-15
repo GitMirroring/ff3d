@@ -27,6 +27,8 @@
 #include <MeshOfHexahedra.hpp>
 #include <MeshOfTetrahedra.hpp>
 
+#include <SpectralMesh.hpp>
+
 #include <FEMDiscretization.hpp>
 
 #include <BoundaryConditionDiscretizationFEM.hpp>
@@ -134,6 +136,10 @@ void FiniteElementMethod::__discretize()
   }
   case Mesh::tetrahedraMesh: {
     this->__discretizeOnMesh<MeshOfTetrahedra, TypeOfDiscretization>();
+    break;
+  }
+  case Mesh::spectralMesh: {
+    this->__discretizeOnMesh<SpectralMesh, TypeOfDiscretization>();
     break;
   }
   default: {
