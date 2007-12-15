@@ -20,27 +20,52 @@
 #ifndef ENDIAN_CONVERTER_HPP
 #define ENDIAN_CONVERTER_HPP
 
-#ifdef WORDS_BIGENDIAN
-
 #include <Vector.hpp>
-#include <algorithm>
 
 template <typename T>
-void littleEndianize(T& value)
+void invertEndianess(T& value)
 {
   const size_t n = sizeof(T);
   char* p = reinterpret_cast<char*>(&value);
-  for (size_t i=0; i<n; ++i) {
+  for (size_t i=0; i<n/2; ++i) {
     std::swap(p[i],p[n-1-i]);
   }
 }
 
 template <typename T>
-void littleEndianize(Vector<T>& values)
+void invertEndianess(Vector<T>& values)
 {
   for (size_t i=0; i<values.size(); ++i) {
-    littleEndianize(values[i]);
+    invertEndianess(values[i]);
   }
+}
+
+#ifdef WORDS_BIGENDIAN
+
+#include <algorithm>
+
+template <typename T>
+void littleEndianize(T& value)
+{
+  invertEndianess(value);
+}
+
+template <typename T>
+void littleEndianize(Vector<T>& values)
+{
+  invertEndianess(values);
+}
+
+template <typename T>
+void bigEndianize(T& value)
+{
+  ;
+}
+
+template <typename T>
+void bigEndianize(Vector<T>& values)
+{
+  ;
 }
 
 #else // WORDS_BIGENDIAN
@@ -55,6 +80,18 @@ template <typename T>
 void littleEndianize(Vector<T>& values)
 {
   ;
+}
+
+template <typename T>
+void bigEndianize(T& value)
+{
+  invertEndianess(value);
+}
+
+template <typename T>
+void bigEndianize(Vector<T>& values)
+{
+  invertEndianess(values);
 }
 
 #endif // WORDS_BIGENDIAN
