@@ -51,19 +51,19 @@ private:
 
 public:
   //! Read-only access to \a a.
-  const TinyVector<3>& A() const
+  const TinyVector<3,real_t>& A() const
   {
     return a;
   }
 
   //! Read-only access to \a b.
-  const TinyVector<3>& B() const
+  const TinyVector<3,real_t>& B() const
   {
     return b;
   }
 
   //! Read-only access to \a initialized.
-  const bool Initialized() const
+  bool Initialized() const
   {
     return initialized;
   }
