@@ -181,6 +181,13 @@ execute()
 			 "Refere to the Fictitious Domain part of the documentation",
 			 ErrorHandler::normal);
     }
+    if (__problemExpression->hasPredefinedBoundary()) {
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "cannot external surface mesh in standard FEM discretization.\n"
+			 "You probably forgot to specify the domain in the 'solve' bloc.\n"
+			 "Refere to the Fictitious Domain part of the documentation",
+			 ErrorHandler::normal);
+    }
   }
 
   DiscretizationType discretization;

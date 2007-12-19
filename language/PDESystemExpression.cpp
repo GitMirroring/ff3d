@@ -20,16 +20,28 @@
 #include <PDESystemExpression.hpp>
 #include <PDESystem.hpp>
 
-ReferenceCounting<PDESystem> PDESystemExpression::pdeSystem()
+ReferenceCounting<PDESystem> PDESystemExpression::
+pdeSystem()
 {
   return __pdeSystem;
 }
 
-bool PDESystemExpression::hasPOVBoundary() const
+bool PDESystemExpression::
+hasPOVBoundary() const
 {
   for (SystemList::const_iterator i = __system.begin(); i!= __system.end();
        ++i) {
-    if ((*(*i)).hasPOVBoundary()) return true;
+    if ((*i)->hasPOVBoundary()) return true;
+  }
+  return false;
+}
+
+bool PDESystemExpression::
+hasPredefinedBoundary() const
+{
+  for (SystemList::const_iterator i = __system.begin(); i!= __system.end();
+       ++i) {
+    if ((*i)->hasPredefinedBoundary()) return true;
   }
   return false;
 }

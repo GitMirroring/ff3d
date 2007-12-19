@@ -60,6 +60,13 @@ public:
    */
   bool hasPOVBoundary() const;
 
+  /** 
+   * Checks if the boundary contains a boundary on a predefined mesh
+   * 
+   * @return true if boundary has predefined mesh
+   */
+  bool hasPredefinedBoundary() const;
+
   typedef ListType::iterator iterator;
   typedef ListType::const_iterator const_iterator;
 

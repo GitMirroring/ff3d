@@ -66,6 +66,13 @@ public:
   virtual bool hasPOVBoundary() const = 0;
 
   /** 
+   * Checks if the boundary has predefined mesh boundary
+   * 
+   * @return true if the boundary has predefined mesh boundary
+   */
+  virtual bool hasPredefinedBoundary() const = 0;
+
+  /** 
    * Read only access to the type of the boundary
    * 
    * @return __boundaryType

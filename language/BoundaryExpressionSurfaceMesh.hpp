@@ -36,6 +36,9 @@ private:
   ReferenceCounting<MeshExpression>
   __surfaceMeshExpression;	/**< surface mesh expression */
 
+  bool __isPredefinedSurfaceMesh; /**< tells if the mesh is a
+				     predefined surface mesh */
+
   /** 
    * Writes the expression to a stream
    * 
@@ -54,6 +57,16 @@ public:
   bool hasPOVBoundary() const
   {
     return false;
+  }
+
+  /** 
+   * Checks that the boundary is a predefined mesh boundary
+   * 
+   * @return true
+   */
+  bool hasPredefinedBoundary() const
+  {
+    return __isPredefinedSurfaceMesh;
   }
 
   /** 

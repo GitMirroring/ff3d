@@ -52,6 +52,7 @@ protected:
 
 public:
   virtual bool hasPOVBoundary() const = 0;
+  virtual bool hasPredefinedBoundary() const = 0;
 
   ReferenceCounting<BoundaryConditionSet> boundaryConditionSet();
 
@@ -101,6 +102,7 @@ private:
 
 public:
   bool hasPOVBoundary() const;
+  bool hasPredefinedBoundary() const;
 
   void execute();
 

@@ -65,6 +65,11 @@ public:
     return __boundary->hasPOVBoundary();
   }
 
+  bool hasPredefinedBoundary() const
+  {
+    return __boundary->hasPredefinedBoundary();
+  }
+
   ConstReferenceCounting<BoundaryCondition> boundaryCondition() const;
 
   const BoundaryConditionExpression::BoundaryConditionType& boundaryConditionType() const

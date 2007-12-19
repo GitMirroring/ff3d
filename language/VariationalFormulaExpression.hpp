@@ -140,6 +140,13 @@ public:
   bool hasPOVBoundary() const;
 
   /** 
+   * Returns true if one of the boundaries is defined by an external mesh
+   * 
+   * @return true if one of the boundaries is defined by an external mesh
+   */
+  bool hasPredefinedBoundary() const;
+
+  /** 
    * Expression::execute() overloading
    * 
    */

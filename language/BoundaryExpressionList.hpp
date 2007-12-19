@@ -53,13 +53,31 @@ public:
   /** 
    * Checks if one of the boundaries is a POVRay boundary
    * 
-   * @return true if one of the boundaries is a POVRay boundary
+   * @return true if one of the boundaries contains a POVRay boundary
    */
   bool hasPOVBoundary() const
   {
     for (List::const_iterator i = __boundaries.begin();
 	 i != __boundaries.end(); ++i) {
-      if ((*(*i)).hasPOVBoundary()) {
+      if ((*i)->hasPOVBoundary()) {
+	return true;
+      }
+    }
+    return false;
+  }
+
+  /** 
+   * Checks if one of the boundaries is defined on a predefined
+   * external mesh
+   * 
+   * @return true if one of the boundaries contains a predefined
+   * external mesh
+   */
+  bool hasPredefinedBoundary() const
+  {
+    for (List::const_iterator i = __boundaries.begin();
+	 i != __boundaries.end(); ++i) {
+      if ((*i)->hasPredefinedBoundary()) {
 	return true;
       }
     }

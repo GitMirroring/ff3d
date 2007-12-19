@@ -61,6 +61,17 @@ public:
     return false;
   }
 
+
+  /** 
+   * Checks that the boundary is a predefined mesh boundary
+   * 
+   * @return false
+   */
+  bool hasPredefinedBoundary() const
+  {
+    return false;
+  }
+
   /** 
    * Eexecutes the expression
    * 

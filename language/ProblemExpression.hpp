@@ -44,6 +44,13 @@ public:
   virtual bool hasPOVBoundary() const = 0;
 
   /** 
+   * Checks if the ProblemExpression contains extenal surface mesh. If
+   * it does the execution is stopped. This verification is required
+   * by standard FEM.
+   */
+  virtual bool hasPredefinedBoundary() const = 0;
+
+  /** 
    * 
    * Access to the problem type
    * 

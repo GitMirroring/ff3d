@@ -37,11 +37,24 @@ hasPOVBoundary() const
 {
   for (ListType::const_iterator i = __list.begin();
        i != __list.end(); ++i) {
-    if ((*(*i)).hasPOVBoundary())
+    if ((*i)->hasPOVBoundary())
       return true;
   }
   return false;
 }
+
+bool
+VariationalDirichletListExpression::
+hasPredefinedBoundary() const
+{
+  for (ListType::const_iterator i = __list.begin();
+       i != __list.end(); ++i) {
+    if ((*i)->hasPredefinedBoundary())
+      return true;
+  }
+  return false;
+}
+
 
 VariationalDirichletListExpression::iterator
 VariationalDirichletListExpression::

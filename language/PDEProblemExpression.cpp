@@ -48,11 +48,16 @@ PDEProblemExpression::~PDEProblemExpression()
   ;
 }
 
-
 bool PDEProblemExpressionDescription::
 hasPOVBoundary() const
 {
-  return (*__bcList).hasPOVBoundary();
+  return __bcList->hasPOVBoundary();
+}
+
+bool PDEProblemExpressionDescription::
+hasPredefinedBoundary() const
+{
+  return __bcList->hasPredefinedBoundary();
 }
 
 ReferenceCounting<PDEEquationExpression>

@@ -26,7 +26,13 @@
 bool VariationalFormulaExpression::
 hasPOVBoundary() const
 {
-  return (*__givenMultiLinearExpression).hasPOVBoundary();
+  return __givenMultiLinearExpression->hasPOVBoundary();
+}
+
+bool VariationalFormulaExpression::
+hasPredefinedBoundary() const
+{
+  return __givenMultiLinearExpression->hasPOVBoundary();
 }
 
 void VariationalFormulaExpression::

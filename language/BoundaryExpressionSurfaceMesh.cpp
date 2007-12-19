@@ -45,6 +45,9 @@ execute()
 
   switch (m->family()) {
   case Mesh::volume: {
+    // If mesh is a volume it is not a predefined surface mesh
+    __isPredefinedSurfaceMesh = false;
+
     switch (m->type()) {
     case Mesh::cartesianHexahedraMesh: {
       const Structured3DMesh& mesh = dynamic_cast<const Structured3DMesh&>(*m);
@@ -74,6 +77,7 @@ execute()
   }
   case Mesh::surface: {
     ASSERT(m->type() == Mesh::surfaceMeshTriangles);
+    __isPredefinedSurfaceMesh = true;
     __boundary
       = new BoundarySurfaceMesh(dynamic_cast<const SurfaceMeshOfTriangles*>(m));
     break;
@@ -89,7 +93,8 @@ execute()
 BoundaryExpressionSurfaceMesh::
 BoundaryExpressionSurfaceMesh(ReferenceCounting<MeshExpression> m)
   : BoundaryExpression(BoundaryExpression::surfaceMesh),
-    __surfaceMeshExpression(m)
+    __surfaceMeshExpression(m),
+    __isPredefinedSurfaceMesh(true)
 {
   ;
 }
@@ -97,7 +102,8 @@ BoundaryExpressionSurfaceMesh(ReferenceCounting<MeshExpression> m)
 BoundaryExpressionSurfaceMesh::
 BoundaryExpressionSurfaceMesh(const BoundaryExpressionSurfaceMesh& m)
   : BoundaryExpression(m),
-    __surfaceMeshExpression(m.__surfaceMeshExpression)
+    __surfaceMeshExpression(m.__surfaceMeshExpression),
+    __isPredefinedSurfaceMesh(false)
 {
   ;
 }

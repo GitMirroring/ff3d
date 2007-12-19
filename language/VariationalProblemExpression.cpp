@@ -392,6 +392,14 @@ hasPOVBoundary() const
   return false;
 }
 
+bool VariationalProblemExpression::
+hasPredefinedBoundary() const
+{
+  if (__dirichletList->hasPredefinedBoundary()) return true;
+  if (__variationalFormula->hasPredefinedBoundary()) return true;
+  return false;
+}
+
 void VariationalProblemExpression::
 execute()
 {

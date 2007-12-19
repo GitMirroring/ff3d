@@ -64,11 +64,22 @@ private:
 
 public:
   /** 
-   * Checks if the PDESystemExpression contains POVRay references. If
-   * it does the execution is stopped. This verification is required
-   * by standard FEM.
+   * Checks if the problem expression contains POVRay references.
+   * This verification is required by standard FEM.
+   * 
+   * @return true if one of the boundaries is defined on a POV surface
    */
   bool hasPOVBoundary() const;
+
+  /** 
+   * Checks if the problem expression contains predefined surface
+   * meshes. If it does the execution is stopped. This verification is
+   * required by standard FEM.
+   * 
+   * @return true if one of the boundaries is defined using an
+   * external mesh
+   */
+  bool hasPredefinedBoundary() const;
 
   /** 
    * Returns the number of equations of the system

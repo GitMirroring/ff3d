@@ -71,18 +71,31 @@ __splitBoundaryList(BoundaryConditionSet& bcSet,
   }
 }
 
-bool BoundaryConditionListExpressionSet::hasPOVBoundary() const
+bool BoundaryConditionListExpressionSet::
+hasPOVBoundary() const
 {
   for (BoundaryConditionExpressionList::const_iterator
 	 i = __boundaryConditionExpressionList.begin();
        i != __boundaryConditionExpressionList.end(); ++i) {
-    if ((*(*i)).hasPOVBoundary()) {
+    if ((*i)->hasPOVBoundary()) {
       return true;
     }
   }
   return false;
 }
 
+bool BoundaryConditionListExpressionSet::
+hasPredefinedBoundary() const
+{
+  for (BoundaryConditionExpressionList::const_iterator
+	 i = __boundaryConditionExpressionList.begin();
+       i != __boundaryConditionExpressionList.end(); ++i) {
+    if ((*i)->hasPredefinedBoundary()) {
+      return true;
+    }
+  }
+  return false;
+}
 
 void BoundaryConditionListExpressionSet::execute()
 {

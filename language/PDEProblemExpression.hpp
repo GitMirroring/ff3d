@@ -52,12 +52,21 @@ protected:
 public:
   /** 
    * Checks if the PDEProblemExpression contains POVRay references. If
-   * it does the execution is stopped. This verification is required
-   * by standard FEM.
+   * This verification is required by standard FEM.
    * 
    * @return true if the problem has boundary conditions on a POV boundary
    */
   virtual bool hasPOVBoundary() const = 0;
+
+  /** 
+   * Checks if the PDEProblemExpression expression contains predefined
+   * surface meshes. This verification is required by standard FEM.
+   * 
+   * @return true if one of the boundaries is defined using an
+   * external mesh
+   */
+  virtual bool hasPredefinedBoundary() const = 0;
+
 
   ReferenceCounting<PDEProblem> pdeProblem();
 
@@ -92,6 +101,16 @@ public:
    * @return true if the problem has boundary conditions on a POV boundary
    */
   bool hasPOVBoundary() const;
+
+  /** 
+   * Checks if the PDEProblemExpressionDescription contains uses
+   * external surface mesh for boundary condition. This verification
+   * is required by standard FEM.
+   * 
+   * @return true if the problem has boundary conditions contains
+   * external surface mesh
+   */
+  bool hasPredefinedBoundary() const;
 
   void execute();
 
