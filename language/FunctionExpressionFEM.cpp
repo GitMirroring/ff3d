@@ -29,6 +29,8 @@
 
 #include <Mesh.hpp>
 
+#include <ScalarDiscretizationTypeFEM.hpp>
+
 void FunctionExpressionFEM::execute()
 {
   __mesh->execute();
@@ -40,11 +42,11 @@ void FunctionExpressionFEM::execute()
   if (__functionExpression != 0) {
     __functionExpression->execute();
 
-    builder.build(ScalarDiscretizationTypeBase(__discretizationType),
+    builder.build(ScalarDiscretizationTypeFEM(__discretizationType),
 		  __mesh->mesh(),
 		  *(__functionExpression->function()));
   } else {
-    builder.build(ScalarDiscretizationTypeBase(__discretizationType),
+    builder.build(ScalarDiscretizationTypeFEM(__discretizationType),
 		  __mesh->mesh());
   }
 

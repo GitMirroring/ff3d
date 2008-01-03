@@ -24,6 +24,7 @@
 #include <Mesh.hpp>
 
 #include <ScalarFunctionMeshElementsReferences.hpp>
+#include <ScalarDiscretizationTypeFEM.hpp>
 
 FunctionExpressionMeshReferences::ItemType
 FunctionExpressionMeshReferences::
@@ -92,7 +93,7 @@ execute()
     }
 
     FEMFunctionBuilder builder;
-    ScalarDiscretizationTypeBase d(ScalarDiscretizationTypeBase::lagrangianFEM1);
+    ScalarDiscretizationTypeFEM d(ScalarDiscretizationTypeBase::lagrangianFEM1);
     builder.build(d,m,values);
     __scalarFunction = builder.getBuiltScalarFunction();
     break;

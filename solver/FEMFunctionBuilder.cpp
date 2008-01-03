@@ -34,7 +34,7 @@
 template <typename MeshType>
 void
 FEMFunctionBuilder::
-__build(const ScalarDiscretizationTypeBase& d,
+__build(const ScalarDiscretizationTypeFEM& d,
 	const MeshType* mesh)
 {
   typedef typename MeshType::CellType CellType;
@@ -79,7 +79,7 @@ __build(const ScalarDiscretizationTypeBase& d,
 
 void
 FEMFunctionBuilder::
-build(const ScalarDiscretizationTypeBase& d,
+build(const ScalarDiscretizationTypeFEM& d,
       const Mesh* mesh)
 {
   switch (mesh->type()) {
@@ -123,7 +123,7 @@ build(const ScalarDiscretizationTypeBase& d,
 
 void
 FEMFunctionBuilder::
-build(const ScalarDiscretizationTypeBase& d,
+build(const ScalarDiscretizationTypeFEM& d,
       const Mesh* mesh,
       const ScalarFunctionBase& u)
 {
@@ -135,7 +135,7 @@ build(const ScalarDiscretizationTypeBase& d,
 
 void
 FEMFunctionBuilder::
-build(const ScalarDiscretizationTypeBase& d,
+build(const ScalarDiscretizationTypeFEM& d,
       const Mesh* mesh,
       const Vector<real_t>& values,
       const real_t& outsideValue)

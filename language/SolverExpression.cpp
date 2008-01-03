@@ -197,10 +197,12 @@ execute()
     UnknownExpression& unknown = **i;
     unknown.execute();
 
-    ReferenceCounting<ScalarDiscretizationTypeBase> unknownDiscretization
-      = new ScalarDiscretizationTypeBase(ScalarDiscretizationTypeBase::getDefault(unknown.discretizationType()));
+    ReferenceCounting<ScalarDiscretizationTypeBase> unknownDiscretization = 0;
+    
+    ScalarDiscretizationTypeBase::Type unknownDiscretizationType
+      = ScalarDiscretizationTypeBase::getDefault(unknown.discretizationType());
 
-    switch(unknownDiscretization->type()) {
+    switch(unknownDiscretizationType) {
     case ScalarDiscretizationTypeBase::functionLike: {
       ReferenceCounting<FunctionVariable> unknownVariable
 	= VariableRepository::instance().findVariable<FunctionVariable>(unknown.name());
@@ -208,8 +210,8 @@ execute()
       ConstReferenceCounting<ScalarFunctionBase> f = unknownVariable->expression()->function();
       switch (f->type()) {
       case ScalarFunctionBase::femfunction: {
-	unknownDiscretization
-	  = new ScalarDiscretizationTypeBase(dynamic_cast<const FEMFunctionBase&>(*f).discretizationType());
+ 	unknownDiscretization
+ 	  = new ScalarDiscretizationTypeFEM(dynamic_cast<const FEMFunctionBase&>(*f).discretizationType());
 	break;
       }
       case ScalarFunctionBase::spectral: {
@@ -222,7 +224,8 @@ execute()
 	break;
       }
       default: {
-	unknownDiscretization = new ScalarDiscretizationTypeBase(ScalarDiscretizationTypeBase::lagrangianFEM1);
+ 	unknownDiscretization
+	  = new ScalarDiscretizationTypeFEM(ScalarDiscretizationTypeBase::lagrangianFEM1);
       }
       }
       unknown.setDiscretizationType(unknownDiscretization->type());
@@ -252,10 +255,21 @@ execute()
       unknown.setDiscretizationType(unknownDiscretization->type());
       break;      
     }
-    default: {
-      ; // do nothing. Bad design!!
+    case ScalarDiscretizationTypeBase::lagrangianFEM0:
+    case ScalarDiscretizationTypeBase::lagrangianFEM1:
+    case ScalarDiscretizationTypeBase::lagrangianFEM2: {
+      unknownDiscretization
+	= new ScalarDiscretizationTypeFEM(unknownDiscretizationType);
+      break;
+    }
+    case ScalarDiscretizationTypeBase::undefined: {
+      // Go to P1 finite element
+      unknownDiscretization
+	= new ScalarDiscretizationTypeFEM(ScalarDiscretizationTypeBase::lagrangianFEM1);
     }
     }
+
+    ASSERT(unknownDiscretization != 0);
 
     discretization.add(unknownDiscretization);
   }
@@ -321,7 +335,7 @@ __solveFEM(const DiscretizationType& discretization)
     ConstReferenceCounting<ScalarFunctionBase> f = unknownVariable->expression()->function();
 
     FEMFunctionBuilder femFunctionBuilder;
-    femFunctionBuilder.build(discretization[unknownNumber], mesh, *f);
+    femFunctionBuilder.build(dynamic_cast<const ScalarDiscretizationTypeFEM&>(discretization[unknownNumber]), mesh, *f);
     UL.push_back(femFunctionBuilder.getBuiltFEMFunction());
   }
 

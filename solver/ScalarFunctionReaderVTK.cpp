@@ -212,7 +212,7 @@ getFunction() const
 
 
   FEMFunctionBuilder builder;
-  ScalarDiscretizationTypeBase d(ScalarDiscretizationTypeBase::lagrangianFEM1);
+  ScalarDiscretizationTypeFEM d(ScalarDiscretizationTypeBase::lagrangianFEM1);
   builder.build(d, __mesh, v);
   return builder.getBuiltScalarFunction();
 }

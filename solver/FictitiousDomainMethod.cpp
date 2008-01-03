@@ -128,7 +128,7 @@ __computesDegreesOfFreedom(ConstReferenceCounting<Problem> givenProblem)
     }
   }
 
-  ScalarDiscretizationTypeBase discretizationType(ScalarDiscretizationTypeBase::lagrangianFEM0);
+  ScalarDiscretizationTypeFEM discretizationType(ScalarDiscretizationTypeBase::lagrangianFEM0);
 
   FEMFunctionBuilder femBuilder;
   femBuilder.build(discretizationType,

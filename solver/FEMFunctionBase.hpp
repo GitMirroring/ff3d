@@ -25,7 +25,7 @@
 #include <ScalarDegreeOfFreedomPositionsSet.hpp>
 #include <DegreeOfFreedomSetManager.hpp>
 
-#include <ScalarDiscretizationTypeBase.hpp>
+#include <ScalarDiscretizationTypeFEM.hpp>
 
 #include <Vector.hpp>
 
@@ -51,7 +51,7 @@ protected:
 
   Vector<real_t> __values;	/**< vector of values */
 
-  const ScalarDiscretizationTypeBase::Type
+  const ScalarDiscretizationTypeFEM
   __discretizationType;		/**< type of discretization*/
 
   /** 
@@ -118,7 +118,7 @@ public:
    */
   bool hasSameType(const FEMFunctionBase& f) const
   {
-    return ((__discretizationType == f.__discretizationType)
+    return ((__discretizationType.type() == f.__discretizationType.type())
 	    and (__baseMesh == f.__baseMesh));
   }
 
@@ -139,7 +139,7 @@ public:
    */
   const ScalarDiscretizationTypeBase::Type& discretizationType() const
   {
-    return __discretizationType;
+    return __discretizationType.type();
   }
 
   /** 
@@ -208,10 +208,10 @@ public:
    * Constructor
    * 
    * @param mesh the mesh supporting the function
-   * @param discretizationType the type of discretization
+   * @param discretizationType the type of finite element discretization
    */
   FEMFunctionBase(const Mesh* mesh,
-		  const ScalarDiscretizationTypeBase::Type& discretizationType)
+		  const ScalarDiscretizationTypeFEM& discretizationType)
     : ScalarFunctionBase(ScalarFunctionBase::femfunction),
       __baseMesh(mesh),
       __dofPositionsSet(DegreeOfFreedomSetManager::instance().getDOFPositionsSet(*mesh,discretizationType)),
