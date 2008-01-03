@@ -39,6 +39,8 @@ private:
   TinyVector<3,size_t> __degrees;
   TinyVector<3,real_t> __a;
   TinyVector<3,real_t> __b;
+
+  void __instanciable() const {}
 public:
 
   const TinyVector<3,size_t>& degrees() const

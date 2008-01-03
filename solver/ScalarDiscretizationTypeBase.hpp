@@ -1,5 +1,5 @@
 //  This file is part of ff3d - http://www.freefem.org/ff3d
-//  Copyright (C) 2005 Stéphane Del Pino
+//  Copyright (C) 2005-2008 Stéphane Del Pino
 
 //  This program is free software; you can redistribute it and/or modify
 //  it under the terms of the GNU General Public License as published by
@@ -51,6 +51,11 @@ public:
 private:
   Type __type;		/**< Type of discretization */
 
+  /** 
+   * This function prevents to instanciate this class
+   * 
+   */
+  virtual void __instanciable() const = 0; 
 public:
   static Type getDefault(const Type& type)
   {
@@ -113,7 +118,7 @@ public:
    * 
    * @param type type of discretization
    */
-  ScalarDiscretizationTypeBase(const ScalarDiscretizationTypeBase::Type& type = undefined)
+  explicit ScalarDiscretizationTypeBase(const ScalarDiscretizationTypeBase::Type& type)
     : __type(type)
   {
     ;
@@ -124,7 +129,7 @@ public:
    * 
    * @param d originale discretization type
    */
-  ScalarDiscretizationTypeBase(const ScalarDiscretizationTypeBase& d)
+  explicit ScalarDiscretizationTypeBase(const ScalarDiscretizationTypeBase& d)
     : __type(d.__type)
   {
     ;
