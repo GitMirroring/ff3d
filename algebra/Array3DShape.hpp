@@ -57,8 +57,13 @@ public:
 			   const size_t& k) const
   {
     return (i*__shape[1]*__shape[2] + j*__shape[2] + k);
-//     return (i + j*__shape[0] + k*__shape[0]*__shape[1]);
   }
+
+  inline size_t operator()(const TinyVector<3,size_t>& index) const
+  {
+    return (*this)(index[0],index[1],index[2]);
+  }
+
 
   //! Access to the first component of the shape.
   inline const size_t& nx() const
@@ -116,6 +121,17 @@ public:
     __shape[0]=i;
     __shape[1]=j;
     __shape[2]=k;
+  }
+
+  /** 
+   * Constructs an Array3DShape by a TinyVector
+   * 
+   * @param shape given shape
+   */
+  Array3DShape(const TinyVector<3,size_t>& shape)
+    : __shape(shape)
+  {
+    ;
   }
 
   //! Copy constructor
