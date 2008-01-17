@@ -264,6 +264,21 @@ public:
     const Mesh& solverMesh = SolverInformationCenter::instance().mesh();
     const DiscretizationType& discretization = SolverInformationCenter::instance().discretizationType();
 
+    // Only works for scalar
+    const ScalarDiscretizationTypeBase& scalarDiscretization = discretization[0];
+    if (scalarDiscretization.type() != ScalarDiscretizationTypeBase::spectralLegendre) {
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "bad discretization",
+			 ErrorHandler::unexpected);
+    }
+
+    const ScalarDiscretizationTypeSpectral& spectralDiscretization
+      = dynamic_cast<const ScalarDiscretizationTypeSpectral&>(scalarDiscretization);
+
+    const TinyVector<3,size_t>& degrees = spectralDiscretization.degrees();
+    const TinyVector<3,real_t>& a = spectralDiscretization.a();
+    const TinyVector<3,real_t>& b = spectralDiscretization.b();
+
     if (solverMesh.type() == Mesh::spectralMesh) {
       const SpectralMesh& mesh = dynamic_cast<const SpectralMesh&>(solverMesh);
 
