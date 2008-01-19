@@ -56,29 +56,37 @@ class SpectralFEMPreconditioner::Internal
 private:
   const Problem& __problem;
 
-  void __legendreToLagrange(const SpectralMesh& mesh,
-			    const Structured3DVector<real_t>& legendre,
+  mutable TinyVector<3,size_t> __degrees;
+  mutable TinyVector<3,size_t> __dimensions;
+  mutable TinyVector<3,real_t> __a;
+  mutable TinyVector<3,real_t> __b;
+
+
+  void __legendreToLagrange(const Structured3DVector<real_t>& legendre,
 			    Structured3DVector<real_t>& lagrange) const
   {
-    
-    TinyVector<3, ConstReferenceCounting<LegendreBasis> > legendreBasis;
-    legendreBasis[0] = new LegendreBasis(mesh.degree(0));
-    legendreBasis[1] = new LegendreBasis(mesh.degree(1));
-    legendreBasis[2] = new LegendreBasis(mesh.degree(2));
+    lagrange = 0;
 
+    TinyVector<3, ConstReferenceCounting<LegendreBasis> > legendreBasis;
+    for (size_t i=0; i<3; ++i) {
+      legendreBasis[i] = new LegendreBasis(__degrees[i]);
+    }
 
     TinyVector<3,Vector<Vector<real_t> > >  legendreBaseValues;
-    legendreBaseValues[0].resize(mesh.shape().nx());
-    legendreBaseValues[1].resize(mesh.shape().ny());
-    legendreBaseValues[2].resize(mesh.shape().nz());
+    for (size_t i=0; i<3; ++i) {
+      legendreBaseValues[i].resize(__dimensions[i]);
+    }
+
+    TinyVector<3, ConstReferenceCounting<GaussLobatto> > gaussLobatto;
+    for (size_t i=0; i<3; ++i) {
+      gaussLobatto[i] = new GaussLobatto(__degrees[i],false);
+    }
 
     for(size_t i=0; i<3; ++i) {
-      for(size_t j=0; j<mesh.shape().shape()[i]; ++j){
+      const GaussLobatto& gaussLobattoPoints = *gaussLobatto[i];
+      for(size_t j=0; j<gaussLobattoPoints.numberOfPoints(); ++j){
 	// Compute position of vertex j in direction i
-	TinyVector<3,size_t> index(0,0,0);
-	index[i] = j;
-	const size_t vertexNumber = mesh.shape().shape()(index);
-	real_t xj = mesh.vertex(vertexNumber)[i];
+	const real_t& xj = gaussLobattoPoints(j);
 
 	legendreBaseValues[i][j].resize(legendreBasis[i]->dimension());
 	legendreBasis[i]->getValues(xj,legendreBaseValues[i][j]);
@@ -87,17 +95,15 @@ private:
 
     const Structured3DVector<real_t>& u_ijk = legendre;
 
-    Structured3DVector<real_t> u_ijt(Array3DShape(legendreBasis[0]->dimension(),
-						  legendreBasis[1]->dimension(),
-						  mesh.shape().nz()));
+    Structured3DVector<real_t> u_ijt(__dimensions);
     u_ijt=0;
 
     {
-      for (size_t i=0; i< legendreBasis[0]->dimension(); ++i) {
-	for (size_t j=0; j< legendreBasis[1]->dimension(); ++j) {
-	  for (size_t k=0; k< legendreBasis[2]->dimension(); ++k) {
+      for (size_t i=0; i< __dimensions[0]; ++i) {
+	for (size_t j=0; j< __dimensions[1]; ++j) {
+	  for (size_t k=0; k< __dimensions[2]; ++k) {
 	    const real_t& u_ijk_value = u_ijk(i,j,k);
-	    for (size_t t=0; t< mesh.shape().nz(); ++t) {
+	    for (size_t t=0; t< gaussLobatto[2]->numberOfPoints(); ++t) {
 	      u_ijt(i,j,t) += u_ijk_value * legendreBaseValues[2][t][k];
 	    }
 	  }
@@ -105,16 +111,14 @@ private:
       }
     }
 
-    Structured3DVector<real_t> u_ist(Array3DShape(legendreBasis[0]->dimension(),
-						  mesh.shape().ny(),
-						  mesh.shape().nz()));
+    Structured3DVector<real_t> u_ist(__dimensions);
     u_ist=0;
 
-    for (size_t i=0; i<legendreBasis[0]->dimension(); ++i) {
-      for (size_t j=0; j<legendreBasis[1]->dimension(); ++j) {
-	for (size_t t=0; t<mesh.shape().nz(); ++t) {
+    for (size_t i=0; i<__dimensions[0]; ++i) {
+      for (size_t j=0; j<__dimensions[1]; ++j) {
+	for (size_t t=0; t<gaussLobatto[2]->numberOfPoints(); ++t) {
 	  const real_t& u_ijt_value = u_ijt(i,j,t);
-	  for (size_t s=0; s<mesh.shape().ny(); ++s) {
+	  for (size_t s=0; s<gaussLobatto[1]->numberOfPoints(); ++s) {
 	    u_ist(i,s,t) += u_ijt_value*legendreBaseValues[1][s][j];
 	  }
 	}
@@ -124,11 +128,11 @@ private:
     Structured3DVector<real_t>& u_rst = lagrange;
     u_rst=0;
     
-    for (size_t i=0; i<legendreBasis[0]->dimension(); ++i) {
-      for (size_t s=0; s<mesh.shape().ny(); ++s) {
-	for (size_t t=0; t<mesh.shape().nz(); ++t) {
+    for (size_t i=0; i<__dimensions[0]; ++i) {
+      for (size_t s=0; s<gaussLobatto[1]->numberOfPoints(); ++s) {
+	for (size_t t=0; t<gaussLobatto[2]->numberOfPoints(); ++t) {
           const real_t& u_ist_value = u_ist(i,s,t);
-	  for (size_t r=0; r<mesh.shape().nx(); ++r) {
+	  for (size_t r=0; r<gaussLobatto[0]->numberOfPoints(); ++r) {
 	    u_rst(r,s,t) += u_ist_value*legendreBaseValues[0][r][i];
 	  }
 	}
@@ -136,32 +140,31 @@ private:
     }
   }
 
-  void __lagrangeToLegendre(const SpectralMesh& mesh,
-			    const Structured3DVector<real_t>& lagrange,
+  void __lagrangeToLegendre(const Structured3DVector<real_t>& lagrange,
 			    Structured3DVector<real_t>& legendre) const
   {
-    TinyVector<3, ConstReferenceCounting<LegendreBasis> > legendreBasis;
-    legendreBasis[0] = new LegendreBasis(mesh.degree(0));
-    legendreBasis[1] = new LegendreBasis(mesh.degree(1));
-    legendreBasis[2] = new LegendreBasis(mesh.degree(2));
+    legendre = 0;
 
-    TinyVector<3, ConstReferenceCounting<GaussLobatto> > gaussLobatto;
-    gaussLobatto[0] = new GaussLobatto(legendreBasis[0]->degree());
-    gaussLobatto[1] = new GaussLobatto(legendreBasis[1]->degree());
-    gaussLobatto[2] = new GaussLobatto(legendreBasis[2]->degree());
+    TinyVector<3, ConstReferenceCounting<LegendreBasis> > legendreBasis;
+    for (size_t i=0; i<3; ++i) {
+      legendreBasis[i] = new LegendreBasis(__degrees[i]);
+    }
 
     TinyVector<3,Vector<Vector<real_t> > >  legendreBaseValues;
-    legendreBaseValues[0].resize(mesh.shape().nx());
-    legendreBaseValues[1].resize(mesh.shape().ny());
-    legendreBaseValues[2].resize(mesh.shape().nz());
+    for (size_t i=0; i<3; ++i) {
+      legendreBaseValues[i].resize(__dimensions[i]);
+    }
+
+    TinyVector<3, ConstReferenceCounting<GaussLobatto> > gaussLobatto;
+    for (size_t i=0; i<3; ++i) {
+      gaussLobatto[i] = new GaussLobatto(__degrees[i]);
+    }
 
     for(size_t i=0; i<3; ++i) {
-      for(size_t j=0; j<mesh.shape().shape()[i]; ++j){
+      const GaussLobatto& gaussLobattoPoints = *gaussLobatto[i];
+      for(size_t j=0; j<gaussLobattoPoints.numberOfPoints(); ++j){
 	// Compute position of vertex j in direction i
-	TinyVector<3,size_t> index(0,0,0);
-	index[i] = j;
-	const size_t vertexNumber = mesh.shape().shape()(index);
-	real_t xj = mesh.vertex(vertexNumber)[i];
+	const real_t& xj = gaussLobattoPoints(j);
 
 	legendreBaseValues[i][j].resize(legendreBasis[i]->dimension());
 	legendreBasis[i]->getValues(xj,legendreBaseValues[i][j]);
@@ -170,18 +173,16 @@ private:
 
     const Structured3DVector<real_t>& u_rst = lagrange;
 
-    Structured3DVector<real_t> u_rsk(Array3DShape(mesh.shape().nx(),
-						  mesh.shape().ny(),
-						  legendreBasis[2]->dimension()));
+    Structured3DVector<real_t> u_rsk(__dimensions);
     u_rsk = 0;
-    
+
     {
-      for (size_t r=0; r < mesh.shape().nx(); ++r) {
-	for (size_t s=0; s < mesh.shape().ny(); ++s) {
-	  for (size_t t=0; t < mesh.shape().nz(); ++t) {
+      for (size_t r=0; r < gaussLobatto[0]->numberOfPoints(); ++r) {
+	for (size_t s=0; s < gaussLobatto[1]->numberOfPoints(); ++s) {
+	  for (size_t t=0; t < gaussLobatto[2]->numberOfPoints(); ++t) {
 	    const real_t& wt = gaussLobatto[2]->weight(t);
 	    const real_t u_rst_value = u_rst(r,s,t) * wt;
-	    for (size_t k=0; k<legendreBasis[2]->dimension(); ++k) {
+	    for (size_t k=0; k<__dimensions[2]; ++k) {
 	      u_rsk(r,s,k) += u_rst_value * legendreBaseValues[2][t][k];
 	    }
 	  }
@@ -189,18 +190,16 @@ private:
       }
     }
 
-    Structured3DVector<real_t> u_rjk(Array3DShape(mesh.shape().nx(),
-						  legendreBasis[1]->dimension(),
-						  legendreBasis[2]->dimension()));
+    Structured3DVector<real_t> u_rjk(__dimensions);
     u_rjk = 0;
-    
+
     {
-      for (size_t r=0; r < mesh.shape().nx(); ++r) {
-	for (size_t s=0; s < mesh.shape().ny(); ++s) {
+      for (size_t r=0; r < gaussLobatto[0]->numberOfPoints(); ++r) {
+	for (size_t s=0; s < gaussLobatto[1]->numberOfPoints(); ++s) {
 	  const real_t& ws = gaussLobatto[1]->weight(s);
-	  for (size_t k=0; k < legendreBasis[2]->dimension(); ++k) {
+	  for (size_t k=0; k < __dimensions[2]; ++k) {
 	    const real_t u_rsk_value = u_rsk(r,s,k) * ws;
-	    for (size_t j=0; j<legendreBasis[1]->dimension(); ++j) {
+	    for (size_t j=0; j<__dimensions[1]; ++j) {
 	      u_rjk(r,j,k) += u_rsk_value * legendreBaseValues[1][s][j];
 	    }
 	  }
@@ -210,12 +209,12 @@ private:
 
     Structured3DVector<real_t>& u_ijk = legendre;
     {
-      for (size_t r=0; r < mesh.shape().nx(); ++r) {
+      for (size_t r=0; r < gaussLobatto[0]->numberOfPoints(); ++r) {
 	const real_t& wr = gaussLobatto[0]->weight(r);
-	for (size_t j=0; j < legendreBasis[1]->dimension(); ++j) {
-	  for (size_t k=0; k < legendreBasis[2]->dimension(); ++k) {
+	for (size_t j=0; j < __dimensions[1]; ++j) {
+	  for (size_t k=0; k < __dimensions[2]; ++k) {
 	    const real_t u_rjk_value = u_rjk(r,j,k) * wr;
-	    for (size_t i=0; i<legendreBasis[0]->dimension(); ++i) {
+	    for (size_t i=0; i<__dimensions[0]; ++i) {
 	      u_ijk(i,j,k) += u_rjk_value * legendreBaseValues[0][r][i];
 	    }
 	  }
@@ -226,11 +225,11 @@ private:
     /**
      * Taking into account of the renormalization of the legendre polynomials
      */    
-    for (size_t i=0; i<legendreBasis[0]->dimension(); ++i) {
+    for (size_t i=0; i < __dimensions[0]; ++i) {
       const real_t wi_8 = 1./8. * (2*i+1);
-      for (size_t j=0;j<legendreBasis[1]->dimension(); ++j) { 
+      for (size_t j=0;j < __dimensions[1]; ++j) { 
 	const real_t wi_wj_8 = wi_8 * (2*j+1);
-	for (size_t k=0; k<legendreBasis[2]->dimension(); ++k) {
+	for (size_t k=0; k < __dimensions[2]; ++k) {
 	  const real_t wi_wj_wk_8 = wi_wj_8 * (2*k+1);
 	  u_ijk(i,j,k) *= wi_wj_wk_8;
 	}
@@ -275,23 +274,29 @@ public:
     const ScalarDiscretizationTypeSpectral& spectralDiscretization
       = dynamic_cast<const ScalarDiscretizationTypeSpectral&>(scalarDiscretization);
 
-    const TinyVector<3,size_t>& degrees = spectralDiscretization.degrees();
-    const TinyVector<3,real_t>& a = spectralDiscretization.a();
-    const TinyVector<3,real_t>& b = spectralDiscretization.b();
+    __degrees = spectralDiscretization.degrees();
+    __dimensions = __degrees + TinyVector<3,size_t>(1,1,1);
+    __a = spectralDiscretization.a();
+    __b = spectralDiscretization.b();
 
     if (solverMesh.type() == Mesh::spectralMesh) {
-      const SpectralMesh& mesh = dynamic_cast<const SpectralMesh&>(solverMesh);
-
-      const TinyVector<3,size_t> dimension = mesh.degrees()+TinyVector<3,size_t>(1,1,1);
-      Structured3DVector<real_t> legendreResidu(dimension);
+      Structured3DVector<real_t> legendreResidu(__dimensions);
       legendreResidu = r;
 
-      Structured3DVector<real_t> lagrangeResidu(mesh.shape().shape());
+      Structured3DVector<real_t> lagrangeResidu(__dimensions);
 
-      __legendreToLagrange(mesh, legendreResidu, lagrangeResidu);
-      __lagrangeToLegendre(mesh, lagrangeResidu, legendreResidu);
+      __legendreToLagrange(legendreResidu, lagrangeResidu);
+      ffout(0) << "lagrangeResidu\n";
+      ffout(0) << lagrangeResidu << '\n';
+      ffout(0) << "----------\n";
+      __lagrangeToLegendre(lagrangeResidu, legendreResidu);
 
       z = legendreResidu;
+      for (size_t i=0; i<r.size(); ++i) {
+	ffout(0)<< i << " ->\t" << r[i] << "\t" << z[i] << '\n';
+      }
+      std::exit(0);
+
     } else {
       fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
       std::exit(1);
