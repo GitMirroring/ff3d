@@ -18,6 +18,7 @@
 //  $Id$
 
 #include <LagrangeBasis.hpp>
+#include <ErrorHandler.hpp>
 
 LagrangeBasis::
 LagrangeBasis(const LagrangeBasis& lagrangeBasis)
