@@ -50,6 +50,11 @@ private:
   void __bisection(const Interval& interval,
 		   real_t& root);
 public:
+  const Vector<real_t>& vertices() const
+  {
+    return __vertices;
+  }
+
   /** 
    * Read-only access to the number of quadrature nodes
    * 

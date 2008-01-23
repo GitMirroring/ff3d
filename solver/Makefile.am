@@ -92,6 +92,7 @@ noinst_HEADERS	=						\
 	KrylovSolver.hpp					\
 	KrylovSolverOptionalInformations.hpp			\
 	KrylovSolverOptions.hpp					\
+	LagrangeBasis.hpp					\
 	LagrangianFiniteElement.hpp				\
 	LegendreBasis.hpp					\
 	LegendreSolution.hpp					\
@@ -272,6 +273,7 @@ libffsolve_a_SOURCES =						\
 	Hexahedron.cpp						\
 	Interval.cpp						\
 	KrylovSolver.cpp					\
+	LagrangeBasis.cpp					\
 	LegendreBasis.cpp					\
 	LegendreSolution.cpp					\
 	MatrixManagement.cpp					\
