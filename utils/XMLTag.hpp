@@ -57,18 +57,24 @@ public:
   /** 
    * Looks for an attribute according to its name
    * 
-   * @param name name of the attibute
+   * @param name name of the attribute
+   * @param defaultValue value to use if attribute is not found
    * 
    * @return a pointer to the attribute
    */
   ReferenceCounting<XMLAttribute>
-  findAttribute(const std::string& name) const
+  findAttribute(const std::string& name,
+		const std::string& defaultValue = "") const
   {
     AttributeList::const_iterator attribute = __attributes.find(name);
     if (attribute == __attributes.end()) {
-      throw ErrorHandler(__FILE__,__LINE__,
-			 "cannot find attribute '"+name+"' into <"+stringify(*this)+">",
-			 ErrorHandler::normal);
+      if (defaultValue.size() == 0) {
+	throw ErrorHandler(__FILE__,__LINE__,
+			   "cannot find mandatory attribute '"+name+"' into <"+stringify(*this)+">",
+			   ErrorHandler::normal);
+      } else {
+	return new XMLAttribute(name,defaultValue);
+      }
     }
 
     return attribute->second;
