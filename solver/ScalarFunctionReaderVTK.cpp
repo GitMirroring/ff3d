@@ -119,7 +119,7 @@ getFunction() const
 	ReferenceCounting<XMLAttribute> name = iDataArray->second->findAttribute("Name");
 	if (name->value() == __functionName) {
 	  dataArray = iDataArray->second;
-	  ReferenceCounting<XMLAttribute> components = iDataArray->second->findAttribute("NumberOfComponents");
+	  ReferenceCounting<XMLAttribute> components = dataArray->findAttribute("NumberOfComponents","1");
 	  std::istringstream is(components->value());
 	  is >> numberOfComponents;
 	  break;
@@ -135,7 +135,7 @@ getFunction() const
 	  ReferenceCounting<XMLAttribute> name = iDataArray->second->findAttribute("Name");
 	  if (name->value() == __functionName) {
 	    dataArray = iDataArray->second;
-	    ReferenceCounting<XMLAttribute> components = iDataArray->second->findAttribute("NumberOfComponents");
+	    ReferenceCounting<XMLAttribute> components = dataArray->findAttribute("NumberOfComponents","1");
 	    std::istringstream is(components->value());
 	    is >> numberOfComponents;
 	    break;
