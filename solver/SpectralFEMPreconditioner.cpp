@@ -1,5 +1,5 @@
 //  This file is part of ff3d - http://www.freefem.org/ff3d
-//  Copyright (C) 2001, 2002, 2003 Stéphane Del Pino
+//  Copyright (C) 2001, 2002, 2003 Stephane Del Pino
 
 //  This program is free software; you can redistribute it and/or modify
 //  it under the terms of the GNU General Public License as published by
@@ -82,7 +82,7 @@ private:
     TinyVector<3, ConstReferenceCounting<GaussLobatto> > gaussLobatto;
     for (size_t i=0; i<3; ++i) {
       gaussLobatto[i] = new GaussLobatto(__degrees[i],false);
-        }
+    }
 
     for(size_t i=0; i<3; ++i) {
       const GaussLobatto& gaussLobattoPoints = *gaussLobatto[i];
@@ -146,14 +146,6 @@ private:
 			    Structured3DVector<real_t>& legendre) const
   {
     legendre = 0;
-    //     Vector<real_t> nodes(1);
-    //     Vector<real_t> values(nodes.size());
-    //     nodes[0]=-1.;
-    //     LagrangeBasis lagrangeBasis(nodes);
-    //     lagrangeBasis.getValues(0.5, values);
-    //     std::cout<< "valeurlagrange=="<< values <<"\n";
-    //     exit(0);
-
     
     TinyVector<3, ConstReferenceCounting<LegendreBasis> > legendreBasis;
     TinyVector<3, ConstReferenceCounting<LagrangeBasis> > lagrangeBasis;
@@ -174,13 +166,13 @@ private:
       legendreBaseValues[i].resize(gaussLobatto[i]->numberOfPoints());
       lagrangeBaseValues[i].resize(gaussLobatto[i]->numberOfPoints());
     }
-
+    
     for(size_t i=0; i<3; ++i) {
       const GaussLobatto& gaussLobattoPoints = *gaussLobatto[i];
       for(size_t j=0; j<gaussLobattoPoints.numberOfPoints(); ++j){
 	// Compute position of vertex j in direction i
 	const real_t& xj = gaussLobattoPoints(j);
-
+	
 	legendreBaseValues[i][j].resize(legendreBasis[i]->dimension());
 	legendreBasis[i]->getValues(xj,legendreBaseValues[i][j]);
 	
@@ -193,6 +185,8 @@ private:
     Structured3DVector<real_t> u_rst(Array3DShape(gaussLobatto[0]->numberOfPoints(),
 						  gaussLobatto[1]->numberOfPoints(),
 						  gaussLobatto[2]->numberOfPoints()));
+    u_rst=0;
+
     for(size_t r=0; r<gaussLobatto[0]->numberOfPoints();++r){
       for(size_t s=0; s<gaussLobatto[1]->numberOfPoints();++s){
 	for(size_t t=0; t<gaussLobatto[2]->numberOfPoints();++t){
@@ -215,8 +209,8 @@ private:
 						  __dimensions[2]));
     u_rsk = 0;
     
-//     LagrangeBasis lagrangeBasisZ();
-//     lagrangeBasis.getValues(0.5, values);
+    //     LagrangeBasis lagrangeBasisZ();
+    //     lagrangeBasis.getValues(0.5, values);
     {
       for (size_t r=0; r < gaussLobatto[0]->numberOfPoints(); ++r) {
 	for (size_t s=0; s < gaussLobatto[1]->numberOfPoints(); ++s) {
@@ -270,7 +264,7 @@ private:
      * Taking into account of the renormalization of the legendre polynomials
      */    
     for (size_t i=0; i < __dimensions[0]; ++i) {
-      const real_t wi_8 = 1./8. * (2*i+1);
+      const real_t wi_8 = 1./8 * (2*i+1);
       for (size_t j=0;j < __dimensions[1]; ++j) { 
 	const real_t wi_wj_8 = wi_8 * (2*j+1);
 	for (size_t k=0; k < __dimensions[2]; ++k) {
@@ -316,7 +310,7 @@ public:
 
     const ScalarDiscretizationTypeSpectral& spectralDiscretization
       = dynamic_cast<const ScalarDiscretizationTypeSpectral&>(scalarDiscretization);
-
+    
     __degrees = spectralDiscretization.degrees();
     __dimensions = __degrees + TinyVector<3,size_t>(1,1,1);
     __a = spectralDiscretization.a();
@@ -329,16 +323,9 @@ public:
       Structured3DVector<real_t> lagrangeResidu(__dimensions);
 
       __legendreToLagrange(legendreResidu, lagrangeResidu);
-     //  ffout(0) << "lagrangeResidu\n";
-//       ffout(0) << lagrangeResidu << '\n';
-//       ffout(0) << "----------\n";
       __lagrangeToLegendre(lagrangeResidu, legendreResidu);
       
       z = legendreResidu;
-     //  for (size_t i=0; i<r.size(); ++i) {
-      // 	ffout(0)<< i << " ->\t" << r[i] << "\t" << z[i] << '\n';
-      //       }
-      //     std::exit(0);
       
     } else {
       fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
