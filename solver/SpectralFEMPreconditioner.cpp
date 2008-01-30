@@ -63,6 +63,7 @@ private:
   mutable TinyVector<3,real_t> __a;
   mutable TinyVector<3,real_t> __b;
 
+  mutable TinyVector<3,Vector<real_t> > __lagrangeVertices;
 
   void __legendreToLagrange(const Structured3DVector<real_t>& legendre,
 			    Structured3DVector<real_t>& lagrange) const
@@ -79,16 +80,11 @@ private:
       legendreBaseValues[i].resize(__dimensions[i]);
     }
 
-    TinyVector<3, ConstReferenceCounting<GaussLobatto> > gaussLobatto;
-    for (size_t i=0; i<3; ++i) {
-      gaussLobatto[i] = new GaussLobatto(__degrees[i],false);
-    }
-
     for(size_t i=0; i<3; ++i) {
-      const GaussLobatto& gaussLobattoPoints = *gaussLobatto[i];
-      for(size_t j=0; j<gaussLobattoPoints.numberOfPoints(); ++j){
+      const Vector<real_t> vertices = __lagrangeVertices[i];
+      for(size_t j=0; j<vertices.size(); ++j){
 	// Compute position of vertex j in direction i
-	const real_t& xj = gaussLobattoPoints(j);
+	const real_t& xj = vertices[j];
 
 	legendreBaseValues[i][j].resize(legendreBasis[i]->dimension());
 	legendreBasis[i]->getValues(xj,legendreBaseValues[i][j]);
@@ -105,7 +101,7 @@ private:
 	for (size_t j=0; j< __dimensions[1]; ++j) {
 	  for (size_t k=0; k< __dimensions[2]; ++k) {
 	    const real_t& u_ijk_value = u_ijk(i,j,k);
-	    for (size_t t=0; t< gaussLobatto[2]->numberOfPoints(); ++t) {
+	    for (size_t t=0; t< __lagrangeVertices[2].size(); ++t) {
 	      u_ijt(i,j,t) += u_ijk_value * legendreBaseValues[2][t][k];
 	    }
 	  }
@@ -118,9 +114,9 @@ private:
 
     for (size_t i=0; i<__dimensions[0]; ++i) {
       for (size_t j=0; j<__dimensions[1]; ++j) {
-	for (size_t t=0; t<gaussLobatto[2]->numberOfPoints(); ++t) {
+	for (size_t t=0; t<__lagrangeVertices[2].size(); ++t) {
 	  const real_t& u_ijt_value = u_ijt(i,j,t);
-	  for (size_t s=0; s<gaussLobatto[1]->numberOfPoints(); ++s) {
+	  for (size_t s=0; s<__lagrangeVertices[1].size(); ++s) {
 	    u_ist(i,s,t) += u_ijt_value*legendreBaseValues[1][s][j];
 	  }
 	}
@@ -131,10 +127,10 @@ private:
     u_rst=0;
     
     for (size_t i=0; i<__dimensions[0]; ++i) {
-      for (size_t s=0; s<gaussLobatto[1]->numberOfPoints(); ++s) {
-	for (size_t t=0; t<gaussLobatto[2]->numberOfPoints(); ++t) {
+      for (size_t s=0; s<__lagrangeVertices[1].size(); ++s) {
+	for (size_t t=0; t<__lagrangeVertices[2].size(); ++t) {
           const real_t& u_ist_value = u_ist(i,s,t);
-	  for (size_t r=0; r<gaussLobatto[0]->numberOfPoints(); ++r) {
+	  for (size_t r=0; r<__lagrangeVertices[0].size(); ++r) {
 	    u_rst(r,s,t) += u_ist_value*legendreBaseValues[0][r][i];
  	  }
 	}
@@ -151,8 +147,7 @@ private:
     TinyVector<3, ConstReferenceCounting<LagrangeBasis> > lagrangeBasis;
     for (size_t i=0; i<3; ++i) {
       legendreBasis[i] = new LegendreBasis(__degrees[i]);
-      GaussLobatto legendreGaussLobatto(__degrees[i]);
-      lagrangeBasis[i] = new LagrangeBasis(legendreGaussLobatto.vertices());
+      lagrangeBasis[i] = new LagrangeBasis(__lagrangeVertices[i]);
     }
     
     TinyVector<3, ConstReferenceCounting<GaussLobatto> > gaussLobatto;
@@ -315,6 +310,28 @@ public:
     __dimensions = __degrees + TinyVector<3,size_t>(1,1,1);
     __a = spectralDiscretization.a();
     __b = spectralDiscretization.b();
+
+    for (size_t i=0; i<3; ++i) {
+      __lagrangeVertices[i].resize(__dimensions[i]);
+    }
+
+    const bool useGaussLobatto = false;
+    if(useGaussLobatto) {
+      for (size_t i=0; i<3; ++i) {
+	GaussLobatto gaussLobatto(__degrees[i],false);
+	__lagrangeVertices[i] = gaussLobatto.vertices();
+      }
+    } else {
+      for (size_t i=0; i<3; ++i) {
+	const real_t h = std::abs(__b[i]-__a[i])/__degrees[i];
+	Vector<real_t>& vertices = __lagrangeVertices[i];
+	const real_t x0 = std::min(__a[i],__b[i]);
+
+	for (size_t j=0; j<vertices.size(); ++j) {
+	  vertices[j] = x0 + j*h;
+	}
+      }
+    }
 
     if (solverMesh.type() == Mesh::spectralMesh) {
       Structured3DVector<real_t> legendreResidu(__dimensions);
