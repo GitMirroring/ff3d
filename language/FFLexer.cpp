@@ -93,13 +93,15 @@ void FFLexer::define(Lexer::KeyWordList& kw)
   kw["z"] = XYZ;
   kw["double"] = DOUBLE;
   kw["extract"] = EXTRACT;
-  kw["femfunction"] = FEMFUNCTION;
+
   kw["function"] = FUNCTION;
+  kw["dgfunction"] = DGFUNCTION;
+  kw["femfunction"] = FEMFUNCTION;
+  kw["sfunction"] = SFUNCTION;
 
   kw["mesh"] = MESH;
   kw["octree"] = OCTREEMESH;
   kw["periodic"] = PERIODIC;
-  kw["sfunction"] = SFUNCTION;
   kw["simplify"] = SIMPLIFY;
   kw["spectral"] = SPECTRALMESH;
   kw["structured"] = STRUCTMESH;

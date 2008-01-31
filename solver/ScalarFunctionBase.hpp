@@ -41,6 +41,7 @@ public:
     cfunction,
     constant,
     convection,
+    dgfunction,
     femfunction,
     linearBasis,
     spectral,

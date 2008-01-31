@@ -1,7 +1,7 @@
 # -*- Mode: makefile  -*-
 
 #  This file is part of ff3d - http://www.freefem.org/ff3d
-#  Copyright (C) 2001, 2002, 2003 Stéphane Del Pino
+#  Copyright (C) 2001-2008 Stéphane Del Pino
 
 #  This program is free software; you can redistribute it and/or modify
 #  it under the terms of the GNU General Public License as published by
@@ -56,6 +56,9 @@ noinst_HEADERS	=						\
 	DegreeOfFreedomSet.hpp					\
 	DegreeOfFreedomSetBuilder.hpp				\
 	DegreeOfFreedomSetManager.hpp				\
+	DGFunction.hpp						\
+	DGFunctionBase.hpp					\
+	DGFunctionBuilder.hpp					\
 	Dirichlet.hpp						\
 	Discretization.hpp					\
 	DiscretizationType.hpp					\
@@ -147,6 +150,8 @@ noinst_HEADERS	=						\
 	Reference.hpp						\
 	ScalarDegreeOfFreedomPositionsSet.hpp			\
 	ScalarDiscretizationTypeBase.hpp			\
+	ScalarDiscretizationTypeDG.hpp				\
+	ScalarDiscretizationTypeFEM.hpp				\
 	ScalarDiscretizationTypeSpectral.hpp			\
 	ScalarFunctionAnd.hpp					\
 	ScalarFunctionBase.hpp					\
@@ -257,6 +262,7 @@ libffsolve_a_SOURCES =						\
 	DegreeOfFreedomPositionsSet.cpp				\
 	DegreeOfFreedomSetBuilder.cpp				\
 	DegreeOfFreedomSetManager.cpp				\
+	DGFunctionBuilder.cpp					\
 	DiscretizedOperators.cpp				\
 	Domain.cpp						\
 	Edge.cpp						\

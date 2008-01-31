@@ -44,8 +44,13 @@ public:
     lagrangianFEM1  =11,	/**< Lagrangian finite element of degree 1 */
     lagrangianFEM2  =12,	/**< Lagrangian finite element of degree 2 */
 
+    // finite element-like discretizations
+    DGFEM0          =20,	/**< discontinuous finite element of degree 0 */
+    DGFEM1          =21,	/**< discontinuous finite element of degree 1 */
+    DGFEM2          =22,	/**< discontinuous finite element of degree 2 */
+
     // Spectral-like discretizations
-    spectralLegendre=20		/**< Lagrange spectral method */
+    spectralLegendre=50		/**< Lagrange spectral method */
   };
 
 private:
@@ -79,9 +84,12 @@ public:
   static std::string name(const ScalarDiscretizationTypeBase::Type& type)
   {
     switch (type) {
-    case lagrangianFEM0:  return "P0";
-    case lagrangianFEM1:  return "P1";
-    case lagrangianFEM2:  return "P2";
+    case lagrangianFEM0:  return "FEM-P0";
+    case lagrangianFEM1:  return "FEM-P1";
+    case lagrangianFEM2:  return "FEM-P2";
+    case DGFEM0:          return "DG-P0";
+    case DGFEM1:          return "DG-P1";
+    case DGFEM2:          return "DG-P2";
     case spectralLegendre:return "Legendre";
     case undefined:       return "undefined";
     case functionLike:    return "function-like";

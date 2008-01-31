@@ -48,6 +48,7 @@ noinst_HEADERS	=					\
 	FunctionExpressionConstant.hpp			\
 	FunctionExpressionConvection.hpp		\
 	FunctionExpressionDerivative.hpp		\
+	FunctionExpressionDG.hpp			\
 	FunctionExpressionDomainCharacteristic.hpp	\
 	FunctionExpressionFEM.hpp			\
 	FunctionExpressionIntegrate.hpp			\
@@ -147,6 +148,7 @@ libfflanguage_a_SOURCES=				\
 	FunctionExpressionConstant.cpp			\
 	FunctionExpressionConvection.cpp		\
 	FunctionExpressionDerivative.cpp		\
+	FunctionExpressionDG.cpp			\
 	FunctionExpressionDomainCharacteristic.cpp	\
 	FunctionExpressionFEM.cpp			\
 	FunctionExpressionIntegrate.cpp			\

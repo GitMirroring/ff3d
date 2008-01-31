@@ -80,6 +80,7 @@
 #include <FunctionExpressionConstant.hpp>
 #include <FunctionExpressionConvection.hpp>
 #include <FunctionExpressionDerivative.hpp>
+#include <FunctionExpressionDG.hpp>
 #include <FunctionExpressionDomainCharacteristic.hpp>
 #include <FunctionExpressionFEM.hpp>
 #include <FunctionExpressionIntegrate.hpp>
@@ -367,7 +368,7 @@
 %token<str> STRING
 
 /* Declaration keywords */
-%token SFUNCTION FEMFUNCTION OCTREEMESH STRUCTMESH SPECTRALMESH SURFMESH  SCENE
+%token SFUNCTION DGFUNCTION FEMFUNCTION OCTREEMESH STRUCTMESH SPECTRALMESH SURFMESH  SCENE
 
 /* This is use to specify global use
    (e.g.: if one has 2 scenes and wants one to be used has default).
@@ -651,6 +652,36 @@ declaration:
 
   $$ = new InstructionDeclaration<FunctionExpression, FunctionVariable>(*$2,f);
 }
+| DGFUNCTION NAME '(' meshexp ')'
+{
+  VariableLexerRepository::instance().add(*$2,VARFNCTID);
+  ReferenceCounting<RealExpression> __zero
+    = new RealExpressionValue(0.);
+
+  ReferenceCounting<FunctionExpression> zero
+    = new FunctionExpressionConstant(__zero);
+
+  ReferenceCounting<FunctionExpression> f
+    = new FunctionExpressionDG($4, zero,
+			       ScalarDiscretizationTypeBase::lagrangianFEM1);
+
+  $$ = new InstructionDeclaration<FunctionExpression, FunctionVariable>(*$2,f);
+}
+| DGFUNCTION NAME '(' meshexp ':' DISCRETIZATIONTYPE ')'
+{
+  VariableLexerRepository::instance().add(*$2,VARFNCTID);
+
+  ReferenceCounting<RealExpression> __zero
+    = new RealExpressionValue(0.);
+
+  ReferenceCounting<FunctionExpression> zero
+    = new FunctionExpressionConstant(__zero);
+
+  ReferenceCounting<FunctionExpression> f
+    = new FunctionExpressionDG($4, zero, $6);
+
+  $$ = new InstructionDeclaration<FunctionExpression, FunctionVariable>(*$2,f);
+}
 | FUNCTION NAME '=' fdexp
 {
   VariableLexerRepository::instance().add(*$2,VARFNCTID);
@@ -678,6 +709,21 @@ declaration:
   VariableLexerRepository::instance().add(*$2,VARFNCTID);
   ReferenceCounting<FunctionExpression> f
     = new FunctionExpressionFEM($4, $9, $6);
+  $$ = new InstructionDeclaration<FunctionExpression, FunctionVariable>(*$2,f);
+}
+| DGFUNCTION NAME '(' meshexp ')' '=' fdexp
+{
+  VariableLexerRepository::instance().add(*$2,VARFNCTID);
+  ReferenceCounting<FunctionExpression> f
+    = new FunctionExpressionDG($4, $7,				
+			       ScalarDiscretizationTypeBase::lagrangianFEM1);
+  $$ = new InstructionDeclaration<FunctionExpression, FunctionVariable>(*$2,f);
+}
+| DGFUNCTION NAME '(' meshexp ':' DISCRETIZATIONTYPE ')' '=' fdexp
+{
+  VariableLexerRepository::instance().add(*$2,VARFNCTID);
+  ReferenceCounting<FunctionExpression> f
+    = new FunctionExpressionDG($4, $9, $6);
   $$ = new InstructionDeclaration<FunctionExpression, FunctionVariable>(*$2,f);
 }
 | MESH NAME
