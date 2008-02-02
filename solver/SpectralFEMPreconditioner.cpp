@@ -165,6 +165,7 @@ private:
     for(size_t i=0; i<3; ++i) {
       const GaussLobatto& gaussLobattoPoints = *gaussLobatto[i];
       for(size_t j=0; j<gaussLobattoPoints.numberOfPoints(); ++j){
+	
 	// Compute position of vertex j in direction i
 	const real_t& xj = gaussLobattoPoints(j);
 	
@@ -175,37 +176,65 @@ private:
 	lagrangeBasis[i]->getValues(xj,lagrangeBaseValues[i][j]);
       }
     }
-
-    //const Structured3DVector<real_t>& u_rst = lagrange;
-    Structured3DVector<real_t> u_rst(Array3DShape(gaussLobatto[0]->numberOfPoints(),
-						  gaussLobatto[1]->numberOfPoints(),
-						  gaussLobatto[2]->numberOfPoints()));
-    u_rst=0;
-
-    for(size_t r=0; r<gaussLobatto[0]->numberOfPoints();++r){
-      for(size_t s=0; s<gaussLobatto[1]->numberOfPoints();++s){
-	for(size_t t=0; t<gaussLobatto[2]->numberOfPoints();++t){
-
-	  for(size_t r0=0; r0<__dimensions[0];++r0){
-	    for(size_t s0=0; s0<__dimensions[1];++s0){
-	      for(size_t t0=0; t0<__dimensions[2];++t0){
-
-	 
-		u_rst(r,s,t) += lagrangeBaseValues[0][r][r0]* lagrangeBaseValues[1][s][s0] * lagrangeBaseValues[2][t][t0] * lagrange(r0,s0,t0);
-	      }
+    
+    Structured3DVector<real_t> u_r0s0t(Array3DShape(__dimensions[0],
+						    __dimensions[1],
+						    gaussLobatto[2]->numberOfPoints()));
+    u_r0s0t = 0;
+    
+    {
+      for (size_t r0=0; r0 < __dimensions[0]; ++r0) {
+	for (size_t s0=0; s0 < __dimensions[1] ; ++s0) {
+	  for (size_t t0=0; t0 < __dimensions[2]; ++t0) {
+	    const real_t u_r0s0t_value = lagrange(r0,s0,t0);
+	    for (size_t t=0; t< gaussLobatto[2]->numberOfPoints(); ++t) {
+	      u_r0s0t(r0,s0,t) += u_r0s0t_value * lagrangeBaseValues[2][t][t0] ;
 	    }
 	  }
 	}
       }
     }
-	  
+    
+    Structured3DVector<real_t> u_r0st(Array3DShape(__dimensions[0],
+						   gaussLobatto[1]->numberOfPoints(),
+						   gaussLobatto[2]->numberOfPoints()));
+    u_r0st = 0;
+    
+    {
+      for (size_t r0=0; r0 <__dimensions[0]; ++r0) {
+	for (size_t s0=0; s0 <__dimensions[1]; ++s0) {
+	  for (size_t t=0; t < gaussLobatto[2]->numberOfPoints(); ++t) {
+	    const real_t u_r0st_value = u_r0s0t(r0,s0,t) ;
+	    for (size_t s=0; s<gaussLobatto[1]->numberOfPoints(); ++s) {
+	      u_r0st(r0,s,t) += u_r0st_value * lagrangeBaseValues[1][s][s0];
+	    }
+	  }
+	}
+      }
+    }
+    
+    Structured3DVector<real_t> u_rst(Array3DShape(gaussLobatto[0]->numberOfPoints(),
+						  gaussLobatto[1]->numberOfPoints(),
+						  gaussLobatto[2]->numberOfPoints()));
+    u_rst = 0;
+    {
+      for (size_t r0=0; r0 < __dimensions[0]; ++r0) {
+	for (size_t s=0; s <gaussLobatto[1]->numberOfPoints(); ++s) {
+	  for (size_t t=0; t <gaussLobatto[2]->numberOfPoints(); ++t) {
+	    const real_t u_rst_value = u_r0st(r0,s,t);
+	    for (size_t r=0; r<gaussLobatto[0]->numberOfPoints(); ++r) {
+	      u_rst(r,s,t) += u_rst_value * lagrangeBaseValues[0][r][r0];
+	    }
+	  }
+	}
+      }
+    }
+    
     Structured3DVector<real_t> u_rsk(Array3DShape(gaussLobatto[0]->numberOfPoints(),
 						  gaussLobatto[1]->numberOfPoints(),
 						  __dimensions[2]));
     u_rsk = 0;
     
-    //     LagrangeBasis lagrangeBasisZ();
-    //     lagrangeBasis.getValues(0.5, values);
     {
       for (size_t r=0; r < gaussLobatto[0]->numberOfPoints(); ++r) {
 	for (size_t s=0; s < gaussLobatto[1]->numberOfPoints(); ++s) {
@@ -219,7 +248,6 @@ private:
 	}
       }
     }
-    //legendreBaseValues[i].resize(gaussLobatto[i]->numberOfPoints());
     
     Structured3DVector<real_t> u_rjk(Array3DShape(gaussLobatto[0]->numberOfPoints(),
 						  __dimensions[1],
@@ -270,6 +298,39 @@ private:
     }
   }
   
+  void __residuToLegendre (const Structured3DVector<real_t>& residu,
+			   Structured3DVector<real_t>& legendre) const 
+  {
+    legendre = residu;
+    for (size_t i=0; i < __dimensions[0]; ++i) {
+      const real_t wi_8 = 1./8 * (2*i+1);
+      for (size_t j=0;j < __dimensions[1]; ++j) { 
+	const real_t wi_wj_8 = wi_8 * (2*j+1);
+	for (size_t k=0; k < __dimensions[2]; ++k) {
+	  const real_t wi_wj_wk_8 = wi_wj_8 * (2*k+1);
+	  legendre(i,j,k) *= wi_wj_wk_8 ;
+	}
+      }
+    }    
+  }
+
+  void __legendreToResidu(const Structured3DVector<real_t>& legendre,
+			  Structured3DVector<real_t>& residu) const 
+  {
+    residu = legendre;
+    for (size_t i=0; i < __dimensions[0]; ++i) {
+      const real_t wi_8 = 1./8 * (2*i+1);
+      for (size_t j=0;j < __dimensions[1]; ++j) { 
+	const real_t wi_wj_8 = wi_8 * (2*j+1);
+	for (size_t k=0; k < __dimensions[2]; ++k) {
+	  const real_t wi_wj_wk_8 = wi_wj_8 * (2*k+1);
+	  residu(i,j,k) /= wi_wj_wk_8 ;
+	}
+      }
+    }    
+  }
+  
+  
 
 public:
   /** 
@@ -282,7 +343,7 @@ public:
   {
     ;
   }
-
+  
   /** 
    * Computes \f$ z = C^{-1}r \f$
    * 
@@ -294,7 +355,7 @@ public:
   {
     const Mesh& solverMesh = SolverInformationCenter::instance().mesh();
     const DiscretizationType& discretization = SolverInformationCenter::instance().discretizationType();
-
+    
     // Only works for scalar
     const ScalarDiscretizationTypeBase& scalarDiscretization = discretization[0];
     if (scalarDiscretization.type() != ScalarDiscretizationTypeBase::spectralLegendre) {
@@ -302,7 +363,7 @@ public:
 			 "bad discretization",
 			 ErrorHandler::unexpected);
     }
-
+    
     const ScalarDiscretizationTypeSpectral& spectralDiscretization
       = dynamic_cast<const ScalarDiscretizationTypeSpectral&>(scalarDiscretization);
     
@@ -315,7 +376,7 @@ public:
       __lagrangeVertices[i].resize(__dimensions[i]);
     }
 
-    const bool useGaussLobatto = false;
+    const bool useGaussLobatto = true;
     if(useGaussLobatto) {
       for (size_t i=0; i<3; ++i) {
 	GaussLobatto gaussLobatto(__degrees[i],false);
@@ -332,18 +393,23 @@ public:
 	}
       }
     }
-
+    
     if (solverMesh.type() == Mesh::spectralMesh) {
+      Structured3DVector<real_t> residu(__dimensions);
+      residu = r;
+
       Structured3DVector<real_t> legendreResidu(__dimensions);
-      legendreResidu = r;
-
+      
+      __residuToLegendre(residu,legendreResidu);
+      
       Structured3DVector<real_t> lagrangeResidu(__dimensions);
-
+      
       __legendreToLagrange(legendreResidu, lagrangeResidu);
       __lagrangeToLegendre(lagrangeResidu, legendreResidu);
       
-      z = legendreResidu;
-      
+      __legendreToResidu(legendreResidu,residu);
+      z = residu;
+    
     } else {
       fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
       std::exit(1);
