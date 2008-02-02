@@ -63,6 +63,8 @@ private:
   void __fillCrossedComponent(const FieldOfScalarFunction& field,
 			      Vector<real_t>& values) const;
 
+  const bool __binary;		/**< binary format */
+
 public:
   /** 
    * Save the data to the file

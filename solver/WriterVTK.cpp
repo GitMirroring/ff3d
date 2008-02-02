@@ -42,7 +42,71 @@
 
 #include <XMLWriter.hpp>
 
+#include <Vector.hpp>
+
+#include <EndianConverter.hpp>
 #include <fstream>
+
+class BinarySerializerVTK
+{
+  std::vector<char> __data;
+
+  template <typename T>
+  struct DataTypeTraits {
+    typedef T DataType;
+  };
+
+  template <typename T>
+  void __add(T data)
+  {
+    littleEndianize(data);
+    for (size_t i=0; i<sizeof(T); ++i) {
+      __data.push_back(reinterpret_cast<char*>(&data)[i]);
+    }
+  }
+
+public:
+  size_t offset() const
+  {
+    return __data.size();
+  }
+
+  friend std::ostream& operator<<(std::ostream& os,
+				  const BinarySerializerVTK& serializer)
+  {
+    os.write(&serializer.__data[0], serializer.__data.size());
+    return os;
+  }
+
+  template <typename T>
+  void add(const Vector<T>& values)
+  {
+    typedef typename DataTypeTraits<T>::DataType DataType;
+
+    int size = values.size()*sizeof(DataType);
+
+    this->__add(size);
+    for (size_t i=0; i<values.size(); ++i) {
+      DataType v = values[i];
+      this->__add(v);
+    }
+  }
+
+  BinarySerializerVTK()
+  {
+    ;
+  }
+};
+
+template <>
+struct BinarySerializerVTK::DataTypeTraits<real_t>
+{
+  typedef double DataType;
+};
+
+BinarySerializerVTK serializer;
+
+
 
 template <typename CellType>
 struct WriterVTK::Traits {};
@@ -183,6 +247,13 @@ __proceed() const
     ReferenceCounting<XMLAttribute> attribute
       = new XMLAttribute("type","UnstructuredGrid");
     vtkFile.add(attribute);
+
+    if (this->__binary) {
+      ReferenceCounting<XMLAttribute> endiannes
+	= new XMLAttribute("byte_order","LittleEndian");
+      vtkFile.add(endiannes);
+    }
+
     xmlWriter.add(vtkFile);
   }
 
@@ -218,21 +289,44 @@ __proceed() const
 	ReferenceCounting<XMLAttribute>
 	  nbComponent = new XMLAttribute("NumberOfComponents","3");
 	dataarray.add(nbComponent);
-	ReferenceCounting<XMLAttribute>
-	  format = new XMLAttribute("format","ascii");
-	dataarray.add(format);
-    
-	xmlWriter.add(dataarray);
 
-	for (size_t i=0; i<mesh.numberOfVertices(); ++i) {
-	  const Vertex& x = mesh.vertex(i); 
-	  xmlWriter.insert(x[0]);
-	  xmlWriter.insert(x[1]);
-	  xmlWriter.insert(x[2]);
+	if (not this->__binary) {
+	  ReferenceCounting<XMLAttribute>
+	    format = new XMLAttribute("format","ascii");
+	  dataarray.add(format);
+
+	  xmlWriter.add(dataarray);
+
+	  for (size_t i=0; i<mesh.numberOfVertices(); ++i) {
+	    const Vertex& x = mesh.vertex(i); 
+	    xmlWriter.insert(x[0]);
+	    xmlWriter.insert(x[1]);
+	    xmlWriter.insert(x[2]);
+	  }
+	  xmlWriter.insertNewLine();
+	  xmlWriter.closeTag();
+	} else {
+	  ReferenceCounting<XMLAttribute>
+	    format = new XMLAttribute("format","appended");
+	  dataarray.add(format);
+
+	  ReferenceCounting<XMLAttribute>
+	    offset = new XMLAttribute("offset",stringify(serializer.offset()));
+	  dataarray.add(offset);
+
+	  xmlWriter.add(dataarray);
+
+	  Vector<real_t> coords(3*mesh.numberOfVertices());
+	  for (size_t i=0; i<mesh.numberOfVertices(); ++i) {
+	    const Vertex& x = mesh.vertex(i); 
+	    coords[3*i+0] = x[0];
+	    coords[3*i+1] = x[1];
+	    coords[3*i+2] = x[2];
+	  }
+
+	  serializer.add(coords);
+	  xmlWriter.closeTag();
 	}
-	xmlWriter.insertNewLine();
-
-	xmlWriter.closeTag();
       }
       xmlWriter.closeTag();
     }
@@ -252,20 +346,47 @@ __proceed() const
 	ReferenceCounting<XMLAttribute>
 	  nbComponent = new XMLAttribute("NumberOfComponents","1");
 	dataarray.add(nbComponent);
-	ReferenceCounting<XMLAttribute>
-	  format = new XMLAttribute("format","ascii");
-	dataarray.add(format);
-	xmlWriter.add(dataarray);
 
-	for (size_t i=0;i<mesh.numberOfCells(); ++i) {
-	  const CellType& cell = mesh.cell(i);
-	  for (size_t j=0; j<CellType::NumberOfVertices; ++j) {
-	    xmlWriter.insert(mesh.vertexNumber(cell(j)));
+	//#error continuer ici 
+	if (not this->__binary) {
+
+	  ReferenceCounting<XMLAttribute>
+	    format = new XMLAttribute("format","ascii");
+	  dataarray.add(format);
+	  xmlWriter.add(dataarray);
+
+	  for (size_t i=0;i<mesh.numberOfCells(); ++i) {
+	    const CellType& cell = mesh.cell(i);
+	    for (size_t j=0; j<CellType::NumberOfVertices; ++j) {
+	      xmlWriter.insert(mesh.vertexNumber(cell(j)));
+	    }
 	  }
-	}
-	xmlWriter.insertNewLine();
+	  xmlWriter.insertNewLine();
+	  xmlWriter.closeTag();
+	} else {
+	  ReferenceCounting<XMLAttribute>
+	    format = new XMLAttribute("format","appended");
+	  dataarray.add(format);
 
-	xmlWriter.closeTag();      
+	  ReferenceCounting<XMLAttribute>
+	    offset = new XMLAttribute("offset",stringify(serializer.offset()));
+	  dataarray.add(offset);
+
+	  Vector<int> cellDescription(CellType::NumberOfVertices*mesh.numberOfCells());
+
+	  for (size_t i=0;i<mesh.numberOfCells(); ++i) {
+	    const CellType& cell = mesh.cell(i);
+	    for (size_t j=0; j<CellType::NumberOfVertices; ++j) {
+	      cellDescription[i*CellType::NumberOfVertices+j]
+		= mesh.vertexNumber(cell(j));
+	    }
+	  }
+
+	  serializer.add(cellDescription);
+
+	  xmlWriter.add(dataarray);
+	  xmlWriter.closeTag();
+	}
       }
 
       {
@@ -279,17 +400,37 @@ __proceed() const
 	ReferenceCounting<XMLAttribute>
 	  nbComponent = new XMLAttribute("NumberOfComponents","1");
 	dataarray.add(nbComponent);
-	ReferenceCounting<XMLAttribute>
-	  format = new XMLAttribute("format","ascii");
-	dataarray.add(format);
-	xmlWriter.add(dataarray);
+	if (not this->__binary) {
+	  ReferenceCounting<XMLAttribute>
+	    format = new XMLAttribute("format","ascii");
+	  dataarray.add(format);
+	  xmlWriter.add(dataarray);
      
-	for (size_t i=1; i<=mesh.numberOfCells(); ++i) {
-	  xmlWriter.insert(i*CellType::NumberOfVertices);
-	}
-	xmlWriter.insertNewLine();
+	  for (size_t i=1; i<=mesh.numberOfCells(); ++i) {
+	    xmlWriter.insert(i*CellType::NumberOfVertices);
+	  }
 
-	xmlWriter.closeTag();      
+	  xmlWriter.insertNewLine();
+	  xmlWriter.closeTag();      
+	} else {
+	  ReferenceCounting<XMLAttribute>
+	    format = new XMLAttribute("format","appended");
+	  dataarray.add(format);
+
+	  ReferenceCounting<XMLAttribute>
+	    offset = new XMLAttribute("offset",stringify(serializer.offset()));
+	  dataarray.add(offset);
+
+	  Vector<int> offsets(mesh.numberOfCells());
+	  for (size_t i=0; i<mesh.numberOfCells(); ++i) {
+	    offsets[i] = ((i+1)*CellType::NumberOfVertices);
+	  }
+
+	  serializer.add(offsets);
+
+	  xmlWriter.add(dataarray);
+	  xmlWriter.closeTag();
+	}
       }
 
       {
@@ -303,17 +444,37 @@ __proceed() const
 	ReferenceCounting<XMLAttribute>
 	  nbComponent = new XMLAttribute("NumberOfComponents","1");
 	dataarray.add(nbComponent);
-	ReferenceCounting<XMLAttribute>
-	  format = new XMLAttribute("format","ascii");
-	dataarray.add(format);
-	xmlWriter.add(dataarray);
-     
-	for (size_t i=0; i<mesh.numberOfCells(); ++i) {
-	  xmlWriter.insert(Traits<CellType>::VTKType);
-	}
-	xmlWriter.insertNewLine();
 
-	xmlWriter.closeTag();      
+	if (not this->__binary) {
+	  ReferenceCounting<XMLAttribute>
+	    format = new XMLAttribute("format","ascii");
+	  dataarray.add(format);
+	  xmlWriter.add(dataarray);
+     
+	  for (size_t i=0; i<mesh.numberOfCells(); ++i) {
+	    xmlWriter.insert(Traits<CellType>::VTKType);
+	  }
+	  xmlWriter.insertNewLine();
+	  xmlWriter.closeTag();
+	} else {
+	  ReferenceCounting<XMLAttribute>
+	    format = new XMLAttribute("format","appended");
+	  dataarray.add(format);
+
+	  ReferenceCounting<XMLAttribute>
+	    offset = new XMLAttribute("offset",stringify(serializer.offset()));
+	  dataarray.add(offset);
+
+	  Vector<unsigned char> types(mesh.numberOfCells());
+	  for (size_t i=0; i<mesh.numberOfCells(); ++i) {
+	    types[i] = Traits<CellType>::VTKType;
+	  }
+
+	  serializer.add(types);
+
+	  xmlWriter.add(dataarray);
+	  xmlWriter.closeTag();
+	}
       }
     }
     xmlWriter.closeTag();
@@ -326,46 +487,93 @@ __proceed() const
 
       const ScalarFunctionBase& function = *__scalarFunctionList[i];
 
-      XMLTag dataarray("DataArray");
-      ReferenceCounting<XMLAttribute>
-	type = new XMLAttribute("type","Float64");
-      dataarray.add(type);
-      ReferenceCounting<XMLAttribute>
-	name = new XMLAttribute("Name",stringify(function));
-      dataarray.add(name);
-      ReferenceCounting<XMLAttribute>
-	nbComponent = new XMLAttribute("NumberOfComponents","1");
-      dataarray.add(nbComponent);
-      ReferenceCounting<XMLAttribute>
-	format = new XMLAttribute("format","ascii");
-      dataarray.add(format);
+      if (not this->__binary) {
+	XMLTag dataarray("DataArray");
+	ReferenceCounting<XMLAttribute>
+	  type = new XMLAttribute("type","Float64");
+	dataarray.add(type);
+	ReferenceCounting<XMLAttribute>
+	  name = new XMLAttribute("Name",stringify(function));
+	dataarray.add(name);
+	ReferenceCounting<XMLAttribute>
+	  nbComponent = new XMLAttribute("NumberOfComponents","1");
+	dataarray.add(nbComponent);
+	ReferenceCounting<XMLAttribute>
+	  format = new XMLAttribute("format","ascii");
+	dataarray.add(format);
     
-      xmlWriter.add(dataarray);
+	xmlWriter.add(dataarray);
 
-      switch (function.type()) {
-      case ScalarFunctionBase::femfunction: {
-	const FEMFunctionBase& fem
-	  = static_cast<const FEMFunctionBase&>(function);
+	switch (function.type()) {
+	case ScalarFunctionBase::femfunction: {
+	  const FEMFunctionBase& fem
+	    = static_cast<const FEMFunctionBase&>(function);
 
-	if ((fem.discretizationType() == ScalarDiscretizationTypeBase::lagrangianFEM1)
-	    and (fem.baseMesh() == __mesh)) {
-	  for (size_t i=0; i<mesh.numberOfVertices(); ++i) {
-	    xmlWriter.insert(fem[i]);
+	  if ((fem.discretizationType() == ScalarDiscretizationTypeBase::lagrangianFEM1)
+	      and (fem.baseMesh() == __mesh)) {
+	    for (size_t i=0; i<mesh.numberOfVertices(); ++i) {
+	      xmlWriter.insert(fem[i]);
+	    }
+	    break;
 	  }
-	  break;
 	}
-      }
-      default: {
-	for (size_t i=0; i<mesh.numberOfVertices(); ++i) {
-	  const Vertex& x = mesh.vertex(i);
-	  xmlWriter.insert(function(x));
+	default: {
+	  for (size_t i=0; i<mesh.numberOfVertices(); ++i) {
+	    const Vertex& x = mesh.vertex(i);
+	    xmlWriter.insert(function(x));
+	  }
 	}
-      }
-      }
+	}
 
-      xmlWriter.insertNewLine();
+	xmlWriter.insertNewLine();
+	xmlWriter.closeTag();
+      } else {
+	XMLTag dataArray("DataArray");
+	ReferenceCounting<XMLAttribute> type
+	  = new XMLAttribute("type","Float64");
+	dataArray.add(type);
+	ReferenceCounting<XMLAttribute> name
+	  = new XMLAttribute("Name",stringify(function));
+	dataArray.add(name);
+	ReferenceCounting<XMLAttribute>
+	  nbComponent = new XMLAttribute("NumberOfComponents","1");
+	dataArray.add(nbComponent);
 
-      xmlWriter.closeTag();
+	ReferenceCounting<XMLAttribute>
+	  format = new XMLAttribute("format","appended");
+	dataArray.add(format);
+
+	ReferenceCounting<XMLAttribute>
+	  offset = new XMLAttribute("offset",stringify(serializer.offset()));
+	dataArray.add(offset);
+
+	xmlWriter.add(dataArray);
+	xmlWriter.closeTag();
+
+	Vector<real_t> values(mesh.numberOfVertices());
+
+	switch (function.type()) {
+	case ScalarFunctionBase::femfunction: {
+	  const FEMFunctionBase& fem
+	    = static_cast<const FEMFunctionBase&>(function);
+
+	  if ((fem.discretizationType() == ScalarDiscretizationTypeBase::lagrangianFEM1)
+	      and (fem.baseMesh() == __mesh)) {
+	    for (size_t i=0; i<mesh.numberOfVertices(); ++i) {
+	      values[i] = fem[i];
+	    }
+	    break;
+	  }
+	}
+	default: {
+	  for (size_t i=0; i<mesh.numberOfVertices(); ++i) {
+	    const Vertex& x = mesh.vertex(i);
+	    values[i] = function(x);
+	  }
+	}
+	}
+	serializer.add(values);
+      }
     }
 
     for (size_t i=0; i<__fieldList.size(); ++i) {
@@ -383,25 +591,60 @@ __proceed() const
 	nbComponent = new XMLAttribute("NumberOfComponents",
 				       stringify(field.numberOfComponents()));
       dataArray.add(nbComponent);
-      ReferenceCounting<XMLAttribute> format
-	= new XMLAttribute("format","ascii");
-      dataArray.add(format);
-      xmlWriter.add(dataArray);
 
       Vector<real_t> values(field.numberOfComponents()*__mesh->numberOfVertices());
 
       this->__fillCrossedComponent(field,values);
+      if (not this->__binary) {
+	ReferenceCounting<XMLAttribute> format
+	  = new XMLAttribute("format","ascii");
+	dataArray.add(format);
+	xmlWriter.add(dataArray);
 
-      for (size_t i=0; i<values.size(); ++i) {
-	xmlWriter.insert(values[i]);
+
+	for (size_t i=0; i<values.size(); ++i) {
+	  xmlWriter.insert(values[i]);
+	}
+
+	xmlWriter.insertNewLine();
+	xmlWriter.closeTag();
+      } else {
+	ReferenceCounting<XMLAttribute>
+	  format = new XMLAttribute("format","appended");
+	dataArray.add(format);
+
+	ReferenceCounting<XMLAttribute>
+	  offset = new XMLAttribute("offset",stringify(serializer.offset()));
+	dataArray.add(offset);
+
+	xmlWriter.add(dataArray);
+	xmlWriter.closeTag();
+
+	serializer.add(values);
       }
-
-      xmlWriter.insertNewLine();
-
-      xmlWriter.closeTag();
     }
 
     xmlWriter.closeTag();
+  }
+
+  if (this->__binary) {
+    xmlWriter.closeTag();
+    xmlWriter.closeTag();
+    {
+      XMLTag appended("AppendedData");
+
+      ReferenceCounting<XMLAttribute>
+	encoding = new XMLAttribute("encoding","raw");
+
+      appended.add(encoding);
+      xmlWriter.add(appended);
+ 
+      xmlWriter.insertUnderscore();
+
+      file << serializer;
+
+      xmlWriter.insertNewLine();
+    }
   }
 }
 
@@ -426,6 +669,13 @@ __proceed<Structured3DMesh>() const
     ReferenceCounting<XMLAttribute> attribute
       = new XMLAttribute("type","ImageData");
     vtkFile.add(attribute);
+
+    if (this->__binary) {
+      ReferenceCounting<XMLAttribute> endiannes
+	= new XMLAttribute("byte_order","LittleEndian");
+      vtkFile.add(endiannes);
+    }
+
     xmlWriter.add(vtkFile);
   }
 
@@ -472,47 +722,103 @@ __proceed<Structured3DMesh>() const
 
       const ScalarFunctionBase& function = *__scalarFunctionList[i];
 
-      XMLTag dataArray("DataArray");
-      ReferenceCounting<XMLAttribute> type
-	= new XMLAttribute("type","Float64");
-      dataArray.add(type);
-      ReferenceCounting<XMLAttribute> name
-	= new XMLAttribute("Name",stringify(function));
-      dataArray.add(name);
-      ReferenceCounting<XMLAttribute> format
-	= new XMLAttribute("format","ascii");
-      dataArray.add(format);
-      xmlWriter.add(dataArray);
+      if (not this->__binary) {
+	XMLTag dataArray("DataArray");
+	ReferenceCounting<XMLAttribute> type
+	  = new XMLAttribute("type","Float64");
+	dataArray.add(type);
+	ReferenceCounting<XMLAttribute> name
+	  = new XMLAttribute("Name",stringify(function));
+	dataArray.add(name);
+	ReferenceCounting<XMLAttribute> format
+	  = new XMLAttribute("format","ascii");
+	dataArray.add(format);
+	xmlWriter.add(dataArray);
 
-      switch (function.type()) {
-      case ScalarFunctionBase::femfunction: {
-	const FEMFunctionBase& fem
-	  = static_cast<const FEMFunctionBase&>(function);
+	switch (function.type()) {
+	case ScalarFunctionBase::femfunction: {
+	  const FEMFunctionBase& fem
+	    = static_cast<const FEMFunctionBase&>(function);
 
-	if ((fem.discretizationType() == ScalarDiscretizationTypeBase::lagrangianFEM1)
-	    and (fem.baseMesh() == __mesh)) {
+	  if ((fem.discretizationType() == ScalarDiscretizationTypeBase::lagrangianFEM1)
+	      and (fem.baseMesh() == __mesh)) {
+	    for (size_t k=0; k<mesh.shape().nz(); ++k)
+	      for (size_t j=0; j<mesh.shape().ny(); ++j)
+		for (size_t i=0; i<mesh.shape().nx(); ++i) {
+		  const size_t pointNumber = mesh.shape()(i,j,k);
+		  xmlWriter.insert(fem[pointNumber]);
+		}
+	    break;
+	  }
+	}
+	default: {
 	  for (size_t k=0; k<mesh.shape().nz(); ++k)
 	    for (size_t j=0; j<mesh.shape().ny(); ++j)
 	      for (size_t i=0; i<mesh.shape().nx(); ++i) {
-		const size_t pointNumber = mesh.shape()(i,j,k);
-		xmlWriter.insert(fem[pointNumber]);
+		const Vertex& x = mesh.vertex(i,j,k);
+		xmlWriter.insert(function(x));
 	      }
-	  break;
 	}
-      }
-      default: {
-	for (size_t k=0; k<mesh.shape().nz(); ++k)
-	  for (size_t j=0; j<mesh.shape().ny(); ++j)
-	    for (size_t i=0; i<mesh.shape().nx(); ++i) {
-	      const Vertex& x = mesh.vertex(i,j,k);
-	      xmlWriter.insert(function(x));
-	    }
-      }
-      }
+	}
+	xmlWriter.insertNewLine();
+	xmlWriter.closeTag();
+      } else {
+	XMLTag dataArray("DataArray");
+	ReferenceCounting<XMLAttribute> type
+	  = new XMLAttribute("type","Float64");
+	dataArray.add(type);
+	ReferenceCounting<XMLAttribute> name
+	  = new XMLAttribute("Name",stringify(function));
+	dataArray.add(name);
+	ReferenceCounting<XMLAttribute>
+	  nbComponent = new XMLAttribute("NumberOfComponents","1");
+	dataArray.add(nbComponent);
 
-      xmlWriter.insertNewLine();
+	ReferenceCounting<XMLAttribute>
+	  format = new XMLAttribute("format","appended");
+	dataArray.add(format);
 
-      xmlWriter.closeTag();
+	ReferenceCounting<XMLAttribute>
+	  offset = new XMLAttribute("offset",stringify(serializer.offset()));
+	dataArray.add(offset);
+
+	xmlWriter.add(dataArray);
+	xmlWriter.closeTag();
+
+	Vector<real_t> values(mesh.numberOfVertices());
+
+	switch (function.type()) {
+	case ScalarFunctionBase::femfunction: {
+	  const FEMFunctionBase& fem
+	    = static_cast<const FEMFunctionBase&>(function);
+
+	  if ((fem.discretizationType() == ScalarDiscretizationTypeBase::lagrangianFEM1)
+	      and (fem.baseMesh() == __mesh)) {
+	    size_t l=0;
+	    for (size_t k=0; k<mesh.shape().nz(); ++k)
+	      for (size_t j=0; j<mesh.shape().ny(); ++j)
+		for (size_t i=0; i<mesh.shape().nx(); ++i) {
+		  const size_t pointNumber = mesh.shape()(i,j,k);
+		  values[l] = fem[pointNumber];
+		  l++;
+		}
+	    break;
+	  }
+	}
+	default: {
+	  size_t l=0;
+	  for (size_t k=0; k<mesh.shape().nz(); ++k)
+	    for (size_t j=0; j<mesh.shape().ny(); ++j)
+	      for (size_t i=0; i<mesh.shape().nx(); ++i) {
+		const Vertex& x = mesh.vertex(i,j,k);
+		values[l] = function(x);
+		l++;
+	      }
+	}
+	}
+
+	serializer.add(values);
+      }
     }
 
     for (size_t i=0; i<__fieldList.size(); ++i) {
@@ -530,25 +836,57 @@ __proceed<Structured3DMesh>() const
 	nbComponent = new XMLAttribute("NumberOfComponents",
 				       stringify(field.numberOfComponents()));
       dataArray.add(nbComponent);
-      ReferenceCounting<XMLAttribute> format
-	= new XMLAttribute("format","ascii");
-      dataArray.add(format);
-      xmlWriter.add(dataArray);
 
       Vector<real_t> values(field.numberOfComponents()*__mesh->numberOfVertices());
-
       this->__fillCrossedComponent(field,values);
 
-      for (size_t i=0; i<values.size(); ++i) {
-	xmlWriter.insert(values[i]);
+      if (not this->__binary) {
+	ReferenceCounting<XMLAttribute> format
+	  = new XMLAttribute("format","ascii");
+	dataArray.add(format);
+	xmlWriter.add(dataArray);
+
+
+	for (size_t i=0; i<values.size(); ++i) {
+	  xmlWriter.insert(values[i]);
+	}
+
+	xmlWriter.insertNewLine();
+	xmlWriter.closeTag();
+      } else {
+	ReferenceCounting<XMLAttribute>
+	  format = new XMLAttribute("format","appended");
+	dataArray.add(format);
+
+	ReferenceCounting<XMLAttribute>
+	  offset = new XMLAttribute("offset",stringify(serializer.offset()));
+	dataArray.add(offset);
+
+	xmlWriter.add(dataArray);
+	xmlWriter.closeTag();
+
+	serializer.add(values);
       }
-
-      xmlWriter.insertNewLine();
-
-      xmlWriter.closeTag();
     }
 
-    xmlWriter.closeTag();
+    xmlWriter.closeTag(); // Point Data
+  }
+
+  xmlWriter.closeTag(); // Piece
+  xmlWriter.closeTag(); // ImageData
+
+  if (this->__binary) {
+    XMLTag appended("AppendedData");
+
+    ReferenceCounting<XMLAttribute>
+      encoding = new XMLAttribute("encoding","raw");
+
+    appended.add(encoding);
+    xmlWriter.add(appended);
+ 
+    xmlWriter.insertUnderscore();
+    file << serializer;
+    xmlWriter.insertNewLine();
   }
 }
 
@@ -557,25 +895,32 @@ proceed() const
 {
   switch (__mesh->type()) {
   case Mesh::cartesianHexahedraMesh: {
-    return this->__proceed<Structured3DMesh>();
+    this->__proceed<Structured3DMesh>();
+    break;
   }
   case Mesh::hexahedraMesh: {
-    return this->__proceed<MeshOfHexahedra>();
+    this->__proceed<MeshOfHexahedra>();
+    break;
   }
   case Mesh::octreeMesh: {
-    return this->__proceed<OctreeMesh>();
+    this->__proceed<OctreeMesh>();
+    break;
   }
   case Mesh::tetrahedraMesh: {
-    return this->__proceed<MeshOfTetrahedra>();
+    this->__proceed<MeshOfTetrahedra>();
+    break;
   }
   case Mesh::spectralMesh: {
-    return this->__proceed<SpectralMesh>();
+    this->__proceed<SpectralMesh>();
+    break;
   }
   case Mesh::surfaceMeshTriangles: {
-    return this->__proceed<SurfaceMeshOfTriangles>();
+    this->__proceed<SurfaceMeshOfTriangles>();
+    break;
   }
   case Mesh::surfaceMeshQuadrangles: {
-    return this->__proceed<SurfaceMeshOfQuadrangles>();
+    this->__proceed<SurfaceMeshOfQuadrangles>();
+    break;
   }
   default: {
     throw ErrorHandler(__FILE__,__LINE__,
@@ -591,7 +936,8 @@ WriterVTK(ConstReferenceCounting<Mesh> mesh,
 	  const FileDescriptor& fileDescriptor)
   : WriterBase(mesh,
 	       filename,
-	       fileDescriptor)
+	       fileDescriptor),
+    __binary(fileDescriptor.type() == FileDescriptor::binary)
 {
   ;
 }
