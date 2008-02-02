@@ -55,6 +55,14 @@ public:
     __os << ' ' << f;
   }
  
+  void insertUnderscore()
+  {
+    for (size_t i=0; i<__openTagsName.size(); ++i) {
+      __os << "  ";
+    }
+    __os << '_';
+  }
+ 
   void insertNewLine()
   {
     __os << '\n';
