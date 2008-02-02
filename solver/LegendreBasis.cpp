@@ -76,7 +76,28 @@ getDerivativeValues(const real_t& x,
 	 - n*derivateValues[n-1])
       / (n+1);
   }
- }
+}
+
+void  LegendreBasis::
+getSecondDerivativeValues(const real_t& x,
+			 Vector<real_t>& secondDerivateValues) const
+{
+  secondDerivateValues[0]= 0;
+  if (__degree == 0) return ;
+  
+  secondDerivateValues[1]= 0;
+  if (__degree == 1) return ;
+  
+  Vector<real_t> values(secondDerivateValues.size()-1);
+  getDerivativeValues(x,values);
+  
+  for (size_t n=1; n<secondDerivateValues.size()-1; ++n) {
+    secondDerivateValues[n+1]
+      = ((2*n+1)*(x*secondDerivateValues[n] + 2*values[n])
+	 - n* secondDerivateValues[n-1])
+      /(n+1);
+  }
+}
 
 real_t LegendreBasis::
 getValue(const real_t& x, 
@@ -95,4 +116,14 @@ getDerivativeValue(const real_t& x,
   this->getDerivativeValues(x, derivateValues);
 
   return derivateValues[i];
+}
+
+real_t LegendreBasis::
+getSecondDerivativeValue(const real_t& x, 
+		   const size_t& i) const
+{
+  Vector<real_t> secondDerivateValues(__degree+1);
+  this->getSecondDerivativeValues(x, secondDerivateValues);
+  
+  return secondDerivateValues[i];
 }

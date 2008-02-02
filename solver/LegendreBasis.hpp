@@ -99,20 +99,42 @@ public:
   real_t getDerivativeValue(const real_t& x,
 			    const size_t& i) const;
 
+  
+  /** 
+   * Computes values of second derivative of all polynomials of the
+   * basis at position @a x
+   * 
+   * @param x evaluation point @f$ x @f$
+   * @param values computed values
+   */  
+  void getSecondDerivativeValues(const real_t& x,
+				 Vector<real_t>& values) const;
+  
+  /** 
+   * Computes the value @f$ L''_i(x) @f$
+   * 
+   * @param x position
+   * @param i number of the Legendre polynom
+   * 
+   * @return  @f$ L''_i(x) @f$
+   */
+  real_t getSecondDerivativeValue(const real_t& x,
+				  const size_t& i) const;
+  
   /** 
    * Constructor
    * 
    * @param degree degree of the basis to built
    */
   LegendreBasis(const size_t& degree);
-
+  
   /** 
    * Copy constructor
    * 
    * @param legendreBasis a given legendre basis
    */
   LegendreBasis(const LegendreBasis& legendreBasis);
-
+  
   /** 
    * Destructor
    * 
