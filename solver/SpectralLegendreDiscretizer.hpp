@@ -1315,9 +1315,9 @@ public:
 	    B[direction] = __intervalU[fdxGV.testFunctionNumber()][direction]->b();
 	  }
 
-	  Structured3DMeshShape s3dM(__basisU[fdxGV.testFunctionNumber()][0]->dimension()-1,
-				     __basisU[fdxGV.testFunctionNumber()][1]->dimension()-1,
-				     __basisU[fdxGV.testFunctionNumber()][2]->dimension()-1,
+	  Structured3DMeshShape s3dM(TinyVector<3,size_t>(__basisU[fdxGV.testFunctionNumber()][0]->dimension()-1,
+							  __basisU[fdxGV.testFunctionNumber()][1]->dimension()-1,
+							  __basisU[fdxGV.testFunctionNumber()][2]->dimension()-1),
 				     A, B);
 	  ReferenceCounting<VerticesCorrespondance> correspondance
 	    = new VerticesCorrespondance((__basisU[fdxGV.testFunctionNumber()][0]->dimension()+1)*
@@ -1378,9 +1378,9 @@ public:
 	    B[direction] = __intervalU[fgradGgradV.testFunctionNumber()][direction]->b();
 	  }
 
-	  Structured3DMeshShape s3dM(__basisU[fgradGgradV.testFunctionNumber()][0]->dimension()-1,
-				     __basisU[fgradGgradV.testFunctionNumber()][1]->dimension()-1,
-				     __basisU[fgradGgradV.testFunctionNumber()][2]->dimension()-1,
+	  Structured3DMeshShape s3dM(TinyVector<3,size_t>(__basisU[fgradGgradV.testFunctionNumber()][0]->dimension()-1,
+							  __basisU[fgradGgradV.testFunctionNumber()][1]->dimension()-1,
+							  __basisU[fgradGgradV.testFunctionNumber()][2]->dimension()-1),
 				     A, B);
 	  ReferenceCounting<VerticesCorrespondance> correspondance
 	    = new VerticesCorrespondance((__basisU[fgradGgradV.testFunctionNumber()][0]->dimension()+1)*

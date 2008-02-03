@@ -111,19 +111,27 @@ put(std::ostream& os) const
 void MeshExpressionStructured::
 execute()
 {
-  TinyVector<3> a;
-  TinyVector<3> b;
-  TinyVector<3,int> n;
-  (*__corner1).execute();
-  (*__corner2).execute();
-  (*__meshSize).execute();
+  TinyVector<3,real_t> a;
+  TinyVector<3,real_t> b;
+  TinyVector<3,size_t> n;
+  __corner1->execute();
+  __corner2->execute();
+  __meshSize->execute();
   for (size_t i=0; i<3; ++i) {
-    a[i] = (*__corner1).value(i);
-    b[i] = (*__corner2).value(i);
-    n[i] = static_cast<int>((*__meshSize).value(i));
+    a[i] = __corner1->value(i);
+    b[i] = __corner2->value(i);
+    if (__meshSize->value(i) <= 1) {
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "Cannot build a structured mesh using "
+			 +stringify(__meshSize->value(i))
+			 +" vertices in direction "
+			 +stringify(i),
+			 ErrorHandler::compilation);
+    }
+    n[i] = static_cast<size_t>(__meshSize->value(i));
   }
   ffout(2) << "Building Mesh ... ";
-  Structured3DMeshShape S(n[0], n[1], n[2], a, b);
+  Structured3DMeshShape S(n, a, b);
   __mesh
     = new Structured3DMesh(S,
 			   new VerticesCorrespondance(S.numberOfVertices()));
@@ -175,20 +183,28 @@ put(std::ostream& os) const
 void MeshExpressionSpectral::
 execute()
 {
-  TinyVector<3> a;
-  TinyVector<3> b;
-  TinyVector<3,int> n;
+  TinyVector<3,real_t> a;
+  TinyVector<3,real_t> b;
+  TinyVector<3,size_t> n;
   __corner1->execute();
   __corner2->execute();
   __degree->execute();
   for (size_t i=0; i<3; ++i) {
     a[i] = __corner1->value(i);
     b[i] = __corner2->value(i);
-    n[i] = static_cast<int>(__degree->value(i));
+    if (__degree->value(i) <= 0) {
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "Cannot build a spectral mesh using degree "
+			 +stringify(__degree->value(i))
+			 +" in direction "
+			 +stringify(i),
+			 ErrorHandler::compilation);
+    }
+    n[i] = static_cast<size_t>(__degree->value(i));
   }
   ffout(2) << "Building Mesh ... ";
-  Structured3DMeshShape degrees(n[0], n[1], n[2], a, b);
-  Structured3DMeshShape shape  (n[0]+2, n[1]+2, n[2]+2, a, b);
+  Structured3DMeshShape degrees(n, a, b);
+  Structured3DMeshShape shape  (n+TinyVector<3,size_t>(2,2,2), a, b);
   __mesh
     = new SpectralMesh(degrees,new VerticesCorrespondance(shape.numberOfVertices()));
   ffout(2) << "done\n";

@@ -69,6 +69,17 @@ private:
 
   mutable TinyVector<3,Vector<real_t> > __lagrangeVertices;
 
+  void __solveFEM(Structured3DVector<real_t>& lagrange) const
+  {
+    Structured3DMeshShape meshShape(__lagrangeDimensions,
+				    __a,__b);
+    ReferenceCounting<Structured3DMesh> mesh
+      = new Structured3DMesh(meshShape,
+			     new VerticesCorrespondance(meshShape.numberOfVertices()));
+
+  }
+
+
   void __legendreToLagrange(const Structured3DVector<real_t>& legendre,
 			    Structured3DVector<real_t>& lagrange) const
   {
@@ -424,6 +435,8 @@ public:
       Structured3DVector<real_t> lagrangeResidu(__lagrangeDimensions);
 
       __legendreToLagrange(legendreResidu, lagrangeResidu);
+
+      __solveFEM(lagrangeResidu);
 
       __lagrangeToLegendre(lagrangeResidu, legendreResidu);
       

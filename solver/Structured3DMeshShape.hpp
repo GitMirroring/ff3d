@@ -141,7 +141,7 @@ public:
     return (__shape.nx()-1)*(__shape.ny()-1)*(__shape.nz()-1);
   }
 
-  //! Copy constructor
+  //! operator =
   const Structured3DMeshShape& operator=(const Structured3DMeshShape& s)
   {
     __shape=s.__shape;
@@ -153,29 +153,26 @@ public:
     return *this;
   }
 
-  /*! Default constructor.
-    The generated Structured3DMeshShape is not valid!
+  /** 
+   * Constructs the mesh shape
+   * 
+   * @param shape indicates the number of vertices in each direction
+   * @param a first box corner
+   * @param b second box corner
    */
-  Structured3DMeshShape()
-  {
-    ;
-  }
-
-  //! Constructs a Structured3DMeshShape.
-  Structured3DMeshShape(const size_t& i, const size_t& j, const size_t& k,
-			const TinyVector<3>& v0, const TinyVector<3>& v1)
-    : __shape(i,j,k),
-      __a( TinyVector<3>( (v0[0]<v1[0]) ? v0[0] : v1[0],
-			  (v0[1]<v1[1]) ? v0[1] : v1[1],
-			  (v0[2]<v1[2]) ? v0[2] : v1[2] )),
-
-      __b( TinyVector<3>( (v0[0]>v1[0]) ? v0[0] : v1[0],
-			  (v0[1]>v1[1]) ? v0[1] : v1[1],
-			  (v0[2]>v1[2]) ? v0[2] : v1[2] )),
-
-      __dimensions(std::abs(v0[0]-v1[0]),
-		   std::abs(v0[1]-v1[1]),
-		   std::abs(v0[2]-v1[2]))
+  Structured3DMeshShape(const TinyVector<3,size_t>& shape,
+			const TinyVector<3,real_t>& a,
+			const TinyVector<3,real_t>& b)
+    : __shape(shape),
+      __a(std::min(a[0],b[0]),
+	  std::min(a[1],b[1]),
+	  std::min(a[2],b[2])),
+      __b(std::max(a[0],b[0]),
+	  std::max(a[1],b[1]),
+	  std::max(a[2],b[2])),
+      __dimensions(std::abs(a[0]-b[0]),
+		   std::abs(a[1]-b[1]),
+		   std::abs(a[2]-b[2]))
   {
     for (size_t n=0; n<3; ++n)
       __stepSize[n] = (__b[n]-__a[n])/(__shape[n]-1.);

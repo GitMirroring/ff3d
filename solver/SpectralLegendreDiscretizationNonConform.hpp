@@ -78,10 +78,7 @@ private:
       const TinyVector<3,real_t>& a = h(0);
       const TinyVector<3,real_t>& b = h(6);
 
-      Structured3DMeshShape s3dM(__quadratureDegree[0],
-				 __quadratureDegree[1],
-				 __quadratureDegree[2],
-				 a,b);
+      Structured3DMeshShape s3dM(__quadratureDegree,a,b);
       ReferenceCounting<VerticesCorrespondance> correspondance
 	= new VerticesCorrespondance((__quadratureDegree[0]+1)*
 				     (__quadratureDegree[1]+1)*
