@@ -34,7 +34,7 @@ __bisection(const Interval& interval,
 
   do {
     root= 0.5*(a+b);
- 
+    
     if (Ln.getDerivativeValue(root,__degree)== 0) return;
     if (Ln.getDerivativeValue(root,__degree)*Ln.getDerivativeValue(a,__degree) <0) {
       b=root;
@@ -42,6 +42,26 @@ __bisection(const Interval& interval,
       a=root;
     }
   } while (std:: abs(b-a) > epsilon );
+}
+
+void GaussLobatto::
+__newton(const Interval& interval,
+	 real_t& root)
+{
+  LegendreBasis Ln(__degree);
+
+  const real_t epsilon = 1e-15;
+  real_t a = interval.a();
+  real_t b = interval.b();
+  root= 0.5*(a+b);
+  real_t xn= root;
+  real_t delta = 0;
+  do {
+    xn = root;
+    if (Ln.getDerivativeValue(xn,__degree)== 0) return;
+    delta = (Ln.getDerivativeValue(xn,__degree) / Ln.getSecondDerivativeValue(xn,__degree));
+    root -= delta;
+  } while (std:: abs(delta) > epsilon );
 }
 
 GaussLobatto::
@@ -57,14 +77,25 @@ GaussLobatto(const size_t& degree,
   if (__degree!=1) {
     if (__degree==2) {
       Interval intervalRef(-1.,1.);
-      __bisection(intervalRef,__vertices[1]);
+      
+      // Use Bisection method
+      //__bisection(intervalRef,__vertices[1]);
+      
+      // Use Newton method
+      __newton(intervalRef,__vertices[1]);
+    
     } else {
       Interval intervalRef(-1.,1.);
       GaussLobatto gaussN_1(__degree-1,false);   
           
       for (size_t i=1; i<__degree; ++i) {
 	Interval interval( gaussN_1(i-1),gaussN_1(i));	
-	__bisection(interval,__vertices[i]);
+	
+	// Use Bisection method
+	//__bisection(interval,__vertices[i]);
+        
+	// Use Newton method
+	__newton(interval,__vertices[i]);
       }
     }
   }

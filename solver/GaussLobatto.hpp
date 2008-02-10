@@ -49,6 +49,9 @@ private:
    */
   void __bisection(const Interval& interval,
 		   real_t& root);
+  
+  void __newton(const Interval& interval,
+		   real_t& root);
 public:
   const Vector<real_t>& vertices() const
   {
