@@ -68,6 +68,7 @@ void FiniteElementMethod::__discretizeOnMesh()
     = new FEMDiscretization<MeshType,
                             TypeOfDiscretization>(problem(),
 						  dynamic_cast<const MeshType&>(mesh()),
+						  __discretizationType,
 						  *__A,*__b, __degreeOfFreedomSet);
 
   if (performAssembling) {
@@ -175,10 +176,27 @@ void FiniteElementMethod::Discretize (ConstReferenceCounting<Problem> Pb)
   }
 }
 
-void FiniteElementMethod::Compute (Solution& U)
+void FiniteElementMethod::Compute(Solution& U)
 {
   PDESolution& u = static_cast<PDESolution&>(U);
   KrylovSolver K(*__A, *__b, __degreeOfFreedomSet);
   K.solve(problem(), u.values());
 }
 
+FiniteElementMethod::
+FiniteElementMethod(const DiscretizationType& discretizationType,
+		    ConstReferenceCounting<Mesh> mesh,
+		    const DegreeOfFreedomSet& dOfFreedom)
+  : Method(discretizationType),
+    __mesh(mesh),
+    __degreeOfFreedomSet(dOfFreedom)
+{
+  SolverInformationCenter::instance().pushMesh(mesh);
+  SolverInformationCenter::instance().pushDiscretizationType(&discretizationType);
+}
+
+FiniteElementMethod::
+~FiniteElementMethod()
+{
+  SolverInformationCenter::instance().pop();
+}
