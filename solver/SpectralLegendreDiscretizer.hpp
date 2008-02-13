@@ -49,6 +49,8 @@
 #include <DivMuGrad.hpp>
 #include <SecondOrderOperator.hpp>
 
+#include <PDESystem.hpp>
+
 #include <VariationalProblem.hpp>
 
 #include <VariationalOperatorFV.hpp>
