@@ -24,72 +24,150 @@
 #include <Vector.hpp>
 #include <Array3DShape.hpp>
 
-/*!
-  \class Structured3DVector
-
-  This class defines a template Vector class to store huge quantity of datas
-  defined on a 3d structure (ie: defined on a 3d mesh). The stored elements
-  type is the template argument.
-
-  \author Stéphane Del Pino.
-*/
-
+/**
+ * @file   Structured3DVector.hpp
+ * @author Stéphane Del Pino
+ * @date   Wed Feb 13 21:48:48 2008
+ * 
+ * @brief This class defines a template Vector class to store huge
+ *  quantity of datas defined on a 3d structure (ie: defined on a 3d
+ *  mesh). The stored elements type is the template argument.
+ */
 template <typename T>
 class Structured3DVector
   : public Vector<T>
 {
 private:
   //! allows access to the data using the structured organization.
-  T*** structuredAccess;
+  T*** __structured3dView;
 
   //! The vector shape.
-  const Array3DShape shape_;
+  const Array3DShape __shape;
+
+  /** 
+   * Constructs the structured view
+   * 
+   */
+  void __buildView()
+  {
+    __structured3dView = new T**[__shape.nx()];
+    for (size_t i=0; i < __shape.nx(); ++i) {
+      __structured3dView[i] = new T* [__shape.ny()];
+      for (size_t j=0; j < __shape.ny(); ++j) {
+	__structured3dView[i][j]
+	  = &Vector<T>::__values[i*__shape.ny()*__shape.nz() + j*__shape.nz()];
+      }
+    }
+  }
+
+  /** 
+   * Cleans structured view
+   * 
+   */
+  void __clean()
+  {
+    for (size_t i=0; i<__shape.nx(); ++i)
+      delete[] __structured3dView[i];
+    delete [] __structured3dView;
+  }
 public:
 
+  /** 
+   * Number of values in direction x
+   * 
+   * @return number of x values
+   */
   size_t nx() const
   {
-    return shape_.nx();
+    return __shape.nx();
   }
 
+  /** 
+   * Number of values in direction y
+   * 
+   * @return number of y values
+   */
   size_t ny() const
   {
-    return shape_.ny();
+    return __shape.ny();
   }
 
+  /** 
+   * Number of values in direction z
+   * 
+   * @return number of z values
+   */
   size_t nz() const
   {
-    return shape_.nz();
+    return __shape.nz();
   }
 
+  /** 
+   * Read only access to the shape of the array
+   * 
+   * @return 
+   */
   const Array3DShape& shape() const
   {
-    return shape_;
+    return __shape;
   }
 
-  const T& operator()(size_t i, size_t j, size_t k) const
+  /** 
+   * Read-only access to the @f$ (i,j,k) @f$ element of the vector
+   * 
+   * @return element @f$ (i,j,k) @f$
+   */
+  const T& operator()(const size_t& i, const size_t& j, const size_t& k) const
   {
-    ASSERT ((i<shape_.nx()) and (j<shape_.ny()) and (k<shape_.nz()));
-    return structuredAccess[i][j][k];
+    ASSERT ((i<__shape.nx()) and (j<__shape.ny()) and (k<__shape.nz()));
+    return __structured3dView[i][j][k];
   }
 
-  T& operator()(size_t i, size_t j, size_t k)
+  /** 
+   * Access to the @f$ (i,j,k) @f$ element of the vector
+   * 
+   * @return element @f$ (i,j,k) @f$
+   */
+  T& operator()(const size_t& i, const size_t& j, const size_t& k)
   {
-    ASSERT ((i<shape_.nx()) and (j<shape_.ny()) and (k<shape_.nz()));
-    return structuredAccess[i][j][k];
+    ASSERT ((i<__shape.nx()) and (j<__shape.ny()) and (k<__shape.nz()));
+    return __structured3dView[i][j][k];
   }
 
-  void operator=(const T t)
+  /** 
+   * Sets all values of the array to the value @a t
+   * 
+   * @param t given value
+   * 
+   * @return new vector
+   */
+  Structured3DVector<T>& operator=(const T& t)
   {
-    Vector<T>::operator=(t);
+    this->Vector<T>::operator=(t);
+    return *this;
   }
 
-  const Structured3DVector<T>& operator=(const Structured3DVector<T>& v)
+  /** 
+   * Copies a structured 3d vector
+   * 
+   * @param v given vector
+   * 
+   * @return new vector
+   */
+  Structured3DVector<T>& operator=(const Structured3DVector<T>& v)
   {
-    ASSERT (shape_==v.shape_);
+    ASSERT (__shape==v.__shape);
     this->Vector<T>::operator=(v);
     return *this;
   }
 
+  /** 
+   * Copies a vector
+   * 
+   * @param v given vector
+   * 
+   * @return new vector
+   */
   const Structured3DVector<T>& operator=(const Vector<T>& v)
   {
     ASSERT (this->size() == v.size());
@@ -97,40 +175,49 @@ public:
     return *this;
   }
 
-  Structured3DVector(const Array3DShape& smShape)
-    : Vector<T>(smShape.size()),
-      shape_(smShape)
+  /** 
+   * Resizes the vector to a new shape
+   * 
+   * @param shape given new shape
+   */
+  void resize(const Array3DShape& shape)
   {
-    structuredAccess = new T**[shape_.nx()];
-    for (size_t i=0; i < shape_.nx(); ++i) {
-      structuredAccess[i] = new T* [shape_.ny()];
-      for (size_t j=0; j < shape_.ny(); ++j) {
-	structuredAccess[i][j]
-	  = &Vector<T>::__values[i*shape_.ny()*shape_.nz() + j*shape_.nz()];
-      }
-    }
+    this->__clean();
+    this->Vector<T>::resize(shape.size());
+    this->__buildView();    
   }
 
+  /** 
+   * Constructor
+   * 
+   * @param shape given shape of the Structured3DVector
+   */
+  Structured3DVector(const Array3DShape& shape)
+    : Vector<T>(shape.size()),
+      __shape(shape)
+  {
+    this->__buildView();
+  }
+
+  /** 
+   * Copy constructor
+   * 
+   * @param v given Structured3DVector
+   */
   Structured3DVector(const Structured3DVector& v)
     : Vector<T>(v),
-      shape_(v.shape_)
+      __shape(v.__shape)
   {
-    structuredAccess = new T**[shape_.nx()];
-    for (size_t i=0; i < shape_.nx(); ++i) {
-      structuredAccess[i] = new T* [shape_.ny()];
-      for (size_t j=0; j < shape_.ny(); ++j) {
-	structuredAccess[i][j]
-	  = &Vector<T>::__values[i*shape_.ny()*shape_.nz() + j*shape_.nz()];
-      }
-    }
+    this->__buildView();
   }
 
+  /** 
+   * Destructor
+   * 
+   */
   ~Structured3DVector()
   {
-    // deletes the 3d structure informations.
-    for (size_t i=0; i<shape_.nx(); ++i)
-      delete[] structuredAccess[i];
-    delete [] structuredAccess;
+    this->__clean();
   }
 };
 
