@@ -44,6 +44,8 @@
 
 #include <BoundaryConditionDiscretizationElimination.hpp>
 
+#include <SolverInformationCenter.hpp>
+
 /*!
   \class MultiGrid
   Multi Grid method.
@@ -117,7 +119,7 @@ private:
 
   const DegreeOfFreedomSet& __degreeOfFreedomSet;
 
-  const Structured3DMeshShape& __meshShape;
+  Structured3DMeshShape __meshShape;
 
   GetParameter<MultiGridOptions> __options;
 
@@ -137,39 +139,51 @@ public:
 
   MultiGrid(const Problem& problem,
 	    const SparseMatrix& A,
-	    const DegreeOfFreedomSet& degreeOfFreedomSet,
-	    const Structured3DMeshShape& meshShape)
+	    const DegreeOfFreedomSet& degreeOfFreedomSet)
     : Preconditioner (problem,
 		      Preconditioner::multigrid),
       __degreeOfFreedomSet(degreeOfFreedomSet),
-      __meshShape(meshShape),
-      __dirichlet(__meshShape.shape())
+      __meshShape(TinyVector<3,size_t>(0,0,0),
+		  TinyVector<3,real_t>(0,0,0),
+		  TinyVector<3,real_t>(1,1,1)),
+      __dirichlet(Array3DShape(0,0,0))
   {
-    throw ErrorHandler(__FILE__,__LINE__,
-		       "Multigrid does not work anymore",
-		       ErrorHandler::normal);
+    const Mesh& solverMesh = SolverInformationCenter::instance().mesh();
+    const DiscretizationType& discretization = SolverInformationCenter::instance().discretizationType();
+    switch (solverMesh.type()) {
+    case Mesh::cartesianHexahedraMesh: {
+      const Structured3DMesh& mesh = static_cast<const Structured3DMesh&>(solverMesh);
+      __meshShape = mesh.shape();
+      __dirichlet.resize(mesh.shape().shape());
+      break;
+    }
+    default: {
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "Multigrid does not implemented for this kind of mesh",
+			 ErrorHandler::normal);      
+    }
+    }
 
+    __level = (int)(std::log(real_t(__meshShape.nx()-1))/std::log(2.));
 
-// #warning Should also use ny and nz ...
-//     __level = (int)(std::log(real_t(__meshShape.nx()-1))/std::log(2.));
+    nu1   = __options.value().nu1();
+    nu2   = __options.value().nu2();
+    mu1   = __options.value().mu1();
+    mu2   = __options.value().mu2();
 
-//     nu1   = __options.value().nu1();
-//     nu2   = __options.value().nu2();
-//     mu1   = __options.value().mu1();
-//     mu2   = __options.value().mu2();
+    epsilon = __options.value().epsilon();
+    maxiter = __options.value().maxiter();
 
-//     epsilon = __options.value().epsilon();
-//     maxiter = __options.value().maxiter();
+    omega = __options.value().omega();
 
-//     omega = __options.value().omega();
+    Structured3DMesh mesh(__meshShape,
+			  new VerticesCorrespondance(__meshShape.numberOfVertices()));
 
-//     Structured3DMesh mesh(__meshShape,
-// 			  new VerticesCorrespondance(__meshShape.numberOfVertices()));
-
-//     ReferenceCounting<BoundaryConditionDiscretization>
-//       e = new BoundaryConditionDiscretizationElimination<Structured3DMesh>(__problem,
-// 									   mesh,
-// 									   __degreeOfFreedomSet);
+    ReferenceCounting<BoundaryConditionDiscretization>
+      e = new BoundaryConditionDiscretizationElimination<Structured3DMesh,
+                                                         ScalarDiscretizationTypeBase::lagrangianFEM1>(__problem,
+												       mesh,
+												       __degreeOfFreedomSet);
 
 //     ReferenceCounting<BaseMatrix> a = new UnAssembledMatrix(0);
 //     ReferenceCounting<BaseVector> b
@@ -177,53 +191,53 @@ public:
 
 //     (*e).setSecondMember(a,b);
 
-//     for (size_t i=0; i<__degreeOfFreedomSet.size(); ++i) {
-//       __dirichlet[i] = (*e).dirichlet(i);
-//     }
+    for (size_t i=0; i<__degreeOfFreedomSet.size(); ++i) {
+      __dirichlet[i] = (*e).dirichlet(i);
+    }
 
-//     __meshesShape.reserve(__level);
-//     __dirichletValues.reserve(__level);
+    __meshesShape.reserve(__level);
+    __dirichletValues.reserve(__level);
 
-//     for (size_t i=0; i<__level; ++i) {
-//       size_t nx = ((__meshShape.nx()-1)/(1<<i))+1;
-//       size_t ny = ((__meshShape.ny()-1)/(1<<i))+1;
-//       size_t nz = ((__meshShape.nz()-1)/(1<<i))+1;
+    for (size_t i=0; i<__level; ++i) {
+      size_t nx = ((__meshShape.nx()-1)/(1<<i))+1;
+      size_t ny = ((__meshShape.ny()-1)/(1<<i))+1;
+      size_t nz = ((__meshShape.nz()-1)/(1<<i))+1;
 
-//       __meshesShape.push_back(Structured3DMeshShape(nx,ny,nz,
-// 						    __meshShape.a(),
-// 						    __meshShape.b()));
-//     }
+      __meshesShape.push_back(Structured3DMeshShape(TinyVector<3,size_t>(nx,ny,nz),
+						    __meshShape.a(),
+						    __meshShape.b()));
+    }
 
-//     for (size_t i=0; i<__level; ++i) {
-//       __dirichletValues
-// 	.push_back(Vector<real_t>(__meshesShape[i].numberOfVertices()));
-//     }
+    for (size_t i=0; i<__level; ++i) {
+      __dirichletValues
+	.push_back(Vector<real_t>(__meshesShape[i].numberOfVertices()));
+    }
 
 
-//     for (size_t i=0; i<__dirichlet.nx(); ++i) {
-//       for (size_t j=0; j<__dirichlet.ny(); ++j) {
-// 	for (size_t k=0; k<__dirichlet.nz(); ++k) {
-// 	  if(__dirichlet(i,j,k)) {
-// 	    DirichletPositions p(__level);
-// 	    // Stores the first position.
-// 	    p.setPosition(0, __dirichlet.shape()(i,j,k));
+    for (size_t i=0; i<__dirichlet.nx(); ++i) {
+      for (size_t j=0; j<__dirichlet.ny(); ++j) {
+	for (size_t k=0; k<__dirichlet.nz(); ++k) {
+	  if(__dirichlet(i,j,k)) {
+	    DirichletPositions p(__level);
+	    // Stores the first position.
+	    p.setPosition(0, __dirichlet.shape()(i,j,k));
 
-// 	    for(size_t l=1; l<__level; ++l) {
-// 	      const real_t x = i*__meshShape.hx();
-// 	      const real_t y = j*__meshShape.hy();
-// 	      const real_t z = k*__meshShape.hz();
+	    for(size_t l=1; l<__level; ++l) {
+	      const real_t x = i*__meshShape.hx();
+	      const real_t y = j*__meshShape.hy();
+	      const real_t z = k*__meshShape.hz();
 
-// 	      const size_t I = size_t(rint(x/__meshesShape[l].hx()));
-// 	      const size_t J = size_t(rint(y/__meshesShape[l].hy()));
-// 	      const size_t K = size_t(rint(z/__meshesShape[l].hz()));
+	      const size_t I = size_t(rint(x/__meshesShape[l].hx()));
+	      const size_t J = size_t(rint(y/__meshesShape[l].hy()));
+	      const size_t K = size_t(rint(z/__meshesShape[l].hz()));
 
-// 	      p.setPosition(l,__meshesShape[l].shape()(I,J,K));
-// 	    }
-// 	    __positionList.push_back(p);
-// 	  }
-// 	}
-//       }
-//     }
+	      p.setPosition(l,__meshesShape[l].shape()(I,J,K));
+	    }
+	    __positionList.push_back(p);
+	  }
+	}
+      }
+    }
   }
 
   void copyDirichlet(const Vector<real_t>& u,
