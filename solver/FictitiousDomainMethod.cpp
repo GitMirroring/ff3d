@@ -52,8 +52,7 @@ void FictitiousDomainMethod::Compute(Solution& U)
 {
   const Structured3DMesh& m = dynamic_cast<const Structured3DMesh&>(mesh());
 
-  KrylovSolver K(*__A, *__b, __degreeOfFreedomSet,
-		 new Structured3DMeshShape(m.shape()));
+  KrylovSolver K(*__A, *__b, __degreeOfFreedomSet);
   
   PDESolution& u = static_cast<PDESolution&>(U);
 
@@ -181,6 +180,7 @@ void FictitiousDomainMethod::__discretizeOnMesh()
     = new FEMDiscretization<MeshType,
                             TypeOfDiscretization>(problem(),
 						  dynamic_cast<const MeshType&>(*__mesh),
+						  __discretizationType,
 						  *__A,*__b, __degreeOfFreedomSet);
 
   if (performAssembling) {

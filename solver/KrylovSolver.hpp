@@ -58,9 +58,6 @@ private:
   KrylovSolverOptions::PreconditionerType
   __pType;			/**< the preconditioner type */
 
-  ReferenceCounting<Structured3DMeshShape>
-  __meshShape;			/**< the mesh shape */
-
   GetParameter<KrylovSolverOptions>
   __options;			/**< the solver options */
 
@@ -71,16 +68,13 @@ public:
    * @param A given matric
    * @param b given second member
    * @param degreeOfFreedomSet degree of freedom set
-   * @param meshShape mesh shape
    */
   KrylovSolver(const BaseMatrix& A,
 	       const BaseVector& b,
-	       const DegreeOfFreedomSet& degreeOfFreedomSet,
-	       ReferenceCounting<Structured3DMeshShape> meshShape = 0)
+	       const DegreeOfFreedomSet& degreeOfFreedomSet)
     : __A(A),
       __b(b),
-      __degreeOfFreedomSet(degreeOfFreedomSet),
-      __meshShape(meshShape)
+      __degreeOfFreedomSet(degreeOfFreedomSet)
   {
     __type = __options.value().type();
     __pType = __options.value().precond();

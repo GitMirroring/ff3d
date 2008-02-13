@@ -79,19 +79,10 @@ public:
   }
 
   FiniteElementMethod(const DiscretizationType& discretizationType,
-		      ConstReferenceCounting<Mesh> M,
-		      const DegreeOfFreedomSet& dOfFreedom)
-    : Method(discretizationType),
-      __mesh(M),
-      __degreeOfFreedomSet(dOfFreedom)
-  {
-    ;
-  }
+		      ConstReferenceCounting<Mesh> mesh,
+		      const DegreeOfFreedomSet& dOfFreedom);
 
-  ~FiniteElementMethod()
-  {
-    ;
-  }
+  ~FiniteElementMethod();
 };
 
 

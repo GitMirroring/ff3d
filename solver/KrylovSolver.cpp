@@ -49,7 +49,6 @@
 void KrylovSolverDim(ReferenceCounting<Vector<real_t> > u,
 		     const BaseMatrix& A, const BaseVector& b,
 		     const Problem& problem,
-		     ReferenceCounting<Structured3DMeshShape> meshShape,
 		     const KrylovSolverOptions::Type& type,
 		     const KrylovSolverOptions::PreconditionerType& pType,
 		     const DegreeOfFreedomSet& degreeOfFreedomSet)
@@ -78,15 +77,9 @@ void KrylovSolverDim(ReferenceCounting<Vector<real_t> > u,
     break;
   }
   case KrylovSolverOptions::multiGrid: {
-    if (meshShape == 0) {
-      throw ErrorHandler(__FILE__,__LINE__,
-			 "Cartesian 3D mesh is mandatory to use multigrid precond",
-			 ErrorHandler::normal);
-    }
     P = new MultiGrid(problem,
 		      static_cast<const SparseMatrix&>(A),
-		      degreeOfFreedomSet,
-		      *meshShape);
+		      degreeOfFreedomSet);
     break;
   }
   case KrylovSolverOptions::spectralFEM: {
@@ -159,7 +152,7 @@ void KrylovSolver::solve(const Problem& problem,
   ffout(2) << "Krylov solver\n";
   ffout(2) << "- number of unknowns: " << u->size() << '\n';
   
-  KrylovSolverDim(u, __A, __b, problem, __meshShape, __type, __pType,
+  KrylovSolverDim(u, __A, __b, problem, __type, __pType,
 		  __degreeOfFreedomSet);
   // measure the time
   t.stop();
