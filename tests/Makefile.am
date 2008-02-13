@@ -126,7 +126,7 @@ clean-local:
 
 DISTCLEANFILES = atconfig atlocal $(TESTSUITE)
 
-package.m4: $(top_srcdir)/configure.ac
+package.m4: $(top_srcdir)/configure.ac $(top_builddir)/CVSSTAMP
 	{									\
 	  echo '# Signature of the current package.';				\
 	  echo 'm4_define([AT_PACKAGE_NAME],      [@PACKAGE_NAME@])';		\
@@ -134,7 +134,8 @@ package.m4: $(top_srcdir)/configure.ac
 	  echo 'm4_define([AT_PACKAGE_VERSION],   [@PACKAGE_VERSION@])';	\
 	  echo 'm4_define([AT_PACKAGE_STRING],    [@PACKAGE_STRING@])';		\
 	  echo 'm4_define([AT_PACKAGE_BUGREPORT], [@PACKAGE_BUGREPORT@])';	\
-	  echo 'm4_define([EXEEXT], [@EXEEXT@])';	\
+	  echo 'm4_define([EXEEXT], [@EXEEXT@])';				\
+	  echo 'm4_define([CVSSTAMP], ['`cat $(top_builddir)/CVSSTAMP `'])';	\
 	} > package.m4
 
 

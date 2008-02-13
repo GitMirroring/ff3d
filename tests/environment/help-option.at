@@ -19,7 +19,7 @@
 
 AT_SETUP([Help option])
 AT_CHECK([$abs_top_builddir/ff3d]EXEEXT [-h -np],[],
-[[ff3d - a General PDE solver - Ver. ]]AT_PACKAGE_VERSION
+[[ff3d - a General PDE solver - Ver. ]]AT_PACKAGE_VERSION CVSSTAMP
 [[USAGE:  ff3d]]EXEEXT [[[ -<flag> [<val>] | --<name>[ <val>] ]... [filename]
  Flag,       Name Args Description
    -v,  --version      Display version information and exit
@@ -35,7 +35,7 @@ AT_CLEANUP
 
 AT_SETUP([More help option])
 AT_CHECK([$abs_top_builddir/ff3d]EXEEXT [-H -np],[],
-[[ff3d - a General PDE solver - Ver. ]]AT_PACKAGE_VERSION
+[[ff3d - a General PDE solver - Ver. ]]AT_PACKAGE_VERSION CVSSTAMP
 [[USAGE:  ff3d]]EXEEXT [[[ -<flag> [<val>] | --<name>[ <val>] ]... [filename]
  Flag,       Name Args Description
    -v,  --version      Display version information and exit

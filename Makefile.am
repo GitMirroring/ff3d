@@ -21,17 +21,23 @@
 
 bin_PROGRAMS=ff3d
 
+CVSSTAMPS=					\
+	cvs-stamp.hpp				\
+	CVSSTAMP
+
 if BUILT_GUI
 
 AM_CXXFLAGS=@QT_CXXFLAGS@
 LIBGUI_LDADD=@VTK_LDADD@ @QT_LDADD@ graphics/libffgraphics.a
 
 BUILT_SOURCES=					\
-	moc_FFThread.cpp
+	moc_FFThread.cpp			\
+	$(CVSSTAMPS)
 
 else # BUILT_GUI
 
-BUILT_SOURCES=
+BUILT_SOURCES=					\
+	$(CVSSTAMPS)
 
 endif # BUILT_GUI
 
@@ -52,6 +58,33 @@ noinst_HEADERS = FFThread.hpp
 
 moc_%.cpp: %.hpp
 	$(MOC) $< -o $@ || echo "" > $@
+
+CVSSTAMPSOURCES=				\
+	$(top_srcdir)/CVS/Entries		\
+	$(top_srcdir)/*/CVS/Entries		\
+	$(top_srcdir)/*/*/CVS/Entries		\
+	$(top_srcdir)/*/*/*/CVS/Entries		\
+	$(top_srcdir)/scripts/addLicence	\
+	$(top_srcdir)/scripts/defineCVSStamp	\
+	$(top_srcdir)/scripts/getCVSStamp	\
+	$(top_srcdir)/scripts/testsuiteCVSStamp
+
+cvs-stamp.hpp: $(CVSSTAMPSOURCES)
+								\
+	{							\
+	  echo '// **************************************** ';	\
+	  echo '// AUTOMATICALLY GENERATED FILE DO NOT EDIT ';	\
+	  echo '// **************************************** ';	\
+	  cat $(top_srcdir)/scripts/addLicence;			\
+          $(top_srcdir)/scripts/defineCVSStamp $(top_srcdir);	\
+	} > cvs-stamp.hpp;
+
+CVSSTAMP: $(CVSSTAMPSOURCES)
+									\
+	{								\
+	  $(top_srcdir)/scripts/testsuiteCVSStamp $(top_srcdir);	\
+	} > CVSSTAMP;
+
 
 #libraries are inter-dependent should try to separate them.
 ff3d_LDADD =					\

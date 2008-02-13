@@ -25,6 +25,7 @@
 #include <BaseName.hpp>
 
 #include <config.h>
+#include <cvs-stamp.hpp>
 
 #include <iomanip>
 #include <cstdlib>
@@ -205,7 +206,11 @@ void CommandLineParser::showUsage() const
 void CommandLineParser::showVersion() const
 {
   std::cout << "ff3d - a General PDE solver - Ver. "
-	    << VERSION << '\n';
+	    << VERSION;
+#ifdef CVS_STAMP
+  std::cout << " (cvs: " << CVS_STAMP << ')';
+#endif // CVS_STAMP
+  std::cout << '\n';
 }
 
 void CommandLineParser::__parse()
