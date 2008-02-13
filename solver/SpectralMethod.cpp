@@ -19,6 +19,8 @@
 
 #include <SpectralMethod.hpp>
 
+#include <SolverInformationCenter.hpp>
+
 #include <SpectralLegendreDiscretizationConform.hpp>
 #include <BoundaryConditionDiscretizationSpectralConform.hpp>
 
@@ -174,4 +176,20 @@ void SpectralMethod::Compute (Solution& U)
   K.solve(problem(), u.values());
 }
 
+SpectralMethod::
+SpectralMethod(const DiscretizationType& discretizationType,
+	       ConstReferenceCounting<Mesh> mesh,
+	       const DegreeOfFreedomSet& dOfFreedom)
+  : Method(discretizationType),
+    __mesh(mesh),
+    __degreeOfFreedomSet(dOfFreedom)
+{
+  SolverInformationCenter::instance().pushMesh(mesh);
+  SolverInformationCenter::instance().pushDiscretizationType(&discretizationType);
+}
 
+SpectralMethod::
+~SpectralMethod()
+{
+  SolverInformationCenter::instance().pop();
+}

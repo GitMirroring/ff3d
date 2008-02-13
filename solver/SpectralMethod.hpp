@@ -74,18 +74,9 @@ public:
 
   SpectralMethod(const DiscretizationType& discretizationType,
 		 ConstReferenceCounting<Mesh> M,
-		 const DegreeOfFreedomSet& dOfFreedom)
-    : Method(discretizationType),
-      __mesh(M),
-      __degreeOfFreedomSet(dOfFreedom)
-  {
-    ;
-  }
+		 const DegreeOfFreedomSet& dOfFreedom);
 
-  ~SpectralMethod()
-  {
-    ;
-  }
+  ~SpectralMethod();
 };
 
 #endif // SPECTRAL_METHOD_HPP
