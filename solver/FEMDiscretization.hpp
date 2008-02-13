@@ -36,6 +36,8 @@
 
 #include <FEMFunctionBase.hpp>
 
+#include <SolverInformationCenter.hpp>
+
 /**
  * @file   FEMDiscretization.hpp
  * @author Stephane Del Pino
@@ -612,6 +614,7 @@ public:
    * 
    * @param p the problem
    * @param m the mesh used for discretization
+   * @param discretisationType the type of discretization
    * @param a matrix storing discretization
    * @param bb vector that stores second member discretization
    * @param dof degrees of freedom set
@@ -619,13 +622,15 @@ public:
    */
   FEMDiscretization(const Problem& p,
 		    const MeshType& m,
+		    const DiscretizationType& discretizationType,
 		    BaseMatrix& a,
 		    BaseVector& bb,
 		    const DegreeOfFreedomSet& dof)
     : BaseFEMDiscretization<MeshType,
-			    TypeOfDiscretization>(p, m, a, bb, dof)
+			    TypeOfDiscretization>(p, m, discretizationType, a, bb, dof)
   {
-    ;
+    SolverInformationCenter::instance().pushMesh(&m);
+    SolverInformationCenter::instance().pushDiscretizationType(&(this->__discretizationType));
   }
 
   /** 
@@ -634,7 +639,7 @@ public:
    */
   ~FEMDiscretization()
   {
-    ;
+    SolverInformationCenter::instance().pop();
   }
 };
 
@@ -1284,6 +1289,7 @@ public:
    * 
    * @param p the problem
    * @param m the mesh used for discretization
+   * @param discretizationType the type of discretization
    * @param a matrix storing discretization
    * @param bb vector that stores second member discretization
    * @param dof degrees of freedom set
@@ -1291,13 +1297,15 @@ public:
    */
   FEMDiscretization(const Problem& p,
 		    const Structured3DMesh& m,
+		    const DiscretizationType& discretisationType,
 		    BaseMatrix& a,
 		    BaseVector& bb,
 		    const DegreeOfFreedomSet& dof)
     : BaseFEMDiscretization<Structured3DMesh,
-			    TypeOfDiscretization>(p, m, a, bb, dof)
+			    TypeOfDiscretization>(p, m, discretisationType, a, bb, dof)
   {
-    ;
+    SolverInformationCenter::instance().pushMesh(&m);
+    SolverInformationCenter::instance().pushDiscretizationType(&(this->__discretizationType));
   }
 
   /** 
@@ -1306,7 +1314,7 @@ public:
    */
   ~FEMDiscretization()
   {
-    ;
+    SolverInformationCenter::instance().pop();
   }
 };
 

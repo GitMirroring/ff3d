@@ -217,7 +217,7 @@ public:
 					   BaseVector& bb,
 					   const DegreeOfFreedomSet& dof,
 					   const DiscretizationType& discretizationType)
-    : Discretization(Discretization::spectral,
+    : Discretization(discretizationType,
 		     p, a, bb),
       __degreeOfFreedomSet(dof),
       __mesh(m),

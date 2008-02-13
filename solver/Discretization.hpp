@@ -24,10 +24,11 @@
 
 #include <BaseVector.hpp>
 #include <Vector.hpp>
-
 #include <BaseMatrix.hpp>
 
-#include <PDESystem.hpp>
+#include <Problem.hpp>
+
+#include <DiscretizationType.hpp>
 
 /**
  * @file   Discretization.hpp
@@ -35,21 +36,21 @@
  * @date   Wed Jul 19 15:48:26 2006
  * 
  * @brief this class is used to define discretizations of PDEProblems.
- * 
- * 
  */
 class Discretization
 {
-public:
-  //! The set of discretization types
-  enum Type {
-    FEM,
-    spectral
-  };
+// public:
+//   //! The set of discretization types
+//   enum Type {
+//     FEM,
+//     spectral
+//   };
 
 protected:
-  //! The discretization type
-  const Discretization::Type __type;
+  const DiscretizationType __discretizationType; /**< The full description of the discretization */
+
+//   //! The discretization type
+//   const Type __type;
 
   //! The PDEProblem to discretize.
   const Problem& __problem;
@@ -120,16 +121,16 @@ public:
     return __problem;
   }
 
-  /** 
-   * Read only access to the discretization type
-   * 
-   * @return __type
-   */
-  const Discretization::Type&
-  type() const
-  {
-    return __type;
-  }
+//   /** 
+//    * Read only access to the discretization type
+//    * 
+//    * @return __type
+//    */
+//   const Discretization::Type&
+//   type() const
+//   {
+//     return __type;
+//   }
 
   /** 
    * Access to the matrix
@@ -151,24 +152,20 @@ public:
     return __b;
   }
 
-  /*!
-    The constructor.
-    The matrix A and the second member b should be computed here.
-   */
   /** 
    * Constructor
    * 
-   * @param t discretization type
-   * @param p given problem
+   * @param discretizationType discretization type
+   * @param problem given problem
    * @param A matrix to build
    * @param b second member
    */
-  Discretization(const Discretization::Type& t,
-		 const Problem& p,
+  Discretization(const DiscretizationType& discretizationType,
+		 const Problem& problem,
 		 BaseMatrix& A,
 		 BaseVector& b)
-    : __type(t),
-      __problem(p),
+    : __discretizationType(discretizationType),
+      __problem(problem),
       __A(A),
       __b(b),
       __dirichletList(0)
@@ -182,7 +179,7 @@ public:
    * @param d discretization
    */
   Discretization(const Discretization& d)
-    : __type(d.__type),
+    : __discretizationType(d.__discretizationType),
       __problem(d.__problem),
       __A(d.__A),
       __b(d.__b),

@@ -18,7 +18,6 @@
 //  $Id$
 
 #include <SpectralLegendreDiscretizationConform.hpp>
-#include <SolverInformationCenter.hpp>
   
 SpectralLegendreDiscretizationConform::
 SpectralLegendreDiscretizationConform(const Problem& p,
@@ -27,18 +26,17 @@ SpectralLegendreDiscretizationConform(const Problem& p,
 				      BaseVector& bb,
 				      const DegreeOfFreedomSet& dof,
 				      const DiscretizationType& discretizationType)
-  : Discretization(Discretization::spectral,
+  : Discretization(discretizationType,
 		   p, a, bb),
     __spectralLegendreDiscretizer(p,m,a,bb,dof,discretizationType),
     __degreeOfFreedomSet(dof),
     __mesh(m)
 {
-  SolverInformationCenter::instance().pushMesh(&m);
-  SolverInformationCenter::instance().pushDiscretizationType(&discretizationType);
+  ;
 }
   
 SpectralLegendreDiscretizationConform::
 ~SpectralLegendreDiscretizationConform()
 {
-  SolverInformationCenter::instance().pop();
+  ;
 }

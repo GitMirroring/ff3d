@@ -216,19 +216,21 @@ protected:
    * Constructor of the discretization
    * 
    * @param p the problem
-   * @param m the mesh used for discretization
+   * @param mesh the mesh used for discretization
+   * @param discretizationType the type of discretization
    * @param a matrix storing discretization
    * @param bb vector that stores second member discretization
    * @param dof degrees of freedom set
    * 
    */
   BaseFEMDiscretization(const Problem& p,
-			const MeshType& m,
+			const MeshType& mesh,
+			const DiscretizationType& discretisationType,
 			BaseMatrix& a,
 			BaseVector& bb,
 			const DegreeOfFreedomSet& dof)
-    : Discretization(Discretization::FEM, p, a, bb),
-      __mesh(m),
+    : Discretization(discretisationType, p, a, bb),
+      __mesh(mesh),
       __eSet(problem()),
       __discretizedOperators(__eSet,problem()),
       __degreeOfFreedomSet(dof)
