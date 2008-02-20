@@ -126,7 +126,7 @@ execute()
 			 +stringify(__meshSize->value(i))
 			 +" vertices in direction "
 			 +stringify(i),
-			 ErrorHandler::compilation);
+			 ErrorHandler::normal);
     }
     n[i] = static_cast<size_t>(__meshSize->value(i));
   }
@@ -192,13 +192,13 @@ execute()
   for (size_t i=0; i<3; ++i) {
     a[i] = __corner1->value(i);
     b[i] = __corner2->value(i);
-    if (__degree->value(i) <= 0) {
+    if (__degree->value(i) < 0) {
       throw ErrorHandler(__FILE__,__LINE__,
 			 "Cannot build a spectral mesh using degree "
 			 +stringify(__degree->value(i))
 			 +" in direction "
 			 +stringify(i),
-			 ErrorHandler::compilation);
+			 ErrorHandler::normal);
     }
     n[i] = static_cast<size_t>(__degree->value(i));
   }
