@@ -42,7 +42,7 @@ private:
   T*** __structured3dView;
 
   //! The vector shape.
-  const Array3DShape __shape;
+  Array3DShape __shape;
 
   /** 
    * Constructs the structured view
@@ -183,6 +183,7 @@ public:
   void resize(const Array3DShape& shape)
   {
     this->__clean();
+    __shape = shape;
     this->Vector<T>::resize(shape.size());
     this->__buildView();    
   }
