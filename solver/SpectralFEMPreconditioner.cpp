@@ -19,6 +19,8 @@
 
 #include <SpectralFEMPreconditioner.hpp>
 
+#include <MultiGrid.hpp>
+
 #include <Structured3DMesh.hpp>
 #include <SpectralMesh.hpp>
 
@@ -53,6 +55,8 @@
 #include <SpectralLegendreDiscretizationConform.hpp>
 #include <BoundaryConditionDiscretizationSpectralConform.hpp>
 
+#include <SparseMatrix.hpp>
+
 class SpectralFEMPreconditioner::Internal
 {
 private:
@@ -69,14 +73,117 @@ private:
 
   mutable TinyVector<3,Vector<real_t> > __lagrangeVertices;
 
-  void __solveFEM(Structured3DVector<real_t>& lagrange) const
+  template <typename MeshType>
+  void __solveFEM(ConstReferenceCounting<MeshType> mesh,
+		  Structured3DVector<real_t>& lagrange) const
   {
-    Structured3DMeshShape meshShape(__lagrangeDimensions,
-				    __a,__b);
-    ReferenceCounting<Structured3DMesh> mesh
-      = new Structured3DMesh(meshShape,
-			     new VerticesCorrespondance(meshShape.numberOfVertices()));
+    ParameterCenter::instance().set("memory::matrix", "sparse");
 
+    if (__problem.type() != Problem::variational) {
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "not yet implemented",
+			 ErrorHandler::unexpected);
+    }
+
+    VariationalProblem femProblem(dynamic_cast<const VariationalProblem&>(__problem), true);
+
+    FEMFunctionBuilder builder;
+    builder.build(ScalarDiscretizationTypeFEM(ScalarDiscretizationTypeBase::lagrangianFEM1),
+		  mesh,
+		  lagrange);
+
+    femProblem.add(new VariationalOperatorFV(0,VariationalOperator::normal, builder.getBuiltScalarFunction()));
+    
+    DiscretizationType discretization;
+    for (size_t i=0; i<femProblem.numberOfUnknown(); ++i) {
+      discretization.add(new ScalarDiscretizationTypeFEM(ScalarDiscretizationTypeBase::lagrangianFEM1));
+    }
+
+    DegreeOfFreedomSetBuilder dofBuilder(discretization,
+					 *mesh);
+    const DegreeOfFreedomSet& degreeOfFreedomSet
+      = dofBuilder.degreeOfFreedomSet();
+
+    MemoryManager MM;
+    ReferenceCounting<BaseMatrix> femA;
+
+    bool performAssembling =MM.ReserveMatrix(femA,
+					     femProblem.numberOfUnknown(),
+					     degreeOfFreedomSet.size());
+
+//     ReferenceCounting<BaseVector> femB;
+//     MM.ReserveVector(femB,
+// 		     femProblem.numberOfUnknown(),
+// 		     degreeOfFreedomSet.size());
+
+//     ffout(0) << "Finite element method: disretization...\n";
+
+//     ReferenceCounting<FEMDiscretization<MeshType,
+//       ScalarDiscretizationTypeBase::lagrangianFEM1> > FEM
+//       = new FEMDiscretization<MeshType,
+//       ScalarDiscretizationTypeBase::lagrangianFEM1>(femProblem,
+// 						    *mesh,
+// 						    discretization,
+// 						    *femA, *femB, degreeOfFreedomSet);
+
+//     if (performAssembling) {
+//       FEM->assembleMatrix();
+//     } else {
+//       ffout(4) << "- keeping previous operator discretization\n";
+//     }
+
+//     FEM->assembleSecondMember();
+
+
+//     ffout(4) << "- discretizing boundary conditions\n";
+
+//     BoundaryConditionDiscretizationFEM<MeshType,
+//       ScalarDiscretizationTypeBase::lagrangianFEM1>* bcd
+//       = new BoundaryConditionDiscretizationFEM<MeshType,
+//       ScalarDiscretizationTypeBase::lagrangianFEM1>(femProblem,
+// 						    *mesh,
+// 						    degreeOfFreedomSet);
+//     bcd->associatesMeshesToBoundaryConditions();
+//     ReferenceCounting<BoundaryConditionDiscretization> bcDiscretization = bcd;
+
+//     // Set Dirichlet information to the matrix
+//     FEM->setDirichletList(bcDiscretization->getDirichletList());
+
+//     ffout(4) << "- second member modification\n";
+//     bcDiscretization->setSecondMember(femA,femB);
+
+//     ffout(4) << "- matrix modification\n";
+//     bcDiscretization->setMatrix(femA,femB);
+
+//     ffout(4) << "Finite element method: disretization done\n";
+
+    if (femA->type() == BaseMatrix::doubleHashedMatrix) {
+      Timer t;
+      t.start();
+
+      SparseMatrix* aa
+	= new SparseMatrix(static_cast<DoubleHashedMatrix&>(*femA));
+    
+      femA = aa; // now use sparse matrix
+
+      t.stop();
+      ffout(4) << "Matrix copy: " << t << '\n';
+    }
+
+//     ReferenceCounting<Preconditioner> P = new IdentityPrecond(femProblem);
+
+//     lagrange = 0;
+
+    Structured3DVector<real_t> residu(lagrange);
+    MultiGrid M(__problem,static_cast<const SparseMatrix&>(*femA),degreeOfFreedomSet);
+    M.computes(residu,lagrange);
+    //    static_cast<Vector<real_t>&>(*femB)=0;
+//     ffout(4) << "- FEM CG\n";
+//     ConjugateGradient cg(static_cast<Vector<real_t>&>(*femB),
+// 			 *femA, *P,
+// 			 static_cast<Vector<real_t>&>(lagrange),500,1E-2);
+//     //    lagrange = static_cast<Vector<real_t>&>(*femB);
+//     ffout(4) << "- FEM CG: done\n"; 
   }
 
 
@@ -171,7 +278,7 @@ private:
     
     TinyVector<3, ConstReferenceCounting<GaussLobatto> > gaussLobatto;
     for (size_t i=0; i<3; ++i) {
-      gaussLobatto[i] = new GaussLobatto((__legendreDegrees[i]+__lagrangeDegrees[i])/2 + 1);
+      gaussLobatto[i] = new GaussLobatto((__legendreDegrees[i]+__lagrangeDegrees[i]) + 1);
     }
 
     TinyVector<3,Vector<Vector<real_t> > >  legendreBaseValues;
@@ -203,7 +310,7 @@ private:
 
     {
       for (size_t r0=0; r0 < __lagrangeDimensions[0]; ++r0) {
-	for (size_t s0=0; s0 < __lagrangeDimensions[1] ; ++s0) {
+	for (size_t s0=0; s0 < __lagrangeDimensions[1]; ++s0) {
 	  for (size_t t0=0; t0 < __lagrangeDimensions[2]; ++t0) {
 	    const real_t& u_r0s0t_value = lagrange(r0,s0,t0);
 	    for (size_t t=0; t< gaussLobatto[2]->numberOfPoints(); ++t) {
@@ -330,7 +437,7 @@ private:
 	  legendre(i,j,k) *= wi_wj_wk_8 ;
 	}
       }
-    }    
+    }
   }
 
   void __legendreToResidu(const Structured3DVector<real_t>& legendre,
@@ -346,10 +453,8 @@ private:
 	  residu(i,j,k) /= wi_wj_wk_8 ;
 	}
       }
-    }    
+    }
   }
-  
-  
 
 public:
   /** 
@@ -405,7 +510,7 @@ public:
 	__lagrangeVertices[i] = gaussLobatto.vertices();
       }
     } else {
-      __lagrangeDegrees    = __legendreDegrees + TinyVector<3,size_t>(10,10,10);
+      __lagrangeDegrees    = __legendreDegrees + TinyVector<3,size_t>(0,0,0);
       __lagrangeDimensions = __lagrangeDegrees + TinyVector<3,size_t>(1,1,1);
 
       for (size_t i=0; i<3; ++i) {
@@ -424,29 +529,66 @@ public:
       }
     }
 
+
     if (solverMesh.type() == Mesh::spectralMesh) {
       Structured3DVector<real_t> residu(__legendreDimensions);
       residu = r;
+      //      std::cout << "residu=\n" << residu;
 
       Structured3DVector<real_t> legendreResidu(__legendreDimensions);
 
       __residuToLegendre(residu,legendreResidu);
+      //      legendreResidu = residu;
+      //      std::cout << "legendre=\n" << legendreResidu;
 
       Structured3DVector<real_t> lagrangeResidu(__lagrangeDimensions);
 
       __legendreToLagrange(legendreResidu, lagrangeResidu);
 
-      __solveFEM(lagrangeResidu);
+      //      std::cout << "lagrange=\n" << lagrangeResidu;
+
+      if (useGaussLobatto) {
+	Structured3DMeshShape meshShape(__lagrangeDimensions-TinyVector<3,size_t>(2,2,2),
+					__a,__b);
+	ReferenceCounting<SpectralMesh> mesh
+	  = new SpectralMesh(meshShape,
+			     new VerticesCorrespondance(__lagrangeDimensions[0]*__lagrangeDimensions[1]*__lagrangeDimensions[2]));
+	__solveFEM<SpectralMesh>(mesh,lagrangeResidu);
+      } else {
+	Structured3DMeshShape meshShape(__lagrangeDimensions,
+					__a,__b);
+	ReferenceCounting<Structured3DMesh> mesh
+	  = new Structured3DMesh(meshShape,
+				 new VerticesCorrespondance(meshShape.numberOfVertices()));
+ 	__solveFEM<Structured3DMesh>(mesh,lagrangeResidu);
+      }
+
+      //      std::cout << "lagrange=\n" << lagrangeResidu << '\n';
 
       __lagrangeToLegendre(lagrangeResidu, legendreResidu);
+      //      std::cout << "legendre=\n" << legendreResidu << '\n';
       
       __legendreToResidu(legendreResidu,residu);
-      z = residu;
-    
+      //      std::cout << "residu=\n" << residu << '\n';
+      //      std::exit(0);
+
+//      residu = legendreResidu;
+      for (size_t i=0; i<z.size(); ++i) {
+	if (r[i]*residu[i] >= 0) {
+	  z[i] = residu[i];
+	} else {
+	  z[i] = r[i];
+	}
+      }
+
+//      z = residu;
+      std::cout << "(z,r) = " << r*z << '\n';
+//       std::cout << Norm(z-r)/Norm(r) << '\n';
     } else {
       fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
       std::exit(1);
     }
+
   }
 };
 
@@ -454,7 +596,7 @@ void SpectralFEMPreconditioner::
 initializes()
 {
   int oldVerbosity = StreamCenter::instance().getDebugLevel();
-  StreamCenter::instance().setDebugLevel(oldVerbosity-2);
+  StreamCenter::instance().setDebugLevel(oldVerbosity-5);
   __internal = new SpectralFEMPreconditioner::Internal(__problem);
   StreamCenter::instance().setDebugLevel(oldVerbosity);
 }
@@ -465,7 +607,7 @@ computes(const Vector<real_t>& r,
 	 Vector<real_t>& z) const
 {
   int oldVerbosity = StreamCenter::instance().getDebugLevel();
-  StreamCenter::instance().setDebugLevel(oldVerbosity-2);
+  StreamCenter::instance().setDebugLevel(oldVerbosity-5);
   __internal->computes(r,z);
   StreamCenter::instance().setDebugLevel(oldVerbosity);
 }
