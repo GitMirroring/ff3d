@@ -28,6 +28,8 @@
 
 #include <Structured3DMesh.hpp>
 
+#include <SpectralMesh.hpp>
+
 #include <UnAssembledMatrix.hpp>
 #include <SparseMatrix.hpp>
 
@@ -144,7 +146,7 @@ public:
 		      Preconditioner::multigrid),
       __degreeOfFreedomSet(degreeOfFreedomSet),
       __meshShape(TinyVector<3,size_t>(0,0,0),
-		  TinyVector<3,real_t>(0,0,0),
+		  TinyVector<3,real_t>(-1,-1,-1),
 		  TinyVector<3,real_t>(1,1,1)),
       __dirichlet(Array3DShape(0,0,0))
   {
@@ -153,8 +155,21 @@ public:
     switch (solverMesh.type()) {
     case Mesh::cartesianHexahedraMesh: {
       const Structured3DMesh& mesh = static_cast<const Structured3DMesh&>(solverMesh);
-      __meshShape = mesh.shape();
+      __meshShape = Structured3DMeshShape(TinyVector<3,size_t>(mesh.shape().shape().nx(),
+							       mesh.shape().shape().ny(),
+							       mesh.shape().shape().nz()),
+					  mesh.shape().a(),mesh.shape().b());
       __dirichlet.resize(mesh.shape().shape());
+      break;
+    }
+    case Mesh::spectralMesh: {
+      const SpectralMesh& mesh = static_cast<const SpectralMesh&>(solverMesh);
+      __meshShape = Structured3DMeshShape(TinyVector<3,size_t>(mesh.shape().shape().nx()-1,
+							       mesh.shape().shape().ny()-1,
+							       mesh.shape().shape().nz()-1),
+					  mesh.shape().a(),mesh.shape().b());
+//       __meshShape = mesh.shape();
+      __dirichlet.resize(__meshShape.shape());
       break;
     }
     default: {
@@ -194,6 +209,16 @@ public:
     for (size_t i=0; i<__degreeOfFreedomSet.size(); ++i) {
       __dirichlet[i] = (*e).dirichlet(i);
     }
+
+//     __dirichlet = true;
+//     for (size_t i=1; i<__dirichlet.nx()-1; ++i) {
+//       for (size_t j=1; j<__dirichlet.ny()-1; ++j) {
+// 	for (size_t k=1; k<__dirichlet.nz()-1; ++k) {
+// 	  __dirichlet(i,j,k) = false;
+
+// 	}
+//       }
+//     }    
 
     __meshesShape.reserve(__level);
     __dirichletValues.reserve(__level);
@@ -502,7 +527,7 @@ public:
     } else {
       //!proceed to some more relaxation for the coasest grid
 #warning Arrange this.
-      for (size_t i=0; i<10; ++i)
+      for (size_t i=0; i<nu1+nu2; ++i)
 	weightJacobi(u,b,currentLevel);
     }
     for (int i=0; i<nu2; ++i)
@@ -544,12 +569,14 @@ public:
     ASSERT(u.size() == v.size());
     ASSERT(b.size() == f.size());
 
-    static_cast<Vector<real_t>&>(u) = v;
-    static_cast<Vector<real_t>&>(b) = f;
+    u = v;
+    b = f;
 
     real_t dx = __meshShape.hx();
     real_t dy = __meshShape.hy();
-    real_t dz = __meshShape.hy();
+    real_t dz = __meshShape.hz();
+
+    std::cout << "multigrid dxi = "<< dx << 'x' << dy << 'x' << dz << '\n';
 
 //     real_t pi = std::atan(1.)*4.;
 
@@ -566,9 +593,9 @@ public:
 // 	  b(i,j,k) = pi*pi*std::sin(pi*x);
 // 	}
 
-     getDirichlet(__level,b);
+    getDirichlet(__level,b);
 
-     b *= 1./(dx*dy*dz);
+     //     b *= 1./(dx*dy*dz);
 
     // inside the domain 2nd member should be rescaled
     // for compatibility between FEM and FDM.
@@ -579,11 +606,18 @@ public:
 // 	  //	  u(i,j,k) = 0;
 // 	}
 
+//     for (size_t i=1; i<b.nx()-1; ++i)
+//       for (size_t j=1; j<b.ny()-1; ++j)
+//  	for (size_t k=1; k<b.nz()-1; ++k) {
+// 	  u(i,j,k) = 0;
+// 	}
+
     u=0;
+
     setDirichlet(__level,u);
     setDirichlet(__level,b);
 
-    Structured3DVector<real_t> r(u.shape());
+    Structured3DVector<real_t> r(u);
     computeResidu(r,u,b,__level);
 
     real_t resid0 = Norm(r);
@@ -600,6 +634,9 @@ public:
       ffout(4) << "\tFMG norme:" << resid << '\n';
     }
     */
+//     computeResidu(r,u,b,__level);
+//     ffout(0) << "\tFMG norme:" << Norm(r) << "\n";
+
     do {
       FMV(u, b, __level);
 
@@ -608,9 +645,9 @@ public:
       real_t resid = Norm(r);
 
       norm = resid/resid0;
-      ffout(4) << "\tFMG norme:" << norm << '\n';
+      ffout(0) << "\tFMG norme:" << norm <<" (" << resid << '/' << resid0 << ")\n";
       n++;
-    } while ((norm>epsilon)&&(n<maxiter));
+    } while ((norm>epsilon) and (n<maxiter));
 
     v = u;
     std::cout << "Norm(u)=" << Norm(u) << '\n';
