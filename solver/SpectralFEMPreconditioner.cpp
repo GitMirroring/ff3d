@@ -409,6 +409,7 @@ private:
       }
     }
     
+    //    return;
     /**
      * Taking into account of the renormalization of the legendre polynomials
      */    
@@ -428,6 +429,7 @@ private:
 			   Structured3DVector<real_t>& legendre) const 
   {
     legendre = residu;
+
     for (size_t i=0; i < __legendreDimensions[0]; ++i) {
       const real_t wi_8 = 1./8 * (2*i+1);
       for (size_t j=0;j < __legendreDimensions[1]; ++j) { 
@@ -444,6 +446,7 @@ private:
 			  Structured3DVector<real_t>& residu) const 
   {
     residu = legendre;
+
     for (size_t i=0; i < __legendreDimensions[0]; ++i) {
       const real_t wi_8 = 1./8 * (2*i+1);
       for (size_t j=0;j < __legendreDimensions[1]; ++j) { 
@@ -533,19 +536,22 @@ public:
     if (solverMesh.type() == Mesh::spectralMesh) {
       Structured3DVector<real_t> residu(__legendreDimensions);
       residu = r;
-      //      std::cout << "residu=\n" << residu;
+//       std::cout << "----------------------\n";
+//       std::cout << "residu=\n" << residu;
 
       Structured3DVector<real_t> legendreResidu(__legendreDimensions);
 
       __residuToLegendre(residu,legendreResidu);
       //      legendreResidu = residu;
-      //      std::cout << "legendre=\n" << legendreResidu;
+//       std::cout << "----------------------\n";
+//       std::cout << "legendre=\n" << legendreResidu;
 
       Structured3DVector<real_t> lagrangeResidu(__lagrangeDimensions);
 
       __legendreToLagrange(legendreResidu, lagrangeResidu);
 
-      //      std::cout << "lagrange=\n" << lagrangeResidu;
+//       std::cout << "----------------------\n";
+//       std::cout << "lagrange=\n" << lagrangeResidu;
 
       if (useGaussLobatto) {
 	Structured3DMeshShape meshShape(__lagrangeDimensions-TinyVector<3,size_t>(2,2,2),
@@ -563,14 +569,17 @@ public:
  	__solveFEM<Structured3DMesh>(mesh,lagrangeResidu);
       }
 
-      //      std::cout << "lagrange=\n" << lagrangeResidu << '\n';
+//       std::cout << "----------------------\n";
+//       std::cout << "lagrange=\n" << lagrangeResidu << '\n';
 
       __lagrangeToLegendre(lagrangeResidu, legendreResidu);
-      //      std::cout << "legendre=\n" << legendreResidu << '\n';
+//       std::cout << "----------------------\n";
+//       std::cout << "legendre=\n" << legendreResidu << '\n';
       
       __legendreToResidu(legendreResidu,residu);
-      //      std::cout << "residu=\n" << residu << '\n';
-      //      std::exit(0);
+//       std::cout << "----------------------\n";
+//       std::cout << "residu=\n" << residu << '\n';
+//       //      std::exit(0);
 
 //      residu = legendreResidu;
       for (size_t i=0; i<z.size(); ++i) {
