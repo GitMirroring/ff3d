@@ -612,6 +612,12 @@ public:
 // 	  u(i,j,k) = 0;
 // 	}
 
+//     for (size_t i=1; i<b.nx()-1; ++i)
+//       for (size_t j=1; j<b.ny()-1; ++j)
+//  	for (size_t k=1; k<b.nz()-1; ++k) {
+// 	  b(i,j,k) /= dx*dy*dz*dx*dy*dz;
+// 	}
+//    b *= (dx*dy*dz)*(dx*dy*dz);
     u=0;
 
     setDirichlet(__level,u);
@@ -649,7 +655,12 @@ public:
       n++;
     } while ((norm>epsilon) and (n<maxiter));
 
-    v = u;
+    for (size_t i=1; i<b.nx()-1; ++i)
+      for (size_t j=1; j<b.ny()-1; ++j)
+ 	for (size_t k=1; k<b.nz()-1; ++k) {
+	  v[u.shape()(i,j,k)] = u(i,j,k);
+// 	  b(i,j,k) /= dx*dy*dz*dx*dy*dz;
+	}
     std::cout << "Norm(u)=" << Norm(u) << '\n';
   }
 
