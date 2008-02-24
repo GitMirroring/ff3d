@@ -103,7 +103,7 @@ class BiConjugateGradient
       P.computes(r,z);
 
       // zTilda = P^{-T}(rTilda) Here we only use symetric preconditionners.
-      P.computes(rTilda,zTilda);
+      P.computesTransposed(rTilda,zTilda);
 
       rho_1 = z * rTilda;
       if (rho_1 == 0) { 

@@ -68,6 +68,13 @@ public:
   virtual void computes(const Vector<real_t>& r ,
 			Vector<real_t>& z) const = 0;
 
+  //! Computes \f$ z = P^{-1} r \f$.
+  virtual void computesTransposed(const Vector<real_t>& r ,
+				  Vector<real_t>& z) const
+  {
+    this->computes(r,z);
+  }
+
   virtual std::string name() const = 0;
 
   /*! Constructs a preconditioner for the PDEProblem \a Pb using the
