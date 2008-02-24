@@ -47,6 +47,10 @@ public:
   void computes(const Vector<real_t>& r ,
 		Vector<real_t>& z) const;
 
+  //! Computes \f$ z = P^{-T} r \f$.
+  void computesTransposed(const Vector<real_t>& r ,
+			  Vector<real_t>& z) const;
+
   /** 
    * Name of the preconditioner 
    * 
