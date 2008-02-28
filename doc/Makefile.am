@@ -174,8 +174,9 @@ CLEANFILES=					\
 	freefem3dDoc.pdf			\
 	freefem3dDoc.ps				\
 	freefem3dDoc.dvi			\
-	parameters.tex				\
-	keywords.tex
+	keywords				\
+	keywords.tex				\
+	parameters.tex
 
 SUBDIRS	=					\
 	 doc-tests

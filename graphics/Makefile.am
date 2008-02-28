@@ -41,11 +41,6 @@ GUISOURCES=					\
 	MainWindow.cpp				\
 	QRealSpinBox.cpp			\
 	SyntaxHighLighter.cpp			\
-	moc_ContourWidget.cpp			\
-	moc_EditorWindow.cpp			\
-	moc_MainWindow.cpp			\
-	moc_QRealSpinBox.cpp			\
-	moc_SyntaxHighLighter.cpp		\
 	VTKDriver.cpp
 
 BUILT_SOURCES=					\
@@ -57,6 +52,8 @@ BUILT_SOURCES=					\
 
 libffgraphics_a_SOURCES=$(GUISOURCES)
 
+nodist_libffgraphics_a_SOURCES=$(BUILT_SOURCES)
+
 noinst_LIBRARIES = libffgraphics.a
 
 else ! BUILT_GUI
@@ -67,8 +64,7 @@ noinst_LIBRARIES =
 
 endif ! BUILT_GUI
 
-
 moc_%.cpp: %.hpp
 	$(MOC) $< -o $@ || echo "" > $@
 
-CLEANFILES=moc_*
+DISTCLEANFILES=$(BUILT_SOURCES)

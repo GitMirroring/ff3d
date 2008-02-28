@@ -1,7 +1,7 @@
 # -*- Mode: makefile  -*-
 
 #  This file is part of ff3d - http://www.freefem.org/ff3d
-#  Copyright (C) 2001, 2002, 2003 Stéphane Del Pino
+#  Copyright (C) 2001- Stéphane Del Pino
 
 #  This program is free software; you can redistribute it and/or modify
 #  it under the terms of the GNU General Public License as published by
@@ -30,20 +30,19 @@ if BUILT_GUI
 AM_CXXFLAGS=@QT_CXXFLAGS@
 LIBGUI_LDADD=@VTK_LDADD@ @QT_LDADD@ graphics/libffgraphics.a
 
-BUILT_SOURCES=					\
-	moc_FFThread.cpp			\
-	$(CVSSTAMPS)
+GUISOURCES= moc_FFThread.cpp
 
-else # BUILT_GUI
+else ! BUILT_GUI
 
-BUILT_SOURCES=					\
-	$(CVSSTAMPS)
+GUISOURCES=
 
-endif # BUILT_GUI
+endif ! BUILT_GUI
 
 if USES_PETSC
+
 LIBPETSC_LDADD=@MPI_LDADD@ @PETSC_LDADD@
-endif # USES_PETSC
+
+endif USES_PETSC
 
 TRAPFPESOURCES = trapFPE.c
 
@@ -51,19 +50,13 @@ ff3d_SOURCES =					\
 	$(TRAPFPESOURCES)			\
 	main.cpp				\
 	FFThread.cpp				\
-	utils/ThreadStaticCenter.cpp		\
-	$(BUILT_SOURCES)
+	utils/ThreadStaticCenter.cpp
 
 noinst_HEADERS = FFThread.hpp
 
-moc_%.cpp: %.hpp
-	$(MOC) $< -o $@ || echo "" > $@
+if GENERATE_CVS_STAMP
 
-CVSSTAMPSOURCES=				\
-	$(top_srcdir)/CVS/Entries		\
-	$(top_srcdir)/*/CVS/Entries		\
-	$(top_srcdir)/*/*/CVS/Entries		\
-	$(top_srcdir)/*/*/*/CVS/Entries		\
+CVSSTAMPSOURCES=@CVS_STAMP_DEPENDENCIES@	\
 	$(top_srcdir)/scripts/addLicence	\
 	$(top_srcdir)/scripts/defineCVSStamp	\
 	$(top_srcdir)/scripts/getCVSStamp	\
@@ -85,6 +78,24 @@ CVSSTAMP: $(CVSSTAMPSOURCES)
 	  $(top_srcdir)/scripts/testsuiteCVSStamp $(top_srcdir);	\
 	} > CVSSTAMP;
 
+else ! GENERATE_CVS_STAMP
+
+cvs-stamp.hpp:
+								\
+	{							\
+	  echo '// **************************************** ';	\
+	  echo '// AUTOMATICALLY GENERATED FILE DO NOT EDIT ';	\
+	  echo '// **************************************** ';	\
+	  cat $(top_srcdir)/scripts/addLicence;			\
+	} > cvs-stamp.hpp;
+
+CVSSTAMP:
+						\
+	{					\
+          echo -n;				\
+	} > CVSSTAMP;
+
+endif ! GENERATE_CVS_STAMP
 
 #libraries are inter-dependent should try to separate them.
 ff3d_LDADD =					\
@@ -115,3 +126,13 @@ SUBDIRS  =					\
 	doc					\
 	tests
 
+BUILT_SOURCES=$(CVSSTAMPS) $(GUISOURCES)
+
+moc_%.cpp: %.hpp
+	$(MOC) $< -o $@ || echo "" > $@
+
+CLEANFILES=$(GUISOURCES)
+
+nodist_ff3d_SOURCES=$(GUISOURCES)
+
+DISTCLEANFILES=$(CVSSTAMPS)

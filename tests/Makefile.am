@@ -116,10 +116,13 @@ AT_FILES =								\
 EXTRA_DIST =					\
 	$(TESTSUITE_AT)				\
 	atlocal.in				\
-	package.m4				\
 	$(AT_FILES)
 
-CLEANFILES =  testsuite.log
+CLEANFILES =  testsuite.log package.m4
+
+BUILT_SOURCES=					\
+	package.m4
+
 
 clean-local:
 	-rm -rf testsuite.dir
