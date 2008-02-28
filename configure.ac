@@ -11,6 +11,9 @@ AC_CONFIG_HEADERS([config.h])
 
 AC_PROG_LIBTOOL
 
+# check for cvs sources
+AC_CHECK_CVSSOURCES
+
 # My options
 AC_CHECK_COMPILE_OPTS
 
