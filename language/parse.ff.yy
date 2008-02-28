@@ -388,8 +388,8 @@
 %token OR "or"
 %token XOR "xor"
 %token AND "and"
-%token TRUE "true"
-%token FALSE "false"
+%token TRUEVALUE "true"
+%token FALSEVALUE "false"
 %token NOT "not"
 %token LRAFTER "<<"
 %token RRAFTER ">>"
@@ -2216,11 +2216,11 @@ realexp:
 ;
 
 boolexp:
-  TRUE
+  TRUEVALUE
 {
   $$ = new BooleanExpressionValue(true);
 }
-| FALSE
+| FALSEVALUE
 {
   $$ = new BooleanExpressionValue(false);
 }
@@ -2271,12 +2271,12 @@ boolexp:
 ;
 
 boolfunctionexp:
-  TRUE
+  TRUEVALUE
 {
   ReferenceCounting<RealExpression> one = new RealExpressionValue(1);
   $$ = new FunctionExpressionConstant(one);
 }
-| FALSE
+| FALSEVALUE
 {
   ReferenceCounting<RealExpression> zero = new RealExpressionValue(0);
   $$ = new FunctionExpressionConstant(zero);

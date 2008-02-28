@@ -125,8 +125,8 @@ void FFLexer::define(Lexer::KeyWordList& kw)
   kw["if"] = IF;
   kw["else"] = ELSE;
 
-  kw["true"] = TRUE;
-  kw["false"] = FALSE;
+  kw["true"] = TRUEVALUE;
+  kw["false"] = FALSEVALUE;
   kw["not"] = NOT;
   kw["and"] = AND;
   kw["or"] = OR;
