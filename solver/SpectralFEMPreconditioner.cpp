@@ -822,7 +822,7 @@ public:
 //       std::cout << "----------------------\n";
 //       std::cout << "residu=\n" << residu << '\n';
 //       //      std::exit(0);
-      std::cout << "(z,r) 1 = " << r*z << '\n';
+//       std::cout << "(z,r) 1 = " << r*z << '\n';
 //       std::cout << Norm(z-r)/Norm(r) << '\n';
     } else {
       fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";
@@ -905,7 +905,7 @@ public:
       __residuToLegendre(legendreResidu,residu);
 
       z = residu;
-      std::cout << "(z,r) 2 = " << r*z << '\n';
+//       std::cout << "(z,r) 2 = " << r*z << '\n';
 //       std::cout << Norm(z-r)/Norm(r) << '\n';
     } else {
       fferr(0) << __FILE__ << ':' << __LINE__ << ": Not implemented\n";

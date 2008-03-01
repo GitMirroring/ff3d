@@ -576,7 +576,7 @@ public:
     real_t dy = __meshShape.hy();
     real_t dz = __meshShape.hz();
 
-    std::cout << "multigrid dxi = "<< dx << 'x' << dy << 'x' << dz << '\n';
+//     std::cout << "multigrid dxi = "<< dx << 'x' << dy << 'x' << dz << '\n';
 
 //     real_t pi = std::atan(1.)*4.;
 
@@ -661,7 +661,7 @@ public:
 	  v[u.shape()(i,j,k)] = u(i,j,k);
 // 	  b(i,j,k) /= dx*dy*dz*dx*dy*dz;
 	}
-    std::cout << "Norm(u)=" << Norm(u) << '\n';
+//     std::cout << "Norm(u)=" << Norm(u) << '\n';
   }
 
 //   void Iterate(const Vector<real_t>& b,
