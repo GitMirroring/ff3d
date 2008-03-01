@@ -144,8 +144,6 @@ public:
 
     P.computes(Pr,r);
 
-    real_t beta = Norm(r);
-
     real_t normPr = Norm(Pr);
 
     ffout(2) << "  initial residu: "
@@ -157,6 +155,7 @@ public:
     bool converged = (normPr<=__epsilon*normb);
     if (not converged) {
       for (int iteration=1; iteration<=__maxiter; ++iteration) {
+	real_t beta = Norm(r);
 	V[0] = (1./beta) * r;
 
 	for (size_t j=0; j<__m; ++j) {
@@ -168,7 +167,13 @@ public:
 	    w -= H[i][j] * V[i];
 	  }
 	  H[j+1][j] = Norm(w);
-	  V[j+1] = (1./H[j+1][j]) * w;
+	  if (H[j+1][j] != 0)
+	    V[j+1] = (1./H[j+1][j]) * w;
+	  else {
+	    throw ErrorHandler(__FILE__,__LINE__,
+			       "singular matrix!",
+			       ErrorHandler::normal);
+	  }
 	}
 
 	Vector<real_t> y(__m);
