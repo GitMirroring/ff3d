@@ -61,12 +61,76 @@ getDiagonal(BaseVector& X) const
 	= dynamic_cast<const VariationalBorderOperatorAlphaUV&>(*i->first);
       if (operatorAlphaUV.unknownNumber() == operatorAlphaUV.testFunctionNumber()) {
 
+	const ScalarFunctionBase& alpha = operatorAlphaUV.alpha();   
+
+	size_t unknownNumber = operatorAlphaUV.unknownNumber();
+	const ScalarDiscretizationTypeSpectral& discretization
+	  = dynamic_cast<const ScalarDiscretizationTypeSpectral&>(__discretizationType[unknownNumber]);
+      
+	TinyVector<3, ConstReferenceCounting<Interval> >  interval;
+	TinyVector<3, ConstReferenceCounting<SpectralConformTransformation> > spectralTransform;
+	TinyVector<3, ConstReferenceCounting<LegendreBasis> > basis;
+
+	for(size_t n=0; n<3; ++n){
+	  interval[n]= new Interval(discretization.a()[n],discretization.b()[n]);
+	  spectralTransform[n] = new SpectralConformTransformation(*interval[n]);
+	  basis[n]= new LegendreBasis(discretization.degrees()[n]);
+	}
+	
 	const Mesh& boundaryMesh = (*i->second);
 	switch(boundaryMesh.type()) {
 	case Mesh::surfaceMeshTriangles: {
-	  throw ErrorHandler(__FILE__,__LINE__,
-			     "BC not implemented in triangle meshes",
-			     ErrorHandler::unexpected);
+	  typedef  QuadratureFormulaP1Triangle3D QuadratureType;
+
+	  const QuadratureType& quadrature = QuadratureType::instance();
+	  const TinyVector<QuadratureType::numberOfQuadraturePoints, TinyVector<3,real_t> >& 
+	    nodesRef =  quadrature.vertices() ;
+
+	for (SurfaceMeshOfTriangles::const_iterator  itriangle(dynamic_cast<const SurfaceMeshOfTriangles&>(boundaryMesh));
+	     not(itriangle.end()); ++ itriangle) {
+	  const Triangle& T = * itriangle;
+
+	  TinyVector<3,Vector<real_t> > baseValues; 
+	  for(size_t j = 0; j < 3; j++){
+	    baseValues[j].resize(discretization.degrees()[j] + 1);
+	  }
+	  
+	  ConformTransformationP1Triangle::ConformTransformationP1Triangle transform(T);
+
+	  for (size_t q=0; q< QuadratureType::numberOfQuadraturePoints; ++q) {
+	
+	    //Transformation of the points of Gauss in Triangle by ConformTransformation and spectralConformTransformation
+	    
+	    TinyVector<3,real_t> nodes;
+	    transform.value(nodesRef[q],nodes);
+	    const real_t xi= (spectralTransform[0])->inverse(nodes[0]);
+	    const real_t yi= (spectralTransform[1])->inverse(nodes[1]);
+	    const real_t zi= (spectralTransform[2])->inverse(nodes[2]);
+	    (basis[0])->getValues(xi,baseValues[0]);
+	    (basis[1])->getValues(yi,baseValues[1]);
+	    (basis[2])->getValues(zi,baseValues[2]);
+
+	    const real_t weight = quadrature.weight(q) ;  
+	    const TinyVector<3,size_t>& dofShapeU = __dofShape[unknownNumber];
+
+	    for (size_t i=0; i< (basis[0])->dimension(); ++i){
+	      const real_t q1 = alpha(nodes)* weight * T.volume() * baseValues[0][i]* baseValues[0][i];
+	      for (size_t j=0; j<( basis[1])->dimension(); ++j){
+		const real_t q2 = q1 * baseValues[1][j]*baseValues[1][j];
+		for (size_t k=0; k< (basis[2])->dimension(); ++k){
+		  const real_t q3 = q2 * baseValues[2][k] * baseValues[2][k];
+		  
+		  size_t dofNumberU  = i*dofShapeU[1]*dofShapeU[2] + j*dofShapeU[2] + k;
+
+		  v[__degreeOfFreedomSet(unknownNumber,dofNumberU)] += q3;
+		}
+	      }
+	    }
+	  }
+	}
+// 	  throw ErrorHandler(__FILE__,__LINE__,
+// 			     "BC not implemented in triangle meshes",
+// 			     ErrorHandler::unexpected);
 	  break;
 	}
 	case Mesh::surfaceMeshQuadrangles: {
