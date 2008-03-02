@@ -42,6 +42,8 @@ noinst_HEADERS	=					\
 	ConjugateGradientOptions.hpp			\
 	DiagPrecond.hpp					\
 	DoubleHashedMatrix.hpp				\
+	FGMRES.hpp					\
+	FGMRESOptions.hpp				\
 	GMRES.hpp					\
 	GMRESOptions.hpp				\
 	IdentityPrecond.hpp				\

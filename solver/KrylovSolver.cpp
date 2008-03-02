@@ -31,6 +31,7 @@
 #include <DiagPrecond.hpp>
 #include <IncompleteCholeskiFactorization.hpp>
 #include <IdentityPrecond.hpp>
+
 #include <SpectralFEMPreconditioner.hpp>
 
 #include <PDESystem.hpp>
@@ -38,6 +39,8 @@
 #include <ConjugateGradient.hpp>
 #include <BiConjugateGradient.hpp>
 #include <BiConjugateGradientStabilized.hpp>
+
+#include <FGMRES.hpp>
 #include <GMRES.hpp>
 
 #include <PETScKrylovSolver.hpp>
@@ -111,6 +114,11 @@ void KrylovSolverDim(ReferenceCounting<Vector<real_t> > u,
   case (KrylovSolverOptions::biConjugateGradientStabilized): {
     BiConjugateGradientStabilized bicgstab(static_cast<const Vector<real_t>&>(b),
 					   A, *P, *u);
+    break;
+  }
+  case (KrylovSolverOptions::fgmres): {
+    FGMRES fgmres(static_cast<const Vector<real_t>&>(b),
+		  A, *P, *u);
     break;
   }
   case (KrylovSolverOptions::gmres): {
