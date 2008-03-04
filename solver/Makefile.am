@@ -113,6 +113,7 @@ noinst_HEADERS	=						\
 	MeshPeriodizer.hpp					\
 	MeshReader.hpp						\
 	MeshReaderAM_FMTFormat.hpp				\
+	MeshReaderVTKFormat.hpp					\
 	MeshSimplifier.hpp					\
 	MeshTetrahedrizor.hpp					\
 	MeshTransformer.hpp					\
@@ -291,6 +292,7 @@ libffsolve_a_SOURCES =						\
 	MeshPeriodizer.cpp					\
 	MeshReader.cpp						\
 	MeshReaderAM_FMTFormat.cpp				\
+	MeshReaderVTKFormat.cpp					\
 	MeshSimplifier.cpp					\
 	MeshTetrahedrizor.cpp					\
 	MeshTransformer.cpp					\
