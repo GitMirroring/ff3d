@@ -1,4 +1,4 @@
-n//  This file is part of ff3d - http://www.freefem.org/ff3d
+//  This file is part of ff3d - http://www.freefem.org/ff3d
 //  Copyright (C) 2001, 2002, 2003 Stéphane Del Pino
 
 //  This program is free software; you can redistribute it and/or modify
