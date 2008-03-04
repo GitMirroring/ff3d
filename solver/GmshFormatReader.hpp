@@ -23,21 +23,12 @@
 #include <MeshReader.hpp>
 #include <string>
 
-#include <ReferenceCounting.hpp>
-
-#include <VerticesSet.hpp>
-
-#include <Vector.hpp>
-#include <Vertex.hpp>
-
-#include <Hexahedron.hpp>
-#include <Tetrahedron.hpp>
-#include <Quadrangle.hpp>
-#include <Triangle.hpp>
+#include <TinyVector.hpp>
 
 #include <set>
+#include <map>
+#include <string>
 #include <vector>
-#include <cstdio>
 
 /**
  * @file   GmshFormatReader.hpp
@@ -45,9 +36,7 @@
  * @date   Tue Dec 21 23:40:21 2004
  * 
  * @brief  Reads mesh from file in the 'gmsh' format.
- * 
  */
-
 class GmshFormatReader
   : public MeshReader
 {
@@ -216,7 +205,7 @@ public:
    * 
    * @param s the filename
    */
-  GmshFormatReader(const std::string & s);
+  GmshFormatReader(const std::string& s);
 
   /** 
    * Destructor
