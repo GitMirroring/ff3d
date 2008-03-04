@@ -191,6 +191,20 @@ public:
   /** 
    * Constructor
    * 
+   * @param nx number of elements in x direction
+   * @param ny number of elements in y direction
+   * @param nz number of elements in z direction
+   */
+  Structured3DVector(const size_t& nx, const size_t& ny, const size_t& nz)
+    : Vector<T>(nx*ny*nz),
+      __shape(nx,ny,nz)
+  {
+    this->__buildView();
+  }
+
+  /** 
+   * Constructor
+   * 
    * @param shape given shape of the Structured3DVector
    */
   Structured3DVector(const Array3DShape& shape)
