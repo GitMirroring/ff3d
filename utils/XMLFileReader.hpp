@@ -63,6 +63,13 @@ public:
   void read(const std::string& filename);
 
   /** 
+   * Reads the xml tree from a stream
+   * 
+   * @param filename the input filename
+   */
+  void read(std::istream& stream);
+
+  /** 
    * Constructor
    *
    */

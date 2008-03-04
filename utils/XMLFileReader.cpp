@@ -56,6 +56,14 @@ read(const std::string& filename)
 		       ErrorHandler::normal);
   }
 
+  this->read(fin);
+}
+
+
+void
+XMLFileReader::
+read(std::istream& fin)
+{
   __xmlTree = new XMLTree();
 
   {
@@ -66,7 +74,6 @@ read(const std::string& filename)
 
   __xmlTree->check();
 }
-
 
 XMLFileReader::
 XMLFileReader()
