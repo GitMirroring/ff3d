@@ -174,6 +174,20 @@ private:
   ReferenceCounting<Vector<Quadrangle> > __cells;
 
 public:
+  bool hasBorderMesh() const
+  {
+    return false;
+  }
+
+  ConstReferenceCounting<Mesh> borderBaseMesh() const
+  {
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "not implemented yet",
+		       ErrorHandler::unexpected);
+
+    return 0;
+  }
+
   std::string typeName() const
   {
     return "surface mesh of quadrilaterals";

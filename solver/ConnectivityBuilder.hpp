@@ -35,7 +35,7 @@
 #include <ErrorHandler.hpp>
 
 template <unsigned meshFamily>
-struct SurfaceLinker;
+struct BorderLinker;
 
 /**
  * @file   ConnectivityBuilder.hpp
@@ -73,7 +73,7 @@ private:
   bool __buildVertexToVerticesGeneralized; /**< Connected by elements */
 
   friend
-  struct SurfaceLinker<MeshType::family>;
+  struct BorderLinker<MeshType::family>;
 
   typedef typename MeshType::CellType CellType;
   typedef typename CellType::FaceType FaceType;
@@ -569,9 +569,9 @@ public:
     }
   }
 
-  void surfaceMesh(ReferenceCounting<typename MeshType::BorderMeshType>& surfaceMesh)
+  void borderMesh(ReferenceCounting<typename MeshType::BorderMeshType>& border)
   {
-    SurfaceLinker<MeshType::family>(__mesh, *this, surfaceMesh);
+    BorderLinker<MeshType::family>(__mesh, *this, border);
   }
 
   ConnectivityBuilder(const MeshType& m)
@@ -600,33 +600,33 @@ public:
 };
 
 template<unsigned meshFamily>
-struct SurfaceLinker
+struct BorderLinker
 {
   template <typename MeshType>
-  SurfaceLinker(const MeshType& m,
-		const typename ConnectivityBuilder<MeshType>::FaceCorrespondance& faces,
-		ReferenceCounting<typename MeshType::BorderMeshType>)
+  BorderLinker(const MeshType& m,
+	       const typename ConnectivityBuilder<MeshType>::FaceCorrespondance& faces,
+	       ReferenceCounting<typename MeshType::BorderMeshType>)
   {
     ;
   } 
 };
 
 template<>
-struct SurfaceLinker<Mesh::volume>
+struct BorderLinker<Mesh::volume>
 {
   template <typename MeshType>
-  SurfaceLinker(const MeshType& m,
-		ConnectivityBuilder<MeshType>& connectivityBuilder,
-		ReferenceCounting<typename MeshType::BorderMeshType> surfaceMesh)
+  BorderLinker(const MeshType& m,
+	       ConnectivityBuilder<MeshType>& connectivityBuilder,
+	       ReferenceCounting<typename MeshType::BorderMeshType> border)
   {
-    if (surfaceMesh != 0) {
+    if (border != 0) {
       connectivityBuilder.__faceToCellsConstruction();
 
-      ffout(3) << "- Connecting surface mesh\n";
+      ffout(3) << "- Connecting border mesh\n";
       const typename ConnectivityBuilder<MeshType>::FaceToCellMapping&
 	faceToCells = connectivityBuilder.__faceToCells;
 
-      for (typename MeshType::BorderMeshType::iterator i(*surfaceMesh);
+      for (typename MeshType::BorderMeshType::iterator i(*border);
 	   not(i.end()); ++i) {
 	std::set<size_t> verticesSet;
 	for (size_t k=0; k<ConnectivityBuilder<MeshType>::FaceType::NumberOfVertices; ++k) {
@@ -645,7 +645,7 @@ struct SurfaceLinker<Mesh::volume>
 	  (*i).setMother(icell->second.begin()->first, icell->second.begin()->second);
 	} else {
 	  const std::string errorMsg
-	    = "surface element number "+stringify((*surfaceMesh).cellNumber(*i))
+	    = "boundary element number "+stringify(border->cellNumber(*i))
 	    +" is not related to any cell of the mesh\n";
 	  throw ErrorHandler(__FILE__,__LINE__,
 			     errorMsg,

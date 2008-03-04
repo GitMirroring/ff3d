@@ -63,7 +63,7 @@ private:
   TinyVector<3,real_t> __a;	/**< bounding box lower  corner */
   TinyVector<3,real_t> __b;	/**< bounding box higher corner */
 
-  ReferenceCounting<BorderMeshType> __surfaceMesh; /**< The various border lists*/
+  ReferenceCounting<BorderMeshType> __borderMesh; /**< The various border lists*/
   ReferenceCounting<FacesSet<Triangle> > __facesSet; /**< internal and external faces set*/
 
   Connectivity<MeshOfTetrahedra> __connectivity; /**< Connectivity */
@@ -96,19 +96,19 @@ public:
     return this->inside(p[0], p[1], p[2]);
   }
 
-  bool hasSurfaceMesh() const
+  bool hasBorderMesh() const
   {
-    return (__surfaceMesh != 0);
+    return (__borderMesh != 0);
   }
 
-  ConstReferenceCounting<BorderMeshType> surfaceMesh() const
+  ConstReferenceCounting<BorderMeshType> borderMesh() const
   {
-    return __surfaceMesh;
+    return __borderMesh;
   }
 
-  ConstReferenceCounting<Mesh> surfaceBaseMesh() const
+  ConstReferenceCounting<Mesh> borderBaseMesh() const
   {
-    return static_cast<const BorderMeshType*>(__surfaceMesh);
+    return static_cast<const BorderMeshType*>(__borderMesh);
   }
 
   //! Read-only access to the number of cells.

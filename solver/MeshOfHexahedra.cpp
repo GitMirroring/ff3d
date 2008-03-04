@@ -56,10 +56,10 @@ buildLocalizationTools()
     builder.generates(Connectivity<MeshOfHexahedra>::CellToCells);
   }
 
-  if (__surfaceMesh != 0) {
+  if (__borderMesh != 0) {
     ConnectivityBuilder<MeshOfHexahedra> builder(*this);
-    builder.surfaceMesh(__surfaceMesh);
-    (*__surfaceMesh).setBackgroundMesh(this);
+    builder.borderMesh(__borderMesh);
+    __borderMesh->setBackgroundMesh(this);
   }
 
   // getting bounding box size

@@ -59,8 +59,9 @@ public:
     typedef Mesh::T_iterator<SurfaceMeshOfTriangles, Triangle> iterator_base;
     
   public:
+
     iterator&
-      operator=(const iterator& i)
+    operator=(const iterator& i)
     {
       iterator_base::operator=(i);
       NormalManager::instance().update(__iterator);
@@ -69,13 +70,13 @@ public:
     }
     
     iterator&
-      operator=(CellType* cell)
-      {
-	iterator_base::operator=(cell);
-	NormalManager::instance().update(__iterator);
+    operator=(CellType* cell)
+    {
+      iterator_base::operator=(cell);
+      NormalManager::instance().update(__iterator);
 	
       return *this;
-      }
+    }
     
     inline iterator_base operator++(int)
     {
@@ -188,6 +189,20 @@ private:
   Connectivity<SurfaceMeshOfTriangles> __connectivity; /**< Connectivity */
 
 public:
+  bool hasBorderMesh() const
+  {
+    return false;
+  }
+
+  ConstReferenceCounting<Mesh> borderBaseMesh() const
+  {
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "not implemented yet",
+		       ErrorHandler::unexpected);
+
+    return 0;
+  }
+
   std::string typeName() const
   {
     return "surface mesh of triangles";

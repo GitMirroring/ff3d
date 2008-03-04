@@ -70,7 +70,7 @@ private:
   Vector<CartesianHexahedron> __cells;
 
   ReferenceCounting<BorderMeshType>
-  __surfaceMesh; /**< The various border lists*/
+  __borderMesh; /**< The various border lists*/
 
   ReferenceCounting<FacesSet<FaceType> >
   __facesSet;  /**< internal and external quadrangles set */
@@ -112,19 +112,19 @@ public:
    */
   void buildEdges();
 
-  bool hasSurfaceMesh() const
+  bool hasBorderMesh() const
   {
-    return (__surfaceMesh != 0);
+    return (__borderMesh != 0);
   }
 
-  ConstReferenceCounting<BorderMeshType> surfaceMesh() const
+  ConstReferenceCounting<BorderMeshType> borderMesh() const
   {
-    return __surfaceMesh;
+    return __borderMesh;
   }
 
-  ConstReferenceCounting<Mesh> surfaceBaseMesh() const
+  ConstReferenceCounting<Mesh> borderBaseMesh() const
   {
-    return static_cast<const BorderMeshType*>(__surfaceMesh);
+    return static_cast<const BorderMeshType*>(__borderMesh);
   }
 
   /** 

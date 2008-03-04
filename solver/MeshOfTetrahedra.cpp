@@ -44,15 +44,15 @@ MeshOfTetrahedra(ReferenceCounting<VerticesSet> vertices,
 	   correspondances),
       __cells(tetrahedra),
       __octree(0),
-      __surfaceMesh(triangles),
+      __borderMesh(triangles),
       __facesSet(0),
       __connectivity(*this)
 {
   // Connects the surface mesh to the volume mesh
-  if (__surfaceMesh != 0) {
+  if (__borderMesh != 0) {
     ConnectivityBuilder<MeshOfTetrahedra> builder(*this);
-    builder.surfaceMesh(__surfaceMesh);
-    (*__surfaceMesh).setBackgroundMesh(this);
+    builder.borderMesh(__borderMesh);
+    __borderMesh->setBackgroundMesh(this);
   }
 }
 

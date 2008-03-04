@@ -98,7 +98,7 @@ private:
 	    = dynamic_cast<const BoundaryReferences&>(*bc[i].boundary());
 	  
 	  MeshExtractor<typename MeshType::BorderMeshType>
-	    extractor(M.surfaceMesh());
+	    extractor(M.borderMesh());
 
 	  __boundaryMesh[bc[i].boundary()]
 	    = extractor(b.references());
@@ -145,7 +145,7 @@ private:
 	  = dynamic_cast<const BoundaryReferences&>(*borderOperator.boundary());
 	  
 	MeshExtractor<typename MeshType::BorderMeshType>
-	  extractor(M.surfaceMesh());
+	  extractor(M.borderMesh());
 
 	__boundaryMesh[borderOperator.boundary()]
 	  = extractor(b.references());

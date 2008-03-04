@@ -220,8 +220,8 @@ Structured3DMesh(const Structured3DMeshShape& SMShape,
       currentCell++;
     }
   }
-  __surfaceMesh = new SurfaceMeshOfQuadrangles(__verticesSet,
-					       __verticesCorrespondance,
-					       pQuadrangles);
-  (*__surfaceMesh).setBackgroundMesh(this);
+  __borderMesh = new SurfaceMeshOfQuadrangles(__verticesSet,
+					      __verticesCorrespondance,
+					      pQuadrangles);
+  __borderMesh->setBackgroundMesh(this);
 }

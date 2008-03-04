@@ -236,6 +236,11 @@ __proceed() const
   const MeshType& mesh
     = static_cast<const MeshType&>(*__mesh);
 
+//   size_t surfaceMeshNumberOfCells = 0;
+//   if (mesh.hasaceMesh()) {
+//     surfaceMeshNumberOfCells = mesh.surfaceMesh()->numberOfCells();
+//   }
+
   std::ofstream file(filename.c_str());
   file.precision(15);
 
@@ -347,9 +352,7 @@ __proceed() const
 	  nbComponent = new XMLAttribute("NumberOfComponents","1");
 	dataarray.add(nbComponent);
 
-	//#error continuer ici 
 	if (not this->__binary) {
-
 	  ReferenceCounting<XMLAttribute>
 	    format = new XMLAttribute("format","ascii");
 	  dataarray.add(format);

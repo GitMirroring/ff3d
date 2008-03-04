@@ -61,7 +61,7 @@ private:
   ReferenceCounting<Vector<Hexahedron> > __cells; /**< Cells list */
 
   ReferenceCounting<BorderMeshType>
-  __surfaceMesh; /**< The various border lists*/
+  __borderMesh; /**< The various border lists*/
 
   ReferenceCounting<FacesSet<Quadrangle> >
   __facesSet;  /**< internal and external quadrangles set */
@@ -99,19 +99,19 @@ public:
     return this->inside(p[0], p[1], p[2]);
   }
 
-  inline bool hasSurfaceMesh() const
+  inline bool hasBorderMesh() const
   {
-    return (__surfaceMesh != 0);
+    return (__borderMesh != 0);
   }
 
-  ConstReferenceCounting<BorderMeshType> surfaceMesh() const
+  ConstReferenceCounting<BorderMeshType> borderMesh() const
   {
-    return __surfaceMesh;
+    return __borderMesh;
   }
 
-  ConstReferenceCounting<Mesh> surfaceBaseMesh() const
+  ConstReferenceCounting<Mesh> borderBaseMesh() const
   {
-    return static_cast<const BorderMeshType*>(__surfaceMesh);
+    return static_cast<const BorderMeshType*>(__borderMesh);
   }
 
   /** 
@@ -240,7 +240,7 @@ public:
 	   Mesh::volume,
  	   numberOfVertices), 
       __cells(new Vector<Hexahedron>(numberOfCells)),
-      __surfaceMesh(0),
+      __borderMesh(0),
       __facesSet(0),
       __connectivity(*this)
   {
@@ -253,19 +253,19 @@ public:
    * @param vertices a set of vertices
    * @param correspondances "real" vertices numbers
    * @param hexahedra the hexahedra
-   * @param surfmesh the surface mesh
+   * @param borderMesh the surface mesh
    * 
    */
   MeshOfHexahedra(ReferenceCounting<VerticesSet> vertices,
 		  ReferenceCounting<VerticesCorrespondance> correspondances,
 		  ReferenceCounting<Vector<Hexahedron> > hexahedra,
-		  ReferenceCounting<BorderMeshType> surfmesh)
+		  ReferenceCounting<BorderMeshType> borderMesh)
     : Mesh(Mesh::hexahedraMesh,
 	   Mesh::volume,
 	   vertices,
 	   correspondances),
       __cells(hexahedra),
-      __surfaceMesh(surfmesh),
+      __borderMesh(borderMesh),
       __facesSet(0),
       __connectivity(*this)
   {
@@ -288,7 +288,7 @@ public:
 	   vertices,
 	   correspondances),
       __cells(hexahedra),
-      __surfaceMesh(0),
+      __borderMesh(0),
       __facesSet(0),
       __connectivity(*this)
   {

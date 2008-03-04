@@ -82,9 +82,18 @@ public:
    * 
    * @return true if a surface mesh has been built
    */
-  bool hasSurfaceMesh() const
+  bool hasBorderMesh() const
   {
     return false;
+  }
+
+  ConstReferenceCounting<Mesh> borderBaseMesh() const
+  {
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "not implemented yet",
+		       ErrorHandler::unexpected);
+
+    return 0;
   }
 
   /** 
@@ -92,7 +101,7 @@ public:
    * 
    * @return the surface mesh
    */
-  ConstReferenceCounting<BorderMeshType> surfaceMesh() const
+  ConstReferenceCounting<BorderMeshType> borderMesh() const
   {
     throw ErrorHandler(__FILE__,__LINE__,
 		       "not implemented",

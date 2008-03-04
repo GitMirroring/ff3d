@@ -211,9 +211,9 @@ __transformVolume()
     typename NewMeshType::BorderMeshType
     NewBorderMeshType;
 
-  ReferenceCounting<NewBorderMeshType> surfaceMesh=0;
+  ReferenceCounting<NewBorderMeshType> borderMesh=0;
 
-  if (m.hasSurfaceMesh()) {
+  if (m.hasBorderMesh()) {
     typedef
       typename NewBorderMeshType::CellType
       NewFaceType;
@@ -226,7 +226,7 @@ __transformVolume()
       typename OldBorderMeshType::CellType
       OldFaceType;
 
-    const OldBorderMeshType& s = *m.surfaceMesh();
+    const OldBorderMeshType& s = *m.borderMesh();
 
     ReferenceCounting<Vector<NewFaceType> > boundaryElements
       = new Vector<NewFaceType>(s.numberOfCells());
@@ -237,12 +237,12 @@ __transformVolume()
                     OldFaceType>(vertices,s.cell(i));
     }
 
-    surfaceMesh = new NewBorderMeshType(v,correspondances,
-					boundaryElements);
+    borderMesh = new NewBorderMeshType(v,correspondances,
+				       boundaryElements);
   }
 
   __mesh = new NewMeshType(v, correspondances,
-			   elements, surfaceMesh);
+			   elements, borderMesh);
 }
 
 void MeshTransformer::

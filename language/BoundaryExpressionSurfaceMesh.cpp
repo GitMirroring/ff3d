@@ -51,19 +51,19 @@ execute()
     switch (m->type()) {
     case Mesh::cartesianHexahedraMesh: {
       const Structured3DMesh& mesh = dynamic_cast<const Structured3DMesh&>(*m);
-      const SurfaceMesh* surface = mesh.surfaceMesh();
+      const SurfaceMesh* surface = mesh.borderMesh();
       __boundary = new BoundarySurfaceMesh(surface);
       break;
     }
     case Mesh::tetrahedraMesh: {
       const MeshOfTetrahedra& mesh = dynamic_cast<const MeshOfTetrahedra&>(*m);
-      const SurfaceMesh* surface = mesh.surfaceMesh();
+      const SurfaceMesh* surface = mesh.borderMesh();
       __boundary = new BoundarySurfaceMesh(surface);
       break;
     }
     case Mesh::hexahedraMesh: {
       const MeshOfHexahedra& mesh = dynamic_cast<const MeshOfHexahedra&>(*m);
-      const SurfaceMesh* surface = mesh.surfaceMesh();
+      const SurfaceMesh* surface = mesh.borderMesh();
       __boundary = new BoundarySurfaceMesh(surface);
       break;
     }

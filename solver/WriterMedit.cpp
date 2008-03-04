@@ -178,9 +178,9 @@ __proceedMesh() const
     const Structured3DMesh& mesh = dynamic_cast<const Structured3DMesh&>(*__mesh);
     file << "Hexahedra ";
     this->__saveElements(file, mesh);
-    if (mesh.hasSurfaceMesh()) {
+    if (mesh.hasBorderMesh()) {
       file << "Quadrilaterals ";
-      this->__saveElements(file, *mesh.surfaceMesh());
+      this->__saveElements(file, *mesh.borderMesh());
     }
     break;
   }
@@ -188,9 +188,9 @@ __proceedMesh() const
     const OctreeMesh& mesh = dynamic_cast<const OctreeMesh&>(*__mesh);
     file << "Hexahedra ";
     this->__saveElements(file, mesh);
-    if (mesh.hasSurfaceMesh()) {
+    if (mesh.hasBorderMesh()) {
       file << "Quadrilaterals ";
-      this->__saveElements(file, *mesh.surfaceMesh());
+      this->__saveElements(file, *mesh.borderMesh());
     }
     break;
   }
@@ -198,9 +198,9 @@ __proceedMesh() const
     const SpectralMesh& mesh = dynamic_cast<const SpectralMesh&>(*__mesh);
     file << "Hexahedra ";
     this->__saveElements(file, mesh);
-    if (mesh.hasSurfaceMesh()) {
+    if (mesh.hasBorderMesh()) {
       file << "Quadrilaterals ";
-      this->__saveElements(file, *mesh.surfaceMesh());
+      this->__saveElements(file, *mesh.borderMesh());
     }
     break;
   }
@@ -208,9 +208,9 @@ __proceedMesh() const
     const MeshOfHexahedra& mesh = dynamic_cast<const MeshOfHexahedra&>(*__mesh);
     file << "Hexahedra ";
     this->__saveElements(file, mesh);
-    if (mesh.hasSurfaceMesh()) {
+    if (mesh.hasBorderMesh()) {
       file << "Quadrilaterals ";
-      this->__saveElements(file, *mesh.surfaceMesh());
+      this->__saveElements(file, *mesh.borderMesh());
     }
     break;
   }
@@ -218,9 +218,9 @@ __proceedMesh() const
     const MeshOfTetrahedra& mesh = dynamic_cast<const MeshOfTetrahedra&>(*__mesh);
     file << "Tetrahedra ";
     this->__saveElements(file, mesh);
-    if (mesh.hasSurfaceMesh()) {
+    if (mesh.hasBorderMesh()) {
       file << "Triangles ";
-      this->__saveElements<SurfaceMeshOfTriangles>(file, *mesh.surfaceMesh());
+      this->__saveElements<SurfaceMeshOfTriangles>(file, *mesh.borderMesh());
     }
     break;
   }

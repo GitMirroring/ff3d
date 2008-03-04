@@ -45,7 +45,10 @@
 #include <MeshSimplifier.hpp>
 
 #include <MeshReader.hpp>
+
 #include <MeshReaderAM_FMTFormat.hpp>
+#include <MeshReaderVTKFormat.hpp>
+
 #include <MeshFormatReader.hpp>
 #include <GmshFormatReader.hpp>
 
@@ -252,8 +255,8 @@ template <typename MeshType>
 void MeshExpressionSurface::
 __getSurfaceMesh(MeshType& mesh)
 {
-  if (mesh.hasSurfaceMesh()) {
-    __mesh = mesh.surfaceBaseMesh();
+  if (mesh.hasBorderMesh()) {
+    __mesh = mesh.borderBaseMesh();
   } else {
     throw ErrorHandler(__FILE__,__LINE__,
 		       "mesh \""+stringify(*__volumeMesh)+"\" has no surface mesh",
@@ -469,29 +472,31 @@ put(std::ostream& os) const
 void MeshExpressionRead::
 execute()
 {
-  (*__filename).execute();
-  const std::string filename = (*__filename).value();
+  __filename->execute();
+  const std::string filename = __filename->value();
 
   try {
-    ReferenceCounting<MeshReader> M;
-    // pas encore de support pour les modes binaire/ascii
+    ReferenceCounting<MeshReader> reader;
     
-    switch ((*__fileDescriptor).format()) {
+    switch (__fileDescriptor->format()) {
     case FileDescriptor::am_fmt:
-      M = new MeshReaderAM_FMTFormat(filename);
+      reader = new MeshReaderAM_FMTFormat(filename);
       break;
     case FileDescriptor::medit:
-      M = new MeshFormatReader(filename);
+      reader = new MeshFormatReader(filename);
       break;
     case FileDescriptor::gmsh:
-      M = new GmshFormatReader(filename);
+      reader = new GmshFormatReader(filename);
+      break;
+    case FileDescriptor::vtk:
+      reader = new MeshReaderVTKFormat(filename);
       break;
     default:
       throw MeshReader::Error("no support for reading '"+__fileDescriptor->formatName()+"' format");
       break;
     }
-    __mesh = (*M).mesh();
-  } catch (MeshReader::Error & e) {
+    __mesh = reader->mesh();
+  } catch (MeshReader::Error& e) {
     throw ErrorHandler(__FILE__,__LINE__,
 		       e.message(),
 		       ErrorHandler::normal);

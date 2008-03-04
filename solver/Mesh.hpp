@@ -224,6 +224,12 @@ protected:
   }
 
 public:
+
+  virtual bool hasBorderMesh() const = 0;
+
+  virtual ConstReferenceCounting<Mesh> borderBaseMesh() const = 0;
+
+
   /** 
    * Checks if a mesh has a periodic topology
    * 
