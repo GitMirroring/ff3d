@@ -22,7 +22,7 @@
 
 #include <Problem.hpp>
 #include <DegreeOfFreedomSet.hpp>
-
+#include <Structured3DMesh.hpp>
 #include <SpectralMesh.hpp>
 
 #include <SpectralFunction.hpp>
@@ -80,6 +80,8 @@ private:
 
   Vector<TinyVector<3,size_t> >  __dofShape;
   
+
+
   TinyVector<3, ConstReferenceCounting<Interval> > __interval;
   Vector<TinyVector<3, ConstReferenceCounting<Interval> > > __intervalU;
   TinyVector<3, ConstReferenceCounting<SpectralConformTransformation> > __transform;
@@ -87,19 +89,9 @@ private:
   TinyVector<3, ConstReferenceCounting<GaussLobatto> > __gaussLobatto;
   Vector<TinyVector<3, ConstReferenceCounting<LegendreBasis>  > > __basisU;
   
-  typedef Vector<Vector<Vector<real_t> > > TensorVector;
-  
   void _interpolateLagrange(const ScalarFunctionBase& alpha,
-			    TensorVector& alpha_rst) const
+ 			    Structured3DVector<real_t>& alpha_rst) const
   {
-    for (size_t r=0; r<__gaussLobatto[0]->numberOfPoints(); ++r) {
-      alpha_rst[r].resize(__gaussLobatto[1]->numberOfPoints());
-      for (size_t s=0; s<__gaussLobatto[1]->numberOfPoints(); ++s) {
-	alpha_rst[r][s].resize(__gaussLobatto[2]->numberOfPoints());
-	alpha_rst[r][s] = 0;
-      }
-    }
-    
     TinyVector<3,Vector<real_t> > nodes;
     for( size_t i=0; i<3; ++i){
       nodes[i].resize((*__gaussLobatto[i]).numberOfPoints());
@@ -113,13 +105,14 @@ private:
 	const real_t& y = nodes[1][s];
 	for (size_t t=0; t < __gaussLobatto[2]->numberOfPoints(); ++t) {
 	  const real_t& z = nodes[2][t];
-	  alpha_rst[r][s][t] = alpha(x,y,z);
+	  alpha_rst(r,s,t) = alpha(x,y,z);
 	}
       }
     }
   }
-  
-  void _getAu(const TensorVector& coef,
+
+
+  void _getAu(const Structured3DVector<real_t>& coef,
 	      const real_t& detXU, const real_t& detYU, const real_t& detZU,
 	      const real_t& detXV, const real_t& detYV, const real_t& detZV,
 	      const Vector<Vector<real_t> >& basisOrDerivativeValueU0,
@@ -131,8 +124,6 @@ private:
 	      const size_t& unknownNumber, const size_t& testFunctionNumber,
 	      const Vector<real_t>& u,
 	      Vector<real_t>& v) const
-    
-    
   {
     const  TinyVector<3, ConstReferenceCounting<LegendreBasis> >& unknownBasis
       = __basisU[unknownNumber];
@@ -140,14 +131,13 @@ private:
     const  TinyVector<3, ConstReferenceCounting<LegendreBasis> >& testBasis
       = __basisU[testFunctionNumber];
     
-    TensorVector u_ijt(unknownBasis[0]->dimension());
-    for (size_t i=0; i<unknownBasis[0]->dimension(); ++i) {
-      u_ijt[i].resize(unknownBasis[1]->dimension());
-      for (size_t j=0; j< unknownBasis[1]->dimension(); ++j) {
-	u_ijt[i][j].resize(__gaussLobatto[2]->numberOfPoints());
-	u_ijt[i][j] = 0;
-      }
-    }
+    Structured3DVector<real_t> u_ijt(Array3DShape(unknownBasis[0]->dimension(),
+						  unknownBasis[1]->dimension(),
+						  __gaussLobatto[2]->numberOfPoints()));
+    
+    u_ijt=0;
+    
+    
     const TinyVector<3,size_t>& dofShapeU = __dofShape[unknownNumber];
     
     {
@@ -157,93 +147,82 @@ private:
 	    size_t l  = i*dofShapeU[1]*dofShapeU[2] + j*dofShapeU[2] + k;
 	    const real_t& u_ijk = u[__degreeOfFreedomSet(unknownNumber,l)];
 	    for (size_t t=0; t< __gaussLobatto[2]->numberOfPoints(); ++t) {
-	      u_ijt[i][j][t] += u_ijk * basisOrDerivativeValueU2[t][k];
+	      u_ijt(i,j,t) += u_ijk * basisOrDerivativeValueU2[t][k];
 	    }
 	  }
 	}
       }
     }
-    TensorVector  u_ist(unknownBasis[0]->dimension());
-    for (size_t i=0; i< unknownBasis[0]->dimension(); ++i) {
-      u_ist[i].resize(__gaussLobatto[1]->numberOfPoints());
-      for (size_t s=0; s<__gaussLobatto[1]->numberOfPoints(); ++s) {
-	u_ist[i][s].resize(__gaussLobatto[2]->numberOfPoints());
-	u_ist[i][s] = 0;
-      }
-    }
     
+    Structured3DVector<real_t> u_ist(Array3DShape(unknownBasis[0]->dimension(),
+						  __gaussLobatto[1]->numberOfPoints(),
+						  __gaussLobatto[2]->numberOfPoints()));
+    
+    u_ist=0;
+
     for (size_t i=0; i< unknownBasis[0]->dimension(); ++i) {
       for (size_t j=0; j< unknownBasis[1]->dimension(); ++j) {
 	for (size_t t=0; t<__gaussLobatto[2]->numberOfPoints(); ++t) {
-	  const real_t& u_ijt_value = u_ijt[i][j][t];
+	  const real_t& u_ijt_value = u_ijt(i,j,t);
 	  for (size_t s=0; s<__gaussLobatto[1]->numberOfPoints(); ++s) {
-	    u_ist[i][s][t] += u_ijt_value*basisOrDerivativeValueU1[s][j];
+	    u_ist(i,s,t) += u_ijt_value*basisOrDerivativeValueU1[s][j];
 	  }
 	}
       }
     }
     
-    TensorVector u_rst(__gaussLobatto[0]->numberOfPoints());
-    for (size_t r=0; r<__gaussLobatto[0]->numberOfPoints(); ++r) {
-      u_rst[r].resize(__gaussLobatto[1]->numberOfPoints());
-      for (size_t s=0; s<__gaussLobatto[1]->numberOfPoints(); ++s) {
-	u_rst[r][s].resize(__gaussLobatto[2]->numberOfPoints());
-	u_rst[r][s] = 0;
-      }
-    }
+
+    Structured3DVector<real_t> u_rst(Array3DShape(__gaussLobatto[0]->numberOfPoints(),
+						  __gaussLobatto[1]->numberOfPoints(),
+						  __gaussLobatto[2]->numberOfPoints()));
+    u_rst=0;
     
     for (size_t i=0; i< unknownBasis[0]->dimension(); ++i) {
       for (size_t s=0; s<__gaussLobatto[1]->numberOfPoints(); ++s) {
 	for (size_t t=0; t<__gaussLobatto[2]->numberOfPoints(); ++t) {
-	  const real_t& u_ist_value = u_ist[i][s][t];
+	  const real_t& u_ist_value = u_ist(i,s,t);
 	  for (size_t r=0; r<__gaussLobatto[0]->numberOfPoints(); ++r) {
-	    u_rst[r][s][t] += u_ist_value*basisOrDerivativeValueU0[r][i];
+	    u_rst(r,s,t) += u_ist_value*basisOrDerivativeValueU0[r][i];
 	  }
 	}
       }
     }
-    
-    TensorVector v_rsk(__gaussLobatto[0]->numberOfPoints());
-    for (size_t r=0; r<__gaussLobatto[0]->numberOfPoints(); ++r) {
-      v_rsk[r].resize( __gaussLobatto[1]->numberOfPoints());
-      for (size_t s=0; s<__gaussLobatto[1]->numberOfPoints(); ++s) {
-	v_rsk[r][s].resize(testBasis[2]->dimension());
-	v_rsk[r][s] = 0;
-      }
-    }
+
+    Structured3DVector<real_t> v_rsk(Array3DShape(__gaussLobatto[0]->numberOfPoints(),
+						  __gaussLobatto[1]->numberOfPoints(),
+						  testBasis[2]->dimension()));
+    v_rsk=0;    
+
+
     
     {
       for (size_t r=0; r < __gaussLobatto[0]->numberOfPoints(); ++r) {
 	for (size_t s=0; s < __gaussLobatto[1]->numberOfPoints(); ++s) {
 	  for (size_t t=0; t < __gaussLobatto[2]->numberOfPoints(); ++t) {
 	    const real_t& wt = __gaussLobatto[2]->weight(t);
-	    const real_t value_rst = coef[r][s][t]*u_rst[r][s][t]
+	    const real_t value_rst = coef(r,s,t)*u_rst(r,s,t)
 	      *(__transform[2]->determinant())*wt;
 	    for (size_t k=0; k< testBasis[2]->dimension(); ++k) {
-	      v_rsk[r][s][k] += value_rst * basisOrDerivativeValueV2[t][k];
+	      v_rsk(r,s,k) += value_rst * basisOrDerivativeValueV2[t][k];
 	    }
 	  }
 	}
       }
       
-      TensorVector  v_rjk(__gaussLobatto[0]->numberOfPoints());
-      for (size_t r=0; r<__gaussLobatto[0]->numberOfPoints(); ++r) {
-	v_rjk[r].resize( testBasis[1]->dimension());
-	for (size_t j=0; j< testBasis[1]->dimension(); ++j) {
-	  v_rjk[r][j].resize( testBasis[2]->dimension());
-	  v_rjk[r][j] = 0;
-	}
-      }
-      
+      Structured3DVector<real_t> v_rjk(Array3DShape(__gaussLobatto[0]->numberOfPoints(),
+						    testBasis[1]->dimension(),
+						    testBasis[2]->dimension()));
+      v_rjk=0;    
+
       {
 	for (size_t r=0; r < __gaussLobatto[0]->numberOfPoints(); ++r) {
 	  for (size_t s=0; s < __gaussLobatto[1]->numberOfPoints(); ++s) {
 	    const real_t& ws = __gaussLobatto[1]->weight(s);
 	    for (size_t k=0; k < testBasis[2]->dimension(); ++k) {
-	      const real_t value_rsk = v_rsk[r][s][k]
+	      const real_t value_rsk = v_rsk(r,s,k)
 		*(__transform[1]->determinant())*ws;
 	      for (size_t j=0; j< testBasis[1]->dimension(); ++j) {
-		v_rjk[r][j][k] += value_rsk * basisOrDerivativeValueV1[s][j];
+		v_rjk(r,j,k) += value_rsk * basisOrDerivativeValueV1[s][j];
 	      }
 	    }
 	  }
@@ -259,7 +238,7 @@ private:
 	  const real_t& wr = __gaussLobatto[0]->weight(r);
 	  for (size_t j=0; j < testBasis[1]->dimension(); ++j) {
 	    for (size_t k=0; k < testBasis[2]->dimension(); ++k) {
-	      const real_t value_rjk = v_rjk[r][j][k]*(__transform[0]->determinant())*wr*detUV;
+	      const real_t value_rjk = v_rjk(r,j,k)*(__transform[0]->determinant())*wr*detUV;
 	      for (size_t i=0; i< testBasis[0]->dimension(); ++i) {
 		size_t dofNumber  = i*dofShape[1]*dofShape[2] + j*dofShape[2] + k;
 		v[__degreeOfFreedomSet(testFunctionNumber, dofNumber)] +=
@@ -271,7 +250,6 @@ private:
       }
     }
   }
-
 public:  
   /** 
    *  Applies directly the operator discretization to the vector X.
@@ -330,10 +308,13 @@ public:
 	  
 	  const ScalarFunctionBase& alpha = *alphaUV.alpha();
 	  
- 	  TensorVector alpha_rst(__gaussLobatto[0]->numberOfPoints());
+	  Structured3DVector<real_t> alpha_rst(Array3DShape(__gaussLobatto[0]->numberOfPoints(),
+							    __gaussLobatto[1]->numberOfPoints(),
+							    __gaussLobatto[2]->numberOfPoints())); 
+
 
 	  _interpolateLagrange(alpha,alpha_rst);
-	  _getAu(alpha_rst,   
+	  _getAu(alpha_rst,
 		 1.,1.,1.,
 		 1.,1.,1.,
 		 quadratureBaseValuesU[alphaUV.unknownNumber()][0],
@@ -352,7 +333,9 @@ public:
 	    = dynamic_cast<const VariationalMuGradUGradVOperator&>(**iOperator);
 	  const ScalarFunctionBase& mu = *muGradUgradV.mu();
 	  
-	  TensorVector mu_rst(__gaussLobatto[0]->numberOfPoints());
+	  Structured3DVector<real_t> mu_rst(__gaussLobatto[0]->numberOfPoints(),
+					    __gaussLobatto[1]->numberOfPoints(),
+					    __gaussLobatto[2]->numberOfPoints());
 	  _interpolateLagrange(mu,mu_rst);
 	  
 	  _getAu(mu_rst,
@@ -433,7 +416,9 @@ public:
 	  pQuadratureVValues[alphaDxUDxV.i()] =
 	    &quadratureBaseDerivativeValuesU[alphaDxUDxV.testFunctionNumber()][alphaDxUDxV.i()];
 	
-	  TensorVector alpha_rst(__gaussLobatto[0]->numberOfPoints());
+	  Structured3DVector<real_t> alpha_rst(__gaussLobatto[0]->numberOfPoints(),
+					       __gaussLobatto[1]->numberOfPoints(),
+					       __gaussLobatto[2]->numberOfPoints());
 	  _interpolateLagrange(alpha,alpha_rst);
 	  
 	  _getAu(alpha_rst,
@@ -474,7 +459,10 @@ public:
 	  pQuadratureVValues[nuUdxV.i()] =
 	    &quadratureBaseDerivativeValuesU[nuUdxV.testFunctionNumber()][nuUdxV.i()];
 	  
-	  TensorVector nu_rst(__gaussLobatto[0]->numberOfPoints());
+	  Structured3DVector<real_t> nu_rst(__gaussLobatto[0]->numberOfPoints(),
+					    __gaussLobatto[1]->numberOfPoints(),
+					    __gaussLobatto[2]->numberOfPoints());	  
+
 	  _interpolateLagrange(nu,nu_rst);
 	  
 	  _getAu(nu_rst,
@@ -522,7 +510,10 @@ public:
 	  pQuadratureUValues[nuDxUV.i()] = 
 	    &quadratureBaseDerivativeValuesU[nuDxUV.unknownNumber()][nuDxUV.i()];
 	  
-	  TensorVector nu_rst(__gaussLobatto[0]->numberOfPoints());
+	  Structured3DVector<real_t> nu_rst(__gaussLobatto[0]->numberOfPoints(),
+					    __gaussLobatto[1]->numberOfPoints(),
+					    __gaussLobatto[2]->numberOfPoints());
+	 
 	  _interpolateLagrange(nu,nu_rst);
 	  
 	  _getAu(nu_rst,
@@ -614,7 +605,10 @@ public:
 	  
 	  const ScalarFunctionBase& alpha = *alphaUV.alpha();
 	  
-	  TensorVector alpha_rst(__gaussLobatto[0]->numberOfPoints());
+	  Structured3DVector<real_t> alpha_rst(__gaussLobatto[0]->numberOfPoints(),
+					       __gaussLobatto[1]->numberOfPoints(),
+					       __gaussLobatto[2]->numberOfPoints());
+	 
 	  _interpolateLagrange(alpha,alpha_rst);
 	  
 	  _getAu(alpha_rst,
@@ -636,7 +630,10 @@ public:
 	    = dynamic_cast<const VariationalMuGradUGradVOperator&>(**iOperator);
 	  const ScalarFunctionBase& mu = *muGradUgradV.mu();
 	  
-	  TensorVector mu_rst(__gaussLobatto[0]->numberOfPoints());
+	  Structured3DVector<real_t> mu_rst(__gaussLobatto[0]->numberOfPoints(),
+					    __gaussLobatto[1]->numberOfPoints(),
+					    __gaussLobatto[2]->numberOfPoints());	 
+	 
 	  _interpolateLagrange(mu,mu_rst);
 	  
 	  _getAu(mu_rst,
@@ -712,9 +709,12 @@ public:
 	  
 	  pQuadratureVValues[alphaDxUDxV.i()] = &quadratureBaseDerivativeValuesU[alphaDxUDxV.testFunctionNumber()][alphaDxUDxV.i()];
 	 
-	  TensorVector alpha_rst(__gaussLobatto[0]->numberOfPoints());
+	  Structured3DVector<real_t> alpha_rst(__gaussLobatto[0]->numberOfPoints(),
+					       __gaussLobatto[1]->numberOfPoints(),
+					       __gaussLobatto[2]->numberOfPoints());	 
+	 
 	  _interpolateLagrange(alpha,alpha_rst);
-	   
+	  
 	  _getAu(alpha_rst,
 		 detsV[0], detsV[1], detsV[2],
 		 detsU[0], detsU[1], detsU[2],
@@ -746,7 +746,11 @@ public:
 	  detsV[nuUdxV.i()] *= __transformU[nuUdxV.testFunctionNumber()][nuUdxV.i()]->inverseDeterminant();
 	  pQuadratureVValues[nuUdxV.i()] = &quadratureBaseDerivativeValuesU[nuUdxV.testFunctionNumber()][nuUdxV.i()];
 	 
-	  TensorVector nu_rst(__gaussLobatto[0]->numberOfPoints());
+	  
+	  Structured3DVector<real_t> nu_rst(__gaussLobatto[0]->numberOfPoints(),
+					    __gaussLobatto[1]->numberOfPoints(),
+					    __gaussLobatto[2]->numberOfPoints());
+	  
 	  _interpolateLagrange(nu,nu_rst);
 	   
 	  _getAu(nu_rst,
@@ -784,7 +788,10 @@ public:
 	  detsU[nuDxUV.i()] *= __transformU[nuDxUV.unknownNumber()][nuDxUV.i()]->inverseDeterminant();
 	  pQuadratureUValues[nuDxUV.i()] = &quadratureBaseDerivativeValuesU[nuDxUV.unknownNumber()][nuDxUV.i()];
 	  
-	  TensorVector nu_rst(__gaussLobatto[0]->numberOfPoints());
+	  Structured3DVector<real_t> nu_rst(__gaussLobatto[0]->numberOfPoints(),
+					       __gaussLobatto[1]->numberOfPoints(),
+					       __gaussLobatto[2]->numberOfPoints());	  
+	 
 	  _interpolateLagrange(nu,nu_rst);
 	  
 	  _getAu(nu_rst,
@@ -816,13 +823,14 @@ public:
     }
     }
   }
+  
   /** 
    * Computes diagonal of the operator
    * 
    * @param Z diagonal of the operator
    */
 
-  void _getD(const TensorVector& coef,
+  void _getD(const Structured3DVector<real_t>& coef,
 	     const real_t& detXU, const real_t& detYU, const real_t& detZU,
 	     const real_t& detXV, const real_t& detYV, const real_t& detZV,
 	     const Vector<Vector<real_t> >& basisOrDerivativeValueU0,
@@ -833,10 +841,14 @@ public:
 	     const Vector<Vector<real_t> >& basisOrDerivativeValueV2,
 	     const size_t& unknownNumber,
 	     Vector<real_t>& v) const
-  {
+
+
+
+{
     const  TinyVector<3, ConstReferenceCounting<LegendreBasis> >& unknownBasis
       = __basisU[unknownNumber];
     
+
     TinyVector<3, Vector<real_t> > diag;
     for (size_t i=0; i< 3; ++i) {
       diag[i].resize(__gaussLobatto[i]->numberOfPoints());
@@ -879,8 +891,9 @@ public:
     	}
       }
     }
-  }  
-    
+  }
+
+ 
   void getDiagonal(BaseVector& Z) const
   {
     Vector<real_t>& z = dynamic_cast<Vector<real_t>&>(Z);
@@ -930,7 +943,10 @@ public:
 	  
 	  const ScalarFunctionBase& alpha = *alphaUV.alpha();
 	  
-	  TensorVector alpha_rst(__gaussLobatto[0]->numberOfPoints());
+	  Structured3DVector<real_t> alpha_rst(__gaussLobatto[0]->numberOfPoints(),
+					       __gaussLobatto[1]->numberOfPoints(),
+					       __gaussLobatto[2]->numberOfPoints());	  
+	 
 	  _interpolateLagrange(alpha,alpha_rst);
 	  
 	  _getD(alpha_rst,
@@ -952,7 +968,11 @@ public:
 	    = dynamic_cast<const VariationalMuGradUGradVOperator&>(**iOperator);
 	  const ScalarFunctionBase& mu = *muGradUgradV.mu();
 	  
-	  TensorVector mu_rst(__gaussLobatto[0]->numberOfPoints());
+	  Structured3DVector<real_t> mu_rst(__gaussLobatto[0]->numberOfPoints(),
+					       __gaussLobatto[1]->numberOfPoints(),
+					       __gaussLobatto[2]->numberOfPoints());
+	  
+	  
 	  _interpolateLagrange(mu,mu_rst);
 	  
 	  _getD(mu_rst,
@@ -1029,7 +1049,10 @@ public:
 	  pQuadratureVValues[alphaDxUDxV.i()] =
 	    &quadratureBaseDerivativeValuesU[alphaDxUDxV.testFunctionNumber()][alphaDxUDxV.i()];
 	  
-	  TensorVector alpha_rst(__gaussLobatto[0]->numberOfPoints());
+	  Structured3DVector<real_t> alpha_rst(__gaussLobatto[0]->numberOfPoints(),
+					       __gaussLobatto[1]->numberOfPoints(),
+					       __gaussLobatto[2]->numberOfPoints());	  
+	 
 	  _interpolateLagrange(alpha,alpha_rst);
 	  
 	  _getD(alpha_rst,
@@ -1065,7 +1088,10 @@ public:
 	  pQuadratureVValues[nuUdxV.i()] =
 	    &quadratureBaseDerivativeValuesU[nuUdxV.testFunctionNumber()][nuUdxV.i()];
 
-	  TensorVector nu_rst(__gaussLobatto[0]->numberOfPoints());
+	  Structured3DVector<real_t> nu_rst(__gaussLobatto[0]->numberOfPoints(),
+					       __gaussLobatto[1]->numberOfPoints(),
+					       __gaussLobatto[2]->numberOfPoints());	 
+	
 	  _interpolateLagrange(nu,nu_rst);
 	  
 	  _getD(nu_rst,
@@ -1102,8 +1128,11 @@ public:
 	  pQuadratureUValues[nuDxUV.i()] = 
 	    &quadratureBaseDerivativeValuesU[nuDxUV.unknownNumber()][nuDxUV.i()];
 	  
-	  TensorVector nu_rst(__gaussLobatto[0]->numberOfPoints());
-	  
+	  Structured3DVector<real_t> nu_rst(__gaussLobatto[0]->numberOfPoints(),
+					    __gaussLobatto[1]->numberOfPoints(),
+					    __gaussLobatto[2]->numberOfPoints());	 
+
+		  
 	  _interpolateLagrange(nu,nu_rst);
 	  
 	  _getD(nu_rst,
@@ -1345,7 +1374,10 @@ public:
 	  pQuadratureGValues[fdxGV.number()] = 
 	    &quadratureBaseDerivativeValuesU[fdxGV.testFunctionNumber()][fdxGV.number()];
 	  
-	  TensorVector f_rst(__gaussLobatto[0]->numberOfPoints());
+	  Structured3DVector<real_t> f_rst(__gaussLobatto[0]->numberOfPoints(),
+					   __gaussLobatto[1]->numberOfPoints(),
+					   __gaussLobatto[2]->numberOfPoints());	 	  
+
 	  _interpolateLagrange(f,f_rst);
 	  
 	  _getAu(f_rst,
@@ -1370,7 +1402,14 @@ public:
 	  const ScalarFunctionBase& f = fgradGgradV.f();
 	  const ScalarFunctionBase& g = fgradGgradV.g();
 	  
-	  TensorVector f_rst(__gaussLobatto[0]->numberOfPoints());
+	  
+	   Structured3DVector<real_t> f_rst(Array3DShape(__gaussLobatto[0]->numberOfPoints(),
+							 __gaussLobatto[1]->numberOfPoints(),
+							 __gaussLobatto[2]->numberOfPoints()));
+
+
+
+
 	  _interpolateLagrange(f,f_rst);
 	  
 	  TinyVector<3, real_t> A;

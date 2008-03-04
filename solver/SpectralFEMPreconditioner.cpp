@@ -263,7 +263,7 @@ private:
       }
     }
   }
-
+  
   void __legendreToLagrangeTransposed(const Structured3DVector<real_t>& lagrange,
 				      Structured3DVector<real_t>& legendre) const
   {
@@ -384,7 +384,7 @@ private:
 						    __lagrangeDimensions[1],
 						    gaussLobatto[2]->numberOfPoints()));
     u_r0s0t = 0;
-
+    
     {
       for (size_t r0=0; r0 < __lagrangeDimensions[0]; ++r0) {
 	for (size_t s0=0; s0 < __lagrangeDimensions[1]; ++s0) {
@@ -586,7 +586,7 @@ private:
 	for (size_t j=0; j <__legendreDimensions[1]; ++j) {
 	  for (size_t t=0; t < gaussLobatto[2]->numberOfPoints(); ++t) {
 	    const real_t& u_ijt_value = u_ijt(i,j,t) ;
-	    for (size_t s=0; s<gaussLobatto[1]->numberOfPoints(); ++s) {
+	    for (size_t s=0; s < gaussLobatto[1]->numberOfPoints(); ++s) {
 	      u_ist(i,s,t) += u_ijt_value * legendreBaseValues[1][s][j];
 	    }
 	  }
