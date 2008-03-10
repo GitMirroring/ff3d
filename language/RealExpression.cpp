@@ -35,7 +35,9 @@
 
 #include <SpectralMesh.hpp>
 #include <SpectralConformTransformation.hpp>
-#include <GaussLobatto.hpp>
+
+#include <GaussLobattoManager.hpp>
+
 #include <Interval.hpp>
 #include <Information.hpp>
 
@@ -310,9 +312,9 @@ void RealExpressionIntegrate::execute()
     SpectralConformTransformation  transformY(intervalY);
     SpectralConformTransformation  transformZ(intervalZ);
     
-    GaussLobatto   gaussLobattoX(m.degree(0)+1);
-    GaussLobatto   gaussLobattoY(m.degree(1)+1);
-    GaussLobatto   gaussLobattoZ(m.degree(2)+1);
+    const GaussLobatto& gaussLobattoX = GaussLobattoManager::instance().get(m.degree(0)+1);
+    const GaussLobatto& gaussLobattoY = GaussLobattoManager::instance().get(m.degree(1)+1);
+    const GaussLobatto& gaussLobattoZ = GaussLobattoManager::instance().get(m.degree(2)+1);
 
     Vector<real_t>  nodesX(gaussLobattoX.numberOfPoints());
     for (size_t i=0; i<gaussLobattoX.numberOfPoints(); ++i) {

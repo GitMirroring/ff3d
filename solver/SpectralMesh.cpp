@@ -32,7 +32,7 @@
 #include <FacesBuilder.hpp>
 #include <EdgesBuilder.hpp>
 
-#include <GaussLobatto.hpp>
+#include <GaussLobattoManager.hpp>
 
 #include <SpectralConformTransformation.hpp>
 
@@ -88,9 +88,9 @@ SpectralMesh(const Structured3DMeshShape& degrees,
   Interval intervalX(__verticesShape.a()[0],__verticesShape.b()[0]) ;
   Interval intervalY(__verticesShape.a()[1],__verticesShape.b()[1]) ;
   Interval intervalZ(__verticesShape.a()[2],__verticesShape.b()[2]) ;
-  GaussLobatto gaussLobattoX(degreeX+1); 
-  GaussLobatto gaussLobattoY(degreeY+1);
-  GaussLobatto gaussLobattoZ(degreeZ+1);
+  const GaussLobatto& gaussLobattoX = GaussLobattoManager::instance().get(degreeX+1); 
+  const GaussLobatto& gaussLobattoY = GaussLobattoManager::instance().get(degreeY+1);
+  const GaussLobatto& gaussLobattoZ = GaussLobattoManager::instance().get(degreeZ+1);
 
   SpectralConformTransformation transformationX(intervalX);
   SpectralConformTransformation transformationY(intervalY);

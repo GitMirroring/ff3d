@@ -65,42 +65,43 @@ __newton(const Interval& interval,
 }
 
 GaussLobatto::
-GaussLobatto(const size_t& degree,
-	     const bool computeWeight)
+GaussLobatto(const size_t& degree)
   : __degree(degree),
     __vertices(degree+1),
     __weights(degree+1)
-{   
-  __vertices[0] = -1; 
-  __vertices[degree] = 1;
+{
+  if (degree==0) {
+    __vertices[0] = 0.;     
+    __weights[0] = 2;
+  } else {
+    __vertices[0] = -1; 
+    __vertices[degree] = 1;
   
-  if (__degree!=1) {
-    if (__degree==2) {
-      Interval intervalRef(-1.,1.);
+    if (__degree!=1) {
+      if (__degree==2) {
+	Interval intervalRef(-1.,1.);
       
       // Use Bisection method
       //__bisection(intervalRef,__vertices[1]);
       
       // Use Newton method
-      __newton(intervalRef,__vertices[1]);
+	__newton(intervalRef,__vertices[1]);
     
-    } else {
-      Interval intervalRef(-1.,1.);
-      GaussLobatto gaussN_1(__degree-1,false);   
-          
-      for (size_t i=1; i<__degree; ++i) {
-	Interval interval( gaussN_1(i-1),gaussN_1(i));	
-	
-	// Use Bisection method
-	//__bisection(interval,__vertices[i]);
+      } else {
+	Interval intervalRef(-1.,1.);
+	GaussLobatto gaussN_1(__degree-1);   
+
+	for (size_t i=1; i<__degree; ++i) {
+	  Interval interval( gaussN_1(i-1),gaussN_1(i));	
+
+	  // Use Bisection method
+	  //__bisection(interval,__vertices[i]);
         
-	// Use Newton method
-	__newton(interval,__vertices[i]);
+	  // Use Newton method
+	  __newton(interval,__vertices[i]);
+	}
       }
     }
-  }
-
-  if (computeWeight) {
 
     const real_t w0= 2./(__degree*(__degree+1));
     __weights[0]= w0;
@@ -111,13 +112,4 @@ GaussLobatto(const size_t& degree,
       __weights[i]= w0 / (Ln.getValue(__vertices[i],__degree) * Ln.getValue(__vertices[i],__degree));
     }
   }
-}
-
-GaussLobatto::
-GaussLobatto(const GaussLobatto& gaussLobatto)
-  : __degree(gaussLobatto.__degree),
-    __vertices(gaussLobatto.__vertices),
-    __weights(gaussLobatto.__weights)
-{
-  ;
 }

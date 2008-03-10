@@ -28,7 +28,9 @@
 #include <Vector.hpp>
 #include <Interval.hpp>
 #include <LegendreBasis.hpp>
-#include <GaussLobatto.hpp>
+
+#include <GaussLobattoManager.hpp>
+
 #include <SpectralConformTransformation.hpp>
 
 #include <ScalarFunctionConstant.hpp>
@@ -68,11 +70,11 @@ private:
      const SpectralConformTransformation
      __transformZ;			/**< geometric transformation of
   // 				   @f$ (-1,1) @f$ to @f$ (a_z,b_z) @f$*/
-  const GaussLobatto
+  const GaussLobatto&
   __gaussLobattoX;		/**< Quadrature points for @f$ (a_x,b_x) @f$ */
-  const GaussLobatto
+  const GaussLobatto&
   __gaussLobattoY;		/**< Quadrature points for @f$ (a_y,b_y) @f$ */
-  const GaussLobatto
+  const GaussLobatto&
   __gaussLobattoZ;		/**< Quadrature points for @f$ (a_z,b_z) @f$ */
   
   const LegendreBasis __basisX;	/**< Basis in the @f$ x @f$ direction */
@@ -486,9 +488,9 @@ public:
       __transformX(__intervalX),
       __transformY(__intervalY),
       __transformZ(__intervalZ),
-      __gaussLobattoX(__mesh->degree(0)+1),
-      __gaussLobattoY(__mesh->degree(1)+1),
-      __gaussLobattoZ(__mesh->degree(2)+1),   
+      __gaussLobattoX(GaussLobattoManager::instance().get(__mesh->degree(0)+1)),
+      __gaussLobattoY(GaussLobattoManager::instance().get(__mesh->degree(1)+1)),
+      __gaussLobattoZ(GaussLobattoManager::instance().get(__mesh->degree(2)+1)),
       __basisX(__mesh->degree(0)),
       __basisY(__mesh->degree(1)),
       __basisZ(__mesh->degree(2))
@@ -514,9 +516,9 @@ public:
       __transformX(__intervalX),
       __transformY(__intervalY),
       __transformZ(__intervalZ),
-      __gaussLobattoX(__mesh->degree(0)+1),
-      __gaussLobattoY(__mesh->degree(1)+1),
-      __gaussLobattoZ(__mesh->degree(2)+1),   
+      __gaussLobattoX(GaussLobattoManager::instance().get(__mesh->degree(0)+1)),
+      __gaussLobattoY(GaussLobattoManager::instance().get(__mesh->degree(1)+1)),
+      __gaussLobattoZ(GaussLobattoManager::instance().get(__mesh->degree(2)+1)),
       __basisX(__mesh->degree(0)),
       __basisY(__mesh->degree(1)),
       __basisZ(__mesh->degree(2))
@@ -569,12 +571,12 @@ public:
       __transformX(__intervalX),
       __transformY(__intervalY),
       __transformZ(__intervalZ),
-      __gaussLobattoX(__mesh->degree(0)+1),
-      __gaussLobattoY(__mesh->degree(1)+1),
-      __gaussLobattoZ(__mesh->degree(2)+1),         
+      __gaussLobattoX(GaussLobattoManager::instance().get(__mesh->degree(0)+1)),
+      __gaussLobattoY(GaussLobattoManager::instance().get(__mesh->degree(1)+1)),
+      __gaussLobattoZ(GaussLobattoManager::instance().get(__mesh->degree(2)+1)),
       __basisX(__mesh->degree(0)),
       __basisY(__mesh->degree(1)),
-      __basisZ(__mesh->degree(2))/*((__mesh->degree(2))*/
+      __basisZ(__mesh->degree(2))
   {
     (*this) = ScalarFunctionConstant(d);
   }
@@ -598,9 +600,9 @@ public:
       __transformX(__intervalX),
       __transformY(__intervalY),
       __transformZ(__intervalZ),
-      __gaussLobattoX(__mesh->degree(0)+1),
-      __gaussLobattoY(__mesh->degree(1)+1),
-      __gaussLobattoZ(__mesh->degree(2)+1),        
+      __gaussLobattoX(GaussLobattoManager::instance().get(__mesh->degree(0)+1)),
+      __gaussLobattoY(GaussLobattoManager::instance().get(__mesh->degree(1)+1)),
+      __gaussLobattoZ(GaussLobattoManager::instance().get(__mesh->degree(2)+1)),
       __basisX(__mesh->degree(0)),
       __basisY(__mesh->degree(1)),
       __basisZ(__mesh->degree(2))/*((__mesh->degree(2))*/

@@ -231,6 +231,18 @@ yylex()
 	  if ((readChar!=' ') and (readChar!='\t')) {
 	    hasChar = true;
 	    position = in.tellg();
+ 	    if (readChar == '_') {
+ 	      // This read the binary part of the file, it is a VTK
+ 	      // extension to manage binary files
+	      int size;
+	      in.read(reinterpret_cast<char*>(&size),4);
+	      std::cout << "taille=" << size << '\n';
+	      in.seekg(size,std::ios_base::cur);
+	      if (in) {
+		in.read(reinterpret_cast<char*>(&size),4);
+	      }
+	      std::cout << "taille=" << size << '\n';
+ 	    }
 	  }
 	}
       }

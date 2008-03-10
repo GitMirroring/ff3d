@@ -88,6 +88,7 @@ noinst_HEADERS	=						\
 	FirstOrderOperator.hpp					\
 	Fourrier.hpp						\
 	GaussLobatto.hpp					\
+	GaussLobattoManager.hpp					\
 	GmshFormatReader.hpp					\
 	Hexahedron.hpp						\
 	Index.hpp						\
@@ -276,6 +277,7 @@ libffsolve_a_SOURCES =						\
 	FEMSolution.cpp						\
 	FiniteElementMethod.cpp					\
 	GaussLobatto.cpp					\
+	GaussLobattoManager.cpp					\
 	GmshFormatReader.cpp					\
 	Hexahedron.cpp						\
 	Interval.cpp						\

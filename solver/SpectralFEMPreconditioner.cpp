@@ -355,7 +355,7 @@ private:
     
     TinyVector<3, ConstReferenceCounting<GaussLobatto> > gaussLobatto;
     for (size_t i=0; i<3; ++i) {
-      gaussLobatto[i] = new GaussLobatto((__legendreDegrees[i]+__lagrangeDegrees[i]) + 1);
+      gaussLobatto[i] = GaussLobattoManager::instance().getReference((__legendreDegrees[i]+__lagrangeDegrees[i]) + 1);
     }
 
     TinyVector<3,Vector<Vector<real_t> > >  legendreBaseValues;
@@ -516,7 +516,7 @@ private:
     
     TinyVector<3, ConstReferenceCounting<GaussLobatto> > gaussLobatto;
     for (size_t i=0; i<3; ++i) {
-      gaussLobatto[i] = new GaussLobatto((__legendreDegrees[i]+__lagrangeDegrees[i]) + 1);
+      gaussLobatto[i] = GaussLobattoManager::instance().getReference((__legendreDegrees[i]+__lagrangeDegrees[i]) + 1);
     }
 
     TinyVector<3,Vector<Vector<real_t> > >  legendreBaseValues;
@@ -749,7 +749,7 @@ public:
       }
 
       for (size_t i=0; i<3; ++i) {
-	GaussLobatto gaussLobatto(__legendreDegrees[i],false);
+	const GaussLobatto& gaussLobatto = GaussLobattoManager::instance().get(__legendreDegrees[i]);
 	__lagrangeVertices[i] = gaussLobatto.vertices();
       }
     } else {
@@ -863,7 +863,7 @@ public:
       }
 
       for (size_t i=0; i<3; ++i) {
-	GaussLobatto gaussLobatto(__legendreDegrees[i],false);
+	const GaussLobatto& gaussLobatto = GaussLobattoManager::instance().get(__legendreDegrees[i]);
 	__lagrangeVertices[i] = gaussLobatto.vertices();
       }
     } else {

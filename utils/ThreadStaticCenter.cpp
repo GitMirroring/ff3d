@@ -32,6 +32,7 @@
 
 // Quadrarure formulae
 #include <QuadratureFormula.hpp>
+#include <GaussLobattoManager.hpp>
 
 // Finite elements
 #include <Q0HexahedronFiniteElement.hpp>
@@ -87,6 +88,8 @@ ThreadStaticCenter()
   QuadratureFormulaQ1Quadrangle3D::create();
   QuadratureFormulaP2Triangle3D::create();
   QuadratureFormulaQ2Quadrangle3D::create();
+
+  GaussLobattoManager::create();
 
   /// Finite elements
   P0TetrahedronFiniteElement::create();
@@ -155,6 +158,8 @@ ThreadStaticCenter::
   P0Triangle3DFiniteElement::destroy();
 
   /// Quadrature formulae
+  GaussLobattoManager::destroy();
+
   QuadratureFormulaQ2Hexahedron::destroy();
   QuadratureFormulaP2Tetrahedron::destroy();
   QuadratureFormulaP1Tetrahedron::destroy();

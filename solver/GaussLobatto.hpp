@@ -92,21 +92,18 @@ public:
     return __weights[i];
   }
 
+private:
+  friend class GaussLobattoManager;
+
   /** 
    * Constructor
    * 
    * @param d the degree @f$ d @f$
-   * @param computeWeight specifies if weight should be calculated
    */
-  GaussLobatto(const size_t& d,
-	       const bool computeWeight = true);
+  GaussLobatto(const size_t& d);
 
-  /** 
-   * Copy constructor
-   * 
-   * @param gaussLobatto given Gauss-Lobatto formula
-   */
-  GaussLobatto(const GaussLobatto& gaussLobatto);
+  explicit GaussLobatto(const GaussLobatto&);
+public:
 
   /** 
    * Destructor

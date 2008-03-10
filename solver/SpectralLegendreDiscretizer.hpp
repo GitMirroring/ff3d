@@ -1521,9 +1521,9 @@ public:
 		  new SpectralConformTransformation(*__interval[2])),
       
       __transformU(__problem.numberOfUnknown()),
-      __gaussLobatto(new GaussLobatto(__mesh.degree(0)+1),
-		     new GaussLobatto(__mesh.degree(1)+1),
-		     new GaussLobatto(__mesh.degree(2)+1)),
+      __gaussLobatto(GaussLobattoManager::instance().getReference(__mesh.degree(0)+1),
+		     GaussLobattoManager::instance().getReference(__mesh.degree(1)+1),
+		     GaussLobattoManager::instance().getReference(__mesh.degree(2)+1)),
       __basisU(__problem.numberOfUnknown())
   {
     for (size_t i=0; i < __problem.numberOfUnknown(); i++) {
