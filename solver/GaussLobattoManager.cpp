@@ -34,6 +34,7 @@ GaussLobattoManager::
 get(const size_t& degree) const
 {
   if (degree+1>__gaussLobatto.size()) {
+    ffout(0) << "-> building nodes\n";
     this->__buildGaussLobatto(degree);
   }
   return *__gaussLobatto[degree];
@@ -43,7 +44,8 @@ ConstReferenceCounting<GaussLobatto>
 GaussLobattoManager::
 getReference(const size_t& degree) const
 {
-  if (degree>__gaussLobatto.size()) {
+  if (degree+1>__gaussLobatto.size()) {
+    ffout(0) << "-> building nodes\n";
     this->__buildGaussLobatto(degree);
   }
   return __gaussLobatto[degree];

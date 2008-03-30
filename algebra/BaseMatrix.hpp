@@ -42,6 +42,11 @@ protected:
   size_t __size;
 
 public:
+  /** 
+   * Sets the matrix to zero
+   * 
+   */
+  virtual void reset() = 0;
 
   //! used to get the diagonal of the Matrix and stores it in the vector X.
   virtual void getDiagonal(BaseVector& X) const = 0;

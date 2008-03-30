@@ -196,7 +196,18 @@ private:
     cost of memory management during conjugate gradient and same methods.
   */
   mutable Vector<real_t> __Au;
+
 public:
+  void reset()
+  {
+    for (size_t i=0; i<__size; ++i) {
+      SparseLine& SL = __line[i];
+      for (size_t j=0; j<SL.size(); ++j) {
+	SL[j].value() = 0;
+      }
+    }
+  }
+
   void getDiagonal(BaseVector& X) const
   {
     Vector<real_t>& x = dynamic_cast<Vector<real_t>&>(X);

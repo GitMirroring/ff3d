@@ -268,6 +268,13 @@ public:
     return __lines[i].size();
   }
 
+  void reset()
+  {
+    __lines.clear();
+    __columns.clear();
+    __elements.clear();
+  }
+
   void getDiagonal(BaseVector& X) const
   {
     throw ErrorHandler(__FILE__, __LINE__,

@@ -37,6 +37,11 @@ private:
   ConstReferenceCounting<BoundaryConditionDiscretization> __BCDiscretization;
 
 public:
+  void reset()
+  {
+    ;
+  }
+
   void getDiagonal(BaseVector& X) const;
 
   void transposedTimesX(const BaseVector& X, BaseVector& Z) const;

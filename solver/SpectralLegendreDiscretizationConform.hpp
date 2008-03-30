@@ -111,6 +111,17 @@ public:
   }
 
   /** 
+   * Computes diagonal of the operator
+   * 
+   * @param A multi-diagonal matrix
+   */
+  void getMultiDiagonal(BaseMatrix& A) const
+  {
+    A.reset();
+    __spectralLegendreDiscretizer.getMultiDiagonal(A);
+  }
+
+  /** 
    * Second member assembling
    * 
    */

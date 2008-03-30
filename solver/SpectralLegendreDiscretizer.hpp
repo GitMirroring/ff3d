@@ -250,6 +250,91 @@ private:
       }
     }
   }
+
+  /** 
+   * Computes diagonal of the operator
+   * 
+   * @param A penta-diagonal matrix
+   */
+  void _getA(const Structured3DVector<real_t>& coef,
+	     const real_t& detXU, const real_t& detYU, const real_t& detZU,
+	     const real_t& detXV, const real_t& detYV, const real_t& detZV,
+	     const Vector<Vector<real_t> >& basisOrDerivativeValueU0,
+	     const Vector<Vector<real_t> >& basisOrDerivativeValueU1,
+	     const Vector<Vector<real_t> >& basisOrDerivativeValueU2,
+	     const Vector<Vector<real_t> >& basisOrDerivativeValueV0,
+	     const Vector<Vector<real_t> >& basisOrDerivativeValueV1,
+	     const Vector<Vector<real_t> >& basisOrDerivativeValueV2,
+	     const size_t& unknownNumber,
+	     DoubleHashedMatrix& A) const
+  {
+  }
+
+  /** 
+   * Computes diagonal of the operator
+   * 
+   * @param Z diagonal of the operator
+   */
+  void _getD(const Structured3DVector<real_t>& coef,
+	     const real_t& detXU, const real_t& detYU, const real_t& detZU,
+	     const real_t& detXV, const real_t& detYV, const real_t& detZV,
+	     const Vector<Vector<real_t> >& basisOrDerivativeValueU0,
+	     const Vector<Vector<real_t> >& basisOrDerivativeValueU1,
+	     const Vector<Vector<real_t> >& basisOrDerivativeValueU2,
+	     const Vector<Vector<real_t> >& basisOrDerivativeValueV0,
+	     const Vector<Vector<real_t> >& basisOrDerivativeValueV1,
+	     const Vector<Vector<real_t> >& basisOrDerivativeValueV2,
+	     const size_t& unknownNumber,
+	     Vector<real_t>& v) const
+  {
+    const  TinyVector<3, ConstReferenceCounting<LegendreBasis> >& unknownBasis
+      = __basisU[unknownNumber];
+    
+
+    TinyVector<3, Vector<real_t> > diag;
+    for (size_t i=0; i< 3; ++i) {
+      diag[i].resize(__gaussLobatto[i]->numberOfPoints());
+      diag[i] =0;
+    }
+    
+    for (size_t r=0; r < __gaussLobatto[0]->numberOfPoints(); ++r) {
+      const real_t& wr = __gaussLobatto[0]->weight(r);
+      for (size_t i=0; i < unknownBasis[0]->dimension(); ++i) {
+	diag[0][i] += basisOrDerivativeValueU0[r][i]* basisOrDerivativeValueV0[r][i]* wr;
+      }
+    }
+
+    for (size_t s=0; s < __gaussLobatto[1]->numberOfPoints(); ++s) {
+      const real_t& ws = __gaussLobatto[1]->weight(s);
+      for (size_t j=0; j < unknownBasis[1]->dimension(); ++j) {
+	diag[1][j] += basisOrDerivativeValueU1[s][j]* basisOrDerivativeValueV1[s][j]* ws;
+      }
+    }
+    
+    for (size_t t=0; t < __gaussLobatto[2]->numberOfPoints(); ++t) {
+      const real_t& wt = __gaussLobatto[2]->weight(t);
+      for (size_t k=0; k < unknownBasis[2]->dimension(); ++k) {
+	diag[2][k] += basisOrDerivativeValueU2[t][k]* basisOrDerivativeValueV2[t][k]* wt;
+      }
+    }
+    const TinyVector<3,size_t>& dofShapeU = __dofShape[unknownNumber];
+    const real_t det = detXU *  detYU *detZU *detXV *detYV *detZV 
+      * __transform[0]->determinant() 
+      * __transform[1]->determinant()
+      * __transform[2]->determinant() ;
+
+    for (size_t i=0; i < unknownBasis[0]->dimension(); ++i){
+      const real_t  diag1= diag[0][i]*det;
+      for (size_t j=0; j < unknownBasis[1]->dimension(); ++j){
+	const real_t diag2 = diag1 *diag[1][j];
+	for (size_t k=0; k < unknownBasis[2]->dimension(); ++k){
+	  size_t l  = i*dofShapeU[1]*dofShapeU[2] + j*dofShapeU[2] + k;
+	  v[__degreeOfFreedomSet(unknownNumber,l)] += diag2*diag[2][k];
+    	}
+      }
+    }
+  }
+
 public:  
   /** 
    *  Applies directly the operator discretization to the vector X.
@@ -823,76 +908,275 @@ public:
     }
     }
   }
+
+  void getMultiDiagonal(BaseMatrix& ABase) const
+  {
+    DoubleHashedMatrix& A = dynamic_cast <DoubleHashedMatrix&> (ABase);
+ 
+    const size_t& numberOfUnknown = __problem.numberOfUnknown();
+    
+    Vector<TinyVector<3,Vector<Vector<real_t> > > >  quadratureBaseValuesU(numberOfUnknown);
+    Vector<TinyVector<3,Vector<Vector<real_t> > > >  quadratureBaseDerivativeValuesU(numberOfUnknown);
+    
+    for (size_t unknownNumber =0; unknownNumber < numberOfUnknown;  ++unknownNumber){
+      const  TinyVector<3, ConstReferenceCounting<LegendreBasis> >& unknownBasis
+	= __basisU[unknownNumber];
+    
+      for(size_t i=0; i<3; ++i){ 
+	quadratureBaseValuesU[unknownNumber][i].resize((*__gaussLobatto[i]).numberOfPoints());
+	quadratureBaseDerivativeValuesU[unknownNumber][i].resize((*__gaussLobatto[i]).numberOfPoints());
+	for(size_t j=0; j<(*__gaussLobatto[i]).numberOfPoints();++j){
+	  real_t xi=(*__transformU[unknownNumber][i]).inverse((*__transform[i])((*__gaussLobatto[i])(j)));
+	  quadratureBaseValuesU[unknownNumber][i][j].resize(unknownBasis[i]->dimension());
+	  quadratureBaseDerivativeValuesU[unknownNumber][i][j].resize(unknownBasis[i]->dimension());
+	  unknownBasis[i]->getValues(xi,quadratureBaseValuesU[unknownNumber][i][j]);
+	  unknownBasis[i]->getDerivativeValues(xi,quadratureBaseDerivativeValuesU[unknownNumber][i][j]);
+	}
+      }
+    }
+    switch (__problem.type()) {
+    case Problem::pde: {
+      const PDESystem& pdeSystem = dynamic_cast<const PDESystem&>(__problem);
   
-  /** 
-   * Computes diagonal of the operator
-   * 
-   * @param Z diagonal of the operator
-   */
-
-  void _getD(const Structured3DVector<real_t>& coef,
-	     const real_t& detXU, const real_t& detYU, const real_t& detZU,
-	     const real_t& detXV, const real_t& detYV, const real_t& detZV,
-	     const Vector<Vector<real_t> >& basisOrDerivativeValueU0,
-	     const Vector<Vector<real_t> >& basisOrDerivativeValueU1,
-	     const Vector<Vector<real_t> >& basisOrDerivativeValueU2,
-	     const Vector<Vector<real_t> >& basisOrDerivativeValueV0,
-	     const Vector<Vector<real_t> >& basisOrDerivativeValueV1,
-	     const Vector<Vector<real_t> >& basisOrDerivativeValueV2,
-	     const size_t& unknownNumber,
-	     Vector<real_t>& v) const
-
-
-
-{
-    const  TinyVector<3, ConstReferenceCounting<LegendreBasis> >& unknownBasis
-      = __basisU[unknownNumber];
-    
-
-    TinyVector<3, Vector<real_t> > diag;
-    for (size_t i=0; i< 3; ++i) {
-      diag[i].resize(__gaussLobatto[i]->numberOfPoints());
-      diag[i] =0;
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "not implemented yet!",
+			 ErrorHandler::unexpected);
+      break;
     }
-    
-    for (size_t r=0; r < __gaussLobatto[0]->numberOfPoints(); ++r) {
-      const real_t& wr = __gaussLobatto[0]->weight(r);
-      for (size_t i=0; i < unknownBasis[0]->dimension(); ++i) {
-	diag[0][i] += basisOrDerivativeValueU0[r][i]* basisOrDerivativeValueV0[r][i]* wr;
-      }
-    }
+    case Problem::variational: {
+      const VariationalProblem& P
+	= dynamic_cast<const VariationalProblem&>(__problem);
+      
+      for (VariationalProblem::bilinearOperatorConst_iterator
+	     iOperator = P.beginBilinearOperator();
+	   iOperator != P.endBilinearOperator(); ++iOperator) {
+	
+	switch ((**iOperator).type()) {	 
+	case VariationalBilinearOperator::alphaUV: {
+	  const VariationalAlphaUVOperator& alphaUV
+	    = dynamic_cast<const VariationalAlphaUVOperator&>(**iOperator);
+	  
+	  const ScalarFunctionBase& alpha = *alphaUV.alpha();
+	  
+	  Structured3DVector<real_t> alpha_rst(__gaussLobatto[0]->numberOfPoints(),
+					       __gaussLobatto[1]->numberOfPoints(),
+					       __gaussLobatto[2]->numberOfPoints());	  
+	 
+	  _interpolateLagrange(alpha,alpha_rst);
+	  
+	  _getA(alpha_rst,
+		1.,1.,1.,
+		1.,1.,1.,
+		quadratureBaseValuesU[alphaUV.unknownNumber()][0],
+		quadratureBaseValuesU[alphaUV.unknownNumber()][1],
+		quadratureBaseValuesU[alphaUV.unknownNumber()][2],
+		quadratureBaseValuesU[alphaUV.testFunctionNumber()][0],
+		quadratureBaseValuesU[alphaUV.testFunctionNumber()][1],
+		quadratureBaseValuesU[alphaUV.testFunctionNumber()][2],
+		alphaUV.unknownNumber(),
+		A);
+	  break;
+	}
+	
+	case VariationalBilinearOperator::muGradUGradV: {
+	  const VariationalMuGradUGradVOperator& muGradUgradV
+	    = dynamic_cast<const VariationalMuGradUGradVOperator&>(**iOperator);
+	  const ScalarFunctionBase& mu = *muGradUgradV.mu();
+	  
+	  Structured3DVector<real_t> mu_rst(__gaussLobatto[0]->numberOfPoints(),
+					       __gaussLobatto[1]->numberOfPoints(),
+					       __gaussLobatto[2]->numberOfPoints());
+	  
+	  
+	  _interpolateLagrange(mu,mu_rst);
+	  
+	  _getA(mu_rst,
+		__transformU[muGradUgradV.unknownNumber()][0]->inverseDeterminant(),1.,1.,
+		__transformU[muGradUgradV.testFunctionNumber()][0]->inverseDeterminant(),1.,1.,
+		quadratureBaseDerivativeValuesU[muGradUgradV.unknownNumber()][0],
+		quadratureBaseValuesU[muGradUgradV.unknownNumber()][1],
+		quadratureBaseValuesU[muGradUgradV.unknownNumber()][2],
+		quadratureBaseDerivativeValuesU[muGradUgradV.testFunctionNumber()][0],
+		quadratureBaseValuesU[muGradUgradV.testFunctionNumber()][1],
+		quadratureBaseValuesU[muGradUgradV.testFunctionNumber()][2],
+		muGradUgradV.unknownNumber(),
+		A);
+	  
+	  _getA(mu_rst,
+		1.,__transformU[muGradUgradV.unknownNumber()][1]->inverseDeterminant(),1.,
+		1.,__transformU[muGradUgradV.testFunctionNumber()][1]->inverseDeterminant(),1.,
+		quadratureBaseValuesU[muGradUgradV.unknownNumber()][0],
+		quadratureBaseDerivativeValuesU[muGradUgradV.unknownNumber()][1],
+		quadratureBaseValuesU[muGradUgradV.unknownNumber()][2],
+		quadratureBaseValuesU[muGradUgradV.testFunctionNumber()][0],
+		quadratureBaseDerivativeValuesU[muGradUgradV.testFunctionNumber()][1],
+		quadratureBaseValuesU[muGradUgradV.testFunctionNumber()][2],
+		muGradUgradV.unknownNumber(),
+		A);
+	  
+	  _getA(mu_rst,
+		1., 1.,__transformU[muGradUgradV.unknownNumber()][2]->inverseDeterminant(),
+		1., 1.,__transformU[muGradUgradV.testFunctionNumber()][2]->inverseDeterminant(),
+		quadratureBaseValuesU[muGradUgradV.unknownNumber()][0],
+		quadratureBaseValuesU[muGradUgradV.unknownNumber()][1],
+		quadratureBaseDerivativeValuesU[muGradUgradV.unknownNumber()][2],
+		quadratureBaseValuesU[muGradUgradV.testFunctionNumber()][0],
+		quadratureBaseValuesU[muGradUgradV.testFunctionNumber()][1],
+		quadratureBaseDerivativeValuesU[muGradUgradV.testFunctionNumber()][2],
+		muGradUgradV.unknownNumber(),
+		A);
+	  break;
+	}
+	case VariationalBilinearOperator::alphaDxUDxV: {
+	  const VariationalAlphaDxUDxVOperator& alphaDxUDxV
+	    = dynamic_cast<const VariationalAlphaDxUDxVOperator&>(**iOperator);
+	  const ScalarFunctionBase& alpha = *alphaDxUDxV.alpha();
+	  
+	  TinyVector<3, real_t> detsU;
+	  detsU[0] = 1.;
+	  detsU[1] = 1.;
+	  detsU[2] = 1.;
+	  
+	  TinyVector<3, real_t> detsV;
+	  detsV[0] = 1.;
+	  detsV[1] = 1.;
+	  detsV[2] = 1.;
+	  
+	  TinyVector<3,Vector<Vector<real_t> >*> pQuadratureUValues(0,0,0);
+	  TinyVector<3,Vector<Vector<real_t> >*> pQuadratureVValues(0,0,0);
+	  
+	  // Set default legendre base quadrature values
+	  
+	  for (size_t i=0; i<3;++i) {
+	    pQuadratureUValues[i] = &quadratureBaseValuesU[alphaDxUDxV.unknownNumber()][i];
+	    pQuadratureVValues[i] = &quadratureBaseValuesU[alphaDxUDxV.unknownNumber()][i];
+	  }
+	  
+	  detsU[alphaDxUDxV.j()] *=
+	    __transformU[alphaDxUDxV.unknownNumber()][alphaDxUDxV.j()]->inverseDeterminant();
+	  
+	  detsV[alphaDxUDxV.i()] *=
+	    __transformU[alphaDxUDxV.testFunctionNumber()][alphaDxUDxV.i()]->inverseDeterminant();
+	  pQuadratureUValues[alphaDxUDxV.j()] =
+	    &quadratureBaseDerivativeValuesU[alphaDxUDxV.unknownNumber()][alphaDxUDxV.j()];
+	  
+	  pQuadratureVValues[alphaDxUDxV.i()] =
+	    &quadratureBaseDerivativeValuesU[alphaDxUDxV.testFunctionNumber()][alphaDxUDxV.i()];
+	  
+	  Structured3DVector<real_t> alpha_rst(__gaussLobatto[0]->numberOfPoints(),
+					       __gaussLobatto[1]->numberOfPoints(),
+					       __gaussLobatto[2]->numberOfPoints());	  
+	 
+	  _interpolateLagrange(alpha,alpha_rst);
+	  
+	  _getA(alpha_rst,
+		detsU[0],detsU[1], detsU[2],
+		detsV[0],detsV[1], detsV[2],
+		*pQuadratureUValues[0],*pQuadratureUValues[1],*pQuadratureUValues[2],
+		*pQuadratureVValues[0],*pQuadratureVValues[1],*pQuadratureVValues[2],
+		alphaDxUDxV.unknownNumber(),
+		A);
+	  break;
+	}
+	case VariationalBilinearOperator::nuUdxV: {
+	  const VariationalNuUdxVOperator& nuUdxV
+	    = dynamic_cast<const VariationalNuUdxVOperator&>(**iOperator);
+	  
+	  const ScalarFunctionBase& nu = *nuUdxV.nu();
+	  
+	  TinyVector<3, real_t> detsV;
+	  detsV[0] = 1.;
+	  detsV[1] = 1.;
+	  detsV[2] = 1.;
+	  
+	  TinyVector<3,Vector<Vector<real_t> >*> pQuadratureVValues(0,0,0);
+	  
+	  for (size_t i=0; i<3;++i) {
+	    pQuadratureVValues[i] = &quadratureBaseValuesU[nuUdxV.unknownNumber()][i];
+	  }
+	  
+	  detsV[nuUdxV.i()] *=
+	    __transformU[nuUdxV.testFunctionNumber()][nuUdxV.i()]->inverseDeterminant();
+	  
+	  pQuadratureVValues[nuUdxV.i()] =
+	    &quadratureBaseDerivativeValuesU[nuUdxV.testFunctionNumber()][nuUdxV.i()];
 
-    for (size_t s=0; s < __gaussLobatto[1]->numberOfPoints(); ++s) {
-      const real_t& ws = __gaussLobatto[1]->weight(s);
-      for (size_t j=0; j < unknownBasis[1]->dimension(); ++j) {
-	diag[1][j] += basisOrDerivativeValueU1[s][j]* basisOrDerivativeValueV1[s][j]* ws;
-      }
-    }
-    
-    for (size_t t=0; t < __gaussLobatto[2]->numberOfPoints(); ++t) {
-      const real_t& wt = __gaussLobatto[2]->weight(t);
-      for (size_t k=0; k < unknownBasis[2]->dimension(); ++k) {
-	diag[2][k] += basisOrDerivativeValueU2[t][k]* basisOrDerivativeValueV2[t][k]* wt;
-      }
-    }
-    const TinyVector<3,size_t>& dofShapeU = __dofShape[unknownNumber];
-    const real_t det = detXU *  detYU *detZU *detXV *detYV *detZV 
-      * __transform[0]->determinant() 
-      * __transform[1]->determinant()
-      * __transform[2]->determinant() ;
+	  Structured3DVector<real_t> nu_rst(__gaussLobatto[0]->numberOfPoints(),
+					       __gaussLobatto[1]->numberOfPoints(),
+					       __gaussLobatto[2]->numberOfPoints());	 
+	
+	  _interpolateLagrange(nu,nu_rst);
+	  
+	  _getA(nu_rst,
+		1.,1.,1.,
+		detsV[0], detsV[1], detsV[2],
+		quadratureBaseValuesU[nuUdxV.unknownNumber()][0], 
+		quadratureBaseValuesU[nuUdxV.unknownNumber()][1], 
+		quadratureBaseValuesU[nuUdxV.unknownNumber()][2],
+		*pQuadratureVValues[0],  *pQuadratureVValues[1],  *pQuadratureVValues[2],
+		nuUdxV.unknownNumber(),
+		A);
+	  break;
+	}
+	case VariationalBilinearOperator::nuDxUV: {
+	  const VariationalNuDxUVOperator& nuDxUV
+	    = dynamic_cast<const VariationalNuDxUVOperator&>(**iOperator);
 
-    for (size_t i=0; i < unknownBasis[0]->dimension(); ++i){
-      const real_t  diag1= diag[0][i]*det;
-      for (size_t j=0; j < unknownBasis[1]->dimension(); ++j){
-	const real_t diag2 = diag1 *diag[1][j];
-	for (size_t k=0; k < unknownBasis[2]->dimension(); ++k){
-	  size_t l  = i*dofShapeU[1]*dofShapeU[2] + j*dofShapeU[2] + k;
-	  v[__degreeOfFreedomSet(unknownNumber,l)] += diag2*diag[2][k];
-    	}
+	  const ScalarFunctionBase& nu = *nuDxUV.nu();
+
+	  // sets default determinant values
+	  TinyVector<3, real_t> detsU;
+	  detsU[0] = 1.;
+	  detsU[1] = 1.;
+	  detsU[2] = 1.;
+	  
+	  TinyVector<3,Vector<Vector<real_t> >*> pQuadratureUValues(0,0,0);
+	  
+	  for (size_t i=0; i<3;++i) {
+	    pQuadratureUValues[i] = &quadratureBaseValuesU[nuDxUV.unknownNumber()][i];
+	  }
+	  detsU[nuDxUV.i()] *=
+	    __transformU[nuDxUV.unknownNumber()][nuDxUV.i()]->inverseDeterminant();
+	  
+	  pQuadratureUValues[nuDxUV.i()] = 
+	    &quadratureBaseDerivativeValuesU[nuDxUV.unknownNumber()][nuDxUV.i()];
+	  
+	  Structured3DVector<real_t> nu_rst(__gaussLobatto[0]->numberOfPoints(),
+					    __gaussLobatto[1]->numberOfPoints(),
+					    __gaussLobatto[2]->numberOfPoints());	 
+
+		  
+	  _interpolateLagrange(nu,nu_rst);
+	  
+	  _getA(nu_rst,
+		detsU[0], detsU[1], detsU[2],
+		1.,1.,1.,
+		*pQuadratureUValues[0],
+		*pQuadratureUValues[1],
+		*pQuadratureUValues[2],
+		quadratureBaseValuesU[nuDxUV.testFunctionNumber()][0], 
+		quadratureBaseValuesU[nuDxUV.testFunctionNumber()][1], 
+		quadratureBaseValuesU[nuDxUV.testFunctionNumber()][2],
+		nuDxUV.unknownNumber(),
+		A);
+	  break;
+	}
+	default: {
+	  throw ErrorHandler(__FILE__,__LINE__,
+			     "unexpected operator type",
+			     ErrorHandler::unexpected);
+	}
+	}
       }
+      break;
+    }
+    default: {
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "unexpected problem type",
+			 ErrorHandler::unexpected);
+    }
     }
   }
-
  
   void getDiagonal(BaseVector& Z) const
   {

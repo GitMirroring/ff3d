@@ -39,18 +39,8 @@
  */
 class Discretization
 {
-// public:
-//   //! The set of discretization types
-//   enum Type {
-//     FEM,
-//     spectral
-//   };
-
 protected:
   const DiscretizationType __discretizationType; /**< The full description of the discretization */
-
-//   //! The discretization type
-//   const Type __type;
 
   //! The PDEProblem to discretize.
   const Problem& __problem;
