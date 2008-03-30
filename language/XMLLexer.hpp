@@ -28,6 +28,8 @@ class XMLLexer
 private:
   bool __definingToken;
 
+  bool __jumpBinary(std::istream& in, bool invertEndian);
+
 public:
     //! The lexer function.
   int yylex();

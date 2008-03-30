@@ -25,6 +25,8 @@
 #include <XMLTag.hpp>
 #include <XMLAttribute.hpp>
 
+#include <EndianConverter.hpp>
+
 #include <list>
 typedef std::list<XMLAttribute*> XMLAttributeList;
 
@@ -38,6 +40,26 @@ XMLLexer(std::istream& In,
     __definingToken(false)
 {
   in.unsetf(std::ios::skipws);
+}
+
+bool XMLLexer::
+__jumpBinary(std::istream& in, bool invertEndian)
+{
+  char readChar = '_';
+  do {
+    int size;
+    in.read(reinterpret_cast<char*>(&size),4);
+
+    if (invertEndian) invertEndianess(size);
+
+    in.seekg(size,std::ios_base::cur);
+    in >> readChar;
+    if (not in) {
+      return false;
+    }
+    in.unget();
+  } while ((readChar != ' ') and (readChar != '\n'));
+  return true;
 }
 
 //! The lexer function.
@@ -234,15 +256,14 @@ yylex()
  	    if (readChar == '_') {
  	      // This read the binary part of the file, it is a VTK
  	      // extension to manage binary files
-	      int size;
-	      in.read(reinterpret_cast<char*>(&size),4);
-	      std::cout << "taille=" << size << '\n';
-	      in.seekg(size,std::ios_base::cur);
-	      if (in) {
-		in.read(reinterpret_cast<char*>(&size),4);
+	      if (not __jumpBinary(in, false)) {
+		in.clear();
+		in.seekg(position,std::ios_base::beg);
+		
+		if (not __jumpBinary(in, true)) {
+		}
 	      }
-	      std::cout << "taille=" << size << '\n';
- 	    }
+	    }
 	  }
 	}
       }
