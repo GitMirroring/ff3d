@@ -1,3 +1,21 @@
 #! /bin/sh
 
-grep -E 'kw\[(.*)\].*\;' $1 | awk -F \" {'print "\\texttt{"$2"}";'} | sed s/_/\\\\_/g
+NUMBER_OF_COLUMNS=5
+
+echo "\begin{tabular}{lllll}"
+let j;
+j=0
+for i in `cat $1`
+do
+  echo -n "\\texttt{"
+  echo -n  $i | sed s/_/\\\\_/g
+  echo -n "}"
+  j=$(($j+1))
+  if [[ $(($j % $NUMBER_OF_COLUMNS)) -eq 0 ]]
+  then
+      echo "\\\\"
+  else
+      echo -n "& "
+  fi
+done
+echo "\end{tabular}"

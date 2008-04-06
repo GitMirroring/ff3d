@@ -1,2 +1,2 @@
 #! /bin/sh
-grep -E 'kw\[(.*)\].*\;' $1 | awk -F \" {'print $2;'}
+grep -E 'kw\[(.*)\].*\;' $1 | awk -F \" {'print $2;'} | sort

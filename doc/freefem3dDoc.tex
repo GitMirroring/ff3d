@@ -17,7 +17,7 @@
 
 %%  $Id$
 
-\documentclass[11pt,a4paper, twoside]{book}
+\documentclass[11pt,a4paper,twoside,draft]{book}
 \usepackage[colorlinks=true,a4paper=true]{hyperref}
 \usepackage{color}
 \usepackage{graphicx}
@@ -61,6 +61,8 @@
 \def\pw{\texttt{ParaView}\xspace}
 \def\mv{\texttt{MayaVi}\xspace}
 \def\dx{\texttt{OpenDx}\xspace}
+\def\cpp{{\sl\sffamily C++}\xspace }
+\def\cc{{\sl\sffamily C}\xspace}
 
 \def\eq#1{\Blue{\begin{equation}#1\end{equation}}}
 \def\eqa#1{\Blue{\begin{eqnarray}#1\end{eqnarray}}}
@@ -87,8 +89,6 @@
 \newcommand{\setQ}{\mathbb{Q}}
 \newcommand{\setR}{\mathbb{R}}
 \newcommand{\setC}{\mathbb{C}}
-\newcommand{\cpp}{{\sl\sffamily C++}}
-\newcommand{\cc}{{\sl\sffamily C}}
 
 \title{\color{blue} \ff Documentation.}
 
@@ -993,7 +993,6 @@ We end this overview of ff3d listing the keywords of \ff~:
 \begin{quotation}
   \input{keywords.tex}
 \end{quotation}
-
 \chapter{FEM and EFDM}
 \label{sec:redfem-efdm}
 
@@ -1167,9 +1166,10 @@ However in theory the precision is less than with the first method.
 
 \subsection{Implementation by hand}
 In \ff you may either do the EFDM by yourself or let it be done
-automatically by specifying the domain (see section~\ref{??}). There
-are others approaches to EFDM
-\cite{kuznetsov}\cite{glowinski}\cite{bruneau}.
+automatically by specifying the domain (see
+section~\ref{sec:bluepde-instr} for a complete example). There are
+others approaches to EFDM \cite{MR1285108}\cite{MR1356667} which are
+not or not yet used in \ff.
 
 Should you decide to do it yourself then to solve (\ref{eq:fict1})
 you would use a program like
@@ -2509,7 +2509,7 @@ The convection operator
    \partial_t\varphi+u_i\cdot\partial_{x_i}\varphi,
 \end{bequation}
 can be implemented by using a discrete method of
-characteristics\cite{??}. To call this operator one uses
+characteristics\cite{MR703386}. To call this operator one uses
 \begin{code}
 convect([ux,uy,uz],dt,phi);
 \end{code}
@@ -2945,6 +2945,9 @@ transparent texture for the computational box.  The cylinder on
 which the solution is displayed could have been included as well.}
 \end{center}
 \end{figure}
+
+\bibliographystyle{alpha}
+\bibliography{references}
 
 \printindex
 %%\input{freefem3dDoc.ind}

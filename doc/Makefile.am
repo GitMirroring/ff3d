@@ -99,6 +99,7 @@ freefem3dDoc.pdf:				\
 	freefem3dDoc.tex			\
 	keywords.tex				\
 	parameters.tex				\
+	references.bib				\
 	scene1.pdf				\
 	$(DOCTESTS)
 
@@ -110,25 +111,31 @@ freefem3dDoc.dvi:				\
 	freefem3dDoc.tex			\
 	keywords.tex				\
 	parameters.tex				\
+	references.bib				\
 	scene1.eps				\
 	$(DOCTESTS)
 
 freefem3dDoc.ps: freefem3dDoc.dvi
 
+# to be used for debugging purpose
+INTERACTION=-interaction batchmode
+
 .tex.pdf:
 	make mostlyclean
-	(export TEXINPUTS=$(srcdir)/: && pdflatex -jobname pdf-freefem -interaction batchmode `basename $< .tex`)
-	(export TEXINPUTS=$(srcdir)/: && makeindex pdf-freefem)
-	(export TEXINPUTS=$(srcdir)/: && pdflatex -jobname pdf-freefem -interaction batchmode `basename $< .tex`)
-	(export TEXINPUTS=$(srcdir)/: && pdflatex -jobname pdf-freefem -interaction batchmode `basename $< .tex`)
-	(mv pdf-freefem.pdf freefem3dDoc.pdf)
+	(export TEXINPUTS=$(srcdir)/: && pdflatex -jobname pdf-`basename $< .tex` -interaction batchmode `basename $< .tex`)
+	(export TEXINPUTS=$(srcdir)/: && makeindex pdf-`basename $< .tex`)
+	(export BIBINPUTS=$(srcdir)/: && bibtex pdf-`basename $< .tex`)
+	(export TEXINPUTS=$(srcdir)/: && pdflatex -jobname pdf-`basename $< .tex` -interaction batchmode `basename $< .tex`)
+	(export TEXINPUTS=$(srcdir)/: && pdflatex -jobname pdf-`basename $< .tex` $(INTERACTION) `basename $< .tex`)
+	(mv pdf-`basename $< .tex`.pdf freefem3dDoc.pdf)
 
 .tex.dvi:
 	make mostlyclean
 	(export TEXINPUTS=$(srcdir)/: && latex -interaction batchmode `basename $< .tex`)
 	(export TEXINPUTS=$(srcdir)/: && makeindex `basename $< .tex`)
+	(export BIBINPUTS=$(srcdir)/: && bibtex `basename $< .tex`)
 	(export TEXINPUTS=$(srcdir)/: && latex -interaction batchmode `basename $< .tex`)
-	(export TEXINPUTS=$(srcdir)/: && latex -interaction batchmode `basename $< .tex`)
+	(export TEXINPUTS=$(srcdir)/: && latex $(INTERACTION) `basename $< .tex`)
 
 .tex.ps:
 	(export TEXINPUTS=$(srcdir)/: && dvips `basename $< .tex`.dvi -o `basename $< .tex`.ps)
@@ -136,9 +143,9 @@ freefem3dDoc.ps: freefem3dDoc.dvi
 parameters.tex: $(top_srcdir)/*/*Options*pp $(top_srcdir)/scripts/getOptions.pl $(top_srcdir)/scripts/listOptions
 	(cd $(top_srcdir) && scripts/listOptions) > $(top_builddir)/doc/parameters.tex
 
-keywords.tex: $(top_srcdir)/language/FFLexer.cpp $(top_srcdir)/scripts/listKeywordsFormatted
+keywords.tex: $(top_srcdir)/language/FFLexer.cpp $(top_srcdir)/scripts/listKeywordsFormatted $(top_builddir)/doc/keywords
 	(echo "% automatically generated: *do not edit*" > $(top_builddir)/doc/keywords.tex)
-	(cd $(top_srcdir) && scripts/listKeywordsFormatted $(top_srcdir)/language/FFLexer.cpp) >> $(top_builddir)/doc/keywords.tex
+	($(top_srcdir)/scripts/listKeywordsFormatted $(top_builddir)/doc/keywords) >> $(top_builddir)/doc/keywords.tex
 
 keywords: $(top_srcdir)/language/FFLexer.cpp $(top_srcdir)/scripts/listKeywords
 	(cd $(top_srcdir) && scripts/listKeywords $(top_srcdir)/language/FFLexer.cpp) > $(top_builddir)/doc/keywords
