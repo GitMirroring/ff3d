@@ -143,7 +143,7 @@ INTERACTION=-interaction batchmode
 parameters.tex: $(top_srcdir)/*/*Options*pp $(top_srcdir)/scripts/getOptions.pl $(top_srcdir)/scripts/listOptions
 	(cd $(top_srcdir) && scripts/listOptions) > $(top_builddir)/doc/parameters.tex
 
-keywords.tex: $(top_srcdir)/language/FFLexer.cpp $(top_srcdir)/scripts/listKeywordsFormatted $(top_builddir)/doc/keywords
+keywords.tex: $(top_srcdir)/language/FFLexer.cpp $(top_srcdir)/scripts/listKeywordsFormatted keywords
 	(echo "% automatically generated: *do not edit*" > $(top_builddir)/doc/keywords.tex)
 	($(top_srcdir)/scripts/listKeywordsFormatted $(top_builddir)/doc/keywords) >> $(top_builddir)/doc/keywords.tex
 
