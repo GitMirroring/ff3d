@@ -3,7 +3,7 @@
 # 
 # Warning: This script should only be launched automatically
 
-fileList=`find . -name "*pp" | xargs  grep -l -E "public[' ''\t''\n']+ParametrizableObject"`
+fileList=`find . -name "*pp" -print0 | xargs -0 grep -l -E "public[' ''\t''\n']+ParametrizableObject"`
 
 # get options categories names
 for i in `echo $fileList`
