@@ -8,5 +8,5 @@ fileList=`find . -name "*pp" -print0 | xargs -0 grep -l -E "public[' ''\t''\n']+
 # get options categories names
 for i in `echo $fileList`
 do
-  `pwd`/scripts/getOptions.pl $i
+  ./scripts/getOptions.pl $i
 done
