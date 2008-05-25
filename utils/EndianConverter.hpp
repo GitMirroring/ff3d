@@ -57,6 +57,18 @@ void littleEndianize(Vector<T>& values)
 }
 
 template <typename T>
+void fromLittleEndian(T& value)
+{
+  invertEndianess(value);
+}
+
+template <typename T>
+void fromLittleEndian(Vector<T>& values)
+{
+  invertEndianess(values);
+}
+
+template <typename T>
 void bigEndianize(T& value)
 {
   ;
@@ -64,6 +76,18 @@ void bigEndianize(T& value)
 
 template <typename T>
 void bigEndianize(Vector<T>& values)
+{
+  ;
+}
+
+template <typename T>
+void fromBigEndian(T& value)
+{
+  ;
+}
+
+template <typename T>
+void fromBigEndian(Vector<T>& values)
 {
   ;
 }
@@ -83,6 +107,18 @@ void littleEndianize(Vector<T>& values)
 }
 
 template <typename T>
+void fromLittleEndian(T& value)
+{
+  ;
+}
+
+template <typename T>
+void fromLittleEndian(Vector<T>& values)
+{
+  ;
+}
+
+template <typename T>
 void bigEndianize(T& value)
 {
   invertEndianess(value);
@@ -90,6 +126,19 @@ void bigEndianize(T& value)
 
 template <typename T>
 void bigEndianize(Vector<T>& values)
+{
+  invertEndianess(values);
+}
+
+
+template <typename T>
+void fromBigEndian(T& value)
+{
+  invertEndianess(value);
+}
+
+template <typename T>
+void fromBigEndian(Vector<T>& values)
 {
   invertEndianess(values);
 }
