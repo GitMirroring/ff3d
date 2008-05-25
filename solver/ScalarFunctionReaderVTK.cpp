@@ -36,8 +36,10 @@
 
 #include <XMLContentPosition.hpp>
 
-#include <fstream>
+#include <EndianConverter.hpp>
 
+#include <fstream>
+#include <sstream>
 
 ConstReferenceCounting<ScalarFunctionBase>
 ScalarFunctionReaderVTK::
@@ -54,7 +56,7 @@ getFunction() const
 
   XMLFileReader::instance().read(__filename);
 
-  const XMLTree& xmlTree = * XMLFileReader::instance().xmlTree();
+  const XMLTree& xmlTree = *XMLFileReader::instance().xmlTree();
   xmlTree.check();
 
   // getting file type
@@ -109,13 +111,29 @@ getFunction() const
 		       ErrorHandler::normal);      
   }
 
-    ReferenceCounting<XMLTag> dataArray = 0;
+  ReferenceCounting<XMLTag> dataArray = 0;
 
-    // looking for point data field
-    if (xmlTree.hasTag(">VTKFile>"+filetype->value()+">Piece>PointData>DataArray")) {
-      XMLTree::const_range pointDataRange = xmlTree.findTagRange(">VTKFile>"+filetype->value()+">Piece>PointData>DataArray");
-      for (XMLTree::TagList::const_iterator iDataArray = pointDataRange.first;
-	   iDataArray != pointDataRange.second; ++iDataArray) {
+  // looking for point data field
+  if (xmlTree.hasTag(">VTKFile>"+filetype->value()+">Piece>PointData>DataArray")) {
+    XMLTree::const_range pointDataRange = xmlTree.findTagRange(">VTKFile>"+filetype->value()+">Piece>PointData>DataArray");
+    for (XMLTree::TagList::const_iterator iDataArray = pointDataRange.first;
+	 iDataArray != pointDataRange.second; ++iDataArray) {
+      ReferenceCounting<XMLAttribute> name = iDataArray->second->findAttribute("Name");
+      if (name->value() == __functionName) {
+	dataArray = iDataArray->second;
+	ReferenceCounting<XMLAttribute> components = dataArray->findAttribute("NumberOfComponents","1");
+	std::istringstream is(components->value());
+	is >> numberOfComponents;
+	break;
+      }
+    }
+  }
+
+  if (dataArray == 0) { // looking for array data field
+    if (xmlTree.hasTag(">VTKFile>"+filetype->value()+">Piece>CellData>DataArray")) {
+      XMLTree::const_range cellDataRange = xmlTree.findTagRange(">VTKFile>"+filetype->value()+">Piece>CellData>DataArray");
+      for (XMLTree::TagList::const_iterator iDataArray = cellDataRange.first;
+	   iDataArray != cellDataRange.second; ++iDataArray) {
 	ReferenceCounting<XMLAttribute> name = iDataArray->second->findAttribute("Name");
 	if (name->value() == __functionName) {
 	  dataArray = iDataArray->second;
@@ -126,51 +144,150 @@ getFunction() const
 	}
       }
     }
+  }
 
-    if (dataArray == 0) { // looking for array data field
-      if (xmlTree.hasTag(">VTKFile>"+filetype->value()+">Piece>CellData>DataArray")) {
-	XMLTree::const_range cellDataRange = xmlTree.findTagRange(">VTKFile>"+filetype->value()+">Piece>CellData>DataArray");
-	for (XMLTree::TagList::const_iterator iDataArray = cellDataRange.first;
-	     iDataArray != cellDataRange.second; ++iDataArray) {
-	  ReferenceCounting<XMLAttribute> name = iDataArray->second->findAttribute("Name");
-	  if (name->value() == __functionName) {
-	    dataArray = iDataArray->second;
-	    ReferenceCounting<XMLAttribute> components = dataArray->findAttribute("NumberOfComponents","1");
-	    std::istringstream is(components->value());
-	    is >> numberOfComponents;
-	    break;
-	  }
-	}
-      }
-    }
+  if (dataArray == 0) {
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "cannot find field '"+__functionName+"' in '"+__filename+"'",
+		       ErrorHandler::normal);
+  }
 
-    if (dataArray == 0) {
+  ConstReferenceCounting<XMLAttribute> format = dataArray->findAttribute("format");
+  ffout(3) << " - format for \'" << __functionName << "\' is: " << format->value() << '\n';
+
+  if (__componentNumber>=numberOfComponents) {
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "The function '"+__functionName+"' of the file '"+__filename
+		       +"' does only contain "+stringify(__componentNumber)+" components.\n"
+		       +"Cannot read component number "+stringify(__componentNumber),
+		       ErrorHandler::normal);
+  }
+
+  v.resize(numberOfPoints);
+
+  if (format->value() == "appended") {
+    ConstReferenceCounting<XMLAttribute> offset = dataArray->findAttribute("offset");
+    if (offset == 0) {
       throw ErrorHandler(__FILE__,__LINE__,
-			 "cannot find field '"+__functionName+"' in '"+__filename+"'",
+			 "cannot find offset for '"+__functionName+"' in '"+__filename+"'",
 			 ErrorHandler::normal);
     }
 
+    ReferenceCounting<XMLTag> appendedData = xmlTree.findTag(">VTKFile>AppendedData");
+
+    if (appendedData == 0) {
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "cannot find AppendedData to read '"+__functionName+"' in '"+__filename+"'",
+			 ErrorHandler::normal);
+    }
+    ConstReferenceCounting<XMLContentBase> content = appendedData->content();
+    if (content == 0) {
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "cannot find AppendedData content for '"+__functionName+"' in '"+__filename+"'",
+			 ErrorHandler::normal);
+    }
+
+    ReferenceCounting<XMLAttribute> endianness = vtkfile->findAttribute("byte_order");
+    ffout(3) << " - endianness is '" << endianness->value() << "'\n";
+    bool littleEndian = true;
+    if (endianness->value() == "LittleEndian") {
+      littleEndian = true;
+    } else if (endianness->value() == "BigEndian") {
+      littleEndian = false;
+    } else {
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "unknown endianness type",
+			 ErrorHandler::normal);
+    }
+
+    switch(content->type()) {
+    case XMLContentBase::filePosition: {
+      const XMLContentPosition& position = dynamic_cast<const XMLContentPosition&>(*content);
+
+      fin.seekg(position.position(),std::ios_base::beg);
+      fin.unget();
+
+      char c =0;
+      fin.get(c);
+      if(c != '_') {
+	throw ErrorHandler(__FILE__,__LINE__,
+			   "'_' character disappeared since parser was called!",
+			   ErrorHandler::unexpected);
+      }
+      
+      std::stringstream s;
+      s << offset->value() << std::ends;
+      int offsetValue = 0;
+      s >> offsetValue;
+
+      fin.seekg(offsetValue,std::ios_base::cur);
+
+      int dataSize = 0;
+      fin.read(reinterpret_cast<char*>(&dataSize),sizeof(int));
+      if (littleEndian) {
+	fromLittleEndian(dataSize);
+      } else {
+	fromBigEndian(dataSize);
+      }
+
+      if (static_cast<size_t>(dataSize) != sizeof(real_t)*numberOfPoints*numberOfComponents) {
+	throw ErrorHandler(__FILE__,__LINE__,
+			   "data storage inconsistency while reading function '"+__functionName+"' of file '"+__filename+"'",
+			   ErrorHandler::normal);
+      }
+
+      Vector<real_t> allValues(numberOfComponents*numberOfPoints);
+      fin.read(reinterpret_cast<char*>(&(allValues[0])),sizeof(real_t)*allValues.size());
+      if (littleEndian) {
+	fromLittleEndian(allValues);
+      } else {
+	fromBigEndian(allValues);
+      }
+
+      switch (__mesh->type()) {
+      case Mesh::cartesianHexahedraMesh: {
+	const Structured3DMesh& mesh = dynamic_cast<const Structured3DMesh&>(*__mesh);
+
+	size_t number=0;
+	for (size_t k=0; k<mesh.shape().nz(); ++k) {
+	  for (size_t j=0; j<mesh.shape().ny(); ++j) {
+	    for (size_t i=0; i<mesh.shape().nx(); ++i) {
+	      v[mesh.shape()(i,j,k)] = allValues[number*numberOfComponents+__componentNumber];
+	      number++;
+	    }
+	  }
+	}
+	break;
+      }
+      default: {	
+ 	for (size_t i=0; i<numberOfPoints; ++i) {
+	  v[i] = allValues[numberOfComponents*i+__componentNumber];
+	}
+      }
+      }
+      break;
+    }
+    default: {
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "Bad content for '"+__functionName+"' in '"+__filename+"'",
+			 ErrorHandler::normal);
+
+    } 
+    }
+
+  } else if (format->value() == "ascii") {
     ConstReferenceCounting<XMLContentBase> content = dataArray->content();
+
     if (content == 0) {
       throw ErrorHandler(__FILE__,__LINE__,
 			 "cannot find content for '"+__functionName+"' in '"+__filename+"'",
 			 ErrorHandler::normal);
     }
 
-    if (__componentNumber>=numberOfComponents) {
-      throw ErrorHandler(__FILE__,__LINE__,
-			 "The function '"+__functionName+"' of the file '"+__filename
-			 +"' does only contain "+stringify(__componentNumber)+" components.\n"
-			 +"Cannot read component number "+stringify(__componentNumber),
-			 ErrorHandler::normal);
-    }
-
-
     switch(content->type()) {
     case XMLContentBase::filePosition: {
       const XMLContentPosition& position = dynamic_cast<const XMLContentPosition&>(*content);
 
-      v.resize(numberOfPoints);
       fin.seekg(position.position(),std::ios_base::beg);
       fin.unget();
       switch (__mesh->type()) {
@@ -209,7 +326,11 @@ getFunction() const
 
     } 
     }
-
+  } else {
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "Format '"+format->value()+"' is not supported",
+		       ErrorHandler::normal);    
+  }
 
   FEMFunctionBuilder builder;
   ScalarDiscretizationTypeFEM d(ScalarDiscretizationTypeBase::lagrangianFEM1);
