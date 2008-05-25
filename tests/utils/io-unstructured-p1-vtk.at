@@ -34,24 +34,35 @@ vector n = (3,2,5);
 mesh m = tetrahedrize(structured(n,a,b));
 
 femfunction f(m) = x*y*z;
-double intf = int[m](f);
 
-save(vtk,"f",{x,[f,z+1,-y+2]},m);
+save(vtk,"f-text",{x,[f,z+1,-y+2]},m,unix);
 
-function zp1 = read(vtk,"f.vtu":"[f,(z+1),(-y+2)]":1,m);
-double error = int[m](abs(z+1-zp1));
+function zp1 = read(vtk,"f-text.vtu":"[f,(z+1),(-y+2)]":1,m);
+double error_text = int[m](abs(z+1-zp1));
 
-if (error < 1E-8) {
-  cout << "read: ok\n";
+if (error_text < 1E-8) {
+  cout << "read text: ok\n";
 } else {
-  cout << "read: failed\n";
+  cout << "read text (" << error_text << "): failed\n";
 }
 
-cat("f.vtu");
+save(vtk,"f-binary",{x,[f,z+1,-y+2]},m,binary);
+
+function _yp2 = read(vtk,"f-binary.vtu":"[f,(z+1),(-y+2)]":2,m);
+double error_binary = int[m](abs(-y+2-_yp2));
+
+if (error_binary < 1E-8) {
+  cout << "read binary: ok\n";
+} else {
+  cout << "read binary (" << error_binary << "): failed\n";
+}
+
+cat("f-text.vtu");
 ]])
 
 AT_CHECK([$abs_top_builddir/ff3d]EXEEXT [-nw -np -V 0 test.ff],0,
-[[read: ok
+[[read text: ok
+read binary: ok
 <?xml version="1.0"?>
 <VTKFile type="UnstructuredGrid">
   <UnstructuredGrid>

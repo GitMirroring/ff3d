@@ -34,24 +34,37 @@ vector n = (3,2,5);
 mesh m = structured(n,a,b);
 
 femfunction f(m) = x*y*z;
-double intf = int[m](f);
 
-save(vtk,"f",{x,[f,z+1,-y+2]},m);
+// Saves using text mode
+save(vtk,"f-text",{x,[f,z+1,-y+2]},m,unix);
 
-function zp1 = read(vtk,"f.vti":"[f,(z+1),(-y+2)]":1,m);
-double error = int[m](abs(z+1-zp1));
+// Saves using binary mode
+save(vtk,"f-binary",{x,[f,z+1,-y+2]},m,binary);
 
-if (error < 1E-8) {
-  cout << "read: ok\n";
+function zp1 = read(vtk,"f-text.vti":"[f,(z+1),(-y+2)]":1,m);
+double error_text = int[m](abs(z+1-zp1));
+
+if (error_text < 1E-8) {
+  cout << "read text: ok\n";
 } else {
-  cout << "read: failed\n";
+  cout << "read text: failed (" << error_text << ")\n";
 }
 
-cat("f.vti");
+function _yp2 = read(vtk,"f-binary.vti":"[f,(z+1),(-y+2)]":2,m);
+double error_binary = int[m](abs(-y+2-_yp2));
+
+if (error_binary < 1E-8) {
+  cout << "read binary: ok\n";
+} else {
+  cout << "read binary: failed (" << error_binary << ")\n";
+}
+
+cat("f-text.vti");
 ]])
 
 AT_CHECK([$abs_top_builddir/ff3d]EXEEXT [-nw -np -V 0 test.ff],0,
-[[read: ok
+[[read text: ok
+read binary: ok
 <?xml version="1.0"?>
 <VTKFile type="ImageData">
   <ImageData Origin="0 0 0" Spacing="1 3 0.25" WholeExtent="0 2 0 1 0 4">
