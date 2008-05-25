@@ -84,7 +84,6 @@ public:
     typedef typename DataTypeTraits<T>::DataType DataType;
 
     int size = values.size()*sizeof(DataType);
-
     this->__add(size);
     for (size_t i=0; i<values.size(); ++i) {
       DataType v = values[i];
@@ -940,7 +939,8 @@ WriterVTK(ConstReferenceCounting<Mesh> mesh,
   : WriterBase(mesh,
 	       filename,
 	       fileDescriptor),
-    __binary(fileDescriptor.type() == FileDescriptor::binary)
+    __binary((fileDescriptor.type() == FileDescriptor::binary) or 
+	     (fileDescriptor.type() == FileDescriptor::formatDefault))
 {
   ;
 }
