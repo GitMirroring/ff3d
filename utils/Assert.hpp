@@ -29,6 +29,7 @@
 
 #include <signal.h>
 
+#include <cstdlib>
 #include <iostream>
 
 #include <RunningOptions.hpp>
