@@ -2701,10 +2701,10 @@ places the three components of a field stored in the file
 \texttt{velocity.bb} into three functions \texttt{u}, \texttt{v} and
 \texttt{w}.
 \begin{code}
-  function u = read(medit,"ns.vti":"[u,v,w]":0,M);
-  function v = read(medit,"ns.vti":"[u,v,w]":1,M);
-  function w = read(medit,"ns.vti":"[u,v,w]":2,M);
-  function p = read(medit,"ns.vti":"p",M);
+  function u = read(vtk,"ns.vti":"[u,v,w]":0,M);
+  function v = read(vtk,"ns.vti":"[u,v,w]":1,M);
+  function w = read(vtk,"ns.vti":"[u,v,w]":2,M);
+  function p = read(vtk,"ns.vti":"p",M);
 \end{code}
 reads the field labeled \texttt{[u,v,w]} and the function \texttt{p}
 from the same file.
