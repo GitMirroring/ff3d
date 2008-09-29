@@ -42,6 +42,7 @@ class MeshExpressionStructured;
 class SceneExpression;
 class DomainExpression;
 class OFStreamExpression;
+class IFStreamExpression;
 
 class UnknownExpression;
 class UnknownListExpression;
@@ -72,6 +73,9 @@ class OptionExpression;
 class OStreamExpression ;
 class OStreamExpressionList ;
 
+class IStreamExpression ;
+class IStreamExpressionList ;
+
 class SolverOptionsExpression;
 class SubOptionExpression;
 class SubOptionListExpression;
@@ -81,6 +85,7 @@ class RealVariable;
 class Vector3Variable;
 class FunctionVariable;
 class OFStreamVariable;
+class IFStreamVariable;
 
 class FunctionVariable;
 

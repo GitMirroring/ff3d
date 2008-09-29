@@ -69,6 +69,9 @@
 #include <VariationalDirichletListExpression.hpp>
 
 #include <OStreamExpressionList.hpp>
+#include <IStreamExpressionList.hpp>
+
+#include <IStreamExpression.hpp>
 
 #include <ScalarFunctionNormal.hpp>
 
@@ -117,6 +120,7 @@ void FFLexer::define(Lexer::KeyWordList& kw)
   kw["domain"] = DOMAIN_;
 
   kw["ofstream"] = OFSTREAM;
+  kw["ifstream"] = IFSTREAM;
 
   // statements
   kw["do"] = DO;
@@ -174,6 +178,7 @@ void FFLexer::define(Lexer::KeyWordList& kw)
 
   kw["cout"] = COUT;
   kw["cerr"] = CERR;
+  kw["cin"] = CIN;
 
   kw["read"] = READ;
   kw["save"] = SAVE;

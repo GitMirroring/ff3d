@@ -72,6 +72,22 @@ void RealExpressionVariable::execute()
   __realValue = __expression->realValue();
 }
 
+std::istream& RealExpressionVariable::
+_get(std::istream& is)
+{
+  if (not (is >> __realValue)) {
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "Cannot read real value",
+		       ErrorHandler::normal);
+  }
+  RealVariable* realVariable = VariableRepository::instance().findVariable<RealVariable>(__variableName);
+
+  (*realVariable) = new RealExpressionValue(__realValue);
+
+  return is;
+}
+
+
 RealExpressionVariable::
 RealExpressionVariable(const std::string& variableName)
   : __variableName(variableName),

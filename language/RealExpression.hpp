@@ -147,6 +147,9 @@ private:
   ReferenceCounting<RealVariable> __realVariable;
   ReferenceCounting<RealExpression> __expression;
 
+  //! Read *this to the input is.
+  std::istream& _get(std::istream& is);
+
 public:
   friend class RealExpressionPreIncrement;
   friend class RealExpressionPostIncrement;

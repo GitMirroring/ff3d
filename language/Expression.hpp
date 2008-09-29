@@ -49,10 +49,13 @@ public:
     fieldlist,
     function,
 
+    ifstreamexpression,
     integrated,
     integratedOperator,
     insideExpression,
     insideListExpression,
+    istreamexpression,
+    istreamExpressionList,
 
     linearExp,
 
@@ -113,6 +116,15 @@ protected:
   //! Writes *this to the output os.
   virtual std::ostream& put(std::ostream& os) const = 0;
 
+  //! Read *this to the input is.
+  virtual std::istream& _get(std::istream& is)
+  {
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "operator >> is not supported for this expression",
+		       ErrorHandler::normal);
+    return is;
+  }
+
 public:
   //! return the type.
   const Expression::Type& type() const
@@ -126,9 +138,15 @@ public:
   virtual void execute() = 0;
 
   //! this function allows to output expressions.
-  friend std::ostream& operator<< (std::ostream& os, const Expression& e)
+  friend std::ostream& operator << (std::ostream& os, const Expression& e)
   {
     return e.put(os);
+  }
+
+  //! this function allows to read expressions from streams
+  friend std::istream& operator >> (std::istream& is, Expression& e)
+  {
+    return e._get(is);
   }
 
   Expression(const Expression::Type& t)

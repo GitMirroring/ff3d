@@ -28,6 +28,7 @@
 #include <SceneExpression.hpp>
 #include <DomainExpression.hpp>
 #include <OFStreamExpression.hpp>
+#include <IFStreamExpression.hpp>
 
 ReferenceCounting<RealExpression>
 RealVariable::
@@ -340,6 +341,54 @@ OFStreamVariable::OFStreamVariable(const OFStreamVariable& rv)
 }
 
 OFStreamVariable::~OFStreamVariable()
+{
+  ;
+}
+
+
+
+ReferenceCounting<IFStreamExpression>
+IFStreamVariable::
+expression() const
+{
+  if(__expression == 0) {
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "undefined ifstream '"+name()+"'",
+		       ErrorHandler::normal);
+  }
+  return __expression;
+}
+
+ConstReferenceCounting<IFStreamExpression>
+IFStreamVariable::
+operator=(ReferenceCounting<IFStreamExpression> e)
+{
+  __expression = e;
+  return __expression;
+}
+
+IFStreamVariable::IFStreamVariable(const std::string& name)
+  : Variable(name, Variable::ifstream),
+    __expression(0)
+{
+  ;
+}
+
+IFStreamVariable::IFStreamVariable(const std::string& name,
+			       ReferenceCounting<IFStreamExpression> expression)
+  : Variable(name, Variable::ifstream),
+    __expression(expression)
+{
+  ;
+}
+
+IFStreamVariable::IFStreamVariable(const IFStreamVariable& rv)
+  : Variable(rv),
+    __expression(rv.__expression)
+{
+}
+
+IFStreamVariable::~IFStreamVariable()
 {
   ;
 }

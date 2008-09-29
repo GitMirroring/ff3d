@@ -36,6 +36,7 @@ public:
   enum Type {
     domain,
     function,
+    ifstream,
     mesh,
     ofstream,
     real,
@@ -360,6 +361,37 @@ public:
   OFStreamVariable(const OFStreamVariable& rv);
 
   ~OFStreamVariable();
+};
+
+
+/*!
+  \class IFStreamVariable
+
+  This class allow manipulation of ifstream variables.
+
+  \author Stephane Del Pino
+ */
+class IFStreamExpression;
+class IFStreamVariable
+  : public Variable
+{
+private:
+  ReferenceCounting<IFStreamExpression> __expression;
+
+public:
+  ReferenceCounting<IFStreamExpression> expression() const;
+
+  ConstReferenceCounting<IFStreamExpression>
+  operator=(ReferenceCounting<IFStreamExpression> e);
+
+  IFStreamVariable(const std::string& name);
+
+  IFStreamVariable(const std::string& name,
+		   ReferenceCounting<IFStreamExpression> expression);
+
+  IFStreamVariable(const IFStreamVariable& rv);
+
+  ~IFStreamVariable();
 };
 
 #endif // VARIABLE_HPP

@@ -63,12 +63,18 @@ noinst_HEADERS	=					\
 	FunctionExpressionUnaryMinus.hpp		\
 	FunctionExpressionValue.hpp			\
 	FunctionExpressionVariable.hpp			\
+	IFStreamExpression.hpp				\
+	IFStreamExpressionUndefined.hpp			\
+	IFStreamExpressionValue.hpp			\
+	IFStreamExpressionVariable.hpp			\
 	Information.hpp					\
 	InsideExpression.hpp				\
 	InsideListExpression.hpp			\
 	Instruction.hpp					\
 	IntegratedExpression.hpp			\
 	IntegratedOperatorExpression.hpp		\
+	IStreamExpression.hpp				\
+	IStreamExpressionList.hpp			\
 	Lexer.hpp					\
 	LinearExpression.hpp				\
 	MeshExpression.hpp				\
@@ -163,9 +169,11 @@ libfflanguage_a_SOURCES=				\
 	FunctionExpressionUnaryMinus.cpp		\
 	FunctionExpressionValue.cpp			\
 	FunctionExpressionVariable.cpp			\
+	IFStreamExpressionVariable.cpp			\
 	Information.cpp					\
 	Instruction.cpp					\
 	InsideListExpression.cpp			\
+	IStreamExpression.cpp                           \
 	MeshExpression.cpp				\
 	MultiLinearExpression.cpp			\
 	MultiLinearExpressionSum.cpp			\

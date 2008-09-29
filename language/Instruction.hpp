@@ -28,6 +28,7 @@
 #include <SceneExpression.hpp>
 #include <Variable.hpp>
 #include <OStreamExpression.hpp>
+#include <IStreamExpression.hpp>
 
 #include <FileDescriptor.hpp>
 #include <FieldExpressionList.hpp>
@@ -57,6 +58,7 @@ public:
     declaration,
     affectation,
     increment,
+    input,
     decrement,
     evaluation,
 
@@ -348,6 +350,44 @@ public:
   }
 
   ~InstructionOutput()
+  {
+    ;
+  }
+};
+
+class InstructionInput
+  : public Instruction
+{
+private:
+  ReferenceCounting<IStreamExpression> __istream;
+  ReferenceCounting<Expression> __expression;
+
+public:
+  void execute()
+  {
+    __istream->execute();
+    __expression->execute();
+    *__istream >> *__expression;
+  }
+
+  InstructionInput(ReferenceCounting<IStreamExpression> i,
+		   ReferenceCounting<Expression> e)
+    : Instruction(Instruction::input),
+      __istream(i),
+      __expression(e)
+  {
+    ;
+  }
+
+  InstructionInput(const InstructionInput& I)
+    : Instruction(I),
+      __istream(I.__istream),
+      __expression(I.__expression)    
+  {
+    ;
+  }
+
+  ~InstructionInput()
   {
     ;
   }

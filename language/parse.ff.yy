@@ -105,6 +105,15 @@
 #include <MultiLinearExpression.hpp>
 #include <MultiLinearFormExpression.hpp>
 
+#include <IFStreamExpression.hpp>
+#include <IFStreamExpressionUndefined.hpp>
+#include <IFStreamExpressionValue.hpp>
+#include <IFStreamExpressionVariable.hpp>
+
+#include <IStreamExpression.hpp>
+#include <IStreamExpressionList.hpp>
+
+#include <OFStreamExpression.hpp>
 #include <OFStreamExpressionUndefined.hpp>
 #include <OFStreamExpressionValue.hpp>
 #include <OFStreamExpressionVariable.hpp>
@@ -177,6 +186,7 @@
   SceneExpression* scene;
   DomainExpression* domain;
   OFStreamExpression* ofstream;
+  IFStreamExpression* ifstream;
 
   UnknownExpression* unknownExpression;
   UnknownListExpression* unknownList;
@@ -207,6 +217,9 @@
   OStreamExpression * ostreamExpression;
   OStreamExpressionList * ostreamExpressionList;
 
+  IStreamExpression * istreamExpression;
+  IStreamExpressionList * istreamExpressionList;
+
   SolverOptionsExpression* solver;
   SubOptionExpression* subOption;
   SubOptionListExpression* subOptionList;
@@ -216,6 +229,7 @@
   Vector3Variable* vector3Variable;
   FunctionVariable* functionVariable;
   OFStreamVariable* ofstreamVariable;
+  IFStreamVariable* ifstreamVariable;
 
   FunctionVariable* unknownVariable;
 
@@ -270,6 +284,7 @@
 %token <str> VARTESTFUNCTIONID "test function variable"
 
 %token <str> VAROFSTREAMID
+%token <str> VARIFSTREAMID
 
 %type <integratedFunction> operatorFunctionExp
 %type <integratedFunction> operatorOrFunctionExp
@@ -300,6 +315,7 @@
 %type <unknownList> unknownlistexp declareSolve "unknown list"
 
 %type <ofstream> ofstreamexp "ofstream"
+%type <ifstream> ifstreamexp "ifstream"
 
 %type <testFunction> testfunctionexp "test function"
 %type <testFunctionList> testFunctionsExp testfunctionlistexp "test function list"
@@ -352,6 +368,10 @@
 %type <expression> ofluxexp
 %type <ostreamExpressionList> ofluxexplist
 
+%type <istreamExpression> istreamexp "istream"
+%type <expression> ifluxexp
+%type <istreamExpressionList> ifluxexplist
+
 %token TRANSFORM SIMPLIFY EXTRACT PERIODIC
 
 %token <str> DXYZ
@@ -364,6 +384,7 @@
 %token MESH "mesh"
 %token DOMAIN_ "domain" /* Cannot use DOMAIN (used by math.h) */
 %token OFSTREAM "ofstream"
+%token IFSTREAM "ifstream"
 
 %token<str> STRING
 
@@ -436,6 +457,7 @@
 %token TESTS
 %token IN ON BY INSIDE OUTSIDE POV
 %token COUT
+%token CIN
 %token CERR
 
 %token <str> ITEMS
@@ -779,6 +801,22 @@ declaration:
   $$ = new InstructionDeclaration<OFStreamExpression,
                                   OFStreamVariable>(*$2,$4);
 }
+| IFSTREAM NAME
+{
+  VariableLexerRepository::instance().add(*$2,VARIFSTREAMID);
+
+  ReferenceCounting<IFStreamExpression> ifstreamExpression
+    = new IFStreamExpressionUndefined();
+  $$ = new InstructionDeclaration<IFStreamExpression,
+                                  IFStreamVariable>(*$2,ifstreamExpression);
+}
+| IFSTREAM NAME '=' ifstreamexp
+{
+  VariableLexerRepository::instance().add(*$2,VARIFSTREAMID);
+
+  $$ = new InstructionDeclaration<IFStreamExpression,
+                                  IFStreamVariable>(*$2,$4);
+}
 ;
 
 affectation:
@@ -827,6 +865,11 @@ affectation:
   $$ = new InstructionAffectation<OFStreamExpression,
                                   OFStreamVariable>($1,$3);
 }
+| VARIFSTREAMID '=' ifstreamexp
+{
+  $$ = new InstructionAffectation<IFStreamExpression,
+                                  IFStreamVariable>($1,$3);
+}
 ;
 
 declareSolve:
@@ -840,6 +883,10 @@ otherinst:
   ostreamexp ofluxexplist ';'
 {
   $$ = new InstructionOutput($1,$2);
+}
+| istreamexp ifluxexplist ';'
+{
+  $$ = new InstructionInput($1,$2);
 }
 | CAT '(' stringexp ')' ';'
 {
@@ -989,6 +1036,17 @@ ostreamexp:
 }
 ;
 
+istreamexp:
+  CIN
+{
+  $$ = new IStreamExpression(&std::cin);
+}
+| VARIFSTREAMID
+{
+  $$ = new IStreamExpression($1);
+}
+;
+
 ofluxexplist:
 {
   $$ = new OStreamExpressionList();
@@ -996,6 +1054,16 @@ ofluxexplist:
 | ofluxexplist LRAFTER ofluxexp
 {
   (*$$) << $3;
+}
+;
+
+ifluxexplist:
+{
+  $$ = new IStreamExpressionList();
+}
+| ifluxexplist RRAFTER ifluxexp
+{
+  (*$$) >> $3;
 }
 ;
 
@@ -1015,6 +1083,13 @@ ofluxexp:
 | vector3exp
 {
   $$ = $1;
+}
+;
+
+ifluxexp:
+  VARREALID
+{
+  $$ = new RealExpressionVariable($1);
 }
 ;
 
@@ -1154,6 +1229,17 @@ ofstreamexp:
 | VAROFSTREAMID
 {
   $$ = new OFStreamExpressionVariable($1);
+}
+;
+
+ifstreamexp:
+  IFSTREAM '(' stringexp ')'
+{
+  $$ = new IFStreamExpressionValue($3);
+}
+| VARIFSTREAMID
+{
+  $$ = new IFStreamExpressionVariable($1);
 }
 ;
 
