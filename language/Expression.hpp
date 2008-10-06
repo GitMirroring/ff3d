@@ -24,6 +24,8 @@
 #include <ReferenceCounting.hpp>
 #include <StreamCenter.hpp>
 
+#include <ErrorHandler.hpp>
+
 /**
  * @file   Expression.hpp
  * @author Stephane Del Pino
