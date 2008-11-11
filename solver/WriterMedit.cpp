@@ -55,15 +55,15 @@ __fillCrossedComponent(const FieldOfScalarFunction& field,
       if ((fem.baseMesh() == __mesh) and
 	  ((fem.discretizationType() == ScalarDiscretizationTypeBase::lagrangianFEM1))) {
 	for (size_t j=0; j<fem.values().size(); ++j) {
-	  values[numberOfComponents*j+i] = fem[i];
+	  values[numberOfComponents*j+i] = fem[j];
 	}
 	break;
-	} // if not continues the standard method
-      }
+      } // if not continues the standard method
+    }
     default: {
       for (size_t j=0; j<__mesh->numberOfVertices(); ++j) {
 	const TinyVector<3,real_t>& X = __mesh->vertex(j);
-	  values[numberOfComponents*j+i] = function(X);
+	values[numberOfComponents*j+i] = function(X);
       }
     }
     }
