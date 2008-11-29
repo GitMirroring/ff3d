@@ -209,6 +209,7 @@ private:
   ReferenceCounting<FunctionExpression> __realFunction;
   ReferenceCounting<MeshExpression> __mesh;
   const ScalarDiscretizationTypeBase::Type __discretizationType;
+  ReferenceCounting<Vector3Expression> __integrationDegrees;
 
   template <typename MeshType, typename QuadratureType>
   real_t __integrate(const MeshType& M, const QuadratureType& Q, FunctionExpression& f);
@@ -223,7 +224,8 @@ public:
 
   RealExpressionIntegrate(ReferenceCounting<FunctionExpression> f,
 			  ReferenceCounting<MeshExpression> m,
-			  const ScalarDiscretizationTypeBase::Type& discretizationType = ScalarDiscretizationTypeBase::lagrangianFEM1);
+			  const ScalarDiscretizationTypeBase::Type& discretizationType = ScalarDiscretizationTypeBase::lagrangianFEM1,
+			  ReferenceCounting<Vector3Expression> integrationDegrees = 0);
 
   RealExpressionIntegrate(const RealExpressionIntegrate& e);
 

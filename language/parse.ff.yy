@@ -2236,6 +2236,10 @@ realexp:
 {
   $$ = new RealExpressionIntegrate($8,$3,$5);
 }
+| INT '[' meshexp ':' DISCRETIZATIONTYPE ':' vector3exp ']' '(' fdexp ')'
+{
+  $$ = new RealExpressionIntegrate($10,$3,$5,$7);
+}
 | MINMAX '[' meshexp ']' '(' fdexp ')'
 {
   $$ = new RealExpressionMinMax($1,$6,$3);

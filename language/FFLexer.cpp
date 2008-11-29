@@ -167,6 +167,7 @@ void FFLexer::define(Lexer::KeyWordList& kw)
   kw["P0"] = DISCRETIZATIONTYPE;
   kw["P1"] = DISCRETIZATIONTYPE;
   kw["P2"] = DISCRETIZATIONTYPE;
+  kw["Legendre"] = DISCRETIZATIONTYPE;
 
   kw["coarsemesh"] = COARSEMESH;
   kw["finemesh"] = FINEMESH;

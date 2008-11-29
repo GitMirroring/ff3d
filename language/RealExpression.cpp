@@ -32,6 +32,7 @@
 #include <MeshOfTetrahedra.hpp>
 #include <SurfaceMeshOfTriangles.hpp>
 #include <SurfaceMeshOfQuadrangles.hpp>
+#include <OctreeMesh.hpp>
 
 #include <SpectralMesh.hpp>
 #include <SpectralConformTransformation.hpp>
@@ -358,10 +359,82 @@ void RealExpressionIntegrate::execute()
 	}
       }
     }
-    integral =  integral *1/(transformX.inverseDeterminant()
-			     * transformY.inverseDeterminant()
-			     *transformZ.inverseDeterminant()
-			     );   
+    integral =  integral / (transformX.inverseDeterminant()*
+			    transformY.inverseDeterminant()*
+			    transformZ.inverseDeterminant());   
+    break;
+  }
+  case Mesh::octreeMesh: {
+    if (__discretizationType != ScalarDiscretizationTypeBase::spectralLegendre) {
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "Integration over octree meshes requires Legendre discretization!",
+			 ErrorHandler::normal);
+    }
+
+    if (__integrationDegrees == 0) {
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "Integration over octree meshes requires degrees specification!",
+			 ErrorHandler::normal);
+    }
+
+    __integrationDegrees->execute();
+    const TinyVector<3,real_t> degrees(__integrationDegrees->value(0),
+				       __integrationDegrees->value(1),
+				       __integrationDegrees->value(2));
+
+    const OctreeMesh& octreeMesh
+      = static_cast<const OctreeMesh&>(M);
+
+    const ScalarFunctionBase& integratedFunction = *f.function();
+
+    const GaussLobatto& gaussLobattoX = GaussLobattoManager::instance().get(degrees[0]+1);
+    const GaussLobatto& gaussLobattoY = GaussLobattoManager::instance().get(degrees[1]+1);
+    const GaussLobatto& gaussLobattoZ = GaussLobattoManager::instance().get(degrees[2]+1);
+
+    for (OctreeMesh::const_iterator iCell(octreeMesh); 
+	 not(iCell.end()); ++iCell) {
+      const CartesianHexahedron& Q = *iCell;
+
+      TinyVector<3, real_t> X;
+      Interval intervalX(Q(0)[0],Q(6)[0]);
+      Interval intervalY(Q(0)[1],Q(6)[1]);
+      Interval intervalZ(Q(0)[2],Q(6)[2]);
+    
+      SpectralConformTransformation  transformX(intervalX);
+      SpectralConformTransformation  transformY(intervalY);
+      SpectralConformTransformation  transformZ(intervalZ);
+
+      Vector<real_t>  nodesX(gaussLobattoX.numberOfPoints());
+      for (size_t i=0; i<gaussLobattoX.numberOfPoints(); ++i) {
+	nodesX[i] = transformX(gaussLobattoX(i));
+      }
+      Vector<real_t> nodesY(gaussLobattoY.numberOfPoints());
+      for (size_t i=0; i<gaussLobattoY.numberOfPoints(); ++i) {
+	nodesY[i] = transformY(gaussLobattoY(i));
+      }
+      Vector<real_t> nodesZ(gaussLobattoZ.numberOfPoints());
+      for (size_t i=0; i<gaussLobattoZ.numberOfPoints(); ++i) {
+	nodesZ[i] = transformZ(gaussLobattoZ(i));
+      }
+
+      real_t localIntegral = 0;
+      for (size_t i=0; i < gaussLobattoX.numberOfPoints(); ++i) {
+	X[0]= nodesX[i];
+	const real_t& wi = gaussLobattoX.weight(i);
+	for (size_t j=0; j < gaussLobattoY.numberOfPoints(); ++j) {
+	  X[1] = nodesY[j];
+	  const real_t& wj = gaussLobattoY.weight(j);
+	  for (size_t k=0; k < gaussLobattoZ.numberOfPoints(); ++k) {	  
+	    X[2]= nodesZ[k];
+	    const real_t& wk = gaussLobattoZ.weight(k);
+	    localIntegral += wi * wj * wk *integratedFunction(X);
+	  }
+	}
+      }
+      integral += localIntegral/(transformX.inverseDeterminant()*
+				 transformY.inverseDeterminant()*
+				 transformZ.inverseDeterminant());    
+    }
     break;
   }
   default: {
@@ -376,10 +449,12 @@ void RealExpressionIntegrate::execute()
 
 RealExpressionIntegrate::RealExpressionIntegrate(ReferenceCounting<FunctionExpression> f,
 						 ReferenceCounting<MeshExpression> m,
-						 const ScalarDiscretizationTypeBase::Type& discretizationType)
+						 const ScalarDiscretizationTypeBase::Type& discretizationType,
+						 ReferenceCounting<Vector3Expression> integrationDegrees)
   : __realFunction(f),
     __mesh(m),
-    __discretizationType(discretizationType)
+    __discretizationType(discretizationType),
+    __integrationDegrees(integrationDegrees)
 {
   ;
 }
@@ -387,7 +462,8 @@ RealExpressionIntegrate::RealExpressionIntegrate(ReferenceCounting<FunctionExpre
 RealExpressionIntegrate::RealExpressionIntegrate(const RealExpressionIntegrate& e)
   : __realFunction(e.__realFunction),
     __mesh(e.__mesh),
-    __discretizationType(e.__discretizationType)
+    __discretizationType(e.__discretizationType),
+    __integrationDegrees(e.__integrationDegrees)
 {
 }
 
