@@ -128,8 +128,8 @@ buildMesh()
 	cell[j] = nodeIndex;
 
 	cellToCutNode[nodeIndex] = nodeCoord;
-	cellToCut.push_back(nodeIndex);
       }
+      cellToCut.push_back(cell);
     }
   }
 
