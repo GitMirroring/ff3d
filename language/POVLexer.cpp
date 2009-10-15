@@ -26,6 +26,7 @@
 #include <Stringify.hpp>
 #include <ErrorHandler.hpp>
 
+#include <cstdio>
 #include <cctype>
 #include <sstream>
 

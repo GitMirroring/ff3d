@@ -17,6 +17,8 @@
 
 //  $Id$
 
+#include <cstdio>
+
 #include <StreamCenter.hpp>
 
 #include <Expression.hpp>

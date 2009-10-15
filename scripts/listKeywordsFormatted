@@ -1,4 +1,4 @@
-#! /bin/sh
+#! /bin/bash
 
 NUMBER_OF_COLUMNS=5
 

@@ -216,7 +216,7 @@ public:
    */
   DGFunction(ConstReferenceCounting<MeshType> mesh)
     : DGFunctionBase(mesh,
-		      ScalarDiscretizationTypeBase::Type(FiniteElementTraits::ScalarDiscretizationTypeBase)),
+		      ScalarDiscretizationTypeBase::Type(FiniteElementTraits::scalarDiscretizationTypeBase)),
       __mesh(mesh)
   {
     ;

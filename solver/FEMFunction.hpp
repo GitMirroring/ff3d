@@ -217,7 +217,7 @@ public:
    */
   FEMFunction(ConstReferenceCounting<MeshType> mesh)
     : FEMFunctionBase(mesh,
-		      ScalarDiscretizationTypeBase::Type(FiniteElementTraits::ScalarDiscretizationTypeBase)),
+		      ScalarDiscretizationTypeBase::Type(FiniteElementTraits::scalarDiscretizationTypeBase)),
       __mesh(mesh)
   {
     ;
