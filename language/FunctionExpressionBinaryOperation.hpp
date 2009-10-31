@@ -47,7 +47,7 @@ public:
    * Overload of the execution of Expression
    * 
    */
-  void execute();
+  void __execute();
 
   /** 
    * Returns true if the function has a boundary

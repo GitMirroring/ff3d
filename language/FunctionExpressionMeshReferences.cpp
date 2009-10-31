@@ -49,7 +49,7 @@ put(std::ostream& os) const
 }
 
 void FunctionExpressionMeshReferences::
-execute()
+__execute()
 {
   __referenceSet->execute();
   __mesh->execute();

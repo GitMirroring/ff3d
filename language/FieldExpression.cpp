@@ -53,7 +53,7 @@ field() const
 }
 
 void FieldExpression::
-execute()
+__execute()
 {
   __field = new FieldOfScalarFunction;
   for (size_t i=0; i<__fieldExpression.size(); ++i) {

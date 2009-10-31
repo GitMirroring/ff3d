@@ -65,7 +65,7 @@ public:
     return __discretizationType;
   }
 
-  void execute()
+  void __execute()
   {
     this->__preExecute();
   }

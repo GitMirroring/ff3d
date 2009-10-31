@@ -37,7 +37,7 @@ private:
   ReferenceCounting<SubOptionListExpression> __options;
 public:
 
-  void execute()
+  void __execute()
   {
     (*__name).execute();
     (*__options).execute();

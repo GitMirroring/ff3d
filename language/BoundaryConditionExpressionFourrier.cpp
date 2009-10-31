@@ -41,7 +41,7 @@ put(std::ostream& os) const
 
 void
 BoundaryConditionExpressionFourrier::
-execute()
+__execute()
 {
   __boundary->execute();
   __Alpha->execute();

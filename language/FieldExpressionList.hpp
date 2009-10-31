@@ -74,7 +74,7 @@ public:
    * Executes the field expression
    * 
    */
-  void execute();
+  void __execute();
 
   /** 
    * Access to the number of fields in the list

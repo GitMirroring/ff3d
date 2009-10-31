@@ -41,7 +41,7 @@ public:
    * Executes the expression
    * 
    */
-  void execute();
+  void __execute();
 
   /** 
    * Checks if the expression requires a boundary for evaluation

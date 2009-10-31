@@ -104,7 +104,7 @@ private:
   std::ostream& put(std::ostream& os) const;
 
 public:
-  void execute();
+  void __execute();
 
   MeshExpressionStructured(ReferenceCounting<Vector3Expression> size,
 			   ReferenceCounting<Vector3Expression> corner1,
@@ -133,7 +133,7 @@ private:
   std::ostream& put(std::ostream& os) const;
 
 public:
-  void execute();
+  void __execute();
 
   MeshExpressionSpectral(ReferenceCounting<Vector3Expression> degrees,
 			 ReferenceCounting<Vector3Expression> corner1,
@@ -164,7 +164,7 @@ private:
   void __getSurfaceMesh(MeshType& mesh);
 
 public:
-  void execute();
+  void __execute();
 
   MeshExpressionSurface(ReferenceCounting<DomainExpression> domain,
 			ReferenceCounting<MeshExpression> volumeMesh);
@@ -187,7 +187,7 @@ private:
   std::ostream& put(std::ostream& os) const;
 
 public:
-  void execute();
+  void __execute();
 
   MeshExpressionOctree(ReferenceCounting<DomainExpression> domainExpression,
 		       ReferenceCounting<MeshExpression> meshExpression,
@@ -215,7 +215,7 @@ private:
   }
 
 public:
-  void execute();
+  void __execute();
 
   MeshExpressionVariable(const std::string& meshName);
 
@@ -238,7 +238,7 @@ private:
   std::ostream& put(std::ostream& os) const;
 
 public:
-  void execute();
+  void __execute();
 
   MeshExpressionRead(ReferenceCounting<FileDescriptor> descriptor,
 		     ReferenceCounting<StringExpression> filename);
@@ -258,7 +258,7 @@ private:
   std::ostream& put(std::ostream& os) const;
 
 public:
-  void execute();
+  void __execute();
 
   MeshExpressionSimplify(ReferenceCounting<MeshExpression>);
 
@@ -280,7 +280,7 @@ private:
   void __extract();
 
 public:
-  void execute();
+  void __execute();
 
   MeshExpressionExtract(ReferenceCounting<MeshExpression>,
 			ReferenceCounting<RealExpression>);
@@ -304,7 +304,7 @@ private:
   ReferenceCounting<MeshExpression> __inputMesh;
 
 public:
-  void execute();
+  void __execute();
 
   MeshExpressionTetrahedrize(ReferenceCounting<MeshExpression> m);
 
@@ -337,7 +337,7 @@ private:
   ReferenceCounting<DomainExpression> __domain;
 
 public:
-  void execute();
+  void __execute();
 
   MeshExpressionTetrahedrizeDomain(ReferenceCounting<MeshExpression> m,
 				   ReferenceCounting<DomainExpression> d);
@@ -360,7 +360,7 @@ private:
 
 public:
 
-  void execute()
+  void __execute()
   {
     ;
   }
@@ -390,7 +390,7 @@ private:
 
 public:
 
-  void execute();
+  void __execute();
 
   MeshExpressionTransform(ReferenceCounting<MeshExpression> m,
 			  ReferenceCounting<FieldExpression> f);
@@ -420,7 +420,7 @@ private:
   ReferenceCounting<MappedReferencesList> __mappedReferences;
 public:
 
-  void execute();
+  void __execute();
 
   MeshExpressionPeriodic(ReferenceCounting<MeshExpression> m,
 			 ReferenceCounting<MappedReferencesList> references);

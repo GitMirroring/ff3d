@@ -53,7 +53,7 @@ public:
    * Executes the expression
    * 
    */
-  void execute();
+  void __execute();
 
   /** 
    * Constructor

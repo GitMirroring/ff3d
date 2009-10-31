@@ -73,10 +73,10 @@ public:
   }
 
   /** 
-   * Eexecutes the expression
+   * executes the expression
    * 
    */
-  void execute();
+  void __execute();
 
   /** 
    * Adds a reference to the set

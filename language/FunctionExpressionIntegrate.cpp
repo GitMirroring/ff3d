@@ -22,7 +22,7 @@
 
 void
 FunctionExpressionIntegrate::
-execute()
+__execute()
 {
   __lowerBound->execute();
   __upperBound->execute();

@@ -37,7 +37,7 @@ put(std::ostream& os) const
 }
 
 void FunctionExpressionConvection::
-execute()
+__execute()
 {
   __convectedFunction->execute();
 

@@ -57,7 +57,7 @@ public:
    * Executes the variable expression
    * 
    */
-  void execute();
+  void __execute();
 
   /** 
    * Access to the ofstream expression related to this variable

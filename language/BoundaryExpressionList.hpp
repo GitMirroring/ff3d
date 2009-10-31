@@ -88,7 +88,7 @@ public:
    * Executes the expression
    * 
    */
-  void execute();
+  void __execute();
 
   /** 
    * Adds a boundary to the list

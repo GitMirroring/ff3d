@@ -52,7 +52,7 @@ IFStreamExpressionVariable::
 }
 
 void IFStreamExpressionVariable::
-execute()
+__execute()
 {
   __ifstreamVariable = VariableRepository::instance().findVariable<IFStreamVariable>(__ifstreamName);
   __fin = __ifstreamVariable->expression()->ifstream();

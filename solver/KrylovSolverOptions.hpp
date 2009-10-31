@@ -38,8 +38,7 @@ public:
     biConjugateGradient,
     biConjugateGradientStabilized,
     fgmres,
-    gmres,
-    iterativeLUFactorization
+    gmres
   };
 
   enum PreconditionerType {
@@ -92,9 +91,6 @@ public:
     // autodoc: "selects the general minimum residual method (for non symetric problems)"
     (*E1).addSwitch("gmres",
 		   KrylovSolverOptions::gmres);
-    // autodoc: "selects the iterative LU factorization"
-    (*E1).addSwitch("ilufact",
-		   KrylovSolverOptions::iterativeLUFactorization);
     add(E1);
 
 

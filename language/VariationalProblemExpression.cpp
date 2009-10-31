@@ -401,7 +401,7 @@ hasPredefinedBoundary() const
 }
 
 void VariationalProblemExpression::
-execute()
+__execute()
 {
   __variationalFormula->execute();
   __dirichletList->execute();

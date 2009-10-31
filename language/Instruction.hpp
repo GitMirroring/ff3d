@@ -74,6 +74,8 @@ public:
     none
   };
 
+  virtual void __execute() = 0;
+
 protected:
   const Instruction::Type __type;
 
@@ -83,7 +85,10 @@ public:
     return __type;
   }
 
-  virtual void execute() = 0;
+  void execute()
+  {
+    this->__execute();
+  }
 
   Instruction(const Instruction::Type& t)
     : __type(t)
@@ -111,7 +116,7 @@ public:
   InstructionSet __instructions;
 
 public:
-  void execute()
+  void __execute()
   {
     for(InstructionSet::iterator i = __instructions.begin();
 	i != __instructions.end(); ++i) {
@@ -152,7 +157,7 @@ public:
   ReferenceCounting<Instruction> __secondStatement;
 
 public:
-  void execute()
+  void __execute()
   {
     (*__booleanExpression).execute();
     if ((*__booleanExpression).boolValue()) {
@@ -196,7 +201,7 @@ public:
   ReferenceCounting<BooleanExpression> __booleanExpression;
 
 public:
-  void execute()
+  void __execute()
   {
     do {
       __statement->execute();
@@ -237,7 +242,7 @@ public:
   ReferenceCounting<Instruction> __statement;
 
 public:
-  void execute()
+  void __execute()
   {
     for (__instruction1->execute();
 	 __booleanExpression->execute(),
@@ -285,7 +290,7 @@ public:
   ReferenceCounting<BooleanExpression> __booleanExpression;
 
 public:
-  void execute()
+  void __execute()
   {
     __booleanExpression->execute();
     while (__booleanExpression->boolValue()) {
@@ -325,7 +330,7 @@ private:
   ReferenceCounting<Expression> __expression;
 
 public:
-  void execute()
+  void __execute()
   {
     __ostream->execute();
     __expression->execute();
@@ -363,7 +368,7 @@ private:
   ReferenceCounting<Expression> __expression;
 
 public:
-  void execute()
+  void __execute()
   {
     __istream->execute();
     __expression->execute();
@@ -435,7 +440,7 @@ protected:
   ReferenceCounting<StringExpression> __command;
   
 public:
-  void execute();
+  void __execute();
 
   InstructionExec(ReferenceCounting<StringExpression> command);
 
@@ -458,7 +463,7 @@ protected:
   ReferenceCounting<StringExpression> __filename;
   
 public:
-  void execute();
+  void __execute();
 
   InstructionCat(ReferenceCounting<StringExpression> command);
 
@@ -480,7 +485,7 @@ class InstructionSaveMesh
   : public InstructionSave
 {
 public:
-  void execute();
+  void __execute();
 
   InstructionSaveMesh(ReferenceCounting<FileDescriptor> descriptor,
 		      ReferenceCounting<StringExpression> fileName,
@@ -505,7 +510,7 @@ private:
   ReferenceCounting<FieldExpressionList> __fieldList;
 
 public:
-  void execute();
+  void __execute();
 
   InstructionSaveFieldList(ReferenceCounting<FileDescriptor> descriptor,
 			   ReferenceCounting<StringExpression> fileName,
@@ -538,7 +543,7 @@ public:
    * Expression::execute() specialization
    * 
    */
-  void execute();
+  void __execute();
 
   /** 
    * 
@@ -573,7 +578,7 @@ class InstructionNone
   : public Instruction
 {
 public:
-  void execute()
+  void __execute()
   {
     ;
   }
@@ -607,7 +612,7 @@ private:
   ReferenceCounting<DataType> __expression;
 
 public:
-  void execute()
+  void __execute()
   {
     ReferenceCounting<Variable> a
       = new VarType(__name, __expression);
@@ -645,7 +650,7 @@ private:
   ReferenceCounting<DataType> __expression;
 
 public:
-  void execute()
+  void __execute()
   {
     __expression->execute();
 
@@ -683,7 +688,7 @@ private:
   std::string __variableName;
 
 public:
-  void execute()
+  void __execute()
   {
     RealVariable* realVariable
       = VariableRepository::instance().findVariable<RealVariable>(__variableName);;
@@ -719,7 +724,7 @@ private:
   std::string __variableName;
 
 public:
-  void execute()
+  void __execute()
   {
     RealVariable* realVariable = VariableRepository::instance().findVariable<RealVariable>(__variableName);
 
@@ -758,7 +763,7 @@ private:
   ReferenceCounting<FunctionExpression> __expression;
 
 public:
-  void execute();
+  void __execute();
 
   InstructionAffectation(const std::string& variableName,
 			 ReferenceCounting<FunctionExpression> e)
@@ -793,7 +798,7 @@ private:
   ReferenceCounting<ExpType> __expression;
 
 public:
-  void execute()
+  void __execute()
   {
     __expression->execute();
   }
@@ -826,7 +831,7 @@ private:
   ReferenceCounting<SceneExpression> __sceneExpression;
 
 public:
-  void execute();
+  void __execute();
 
   InstructionUsingScene(ReferenceCounting<SceneExpression> e);
 
@@ -842,7 +847,7 @@ private:
   ReferenceCounting<RealExpression> __realExpression;
 
 public:
-  void execute()
+  void __execute()
   {
     if (__realExpression != 0) {
       __realExpression->execute();
@@ -890,7 +895,7 @@ private:
   bool __coarseMesh;
 
 public:
-  void execute();
+  void __execute();
 
   InstructionCoarseMesh(const bool& fm)
     : Instruction(Instruction::coarseMesh),
@@ -916,7 +921,7 @@ class InstructionBlockBegin
   : public Instruction
 {
 public:
-  void execute();
+  void __execute();
 
   InstructionBlockBegin()
     : Instruction(Instruction::blockBegin)
@@ -940,7 +945,7 @@ class InstructionBlockEnd
   : public Instruction
 {
 public:
-  void execute();
+  void __execute();
 
   InstructionBlockEnd()
     : Instruction(Instruction::blockEnd)

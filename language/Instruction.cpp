@@ -54,7 +54,7 @@
 #include <WriterRaw.hpp>
 #include <WriterVTK.hpp>
 
-void InstructionExec::execute()
+void InstructionExec::__execute()
 {
   __command->execute();
   std::string command = __command->value();
@@ -91,7 +91,7 @@ InstructionExec:: ~InstructionExec()
 }
 
 
-void InstructionCat::execute()
+void InstructionCat::__execute()
 {
   __filename->execute();
 
@@ -181,7 +181,7 @@ InstructionSaveMesh::
   ;
 }
 
-void InstructionSaveMesh::execute()
+void InstructionSaveMesh::__execute()
 {
   __mesh->execute();
   __fileName->execute();
@@ -224,7 +224,7 @@ void InstructionSaveMesh::execute()
 
 void
 InstructionAffectation<FunctionExpression, FunctionVariable>::
-execute()
+__execute()
 {
   FunctionVariable* functionVariable
     = VariableRepository::instance().findVariable<FunctionVariable>(__variableName);
@@ -301,7 +301,7 @@ InstructionSaveFieldList::
 }
 
 void InstructionSaveFieldList::
-execute()
+__execute()
 {
   __mesh->execute();
   __fieldList->execute();
@@ -362,7 +362,7 @@ execute()
   Information::instance().unsetMesh();
 }
 
-void InstructionPlot::execute()
+void InstructionPlot::__execute()
 {
   __mesh->execute();
 
@@ -400,7 +400,7 @@ InstructionPlot::~InstructionPlot()
   ;
 }
 
-void InstructionUsingScene::execute()
+void InstructionUsingScene::__execute()
 {
   __sceneExpression->execute();
   Information::instance().setScene(__sceneExpression->scene());
@@ -425,17 +425,17 @@ InstructionUsingScene::~InstructionUsingScene()
   ;
 }
 
-void InstructionCoarseMesh::execute()
+void InstructionCoarseMesh::__execute()
 {
   Information::instance().setCoarseMesh(__coarseMesh);
 }
 
-void InstructionBlockBegin::execute()
+void InstructionBlockBegin::__execute()
 {
   VariableRepository::instance().beginBlock();
 }
 
-void InstructionBlockEnd::execute()
+void InstructionBlockEnd::__execute()
 {
   VariableRepository::instance().endBlock();
 }

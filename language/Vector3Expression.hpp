@@ -122,7 +122,7 @@ public:
     return 0;
   }
 
-  void execute()
+  void __execute()
   {
     (*__v0).execute();
     (*__v1).execute();
@@ -173,7 +173,7 @@ public:
     return new RealExpressionBinaryOperator<product>((*__vector).component(i),__scalar);
   }
 
-  void execute()
+  void __execute()
   {
     (*__vector).execute();
     (*__scalar).execute();
@@ -214,7 +214,7 @@ public:
 
   ReferenceCounting<RealExpression> component(const size_t& i) const;
 
-  void execute();
+  void __execute();
 
   Vector3ExpressionVariable(const std::string& vector3Name);
 
@@ -244,7 +244,7 @@ public:
     return new RealExpressionBinaryOperator<B>((*__r1).component(i), (*__r2).component(i));
   }
 
-  void execute()
+  void __execute()
   {
     (*__r1).execute();
     (*__r2).execute();

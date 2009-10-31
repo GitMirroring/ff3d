@@ -33,7 +33,7 @@ put(std::ostream & os) const
 
 void
 IStreamExpression::
-execute()
+__execute()
 {
   if (__istream == 0) {
     __ifstreamVariable

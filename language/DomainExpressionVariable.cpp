@@ -53,7 +53,7 @@ DomainExpressionVariable::
 }
 
 void DomainExpressionVariable::
-execute()
+__execute()
 {
   __domainVariable = VariableRepository::instance().findVariable<DomainVariable>(__domainName);
   __domain = __domainVariable->expression()->domain();

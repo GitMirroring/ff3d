@@ -21,21 +21,25 @@
 #define OSTREAM_HPP
 
 #include <iostream>
+#include <fstream>
 #include <Console.hpp>
+#include <ErrorHandler.hpp>
 
 class OStream
 {
 public:
   enum Type {
+    null,
     standard,
     error,
-    null,
+    file,
     qt_standard,
     qt_error
   };
 
 private:
   Type __type;
+  std::ofstream __file;
 
   template <typename T>
   void _writes(const T& t)
@@ -47,6 +51,10 @@ private:
     }
     case error: {
       std::cerr << t;
+      break;
+    }
+    case file: {
+      __file << t;
       break;
     }
     case qt_standard: {
@@ -80,6 +88,17 @@ public:
     : __type(type)
   {
     ;
+  }
+
+  OStream(std::string filename)
+    : __type(file),
+      __file(filename.c_str())
+  {
+    if (not __file) {
+      throw ErrorHandler(__FILE__, __LINE__,
+			 "cannot open file "+filename+" for OStream!",
+			 ErrorHandler::normal);
+    }
   }
 
   virtual ~OStream()

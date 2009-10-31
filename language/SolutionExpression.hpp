@@ -77,7 +77,7 @@ private:
   }
 
 public:
-  void execute()
+  void __execute()
   {
     ;
   }
@@ -105,7 +105,7 @@ private:
   }
 
 public:
-  void execute();
+  void __execute();
 
   SolutionExpressionUndefined(); 
 

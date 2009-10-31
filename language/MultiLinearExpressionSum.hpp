@@ -74,7 +74,7 @@ public:
 
   void check();
 
-  void execute();
+  void __execute();
 
   MultiLinearExpressionSum()
     : Expression(Expression::multiLinearExpSum)

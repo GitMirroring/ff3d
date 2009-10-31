@@ -494,7 +494,7 @@ __getBilinearAndLinearForms(MultiLinearFormSumExpression::iterator begin,
 
 
 void VariationalFormulaExpression::
-execute()
+__execute()
 {
   for (BilinearOperatorList::iterator i = __bilinearPlus.begin();
        i != __bilinearPlus.end(); ++i) {

@@ -40,7 +40,7 @@ put(std::ostream& os) const
 
 void
 BoundaryConditionExpressionNeumann::
-execute()
+__execute()
 {
   __boundary->execute();
   __g->execute();

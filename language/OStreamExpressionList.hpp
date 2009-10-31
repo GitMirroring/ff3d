@@ -45,7 +45,7 @@ public:
     __expressions.push_back(e);
   }
 
-  void execute()
+  void __execute()
   {
     for(ListType::iterator i=__expressions.begin();
 	i != __expressions.end(); ++i) {

@@ -72,7 +72,7 @@ public:
     return __stringExpressionValue.c_str();
   }
 
-  void execute()
+  void __execute()
   {
     ;
   }
@@ -109,7 +109,7 @@ public:
     return __stringExpressionValue.c_str();
   }
 
-  void execute()
+  void __execute()
   {
     (*__string1).execute();
     (*__string2).execute();
@@ -153,7 +153,7 @@ public:
     return __stringExpressionValue.c_str();
   }
 
-  void execute();
+  void __execute();
 
   StringExpressionReal(ReferenceCounting<RealExpression> r);
 
@@ -173,7 +173,7 @@ private:
 public:
   const char* value() const;
 
-  void execute();
+  void __execute();
 
   StringExpressionVariable(ReferenceCounting<StringVariable> r);
 

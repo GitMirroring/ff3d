@@ -81,7 +81,7 @@ std::ostream& PDEProblemExpressionDescription::put(std::ostream& os) const
   return os;
 }
 
-void PDEProblemExpressionDescription::execute()
+void PDEProblemExpressionDescription::__execute()
 {
   (*__pdeEquation).execute();
   (*__bcList).execute();

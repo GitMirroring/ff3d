@@ -43,7 +43,7 @@ public:
    * Creates the ofstream
    * 
    */
-  void execute()
+  void __execute()
   {
     __filename->execute();
     __fout = new std::ofstream(__filename->value());

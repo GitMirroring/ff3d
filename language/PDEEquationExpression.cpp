@@ -49,7 +49,7 @@ PDEEquationExpression::pde()
   return __pde;
 }
 
-void PDEEquationExpression::execute()
+void PDEEquationExpression::__execute()
 {
   (*__pdeOperatorSum).execute();
   (*__secondMember).execute();

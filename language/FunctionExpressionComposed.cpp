@@ -22,7 +22,7 @@
 
 void 
 FunctionExpressionComposed::
-execute()
+__execute()
 {
   __function->execute();
   __functionExpressionX->execute();

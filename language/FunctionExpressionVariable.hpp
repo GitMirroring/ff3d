@@ -116,7 +116,7 @@ public:
    * Executes the function expression
    * 
    */
-  void execute();
+  void __execute();
 
   /** 
    * Constructor

@@ -150,7 +150,7 @@ public:
    * Expression::execute() overloading
    * 
    */
-  void execute();
+  void __execute();
 
   /** 
    * Constructor

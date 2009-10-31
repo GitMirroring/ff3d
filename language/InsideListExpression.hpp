@@ -62,7 +62,7 @@ public:
    * overloading of Expression::execute()
    * 
    */
-  void execute()
+  void __execute()
   {
     this->subExecute();
     this->checkReferencesUniqueness();

@@ -65,7 +65,7 @@ private:
   void __solveLegendre(const DiscretizationType& discretization);
 
 public:
-  void execute();
+  void __execute();
 
   SolverExpression(ReferenceCounting<UnknownListExpression> unknownList,
 		   ReferenceCounting<MeshExpression> mesh,

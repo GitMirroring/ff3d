@@ -61,7 +61,7 @@ check()
 
 void
 MultiLinearExpressionSum::
-execute()
+__execute()
 {
   for (ListType::iterator i = __listPlus.begin();
        i != __listPlus.end(); ++i) {

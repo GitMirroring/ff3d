@@ -31,7 +31,7 @@ put(std::ostream& os) const
 }
 
 void FunctionExpressionDomainCharacteristic::
-execute()
+__execute()
 {
   __domain->execute();
   __scalarFunction = new ScalarFunctionDomainCharacteristic(__domain->domain());

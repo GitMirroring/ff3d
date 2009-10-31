@@ -57,7 +57,7 @@ private:
 public:
   ReferenceCounting<VectorialPDEOperator> vectorPDEOperator();
 
-  void execute();
+  void __execute();
 
   void add(ReferenceCounting<PDEOperatorExpression> p)
   {

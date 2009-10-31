@@ -46,7 +46,7 @@ private:
 public:
   ReferenceCounting<PDE> pde();
 
-  void execute();
+  void __execute();
 
   PDEEquationExpression(const PDEEquationExpression& e);
 

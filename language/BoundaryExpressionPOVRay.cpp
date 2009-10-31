@@ -30,9 +30,9 @@ put(std::ostream& os) const
 
 void
 BoundaryExpressionPOVRay::
-execute()
+__execute()
 {
-  (*__povrayReference).execute();
+  __povrayReference->execute();
 
   BoundaryPOVRay* b = new BoundaryPOVRay();
 

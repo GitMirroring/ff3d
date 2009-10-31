@@ -48,12 +48,12 @@ public:
 protected:
   PDEOperatorType __pdeOperatorType;
 
-  virtual void __execute() = 0;
+  virtual void __PDEexecute() = 0;
 
 public:
   virtual bool __checkBoundaryExpression() const = 0;
 
-  void execute();
+  void __execute();
 
   const PDEOperatorType& pdeOperatorType() const
   {
@@ -148,7 +148,7 @@ private:
     return os;
   }
 
-  void __execute();
+  void __PDEexecute();
 public:
 
   bool __checkBoundaryExpression() const;
@@ -187,7 +187,7 @@ private:
     return os;
   }
 
-  void __execute();
+  void __PDEexecute();
 
 public:
   bool __checkBoundaryExpression() const;
@@ -234,7 +234,7 @@ protected:
     return os;
   }
 
-  void __execute();
+  void __PDEexecute();
 
 public:
   bool __checkBoundaryExpression() const;
@@ -341,7 +341,7 @@ protected:
     return os;
   }
 
-  void __execute()
+  void __PDEexecute()
   {
     throw ErrorHandler(__FILE__,__LINE__,
 		       "not implemented",
@@ -437,7 +437,7 @@ private:
     return os;
   }
 
-  void __execute();
+  void __PDEexecute();
 
 public:
   bool __checkBoundaryExpression() const;

@@ -38,7 +38,7 @@ private:
 public:
   ReferenceCounting<SceneExpression> scene();
 
-  void execute();
+  void __execute();
 
   DomainExpressionSet(ReferenceCounting<SceneExpression> s,
 		      ReferenceCounting<InsideListExpression> def);

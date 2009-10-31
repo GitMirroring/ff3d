@@ -81,7 +81,7 @@ private:
   std::ostream& put(std::ostream& os) const;
 
 public:
-  void execute();
+  void __execute();
 
   SceneExpressionPOVRay(ReferenceCounting<StringExpression> s);
 
@@ -104,7 +104,7 @@ private:
   }
 
 public:
-  void execute();
+  void __execute();
 
   SceneExpressionVariable(const std::string& sceneName);
 
@@ -124,7 +124,7 @@ private:
   std::ostream& put(std::ostream& os) const;
 
 public:
-  void execute();
+  void __execute();
 
   SceneExpressionTransform(const SceneExpressionTransform& s);
 
@@ -146,7 +146,7 @@ private:
 
 public:
 
-  void execute()
+  void __execute()
   {
     ;
   }

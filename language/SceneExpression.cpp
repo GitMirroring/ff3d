@@ -73,7 +73,7 @@ std::ostream& SceneExpressionPOVRay::put(std::ostream& os) const
   return os;
 }
 
-void SceneExpressionPOVRay::execute()
+void SceneExpressionPOVRay::__execute()
 {
   (*__filename).execute();
   const std::string& filename = (*__filename).value();
@@ -134,7 +134,7 @@ SceneExpressionPOVRay::
   ;
 }
 
-void SceneExpressionVariable::execute()
+void SceneExpressionVariable::__execute()
 {
   __sceneVariable = VariableRepository::instance().findVariable<SceneVariable>(__sceneName);
   __scene = __sceneVariable->expression()->scene();
@@ -170,7 +170,7 @@ std::ostream& SceneExpressionTransform::put(std::ostream& os) const
   return os;
 }
 
-void SceneExpressionTransform::execute()
+void SceneExpressionTransform::__execute()
 {
   throw ErrorHandler(__FILE__, __LINE__,
 		     "not yet implemented",

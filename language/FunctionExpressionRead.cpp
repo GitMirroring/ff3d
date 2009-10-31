@@ -34,7 +34,7 @@
 #include <fstream>
 
 void FunctionExpressionRead::
-execute()
+__execute()
 {
   __mesh->execute();
   __fileName->execute();

@@ -68,7 +68,7 @@ add(ReferenceCounting<TestFunctionVariable> t)
 }
 
 void TestFunctionExpressionList::
-execute()
+__execute()
 {
   ;
 }

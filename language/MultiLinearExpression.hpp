@@ -123,7 +123,7 @@ public:
 
   void check();
 
-  void execute()
+  void __execute()
   {
     for (LinearListType::iterator i = __linearList.begin();
 	 i != __linearList.end(); ++i) {

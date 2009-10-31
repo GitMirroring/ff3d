@@ -30,7 +30,7 @@
 #include <ErrorHandler.hpp>
 
 void FunctionExpressionSpectral::
-execute()
+__execute()
 {
   __mesh->execute();
 

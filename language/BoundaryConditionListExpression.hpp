@@ -104,7 +104,7 @@ public:
   bool hasPOVBoundary() const;
   bool hasPredefinedBoundary() const;
 
-  void execute();
+  void __execute();
 
   void add(ReferenceCounting<BoundaryConditionExpression> b)
   {

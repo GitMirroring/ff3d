@@ -90,7 +90,7 @@ private:
   void setOption(std::string& name);
 
 public:
-  void execute()
+  void __execute()
   {
     (*__name).execute();
     (*__value).execute();
@@ -121,7 +121,7 @@ private:
   void setOption(std::string& name);
 
 public:
-  void execute()
+  void __execute()
   {
     (*__name).execute();
     (*__value).execute();

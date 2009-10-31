@@ -50,7 +50,7 @@ private:
 
 public:
 
-  void execute()
+  void __execute()
   {
     for(OptionList::iterator i = __options.begin();
 	i != __options.end(); ++i) {

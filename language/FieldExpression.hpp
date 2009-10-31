@@ -77,7 +77,7 @@ public:
    * Executes the field expression
    * 
    */
-  void execute();
+  void __execute();
 
   /** 
    * Checks if one of the field's functions has a boundary

@@ -22,7 +22,7 @@
 
 void
 FunctionExpressionUnaryMinus::
-execute()
+__execute()
 {
   __givenFunction->execute();
 

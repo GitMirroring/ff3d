@@ -43,7 +43,7 @@ public:
    * Executes the expression
    * 
    */
-  void execute();
+  void __execute();
 
   /** 
    * Checks if this function expression requires te use of a boundary

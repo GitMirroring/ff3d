@@ -112,7 +112,7 @@ put(std::ostream& os) const
 }
 
 void MeshExpressionStructured::
-execute()
+__execute()
 {
   TinyVector<3,real_t> a;
   TinyVector<3,real_t> b;
@@ -184,7 +184,7 @@ put(std::ostream& os) const
 }
 
 void MeshExpressionSpectral::
-execute()
+__execute()
 {
   TinyVector<3,real_t> a;
   TinyVector<3,real_t> b;
@@ -266,7 +266,7 @@ __getSurfaceMesh(MeshType& mesh)
 
 
 void MeshExpressionSurface::
-execute()
+__execute()
 {
   __volumeMesh->execute();
 
@@ -387,7 +387,7 @@ put(std::ostream& os) const
 
 void
 MeshExpressionOctree::
-execute()
+__execute()
 {
   __domainExpression->execute();
   __meshExpression->execute();
@@ -431,7 +431,7 @@ MeshExpressionOctree::
 
 
 void MeshExpressionVariable::
-execute()
+__execute()
 {
   __meshVariable = VariableRepository::instance().findVariable<MeshVariable>(__meshName);
   __mesh = __meshVariable->expression()->mesh();
@@ -470,7 +470,7 @@ put(std::ostream& os) const
 }
 
 void MeshExpressionRead::
-execute()
+__execute()
 {
   __filename->execute();
   const std::string filename = __filename->value();
@@ -538,7 +538,7 @@ put(std::ostream& os) const
 
 void
 MeshExpressionSimplify::
-execute()
+__execute()
 {
   (*__originalMesh).execute();
   MeshSimplifier M((*__originalMesh).mesh());
@@ -598,7 +598,7 @@ void MeshExpressionExtract::__extract()
 
 void
 MeshExpressionExtract::
-execute()
+__execute()
 {
   (*__originalMesh).execute();
   (*__referenceToExtract).execute();
@@ -664,7 +664,7 @@ MeshExpressionExtract::
 
 
 void
-MeshExpressionTetrahedrize::execute()
+MeshExpressionTetrahedrize::__execute()
 {
   (*__inputMesh).execute();
   ffout(3) << "Converting to tetrahedra "
@@ -703,8 +703,8 @@ MeshExpressionTetrahedrize::
 
 
 void
-MeshExpressionTetrahedrizeDomain
-::execute()
+MeshExpressionTetrahedrizeDomain::
+__execute()
 {
   (*__inputMesh).execute();
   (*__domain).execute();
@@ -746,7 +746,7 @@ MeshExpressionTetrahedrizeDomain::
 
 
 void
-MeshExpressionTransform::execute()
+MeshExpressionTransform::__execute()
 {
   __inputMesh->execute();
   __transformationField->execute();
@@ -795,7 +795,7 @@ MeshExpressionTransform::
 
 
 void
-MeshExpressionPeriodic::execute()
+MeshExpressionPeriodic::__execute()
 {
   (*__inputMesh).execute();
 

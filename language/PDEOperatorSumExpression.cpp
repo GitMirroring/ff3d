@@ -32,7 +32,7 @@ PDEOperatorSumExpression::vectorPDEOperator()
   return __vectorPDEOperator;
 }
 
-void PDEOperatorSumExpression::execute()
+void PDEOperatorSumExpression::__execute()
 {
   ReferenceCounting<UnknownListExpression> unknownListExpression
     = Information::instance().getUnknownList();

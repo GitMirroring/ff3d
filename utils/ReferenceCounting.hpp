@@ -96,9 +96,36 @@ private:
     return (--(i->second));
   }
 
-
   //! The only public part is the constructor and destructor!
 public:
+  template <typename O>
+  void showState(O& os)
+  {
+#ifndef NDEBUG
+    os << "\n###### REFERENCE COUNTING STATE ######\n";
+    os << "Number of referenced addresses:  "
+	     << std::setw(5) << __counter.size() << '\n';
+    size_t n = 0;
+    for (std::map<const void*,size_t>::iterator i= __counter.begin();
+	 i != __counter.end(); ++i) {
+      n += (i->second != 0);
+    }
+    os << "Number of unallocaded addresses: "
+       << std::setw(5) << n << '\n';
+    os << "--------------------------------------\n";
+    for (std::map<const void*,size_t>::iterator i= __counter.begin();
+	 i != __counter.end(); ++i) {
+      if (i->second != 0) {
+	os << i->first << ": " << __typeName[i->first]
+	   << ':' << std::setw(5) << i->second << '\n';
+      }
+    }
+    os << "######################################\n";
+#endif // NDEBUG
+  }
+
+
+
   //! Builts a ReferenceCountingCenter
   ReferenceCountingCenter()
   {
@@ -109,25 +136,7 @@ public:
   ~ReferenceCountingCenter()
   {
 #ifndef NDEBUG
-    fflog(0) << "\n###### REFERENCE COUNTING STATE ######\n";
-    fflog(0) << "Number of referenced addresses:  "
-	     << std::setw(5) << __counter.size() << '\n';
-    size_t n = 0;
-    for (std::map<const void*,size_t>::iterator i= __counter.begin();
-	 i != __counter.end(); ++i) {
-      n += (i->second != 0);
-    }
-    fflog(0) << "Number of unallocaded addresses: "
-	     << std::setw(5) << n << '\n';
-    fflog(0) << "--------------------------------------\n";
-    for (std::map<const void*,size_t>::iterator i= __counter.begin();
-	 i != __counter.end(); ++i) {
-      if (i->second != 0) {
-	fflog(0) << i->first << ": " << __typeName[i->first]
-		 << ':' << std::setw(5) << i->second << '\n';
-      }
-    }
-    fflog(0) << "######################################\n";
+    this->showState(fflog(0));
 #endif // NDEBUG
   }
 };

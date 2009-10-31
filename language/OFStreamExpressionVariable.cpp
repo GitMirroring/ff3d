@@ -52,7 +52,7 @@ OFStreamExpressionVariable::
 }
 
 void OFStreamExpressionVariable::
-execute()
+__execute()
 {
   __ofstreamVariable = VariableRepository::instance().findVariable<OFStreamVariable>(__ofstreamName);
   __fout = __ofstreamVariable->expression()->ofstream();

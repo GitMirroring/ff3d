@@ -99,7 +99,7 @@ public:
     return this;
   }
 
-  void execute()
+  void __execute()
   {
     ;
   }
@@ -130,7 +130,7 @@ private:
 public:
   ReferenceCounting<RealExpression> value();
 
-  void execute();
+  void __execute();
 
   RealExpressionBoolean(ReferenceCounting<BooleanExpression> be);
 
@@ -158,7 +158,7 @@ public:
 
   ReferenceCounting<RealExpression> value();
 
-  void execute();
+  void __execute();
 
   RealExpressionVariable(const std::string& variableName);
 
@@ -187,7 +187,7 @@ private:
 public:
   ReferenceCounting<RealExpression> value();
 
-  void execute();
+  void __execute();
 
   RealExpressionFunctionEvaluate(ReferenceCounting<FunctionExpression> f,
 				 ReferenceCounting<RealExpression> x,
@@ -220,7 +220,7 @@ private:
 public:
   ReferenceCounting<RealExpression> value();
 
-  void execute();
+  void __execute();
 
   RealExpressionIntegrate(ReferenceCounting<FunctionExpression> f,
 			  ReferenceCounting<MeshExpression> m,
@@ -244,7 +244,7 @@ private:
 public:
   ReferenceCounting<RealExpression> value();
 
-  void execute();
+  void __execute();
 
   RealExpressionMinMax(const std::string& operatorName,
 		       ReferenceCounting<FunctionExpression> f,
@@ -267,7 +267,7 @@ public:
     return new RealExpressionValue(__realValue);
   }
 
-  void execute()
+  void __execute()
   {
     (*__variable).execute();
     __realValue = (*__variable).realValue()+1;
@@ -305,7 +305,7 @@ public:
     return new RealExpressionValue(__realValue);
   }
 
-  void execute()
+  void __execute()
   {
     (*__variable).execute();
     __realValue = (*__variable).realValue();
@@ -343,7 +343,7 @@ public:
     return this;
   }
 
-  void execute()
+  void __execute()
   {
     (*__variable).execute();
     __realValue = (*__variable).realValue()-1;
@@ -381,7 +381,7 @@ public:
     return this;
   }
 
-  void execute()
+  void __execute()
   {
     (*__variable).execute();
     __realValue = (*__variable).realValue();
@@ -420,7 +420,7 @@ public:
     return new RealExpressionValue(__realValue);
   }
 
-  void execute()
+  void __execute()
   {
     (*__r).execute();
     if (__cfunction == "abs") {
@@ -502,7 +502,7 @@ public:
     return new RealExpressionValue(__realValue);
   }
 
-  void execute()
+  void __execute()
   {
     (*__r).execute();
     __realValue = (*F)((*__r).realValue());
@@ -540,7 +540,7 @@ public:
     return new RealExpressionValue(__realValue);
   }
 
-  void execute()
+  void __execute()
   {
     (*__r1).execute();
     (*__r2).execute();

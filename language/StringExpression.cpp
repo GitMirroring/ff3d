@@ -22,7 +22,7 @@
 
 #include <Stringify.hpp>
 
-void StringExpressionReal::execute()
+void StringExpressionReal::__execute()
 {
   (*__realExpression).execute();
   __stringExpressionValue = stringify((*__realExpression).realValue());

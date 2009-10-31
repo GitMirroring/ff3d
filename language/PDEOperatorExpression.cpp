@@ -51,9 +51,9 @@ PDEOperatorExpression::~PDEOperatorExpression()
   ;
 }
 
-void PDEOperatorExpression::execute()
+void PDEOperatorExpression::__execute()
 {
-  this->__execute();
+  this->__PDEexecute();
   if (this->__checkBoundaryExpression()) {
     throw ErrorHandler(__FILE__, __LINE__,
 		       "cannot evaluate the expression \""
@@ -99,7 +99,7 @@ bool PDEScalarOperatorExpressionDivMuGrad::__checkBoundaryExpression() const
   return __mu->hasBoundaryExpression();
 }
 
-void PDEScalarOperatorExpressionDivMuGrad::__execute()
+void PDEScalarOperatorExpressionDivMuGrad::__PDEexecute()
 {
   __mu->execute();
   ScalarFunctionBuilder functionBuilder;
@@ -114,7 +114,7 @@ bool PDEScalarOperatorExpressionOrderZero::__checkBoundaryExpression() const
   return __Alpha->hasBoundaryExpression();
 }
 
-void PDEScalarOperatorExpressionOrderZero::__execute()
+void PDEScalarOperatorExpressionOrderZero::__PDEexecute()
 {
   __Alpha->execute();
   __pdeOperator = new MassOperator(__Alpha->function());
@@ -132,7 +132,7 @@ bool PDEScalarOperatorExpressionOrderOne::__checkBoundaryExpression() const
   return false;
 }
 
-void PDEScalarOperatorExpressionOrderOne::__execute()
+void PDEScalarOperatorExpressionOrderOne::__PDEexecute()
 {
   this->preexec();
 
@@ -222,7 +222,7 @@ __checkBoundaryExpression() const
   return false;
 }
 
-void PDEVectorialOperatorExpressionOrderTwo::__execute()
+void PDEVectorialOperatorExpressionOrderTwo::__PDEexecute()
 {
   typedef
     TinyMatrix<3,3,ReferenceCounting<FunctionExpression> > 

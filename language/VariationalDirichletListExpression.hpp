@@ -97,7 +97,7 @@ public:
    * Overload of Expression::execute()
    * 
    */
-  void execute();
+  void __execute();
 
   /** 
    * Adds a Dirichlet BC in the list

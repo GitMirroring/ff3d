@@ -65,7 +65,7 @@ value()
   return __expression->value();
 }
 
-void RealExpressionVariable::execute()
+void RealExpressionVariable::__execute()
 {
   RealVariable* realVariable = VariableRepository::instance().findVariable<RealVariable>(__variableName);
 
@@ -118,7 +118,7 @@ value()
   return new RealExpressionValue(__realValue);
 }
 
-void RealExpressionFunctionEvaluate::execute()
+void RealExpressionFunctionEvaluate::__execute()
 {
   (*__realFunction).execute();
   if ((*__realFunction).hasBoundaryExpression()) {
@@ -264,7 +264,7 @@ real_t RealExpressionIntegrate::__integrate(const MeshType& M,
 }
 
 //! \todo compute the integral on the domain.
-void RealExpressionIntegrate::execute()
+void RealExpressionIntegrate::__execute()
 {
   __mesh->execute();
   Information::instance().setMesh(__mesh->mesh());
@@ -482,7 +482,7 @@ value()
   return new RealExpressionValue(__realValue);
 }
 
-void RealExpressionMinMax::execute()
+void RealExpressionMinMax::__execute()
 {
   __mesh->execute();
   __realFunction->execute();
@@ -542,7 +542,7 @@ value()
   }
 }
 
-void RealExpressionBoolean::execute()
+void RealExpressionBoolean::__execute()
 {
   (*__booleanExpression).execute();
 }

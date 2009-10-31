@@ -21,7 +21,7 @@
 #include <FunctionExpressionConstant.hpp>
 
 void
-FunctionExpressionConstant::execute()
+FunctionExpressionConstant::__execute()
 {
   __realExpression->execute();
   __scalarFunction 

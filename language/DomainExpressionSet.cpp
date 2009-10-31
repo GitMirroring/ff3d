@@ -38,7 +38,7 @@ DomainExpressionSet::scene()
   return __scene;
 }
 
-void DomainExpressionSet::execute()
+void DomainExpressionSet::__execute()
 {
   ffout(2) << "Building Domain ...\n";
 

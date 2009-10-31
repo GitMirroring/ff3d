@@ -48,7 +48,7 @@ variable()
 }
 
 void FunctionExpressionVariable::
-execute()
+__execute()
 {
   __functionVariable = VariableRepository::instance().findVariable<FunctionVariable>(__functionName);
   __functionVariable->expression()->execute();

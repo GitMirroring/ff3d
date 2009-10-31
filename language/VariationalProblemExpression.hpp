@@ -183,7 +183,7 @@ public:
    * Expression::execute() overloading
    * 
    */
-  void execute();
+  void __execute();
 
   /** 
    * Constructs the variational problem

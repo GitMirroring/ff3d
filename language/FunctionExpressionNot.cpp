@@ -22,7 +22,7 @@
 
 void
 FunctionExpressionNot::
-execute()
+__execute()
 {
   __givenFunction->execute();
 

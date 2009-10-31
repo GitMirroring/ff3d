@@ -44,7 +44,7 @@ public:
    * Executes the expression.
    * @note nothing to do ;-)
    */
-  void execute()
+  void __execute()
   {
     ;
   }

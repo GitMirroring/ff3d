@@ -35,7 +35,7 @@ Vector3ExpressionVariable::component(const size_t& i) const
   return (*(*__vector3Variable).expression()).component(i);
 }
 
-void Vector3ExpressionVariable::execute()
+void Vector3ExpressionVariable::__execute()
 {
   __vector3Variable = VariableRepository::instance().findVariable<Vector3Variable>(__vector3Name);
   for (size_t i=0; i<3; ++i)

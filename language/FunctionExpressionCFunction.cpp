@@ -22,7 +22,7 @@
 
 void 
 FunctionExpressionCFunction::
-execute()
+__execute()
 {
   __functionExpression->execute();
   ScalarFunctionBuilder functionBuilder;

@@ -44,7 +44,7 @@
 //   return 0;
 // }
 
-void FunctionExpressionObjectCharacteristic::execute()
+void FunctionExpressionObjectCharacteristic::__execute()
 {
   ConstReferenceCounting<Scene> scene
     = Information::instance().getScene();

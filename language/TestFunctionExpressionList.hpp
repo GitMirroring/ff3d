@@ -77,7 +77,7 @@ public:
    * Execute the expression
    * 
    */
-  void execute();
+  void __execute();
 
   /** 
    * Constructor

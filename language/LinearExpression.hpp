@@ -92,7 +92,7 @@ private:
   }
 
 public:
-  void execute()
+  void __execute()
   {
     (*__integrated).execute();
   }
@@ -131,7 +131,7 @@ private:
 
 public:
 
-  void execute()
+  void __execute()
   {
     (*__integrated).execute();
     (*__function).execute();
@@ -179,7 +179,7 @@ private:
 
 public:
 
-  void execute()
+  void __execute()
   {
     (*__realexp).execute();
     (*__integrated).execute();

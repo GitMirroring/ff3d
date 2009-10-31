@@ -33,7 +33,7 @@
 
 void
 FunctionExpressionDG::
-execute()
+__execute()
 {
   __mesh->execute();
 

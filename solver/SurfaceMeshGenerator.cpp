@@ -125,6 +125,7 @@ private:
     {
       __listOfPoints.push_back( V );
     }
+
     const IntersectionPoints& operator=(const IntersectionPoints& P)
     {
       __listOfPoints=P.__listOfPoints;
@@ -133,20 +134,20 @@ private:
       return *this;
     }
 
-    //constructor
-    IntersectionPoints()
-      : __cutTriangle1(0),
-	__cutTriangle2(0)
-    {
-      ;
-    }
-
-
     IntersectionPoints(const IntersectionPoints& P)
       : __listOfPoints(P.__listOfPoints),
 	__cutTriangle1(P.__cutTriangle1),
 	__cutTriangle2(P.__cutTriangle2)
 
+    {
+      ;
+    }
+
+  public:
+    //constructor
+    IntersectionPoints()
+      : __cutTriangle1(0),
+	__cutTriangle2(0)
     {
       ;
     }
@@ -189,8 +190,6 @@ private:
 
   typedef std::list<TinyVector<3,Edge::Pair> > EdgePairList;      
   typedef std::list<const Cell*> MotherCellList;
-
-  typedef std::map<TinyVector<3>, Object*> ObjectReferences;
 
   //! list of cut edges and intersection vertex.
   typedef std::map<Edge::Pair, size_t> EdgesRef;
@@ -490,7 +489,21 @@ public:
    */
   ~MeshedObject()
   {
-    ;
+    if (verticeslist != 0) {
+      Vector<Vertex*>& v = *verticeslist;
+      for (size_t i=0; i<v.size(); ++i) {
+	delete v[i];
+      }
+    }
+
+//     if (hexalist != 0) {
+//       for (MapCellTriangle::iterator i=hexalist->begin(); i!=hexalist->end(); ++i) {
+// 	std::list<Triangle*>& l = i->second;
+// 	for (std::list<Triangle*>::iterator j=l.begin(); j != l.end(); ++j) {
+// 	  delete *j;
+// 	}
+//       }
+//     }
   }
 };
 

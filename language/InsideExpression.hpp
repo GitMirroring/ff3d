@@ -83,7 +83,7 @@ public:
    * Specialization of execute
    * 
    */
-  void execute()
+  void __execute()
   {
     (*__reference).execute();
   }

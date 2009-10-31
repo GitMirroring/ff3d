@@ -43,7 +43,7 @@ private:
   }
 
 public:
-  void execute()
+  void __execute()
   {
     for (SubOptionList::iterator i = __list.begin();
 	 i != __list.end(); ++i) {

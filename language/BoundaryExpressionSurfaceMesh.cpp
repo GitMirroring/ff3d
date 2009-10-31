@@ -37,7 +37,7 @@ put(std::ostream& os) const
 
 void
 BoundaryExpressionSurfaceMesh::
-execute()
+__execute()
 {
   __surfaceMeshExpression->execute();
 

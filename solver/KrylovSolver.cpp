@@ -126,22 +126,6 @@ void KrylovSolverDim(ReferenceCounting<Vector<real_t> > u,
 		A, *P, *u);
     break;
   }
-//   case (KrylovSolverOptions::multiGrid): {
-//     MultiGrid<1, real, real_t> mg(static_cast<const Vector<real_t>&>(b),
-// 				    static_cast<SparseMatrix<real_t>&>(A),
-// 				    static_cast<Vector<real_t>&>(u),
-// 				    os);
-//     break;
-//   }
-  case (KrylovSolverOptions::iterativeLUFactorization): {
-//     IterativeLUFactorization<1,real,real_t>(static_cast<const Vector<real_t>&>(b),
-// 					      static_cast<SparseMatrix<real_t>&>(A),
-// 					      static_cast<Vector<real_t>&>(u));
-    throw ErrorHandler(__FILE__,__LINE__,
-		       "not implemented",
-		       ErrorHandler::unexpected);
-    break;
-  }
   default: {
     throw ErrorHandler(__FILE__,__LINE__,
 		       "unexpected linear solver type",

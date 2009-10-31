@@ -25,6 +25,7 @@
 #include <StreamCenter.hpp>
 
 #include <ErrorHandler.hpp>
+#include <typeinfo>
 
 /**
  * @file   Expression.hpp
@@ -127,6 +128,8 @@ protected:
     return is;
   }
 
+  virtual void __execute() = 0;
+
 public:
   //! return the type.
   const Expression::Type& type() const
@@ -137,7 +140,23 @@ public:
   /*!
     Executes the expression.
    */
-  virtual void execute() = 0;
+  void execute()
+  {
+    static int entering=-1;
+    entering++;
+    for (int i=0; i<entering; ++i) {
+      fflog(4) << ' ';
+    }
+    fflog(4) << "- Begining execution: " << typeid(*this).name() << '\n';
+
+    this->__execute();
+
+    for (int i=0; i<entering; ++i) {
+      fflog(4) << ' ';
+    }
+    fflog(4) << "- Ending execution: " << typeid(*this).name() << '\n';
+    entering--;
+  }
 
   //! this function allows to output expressions.
   friend std::ostream& operator << (std::ostream& os, const Expression& e)

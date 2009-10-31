@@ -43,7 +43,7 @@ public:
    * Creates the ifstream
    * 
    */
-  void execute()
+  void __execute()
   {
     __filename->execute();
     __fin = new std::ifstream(__filename->value());

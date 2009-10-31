@@ -33,7 +33,7 @@ put(std::ostream & os) const
 
 void
 OStreamExpression::
-execute()
+__execute()
 {
   if (__ostream == 0) {
     __ofstreamVariable

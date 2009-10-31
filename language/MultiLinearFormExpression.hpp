@@ -90,7 +90,7 @@ public:
     return __multiLinearExpression;
   }
 
-  void execute()
+  void __execute()
   {
     (*__multiLinearExpression).execute();
     if(__boundary != 0) {
@@ -229,7 +229,7 @@ public:
     return __listMinus.end();
   }
 
-  void execute()
+  void __execute()
   {
     for (ListType::iterator i = __listPlus.begin();
 	 i != __listPlus.end(); ++i) {

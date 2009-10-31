@@ -37,14 +37,14 @@ put(std::ostream& os) const
 
 void
 BoundaryExpressionReferences::
-execute()
+__execute()
 {
   for (BoundaryExpressionReferences::ReferencesSet::iterator i
 	 = __references.begin();
        i != __references.end(); ++i)
     {
       ReferenceCounting<RealExpression> ref = *i;
-      (*ref).execute();
+      ref->execute();
     }
 
   BoundaryReferences* b= new BoundaryReferences();

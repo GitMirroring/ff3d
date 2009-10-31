@@ -30,7 +30,7 @@ put(std::ostream& os) const
 }
 
 void DomainExpressionAnalytic::
-execute()
+__execute()
 {
   __function->execute();
 

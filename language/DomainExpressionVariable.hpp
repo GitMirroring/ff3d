@@ -37,7 +37,7 @@ private:
   }
 
 public:
-  void execute();
+  void __execute();
   ReferenceCounting<DomainExpression> domainExpression() const;
 
   DomainExpressionVariable(const std::string& domainName);

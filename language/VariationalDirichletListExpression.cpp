@@ -79,7 +79,7 @@ end() const
 
 void
 VariationalDirichletListExpression::
-execute()
+__execute()
 {
   for (ListType::iterator i = __list.begin();
        i != __list.end(); ++i) {

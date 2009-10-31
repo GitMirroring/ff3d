@@ -51,7 +51,7 @@ public:
    * execute the expression
    * 
    */
-  void execute();
+  void __execute();
 
   /** 
    * Reads an expression from the stream

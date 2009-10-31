@@ -31,7 +31,7 @@
 
 #include <ScalarDiscretizationTypeFEM.hpp>
 
-void FunctionExpressionFEM::execute()
+void FunctionExpressionFEM::__execute()
 {
   __mesh->execute();
 

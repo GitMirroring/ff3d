@@ -31,7 +31,7 @@ put(std::ostream& os) const
 
 void
 FunctionExpressionMeshCharacteristic::
-execute()
+__execute()
 {
   __meshExpression->execute();
   __scalarFunction=new ScalarFunctionMeshCharacteristic(__meshExpression->mesh());

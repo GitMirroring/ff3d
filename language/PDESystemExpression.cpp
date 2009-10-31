@@ -46,7 +46,7 @@ hasPredefinedBoundary() const
   return false;
 }
 
-void PDESystemExpression::execute()
+void PDESystemExpression::__execute()
 {
   size_t dimension = 0;
 

@@ -102,7 +102,7 @@ public:
    * Execute the expression
    * 
    */
-  void execute();
+  void __execute();
 
   /** 
    * Addes a PDE problem to the system

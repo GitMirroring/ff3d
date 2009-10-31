@@ -69,7 +69,7 @@ class BooleanExpressionValue
   : public BooleanExpression
 {
 public:
-  void execute()
+  void __execute()
   {
     ;
   }
@@ -99,10 +99,10 @@ private:
   ReferenceCounting<BooleanExpression> __r;
 
 public:
-  void execute()
+  void __execute()
   {
-   (*__r).execute();
-   __boolValue = (*F)((*__r).boolValue());
+    __r->execute();
+    __boolValue = (*F)(__r->boolValue());
   }
 
   BooleanExpressionUnaryOperator(ReferenceCounting<BooleanExpression> r)
@@ -135,12 +135,12 @@ private:
   real_t __r2Value;
 
 public:
-  void execute()
+  void __execute()
   {
-    (*__r1).execute();
-    __r1Value = (*__r1).realValue();
-    (*__r2).execute();
-    __r2Value = (*__r2).realValue();
+    __r1->execute();
+    __r1Value = __r1->realValue();
+    __r2->execute();
+    __r2Value = __r2->realValue();
 
     __boolValue = B(__r1Value, __r2Value);
   }
@@ -179,11 +179,11 @@ private:
   ReferenceCounting<BooleanExpression> __r2;
 
 public:
-  void execute()
+  void __execute()
   {
-    (*__r1).execute();
-    (*__r2).execute();
-    __boolValue = B((*__r1).boolValue(), (*__r2).boolValue());
+    __r1->execute();
+    __r2->execute();
+    __boolValue = B(__r1->boolValue(), __r2->boolValue());
   }
 
   BooleanExpressionBinaryOperator(ReferenceCounting<BooleanExpression> r1,
@@ -219,7 +219,7 @@ private:
 public:
   const real_t value() const;
 
-  void execute();
+  void __execute();
 
   BooleanExpressionVariable(ReferenceCounting<BooleanVariable> r);
 

@@ -44,7 +44,7 @@ public:
    * Overload of the execution of the expression
    * 
    */
-  void execute();
+  void __execute();
 
   /** 
    * Constructor

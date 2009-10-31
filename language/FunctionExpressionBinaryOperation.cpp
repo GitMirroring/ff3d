@@ -23,7 +23,7 @@
 
 void
 FunctionExpressionBinaryOperation::
-execute()
+__execute()
 {
   __fExpression->execute();
   __gExpression->execute();

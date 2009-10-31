@@ -22,7 +22,7 @@
 
 void
 FunctionExpressionDerivative::
-execute()
+__execute()
 {
   __derivedFunction->execute();
 

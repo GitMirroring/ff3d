@@ -177,7 +177,7 @@ public:
    * Expression::execute() overloading
    * 
    */
-  void execute()
+  void __execute()
   {
     if(__border != 0) {
       (*__border).execute();
@@ -416,7 +416,7 @@ public:
    * Expression::execute() overloading
    * 
    */
-  void execute()
+  void __execute()
   {
     if(__border != 0) {
       (*__border).execute();

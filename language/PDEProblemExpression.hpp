@@ -112,7 +112,7 @@ public:
    */
   bool hasPredefinedBoundary() const;
 
-  void execute();
+  void __execute();
 
   ReferenceCounting<PDEEquationExpression> pdeEquation();
 

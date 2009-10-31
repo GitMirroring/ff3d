@@ -23,7 +23,7 @@
 #include <ErrorHandler.hpp>
 
 void FunctionExpressionLinearBasis::
-execute()
+__execute()
 {
   switch (__basisType) {
   case FunctionExpressionLinearBasis::x: {

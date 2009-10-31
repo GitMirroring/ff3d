@@ -37,7 +37,11 @@ setConsole(QTextEdit* console)
 StreamCenter::StreamCenter()
   : __debugLevel(1),
     __nullStream(OStream::null),
+#ifndef NDEBUG
+    __log("ff3d.log"),
+#else // NDEBUG
     __log(OStream::null),
+#endif // NDEBUG
     __out(OStream::standard),
     __err(OStream::error)
 {

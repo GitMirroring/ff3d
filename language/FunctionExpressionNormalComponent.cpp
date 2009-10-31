@@ -21,7 +21,7 @@
 #include <ScalarFunctionNormal.hpp>
 
 void FunctionExpressionNormalComponent::
-execute()
+__execute()
 {
   __scalarFunction = new ScalarFunctionNormal(__normalType);
 }

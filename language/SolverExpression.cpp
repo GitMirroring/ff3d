@@ -134,7 +134,7 @@ __setScene(ReferenceCounting<DomainExpression> domainExp) const
 }
 
 void SolverExpression::
-execute()
+__execute()
 {
   //! The unknowns
   Information::instance().setUnknownList(__unknownList);
@@ -303,6 +303,7 @@ void SolverExpression::
 __solveFEM(const DiscretizationType& discretization)
 {
   ReferenceCounting<DegreeOfFreedomSetBuilder> dofBuilder;
+
   if (__domain != 0) {
     dofBuilder = new DegreeOfFreedomSetBuilder(discretization,
 					       *__mesh->mesh(),

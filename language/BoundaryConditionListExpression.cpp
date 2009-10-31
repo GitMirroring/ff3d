@@ -97,7 +97,7 @@ hasPredefinedBoundary() const
   return false;
 }
 
-void BoundaryConditionListExpressionSet::execute()
+void BoundaryConditionListExpressionSet::__execute()
 {
   __boundaryConditionSet = new BoundaryConditionSet();
   BoundaryConditionSet& bcSet = (*__boundaryConditionSet);
