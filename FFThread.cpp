@@ -42,7 +42,7 @@
 // ****************** GUI CONSOLE REDIRECTION ***************
 #ifdef HAVE_GUI_LIBS
 
-#include <QtGui/QTextEdit>
+#include <QTextEdit>
 
 void FFThread::
 setConsole(QTextEdit* console)

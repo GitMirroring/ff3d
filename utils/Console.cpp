@@ -22,7 +22,7 @@
 #include <ErrorHandler.hpp>
 
 #ifdef HAVE_GUI_LIBS
-#include <QtGui/QTextEdit>
+#include <QTextEdit>
 #include <iostream>
 
 void Console::
@@ -45,6 +45,9 @@ _writeError(std::string output)
   }
   (*__error_buffer) << output;
 
+  QTextCursor cursor = __console->textCursor();
+  cursor.movePosition(QTextCursor::End);
+  __console->setTextCursor(cursor);
 }
 
 void Console::
@@ -58,12 +61,15 @@ _writeStd(std::string output)
 
     QString line(__std_buffer->str().c_str());
     __console->append(line);
-    __console->update();
 
     delete __std_buffer;
     __std_buffer = new std::stringstream();
   }
   (*__std_buffer) << output;
+
+  QTextCursor cursor = __console->textCursor();
+  cursor.movePosition(QTextCursor::End);
+  __console->setTextCursor(cursor);
 }
 
 #else

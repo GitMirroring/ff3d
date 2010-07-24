@@ -20,7 +20,7 @@
 #include <StreamCenter.hpp>
 
 #ifdef HAVE_GUI_LIBS
-#include <QtGui/QTextEdit>
+#include <QTextEdit>
 
 void StreamCenter::
 setConsole(QTextEdit* console)

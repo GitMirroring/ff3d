@@ -22,16 +22,7 @@
 
 #include <sstream>
 
-// removed stupid VTk warning. Is that ok?
-#ifdef __GNUC__
-#define __SGI_STL_STRSTREAM
-namespace std {
-  typedef std::ofstream ostrstream;
-  typedef std::ifstream istrstream;
-  typedef std::fstream  strstream;
-} 
 #include <QtGui/QMainWindow>
-#endif // __GNUC__
 
 class FFThread;
 class EditorWindow;
@@ -64,6 +55,7 @@ private slots:
   void aboutff3d();
   void aboutQt();
   void aboutVtk();
+//   void whatsThis();
 
 private:
   void __buildFileTools();

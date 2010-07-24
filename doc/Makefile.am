@@ -49,6 +49,7 @@ EXTRA_DIST	=				\
 	penal4.pdf				\
 	penal5.ps				\
 	penal5.pdf				\
+	references.bib				\
 	resultmedit.eps				\
 	resultmedit.pdf				\
 	scene1.eps				\
@@ -161,21 +162,25 @@ BUILT_SOURCES=
 
 endif ! GENERATE_DOCUMENTATION
 
-MOSTLYCLEANFILES=				\
-	freefem3dDoc.ind			\
-	freefem3dDoc.ilg			\
-	freefem3dDoc.toc			\
-	freefem3dDoc.log			\
-	freefem3dDoc.idx			\
-	freefem3dDoc.aux			\
-	freefem3dDoc.out			\
-	pdf-freefem.ind				\
-	pdf-freefem.ilg				\
-	pdf-freefem.toc				\
-	pdf-freefem.log				\
-	pdf-freefem.idx				\
-	pdf-freefem.aux				\
-	pdf-freefem.out
+MOSTLYCLEANFILES=					\
+	freefem3dDoc.aux				\
+	freefem3dDoc.blg				\
+	freefem3dDoc.bbl				\
+	freefem3dDoc.idx				\
+	freefem3dDoc.ilg				\
+	freefem3dDoc.ind				\
+	freefem3dDoc.log				\
+	freefem3dDoc.out				\
+	freefem3dDoc.toc				\
+	pdf-freefem3dDoc.aux				\
+	pdf-freefem3dDoc.blg				\
+	pdf-freefem3dDoc.bbl				\
+	pdf-freefem3dDoc.idx				\
+	pdf-freefem3dDoc.ilg				\
+	pdf-freefem3dDoc.ind				\
+	pdf-freefem3dDoc.log				\
+	pdf-freefem3dDoc.out				\
+	pdf-freefem3dDoc.toc			
 
 CLEANFILES=					\
 	freefem3dDoc.pdf			\

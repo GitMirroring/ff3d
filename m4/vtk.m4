@@ -9,31 +9,30 @@ AC_DEFUN([AC_CHECK_VTK],
 
   vtkinclude=""
   vtklibpath=""
+  FOUND_VTK=false
 dnl look for vtk in standard pathes
   for i in /usr /usr/local
   do
-    j=vtk-5.0
-    if test -e "$i/include/$j/vtkConfigure.h"
-    then
-      VTK_VERSION=`grep VTK_VERSION $i/include/$j/vtkConfigure.h`
-      VTK_VERSION=`expr "$VTK_VERSION" : '.*"\(.*\)"' '|' "$VTK_VERSION"`
-      vtkinclude=$i/include/$j
-      vtklibpath=$i/lib/$j
-
-      VTK_MAJOR=`expr "$VTK_VERSION" : '\(.*\)\..*\..*'`
-      VTK_MINOR=`expr "$VTK_VERSION" : '.*\.\(.*\)\..*'`
-      if test $VTK_MAJOR -lt $REQUIRED_VTK_MAJOR
+    for j in vtk-5.0 vtk-5.4
+    do
+      if test -e "$i/include/$j/vtkConfigure.h"
       then
-        FOUND_VTK=false
-      else
-        if test $VTK_MINOR -lt $REQUIRED_VTK_MINOR
+        VTK_VERSION=`$GREP VTK_VERSION $i/include/$j/vtkConfigure.h`
+        VTK_VERSION=`expr "$VTK_VERSION" : '.*"\(.*\)"' '|' "$VTK_VERSION"`
+
+        VTK_MAJOR=`expr "$VTK_VERSION" : '\(.*\)\..*\..*'`
+        VTK_MINOR=`expr "$VTK_VERSION" : '.*\.\(.*\)\..*'`
+        if test $VTK_MAJOR -ge $REQUIRED_VTK_MAJOR
         then
-          FOUND_VTK=false
-        else 
-          FOUND_VTK=true
+          if test $VTK_MINOR -ge $REQUIRED_VTK_MINOR
+          then
+            vtkinclude=$i/include/$j
+            vtklibpath=$i/lib/$j
+            FOUND_VTK=true
+          fi
         fi
       fi
-    fi
+    done
   done
 
   if test x$FOUND_VTK != xtrue

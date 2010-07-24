@@ -33,6 +33,7 @@
 #include <RunningOptions.hpp>
 
 #include <cstddef>
+#include <cstdlib>
 
 #include <string>
 #include <fstream>
@@ -59,7 +60,7 @@ int main (int argc, char *argv[])
 #ifdef HAVE_GUI_LIBS
 #ifdef Q_WS_X11
   Display* display
-    = XOpenDisplay(getenv( "DISPLAY" ));
+    = XOpenDisplay(std::getenv( "DISPLAY" ));
   if (display != 0) {
     XCloseDisplay(display); // freeing 1 X11 socket...
     RunningOptions::instance().setDisplay(true);

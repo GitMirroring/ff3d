@@ -30,7 +30,8 @@ noinst_HEADERS	=				\
 	VTKDriver.hpp				\
 	fileopen.xpm				\
 	fileprint.xpm				\
-	filesave.xpm
+	filesave.xpm				\
+	vtk-logo-small.xpm
 
 if BUILT_GUI
 AM_CXXFLAGS=@QT_CXXFLAGS@ @VTK_CXXFLAGS@

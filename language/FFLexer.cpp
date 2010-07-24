@@ -384,6 +384,10 @@ int FFLexer::yylex()
     in >> readChar;
     if (readChar=='\n')
       linenumber++;
+    if (readChar=='\r') {
+      char nextChar = in.peek();
+      if (nextChar != '\n') linenumber++;
+    }
   }
 
   char nextChar = in.peek(); // read next Char
@@ -447,7 +451,9 @@ int FFLexer::yylex()
     switch(readChar) {
     case '/': {
       if (nextChar == '/') {	// end of line comment
-	while ((readChar != '\n') and (not(in.eof())))
+	while ((readChar != '\n') and
+	       (not ((readChar == '\r') and (in.peek() == '\n'))) and
+	       (not(in.eof())))
 	  in >> readChar;
 	in.unget();
 	return yylex();	// use recursion
@@ -469,6 +475,11 @@ int FFLexer::yylex()
 	    }
 	    case '\n': {
 	      commentLines++;
+	      break;
+	    }
+	    case '\r': {
+	      if (nextChar != '\n')
+		commentLines++;
 	      break;
 	    }
 	    }
@@ -587,6 +598,13 @@ int FFLexer::yylex()
 	  case '\n': {
 	    stringLines++;
 	    is << '\n';
+	    break;
+	  }
+	  case '\r': {
+	    if (nextChar != '\n') {
+	      stringLines++;
+	      is << '\r';
+	    }
 	    break;
 	  }
 	  case '\\': {

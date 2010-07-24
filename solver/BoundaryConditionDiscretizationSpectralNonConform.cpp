@@ -95,7 +95,7 @@ getDiagonal(BaseVector& X) const
 	    baseValues[j].resize(discretization.degrees()[j] + 1);
 	  }
 	  
-	  ConformTransformationP1Triangle::ConformTransformationP1Triangle transform(T);
+	  ConformTransformationP1Triangle transform(T);
 
 	  for (size_t q=0; q< QuadratureType::numberOfQuadraturePoints; ++q) {
 	
@@ -238,7 +238,7 @@ setSecondMember(ReferenceCounting<BaseMatrix> givenA,
 	    baseValues[j].resize(discretization.degrees()[j] + 1);
 	  }
 	  const TinyVector<3,size_t>& dofShapeV =__dofShape[operatorFV.testFunctionNumber()];	   
-	  ConformTransformationP1Triangle::ConformTransformationP1Triangle transform(T);
+	  ConformTransformationP1Triangle transform(T);
 	  
 	  for (size_t q=0; q< QuadratureType::numberOfQuadraturePoints; ++q) {
 
@@ -348,7 +348,7 @@ timesX(const BaseVector& X, BaseVector& Z) const
 	    baseValues[j].resize(discretization.degrees()[j] + 1);
 	  }
 	  
-	  ConformTransformationP1Triangle::ConformTransformationP1Triangle transform(T);
+	  ConformTransformationP1Triangle transform(T);
 
 	  for (size_t q=0; q< QuadratureType::numberOfQuadraturePoints; ++q) {
 	
@@ -474,7 +474,7 @@ transposedTimesX(const BaseVector& X, BaseVector& Z) const
 	      baseValues[j].resize(discretization.degrees()[j] + 1);
 	    }
 	    
-	    ConformTransformationP1Triangle::ConformTransformationP1Triangle transform(T);
+	    ConformTransformationP1Triangle transform(T);
 	    
 	    for (size_t q=0; q< QuadratureType::numberOfQuadraturePoints; ++q) {
 	      
