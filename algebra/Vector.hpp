@@ -24,6 +24,8 @@
 // Include STD definitions to get same environment ...
 #include <stddef.h>
 #include <cstdlib>
+#include <cmath>
+
 #include <Assert.hpp>
 
 #include <ZoneCopy.hpp>

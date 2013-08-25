@@ -121,7 +121,7 @@ public:
 
 	ConformTransformation T(K);
 	JacobianTransformation J(T);
-	generatesElementaryMatrix(this->__eSet,J);
+	this->generatesElementaryMatrix(this->__eSet,J);
 
 	TinyVector<3> massCenter;
 	T.value(FiniteElement::massCenter(), massCenter);
@@ -136,10 +136,10 @@ public:
 
 	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++) {
 	    const size_t I // Index of Ith value
-	      = __degreeOfFreedomSet(((*iOperator).second).i(), index[l]);
+	      = this->__degreeOfFreedomSet(((*iOperator).second).i(), index[l]);
 	    for (size_t m=0; m<FiniteElement::numberOfDegreesOfFreedom; m++) {
 	      const size_t J // Index of Jth value
-		= __degreeOfFreedomSet(((*iOperator).second).j(), index[m]);
+		= this->__degreeOfFreedomSet(((*iOperator).second).j(), index[m]);
 	      A(I,J) += coef*elementaryMatrix(l,m);
 	    }
 	  }
@@ -187,7 +187,7 @@ public:
 
       ConformTransformation T(K);
       JacobianTransformation J(T);
-      generatesElementaryMatrix(this->__eSet,J);
+      this->generatesElementaryMatrix(this->__eSet,J);
 
       const size_t cellNumber = icell.number();
 
@@ -208,11 +208,11 @@ public:
 
 	for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++) {
 	  const size_t I1 // Index of Ith value
-	    = __degreeOfFreedomSet(((*iOperator).second).i(), index[l]);
+	    = this->__degreeOfFreedomSet(((*iOperator).second).i(), index[l]);
 	  if (not((*this->__dirichletList)[I1])) {
 	    for (size_t m=0; m<FiniteElement::numberOfDegreesOfFreedom; m++) {
 	      const size_t I2 // Index of Jth value
-		= __degreeOfFreedomSet(((*iOperator).second).j(), index[m]);
+		= this->__degreeOfFreedomSet(((*iOperator).second).j(), index[m]);
 	      if (not((*this->__dirichletList)[I2])) {
 		z[I1] += coef*elementaryMatrix(l,m)*x[I2];
 	      }
@@ -244,7 +244,7 @@ public:
 
       ConformTransformation T(K);
       JacobianTransformation J(T);
-      generatesElementaryMatrix(this->__eSet,J);
+      this->generatesElementaryMatrix(this->__eSet,J);
 
       const size_t cellNumber = icell.number();
 
@@ -265,11 +265,11 @@ public:
 
 	for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; l++) {
 	  const size_t I1 // Index of Ith value
-	    = __degreeOfFreedomSet(((*iOperator).second).i(), index[l]);
+	    = this->__degreeOfFreedomSet(((*iOperator).second).i(), index[l]);
 	  if (not((*this->__dirichletList)[I1])) {
 	    for (size_t m=0; m<FiniteElement::numberOfDegreesOfFreedom; m++) {
 	      const size_t I2 // Index of Jth value
-		= __degreeOfFreedomSet(((*iOperator).second).j(), index[m]);
+		= this->__degreeOfFreedomSet(((*iOperator).second).j(), index[m]);
 	      if (not((*this->__dirichletList)[I2])) {
 		z[I2] += coef*elementaryMatrix(l,m)*x[I1];
 	      }
@@ -299,7 +299,7 @@ public:
 
       ConformTransformation T(K);
       JacobianTransformation J(T);
-      generatesElementaryMatrix(this->__eSet,J);
+      this->generatesElementaryMatrix(this->__eSet,J);
 
       size_t index[FiniteElement::numberOfDegreesOfFreedom];
       for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
@@ -382,10 +382,10 @@ public:
 	  for (size_t l=0; l<FiniteElement::numberOfQuadraturePoints; ++l)
 	    f[l] = F(quadrature[l]);
 
-	  generatesElementaryVector(eVect,J,f);
+	  this->generatesElementaryVector(eVect,J,f);
 
 	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
-	    const size_t dof = __degreeOfFreedomSet(i,index[l]);
+	    const size_t dof = this->__degreeOfFreedomSet(i,index[l]);
 	    b[dof] += eVect[l]*J.jacobianDet();
 	  }
 	}
@@ -438,10 +438,10 @@ public:
 	    for (size_t l=0; l<FiniteElement::numberOfQuadraturePoints; ++l)
 	      f[l] = F(quadrature[l]);
 
-	    generatesElementaryVector(eVect,J,f);
+	    this->generatesElementaryVector(eVect,J,f);
 
 	    for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
-	      const size_t dof = __degreeOfFreedomSet(testFunctionNumber,index[l]);
+	      const size_t dof = this->__degreeOfFreedomSet(testFunctionNumber,index[l]);
 	      b[dof] += eVect[l]*J.jacobianDet();
 	    }
 	  }
@@ -470,8 +470,8 @@ public:
 	    JacobianTransformation J(T);
 
 	    ElementaryMatrixType edxUV = 0;
-	    generatesElementaryMatrix(PDEOperator::firstorderop,
-				      J, edxUV, fv.number());
+	    this->generatesElementaryMatrix(PDEOperator::firstorderop,
+					    J, edxUV, fv.number());
 
 	    TinyVector<3> massCenter;
 	    T.value(FiniteElement::massCenter(), massCenter);
@@ -487,7 +487,7 @@ public:
 
 	    for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
 	      const size_t dof
-		= __degreeOfFreedomSet(testFunctionNumber,index[l]);
+		= this->__degreeOfFreedomSet(testFunctionNumber,index[l]);
 
 	      for (size_t m=0; m<FiniteElement::numberOfDegreesOfFreedom; ++m) {
 		b[dof] += edxUV(l,m)*gValues[index[m]]*fValue;
@@ -517,8 +517,8 @@ public:
 	    JacobianTransformation J(T);
 
 	    ElementaryMatrixType eUdxV = 0;
-	    generatesElementaryMatrix(PDEOperator::firstorderopTransposed,
-				      J, eUdxV, fv.number());
+	    this->generatesElementaryMatrix(PDEOperator::firstorderopTransposed,
+					    J, eUdxV, fv.number());
 
 	    const size_t cellNumber = icell.number();
 
@@ -560,8 +560,8 @@ public:
 	    JacobianTransformation J(T);
 
 	    ElementaryMatrixType e = 0;
-	    generatesElementaryMatrix(PDEOperator::divmugrad,
-				      J, e);
+	    this->generatesElementaryMatrix(PDEOperator::divmugrad,
+					    J, e);
 
 	    TinyVector<3> massCenter;
 	    T.value(FiniteElement::massCenter(), massCenter);
@@ -577,7 +577,7 @@ public:
 
 	    for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
 	      const size_t dof
-		= __degreeOfFreedomSet(testFunctionNumber,index[l]);
+		= this->__degreeOfFreedomSet(testFunctionNumber,index[l]);
 
 	      for (size_t m=0; m<FiniteElement::numberOfDegreesOfFreedom; ++m) {
 		b[dof] += e(l,m)*gValues[index[m]]*fValue;
@@ -706,7 +706,7 @@ public:
       MeshType::const_iterator icell0(this->__mesh);
       ConformTransformation T0(*icell0);
       JacobianTransformation J(T0);
-      generatesElementaryMatrix(this->__eSet,J);
+      this->generatesElementaryMatrix(this->__eSet,J);
 
       for(MeshType::const_iterator icell(this->__mesh);
 	  not(icell.end()); ++icell) {
@@ -783,7 +783,7 @@ public:
     MeshType::const_iterator icell(this->__mesh);
     ConformTransformation T0(*icell);
     JacobianTransformation J(T0);
-    generatesElementaryMatrix(this->__eSet,J);
+    this->generatesElementaryMatrix(this->__eSet,J);
 
     for(MeshType::const_iterator icell(this->__mesh);
 	not(icell.end()); ++icell) {
@@ -844,7 +844,7 @@ public:
     MeshType::const_iterator icell(this->__mesh);
     ConformTransformation T0(*icell);
     JacobianTransformation J(T0);
-    generatesElementaryMatrix(this->__eSet,J);
+    this->generatesElementaryMatrix(this->__eSet,J);
 
     for(MeshType::const_iterator icell(this->__mesh);
 	not(icell.end()); ++icell) {
@@ -901,7 +901,7 @@ public:
     MeshType::const_iterator icell0(this->__mesh);
     ConformTransformation T0(*icell0);
     JacobianTransformation J(T0);
-    generatesElementaryMatrix(this->__eSet,J);
+    this->generatesElementaryMatrix(this->__eSet,J);
 
     for(MeshType::const_iterator icell(this->__mesh);
 	not(icell.end()); ++icell) {
@@ -990,7 +990,7 @@ public:
 	    f[l] = F(quadrature[l]);
 	  }
 
-	  generatesElementaryVector(eVect,J,f);
+	  this->generatesElementaryVector(eVect,J,f);
 
 	  for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
 	    const size_t dof = this->__degreeOfFreedomSet(i,index[l]);
@@ -1048,7 +1048,7 @@ public:
 	      f[l] = F(quadrature[l]);
 	    }
 
-	    generatesElementaryVector(eVect,J,f);
+	    this->generatesElementaryVector(eVect,J,f);
 
 	    for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
 	      const size_t dof = this->__degreeOfFreedomSet(testFunctionNumber,index[l]);
@@ -1076,8 +1076,8 @@ public:
 	  JacobianTransformation J(T0);
 
 	  ElementaryMatrixType edxUV = 0;
-	  generatesElementaryMatrix(PDEOperator::firstorderop,
-				    J, edxUV, fv.number());
+	  this->generatesElementaryMatrix(PDEOperator::firstorderop,
+					  J, edxUV, fv.number());
 
 	  for(MeshType::const_iterator icell(this->__mesh);
 	      not(icell.end()); ++icell) {
@@ -1125,8 +1125,8 @@ public:
 	  JacobianTransformation J(T0);
 
 	  ElementaryMatrixType eUdxV = 0;
-	  generatesElementaryMatrix(PDEOperator::firstorderopTransposed,
-				    J, eUdxV, fv.number());
+	  this->generatesElementaryMatrix(PDEOperator::firstorderopTransposed,
+					  J, eUdxV, fv.number());
 
 	  for(MeshType::const_iterator icell(this->__mesh);
 	      not(icell.end()); ++icell) {
@@ -1231,8 +1231,8 @@ public:
 	  JacobianTransformation J(T0);
 
 	  ElementaryMatrixType e = 0;
-	  generatesElementaryMatrix(PDEOperator::divmugrad,
-				    J, e);
+	  this->generatesElementaryMatrix(PDEOperator::divmugrad,
+					  J, e);
 
 	  for(MeshType::const_iterator icell(this->__mesh);
 	      not(icell.end()); ++icell) {
@@ -1253,7 +1253,7 @@ public:
 
 	    for (size_t l=0; l<FiniteElement::numberOfDegreesOfFreedom; ++l) {
 	      const size_t dof
-		= __degreeOfFreedomSet(testFunctionNumber,index[l]);
+		= this->__degreeOfFreedomSet(testFunctionNumber,index[l]);
 
 	      for (size_t m=0; m<FiniteElement::numberOfDegreesOfFreedom; ++m) {
 		b[dof] += e(l,m)*gValues[index[m]]*fValue;
