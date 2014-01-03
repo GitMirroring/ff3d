@@ -103,10 +103,6 @@ struct BinarySerializerVTK::DataTypeTraits<real_t>
   typedef double DataType;
 };
 
-BinarySerializerVTK serializer;
-
-
-
 template <typename CellType>
 struct WriterVTK::Traits {};
 
@@ -228,6 +224,7 @@ void WriterVTK::
 __proceed() const
 {
   typedef typename MeshType::CellType CellType;
+  BinarySerializerVTK serializer;
 
   std::string filename = __filename;
   filename += ".vtu";
@@ -654,6 +651,8 @@ template <>
 void WriterVTK::
 __proceed<Structured3DMesh>() const
 {
+  BinarySerializerVTK serializer;
+
   std::string filename = __filename;
   filename += ".vti";
 
