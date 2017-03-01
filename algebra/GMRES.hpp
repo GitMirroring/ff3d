@@ -97,7 +97,8 @@ public:
 	const MatrixType& A, 
 	const PreconditionerType& P,
 	VectorType& x)
-    : __epsilon(__options.value().epsilon()),
+    : __options(),
+      __epsilon(__options.value().epsilon()),
       __maxiter(__options.value().maxiter()),
       __m(__options.value().basis())
   {

@@ -26,8 +26,11 @@
 class LagrangeBasis
 {
 private:
-  const Vector<real_t> __nodes;
-  Vector<real_t> __denominatorValues;  
+  const size_t __degree;	/**< degree @f$ d @f$ of the basis */
+
+  Vector<real_t> __nodes;
+  Vector<real_t> __denominatorValues;
+  
 public:
   size_t degree() const
   {
@@ -55,6 +58,8 @@ public:
 			    const size_t& i) const;
   
   
+  LagrangeBasis(const size_t& degree);
+
   LagrangeBasis(const Vector<real_t>& nodes);
 
   LagrangeBasis(const LagrangeBasis& lagrangeBasis);

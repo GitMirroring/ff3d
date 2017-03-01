@@ -21,7 +21,7 @@
 #define LEGENDRE_SOLUTION_HPP
 
 #include <PDESolution.hpp>
-class SpectralFunction;
+class LegendreFunction;
 
 class LegendreSolution
   : public PDESolution
@@ -31,9 +31,9 @@ private:
   LegendreSolution(const LegendreSolution&);
 
 public:
-  void setUserFunction (const std::vector<ReferenceCounting<SpectralFunction> >& U);
+  void setUserFunction (const std::vector<ReferenceCounting<LegendreFunction> >& U);
 
-  void getUserFunction(std::vector<ReferenceCounting<SpectralFunction> >& U) const;
+  void getUserFunction(std::vector<ReferenceCounting<LegendreFunction> >& U) const;
 
   LegendreSolution(const DegreeOfFreedomSet& d)
     : PDESolution(d)

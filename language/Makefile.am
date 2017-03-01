@@ -52,6 +52,8 @@ noinst_HEADERS	=					\
 	FunctionExpressionDomainCharacteristic.hpp	\
 	FunctionExpressionFEM.hpp			\
 	FunctionExpressionIntegrate.hpp			\
+	FunctionExpressionLagrange.hpp			\
+	FunctionExpressionLegendre.hpp			\
 	FunctionExpressionLinearBasis.hpp		\
 	FunctionExpressionMeshCharacteristic.hpp	\
 	FunctionExpressionMeshReferences.hpp		\
@@ -59,7 +61,6 @@ noinst_HEADERS	=					\
 	FunctionExpressionNot.hpp			\
 	FunctionExpressionObjectCharacteristic.hpp	\
 	FunctionExpressionRead.hpp			\
-	FunctionExpressionSpectral.hpp			\
 	FunctionExpressionUnaryMinus.hpp		\
 	FunctionExpressionValue.hpp			\
 	FunctionExpressionVariable.hpp			\
@@ -158,6 +159,8 @@ libfflanguage_a_SOURCES=				\
 	FunctionExpressionDomainCharacteristic.cpp	\
 	FunctionExpressionFEM.cpp			\
 	FunctionExpressionIntegrate.cpp			\
+	FunctionExpressionLagrange.cpp			\
+	FunctionExpressionLegendre.cpp			\
 	FunctionExpressionLinearBasis.cpp		\
 	FunctionExpressionMeshCharacteristic.cpp	\
 	FunctionExpressionMeshReferences.cpp		\
@@ -165,7 +168,6 @@ libfflanguage_a_SOURCES=				\
 	FunctionExpressionNot.cpp			\
 	FunctionExpressionObjectCharacteristic.cpp	\
 	FunctionExpressionRead.cpp			\
-	FunctionExpressionSpectral.cpp			\
 	FunctionExpressionUnaryMinus.cpp		\
 	FunctionExpressionValue.cpp			\
 	FunctionExpressionVariable.cpp			\

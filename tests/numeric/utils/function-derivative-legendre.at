@@ -17,7 +17,7 @@
 
 # $Id$
                   
-AT_SETUP([Function derivative       (Legendre)])
+AT_SETUP([Function derivative       (legendre)])
 
 AT_KEYWORDS (legendre)
 
@@ -29,7 +29,7 @@ vertex n = (3,5,4);
 
 mesh M = spectral(n,a,b);
 
-sfunction u(M);
+legendre u(M);
 function uexact = x^3*y^5*z^4+2+y-z;
 u = uexact;
 

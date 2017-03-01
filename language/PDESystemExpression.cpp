@@ -70,7 +70,7 @@ PDESystemExpression::PDESystemExpression()
 
 PDESystemExpression::PDESystemExpression(const PDESystemExpression& S)
   : ProblemExpression(S),
-    __pdeSystem(PDESystemExpression::__pdeSystem),
+    __pdeSystem(S.__pdeSystem),
     __system(S.__system)
 {
   ;

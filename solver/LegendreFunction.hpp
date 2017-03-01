@@ -18,8 +18,8 @@
 //  $Id$
 
 
-#ifndef SPECTRAL_FUNCTION_HPP
-#define SPECTRAL_FUNCTION_HPP
+#ifndef LEGENDRE_FUNCTION_HPP
+#define LEGENDRE_FUNCTION_HPP
 
 #include <ScalarFunctionBase.hpp>
 
@@ -36,18 +36,18 @@
 #include <ScalarFunctionConstant.hpp>
 
 /**
- * @file   SpectralFunction.hpp
+ * @file   LegendreFunction.hpp
  * @author Stephane Del Pino & Driss Yakoubi
  
  * @date   Sun Apr  1 18:25:10 2007
  * 
- * @brief This class manages spectral functions 
+ * @brief This class manages legendre functions 
  */
-class SpectralFunction
+class LegendreFunction
   : public ScalarFunctionBase
 {
 private:
-  Vector<real_t> __values;	/**< coefficients in the spectral
+  Vector<real_t> __values;	/**< coefficients in the legendre
 				   basis */
    
   ConstReferenceCounting<SpectralMesh>
@@ -99,6 +99,14 @@ private:
     return os;
   }
 
+  size_t __dofNumber(const size_t i,
+		     const size_t j,
+		     const size_t k) const
+  {
+    ASSERT((i<__basisX.dimension())and(j<__basisY.dimension())and(k<__basisZ.dimension()));
+    return (i*__basisY.dimension()+j)*__basisZ.dimension() + k;
+  }
+  
 public:
   /** 
    * Read-only access to the set of values
@@ -155,7 +163,7 @@ public:
   }
 
   /** 
-   * The type of the spectral function
+   * The type of the legendre function
    * 
    * @return __discretizationType
    */
@@ -165,7 +173,7 @@ public:
   }
 
   /** 
-   * Evaluates the SpectralFunction at point @a x.
+   * Evaluates the LegendreFunction at point @a x.
    * 
    * @param x the position of evaluation
    * 
@@ -202,22 +210,19 @@ public:
   }
   
   /** 
-   * Affects a function to a SpectralFunction
+   * Affects a function to a LegendreFunction
    * 
    * @param f original function
    */
   void operator=(const ScalarFunctionBase& f)
   {
     __values = 0;
-    
-    /** Construction of the nodes
-     * 
-     */
-    
+
+    // Construction of the nodes
     Vector<real_t> nodesX(__gaussLobattoX.numberOfPoints());
     for (size_t i=0; i<__gaussLobattoX.numberOfPoints(); ++i) {
       nodesX[i] = __transformX(__gaussLobattoX(i));
-	}
+    }
     
     Vector<real_t> nodesY(__gaussLobattoY.numberOfPoints());
     for (size_t i=0; i<__gaussLobattoY.numberOfPoints(); ++i) {
@@ -232,7 +237,6 @@ public:
     /** calculation of the value of function f at the nodes
      *
      */
-    
     Vector<Vector<Vector<real_t> > > f_rst(__gaussLobattoX.numberOfPoints());
     for (size_t r=0; r<__gaussLobattoX.numberOfPoints(); ++r) {
       f_rst[r].resize(__gaussLobattoY.numberOfPoints());
@@ -255,8 +259,7 @@ public:
     
     /** calculation of the value of Legendre polynomials at the nodes
      * 
-    */
-    
+     */
     Vector<Vector<real_t> > quadratureBaseValuesX(__gaussLobattoX.numberOfPoints());
     for (size_t i=0; i < __gaussLobattoX.numberOfPoints(); ++i) {
       real_t xi= __gaussLobattoX(i);
@@ -281,7 +284,6 @@ public:
     /** calculation of the L^2-projection of the function F
      *
      */
-        
     Vector<Vector<Vector<real_t> > > values_rsk(__gaussLobattoX.numberOfPoints());
     for (size_t r=0; r<__gaussLobattoX.numberOfPoints(); ++r) {
       values_rsk[r].resize( __gaussLobattoY.numberOfPoints());
@@ -332,14 +334,12 @@ public:
       
       for (size_t r=0; r < __gaussLobattoX.numberOfPoints(); ++r) {
 	const real_t& wr = __gaussLobattoX.weight(r);
-	//size_t l=0;
 	for (size_t j=0; j < __basisY.dimension(); ++j) {
 	  for (size_t k=0; k < __basisZ.dimension(); ++k) {
 	    const real_t value_rjk = values_rjk[r][j][k]* wr;
 	    for (size_t i=0; i<__basisX.dimension(); ++i) {
-	      __values[__mesh->dofNumber(i,j,k)] +=
+	      __values[__dofNumber(i,j,k)] +=
 		value_rjk * quadratureBaseValuesX[r][i];
-	      // l++;
 	    }
 	  }
 	}
@@ -349,15 +349,13 @@ public:
     /** Taking into account of the renormalization of the legendre polynomials
      *
      */    
-    // size_t l = 0;
     for (size_t i=0; i<__basisX.dimension(); ++i) {
       const real_t wi_8 = 1./8. * (2*i+1);
       for (size_t j=0;j<__basisY.dimension(); ++j) { 
 	const real_t wi_wj_8 = wi_8 * (2*j+1);
 	for (size_t k=0; k<__basisZ.dimension(); ++k) {
 	  const real_t wi_wj_wk_8 = wi_wj_8 * (2*k+1);
-	  __values[__mesh->dofNumber(i,j,k)] *= wi_wj_wk_8;
-	  //  l++;
+	  __values[__dofNumber(i,j,k)] *= wi_wj_wk_8;
 	}
       }
     }
@@ -476,10 +474,10 @@ public:
    * 
    * @param mesh mesh supporting the function
    */
-  SpectralFunction(ConstReferenceCounting<SpectralMesh> mesh) 
+  LegendreFunction(ConstReferenceCounting<SpectralMesh> mesh) 
     
-    : ScalarFunctionBase(ScalarFunctionBase::spectral),
-      __values(mesh->numberOfVertices()),
+    : ScalarFunctionBase(ScalarFunctionBase::legendre),
+      __values((mesh->degree(0)+1)*(mesh->degree(1)+1)*(mesh->degree(2)+1)),
       __mesh(mesh),
       __discretizationType(ScalarDiscretizationTypeBase::spectralLegendre),
       __intervalX(__mesh->shape().a()[0],__mesh->shape().b()[0]),
@@ -504,9 +502,9 @@ public:
    * @param mesh mesh supporting the function
    * @param f function of initialization
    */
-  SpectralFunction(ConstReferenceCounting<SpectralMesh> mesh, 
+  LegendreFunction(ConstReferenceCounting<SpectralMesh> mesh, 
 		   const ScalarFunctionBase& f)
-    : ScalarFunctionBase(ScalarFunctionBase::spectral),
+    : ScalarFunctionBase(ScalarFunctionBase::legendre),
       __values((mesh->degree(0)+1)*(mesh->degree(1)+1)*(mesh->degree(2)+1)),
       __mesh(mesh),
       __discretizationType(ScalarDiscretizationTypeBase::spectralLegendre),
@@ -532,7 +530,7 @@ public:
    * @param f given function
    * @note must be explicitly called
    */
-  explicit SpectralFunction(const SpectralFunction& f)
+  explicit LegendreFunction(const LegendreFunction& f)
     : ScalarFunctionBase(f),
       __values(f.__values),
       __mesh(f.__mesh),
@@ -559,9 +557,9 @@ public:
    * @param mesh mesh supporting the function
    * @param d value of initialization
    */
-  SpectralFunction(ConstReferenceCounting<SpectralMesh> mesh,
+  LegendreFunction(ConstReferenceCounting<SpectralMesh> mesh,
 		   const real_t& d)
-    : ScalarFunctionBase(ScalarFunctionBase::spectral),
+    : ScalarFunctionBase(ScalarFunctionBase::legendre),
       __values((mesh->degree(0)+1)*(mesh->degree(1)+1)*(mesh->degree(2)+1)),
       __mesh(mesh),
       __discretizationType(ScalarDiscretizationTypeBase::spectralLegendre),
@@ -587,10 +585,10 @@ public:
    * @param mesh given mesh
    * @param values given values
    */
-  SpectralFunction(ConstReferenceCounting<SpectralMesh> mesh,
+  LegendreFunction(ConstReferenceCounting<SpectralMesh> mesh,
 		   const Vector<real_t>& values)
     
-    : ScalarFunctionBase(ScalarFunctionBase::spectral),
+    : ScalarFunctionBase(ScalarFunctionBase::legendre),
       __values((mesh->degree(0)+1)*(mesh->degree(1)+1)*(mesh->degree(2)+1)),
       __mesh(mesh),
       __discretizationType(ScalarDiscretizationTypeBase::spectralLegendre),
@@ -615,10 +613,10 @@ public:
    * Destructor
    * 
    */
-  ~SpectralFunction()
+  ~LegendreFunction()
   {
     ;
   }
 };
-#endif // SPECTRAL_FUNCTION_HPP
+#endif // LEGENDRE_FUNCTION_HPP
 

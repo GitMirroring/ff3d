@@ -25,7 +25,7 @@
 #include <Structured3DMesh.hpp>
 #include <SpectralMesh.hpp>
 
-#include <SpectralFunction.hpp>
+#include <LegendreFunction.hpp>
 #include <ScalarFunctionBase.hpp>
 
 #include <Interval.hpp>
@@ -40,7 +40,7 @@
 #include <DiscretizationType.hpp>
 
 #include <Discretization.hpp>
-#include <ScalarDiscretizationTypeSpectral.hpp>
+#include <ScalarDiscretizationTypeLegendre.hpp>
 
 #include <PDE.hpp>
 #include <PDEProblem.hpp>
@@ -371,8 +371,6 @@ public:
     
     switch (__problem.type()) {
     case Problem::pde: {
-      const PDESystem& pdeSystem = dynamic_cast<const PDESystem&>(__problem);
-      
       throw ErrorHandler(__FILE__,__LINE__,
 			 "not implemented yet!",
 			 ErrorHandler::unexpected);
@@ -668,8 +666,6 @@ public:
     
     switch (__problem.type()) {
     case Problem::pde: {
-      const PDESystem& pdeSystem = dynamic_cast<const PDESystem&>(__problem);
-      
       throw ErrorHandler(__FILE__,__LINE__,
 			 "not implemented yet!",
 			 ErrorHandler::unexpected);
@@ -936,8 +932,6 @@ public:
     }
     switch (__problem.type()) {
     case Problem::pde: {
-      const PDESystem& pdeSystem = dynamic_cast<const PDESystem&>(__problem);
-  
       throw ErrorHandler(__FILE__,__LINE__,
 			 "not implemented yet!",
 			 ErrorHandler::unexpected);
@@ -1205,8 +1199,6 @@ public:
     }  
     switch (__problem.type()) {
     case Problem::pde: {
-      const PDESystem& pdeSystem = dynamic_cast<const PDESystem&>(__problem);
-  
       throw ErrorHandler(__FILE__,__LINE__,
 			 "not implemented yet!",
 			 ErrorHandler::unexpected);
@@ -1494,9 +1486,6 @@ public:
     
     switch(__problem.type()) {
     case Problem::pde: {
-      const PDESystem& pdeSystem
-	= static_cast<const PDESystem&>(__problem);
-      
       throw ErrorHandler(__FILE__,__LINE__,
 			 "not implemented yet!",
 			 ErrorHandler::unexpected);
@@ -1640,7 +1629,7 @@ public:
 					 (__basisU[fdxGV.testFunctionNumber()][2]->dimension()+1));
 
 	  ReferenceCounting<SpectralMesh> uMesh = new SpectralMesh(s3dM, correspondance);
-	  SpectralFunction gProjection(uMesh, g);
+	  LegendreFunction gProjection(uMesh, g);
 	  
 	  TinyVector<3,real_t> detsV;
 	  detsV[0] =1.;
@@ -1713,7 +1702,7 @@ public:
 					 (__basisU[fgradGgradV.testFunctionNumber()][2]->dimension()+1));
 
 	  ReferenceCounting<SpectralMesh> uMesh = new SpectralMesh(s3dM, correspondance);
-	  SpectralFunction gProjection(uMesh, g);
+	  LegendreFunction gProjection(uMesh, g);
 	  
 	  _getAu(f_rst,
 		 __transformU[fgradGgradV.testFunctionNumber()][0]->inverseDeterminant(),1.,1.,
@@ -1818,8 +1807,8 @@ public:
 			   +"' is incompatible with spectral method",
 			   ErrorHandler::unexpected);
       }
-      const ScalarDiscretizationTypeSpectral& discretization
-	= dynamic_cast<const ScalarDiscretizationTypeSpectral&>(discretizationType[i]);
+      const ScalarDiscretizationTypeLegendre& discretization
+	= dynamic_cast<const ScalarDiscretizationTypeLegendre&>(discretizationType[i]);
 
       __dofShape[i] = discretization.degrees()+TinyVector<3,size_t>(1,1,1);
 

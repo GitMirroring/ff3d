@@ -279,7 +279,8 @@ public:
 
   //! Default constructor initializes a dimension 0 vector.
   Vector()
-    : __size(0)
+    : __size(0),
+      __values(0)
   {
     ;
   }
@@ -289,7 +290,8 @@ public:
     __values values are garbage.
   */
   Vector(size_t size)
-    : __size(size)
+    : __size(size),
+      __values(0)
   {
     if (__size>0)
       __values = new T[__size];
@@ -297,7 +299,8 @@ public:
 
   //! Copy constructor.
   Vector(const Vector<T>& V)
-    : __size(V.__size)
+    : __size(V.__size),
+      __values(0)
   {
     if (__size>0)
       __values = new T[__size];

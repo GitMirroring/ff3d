@@ -1,0 +1,83 @@
+# This file is part of ff3d - http://www.freefem.org/ff3d
+# Copyright (C) 2007 Stephane Del Pino & Driss Yakoubi
+
+# This program is free software; you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation; either version 2, or (at your option)
+# any later version.
+
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+
+# You should have received a copy of the GNU General Public License
+# along with this program; if not, write to the Free Software Foundation,
+# Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.  
+
+# $Id$
+
+AT_SETUP([Laplacian/order 1 [ver.1] (lagrange)])
+
+AT_DATA([test.ff],
+[[
+vertex a = (-1,0,0);
+vertex b = (1,1,1);
+vertex n = (2,2,2);
+
+mesh M = spectral(n,a,b);
+
+lagrange u1exact(M)=x^2 + y^2 + z^2;
+lagrange u2exact(M)=x^2 + y^2 + z^2;
+lagrange u3exact(M)=x^2 + y^2 + z^2;
+
+
+lagrange u1(M);
+lagrange u2(M);
+lagrange u3(M);
+
+solve(u1,u2,u3) in M
+cg(epsilon=1E-30),
+krylov(type=cg)	
+
+{
+test(v1,v2,v3)
+
+ int(grad(u1)*grad(v1)) + int(grad(u2)*grad(v2)) + int(grad(u3)*grad(v3))
++ int[0,1,2,3,4,5](1E6*u1*v1)
++ int[0,1,2,3,4,5](1E6*u2*v2)
++ int[0,1,2,3,4,5](1E6*u3*v3)
+=
+int(-6. * v1) + int(-6. *v2) + int(-6. * v3)
++ int[0,1,2,3,4,5](1E6 * u1exact *v1)
++ int[0,1,2,3,4,5](1E6 * u2exact *v2)
++ int[0,1,2,3,4,5](1E6 * u3exact *v3)
+;
+}
+
+double l2u1error = sqrt(int[M]((u1-u1exact)^2));
+if (l2u1error < 1E-5)
+  cout << "u1: ok\n";
+else
+  cout << "oops: dx(u) u1-u1exact " << l2u1error << "\n";
+
+double l2u2error = sqrt(int[M]((u2-u2exact)^2));
+if (l2u2error < 1E-5)
+  cout << "u2: ok\n";
+else
+  cout << "oops: dx(u) u2-u2exact " << l2u2error << "\n";
+
+double l2u3error = sqrt(int[M]((u3-u3exact)^2));
+if (l2u3error < 1E-5)
+  cout << "u3: ok\n";
+else
+  cout << "oops: dx(u) u3-u3exact " << l2u3error << "\n";
+]])
+
+AT_CHECK([$abs_top_builddir/ff3d]EXEEXT [-nw -np -V 0 test.ff],0,
+[[u1: ok
+u2: ok
+u3: ok
+]])
+
+AT_CLEANUP

@@ -20,9 +20,12 @@
 #include <LagrangeBasis.hpp>
 #include <ErrorHandler.hpp>
 
+#include <GaussLobattoManager.hpp>
+
 LagrangeBasis::
 LagrangeBasis(const LagrangeBasis& lagrangeBasis)
-  : __nodes(lagrangeBasis.__nodes),
+  : __degree           (lagrangeBasis.__degree),
+    __nodes            (lagrangeBasis.__nodes),
     __denominatorValues(lagrangeBasis.__denominatorValues)
 {
   ;
@@ -30,15 +33,44 @@ LagrangeBasis(const LagrangeBasis& lagrangeBasis)
 
 LagrangeBasis::
 LagrangeBasis(const Vector<real_t>& nodes)
-  : __nodes(nodes),
-    __denominatorValues(__nodes.size()) 
+  : __degree           (nodes.size()-1),
+    __nodes            (nodes),
+    __denominatorValues(nodes.size()) 
 {
   __denominatorValues = 1.;
   for(size_t i=0; i< __nodes.size(); ++i) {
     for(size_t j=0; j<i; ++j) {
-      real_t xi_xj = __nodes[i]-__nodes[j];
-      __denominatorValues[i] *=  xi_xj;
-      __denominatorValues[j] *= -xi_xj;
+      if (i!=j) {
+	const real_t xi_xj = __nodes[i]-__nodes[j];
+	__denominatorValues[i] *=  xi_xj;
+	__denominatorValues[j] *= -xi_xj;
+      }
+    }
+  }
+  for(size_t i=0; i< __nodes.size(); ++i) {
+    __denominatorValues[i] = 1./ __denominatorValues[i]; 
+  }
+}
+
+LagrangeBasis::
+LagrangeBasis(const size_t& degree)
+  : __degree           (degree),
+    __nodes            (degree+1),
+    __denominatorValues(degree+1) 
+{
+  const GaussLobatto& gauss_lobatto = GaussLobattoManager::instance().get(degree);
+  for (size_t i=0; i<__nodes.size(); ++i) {
+    __nodes[i] = gauss_lobatto(i);
+  }
+
+  __denominatorValues = 1.;
+  for(size_t i=0; i< __nodes.size(); ++i) {
+    for(size_t j=0; j<i; ++j) {
+      if (i!=j) {
+	const real_t xi_xj = __nodes[i]-__nodes[j];
+	__denominatorValues[i] *=  xi_xj;
+	__denominatorValues[j] *= -xi_xj;
+      }
     }
   }
   for(size_t i=0; i< __nodes.size(); ++i) {
@@ -58,16 +90,14 @@ getValues(const real_t& x,
 {
   values = __denominatorValues;
   if (__nodes.size()== 0) return ;
-  real_t p=1;
-  for(size_t i=1;i<__nodes.size();++i ){
-    p *= x-__nodes[i-1];
-    values[i] *= p;
-  }
 
-  real_t q=1;
-  for(int i=__nodes.size()-2;i>=0;--i ){
-    q *= x-__nodes[i+1];
-    values[i] *= q;
+  for (size_t i=0; i<values.size(); ++i) {
+    const real_t x_xi=x-__nodes[i];
+    for (size_t j=0; j<values.size(); ++j) {
+      if (j!=i) {
+	values[j] *= x_xi;
+      }
+    }
   }
 }
 
@@ -75,24 +105,55 @@ void  LagrangeBasis::
 getDerivativeValues(const real_t& x,
 		    Vector<real_t>& derivateValues) const
 {
+  derivateValues.resize(__denominatorValues.size());
+  derivateValues=0;
+
+  for (size_t i=0; i<__denominatorValues.size(); ++i) {
+    for (size_t k=0; k<__denominatorValues.size(); ++k) {
+      if (k==i) continue;
+      real_t local_value = __denominatorValues[i];
+      for (size_t j=0; j<__nodes.size(); ++j) {
+	if ((j!=i) and (k!=j)) {
+	  local_value *= x-__nodes[j];
+	}
+      }
+      derivateValues[i] += local_value;
+    }
+  }
 }
 
 real_t LagrangeBasis::
 getValue(const real_t& x, 
 	 const size_t& i) const
 {
-  throw ErrorHandler(__FILE__,__LINE__,
-		     "not implemented",
-		     ErrorHandler::unexpected);
-  return 0;
+  real_t value = __denominatorValues[i];
+
+  for (size_t j=0; j<__nodes.size(); ++j) {
+    if (j!=i) {
+      const real_t x_xj = x-__nodes[j];
+      value *= x_xj;
+    }
+  }
+  
+  return value;
 }
 
 real_t LagrangeBasis::
 getDerivativeValue(const real_t& x, 
 		   const size_t& i) const
 {
-  throw ErrorHandler(__FILE__,__LINE__,
-		     "not implemented",
-		     ErrorHandler::unexpected);
-  return 0;
+  real_t value=0;
+  
+  for (size_t k=0; k<__denominatorValues.size(); ++k) {
+    if (k==i) continue;
+    real_t local_value = __denominatorValues[i];
+    for (size_t j=0; j<__nodes.size(); ++j) {
+      if ((j!=i) and (k!=j)) {
+	local_value *= x-__nodes[j];
+      }
+    }
+    value += local_value;
+  }
+
+  return value;
 }

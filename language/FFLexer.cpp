@@ -102,7 +102,9 @@ void FFLexer::define(Lexer::KeyWordList& kw)
   kw["function"] = FUNCTION;
   kw["dgfunction"] = DGFUNCTION;
   kw["femfunction"] = FEMFUNCTION;
-  kw["sfunction"] = SFUNCTION;
+  kw["sfunction"] = LEGENDRE;
+  kw["legendre"] = LEGENDRE;
+  kw["lagrange"] = LAGRANGE;
 
   kw["mesh"] = MESH;
   kw["octree"] = OCTREEMESH;
@@ -170,6 +172,7 @@ void FFLexer::define(Lexer::KeyWordList& kw)
   kw["P1"] = DISCRETIZATIONTYPE;
   kw["P2"] = DISCRETIZATIONTYPE;
   kw["Legendre"] = DISCRETIZATIONTYPE;
+  kw["Lagrange"] = DISCRETIZATIONTYPE;
 
   kw["coarsemesh"] = COARSEMESH;
   kw["finemesh"] = FINEMESH;
@@ -323,6 +326,10 @@ int FFLexer::isKeyword(const std::string& word)
       }
       if (std::strcmp(c,"P2") == 0) {
 	fflval.discretizationType = ScalarDiscretizationTypeBase::lagrangianFEM2;
+	break;
+      }
+      if (std::strcmp(c,"Lagrange") == 0) {
+	fflval.discretizationType = ScalarDiscretizationTypeBase::spectralLagrange;
 	break;
       }
       if (std::strcmp(c,"Legendre") == 0) {

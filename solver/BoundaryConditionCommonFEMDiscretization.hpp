@@ -292,15 +292,8 @@ protected:
 				  const size_t& equationNumber,
 				  const BoundaryMeshType& surfMesh) const
   {
-    typedef FiniteElementTraits<typename BoundaryMeshType::CellType,
-                                TypeOfDiscretization>
-      FEType;
-
     const ScalarDegreeOfFreedomPositionsSet& dofPositions
       = this->__degreeOfFreedomSet.positionsSet(0);
-
-    typedef typename FEType::Transformation ConformTransformation;
-
 
     for (typename BoundaryMeshType::const_iterator iBorderCell(surfMesh);
 	 not(iBorderCell.end()); ++iBorderCell) {

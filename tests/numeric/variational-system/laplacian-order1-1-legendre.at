@@ -27,14 +27,14 @@ vertex n = (2,2,2);
 
 mesh M = spectral(n,a,b);
 
-sfunction u1exact(M)=x^2 + y^2 + z^2;
-sfunction u2exact(M)=x^2 + y^2 + z^2;
-sfunction u3exact(M)=x^2 + y^2 + z^2;
+legendre u1exact(M)=x^2 + y^2 + z^2;
+legendre u2exact(M)=x^2 + y^2 + z^2;
+legendre u3exact(M)=x^2 + y^2 + z^2;
 
 
-sfunction u1(M);
-sfunction u2(M);
-sfunction u3(M);
+legendre u1(M);
+legendre u2(M);
+legendre u3(M);
 
 solve(u1,u2,u3) in M
 cg(epsilon=1E-30),

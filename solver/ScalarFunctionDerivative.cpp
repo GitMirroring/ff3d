@@ -81,7 +81,8 @@ ScalarFunctionDerivative(const ScalarFunctionDerivative::Direction& direction,
 {
   switch(functionToDerive->type()) {
   case ScalarFunctionBase::femfunction:
-  case ScalarFunctionBase::spectral: {
+  case ScalarFunctionBase::legendre:
+  case ScalarFunctionBase::lagrange: {
     const ScalarFunctionBase* f = functionToDerive;
     __functionToDerive = f;
     break;

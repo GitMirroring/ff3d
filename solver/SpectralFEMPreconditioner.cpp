@@ -33,7 +33,8 @@
 #include <FEMDiscretization.hpp>
 #include <BoundaryConditionDiscretizationFEM.hpp>
 
-#include <ScalarDiscretizationTypeSpectral.hpp>
+#include <ScalarDiscretizationTypeLagrange.hpp>
+#include <ScalarDiscretizationTypeLegendre.hpp>
 
 #include <SpectralConformTransformation.hpp>
 
@@ -53,7 +54,7 @@
 #include <VariationalOperatorFV.hpp>
 
 #include <SpectralLegendreDiscretizationConform.hpp>
-#include <BoundaryConditionDiscretizationSpectralConform.hpp>
+#include <BoundaryConditionDiscretizationSpectralLegendreConform.hpp>
 
 #include <SparseMatrix.hpp>
 
@@ -107,9 +108,9 @@ private:
     MemoryManager MM;
     ReferenceCounting<BaseMatrix> femA;
 
-    bool performAssembling =MM.ReserveMatrix(femA,
-					     femProblem.numberOfUnknown(),
-					     degreeOfFreedomSet.size());
+    // bool performAssembling =MM.ReserveMatrix(femA,
+    // 					     femProblem.numberOfUnknown(),
+    // 					     degreeOfFreedomSet.size());
 
 //     ReferenceCounting<BaseVector> femB;
 //     MM.ReserveVector(femB,
@@ -731,8 +732,8 @@ public:
 			 ErrorHandler::unexpected);
     }
     
-    const ScalarDiscretizationTypeSpectral& spectralDiscretization
-      = dynamic_cast<const ScalarDiscretizationTypeSpectral&>(scalarDiscretization);
+    const ScalarDiscretizationTypeLegendre& spectralDiscretization
+      = dynamic_cast<const ScalarDiscretizationTypeLegendre&>(scalarDiscretization);
     
     __legendreDegrees = spectralDiscretization.degrees();
     __legendreDimensions = __legendreDegrees + TinyVector<3,size_t>(1,1,1);
@@ -845,8 +846,8 @@ public:
 			 ErrorHandler::unexpected);
     }
     
-    const ScalarDiscretizationTypeSpectral& spectralDiscretization
-      = dynamic_cast<const ScalarDiscretizationTypeSpectral&>(scalarDiscretization);
+    const ScalarDiscretizationTypeLegendre& spectralDiscretization
+      = dynamic_cast<const ScalarDiscretizationTypeLegendre&>(scalarDiscretization);
     
     __legendreDegrees = spectralDiscretization.degrees();
     __legendreDimensions = __legendreDegrees + TinyVector<3,size_t>(1,1,1);

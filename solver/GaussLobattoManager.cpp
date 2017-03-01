@@ -36,6 +36,7 @@ get(const size_t& degree) const
   if (degree+1>__gaussLobatto.size()) {
     this->__buildGaussLobatto(degree);
   }
+
   return *__gaussLobatto[degree];
 }
 

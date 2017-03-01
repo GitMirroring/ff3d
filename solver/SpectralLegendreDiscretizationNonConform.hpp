@@ -29,7 +29,7 @@
 #include <UnAssembledMatrix.hpp>
 
 #include <Discretization.hpp>
-#include <ScalarDiscretizationTypeSpectral.hpp>
+#include <ScalarDiscretizationTypeLegendre.hpp>
 
 #include <Mesh.hpp>
 
@@ -59,11 +59,11 @@ private:
 #endif // NDEBUG
 
     TinyVector<3,size_t> quadratureDegree
-      = dynamic_cast <const ScalarDiscretizationTypeSpectral&> (discretizationType[0]).degrees();
+      = dynamic_cast <const ScalarDiscretizationTypeLegendre&> (discretizationType[0]).degrees();
 
     for (size_t i=1; i<discretizationType.number(); ++i) {
       TinyVector<3,size_t> degree
-       	= dynamic_cast <const ScalarDiscretizationTypeSpectral&>(discretizationType[i]).degrees();
+       	= dynamic_cast <const ScalarDiscretizationTypeLegendre&>(discretizationType[i]).degrees();
       for (size_t j=0; j<3; ++j) {
 	quadratureDegree[j] = std::max(quadratureDegree[j], degree[j]);
       }

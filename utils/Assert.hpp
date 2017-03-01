@@ -30,6 +30,7 @@
 #include <signal.h>
 
 #include <cstdlib>
+#include <unistd.h>
 #include <iostream>
 
 #include <RunningOptions.hpp>

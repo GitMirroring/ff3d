@@ -33,9 +33,9 @@ function ux = (3*x^2 +3)*(3*y^5 + 4*y^4 -2*y -z )- 3*y*z^2   ;
 function uy = (x^3+ 3*x -1)*(15*y^4+ 16*y^3 -2)-3*x*z^2;
 function uz = -(x^3+ 3*x -1) + 5*z^4 -6*x*y*z;
 	
-sfunction dxu(M);
-sfunction dyu(M);
-sfunction dzu(M);
+sfunction dxu(M); // kept for compatibility
+legendre dyu(M);
+legendre dzu(M);
 
 solve(dxu) in M
   cg(epsilon=1E-20),

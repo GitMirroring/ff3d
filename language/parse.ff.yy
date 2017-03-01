@@ -84,6 +84,8 @@
 #include <FunctionExpressionDomainCharacteristic.hpp>
 #include <FunctionExpressionFEM.hpp>
 #include <FunctionExpressionIntegrate.hpp>
+#include <FunctionExpressionLagrange.hpp>
+#include <FunctionExpressionLegendre.hpp>
 #include <FunctionExpressionLinearBasis.hpp>
 #include <FunctionExpressionMeshReferences.hpp>
 #include <FunctionExpressionMeshCharacteristic.hpp>
@@ -91,7 +93,6 @@
 #include <FunctionExpressionNot.hpp>
 #include <FunctionExpressionObjectCharacteristic.hpp>
 #include <FunctionExpressionRead.hpp>
-#include <FunctionExpressionSpectral.hpp>
 #include <FunctionExpressionUnaryMinus.hpp>
 #include <FunctionExpressionVariable.hpp>
 
@@ -389,7 +390,7 @@
 %token<str> STRING
 
 /* Declaration keywords */
-%token SFUNCTION DGFUNCTION FEMFUNCTION OCTREEMESH STRUCTMESH SPECTRALMESH SURFMESH  SCENE
+%token LEGENDRE LAGRANGE DGFUNCTION FEMFUNCTION OCTREEMESH STRUCTMESH SPECTRALMESH SURFMESH  SCENE
 
 /* This is use to specify global use
    (e.g.: if one has 2 scenes and wants one to be used has default).
@@ -630,7 +631,7 @@ declaration:
 
   $$ = new InstructionDeclaration<FunctionExpression, FunctionVariable>(*$2,zero);
 }
-| SFUNCTION NAME '(' meshexp ')'
+| LAGRANGE NAME '(' meshexp ')'
 {
   VariableLexerRepository::instance().add(*$2,VARFNCTID);
   ReferenceCounting<RealExpression> __zero
@@ -640,7 +641,21 @@ declaration:
     = new FunctionExpressionConstant(__zero);
 
   ReferenceCounting<FunctionExpression> f
-    = new FunctionExpressionSpectral($4, zero);
+    = new FunctionExpressionLagrange($4, zero);
+
+  $$ = new InstructionDeclaration<FunctionExpression, FunctionVariable>(*$2,f);
+}
+| LEGENDRE NAME '(' meshexp ')'
+{
+  VariableLexerRepository::instance().add(*$2,VARFNCTID);
+  ReferenceCounting<RealExpression> __zero
+    = new RealExpressionValue(0.);
+
+  ReferenceCounting<FunctionExpression> zero
+    = new FunctionExpressionConstant(__zero);
+
+  ReferenceCounting<FunctionExpression> f
+    = new FunctionExpressionLegendre($4, zero);
 
   $$ = new InstructionDeclaration<FunctionExpression, FunctionVariable>(*$2,f);
 }
@@ -709,12 +724,21 @@ declaration:
   VariableLexerRepository::instance().add(*$2,VARFNCTID);
   $$ = new InstructionDeclaration<FunctionExpression, FunctionVariable>(*$2,$4);
 }
-| SFUNCTION NAME '(' meshexp ')' '=' fdexp
+| LAGRANGE NAME '(' meshexp ')' '=' fdexp
 {
   VariableLexerRepository::instance().add(*$2,VARFNCTID);
 
   ReferenceCounting<FunctionExpression> f
-    = new FunctionExpressionSpectral($4, $7);
+    = new FunctionExpressionLagrange($4, $7);
+
+  $$ = new InstructionDeclaration<FunctionExpression, FunctionVariable>(*$2,f);
+}
+| LEGENDRE NAME '(' meshexp ')' '=' fdexp
+{
+  VariableLexerRepository::instance().add(*$2,VARFNCTID);
+
+  ReferenceCounting<FunctionExpression> f
+    = new FunctionExpressionLegendre($4, $7);
 
   $$ = new InstructionDeclaration<FunctionExpression, FunctionVariable>(*$2,f);
 }

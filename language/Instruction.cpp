@@ -46,7 +46,8 @@
 #include <VTKDriver.hpp>
 
 #include <FEMFunction.hpp>
-#include <SpectralFunction.hpp>
+#include <LagrangeFunction.hpp>
+#include <LegendreFunction.hpp>
 
 #include <ErrorHandler.hpp>
 
@@ -252,16 +253,31 @@ __execute()
     Information::instance().unsetMesh();
     break;
   }
-  case ScalarFunctionBase::spectral: {
-    const SpectralFunction& spectralFunction
-      = dynamic_cast<const SpectralFunction&>(scalarFunction);
-    const Mesh* mesh = spectralFunction.mesh();
+  case ScalarFunctionBase::legendre: {
+    const LegendreFunction& legendreFunction
+      = dynamic_cast<const LegendreFunction&>(scalarFunction);
+    const Mesh* mesh = legendreFunction.mesh();
     Information::instance().setMesh(mesh);
 
     __expression->execute();
 
     (*functionVariable)
-      = new FunctionExpressionValue(new SpectralFunction(spectralFunction.mesh(),
+      = new FunctionExpressionValue(new LegendreFunction(legendreFunction.mesh(),
+							 *__expression->function()),
+				    false);
+    Information::instance().unsetMesh();
+    break;
+  }
+  case ScalarFunctionBase::lagrange: {
+    const LagrangeFunction& lagrangeFunction
+      = dynamic_cast<const LagrangeFunction&>(scalarFunction);
+    const Mesh* mesh = lagrangeFunction.mesh();
+    Information::instance().setMesh(mesh);
+
+    __expression->execute();
+
+    (*functionVariable)
+      = new FunctionExpressionValue(new LagrangeFunction(lagrangeFunction.mesh(),
 							 *__expression->function()),
 				    false);
     Information::instance().unsetMesh();

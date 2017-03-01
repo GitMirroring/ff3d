@@ -20,7 +20,8 @@
 #include <DegreeOfFreedomSetManager.hpp>
 
 #include <ScalarDiscretizationTypeBase.hpp>
-#include <ScalarDiscretizationTypeSpectral.hpp>
+#include <ScalarDiscretizationTypeLagrange.hpp>
+#include <ScalarDiscretizationTypeLegendre.hpp>
 
 #include <ScalarDegreeOfFreedomPositionsSet.hpp>
 #include <StreamCenter.hpp>
@@ -52,8 +53,8 @@ public:
 
     switch (discretizationType.type()) {
     case ScalarDiscretizationTypeBase::spectralLegendre: {
-      const ScalarDiscretizationTypeSpectral& spectralDiscretizationType
-	= dynamic_cast<const ScalarDiscretizationTypeSpectral&>(discretizationType);
+      const ScalarDiscretizationTypeLegendre& spectralDiscretizationType
+	= dynamic_cast<const ScalarDiscretizationTypeLegendre&>(discretizationType);
       label += "-"+stringify(spectralDiscretizationType.degrees());
       break;
     }

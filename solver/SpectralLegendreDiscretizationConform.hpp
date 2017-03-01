@@ -29,7 +29,7 @@
 #include <UnAssembledMatrix.hpp>
 
 #include <Discretization.hpp>
-#include <ScalarDiscretizationTypeSpectral.hpp>
+#include <ScalarDiscretizationTypeLegendre.hpp>
 
 #include <Mesh.hpp>
 
@@ -43,10 +43,6 @@ class SpectralLegendreDiscretizationConform
 {
 private:
   SpectralLegendreDiscretizer __spectralLegendreDiscretizer;
-  // Set of degrees of freedom
-  const DegreeOfFreedomSet& __degreeOfFreedomSet;
-
-  const SpectralMesh& __mesh;
 
 public:  
   /** 

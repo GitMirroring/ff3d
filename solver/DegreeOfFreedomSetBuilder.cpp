@@ -33,18 +33,21 @@
 
 #include <ErrorHandler.hpp>
 
-#include <ScalarDiscretizationTypeSpectral.hpp>
+#include <ScalarDiscretizationTypeLegendre.hpp>
+#include <ScalarDiscretizationTypeLagrange.hpp>
 
 
 template <size_t ItemDOFNumber>
-struct DegreeOfFreedomSetBuilder::ItemTraits
+class DegreeOfFreedomSetBuilder::ItemTraits
 {
+public:
   typedef TinyVector<ItemDOFNumber,size_t> DOFList;
 };
 
 template <>
-struct DegreeOfFreedomSetBuilder::ItemTraits<0>
+class DegreeOfFreedomSetBuilder::ItemTraits<0>
 {
+public:
   // This Traits is built to avoid the TinyVector<0,size_t> which is undefined
   // This typedef only acts for correct syntaxe
   typedef TinyVector<1,size_t> DOFList;

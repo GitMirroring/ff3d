@@ -39,7 +39,8 @@ class DiscretizationType
 public:
   enum Family {
     fem,
-    spectral,
+    spectralLagrange,
+    spectralLegendre,
     unknown
   };
 
@@ -69,8 +70,11 @@ private:
     case ScalarDiscretizationTypeBase::lagrangianFEM2: {
       return fem;
     }
+    case ScalarDiscretizationTypeBase::spectralLagrange: {
+      return spectralLagrange;
+    }
     case ScalarDiscretizationTypeBase::spectralLegendre: {
-      return spectral;
+      return spectralLegendre;
     }
     case ScalarDiscretizationTypeBase::undefined:
     case ScalarDiscretizationTypeBase::functionLike:

@@ -40,29 +40,30 @@ class FunctionExpression
 public:
   /// functions types ids
   enum FunctionType {
-    constant,
-    linearBase,
-    normalComponent,
-    fem,
-    dg,
-    spectral,
-    derivative,
-    meshReferences,
-    composed,
-    variable,
-    cfunction,
     binaryOperation,
-    unaryMinus,
+    cfunction,
+    composed,
+    constant,
     convection,
+    derivative,
+    dg,
+    fem,
+    lagrange,
+    legendre,
+    linearBase,
+    meshReferences,
+    normalComponent,
+    unaryMinus,
+    variable,
 
-    objectCharacteristic,
-    meshCharacteristic,
     domainCharacteristic,
+    meshCharacteristic,
+    objectCharacteristic,
 
-    read,
+    integrate,
     functionValue,
     not_,
-    integrate
+    read
   };
 private:
   const FunctionType __type;	/**< Type of function */

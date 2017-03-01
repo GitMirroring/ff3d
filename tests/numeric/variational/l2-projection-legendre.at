@@ -28,7 +28,7 @@ vertex n = (5,4,6);
 mesh M = spectral(n,a,b);
 
 function uexact = (x^5+3*x^2+1)*(2*y^4+y^3)*(z^6-3*z^2+4);
-sfunction u(M);
+legendre u(M);
 
 solve(u) in M
   cg(epsilon=1E-30)

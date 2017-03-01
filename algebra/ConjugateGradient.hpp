@@ -64,6 +64,25 @@ public:
       __maxiter = maxiter;
     }
 
+
+    // ffout(0) << __FILE__ << ':' << __LINE__ <<'\n';
+    
+    // VectorType u(x.size());
+    // for (size_t i=0; i<x.size(); ++i) {
+    //   u=0;
+    //   u[i]=1;
+
+    //   VectorType Au(x.size());
+    //   A.timesX(u,Au);
+
+    //   for (size_t j=0; j<x.size(); ++j) {
+    // 	ffout(0) << Au[j] << ' ';
+    //   }
+    //   ffout(0) << '\n';
+    // }
+    // std::exit(0);
+
+
     ffout(2) << "- conjugate gradient\n";
     ffout(3) << "  epsilon = "
 	     << std::setiosflags(std::ios_base::scientific)
@@ -74,6 +93,12 @@ public:
 
     VectorType h(x.size());
     VectorType b(f);
+
+    if (StreamCenter::instance().getDebugLevel()>3) {
+      A.timesX(x,h);
+      h -= f;
+      ffout(4) << "- initial *real* residu :   " << h*h << '\n';
+    }
 
     VectorType g(b.size());
     VectorType cg = b;
@@ -153,7 +178,7 @@ public:
 
     if (StreamCenter::instance().getDebugLevel()>3) {
       A.timesX(x,h);
-      h -= b;
+      h -= f;
       ffout(4) << "- final *real* residu :   " << h*h << '\n';
     }
     ffout(2) << "- conjugate gradient: done\n";

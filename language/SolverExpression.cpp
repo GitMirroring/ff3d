@@ -31,7 +31,8 @@
 #include <VariationalProblemExpression.hpp>
 
 #include <ScalarDiscretizationTypeBase.hpp>
-#include <ScalarDiscretizationTypeSpectral.hpp>
+#include <ScalarDiscretizationTypeLagrange.hpp>
+#include <ScalarDiscretizationTypeLegendre.hpp>
 
 #include <DiscretizationType.hpp>
 
@@ -39,6 +40,7 @@
 
 #include <FEMSolution.hpp>
 #include <LegendreSolution.hpp>
+#include <LagrangeSolution.hpp>
 
 #include <VariationalProblem.hpp>
 
@@ -52,7 +54,8 @@
 
 #include <ParameterCenter.hpp>
 
-#include <SpectralFunction.hpp>
+#include <LagrangeFunction.hpp>
+#include <LegendreFunction.hpp>
 #include <FEMFunction.hpp>
 #include <FEMFunctionBuilder.hpp>
 
@@ -214,18 +217,29 @@ __execute()
  	  = new ScalarDiscretizationTypeFEM(dynamic_cast<const FEMFunctionBase&>(*f).discretizationType());
 	break;
       }
-      case ScalarFunctionBase::spectral: {
-	const SpectralFunction& spectralFunction
-	  = dynamic_cast<const SpectralFunction&>(*f);
+      case ScalarFunctionBase::legendre: {
+	const LegendreFunction& legendreFunction
+	  = dynamic_cast<const LegendreFunction&>(*f);
 	unknownDiscretization
-	  = new ScalarDiscretizationTypeSpectral(spectralFunction.mesh()->degrees(),
-						 spectralFunction.mesh()->shape().a(),
-						 spectralFunction.mesh()->shape().b());
+	  = new ScalarDiscretizationTypeLegendre(legendreFunction.mesh()->degrees(),
+						 legendreFunction.mesh()->shape().a(),
+						 legendreFunction.mesh()->shape().b());
+	break;
+      }
+      case ScalarFunctionBase::lagrange: {
+	const LagrangeFunction& lagrangeFunction
+	  = dynamic_cast<const LagrangeFunction&>(*f);
+	unknownDiscretization
+	  = new ScalarDiscretizationTypeLagrange(lagrangeFunction.mesh()->degrees(),
+						 lagrangeFunction.mesh()->shape().a(),
+						 lagrangeFunction.mesh()->shape().b());
 	break;
       }
       default: {
- 	unknownDiscretization
-	  = new ScalarDiscretizationTypeFEM(ScalarDiscretizationTypeBase::lagrangianFEM1);
+	std::cerr << (*unknownVariable->expression()) << '\n';
+	throw ErrorHandler(__FILE__,__LINE__,
+			   "cannot determine discretization type from unknown type",
+			   ErrorHandler::unexpected);
       }
       }
       unknown.setDiscretizationType(unknownDiscretization->type());
@@ -237,13 +251,37 @@ __execute()
 
       ConstReferenceCounting<ScalarFunctionBase> f = unknownVariable->expression()->function();
       switch (f->type()) {
-      case ScalarFunctionBase::spectral: {
-	const SpectralFunction& spectralFunction
-	  = dynamic_cast<const SpectralFunction&>(*f);
+      case ScalarFunctionBase::legendre: {
+	const LegendreFunction& legendreFunction
+	  = dynamic_cast<const LegendreFunction&>(*f);
 	unknownDiscretization
-	  = new ScalarDiscretizationTypeSpectral(spectralFunction.mesh()->degrees(),
-						 spectralFunction.mesh()->shape().a(),
-						 spectralFunction.mesh()->shape().b());
+	  = new ScalarDiscretizationTypeLegendre(legendreFunction.mesh()->degrees(),
+						 legendreFunction.mesh()->shape().a(),
+						 legendreFunction.mesh()->shape().b());
+	break;
+      }
+      default: {
+	throw ErrorHandler(__FILE__,__LINE__,
+			   "unknown is not a spectral function",
+			   ErrorHandler::unexpected);
+      }
+      }
+      unknown.setDiscretizationType(unknownDiscretization->type());
+      break;      
+    }
+    case ScalarDiscretizationTypeBase::spectralLagrange: {
+      ReferenceCounting<FunctionVariable> unknownVariable
+	= VariableRepository::instance().findVariable<FunctionVariable>(unknown.name());
+
+      ConstReferenceCounting<ScalarFunctionBase> f = unknownVariable->expression()->function();
+      switch (f->type()) {
+      case ScalarFunctionBase::lagrange: {
+	const LagrangeFunction& lagrangeFunction
+	  = dynamic_cast<const LagrangeFunction&>(*f);
+	unknownDiscretization
+	  = new ScalarDiscretizationTypeLagrange(lagrangeFunction.mesh()->degrees(),
+						 lagrangeFunction.mesh()->shape().a(),
+						 lagrangeFunction.mesh()->shape().b());
 	break;
       }
       default: {
@@ -266,6 +304,12 @@ __execute()
       // Go to P1 finite element
       unknownDiscretization
 	= new ScalarDiscretizationTypeFEM(ScalarDiscretizationTypeBase::lagrangianFEM1);
+      break;
+    }
+    default: {
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "Unknown discretization",
+			 ErrorHandler::unexpected);
     }
     }
 
@@ -281,14 +325,18 @@ __execute()
     this->__solveFEM(discretization);
     break;
   }
-  case DiscretizationType::spectral: {
+  case DiscretizationType::spectralLegendre: {
     this->__solveLegendre(discretization);
+    break;
+  }
+  case DiscretizationType::spectralLagrange: {
+    this->__solveLagrange(discretization);
     break;
   }
   default: {
     throw ErrorHandler(__FILE__,__LINE__,
 		       "Discretization '("+stringify(discretization)+")' is not possible",
-		       ErrorHandler::normal);
+		       ErrorHandler::unexpected);
   }
   }
 
@@ -424,7 +472,7 @@ __solveLegendre(const DiscretizationType& discretization)
   LegendreSolution u(degreeOfFreedomSet);
 
   typedef
-    std::vector<ReferenceCounting<SpectralFunction> >
+    std::vector<ReferenceCounting<LegendreFunction> >
     UnknownList;
   UnknownList UL;
 
@@ -437,15 +485,15 @@ __solveLegendre(const DiscretizationType& discretization)
 
     ConstReferenceCounting<ScalarFunctionBase> f = unknownVariable->expression()->function();
 
-    if (f->type() != ScalarFunctionBase::spectral) {
+    if (f->type() != ScalarFunctionBase::legendre) {
       throw ErrorHandler(__FILE__,__LINE__,
-			 "Cannot use non spectral functions as input for spectral method",
+			 "Cannot use non legendre functions as input for spectral legendre method",
 			 ErrorHandler::unexpected);
     }
-    const SpectralFunction* originalSFunction
-      = dynamic_cast<const SpectralFunction*>(static_cast<const ScalarFunctionBase*>(f));
+    const LegendreFunction* originalSFunction
+      = dynamic_cast<const LegendreFunction*>(static_cast<const ScalarFunctionBase*>(f));
 
-    ReferenceCounting<SpectralFunction> sFunction = new SpectralFunction(*originalSFunction);
+    ReferenceCounting<LegendreFunction> sFunction = new LegendreFunction(*originalSFunction);
 
     UL.push_back(sFunction);
   }
@@ -475,11 +523,11 @@ __solveLegendre(const DiscretizationType& discretization)
 
   if (__domain != 0) {
     SolverDriver sd(P, u, discretization,__mesh->mesh(), degreeOfFreedomSet,
-		    SolverDriver::fictitiousSpectral);
+		    SolverDriver::fictitiousSpectralLegendre);
     sd.run();
   } else {
     SolverDriver sd(P, u, discretization,__mesh->mesh(), degreeOfFreedomSet,
-		    SolverDriver::spectral);
+		    SolverDriver::spectralLegendre);
     sd.run();
   }
 
@@ -495,7 +543,117 @@ __solveLegendre(const DiscretizationType& discretization)
     ReferenceCounting<FunctionVariable> unknownVariable
       = VariableRepository::instance().findVariable<FunctionVariable>(unknown.name());
 
-    const SpectralFunction* value = UL[i];
+    const LegendreFunction* value = UL[i];
+    (*unknownVariable)
+      = new FunctionExpressionValue(value, false);
+
+    ++i;
+  }
+}
+
+void SolverExpression::
+__solveLagrange(const DiscretizationType& discretization)
+{
+  ReferenceCounting<DegreeOfFreedomSetBuilder> dofBuilder;
+  if (__domain != 0) {
+    dofBuilder = new DegreeOfFreedomSetBuilder(discretization,
+					       *__mesh->mesh(),
+					       *__domain->domain());
+  } else {
+    dofBuilder = new DegreeOfFreedomSetBuilder(discretization,
+					       *__mesh->mesh());
+  }
+
+  switch (__mesh->mesh()->type()) {
+  case Mesh::spectralMesh:
+  case Mesh::octreeMesh: {
+    break;
+  }
+  default: {
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "cannot use spectral method on '"+__mesh->mesh()->typeName()+"'",
+		       ErrorHandler::normal);
+  }
+  }
+
+  const DegreeOfFreedomSet& degreeOfFreedomSet
+    = dofBuilder->degreeOfFreedomSet();
+
+  LagrangeSolution u(degreeOfFreedomSet);
+
+  typedef
+    std::vector<ReferenceCounting<LagrangeFunction> >
+    UnknownList;
+  UnknownList UL;
+
+  for (UnknownListExpression::iterator i= __unknownList->begin();
+       i != __unknownList->end(); ++i) {
+    UnknownExpression& unknown = **i;
+
+    ReferenceCounting<FunctionVariable> unknownVariable
+      = VariableRepository::instance().findVariable<FunctionVariable>(unknown.name());
+
+    ConstReferenceCounting<ScalarFunctionBase> f = unknownVariable->expression()->function();
+
+    if (f->type() != ScalarFunctionBase::lagrange) {
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "Cannot use non lagrange functions as input for spectral lagrange method",
+			 ErrorHandler::unexpected);
+    }
+    const LagrangeFunction* originalSFunction
+      = dynamic_cast<const LagrangeFunction*>(static_cast<const ScalarFunctionBase*>(f));
+
+    ReferenceCounting<LagrangeFunction> sFunction = new LagrangeFunction(*originalSFunction);
+
+    UL.push_back(sFunction);
+  }
+
+  u.setUserFunction(UL);
+
+  ConstReferenceCounting<Problem> P;
+  switch (__problemExpression->problemType()) {
+  case ProblemExpression::pdeSystem: {
+    P = (PDESystem*)(dynamic_cast<PDESystemExpression&>(*__problemExpression).pdeSystem());
+    break;
+  }
+  case ProblemExpression::variationalProblem: {
+    P = (VariationalProblem*)(dynamic_cast<VariationalProblemExpression&>(*__problemExpression).variationalProblem());
+    break;
+  }
+  default: {
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "unexpected problem type",
+		       ErrorHandler::unexpected);
+  }
+  }
+
+  ffout(2) << "Solving Problem:\n" << '\n';
+  ffout(2) << "\tUnknowns: " << *__unknownList << '\n';
+  ffout(2) << "\tProblem:  " << *__problemExpression << '\n';
+
+  if (__domain != 0) {
+    SolverDriver sd(P, u, discretization,__mesh->mesh(), degreeOfFreedomSet,
+		    SolverDriver::fictitiousSpectralLagrange);
+    sd.run();
+  } else {
+    SolverDriver sd(P, u, discretization,__mesh->mesh(), degreeOfFreedomSet,
+		    SolverDriver::spectralLagrange);
+    sd.run();
+  }
+
+  u.getUserFunction(UL);
+
+  UnknownListExpressionSet& UList
+    = dynamic_cast<UnknownListExpressionSet&>(*__unknownList);
+  size_t i=0;
+  for(UnknownListExpressionSet::listType::iterator iunknown = UList.giveList().begin();
+      iunknown != UList.giveList().end(); ++iunknown) {
+    UnknownExpression& unknown = **iunknown;
+
+    ReferenceCounting<FunctionVariable> unknownVariable
+      = VariableRepository::instance().findVariable<FunctionVariable>(unknown.name());
+
+    const LagrangeFunction* value = UL[i];
     (*unknownVariable)
       = new FunctionExpressionValue(value, false);
 

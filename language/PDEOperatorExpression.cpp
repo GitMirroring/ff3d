@@ -204,10 +204,6 @@ __checkBoundaryExpression() const
     std::map<FunctionVariable*,FunctionMatrix > 
     FunctionMatrixSet;
   FunctionMatrixSet matrixSet;
-  
-  typedef
-    PDEVectorialOperatorExpressionOrderOne::FirstOrderSum::const_iterator
-    PDEVectorialOperatorIterator;
 
   for (FirstOperatorList::const_iterator i = __firstOrderOp.begin();
        i != __firstOrderOp.end(); ++i) {

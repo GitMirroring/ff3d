@@ -18,16 +18,16 @@
 //  $Id$
 
 #include <LegendreSolution.hpp>
-#include <SpectralFunction.hpp>
+#include <LegendreFunction.hpp>
 
 void
 LegendreSolution::
-setUserFunction (const std::vector<ReferenceCounting<SpectralFunction> >& U)
+setUserFunction (const std::vector<ReferenceCounting<LegendreFunction> >& U)
 {
   Vector<real_t>& v = *__values;
   for (size_t i=0; i<__degreeOfFreedomSet.numberOfVariables(); ++i) {
     const ScalarDegreeOfFreedomPositionsSet& dofPositionSet = __degreeOfFreedomSet.positionsSet(i);
-    const SpectralFunction& u = *U[i];
+    const LegendreFunction& u = *U[i];
     for(size_t j=0; j<dofPositionSet.number(); ++j) {
       v[__degreeOfFreedomSet(i,j)]=u[j];
     }
@@ -36,12 +36,12 @@ setUserFunction (const std::vector<ReferenceCounting<SpectralFunction> >& U)
 
 void
 LegendreSolution::
-getUserFunction(std::vector<ReferenceCounting<SpectralFunction> >& U) const
+getUserFunction(std::vector<ReferenceCounting<LegendreFunction> >& U) const
 {
   const Vector<real_t>& v = *__values;
   for (size_t i=0; i<__degreeOfFreedomSet.numberOfVariables(); ++i) {
     const ScalarDegreeOfFreedomPositionsSet& dofPositionSet = __degreeOfFreedomSet.positionsSet(i);
-    SpectralFunction& u = *U[i];
+    LegendreFunction& u = *U[i];
     for(size_t j=0; j<dofPositionSet.number(); ++j) {
       u[j] =  v[__degreeOfFreedomSet(i,j)];
     }

@@ -1166,7 +1166,7 @@ __addTriangle(const Triangle& t,
   if(!__isDegenerate(T)) {
     triangleListIntersectionNew.push_back(T);
   } else {
-    fferr(3) << "\t\tTriangle dégénéré :"
+    fferr(3) << "\t\tDegenerate triangle :"
 	     << &T(0) << ':' << &T(1) << ':' << &T(2) << '\n';
     fferr(3)
       << T(0) << ':' << T(1) << ':' << T(2) << '\n';
@@ -1661,21 +1661,21 @@ __putEdgeRef(const Triangle*& Tmesh,
       ref1=2;
       ref2=2;
     } else {
-      if((ref1==2 xor ref0==2) and edge0==1 and sum>1){
+      if(((ref1==2) xor (ref0==2)) and edge0==1 and sum>1){
 	if(ref0==2) {
 	  ref1=1;
 	} else {
 	  ref0=1;
 	}
       }
-      if((ref2==2 xor ref0==2) and edge1==1 and sum>1 ){
+      if(((ref2==2) xor (ref0==2)) and edge1==1 and (sum>1)){
 	if(ref0==2) {
 	  ref2=1;
 	} else {
 	  ref0=1;
 	}
       }
-      if((ref2==2 xor ref1==2) and edge2==1 and sum>1 ){
+      if(((ref2==2) xor (ref1==2)) and edge2==1 and sum>1 ){
 	if(ref2==2) {
 	  ref1=1;
 	} else {
@@ -2323,7 +2323,7 @@ std::vector<Triangulation::CurveVertex> curves(0);
 	ffout(4)<<K(0)<<"\n";
 	ffout(4)<<K(1)<<"\n";
 	ffout(4)<<K(2)<<"\n";
-	ffout(4)<<"¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡\n";
+	ffout(4)<<"===================\n";
     }
 }
 

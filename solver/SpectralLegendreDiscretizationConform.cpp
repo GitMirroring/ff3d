@@ -28,9 +28,7 @@ SpectralLegendreDiscretizationConform(const Problem& p,
 				      const DiscretizationType& discretizationType)
   : Discretization(discretizationType,
 		   p, a, bb),
-    __spectralLegendreDiscretizer(p,m,a,bb,dof,discretizationType),
-    __degreeOfFreedomSet(dof),
-    __mesh(m)
+    __spectralLegendreDiscretizer(p,m,a,bb,dof,discretizationType)
 {
   ;
 }

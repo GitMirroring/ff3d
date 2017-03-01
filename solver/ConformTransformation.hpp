@@ -792,7 +792,6 @@ public:
   typedef ConformTransformationP1Tetrahedron BoundaryConformTransformation;
 
 private:
-  const Tetrahedron& __T;
 
   const TinyVector<3, real_t> __b;
   TinyMatrix<3,3, real_t> __A;
@@ -873,8 +872,7 @@ public:
   real_t integrate(const ScalarFunctionBase& f) const;
 
   ConformTransformationP1Tetrahedron(const Tetrahedron& T)
-    : __T(T),
-      __b(T(0))
+    : __b(T(0))
   {
     for (size_t j=0; j<3; ++j) {
       for (size_t i=0; i<3; ++i) {
@@ -892,8 +890,6 @@ public:
   typedef ConformTransformationP1Tetrahedron AssociatedTransformation;
 
 private:
-  ConformTransformationP1Tetrahedron& __T;
-
   TinyMatrix<3,3>& __invJacobian;
 
   real_t __det;
@@ -920,8 +916,7 @@ public:
   }
 
   ConformTransformationP1TetrahedronJacobian(ConformTransformationP1Tetrahedron& T)
-    : __T(T),
-      __invJacobian(T.__A_1),
+    : __invJacobian(T.__A_1),
       __det(0)
   {
     __det = det(T.__A);

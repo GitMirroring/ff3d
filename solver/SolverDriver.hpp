@@ -48,8 +48,10 @@ public:
   enum MethodClass {
     fem,
     fictitiousFEM,
-    spectral,
-    fictitiousSpectral
+    fictitiousSpectralLagrange,
+    fictitiousSpectralLegendre,
+    spectralLagrange,
+    spectralLegendre
   };
 
 private:

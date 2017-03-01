@@ -29,11 +29,11 @@ mesh M = spectral(n,a,b);
 function uexact = x^2+ y^2+z^2 -x*y*z;
 function f = -6;
 
-sfunction u(M);
+legendre u(M);
 
 solve(u) in M
   cg(epsilon=1E-30),
-	krylov(precond=diagonal)	
+  krylov(precond=diagonal)	
 {
   test(v)
 

@@ -50,7 +50,7 @@ getValues(const real_t& x,
   values[0] = 1;
   if (__degree == 0) return ;
 
-    values[1] = x;
+  values[1] = x;
 
   for (size_t n=1; n<values.size()-1; ++n) {
     values[n+1] = ((2*n+1)*x*values[n]-n*values[n-1]) / (n+1);

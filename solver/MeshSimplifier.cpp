@@ -298,12 +298,12 @@ void MeshSimplifier::Internals<CellType>::__triangleExist(size_t& frontSize,
     typename std::set<CellType*>::iterator jjt=eT.begin();
     if((*jjt)!=(currentElt)) {
       //on veut enlever le tr et recuperer l'edge pas colle au tr du debut
-      size_t temp=intermediateCells.erase(*jjt);
+      intermediateCells.erase(*jjt);
       __findAddTriangle(commonPoint,otherPoint,eTbegin,
 				     *jjt,ed1,eadd1,eAdd);
     } else {
       ++jjt;
-      size_t temp=intermediateCells.erase(*jjt);
+      intermediateCells.erase(*jjt);
       __findAddTriangle(commonPoint,otherPoint,eTbegin,
 				     *jjt,ed1,eadd1,eAdd);
     }
@@ -379,7 +379,7 @@ void MeshSimplifier::Internals<CellType>::__triangleExist(size_t& frontSize,
   //ffout(4)<<"s 0 "<<&(*currentElt)(0)<<"\n";
   //ffout(4)<<"s 1 "<<&(*currentElt)(1)<<"\n";
   //ffout(4)<<"s 2 "<<&(*currentElt)(2)<<"\n";
-  size_t temp=intermediateCells.erase(currentElt);
+  intermediateCells.erase(currentElt);
 
 }
 
@@ -403,7 +403,7 @@ bool MeshSimplifier::Internals<CellType>::__findReplaceEdge(bool& isDelete,
   //tant qu'on n'a pas parcouru la boule du point
   // ou qu'on n'a pas un cas non convexe qu'on sait pas traite
   bool elementExist=true;
-  CellType* jtemp=jwhile;
+  // CellType* jtemp=jwhile;
   //ffout(4)<<"ewhile avt"<<ewhile.first<<" "<<ewhile.second<<"\n";
   Edge::Pair etemp=ewhile;
   for(size_t njT=0 ; njT < CellType::NumberOfEdges; njT++) {
@@ -963,7 +963,7 @@ void MeshSimplifier::__proceed(const MeshType& givenMesh)
 	    erase=1;
 	    //on enleve T de intermediatecells
 	    //ffout(4)<<"j'enleve un triangle au maillage$$$$$$$$$$$$$$$$$$\n";
-	    size_t temp=intermediateCells.erase(&T);
+	    // size_t temp=intermediateCells.erase(&T);
 	    ++ierlist;
 	    if(erase==1 and !((ierlist)!=(__internals).edgesList.end()) and frontSize>0) {
 	      --ierlist;

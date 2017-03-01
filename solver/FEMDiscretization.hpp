@@ -649,7 +649,6 @@ public:
  * It is an important specialization since the elementary matrices are
  * computed \b once for all!
  */
-template <>
 template <ScalarDiscretizationTypeBase::Type TypeOfDiscretization>
 class FEMDiscretization<Structured3DMesh,TypeOfDiscretization>
   : public BaseFEMDiscretization<Structured3DMesh,

@@ -22,24 +22,28 @@ SUFFIXES	= .cpp .hpp .idl .c .h .f .F .o .moc
 EXTRA_DIST	=					\
 	l2-projection-cartesian-q1.at			\
 	l2-projection-cartesian-q2.at			\
+	l2-projection-lagrange.at			\
 	l2-projection-legendre.at			\
 	l2-projection-p1.at				\
 	l2-projection-p2.at				\
 							\
 	l2-derivative-projection-cartesian-q1.at	\
 	l2-derivative-projection-cartesian-q2.at	\
+	l2-derivative-projection-lagrange.at		\
 	l2-derivative-projection-legendre.at		\
 	l2-derivative-projection-p1.at			\
 	l2-derivative-projection-p2.at			\
 							\
 	l2-rhs-f-grad-g-cartesian-q1.at			\
 	l2-rhs-f-grad-g-cartesian-q2.at			\
+	l2-rhs-f-grad-g-lagrange.at			\
 	l2-rhs-f-grad-g-legendre.at			\
 	l2-rhs-f-grad-g-p1.at				\
 	l2-rhs-f-grad-g-p2.at				\
 							\
 	laplace-dirichlet-cartesian-q1.at		\
 	laplace-dirichlet-cartesian-q2.at		\
-	laplace-dirichlet-legendre.at				\
+	laplace-dirichlet-lagrange.at			\
+	laplace-dirichlet-legendre.at			\
 	laplace-dirichlet-p1.at				\
 	laplace-dirichlet-p2.at

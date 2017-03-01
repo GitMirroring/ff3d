@@ -62,6 +62,7 @@ private:
   SolverExpression(const SolverExpression&);
 
   void __solveFEM(const DiscretizationType& discretization);
+  void __solveLagrange(const DiscretizationType& discretization);
   void __solveLegendre(const DiscretizationType& discretization);
 
 public:

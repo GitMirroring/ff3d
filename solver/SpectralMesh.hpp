@@ -99,13 +99,6 @@ public:
     return __degrees[i];
   }
 
-  size_t dofNumber(const size_t& i,
-		   const size_t& j,
-		   const size_t& k) const
-  {
-    return __cellShape(i, j, k);
-  }
-
   /** 
    * Builds the mesh internal edges
    * 
@@ -424,13 +417,6 @@ inline Index SpectralMesh::vertexIndex(const Vertex& V) const
   int i = int((x - x0)/__verticesShape.hx()+0.5);
   int j = int((y - y0)/__verticesShape.hy()+0.5);
   int k = int((z - z0)/__verticesShape.hz()+0.5);
-
-  bool foundCell = true;
-  if (((i<0)||(i>static_cast<int>(__verticesShape.nx()-1)))
-      &&((j<0)||(j>static_cast<int>(__verticesShape.ny()-1)))
-      &&((k<0)||(k>static_cast<int>(__verticesShape.nz()-1)))) {
-    foundCell = false;
-  }
 
   Index I(i,j,k);
 

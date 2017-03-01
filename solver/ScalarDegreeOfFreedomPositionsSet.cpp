@@ -30,7 +30,8 @@
 #include <DegreeOfFreedomPositionsSet.hpp>
 #include <ScalarDegreeOfFreedomPositionsSet.hpp>
 
-#include <ScalarDiscretizationTypeSpectral.hpp>
+#include <ScalarDiscretizationTypeLagrange.hpp>
+#include <ScalarDiscretizationTypeLegendre.hpp>
 
 #include <ConnectivityBuilder.hpp>
 
@@ -274,10 +275,20 @@ private:
 
   template<typename MeshType>
   void __buildLegendre(const MeshType& mesh,
-		       const ScalarDiscretizationTypeSpectral& spectralDiscretizationType)
+		       const ScalarDiscretizationTypeLegendre& spectralDiscretizationType)
   {
     throw ErrorHandler(__FILE__,__LINE__,
-		       "Cannot build spectral degrees of freefom on '"
+		       "Cannot build spectral legendre degrees of freefom on '"
+		       +mesh.typeName()+"'",
+		       ErrorHandler::unexpected);
+  }
+
+  template<typename MeshType>
+  void __buildLagrange(const MeshType& mesh,
+		       const ScalarDiscretizationTypeLagrange& spectralDiscretizationType)
+  {
+    throw ErrorHandler(__FILE__,__LINE__,
+		       "Cannot build spectral lagrange degrees of freefom on '"
 		       +mesh.typeName()+"'",
 		       ErrorHandler::unexpected);
   }
@@ -327,7 +338,7 @@ public:
 template<>
 void ScalarDegreeOfFreedomPositionsSet::Builder::
 __buildLegendre<SpectralMesh>(const SpectralMesh& mesh,
-			      const ScalarDiscretizationTypeSpectral& spectralDiscretizationType)
+			      const ScalarDiscretizationTypeLegendre& spectralDiscretizationType)
 {
   // All the degrees of freedom are contained in 1 spectral cell...
   const TinyVector<3,size_t>& degrees = spectralDiscretizationType.degrees();
@@ -346,7 +357,47 @@ __buildLegendre<SpectralMesh>(const SpectralMesh& mesh,
 template<>
 void ScalarDegreeOfFreedomPositionsSet::Builder::
 __buildLegendre<OctreeMesh>(const OctreeMesh& mesh,
-			    const ScalarDiscretizationTypeSpectral& spectralDiscretizationType)
+			    const ScalarDiscretizationTypeLegendre& spectralDiscretizationType)
+{
+  // All the degrees of freedom are contained in 1 spectral cell...
+  const TinyVector<3,size_t>& degrees = spectralDiscretizationType.degrees();
+  __dofPositionsSet.__numberOfDOFPerCell = (degrees[0]+1)*(degrees[1]+1)*(degrees[2]+1);
+  __dofPositionsSet.__dofNumber.resize(__dofPositionsSet.__numberOfDOFPerCell);
+
+  for (size_t i=0; i<__dofPositionsSet.__dofNumber.size(); ++i) {
+    __dofPositionsSet.__dofNumber[i]=i;
+  }
+
+  // legendre degrees of freedom do not really have a position...
+  __dofPositionsSet.__positions.resize(__dofPositionsSet.__numberOfDOFPerCell);
+  __dofPositionsSet.__positions = TinyVector<3,real_t>(0,0,0);
+}
+
+
+template<>
+void ScalarDegreeOfFreedomPositionsSet::Builder::
+__buildLagrange<SpectralMesh>(const SpectralMesh& mesh,
+			      const ScalarDiscretizationTypeLagrange& spectralDiscretizationType)
+{
+  // All the degrees of freedom are contained in 1 spectral cell...
+  const TinyVector<3,size_t>& degrees = spectralDiscretizationType.degrees();
+  __dofPositionsSet.__numberOfDOFPerCell = (degrees[0]+1)*(degrees[1]+1)*(degrees[2]+1);
+
+  __dofPositionsSet.__dofNumber.resize(__dofPositionsSet.__numberOfDOFPerCell);
+
+  for (size_t i=0; i<__dofPositionsSet.__dofNumber.size(); ++i) {
+    __dofPositionsSet.__dofNumber[i]=i;
+  }
+
+  // lagrange degrees of freedom do not really have a position...
+  __dofPositionsSet.__positions.resize(__dofPositionsSet.__numberOfDOFPerCell);
+  __dofPositionsSet.__positions = TinyVector<3,real_t>(0,0,0);
+}
+
+template<>
+void ScalarDegreeOfFreedomPositionsSet::Builder::
+__buildLagrange<OctreeMesh>(const OctreeMesh& mesh,
+			    const ScalarDiscretizationTypeLagrange& spectralDiscretizationType)
 {
   // All the degrees of freedom are contained in 1 spectral cell...
   const TinyVector<3,size_t>& degrees = spectralDiscretizationType.degrees();
@@ -394,17 +445,34 @@ __build(const ScalarDiscretizationTypeBase& discretizationType,
     __buildFEM<MeshType, FiniteElementType>(mesh);
     break;
   }
+  case ScalarDiscretizationTypeBase::spectralLagrange: {
+    switch (discretizationType.type()) {
+    case ScalarDiscretizationTypeBase::spectralLagrange: {
+      const ScalarDiscretizationTypeLagrange& spectralDiscretizationType
+	= dynamic_cast<const ScalarDiscretizationTypeLagrange&>(discretizationType);
+      __buildLagrange<MeshType>(mesh, spectralDiscretizationType);
+      break;
+    }
+    default: {
+      throw ErrorHandler(__FILE__,__LINE__,
+			 "Unknown spectral lagrange discretization type: '"+
+			 ScalarDiscretizationTypeBase::name(discretizationType)+"'",
+			 ErrorHandler::unexpected);
+    }
+    }
+    break;
+  }
   case ScalarDiscretizationTypeBase::spectralLegendre: {
     switch (discretizationType.type()) {
     case ScalarDiscretizationTypeBase::spectralLegendre: {
-      const ScalarDiscretizationTypeSpectral& spectralDiscretizationType
-	= dynamic_cast<const ScalarDiscretizationTypeSpectral&>(discretizationType);
+      const ScalarDiscretizationTypeLegendre& spectralDiscretizationType
+	= dynamic_cast<const ScalarDiscretizationTypeLegendre&>(discretizationType);
       __buildLegendre<MeshType>(mesh, spectralDiscretizationType);
       break;
     }
     default: {
       throw ErrorHandler(__FILE__,__LINE__,
-			 "Unknown spectral discretization type: '"+
+			 "Unknown spectral legendre discretization type: '"+
 			 ScalarDiscretizationTypeBase::name(discretizationType)+"'",
 			 ErrorHandler::unexpected);
     }

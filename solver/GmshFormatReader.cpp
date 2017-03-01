@@ -338,9 +338,9 @@ GmshFormatReader::__proceedData()
     case 1: { // triangles
       int& triangleNumber = elementNumber[1];
 
-      const size_t a = __verticesCorrepondance[elementVertices[0]];
-      const size_t b = __verticesCorrepondance[elementVertices[1]];
-      const size_t c = __verticesCorrepondance[elementVertices[2]];
+      const int a = __verticesCorrepondance[elementVertices[0]];
+      const int b = __verticesCorrepondance[elementVertices[1]];
+      const int c = __verticesCorrepondance[elementVertices[2]];
       if ((a<0) or (b<0) or (c<0)) {
 	throw ErrorHandler(__FILE__,__LINE__,
 			   "reading file '"+__fileName
@@ -357,10 +357,10 @@ GmshFormatReader::__proceedData()
     case 2: { // quadrangle
       int& quadrilateralNumber = elementNumber[2];
 
-      const size_t a = __verticesCorrepondance[elementVertices[0]];
-      const size_t b = __verticesCorrepondance[elementVertices[1]];
-      const size_t c = __verticesCorrepondance[elementVertices[2]];
-      const size_t d = __verticesCorrepondance[elementVertices[3]];
+      const int a = __verticesCorrepondance[elementVertices[0]];
+      const int b = __verticesCorrepondance[elementVertices[1]];
+      const int c = __verticesCorrepondance[elementVertices[2]];
+      const int d = __verticesCorrepondance[elementVertices[3]];
       if ((a<0) or (b<0) or (c<0) or (d<0)) {
 	throw ErrorHandler(__FILE__,__LINE__,
 			   "reading file '"+__fileName

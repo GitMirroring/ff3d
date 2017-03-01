@@ -151,7 +151,6 @@ public:
       __dirichlet(Array3DShape(0,0,0))
   {
     const Mesh& solverMesh = SolverInformationCenter::instance().mesh();
-    const DiscretizationType& discretization = SolverInformationCenter::instance().discretizationType();
     switch (solverMesh.type()) {
     case Mesh::cartesianHexahedraMesh: {
       const Structured3DMesh& mesh = static_cast<const Structured3DMesh&>(solverMesh);
@@ -527,7 +526,7 @@ public:
     } else {
       //!proceed to some more relaxation for the coasest grid
 #warning Arrange this.
-      for (size_t i=0; i<nu1+nu2; ++i)
+      for (int i=0; i<nu1+nu2; ++i)
 	weightJacobi(u,b,currentLevel);
     }
     for (int i=0; i<nu2; ++i)
@@ -572,9 +571,9 @@ public:
     u = v;
     b = f;
 
-    real_t dx = __meshShape.hx();
-    real_t dy = __meshShape.hy();
-    real_t dz = __meshShape.hz();
+// real_t dx = __meshShape.hx();
+// real_t dy = __meshShape.hy();
+// real_t dz = __meshShape.hz();
 
 //     std::cout << "multigrid dxi = "<< dx << 'x' << dy << 'x' << dz << '\n';
 

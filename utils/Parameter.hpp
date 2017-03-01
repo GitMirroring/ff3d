@@ -51,8 +51,6 @@ protected:
 private:
   const char* __label;
 
-  const char* __description;
-
   virtual std::ostream& put(std::ostream&) const = 0;
 
 public:

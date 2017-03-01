@@ -49,7 +49,7 @@ MeshReaderVTKFormat(const std::string & s)
   Vector<real_t> v;
   size_t numberOfCells = 0;
   size_t numberOfPoints = 0;
-  size_t numberOfComponents = 0;
+  // size_t numberOfComponents = 0;
 
   if (filetype->value() == "UnstructuredGrid") {
     ReferenceCounting<XMLTag> piece = xmlTree.findTag(">VTKFile>UnstructuredGrid>Piece");

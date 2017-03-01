@@ -44,9 +44,6 @@
 class Lexer
 {
 private:
-  //! The maximum autorized length for a "word".
-  size_t WordMaxLenght;
-
   struct eqstr
   {
     bool operator()(const char* s1, const char* s2) const
@@ -87,8 +84,7 @@ public:
   Lexer(std::istream& In,
 	std::ostream& Out = std::cout,
 	const size_t WMaxL = 255)
-    : WordMaxLenght(WMaxL),
-      in(In),
+    : in(In),
       out(Out)      
   {
     //    yytext = new char[WMaxL+1];

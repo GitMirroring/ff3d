@@ -42,9 +42,10 @@ public:
     constant,
     convection,
     dgfunction,
-    femfunction,
+    lagrange,
+    legendre,
     linearBasis,
-    spectral,
+    femfunction,
     unaryMinus,
 
     modulo,

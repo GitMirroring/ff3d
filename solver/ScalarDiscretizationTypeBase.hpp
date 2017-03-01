@@ -50,7 +50,8 @@ public:
     DGFEM2          =22,	/**< discontinuous finite element of degree 2 */
 
     // Spectral-like discretizations
-    spectralLegendre=50		/**< Lagrange spectral method */
+    spectralLegendre=50,	/**< Lagrange spectral method */
+    spectralLagrange=51		/**< Lagrange spectral method */
   };
 
 private:
@@ -90,7 +91,8 @@ public:
     case DGFEM0:          return "DG-P0";
     case DGFEM1:          return "DG-P1";
     case DGFEM2:          return "DG-P2";
-    case spectralLegendre:return "Legendre";
+    case spectralLegendre:return "spectral Legendre";
+    case spectralLagrange:return "spectral Lagrange";
     case undefined:       return "undefined";
     case functionLike:    return "function-like";
     }

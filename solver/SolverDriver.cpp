@@ -26,7 +26,8 @@
 
 #include <FatBoundary.hpp>
 
-#include <SpectralMethod.hpp>
+#include <SpectralLegendreMethod.hpp>
+#include <SpectralLagrangeMethod.hpp>
 
 #include <PDESolution.hpp>
 #include <PDESolver.hpp>
@@ -85,11 +86,18 @@ void SolverDriver::run()
 				__degreeOfFreedomSet);
     break;
   }
-  case SolverDriver::spectral: {
-    ffout(2) << "Using spectral discretization:\n";
-    M = new SpectralMethod(__discretizationType,
-			   __mesh,
-			   __degreeOfFreedomSet);
+  case SolverDriver::spectralLagrange: {
+    ffout(2) << "Using spectral lagrange discretization:\n";
+    M = new SpectralLagrangeMethod(__discretizationType,
+    				   __mesh,
+    				   __degreeOfFreedomSet);
+    break;
+  }
+  case SolverDriver::spectralLegendre: {
+    ffout(2) << "Using spectral legendre discretization:\n";
+    M = new SpectralLegendreMethod(__discretizationType,
+				   __mesh,
+				   __degreeOfFreedomSet);
     break;
   }
   default: {
