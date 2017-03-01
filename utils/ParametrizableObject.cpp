@@ -22,7 +22,7 @@
 std::ostream& operator << (std::ostream& os,
 			   const ParametrizableObject& P)
 {
-  os  << P.put(os);
+  P.put(os);
   return os;
 }
 

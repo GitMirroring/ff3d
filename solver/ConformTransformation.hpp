@@ -587,7 +587,7 @@ public:
     }
 
     TinyVector<3,  TinyVector<3, real_t> > J;
-    __det = ::gaussPivot(__jacobian,I,J);
+    __det = gaussPivot(__jacobian,I,J);
 
     for (size_t i=0; i<3; ++i) {
       for (size_t j=0; j<3; ++j) {
