@@ -2091,10 +2091,10 @@ __findInEdges(const TriangleCut& K,
     ++iCut;
   }
   if(iCut==3 and find==false) {
-    if(iInter!=iInter) {
-      ffout(4)<<iInter<<" "<<iInter<<"\n";
-      ffout(4)<<"pbs on a plus 3\n";
-    }
+    // if(iInter!=iInter) {
+    //   ffout(4)<<iInter<<" "<<iInter<<"\n";
+    //   ffout(4)<<"pbs on a plus 3\n";
+    // }
     stop=1;
     iCut=0;
   } else {

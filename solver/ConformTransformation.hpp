@@ -382,16 +382,16 @@ public:
 private:
   const Hexahedron& __H;
 
-  TinyVector<3, real_t>& __a;
-  TinyVector<3, real_t>& __b;
-  TinyVector<3, real_t>& __c;
-  TinyVector<3, real_t>& __d;
-  TinyVector<3, real_t>& __e;
-  TinyVector<3, real_t>& __f;
-  TinyVector<3, real_t>& __g;
-  TinyVector<3, real_t>& __h;
+  //  TinyVector<8, TinyVector<3, real_t> > __vertices;
 
-  TinyVector<8, TinyVector<3, real_t> > __vertices;
+  const TinyVector<3, real_t> __a;
+  const TinyVector<3, real_t> __b;
+  const TinyVector<3, real_t> __c;
+  const TinyVector<3, real_t> __d;
+  const TinyVector<3, real_t> __e;
+  const TinyVector<3, real_t> __f;
+  const TinyVector<3, real_t> __g;
+  const TinyVector<3, real_t> __h;
 
   bool __inside(const real_t& x, const real_t& y, const real_t& z,
 		TinyVector<6, bool>& faces) const;
@@ -483,30 +483,16 @@ public:
 
   ConformTransformationQ1Hexahedron(const Hexahedron& H)
     : __H(H),
-      __a(__vertices[0]),
-      __b(__vertices[1]),
-      __c(__vertices[2]),
-      __d(__vertices[3]),
-      __e(__vertices[4]),
-      __f(__vertices[5]),
-      __g(__vertices[6]),
-      __h(__vertices[7])
+      __a(H(0)),
+      __b(H(1) - H(0)),
+      __c(H(3) - H(0)),
+      __d(H(4) - H(0)),
+      __e(H(2) + H(0) - H(1) - H(3)),
+      __f(H(5) + H(0) - H(1) - H(4)),
+      __g(H(7) + H(0) - H(3) - H(4)),
+      __h(H(1) - H(0) - H(2) + H(3) + H(4) - H(5) + H(6) - H(7))
   {
-    TinyVector<8,TinyVector<3, real_t> > jCoefs;
-
-    jCoefs[0]=H(0);
-    jCoefs[1]=H(1) - jCoefs[0];
-    jCoefs[2]=H(3) - jCoefs[0];
-    jCoefs[3]=H(4) - jCoefs[0];
-    jCoefs[4]=H(2) + jCoefs[0] - H(1) - H(3);
-    jCoefs[5]=H(5) + jCoefs[0] - H(1) - H(4);
-    jCoefs[6]=H(7) + jCoefs[0] - H(3) - H(4);
-    jCoefs[7]
-      = H(1) - jCoefs[0] - H(2) + H(3)
-      + H(4) - H(5)
-      + H(6) - H(7);
-
-    __vertices = jCoefs;
+    ;
   }
 };
 

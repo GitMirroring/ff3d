@@ -65,20 +65,6 @@ public:
       return *this;
     }
 
-    inline iterator_base operator++(int)
-    {
-      iterator_base i = *this;
-      (*this)++;
-      return i;
-    }
-
-    inline iterator& operator++()
-    {
-      this->iterator_base::operator++();
-      NormalManager::instance().update(__iterator);
-      return *this;
-    }
-
     iterator(SurfaceMeshOfQuadrangles& m,
 	     iterator_base::Position position = iterator_base::Begin)
       : iterator_base(m, position)
@@ -127,20 +113,6 @@ public:
       const_iterator_base::operator=(iterator);
       NormalManager::instance().update(__iterator);
 
-      return *this;
-    }
-
-    inline const_iterator_base operator++(int)
-    {
-      const_iterator_base i = *this;
-      (*this)++;
-      return i;
-    }
-
-    inline const_iterator& operator++()
-    {
-      this->const_iterator_base::operator++();
-      NormalManager::instance().update(__iterator);
       return *this;
     }
 
