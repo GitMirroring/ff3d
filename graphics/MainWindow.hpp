@@ -15,7 +15,7 @@
 //  along with this program; if not, write to the Free Software Foundation,
 //  Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.  
 
-//  $Id$
+//  $Id: MainWindow.hpp,v 1.8 2010/07/24 17:53:24 delpinux Exp $
 
 #ifndef MAIN_WINDOW_HPP
 #define MAIN_WINDOW_HPP
@@ -24,7 +24,7 @@
 
 #include <QtGui/QMainWindow>
 
-class FFThread;
+class FFQThread;
 class EditorWindow;
 class QTextEdit;
 
@@ -55,7 +55,6 @@ private slots:
   void aboutff3d();
   void aboutQt();
   void aboutVtk();
-//   void whatsThis();
 
 private:
   void __buildFileTools();
@@ -67,7 +66,10 @@ private:
   EditorWindow* __editor;
   QTextEdit* __console;
   QString filename;
-  FFThread* __ffThread;
+  FFQThread* __ffThread;
+
+public slots:
+  void consoleMessage(QString text);
 };
 
 #endif // MAIN_WINDOW_HPP

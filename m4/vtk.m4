@@ -1,7 +1,7 @@
 AC_DEFUN([AC_CHECK_VTK],
 [
-  REQUIRED_VTK_MAJOR=5
-  REQUIRED_VTK_MINOR=0
+  REQUIRED_VTK_MAJOR=6
+  REQUIRED_VTK_MINOR=3
 
   REQUIRED_VTK=`echo "$REQUIRED_VTK_MAJOR.$REQUIRED_VTK_MINOR"`
 
@@ -13,7 +13,7 @@ AC_DEFUN([AC_CHECK_VTK],
 dnl look for vtk in standard pathes
   for i in /usr /usr/local
   do
-    for j in vtk-5.0 vtk-5.4
+    for j in vtk-6.3
     do
       if test -e "$i/include/$j/vtkConfigure.h"
       then

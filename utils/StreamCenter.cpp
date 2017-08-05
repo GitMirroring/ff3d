@@ -15,17 +15,18 @@
 //  along with this program; if not, write to the Free Software Foundation,
 //  Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.  
 
-//  $Id$
+//  $Id: StreamCenter.cpp,v 1.9 2010/07/24 17:53:23 delpinux Exp $
 
 #include <StreamCenter.hpp>
 
 #ifdef HAVE_GUI_LIBS
-#include <QTextEdit>
+#include <FFQThread.hpp>
 
 void StreamCenter::
-setConsole(QTextEdit* console)
+setQThread(FFQThread* qthread)
 {
-  Console::instance().setConsole(console);
+  Console::instance().setThread(qthread);
+  // Console::instance().setConsole(console);
   __out.setType(OStream::qt_standard);
   __err.setType(OStream::qt_error);
 }

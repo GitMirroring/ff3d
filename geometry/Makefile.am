@@ -17,7 +17,7 @@
 #  along with this program; if not, write to the Free Software Foundation,
 #  Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.  
 
-# $Id$
+# $Id: Makefile.am,v 1.7 2007/03/11 16:45:54 delpinux Exp $
 
 noinst_HEADERS	= 				\
 	Cone.hpp				\
@@ -44,9 +44,9 @@ noinst_HEADERS	= 				\
 	TransType.h				\
 	Union.hpp
 
-noinst_LIBRARIES = libffgeometry.a
+noinst_LTLIBRARIES = libffgeometry.la
 
-libffgeometry_a_SOURCES	=			\
+libffgeometry_la_SOURCES	=		\
 	Cone.cpp				\
 	Cube.cpp				\
 	Cylinder.cpp				\

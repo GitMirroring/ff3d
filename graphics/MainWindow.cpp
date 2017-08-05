@@ -15,7 +15,7 @@
 //  along with this program; if not, write to the Free Software Foundation,
 //  Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.  
 
-//  $Id$
+//  $Id: MainWindow.cpp,v 1.13 2010/07/24 17:53:24 delpinux Exp $
 
 #include <MainWindow.hpp>
 
@@ -76,10 +76,11 @@
 
 #include <EditorWindow.hpp>
 
-#include <FFThread.hpp>
+#include <FFQThread.hpp>
 #include <StreamCenter.hpp>
 
 #include <sstream>
+#include <unistd.h>
 
 #include <QtGui/QTextCharFormat>
 
@@ -429,8 +430,11 @@ void MainWindow::run()
   __console->mergeCurrentCharFormat(defaultFormat);
   __console->append("Running");
   
-  __ffThread =new FFThread;
+  __ffThread =new FFQThread;
   __ffThread->setInput(text);
+
+  connect(__ffThread, SIGNAL(consoleMessageChanged(QString)), this,SLOT(consoleMessage(QString)));
+
   __ffThread->setConsole(__console);
   __ffThread->start();
 
@@ -456,12 +460,17 @@ void MainWindow::stop()
   }
 }
 
+
+void MainWindow::consoleMessage(QString text)
+{
+  this->__console->append(text);
+}
+
 void MainWindow::aboutff3d()
 {
   QMessageBox::about(this, "FreeFEM3D",
 		     "FreeFEM3D, blablabla");
 }
-
 
 void MainWindow::aboutQt()
 {

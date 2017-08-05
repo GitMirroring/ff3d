@@ -15,7 +15,7 @@
 //  along with this program; if not, write to the Free Software Foundation,
 //  Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.  
 
-//  $Id$
+//  $Id: main.cpp,v 1.20 2010/07/24 17:53:24 delpinux Exp $
 
 /*!
   \mainpage The FreeFEM3D developper Manual.
@@ -95,6 +95,12 @@ int main (int argc, char *argv[])
 #ifdef HAVE_GUI_LIBS
   if (gui != 0) delete gui;
 #endif // HAVE_GUI_LIBS
-
+  
   return 0;
 }
+
+
+
+
+
+

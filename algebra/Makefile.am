@@ -17,7 +17,7 @@
 #  along with this program; if not, write to the Free Software Foundation,
 #  Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.  
 
-# $Id$
+# $Id: Makefile.am,v 1.9 2008/03/02 22:28:23 delpinux Exp $
 
 if USES_PETSC
 
@@ -62,9 +62,9 @@ noinst_HEADERS	=					\
 	Vector.hpp
 
 
-noinst_LIBRARIES = libffalgebra.a
+noinst_LTLIBRARIES = libffalgebra.la
 
-libffalgebra_a_SOURCES	=			\
+libffalgebra_la_SOURCES	=			\
 	$(PETSC_SOURCES)			\
 	UnAssembledMatrix.cpp 
 

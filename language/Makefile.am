@@ -17,7 +17,7 @@
 #  along with this program; if not, write to the Free Software Foundation,
 #  Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.  
 
-# $Id$
+# $Id: Makefile.am,v 1.30 2017/03/01 23:02:21 delpinux Exp $
 
 noinst_HEADERS	=					\
 	BooleanExpression.hpp				\
@@ -121,12 +121,12 @@ noinst_HEADERS	=					\
 	parse.ff.hpp					\
 	parse.pov.hpp
 
-noinst_LIBRARIES=				\
-	libfflanguage.a				\
-	libpovlanguage.a			\
-	libxmllanguage.a
+noinst_LTLIBRARIES=					\
+	libfflanguage.la				\
+	libpovlanguage.la				\
+	libxmllanguage.la
 
-libfflanguage_a_SOURCES=				\
+libfflanguage_la_SOURCES=				\
 	FFLexer.cpp					\
 							\
 	BooleanExpression.cpp				\
@@ -204,11 +204,11 @@ libfflanguage_a_SOURCES=				\
 	Vector3Expression.cpp				\
 	parse.ff.yy 
 
-libpovlanguage_a_SOURCES=			\
+libpovlanguage_la_SOURCES=			\
 	POVLexer.cpp				\
 	parse.pov.yy
 
-libxmllanguage_a_SOURCES=			\
+libxmllanguage_la_SOURCES=			\
 	XMLLexer.cpp				\
 	parse.xml.yy
 

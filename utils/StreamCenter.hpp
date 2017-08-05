@@ -15,7 +15,7 @@
 //  along with this program; if not, write to the Free Software Foundation,
 //  Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.  
 
-//  $Id$
+//  $Id: StreamCenter.hpp,v 1.5 2007/06/09 10:37:06 delpinux Exp $
 
 #ifndef  STREAMCENTER_HPP
 #define  STREAMCENTER_HPP
@@ -29,7 +29,7 @@
 #include <config.h>
 
 #ifdef HAVE_GUI_LIBS
-class QTextEdit;
+class FFQThread;
 #endif // HAVE_GUI_LIBS
 
 class StreamCenter
@@ -59,11 +59,11 @@ public:
 
 #ifdef HAVE_GUI_LIBS
   /** 
-   * Sets the graphic console 
+   * Sets active thread for graphic console 
    *
-   * @param console the graphic console
+   * @param active thread
    */
-  void setConsole(QTextEdit* console);
+  void setQThread(FFQThread* qthread);
 #endif // HAVE_GUI_LIBS
 
   inline OStream& log(int i)

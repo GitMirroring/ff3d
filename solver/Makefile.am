@@ -17,7 +17,7 @@
 #  along with this program; if not, write to the Free Software Foundation,
 #  Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.  
 
-# $Id$
+# $Id: Makefile.am,v 1.61 2017/03/01 23:02:21 delpinux Exp $
 
 if USES_PETSC
 AM_CXXFLAGS=@MPI_CXXFLAGS@ @PETSC_CXXFLAGS@
@@ -256,9 +256,9 @@ noinst_HEADERS	=							\
 	WriterRaw.hpp							\
 	WriterVTK.hpp
 
-noinst_LIBRARIES = libffsolve.a
+noinst_LTLIBRARIES = libffsolve.la
 
-libffsolve_a_SOURCES =							\
+libffsolve_la_SOURCES =							\
 	AnalyticShape.cpp						\
 	BoundarySurfaceMesh.cpp						\
 	BoundaryConditionDiscretizationElimination.cpp			\

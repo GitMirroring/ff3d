@@ -17,7 +17,7 @@
 #  along with this program; if not, write to the Free Software Foundation,
 #  Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.  
 
-# $Id$
+# $Id: Makefile.am,v 1.21 2007/11/21 07:49:23 delpinux Exp $
 
 if BUILT_GUI
 AM_CXXFLAGS=@QT_CXXFLAGS@
@@ -67,9 +67,9 @@ noinst_HEADERS =				\
 	XMLWriter.hpp				\
 	ZoneCopy.hpp 
 
-noinst_LIBRARIES = libffutils.a
+noinst_LTLIBRARIES = libffutils.la
 
-libffutils_a_SOURCES=				\
+libffutils_la_SOURCES=				\
 	Console.cpp				\
 	CommandLineParser.cpp			\
 	ErrorHandler.cpp			\
@@ -78,6 +78,7 @@ libffutils_a_SOURCES=				\
 	ParametersInitialization.cpp		\
 	ParametrizableObject.cpp		\
 	ReferenceCounting.cpp			\
+	ThreadStaticCenter.cpp			\
 	StaticCenter.cpp			\
 	StreamCenter.cpp			\
 	XMLFileReader.cpp			\

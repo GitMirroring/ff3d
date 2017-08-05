@@ -17,7 +17,7 @@
 #  along with this program; if not, write to the Free Software Foundation,
 #  Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.  
 
-# $Id$
+# $Id: Makefile.am,v 1.33 2010/07/24 17:53:24 delpinux Exp $
 
 bin_PROGRAMS=ff3d
 
@@ -32,11 +32,14 @@ ACLOCAL_AMFLAGS=-I m4
 AM_CXXFLAGS=@QT_CXXFLAGS@
 LIBGUI_LDADD=@VTK_LDADD@ @QT_LDADD@ graphics/libffgraphics.a
 
-GUISOURCES= moc_FFThread.cpp
+GUISOURCES    = moc_FFQThread.cpp
+THREADSOURCES = FFQThread.cpp
 
 else ! BUILT_GUI
 
-GUISOURCES=
+GUISOURCES    =
+THREADSOURCES = FFBuiltinThread.cpp
+BUILDIN_THREAD=FFBuiltinThread.o
 
 endif ! BUILT_GUI
 
@@ -50,11 +53,12 @@ TRAPFPESOURCES = trapFPE.c
 
 ff3d_SOURCES =					\
 	$(TRAPFPESOURCES)			\
-	main.cpp				\
-	FFThread.cpp				\
-	utils/ThreadStaticCenter.cpp
+	$(THREADSOURCES)			\
+	main.cpp
 
-noinst_HEADERS = FFThread.hpp
+noinst_HEADERS =				\
+	FFThread.hpp 				\
+	FFBuiltinThread.hpp
 
 if GENERATE_CVS_STAMP
 
@@ -101,18 +105,21 @@ endif ! GENERATE_CVS_STAMP
 
 #libraries are inter-dependent should try to separate them.
 ff3d_LDADD =					\
-	language/libfflanguage.a		\
-	solver/libffsolve.a			\
-	algebra/libffalgebra.a			\
-	language/libpovlanguage.a		\
-	language/libxmllanguage.a		\
-	geometry/libffgeometry.a		\
-	utils/libffutils.a			\
+	language/libfflanguage.la		\
+	language/libpovlanguage.la		\
+	language/libxmllanguage.la		\
+	geometry/libffgeometry.la		\
+	utils/libffutils.la			\
+	solver/libffsolve.la			\
+	geometry/libffgeometry.la		\
+	algebra/libffalgebra.la			\
 	language/parse.xml.o			\
 	language/XMLLexer.o			\
 	$(LIBGUI_LDADD)				\
 	$(LIBPETSC_LDADD)			\
-	@PTHREAD_CFLAGS@ @PTHREAD_LIBS@
+	@PTHREAD_CFLAGS@ @PTHREAD_LIBS@	
+
+
 
 EXTRA_DIST=Makefile.dist ff3d.lsm.in ff3d.spec.in
 
