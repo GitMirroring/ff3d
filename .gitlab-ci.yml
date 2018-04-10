@@ -2,7 +2,7 @@ image: debian
 
 before_script:
   - apt update
-  - apt -y install llvm autotools-dev autoconf libtool bison make
+  - apt -y install g++ autotools-dev autoconf libtool bison make
   - apt clean
 
 stages:
@@ -14,5 +14,5 @@ job1:
     - autoreconf -i
     - mkdir build
     - cd build
-    - ../configure --CXX=clang++
+    - ../configure
     - make
