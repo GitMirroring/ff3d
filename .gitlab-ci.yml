@@ -2,7 +2,7 @@ image: debian
 
 before_script:
   - apt update
-  - apt install llvm
+  - apt -y install llvm autotools-dev
 
 stages:
   - build
