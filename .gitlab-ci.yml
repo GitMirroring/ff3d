@@ -1,0 +1,29 @@
+image: debian
+
+before_script:
+  - apt-get update
+  - apt-get -y install g++ autotools-dev autoconf libtool bison make
+  - apt-get -y upgrade
+  - apt-get clean
+
+stages:
+  - build
+  - test
+
+build:
+  stage: build
+  script:
+    - autoreconf -i
+    - pwd
+    - mkdir -p /builds/code/g++
+    - cd /builds/code/g++
+    - /builds/code/ff3d/configure
+    - make
+
+test:
+  stage: test
+  script:
+    - autoreconf -i
+    - cd /builds/code/g++
+    - make check
+
