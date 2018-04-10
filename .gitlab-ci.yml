@@ -11,8 +11,8 @@ stages:
 job1:
   stage: build
   script:
-    autoreconf -i
-    mkdir build
-    cd build
-    ../configure
-    make
+    - autoreconf -i
+    - mkdir build
+    - cd build
+    - ../configure
+    - make
