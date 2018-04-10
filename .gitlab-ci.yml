@@ -1,4 +1,9 @@
 image: alpine
 
 build:
-  script: ./configure;make
+  script:
+    autoreconf -i
+    mkdir build
+    cd build
+    ../configure
+    make
