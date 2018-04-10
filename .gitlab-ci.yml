@@ -14,5 +14,5 @@ job1:
     - autoreconf -i
     - mkdir build
     - cd build
-    - ../configure
+    - ../configure --CXX=clang++
     - make
