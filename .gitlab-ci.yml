@@ -1,6 +1,14 @@
-image: alpine
+image: debian
 
-build:
+before_script:
+  - apt update
+  - apt install llvm
+
+stages:
+  - build
+
+job1:
+  stage: build
   script:
     autoreconf -i
     mkdir build
