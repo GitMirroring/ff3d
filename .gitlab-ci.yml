@@ -1,2 +1,2 @@
 stdbuild:
-	script: ./configure;make
+  script: ./configure;make
