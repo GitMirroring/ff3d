@@ -1,2 +1,4 @@
-stdbuild:
+image: ruby:2.2
+
+build:
   script: ./configure;make
