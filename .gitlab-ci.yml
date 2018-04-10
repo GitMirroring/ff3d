@@ -1,4 +1,4 @@
-image: ruby:2.2
+image: alpine
 
 build:
   script: ./configure;make
