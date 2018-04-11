@@ -1,0 +1,18 @@
+image: debian
+
+before_script:
+  - apt update
+  - apt -y install g++ autotools-dev autoconf libtool bison make
+  - apt clean
+
+stages:
+  - build
+
+job1:
+  stage: build
+  script:
+    - autoreconf -i
+    - mkdir build
+    - cd build
+    - ../configure
+    - make
