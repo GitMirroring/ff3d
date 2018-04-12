@@ -6,6 +6,13 @@ before_script:
   - apt-get -y upgrade
   - apt-get clean
 
+
+cache:
+  key: "${CI_COMMIT_REF_SLUG}"
+  paths:
+    - build/
+  untracked: true
+
 stages:
   - build
   - test
@@ -14,16 +21,14 @@ build:
   stage: build
   script:
     - autoreconf -i
-    - pwd
-    - mkdir -p /builds/code/g++
-    - cd /builds/code/g++
-    - /builds/code/ff3d/configure
+    - mkdir -p build
+    - cd build
+    - ../configure
     - make
 
 test:
   stage: test
   script:
-    - autoreconf -i
-    - cd /builds/code/g++
+    - cd build
     - make check
 
