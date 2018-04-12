@@ -1,6 +1,6 @@
 image: debian
 
-before_script:
+install:
   - apt-get update
   - apt-get -y install g++ autotools-dev autoconf libtool bison make
   - apt-get -y upgrade
